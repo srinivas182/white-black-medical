@@ -1,41 +1,29 @@
-import { useForm } from '@inertiajs/react';
-import { Building2, Check, FlaskConical, Hospital, Layers, Plus, Server, Stethoscope, type LucideIcon } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { Building2, Check, Clock, FlaskConical, Hospital, Layers, MailOpen, Plus, Server, Stethoscope, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { Flower } from '@/kit/Flower';
 import { List } from '@/kit/List';
-import { useMessage } from '@/kit/page';
-import { Shell, Welcome, type MenuItem } from '@/kit/Shell';
+import { HqShell, type HqFrame } from '@/kit/HqShell';
+import { Welcome } from '@/kit/Shell';
 import { Tiles } from '@/kit/Tiles';
-import { Button, Card, Choice, Field, Notice, Pill } from '@/kit/ui';
+import { Button, Card, Choice, Field, Pill } from '@/kit/ui';
 
-interface Props {
-    me: { name: string; role: string };
-    mayOpen: boolean;
+interface Props extends HqFrame {
     cell: { name: string; used: number; size: number };
     packages: { key: string; title: string; centres: number }[];
     weeks: { labels: string[]; values: number[] };
-    centres: { id: string; name: string; package: string; cell: string; opened: string }[];
+    centres: { id: string; name: string; package: string; cell: string; opened: string; state: 'invited' | 'ended' | 'working' }[];
 }
 const icons: Record<string, LucideIcon> = { 'solo-gp': Stethoscope, centre: Building2, diagnostics: FlaskConical, hospital: Hospital };
 const areas = ['support', 'centres', 'setup', 'control'] as const;
-const help = [
-    { question: 'What is a cell?', answer: 'A cell holds about 1,000 centres on their own servers. A problem in one cell does not touch the others.' },
-    { question: 'Can I look inside a centre?', answer: 'No. HQ sees the name, the package and the date only.' },
-];
-
-export default function Centres({ me, mayOpen, cell, packages, weeks, centres }: Props) {
-    const [at, go] = useState<'list' | 'new'>('list');
+export default function Centres({ cell, packages, weeks, centres, ...frame }: Props) {
+    const [at, go] = useState<'list' | 'new'>(() => (frame.mayOpen && new URLSearchParams(window.location.search).has('new') ? 'new' : 'list'));
     const form = useForm({ name: '', package: 'centre', owner_name: '', owner_phone: '' });
     const save = (e: FormEvent) => { e.preventDefault(); form.post('/hq/centres', { onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') { form.reset(); go('list'); } } }); };
-    const menu: MenuItem<'list' | 'new'>[] = [
-        { key: 'list', label: 'Centres', icon: Building2, area: 'centres' },
-        ...(mayOpen ? [{ key: 'new', label: 'New', icon: Plus, area: 'control' } as const] : []),
-    ];
     const total = packages.reduce((n, p) => n + p.centres, 0);
     return (
-        <Shell menu={menu} at={at} go={go} person={me.name} help={help} title={at === 'list' ? 'Centres' : 'Open a centre'} under={me.role} place="HQ">
-            <Notice message={useMessage()} />
+        <HqShell at={at} go={(k) => { if (k === 'requests') return false; go(k); return true; }} title={at === 'list' ? 'Centres' : 'Open a centre'} frame={frame}>
             {at === 'new' ? (
                 <Card className="lg:max-w-3xl lg:p-7">
                     <form onSubmit={save} noValidate className="grid gap-5">
@@ -50,7 +38,7 @@ export default function Centres({ me, mayOpen, cell, packages, weeks, centres }:
                 </Card>
             ) : (
                 <>
-                    <Welcome title={total === 0 ? 'Open the first centre' : `${total} ${total === 1 ? 'centre is' : 'centres are'} open`} text={`Cell ${cell.name} has room for ${(cell.size - cell.used).toLocaleString('en-ZA')} more. Every centre has its own key.`} action={mayOpen ? { label: 'Open a centre', icon: Plus, run: () => go('new') } : undefined}
+                    <Welcome title={total === 0 ? 'Open the first centre' : `${total} ${total === 1 ? 'centre is' : 'centres are'} open`} text={`Cell ${cell.name} has room for ${(cell.size - cell.used).toLocaleString('en-ZA')} more. Every centre has its own key.`} action={frame.mayOpen ? { label: 'Open a centre', icon: Plus, run: () => go('new') } : undefined}
                         flower={<Flower petals={packages.map((p, i) => ({ icon: icons[p.key] ?? Layers, area: areas[i % 4]!, label: p.title, done: p.centres > 0 }))} value={String(packages.filter((p) => p.centres > 0).length)} caption={`of ${packages.length} packages in use`} />} />
                     <Tiles tiles={packages.map((p, i) => ({ area: areas[i % 4]!, icon: icons[p.key] ?? Layers, value: String(p.centres), label: p.title, note: p.centres === 1 ? 'centre' : 'centres' }))} />
                     <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -62,11 +50,13 @@ export default function Centres({ me, mayOpen, cell, packages, weeks, centres }:
                             { title: 'Name', cell: (c) => <b className="font-head text-lg">{c.name}</b> },
                             { title: 'Package', cell: (c) => c.package },
                             { title: 'Cell', cell: (c) => <Pill area="setup" icon={Server}>{c.cell}</Pill> },
-                            { title: 'Opened', right: true, cell: (c) => c.opened },
+                            { title: 'Opened', cell: (c) => c.opened },
+                            { title: 'State', cell: (c) => (c.state === 'working' ? <Pill area="money" icon={Check}>Working</Pill> : c.state === 'invited' ? <Pill area="day" icon={MailOpen}>Owner invited</Pill> : <Pill area="store" icon={Clock}>Invitation ended</Pill>) },
+                            { title: '', right: true, cell: (c) => (frame.mayOpen && c.state === 'ended' ? <Button quiet className="!min-h-11" onClick={() => router.post(`/hq/centres/${c.id}/invite-again`, {}, { preserveScroll: true })} aria-label={`Invite the owner of ${c.name} again`}>Invite again</Button> : null) },
                         ]} />
                     </Card>
                 </>
             )}
-        </Shell>
+        </HqShell>
     );
 }

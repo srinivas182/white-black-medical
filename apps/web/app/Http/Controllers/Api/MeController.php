@@ -34,6 +34,6 @@ final class MeController extends Controller
 
     public function places(Request $request, Workplaces $places): JsonResponse
     {
-        return response()->json(['places' => $places->of($this->account($request))]);
+        return response()->json(['places' => $places->of($this->account($request)), 'ended' => $places->ended($this->account($request))]);
     }
 }

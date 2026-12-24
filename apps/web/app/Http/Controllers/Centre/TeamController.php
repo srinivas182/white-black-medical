@@ -28,7 +28,8 @@ final class TeamController extends CentreController
                 'name' => $m->name,
                 'phone' => Phone::from($m->phone)->masked(),
                 'roles' => $m->roles,
-                'status' => $m->status,
+                'status' => $m->status === 'invited' && ! $m->mayEnter() ? 'ended' : $m->status,
+                'ends' => $m->invitationEnds()?->setTimezone('Africa/Johannesburg')->format('j M'),
             ])->all(),
             'choices' => array_map(
                 fn (array $r): array => ['key' => $r['key'], 'title' => $r['title'], 'group' => $r['group'], 'summary' => $r['summary']],
@@ -54,7 +55,7 @@ final class TeamController extends CentreController
 
         $member = $team->invite($phone, $data['name'], array_values($data['roles']), $this->me($request));
 
-        return to_route('centre.team')->with('message', $this->done("{$member->name} can sign in now", 'Tell them to use their own phone number. They set up the second step the first time.'));
+        return to_route('centre.team')->with('message', $this->done("{$member->name} can sign in now", 'Tell them to use their own phone number. The invitation works for 7 days.'));
     }
 
     public function update(Request $request, string $member, Team $team): RedirectResponse
@@ -83,6 +84,15 @@ final class TeamController extends CentreController
         $team->letBackIn($found, $this->me($request));
 
         return to_route('centre.team')->with('message', $this->done("{$found->name} can work again", 'The roles are the same as before.'));
+    }
+
+    public function inviteAgain(Request $request, string $member, Team $team): RedirectResponse
+    {
+        $this->allow($request, Ability::ManageTeam);
+        $found = $this->find($member);
+        $team->inviteAgain($found, $this->me($request));
+
+        return to_route('centre.team')->with('message', $this->done("{$found->name} has 7 more days", 'Tell them to sign in with their own phone number.'));
     }
 
     /** The database only finds people of this centre. */

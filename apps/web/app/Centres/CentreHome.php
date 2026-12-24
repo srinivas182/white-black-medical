@@ -7,6 +7,7 @@ namespace App\Centres;
 use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Activity\ActivityReport;
+use App\Bills\BillSettings;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
 
@@ -37,6 +38,7 @@ final readonly class CentreHome
             'roles' => $working->flatMap(fn (StaffMember $m): array => $m->roles)->countBy()
                 ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),
             'patients' => Patient::query()->count(),
+            'hasAddress' => BillSettings::current()->address !== null,
             'hasPrices' => ServicePrice::query()->exists(),
             'week' => $seesActivity ? $this->report->perDay(7) : null,
             'latest' => $seesActivity ? $this->report->latest(5) : [],

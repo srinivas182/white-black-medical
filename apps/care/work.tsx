@@ -74,6 +74,7 @@ export function WorkGate({ children }: { children: ReactNode }) {
     const none = data && data.places.length === 0;
     return (
         <Door icon={DoorOpen} title={none ? 'No workplace yet' : 'Where do you work today?'} text={none ? 'Ask the owner or practice manager to invite this phone number. Patients use the patient app.' : 'Choose the centre. Your role decides what you see.'} message={message ?? loading}>
+            {data?.ended.map((name) => <View key={name} style={{ backgroundColor: '#fff1cf', borderRadius: 24, padding: 15 }}><T look="head">Your invitation to {name} has ended</T><T>It worked for 7 days. Ask them to invite you again.</T></View>)}
             {data?.places.map((p) => <Choice key={p.id} title={p.name} note={p.package} icon={Building2} area="centres" onPress={() => void enter(p)} />)}
             {(none || loading) && <Button label="Look again" onPress={() => void again()} busy={busy} />}
             <Button quiet label="Sign out" onPress={() => void signOut()} />

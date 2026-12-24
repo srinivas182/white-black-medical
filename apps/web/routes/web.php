@@ -10,9 +10,11 @@ use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
+use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
+use App\Http\Controllers\JoinController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Middleware\EnsureDemoIsOn;
@@ -22,6 +24,9 @@ use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/start');
+
+Route::get('/join', [JoinController::class, 'show'])->name('join');
+Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:join');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
@@ -78,6 +83,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/team', [TeamController::class, 'index'])->name('team');
             Route::post('/team', [TeamController::class, 'store']);
             Route::put('/team/{member}', [TeamController::class, 'update'])->whereUuid('member');
+            Route::post('/team/{member}/invite-again', [TeamController::class, 'inviteAgain'])->whereUuid('member');
             Route::post('/team/{member}/stop', [TeamController::class, 'stop'])->whereUuid('member');
             Route::post('/team/{member}/let-back-in', [TeamController::class, 'letBackIn'])->whereUuid('member');
         });
@@ -85,6 +91,12 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
+            Route::post('/centres/{centre}/invite-again', [CentresController::class, 'inviteAgain'])->whereUuid('centre');
+            Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
+            Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');
+            Route::put('/requests/{join}/checks', [RequestsController::class, 'check'])->whereUuid('join');
+            Route::post('/requests/{join}/approve', [RequestsController::class, 'approve'])->whereUuid('join');
+            Route::post('/requests/{join}/refuse', [RequestsController::class, 'refuse'])->whereUuid('join');
         });
     });
 });

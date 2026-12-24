@@ -9,7 +9,7 @@ Started 24 December 2026. Four parts, each its own pull request.
 | 1 | Family and consent per purpose with history, correct a person, phones signed in, download my data | **Done** |
 | 2 | Register a patient at the centre, warning for doubles, check of ID and birth date | **Done** |
 | 3 | Bill from a visit, cash and card recorded, receipt, discount with approval | **Done** |
-| 4 | HQ: leads, approval of a centre, set-up checklist; invitations end after 7 days | Next |
+| 4 | HQ: requests to join, approval of a centre, set-up checklist; invitations end after 7 days | **Done** |
 
 **Finished when** no patient can be made twice without a warning.
 
@@ -112,6 +112,42 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 We found no public page of these three about a yes from the owner before a discount.
 
 **Our score, own judgement, minimum 9:** bill and payment 9, protection against cheating 9, look 9, cash-up per person **6, below our minimum** (planned next to the diary, sprint 3), VAT **not proven** (no accountant yet), easy to use **not proven** (no receptionist yet).
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who may ask | Anybody, on a public page with six answers | Only by phone: slower, and nothing is written down |
+| Before a yes | Three checks: practice number, person, agreement. The button stays closed until all are ticked | Open at once with a trial: a false doctor would get in |
+| Practice number | HQ looks it up by hand | An automatic check: needs access to the register, ask BHF |
+| The answer | The person sees it after sign-in, with a phone number proven by a code | A public page with a request number: others could look |
+| Same phone asks twice | One open request, same answer on the screen | Say "you asked already": tells strangers who has asked |
+| Invitation | Ends after 7 days, for the owner too. Ending is worked out at the door, no nightly job | No end: a wrong or sold phone number stays open for ever |
+| Late owner | HQ can give 7 more days, only until the first person has come in | HQ always: then HQ could open a door into a working centre |
+
+## Part 4
+**For a practice:** a public page to ask, the state after sign-in, the reason of a no and a way to ask again. **For HQ:** requests with the oldest first, three checks, yes or no with a reason, the words to tell the person, a log per request, numbers and charts. HQ also sees if somebody has come into a new centre, not who. **For a new centre:** a set-up list with four tasks on My day, which goes away when all is done. **For the team page:** how long an invitation still works, and Invite again.
+
+**Who:** sales, country manager, onboarding and super admin handle requests. Only onboarding and super admin give the answer.
+
+**Not yet:** no message is sent (sprint 3), HQ calls. The agreement is signed outside the platform (signature service, sprint 7). A no is kept until we agree how long: decide with the lawyer.
+
+**Database:** new table join_requests (directory, name and phone locked), new columns staff_members.invited_at, workplaces.invitation_ends_at, centres.first_opened_at.
+
+**API v1, added:** `ended` in places, `hasAddress` in home.
+
+## Leaders, part 4
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Cliniko (AU) | [Sign up alone, 30 days free](https://help.cliniko.com/articles/984724-create-an-account) | Quicker than ours. We check first, because patient data follows. Self sign-up is in sprint 30 |
+| Physitrack | [Moves the old records for free, with a trial](https://www.physitrack.com/emr-migration) | Better than ours: import of old data is in sprint 11 |
+| Zanda | [A checklist with step by step lessons](https://support.zandahealth.com/ultimate-onboarding-checklist) | Ours is inside the app and ticks itself, but has no lessons yet |
+
+**Our score, own judgement, minimum 9:** approval and safety 9, set-up list 9, look 9, speed from asking to working **7, below our minimum** (a person at HQ must check and call), moving old data **not built**, easy to use **not proven**.
+
+## Sprint 2 as a whole
+Finished when no patient can be made twice without a warning: **yes**, shown by tests. Open from the plan: receipt by message (sprint 3), a demo centre is made by a command on the server and has no button in HQ yet.
 
 ## Risks
 - An accountant must check the tax invoice, the credit note and the VAT before the first real bill.

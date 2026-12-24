@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Access\RoleBook;
+use App\Country\Country;
+use App\Identity\Phone;
+use App\Joining\Joining;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use InvalidArgumentException;
+
+/** The public page where a centre asks to join. No sign-in needed. */
+final class JoinController extends Controller
+{
+    public function __construct(private readonly RoleBook $roles) {}
+
+    public function show(Request $request): Response
+    {
+        return Inertia::render('Join', [
+            'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title']], $this->roles->packages()),
+            'sent' => $request->session()->get('join_sent') === true,
+        ]);
+    }
+
+    public function store(Request $request, Joining $joining): RedirectResponse
+    {
+        $country = Country::of(config()->string('platform.country'));
+        $request->merge(['practice_number' => preg_replace('/\s/', '', $request->string('practice_number')->toString())]);
+        $data = $request->validate([
+            'package' => ['required', Rule::in(array_column($this->roles->packages(), 'key'))],
+            'centre_name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
+            'town' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'],
+            'practice_number' => ['nullable', "regex:/{$country->practiceNumber}/"],
+            'contact_name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
+            'phone' => ['required', 'string', 'max:30'],
+        ], [
+            'package.*' => 'Choose what you are.', 'centre_name.*' => 'Type the name of your practice or centre.', 'town.*' => 'Type the town or suburb.',
+            'practice_number.*' => $country->practiceNumberHint, 'contact_name.*' => 'Type your name.', 'phone.*' => 'Type your phone number.',
+        ]);
+
+        try {
+            $phone = Phone::from($data['phone'], $country->code);
+        } catch (InvalidArgumentException) {
+            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+        }
+
+        $joining->ask([
+            'package' => $data['package'], 'centre_name' => trim($data['centre_name']), 'town' => trim($data['town']),
+            'practice_number' => ($data['practice_number'] ?? '') === '' ? null : $data['practice_number'], 'contact_name' => trim($data['contact_name']),
+        ], $phone);
+
+        return to_route('join')->with('join_sent', true);
+    }
+}

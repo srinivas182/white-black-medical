@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Hq;
+
+use App\Access\HqAbility;
+use App\Access\RoleBook;
+use App\Http\Controllers\Controller;
+use App\Identity\HqMember;
+use App\Joining\JoinRequest;
+use Illuminate\Http\Request;
+use RuntimeException;
+
+/** Base for every page of HQ. */
+abstract class HqController extends Controller
+{
+    public function __construct(protected readonly RoleBook $roles) {}
+
+    protected function me(Request $request): HqMember
+    {
+        $me = $request->attributes->get(HqMember::class);
+
+        return $me instanceof HqMember ? $me : throw new RuntimeException('HQ is not open.');
+    }
+
+    protected function allow(Request $request, HqAbility $ability): void
+    {
+        abort_unless($this->me($request)->may($ability), 403);
+    }
+
+    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, openRequests: int} */
+    protected function frame(Request $request): array
+    {
+        $me = $this->me($request);
+        $sees = $me->may(HqAbility::HandleRequests);
+
+        return [
+            'me' => ['name' => $me->name, 'role' => $this->roles->title($me->role)],
+            'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees,
+            'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
+        ];
+    }
+}

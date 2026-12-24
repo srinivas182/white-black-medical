@@ -9,6 +9,7 @@ use App\Http\Middleware\StepFailed;
 use App\Tenancy\CentreContext;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -36,12 +37,12 @@ final readonly class CentreDoor
             return $this->context->run($centre->id, function () use ($request, $next, $centre, $arriving): ?Response {
                 $member = StaffMember::query()->where('account_id', $request->user()?->getAuthIdentifier())->whereIn('status', ['active', 'invited'])->first();
 
-                if ($member === null) {
+                if ($member === null || ! $member->mayEnter()) {
                     return null;
                 }
 
                 if ($arriving) {
-                    $member->status === 'active' ?: $member->update(['status' => 'active', 'first_opened_at' => now()]);
+                    $member->status === 'active' ?: $this->comeIn($member, $centre);
                     $this->log->centre($member, 'centre.entered');
                 }
 
@@ -59,5 +60,13 @@ final readonly class CentreDoor
         } catch (StepFailed $failed) {
             return $failed->response;
         }
+    }
+
+    /** The first time: the invitation is used up. */
+    private function comeIn(StaffMember $member, Centre $centre): void
+    {
+        $member->update(['status' => 'active', 'first_opened_at' => now()]);
+        DB::table('workplaces')->where(['account_id' => $member->account_id, 'centre_id' => $centre->id])->update(['invitation_ends_at' => null]);
+        $centre->first_opened_at === null && $centre->update(['first_opened_at' => now()]);
     }
 }

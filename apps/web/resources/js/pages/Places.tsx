@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Building2, ChevronRight, DoorOpen, LogOut, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
+import { Building2, ChevronRight, Clock, DoorOpen, LogOut, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
 import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
 import { Button, IconBox } from '@/kit/ui';
@@ -17,9 +17,19 @@ function Place({ icon, area, title, text, go }: { icon: LucideIcon; area: Area; 
     );
 }
 
-export default function Places({ centres, hqRole }: { centres: { id: string; name: string; package: string }[]; hqRole: string | null }) {
+interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; asked: string }
+
+export default function Places({ centres, hqRole, ended, requests }: { centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
     return (
         <Door icon={DoorOpen} title="Where to?" text="One phone number, all your places.">
+            {ended.map((name) => <p key={name} className="mb-3 flex items-start gap-3 rounded-3xl bg-[#fff1cf] p-4"><Clock size={24} aria-hidden className="mt-0.5 shrink-0" /><span><b className="font-head text-lg">Your invitation to {name} has ended</b><span className="block">It worked for 7 days. Ask them to invite you again.</span></span></p>)}
+            {requests.map((r) => (
+                <div key={r.number} className="mb-3 rounded-3xl bg-[#fff1cf] p-4">
+                    <p className="font-head text-lg font-bold">{r.stage === 'refused' ? `We cannot open ${r.centre} yet` : `Your request for ${r.centre}`}</p>
+                    <p>{r.stage === 'refused' ? r.reason : r.stage === 'checking' ? 'We are checking it now, and will call you.' : `We received it on ${r.asked}. Nobody has looked at it yet.`}</p>
+                    {r.stage === 'refused' && <a href="/join" className="mt-3 inline-flex min-h-11 items-center rounded-2xl bg-white px-4 font-head font-bold">Ask again</a>}
+                </div>
+            ))}
             <ul className="grid gap-3">
                 {centres.map((c) => <Place key={c.id} icon={Building2} area="centres" title={c.name} text={c.package} go={() => router.post(`/start/centres/${c.id}`)} />)}
                 {hqRole && <Place icon={ShieldCheck} area="control" title="HQ" text={hqRole} go={() => router.visit('/hq')} />}

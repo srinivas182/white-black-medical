@@ -12,6 +12,7 @@
 <h2>Your answers</h2><table><tr><th>When</th><th>For</th><th>Question</th><th>Answer</th></tr>@forelse ($answers as $a)<tr><td>{{ $a['at'] }}</td><td>{{ $a['person'] }}</td><td>{{ $a['question'] }}</td><td>{{ $a['answer'] }}</td></tr>@empty<tr><td colspan="4">No answers yet</td></tr>@endforelse</table>
 @if ($workplaces)<h2>Where you work</h2><ul>@foreach ($workplaces as $w)<li>{{ $w }}</li>@endforeach</ul>@endif
 <h2>What happened</h2><table>@foreach ($history as $h)<tr><td>{{ $h['at'] }}</td><td>{{ $h['what'] }}</td></tr>@endforeach</table>
+@if ($requests)<h2>Requests to join with a centre</h2><ul>@foreach ($requests as $r)<li>{{ $r['centre'] }}, {{ $r['asked'] }}, {{ $r['stage'] }} {{ $r['reason'] }}</li>@endforeach</ul>@endif
 <h2>Files at medical centres</h2><p>{{ $centre_files }}</p>
 </body>
 </html>
