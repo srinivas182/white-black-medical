@@ -6,3 +6,6 @@ overrides:
   react: 19.3.0
   react-dom: 19.3.0
   '@types/react': ~19.3.0
+  # react-native-svg still asks for old helpers with known holes. Remove these lines when it moves on.
+  css-select: ^7.0.0
+  minimatch@>=7 <11.0.8: ^11.0.8
