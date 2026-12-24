@@ -54,7 +54,7 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
             if (e.signedOut) await signOut(); else setSaid(e.shown);
         } finally { setWorking(false); }
     };
-    const writing = v?.mayFill ? (health ?? (v.health ? null : { medicines: '', allergies: '', more: '' })) : null;
+    const writing = v?.mayFill ? (health ?? (v.health ? null : { medicines: v.own?.medicines ?? '', allergies: v.own?.allergies ?? '', more: '' })) : null;
     return (
         <Screen under={v?.centre ?? 'One moment'} title="Your visit" message={said ?? message} busy={busy} again={again}>
             {v && (
@@ -87,6 +87,7 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
                         <Card title="Before the visit" note="Only the doctor and nurse read this, not the desk.">
                             {writing ? (
                                 <>
+                                    {!v.health && !!(v.own?.medicines || v.own?.allergies) && <T look="strong">From your passport. Read it once more. The doctor gets it only when you send it.</T>}
                                     {keys.map((k) => <Field key={k} label={healthQuestions[k].ask} value={writing[k]} onChangeText={(t) => setHealth({ ...writing, [k]: t })} placeholder={healthQuestions[k].hint} multiline maxLength={1000} autoComplete="off" />)}
                                     <Button icon={Check} label="Give this to the doctor" busy={working} onPress={() => void attempt(async () => { setData(await api.tellBefore(link, id, writing)); setHealth(null); setSaid({ kind: 'done', title: 'The doctor can read it now', text: 'You can change it until the visit starts.' }); })} />
                                 </>

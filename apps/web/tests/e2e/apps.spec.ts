@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { usable } from './checks';
-import { appCode, number } from './people';
+import { appCode, codeOf, number, paper } from './people';
 
 /** Inside the apps the page itself scrolls in a box, so a tall screen shows all of it. */
 async function shot(page: Page, name: string) {
@@ -432,4 +432,69 @@ test('care app: measure, trend and treatment', async ({ page }) => {
     await press(page, 'Save and sign');
     await expect(page.getByText('Wound dressing: Right knee')).toBeVisible();
     await shot(page, 'care-vitals');
+});
+
+test('patient app: health passport and the birth date at the door', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const centre = `Passport ${number().slice(4)}`;
+    const code = await codeOf(browser, centre, 'Sipho Khumalo');
+    const phone = number();
+    await page.goto('http://localhost:8091');
+    await signIn(page, phone);
+    await press(page, 'Start');
+    const born = async (year: string) => { await page.getByLabel('Day').fill('30'); await page.getByLabel('Month').fill('3'); await page.getByLabel('Year').fill(year); };
+    await page.getByLabel('First name').fill('Sipho');
+    await page.getByLabel('Last name').fill('Khumalo');
+    await born('1975');
+    await press(page, 'Save this person');
+    await expect(page.getByText('Sipho is added')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Passport' }).click();
+    await expect(page.getByText('Nothing here yet. Start with your medicines.')).toBeVisible();
+    await press(page, 'Add a medicine');
+    await press(page, 'Save this medicine');
+    await expect(page.getByRole('alert').first()).toBeVisible();
+    await page.getByLabel('Name on the box').fill('Metformin 500 mg');
+    await page.getByLabel('How much, and when?').fill('1 in the morning');
+    await press(page, 'Save this medicine');
+    await expect(page.getByText('Written down', { exact: true })).toBeVisible();
+    await press(page, 'Add an allergy');
+    await page.getByLabel('What must you not get?').fill('Penicillin');
+    await page.getByLabel('What happens then?').fill('Red skin');
+    await press(page, 'Save this allergy');
+    await expect(page.getByText('Red skin')).toBeVisible();
+
+    await press(page, 'Add a paper');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), press(page, 'Choose from my photos')]);
+    await chooser.setFiles(paper(test.info().outputPath('blood.jpg')));
+    await expect(page.getByLabel('Your photo')).toBeVisible();
+    await page.getByLabel('Short name').fill('Blood test');
+    await shot(page, 'patient-paper');
+    await press(page, 'Save this paper');
+    await expect(page.getByText('Your paper is safe')).toBeVisible();
+
+    await press(page, 'I have a code from my centre');
+    await page.getByLabel('Code', { exact: true }).fill(code);
+    await press(page, 'Connect the file');
+    await expect(page.getByText(`${centre} is connected`)).toBeVisible();
+    await page.getByRole('tab', { name: 'Passport' }).click();
+    await expect(page.getByText('Over time')).toBeVisible();
+    await expect(page.getByText(new RegExp(`Thandi Radebe.*${centre}|${centre}.*Thandi Radebe`)).first()).toBeVisible();
+    await shot(page, 'patient-passport');
+    await press(page, 'Open Blood test');
+    await expect(page.getByRole('img', { name: 'Blood test' })).toBeVisible();
+    await press(page, 'I stopped Metformin 500 mg');
+    await expect(page.getByText('Marked as stopped')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Privacy' }).click();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await signIn(page, phone);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await born('1976');
+    await press(page, 'Open');
+    await expect(page.getByText('This birth date does not fit.', { exact: false })).toBeVisible();
+    await shot(page, 'patient-door');
+    await born('1975');
+    await press(page, 'Open');
+    await expect(page.getByText('Sipho Khumalo').first()).toBeVisible();
 });

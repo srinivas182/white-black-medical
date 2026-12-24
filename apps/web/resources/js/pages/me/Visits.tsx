@@ -1,5 +1,5 @@
 import { visitStates } from '@bwm/domain/visit';
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { Building2, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, KeyRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
@@ -42,7 +42,7 @@ function Connect({ family, onBack }: { family: Named[]; onBack: () => void }) {
 }
 
 export default function Visits({ next, before, links, family }: { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[]; family: Named[] }) {
-    const [typing, setTyping] = useState(false);
+    const [typing, setTyping] = useState(usePage().url.includes('?code'));
     const first = next[0];
     const centres = new Set(links.map((l) => l.centre));
     const all = [...next, ...before].filter((v) => v.state !== 'cancelled');

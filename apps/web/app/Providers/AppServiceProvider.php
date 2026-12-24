@@ -66,6 +66,7 @@ final class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('own-visits', fn (Request $request): Limit => Limit::perHour(30)->by('visits:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.
         RateLimiter::for('connect', fn (Request $request): Limit => Limit::perHour(10)->by('connect:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));

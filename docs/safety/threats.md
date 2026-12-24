@@ -10,13 +10,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 4 | Test screens open on the live system | Off unless turned on, and tested | Built |
 | 5 | Known holes in packages | Checked on every change | Built |
 | 6 | Stolen password of staff | Authenticator app for all staff and HQ, asked again after 30 quiet minutes. No passwords to steal. New device warning and lost laptop button come in sprint 6 | Built, in part |
-| 7 | Lost or sold phone number of a patient | A new phone will ask for the birth date before any record opens | Before records open, sprint 5 |
+| 7 | Lost or sold phone number of a patient | Each new sign-in types a birth date before any page of the family opens. Five tries a day, wrong ones are in the history of the account | Built, tested. Somebody who knows the birth date gets in |
 | 8 | Staff look at records without a reason | Log that the app can only add to. Opening of records and alerts follow | Log built, rest sprint 6 |
 | 9 | Someone else gives consent | One-time code and photo match, or ID with a staff witness | Sprint 6, lawyer checks |
 | 10 | Bank details changed by a cheat | Two people, waiting time, message to the owner | Sprint 3 |
 | 11 | False payment message | Signed messages, amount checked, each handled once | Sprint 3 |
 | 12 | Health details in SMS, WhatsApp or notifications | Templates without health words | Sprint 3 |
-| 13 | Dangerous file upload | Type check, virus scan, private storage, links that end | Logos built (see 73). Files of patients: sprint 5 |
+| 13 | Dangerous file upload | Only pictures, drawn again by us, so nothing hidden stays. Private and locked. PDF is refused until there is a virus scan | Built, tested. Logos: see 73 |
 | 14 | Prescription copied or changed | Accredited signature, code used once | Sprint 7 |
 | 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
 | 16 | Data lost or locked by criminals | Backups that cannot be deleted, restore practised | Sprints 6 and 12 |
@@ -91,3 +91,9 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 85 | The desk learns values or treatments | Page and API are closed for them, the log names no values. Services on a bill can be seen | Built, tested |
 | 86 | Values get lost when two files are put together | They are found through the old file | Built, tested |
 | 87 | We use a medical scale without the right to | Source and licence are looked at before use. The South African Triage Scale is not in the code | A lawyer must confirm NEWS2 |
+| 88 | A parent reads what a child of 12 or older told a nurse in trust | From 12 years on, lines of a centre are not shown to another account. Counted each time from the birth date | Built, tested. **A health lawyer must confirm the age** |
+| 89 | Somebody makes a child younger to read more | A changed birth date or relation closes the lines of centres again until the desk gives a new code | Built, tested |
+| 90 | A photo tells where somebody lives | The hidden notes of the camera go on the phone, and again on our side | Built, tested |
+| 91 | Someone steals the disk with the papers | Each paper is locked with the key of the platform before it is written | Built, tested. The key itself: hosting |
+| 92 | A patient trusts the list of medicines too much | Page says that we do not check if they fit together, and that an empty list of allergies does not mean none | Built |
+| 93 | A nurse writes something that hurts the patient to read | Notes are not shown. The page tells the nurse what the patient can read | Built |

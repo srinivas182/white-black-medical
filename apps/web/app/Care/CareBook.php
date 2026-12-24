@@ -118,7 +118,13 @@ final readonly class CareBook
      */
     public static function files(Patient $patient): array
     {
-        return [$patient->id, ...array_values(array_map(strval(...), Patient::query()->withoutGlobalScope('real')->where('merged_into', $patient->id)->pluck('id')->all()))];
+        return self::filesOf($patient->id);
+    }
+
+    /** @return list<string> */
+    public static function filesOf(string $patientId): array
+    {
+        return [$patientId, ...array_values(array_map(strval(...), Patient::query()->withoutGlobalScope('real')->where('merged_into', $patientId)->pluck('id')->all()))];
     }
 
     /**

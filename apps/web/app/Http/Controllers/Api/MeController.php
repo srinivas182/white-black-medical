@@ -8,14 +8,15 @@ use App\Centres\Workplaces;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PersonRequest;
 use App\Identity\Family;
+use App\Passport\OwnRecords;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class MeController extends Controller
 {
-    public function people(Request $request, Family $family): JsonResponse
+    public function people(Request $request, Family $family, OwnRecords $records): JsonResponse
     {
-        return response()->json(['people' => $family->list($this->account($request))]);
+        return response()->json(['people' => $family->list($this->account($request)), 'records' => $records->count($this->account($request))]);
     }
 
     public function add(PersonRequest $request, Family $family): JsonResponse

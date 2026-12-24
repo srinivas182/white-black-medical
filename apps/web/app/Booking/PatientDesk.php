@@ -15,6 +15,7 @@ use App\Diary\VisitState;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
+use App\Passport\OwnRecords;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
 use App\Prices\Service;
@@ -23,7 +24,6 @@ use App\Privacy\ConsentBook;
 use App\Queue\PatientQueue;
 use App\Refusal;
 use App\Tenancy\CentreContext;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +36,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -150,16 +150,16 @@ final readonly class PatientDesk
     /** The patient is in the waiting room and types the number of today. */
     public function arrive(Account $account, string $linkId, string $visitId, string $code): void
     {
-        $this->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $code): void {
-            $this->queue->arrive($this->seen($link)->findOrFail($visitId), $code, $centre);
+        $this->files->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $code): void {
+            $this->queue->arrive($this->files->seen($link)->findOrFail($visitId), $code, $centre);
         });
     }
 
     /** @param  array{medicines: string, allergies: string, more: string}  $health */
     public function fill(Account $account, string $linkId, string $visitId, array $health): void
     {
-        $this->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $health): void {
-            $visit = $this->seen($link)->findOrFail($visitId);
+        $this->files->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $health): void {
+            $visit = $this->files->seen($link)->findOrFail($visitId);
 
             if (! in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true)) {
                 throw new Refusal('The visit has started. Tell the doctor or nurse.');
@@ -180,10 +180,10 @@ final readonly class PatientDesk
         $links = [];
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
-            $lines = $this->inside($link, function (Centre $centre, CareLink $link) use (&$links): array {
+            $lines = $this->files->inside($link, function (Centre $centre, CareLink $link) use (&$links): array {
                 $links[] = ['id' => $link->id, 'centre' => $this->looks->of($centre)->name(), 'person' => $link->person->first_name, 'checked' => $link->checked_at !== null];
 
-                return $this->seen($link)->with(['person', 'service'])->orderByDesc('starts_at')->limit(50)->get()->map(fn (Visit $v): array => $this->line($v, $centre, $link))->all();
+                return $this->files->seen($link)->with(['person', 'service'])->orderByDesc('starts_at')->limit(50)->get()->map(fn (Visit $v): array => $this->line($v, $centre, $link))->all();
             });
             $all = $all->concat($lines ?? []);
         }
@@ -215,8 +215,8 @@ final readonly class PatientDesk
         $all = [];
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->get() as $link) {
-            array_push($all, ...$this->inside($link, function (Centre $centre, CareLink $link): array {
-                $visits = $this->seen($link)->with(['person', 'service'])->orderBy('starts_at')->get();
+            array_push($all, ...$this->files->inside($link, function (Centre $centre, CareLink $link): array {
+                $visits = $this->files->seen($link)->with(['person', 'service'])->orderBy('starts_at')->get();
                 $forms = VisitForm::query()->whereIn('visit_id', $visits->modelKeys())->get()->keyBy('visit_id');
 
                 return array_values($visits->map(function (Visit $v) use ($centre, $link, $forms): array {
@@ -233,8 +233,8 @@ final readonly class PatientDesk
     /** @return array<string, mixed> */
     public function visit(Account $account, string $linkId, string $visitId): array
     {
-        return $this->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId): array {
-            $visit = $this->seen($link)->with(['person', 'service'])->findOrFail($visitId);
+        return $this->files->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId): array {
+            $visit = $this->files->seen($link)->with(['person', 'service'])->findOrFail($visitId);
             $settings = BookingSettings::current();
             $form = VisitForm::query()->where('visit_id', $visit->id)->first();
 
@@ -242,13 +242,17 @@ final readonly class PatientDesk
                 ...$this->line($visit, $centre, $link), 'staffId' => $visit->staff_member_id, 'serviceId' => $visit->service_id, 'phone' => $settings->phone, 'town' => $this->places->town($centre), 'checked' => $link->checked_at !== null,
                 'mayChange' => $visit->state === VisitState::Booked && $visit->link_id === $link->id && $this->inTime($visit, $settings), 'changeHours' => $settings->change_hours,
                 'checkIn' => $this->queue->checkIn($visit, $centre), 'queue' => $this->queue->place($visit, $centre),
-                'mayFill' => in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true), 'health' => $form?->health, 'emergency' => Country::of($centre->country)->emergency,
+                'mayFill' => in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true), 'health' => $form?->health, 'own' => $form === null ? $this->own->forForm($link->person_id) : null, 'emergency' => Country::of($centre->country)->emergency,
             ];
         }) ?? abort(404);
     }
 
-    /** With the code that the desk gives after looking at the ID. The birth date must fit too. */
-    public function connect(Account $account, string $personId, string $code): string
+    /**
+     * With the code that the desk gives after looking at the ID. The birth date must fit too.
+     *
+     * @return array{centre: string, all: bool} All: what the centre writes shows too, not only own bookings
+     */
+    public function connect(Account $account, string $personId, string $code): array
     {
         $person = $account->people()->findOrFail($personId);
         $found = DB::table('connect_codes')->where('fingerprint', IdentityCheck::fingerprint($code))->where('ends_at', '>', now())->first();
@@ -267,12 +271,12 @@ final readonly class PatientDesk
                 throw new Refusal('You have booked here before. Ask the desk to put both files together.');
             }
 
-            CareLink::query()->updateOrCreate(['person_id' => $person->id, 'for_centre_id' => $centre->id], ['patient_id' => $found->patient_id, 'checked_at' => now(), 'sees_all' => $person->relation === 'self' || ! $person->isAdult()]);
+            CareLink::query()->updateOrCreate(['person_id' => $person->id, 'for_centre_id' => $centre->id], ['patient_id' => $found->patient_id, 'checked_at' => now(), 'sees_all' => ! $person->keepsSecrets()]);
             DB::table('connect_codes')->where('fingerprint', $found->fingerprint)->delete();
         });
         $this->events->add($account, 'file_connected', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
-        return $this->looks->of($centre)->name();
+        return ['centre' => $this->looks->of($centre)->name(), 'all' => ! $person->keepsSecrets()];
     }
 
     /** @return array{link: string, id: string} */
@@ -284,7 +288,7 @@ final readonly class PatientDesk
     /** @param  callable(Visit, Centre, CareLink): void  $work */
     private function change(Account $account, string $linkId, string $visitId, callable $work): void
     {
-        $this->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $work): void {
+        $this->files->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $work): void {
             // What the desk has booked is changed by the desk.
             $visit = Visit::query()->where('link_id', $link->id)->lockForUpdate()->findOrFail($visitId);
             $settings = BookingSettings::current();
@@ -295,25 +299,6 @@ final readonly class PatientDesk
 
             $work($visit, $centre, $link);
         });
-    }
-
-    /**
-     * @template T
-     *
-     * @param  callable(Centre, CareLink): T  $work
-     * @return ?T Null: the centre is closed.
-     */
-    private function inside(CareLink $link, callable $work): mixed
-    {
-        $centre = Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->find($link->for_centre_id);
-
-        return $centre === null ? null : $this->context->run($centre->id, fn (): mixed => $work($centre, $link));
-    }
-
-    /** @return Builder<Visit> */
-    private function seen(CareLink $link): Builder
-    {
-        return Visit::query()->where('patient_id', $link->patient_id)->when(! $link->seesAll(), fn ($q) => $q->where('link_id', $link->id));
     }
 
     /** @return array<string, mixed> */

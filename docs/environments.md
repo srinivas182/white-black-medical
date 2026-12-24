@@ -7,6 +7,7 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Purpose | Every merged change | Release check, training, demos | Real centres |
 | Data | Made up | Made up | Real, never copied out |
 | Outside services | Test keys | Test keys | Live keys, from HQ |
+| Papers of patients (`PLATFORM_PAPERS_DISK`) | Own private store | Own private store | Own private store, in the country, with copies |
 | Test screens (`PLATFORM_DEMO`) | On, behind a password | On, behind a password | **Off** |
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |

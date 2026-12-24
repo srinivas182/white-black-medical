@@ -15,6 +15,11 @@ return [
      */
     'cell' => env('PLATFORM_CELL', 'za-1'),
 
+    /*
+     | Where photos of papers lie, locked. Many servers need a shared disk: s3.
+     */
+    'papers_disk' => env('PLATFORM_PAPERS_DISK', 'local'),
+
     'country' => env('PLATFORM_COUNTRY', 'ZA'),
 
     /*

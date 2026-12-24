@@ -87,9 +87,9 @@ final class VisitsController extends Controller
     public function connect(Request $request, PatientDesk $desk): RedirectResponse
     {
         $data = $request->validate(['who' => ['required', 'uuid'], 'code' => ['required', 'string', 'max:20']], ['who.*' => 'Choose who the file belongs to.', 'code.*' => 'Type the 8 numbers from the desk.']);
-        $centre = $desk->connect($this->account($request), $data['who'], $data['code']);
+        ['centre' => $centre, 'all' => $all] = $desk->connect($this->account($request), $data['who'], $data['code']);
 
-        return to_route('me.visits')->with('message', $this->done("{$centre} is connected", 'Visits that the desk books show here too.'));
+        return to_route('me.visits')->with('message', $this->done("{$centre} is connected", $all ? 'Visits, values and treatments show in the passport.' : 'You see what you booked. The rest is private: from 12 years on it belongs to the person.'));
     }
 
     /** @return array<string, mixed> */

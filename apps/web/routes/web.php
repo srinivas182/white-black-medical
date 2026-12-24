@@ -30,6 +30,8 @@ use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\Patient\DoorController;
+use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\VisitsController;
@@ -39,6 +41,7 @@ use App\Http\Controllers\TestPayController;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
+use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
@@ -70,27 +73,39 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SignInController::class, 'signOut']);
     Route::get('/start', [StartController::class, 'show'])->name('start');
-    Route::get('/me', [PeopleController::class, 'index'])->name('me');
-    Route::post('/me/people', [PeopleController::class, 'store']);
-    Route::put('/me/people/{person}', [PeopleController::class, 'update'])->whereUuid('person');
-    Route::get('/me/visits', [VisitsController::class, 'index'])->name('me.visits');
-    Route::get('/me/book', [VisitsController::class, 'places'])->name('me.places');
-    Route::get('/me/book/{centre}', [VisitsController::class, 'create'])->whereUuid('centre');
-    Route::post('/me/book/{centre}', [VisitsController::class, 'store'])->whereUuid('centre')->middleware('throttle:own-visits');
-    Route::post('/me/connect', [VisitsController::class, 'connect'])->middleware('throttle:connect');
-    Route::whereUuid(['link', 'id'])->prefix('/me/visits/{link}/{id}')->group(function (): void {
-        Route::get('/', [VisitsController::class, 'show'])->name('me.visit');
-        Route::get('/move', [VisitsController::class, 'edit']);
-        Route::put('/', [VisitsController::class, 'update'])->middleware('throttle:own-visits');
-        Route::post('/cancel', [VisitsController::class, 'cancel']);
-        Route::put('/form', [VisitsController::class, 'fill']);
-        Route::post('/arrive', [VisitsController::class, 'arrive'])->middleware('throttle:connect');
+    Route::get('/me/door', [DoorController::class, 'show'])->name('me.door');
+    Route::post('/me/door', [DoorController::class, 'open'])->middleware('throttle:sign-in');
+
+    Route::middleware(KnowThePerson::class)->group(function (): void {
+        Route::get('/me', [PeopleController::class, 'index'])->name('me');
+        Route::post('/me/people', [PeopleController::class, 'store']);
+        Route::put('/me/people/{person}', [PeopleController::class, 'update'])->whereUuid('person');
+        Route::get('/me/visits', [VisitsController::class, 'index'])->name('me.visits');
+        Route::get('/me/book', [VisitsController::class, 'places'])->name('me.places');
+        Route::get('/me/book/{centre}', [VisitsController::class, 'create'])->whereUuid('centre');
+        Route::post('/me/book/{centre}', [VisitsController::class, 'store'])->whereUuid('centre')->middleware('throttle:own-visits');
+        Route::post('/me/connect', [VisitsController::class, 'connect'])->middleware('throttle:connect');
+        Route::whereUuid(['link', 'id'])->prefix('/me/visits/{link}/{id}')->group(function (): void {
+            Route::get('/', [VisitsController::class, 'show'])->name('me.visit');
+            Route::get('/move', [VisitsController::class, 'edit']);
+            Route::put('/', [VisitsController::class, 'update'])->middleware('throttle:own-visits');
+            Route::post('/cancel', [VisitsController::class, 'cancel']);
+            Route::put('/form', [VisitsController::class, 'fill']);
+            Route::post('/arrive', [VisitsController::class, 'arrive'])->middleware('throttle:connect');
+        });
+        Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
+        Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
+        Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
+        Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
+        Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::get('/me/passport', [PassportController::class, 'index'])->name('me.passport');
+        Route::post('/me/passport/records', [PassportController::class, 'store']);
+        Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
+        Route::delete('/me/passport/records/{record}', [PassportController::class, 'destroy'])->whereUuid('record');
+        Route::post('/me/passport/papers', [PassportController::class, 'paper'])->middleware('throttle:papers');
+        Route::get('/me/passport/papers/{paper}', [PassportController::class, 'picture'])->whereUuid('paper');
+        Route::delete('/me/passport/papers/{paper}', [PassportController::class, 'removePaper'])->whereUuid('paper');
     });
-    Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
-    Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
-    Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
-    Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
-    Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
 
     Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
     Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');

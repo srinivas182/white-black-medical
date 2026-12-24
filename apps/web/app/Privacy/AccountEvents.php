@@ -45,6 +45,11 @@ final class AccountEvents
             'visit_moved' => "You moved a visit of {$d['person']} at {$d['centre']}",
             'visit_cancelled' => "You cancelled a visit of {$d['person']} at {$d['centre']}",
             'file_connected' => "You connected the file of {$d['person']} at {$d['centre']}",
+            'record_added' => "You wrote down {$d['kind']} for {$d['person']}",
+            'record_deleted' => "You deleted {$d['kind']}",
+            'paper_added' => "You added a paper for {$d['person']}",
+            'paper_deleted' => 'You deleted a paper',
+            'door_wrong' => 'Somebody typed a wrong birth date',
             default => $e->action,
         };
     }

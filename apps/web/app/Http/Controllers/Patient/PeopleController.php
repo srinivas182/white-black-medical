@@ -8,6 +8,7 @@ use App\Booking\PatientDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PersonRequest;
 use App\Identity\Family;
+use App\Passport\OwnRecords;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,9 +16,9 @@ use Inertia\Response;
 
 final class PeopleController extends Controller
 {
-    public function index(Request $request, Family $family, PatientDesk $desk): Response
+    public function index(Request $request, Family $family, PatientDesk $desk, OwnRecords $records): Response
     {
-        return Inertia::render('Me', ['people' => $family->list($this->account($request)), 'visits' => $desk->visits($this->account($request))['next']]);
+        return Inertia::render('Me', ['people' => $family->list($this->account($request)), 'visits' => $desk->visits($this->account($request))['next'], 'records' => $records->count($this->account($request))]);
     }
 
     public function store(PersonRequest $request, Family $family): RedirectResponse

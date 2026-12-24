@@ -42,7 +42,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits }: { people: Person[]; visits: MyVisit[] }) {
+export default function Me({ people, visits, records }: { people: Person[]; visits: MyVisit[]; records: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -62,7 +62,7 @@ export default function Me({ people, visits }: { people: Person[]; visits: MyVis
                         { area: 'centres', icon: Users, value: String(people.length), label: 'People', note: 'Under your number' },
                         { area: 'support', icon: Baby, value: String(children), label: 'Children', note: 'You decide for them' },
                         { area: 'store', icon: CalendarDays, value: String(visits.length), label: 'Visits', note: visits.length ? 'Coming up' : 'None booked' },
-                        { area: 'control', icon: FileText, value: '0', label: 'Records', note: 'Open in sprint 5' },
+                        { area: 'control', icon: FileText, value: String(records), label: 'In your passport', note: records ? 'Written or added by you' : 'Add medicines and papers' },
                     ]} />
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{look[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
