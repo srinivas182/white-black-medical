@@ -151,6 +151,25 @@ test('care app: register a patient, warning for a double', async ({ page }) => {
     await shot(page, 'care-double');
     await press(page, 'Yes, open this file');
     await expect(page.getByText('7503305044089')).toBeVisible();
+
+    await press(page, 'Make a bill');
+    await press(page, 'Make the bill');
+    await expect(page.getByText('Choose at least one service.')).toBeVisible();
+    await press(page, 'Add Doctor visit');
+    await press(page, 'Add Injection');
+    await page.getByLabel('Discount in rand or %').fill('10%');
+    await page.getByLabel('Reason for the discount').fill('Pensioner');
+    await expect(page.getByText('R603', { exact: true })).toBeVisible();
+    await shot(page, 'care-new-bill');
+    await press(page, 'Make the bill');
+    await expect(page.getByText('R603 to pay')).toBeVisible();
+    await press(page, 'Cash');
+    await shot(page, 'care-bill');
+    await press(page, 'Save the payment');
+    await expect(page.getByText('Paid in full')).toBeVisible();
+    await press(page, 'All bills');
+    await expect(page.getByText('How it came in today')).toBeVisible();
+    await shot(page, 'care-bills');
 });
 
 test('care app: a patient without a workplace gets a kind answer', async ({ page }) => {

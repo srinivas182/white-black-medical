@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Centre\ActivityController;
+use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
@@ -56,6 +57,16 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/patients/find', [PatientsController::class, 'find']);
             Route::get('/patients/{patient}', [PatientsController::class, 'show'])->whereUuid('patient')->name('patient');
             Route::put('/patients/{patient}', [PatientsController::class, 'update'])->whereUuid('patient');
+            Route::get('/bills', [BillsController::class, 'index'])->name('bills');
+            Route::put('/bills/settings', [BillsController::class, 'settings']);
+            Route::get('/patients/{patient}/bill', [BillsController::class, 'create'])->whereUuid('patient');
+            Route::post('/patients/{patient}/bill', [BillsController::class, 'store'])->whereUuid('patient');
+            Route::get('/bills/{bill}', [BillsController::class, 'show'])->whereUuid('bill')->name('bill');
+            Route::get('/bills/{bill}/paper', [BillsController::class, 'paper'])->whereUuid('bill');
+            Route::post('/bills/{bill}/payments', [BillsController::class, 'pay'])->whereUuid('bill');
+            Route::post('/bills/{bill}/payments/{payment}/undo', [BillsController::class, 'undo'])->whereUuid(['bill', 'payment']);
+            Route::post('/bills/{bill}/cancel', [BillsController::class, 'cancel'])->whereUuid('bill');
+            Route::post('/discounts/{discount}', [BillsController::class, 'decide'])->whereUuid('discount');
             Route::get('/prices', [PricesController::class, 'index'])->name('prices');
             Route::post('/prices/services', [PricesController::class, 'store']);
             Route::post('/prices/starter', [PricesController::class, 'starter']);

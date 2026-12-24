@@ -50,13 +50,15 @@ function Frame({ labels, series, format = String, axis = format, label, scale, c
     const [ref, w] = useWidth();
     const [at, setAt] = useState<number | null>(null);
     const n = labels.length;
-    const band = (w - pad.left - pad.right) / n;
+    // Room for the longest number on the axis, such as R12 500.
+    const left = Math.max(pad.left, 14 + 8 * Math.max(...scale.map((t) => axis(t).length)));
+    const band = (w - left - pad.right) / n;
     const lo = scale[0] ?? 0;
     const top = scale.at(-1) ?? 1;
-    const x = (i: number) => pad.left + band * (i + 0.5);
+    const x = (i: number) => left + band * (i + 0.5);
     const y = (v: number) => pad.top + (H - pad.top - pad.bottom) * (1 - (v - lo) / (top - lo));
     const point = (e: PointerEvent<SVGSVGElement>) => {
-        const i = Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - pad.left) / band);
+        const i = Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - left) / band);
         setAt(i >= 0 && i < n ? i : null);
     };
     const keys = (e: KeyboardEvent) => {
@@ -66,22 +68,22 @@ function Frame({ labels, series, format = String, axis = format, label, scale, c
         else return;
         e.preventDefault();
     };
-    const every = Math.ceil(n / Math.max(1, Math.floor((w - pad.left - pad.right) / 46)));
+    const every = Math.ceil(n / Math.max(1, Math.floor((w - left - pad.right) / 46)));
     return (
         <div ref={ref} className="relative w-full">
             <svg width={w} height={H} className="block max-w-full" role="img" tabIndex={0} aria-label={`${label}. Use the left and right arrow keys to read each value.`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={keys}>
                 {scale.map((t) => (
                     <g key={t}>
-                        <line x1={pad.left} x2={w - pad.right} y1={y(t)} y2={y(t)} stroke={ink.line} />
-                        <text x={pad.left - 8} y={y(t) + 5} textAnchor="end" className="fill-mute text-[13px]">{axis(t)}</text>
+                        <line x1={left} x2={w - pad.right} y1={y(t)} y2={y(t)} stroke={ink.line} />
+                        <text x={left - 8} y={y(t) + 5} textAnchor="end" className="fill-mute text-[13px]">{axis(t)}</text>
                     </g>
                 ))}
                 {labels.map((l, i) => i % every === 0 && <text key={l} x={x(i)} y={H - 7} textAnchor="middle" className="fill-mute text-[13px]">{l}</text>)}
                 {children({ x, y, band, at, w })}
                 {target && (
                     <g>
-                        <line x1={pad.left} x2={w - pad.right} y1={y(target.value)} y2={y(target.value)} stroke={ink.mute} strokeWidth={1.5} strokeDasharray="6 4" />
-                        <text x={pad.left + 6} y={y(target.value) + 17} className="fill-ink text-[13px] font-semibold">{target.name} {format(target.value)}</text>
+                        <line x1={left} x2={w - pad.right} y1={y(target.value)} y2={y(target.value)} stroke={ink.mute} strokeWidth={1.5} strokeDasharray="6 4" />
+                        <text x={left + 6} y={y(target.value) + 17} className="fill-ink text-[13px] font-semibold">{target.name} {format(target.value)}</text>
                     </g>
                 )}
             </svg>
@@ -176,7 +178,7 @@ export function BarList({ rows, format = String }: { rows: { name: string; value
                     </div>
                     <svg width="100%" height="14" aria-hidden className="block">
                         <rect width="100%" height="14" rx="4" fill={ink.line} opacity="0.55" />
-                        <rect width={`${(r.value / max) * 100}%`} height="14" rx="4" fill={chart[0]} />
+                        <rect width={`${(Math.max(0, r.value) / max) * 100}%`} height="14" rx="4" fill={chart[0]} />
                     </svg>
                 </li>
             ))}

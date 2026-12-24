@@ -30,3 +30,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 24 | Two files for one person, so an allergy is missed | Same ID number is stopped, a look-alike needs an answer that is logged | Built |
 | 25 | Staff look at files out of curiosity | Only roles that need it, each opening is logged and shown on the file | Built, alerts later |
 | 26 | A centre finds out that a person uses the platform elsewhere | No hint at registration, marks of two centres cannot be compared | Built |
+| 27 | Staff take cash and hide it by changing a bill | Bills and payments cannot be changed in the database, undo needs a manager and a reason, all in the log, cash of today on the screen | Built, cash-up per person later |
+| 28 | Discounts for friends | Limit set by the owner, above it a yes from a manager, reason on the bill | Built |
+| 29 | Somebody changes the bank account on the bills | Only the owner, second step, a line in the log | Built, a message to the owner comes with sprint 3 |
+| 30 | A second tap or a slow line makes a bill or payment twice | Each has a key that works once | Built |

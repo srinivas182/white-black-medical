@@ -11,7 +11,7 @@ export function BarList({ rows, format = String }: { rows: { name: string; value
             {rows.map((r) => (
                 <View key={r.name} accessible accessibilityLabel={`${r.name}: ${format(r.value)}`} style={{ gap: 5 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}><T style={{ flexShrink: 1 }}>{r.name}</T><T look="head">{format(r.value)}</T></View>
-                    <View style={{ height: 14, borderRadius: 4, backgroundColor: '#eef1f7' }}><View style={{ height: 14, borderRadius: 4, width: `${(r.value / max) * 100}%`, backgroundColor: chart[0] }} /></View>
+                    <View style={{ height: 14, borderRadius: 4, backgroundColor: '#eef1f7' }}><View style={{ height: 14, borderRadius: 4, width: `${(Math.max(0, r.value) / max) * 100}%`, backgroundColor: chart[0] }} /></View>
                 </View>
             ))}
         </View>

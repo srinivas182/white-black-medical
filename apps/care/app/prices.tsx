@@ -2,9 +2,8 @@ import { Field, Panel, Screen, T, useLoad } from '@bwm/mobile';
 import { ink } from '@bwm/design';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { money } from '../patient-words';
 import { useWork } from '../work';
-
-const money = (cents: number | null) => (cents === null ? 'Not set' : `R${String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+$)/g, ' ')}${cents % 100 ? `,${String(cents % 100).padStart(2, '0')}` : ''}`);
 
 export default function Prices() {
     const { place, leave, askAgain } = useWork();

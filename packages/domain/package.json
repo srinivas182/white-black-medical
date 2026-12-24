@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./roles.json": "./roles.json",
-    "./id-number": "./src/id-number.ts"
+    "./id-number": "./src/id-number.ts",
+    "./bill": "./src/bill.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
