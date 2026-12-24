@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { DoorOpen, ListPlus, Pencil, Percent, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { DoorOpen, Eye, HeartPulse, ListPlus, Pencil, Percent, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -10,6 +10,9 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
     'team.stopped': { icon: UserX, area: 'store', say: (d) => `stopped the access of ${d.person}` },
     'team.returned': { icon: UserRoundCheck, area: 'money', say: (d) => `let ${d.person} back in` },
+    'patient.registered': { icon: HeartPulse, area: 'store', say: (d) => `registered ${d.person}${d.not_same && d.not_same !== '0' ? ', after a warning for a double' : ''}` },
+    'patient.corrected': { icon: Pencil, area: 'control', say: (d) => `corrected the ${d.what} of ${d.person}` },
+    'patient.opened': { icon: Eye, area: 'centres', say: (d) => `opened the file of ${d.person}` },
     'price.set': { icon: Wallet, area: 'money', say: (d) => `set the ${d.payer} of ${d.service}${d.person ? ` for ${d.person}` : ''} ${d.before ? `from ${d.before} ` : ''}to ${d.now}, starting ${d.from}` },
     'price.raised': { icon: TrendingUp, area: 'money', say: (d) => `changed ${d.count} prices by ${d.percent}%, starting ${d.from}` },
     'price.vat': { icon: Percent, area: 'setup', say: (d) => `set VAT to ${d.now}` },

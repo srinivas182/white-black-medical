@@ -38,6 +38,8 @@ final readonly class MyData
                 'person' => $names[$c->person_id], 'question' => $titles[$c->purpose] ?? $c->purpose, 'answer' => $c->answer ? 'yes' : 'no', 'words' => $c->text_version, 'at' => $c->created_at->setTimezone('Africa/Johannesburg')->format('Y-m-d H:i'),
             ])->all(),
             'workplaces' => array_column($this->workplaces->of($account), 'name'),
+            // A file at a centre is not linked to an account: a phone number alone does not prove who somebody is.
+            'centre_files' => 'A medical centre keeps its own file of its patients. Ask the centre for a copy. Linking it to this account comes later, and only with your yes.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),
         ];
     }

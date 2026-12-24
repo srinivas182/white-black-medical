@@ -1,0 +1,60 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { fits } from './checks';
+import { done, looksRight, menu, number, setUpSecondStep, signIn } from './people';
+
+test('reception registers a patient, and a double gets a warning', async ({ page }) => {
+    test.setTimeout(90_000);
+    const phone = number();
+    execFileSync('php', ['artisan', 'demo:centre', phone]);
+    await signIn(page, phone);
+    await page.getByRole('button', { name: /Sunrise/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /Sunrise/ }).click();
+    await menu(page, 'Patients');
+    await expect(page.getByText('Kagiso Molefe').filter({ visible: true })).toBeVisible();
+    await looksRight(page, 'patients');
+
+    await page.getByRole('button', { name: 'Register a patient' }).click();
+    await page.getByLabel('ID number').fill('7503305044098');
+    await page.getByLabel('First name').fill('Sizwe');
+    await page.getByLabel('Last name').fill('Mthembu');
+    await page.getByLabel('Birth date').fill('1975-03-30');
+    await page.getByRole('button', { name: 'Male', exact: true }).click();
+    await page.getByRole('button', { name: /^Medical aid/ }).click();
+    await page.getByLabel('Medical aid', { exact: true }).fill('Bonitas');
+    await page.getByLabel('Member number').fill('4410022');
+    await page.getByRole('button', { name: 'Register', exact: true }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'typing mistake' })).toBeVisible();
+    await page.getByLabel('ID number').fill('750330 5044 08 9');
+    await expect(page.getByText('Birth date and sex are filled in')).toBeVisible();
+    await expect(page.getByText('typing mistake')).toHaveCount(0);
+    await looksRight(page, 'patients-register');
+    await page.getByRole('button', { name: 'Register', exact: true }).click();
+    await expect(done(page)).toContainText('Sizwe Mthembu is registered');
+    await looksRight(page, 'patient');
+
+    await page.getByRole('button', { name: 'All patients' }).click();
+    await page.getByRole('button', { name: 'Register a patient' }).click();
+    await page.getByRole('button', { name: 'No ID now' }).click();
+    await page.getByLabel('First name').fill('Siswe');
+    await page.getByLabel('Last name').fill('Mthembu');
+    await page.getByLabel('Birth date').fill('1975-03-30');
+    await page.getByRole('button', { name: 'Male', exact: true }).click();
+    await page.getByRole('button', { name: /^The patient/ }).click();
+    await page.getByRole('button', { name: 'Register', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Is this the same person?' })).toBeVisible();
+    await looksRight(page, 'patients-double');
+    await page.getByRole('button', { name: 'Larger text' }).click();
+    await fits(page);
+    await page.getByRole('button', { name: 'No, this is somebody else' }).click();
+    await expect(done(page)).toContainText('Siswe Mthembu is registered');
+
+    await menu(page, 'Patients');
+    await page.getByLabel('Name, phone, ID or file number').fill('mthem');
+    await page.getByRole('button', { name: 'Find' }).click();
+    await expect(page.getByRole('heading', { name: 'Found for "mthem"' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Open the file of/ }).filter({ visible: true })).toHaveCount(2);
+    expect(page.url()).not.toContain('mthem');
+    await fits(page);
+});

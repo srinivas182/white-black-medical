@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\HomeController;
+use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\DemoController;
@@ -50,6 +51,11 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/patients', [PatientsController::class, 'index'])->name('patients');
+            Route::post('/patients', [PatientsController::class, 'store']);
+            Route::post('/patients/find', [PatientsController::class, 'find']);
+            Route::get('/patients/{patient}', [PatientsController::class, 'show'])->whereUuid('patient')->name('patient');
+            Route::put('/patients/{patient}', [PatientsController::class, 'update'])->whereUuid('patient');
             Route::get('/prices', [PricesController::class, 'index'])->name('prices');
             Route::post('/prices/services', [PricesController::class, 'store']);
             Route::post('/prices/starter', [PricesController::class, 'starter']);

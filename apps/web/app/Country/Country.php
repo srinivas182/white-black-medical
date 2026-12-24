@@ -10,7 +10,10 @@ use RuntimeException;
 /** Rules that differ per country, read from packages/domain/countries.json. Nothing of this is fixed in the code. */
 final readonly class Country
 {
-    /** @param  list<array{from: string, basisPoints: int}>  $vatRates */
+    /**
+     * @param  list<array{from: string, basisPoints: int}>  $vatRates
+     * @param  list<string>  $medicalAids  Suggestions only. People can type another name.
+     */
     private function __construct(
         public string $code,
         public string $sign,
@@ -18,6 +21,7 @@ final readonly class Country
         public string $vatNumber,
         public string $vatNumberHint,
         private array $vatRates,
+        public array $medicalAids,
     ) {}
 
     public static function of(string $code): self
@@ -26,7 +30,7 @@ final readonly class Country
 
         foreach (json_decode((string) $json, true, flags: JSON_THROW_ON_ERROR) as $c) {
             if ($c['code'] === $code) {
-                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates']);
+                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids']);
             }
         }
 

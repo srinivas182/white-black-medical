@@ -1,13 +1,14 @@
 import { router } from '@inertiajs/react';
-import { History, Sun, Users, Wallet } from 'lucide-react';
+import { HeartPulse, History, Sun, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-type Key = 'home' | 'prices' | 'team' | 'activity';
-const paths: Record<Key, string> = { home: '/centre', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity' };
+type Key = 'home' | 'patients' | 'prices' | 'team' | 'activity';
+const paths: Record<Key, string> = { home: '/centre', patients: '/centre/patients', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity' };
 const help = [
+    { question: 'The patient has no ID with them', answer: 'Choose "No ID now". Name and birth date are enough. Add the number at the next visit.' },
     { question: 'How do I add someone?', answer: 'Open Team, tap Invite, type the name and phone number, and choose the role.' },
     { question: 'Someone left. What now?', answer: 'Open Team and tap Stop access. It ends at once on every device. The log stays.' },
     { question: 'Can HQ see our records?', answer: 'No. HQ sees the name and package of your centre, nothing inside.' },
@@ -17,6 +18,7 @@ const help = [
 export function CentreShell({ at, title, frame, children }: { at: Key; title: string; frame: CentreFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [
         { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
+        ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
         { key: 'prices', label: 'Prices', icon: Wallet, area: 'money' },
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),

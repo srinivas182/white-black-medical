@@ -103,3 +103,15 @@ it('answers privacy questions on the phone', function (): void {
     fresh();
     $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();
 });
+
+it('registers, finds and corrects a patient on the phone', function (): void {
+    $centre = openCentre('Sunrise', '0821111111');
+    $me = workPhoneOf('0821111111');
+    $base = "/api/v1/centres/{$centre->id}/patients";
+    $new = ['first_name' => 'Sipho', 'last_name' => 'Khumalo', 'birth_date' => '1975-03-30', 'sex' => 'male', 'id_kind' => 'za', 'id_number' => '7503305044089', 'payer' => 'cash'];
+    $id = $this->postJson($base, $new, $me)->assertCreated()->assertJsonPath('patient.name', 'Sipho Khumalo')->json('patient.id');
+    $this->postJson($base, $new, $me)->assertConflict()->assertJsonPath('code', 'doubles')->assertJsonPath('doubles.0.id', $id);
+    $this->postJson("{$base}/find", ['find' => 'khum'], $me)->assertOk()->assertJsonCount(1, 'patients')->assertJsonPath('numbers.all', 1);
+    $this->putJson("{$base}/{$id}", [...$new, 'phone' => '0825550101'], $me)->assertOk()->assertJsonPath('patient.phone', '+27825550101');
+    $this->getJson("{$base}/{$id}", $me)->assertOk()->assertJsonPath('patient.number', 1);
+});

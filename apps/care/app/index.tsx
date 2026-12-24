@@ -11,7 +11,7 @@ export default function MyDay() {
         { icon: Users, area: 'support', label: 'Team', done: home.team.active + home.team.invited > 1 },
         { icon: Wallet, area: 'store', label: 'Prices', done: home.hasPrices },
         { icon: CalendarDays, area: 'control', label: 'Diary', done: false },
-        { icon: HeartPulse, area: 'centres', label: 'First patient', done: false },
+        { icon: HeartPulse, area: 'centres', label: 'First patient', done: home.patients > 0 },
     ] as const;
     return (
         <Screen under={home.centre.name} title="My day" message={message} busy={busy} again={again}>
@@ -22,7 +22,9 @@ export default function MyDay() {
             </Panel>
             <Tiles tiles={[
                 { area: 'support', icon: Users, value: String(home.team.active), label: 'People working', note: 'With access now' },
-                { area: 'store', icon: MailOpen, value: String(home.team.invited), label: 'Invited', note: 'Not signed in yet' },
+                home.can.patients
+                    ? { area: 'store', icon: HeartPulse, value: String(home.patients), label: 'Patients', note: 'In your files' }
+                    : { area: 'store', icon: MailOpen, value: String(home.team.invited), label: 'Invited', note: 'Not signed in yet' },
                 { area: 'control', icon: ShieldCheck, value: 'On', label: 'Second step', note: 'Asked again each shift' },
                 { area: 'money', icon: Package, value: home.centre.package, label: 'Package' },
             ]} />

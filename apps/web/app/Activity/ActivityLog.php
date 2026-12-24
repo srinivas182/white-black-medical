@@ -11,10 +11,11 @@ use Illuminate\Support\Facades\DB;
 final class ActivityLog
 {
     /** @param  array<string, string>  $details */
-    public function centre(?StaffMember $by, string $action, array $details = [], string $actor = 'Black and White Medicals'): void
+    public function centre(?StaffMember $by, string $action, array $details = [], string $actor = 'Black and White Medicals', ?string $patientId = null): void
     {
         Activity::create([
             'staff_member_id' => $by?->id,
+            'patient_id' => $patientId,
             'actor' => $by !== null ? $by->name : $actor,
             'action' => $action,
             'details' => $details,

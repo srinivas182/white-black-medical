@@ -16,14 +16,28 @@ export interface ActivityLine { id: number; actor: string; action: string; detai
 export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean };
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
+    patients: number;
     hasPrices: boolean;
     week: { labels: string[]; values: number[] } | null;
     latest: ActivityLine[];
 }
 export interface PricedService { id: string; name: string; kind: string; minutes: number; cash: number | null; medicalAid: number | null }
+
+export interface PatientLine { id: string; number: number; name: string; birthDate: string; age: number; payer: 'cash' | 'medical_aid'; phone: string | null }
+export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
+export interface PatientFile extends PatientLine {
+    firstName: string; lastName: string; sex: 'female' | 'male' | 'other'; idKind: 'za' | 'passport' | 'none'; idNumber: string | null;
+    medicalAid: MedicalAid | null; since: string; looks: ActivityLine[];
+}
+export interface PatientNumbers { all: number; week: number; medicalAid: number; noId: number; seconds: number | null; days: { labels: string[]; values: number[] } }
+export interface NewPatient {
+    first_name: string; last_name: string; birth_date: string; sex: string; id_kind: string; id_number: string; phone: string; payer: string;
+    scheme: string; plan: string; member: string; dependant: string; seconds?: number; /** Shown as a possible double, and somebody else. */ not_same?: string[];
+}
+export interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
 
 /** Something the server or the network said no to, already in words for the screen. */
 export class ApiError extends Error {
@@ -32,6 +46,8 @@ export class ApiError extends Error {
         readonly shown: Message,
         readonly fields: Record<string, string> = {},
         readonly code?: string,
+        /** Patients who may be the same person. */
+        readonly doubles: Double[] = [],
     ) {
         super(shown.text);
     }
@@ -64,7 +80,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         }
 
         if (response.status === 204) return undefined as T;
-        const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string } | null;
+        const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string; doubles?: Double[] } | null;
         if (response.ok && data) return data as T;
 
         if (response.status === 422 && data?.errors) {
@@ -73,7 +89,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         }
         if (response.status === 401) throw new ApiError(401, { kind: 'stopped', title: 'Sign in again', text: 'Your sign-in on this phone has ended.' });
         if (response.status === 429) throw new ApiError(429, { kind: 'stopped', title: 'One moment', text: 'That was very often. Try again in a minute.' });
-        if (data?.message && typeof data.message === 'object') throw new ApiError(response.status, data.message, {}, data.code);
+        if (data?.message && typeof data.message === 'object') throw new ApiError(response.status, data.message, {}, data.code, data.doubles);
         throw new ApiError(response.status, failed('Something went wrong on our side', 'Nothing is lost. Try again in a minute.'));
     }
 
@@ -94,6 +110,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         checkSecondStep: (code: string) => call<{ ok: true }>('POST', '/second-step', { code }),
         arrive: (centre: string) => call<CentreHome>('POST', `/centres/${centre}/arrive`, {}),
         home: (centre: string) => call<CentreHome>('GET', `/centres/${centre}/home`),
+        findPatients: (centre: string, find: string) => call<{ patients: PatientLine[]; numbers: PatientNumbers; medicalAids: string[] }>('POST', `/centres/${centre}/patients/find`, { find }),
+        patient: (centre: string, id: string) => call<{ patient: PatientFile }>('GET', `/centres/${centre}/patients/${id}`),
+        registerPatient: (centre: string, patient: NewPatient) => call<{ patient: PatientFile }>('POST', `/centres/${centre}/patients`, patient),
+        correctPatient: (centre: string, id: string, patient: NewPatient) => call<{ patient: PatientFile }>('PUT', `/centres/${centre}/patients/${id}`, patient),
         prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
     };
 }

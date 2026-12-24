@@ -12,6 +12,9 @@ use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Patients\PatientBook;
+use App\Patients\PatientDetails;
+use App\Patients\SouthAfricanId;
 use App\Prices\Payer;
 use App\Prices\PriceBook;
 use App\Prices\Service;
@@ -26,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
-    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices): int
+    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices, PatientBook $patients): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -34,17 +37,17 @@ final class MakeDemoCentre extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($opener, $context, $team, $prices): void {
+        DB::transaction(function () use ($opener, $context, $team, $prices, $patients): void {
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
-            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices));
+            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients));
         });
         $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
 
         return self::SUCCESS;
     }
 
-    private function fill(Centre $centre, Team $team, PriceBook $prices): void
+    private function fill(Centre $centre, Team $team, PriceBook $prices, PatientBook $patients): void
     {
         $owner = StaffMember::query()->sole();
         $owner->update(['roles' => ['centre-owner', 'doctor-and-solo-gp']]);
@@ -66,5 +69,22 @@ final class MakeDemoCentre extends Command
             $prices->set($service, Payer::Cash, $amounts[$name][0] * 100, $today, null, $country, $owner);
             $prices->set($service, Payer::MedicalAid, $amounts[$name][1] * 100, $today, null, $country, $owner);
         }
+
+        $people = [['Sipho', 'Khumalo', '1975-03-30', 'male', 'Discovery Health', 6], ['Lerato', 'Khumalo', '1978-08-14', 'female', 'Discovery Health', 6], ['Johan', 'Botha', '1961-11-02', 'male', null, 4], ['Ayesha', 'Patel', '1990-01-25', 'female', 'Bonitas', 3], ['Nomsa', 'Dlamini', '1984-06-09', 'female', null, 1], ['Kagiso', 'Molefe', '2001-12-17', 'male', null, 0]];
+
+        foreach ($people as $i => [$first, $last, $born, $sex, $scheme, $daysAgo]) {
+            $aid = $scheme === null ? null : ['scheme' => $scheme, 'plan' => '', 'member' => (string) (40_000_000 + $i), 'dependant' => '00'];
+            $patient = $patients->register(new PatientDetails($first, $last, $born, $sex, 'za', $this->madeUpId($born, $sex, $i), '+2772555010'.$i, $aid === null ? 'cash' : 'medical_aid', $aid), [], 38 + $i * 4, $owner);
+            $patient->forceFill(['created_at' => now()->subDays($daysAgo)])->saveQuietly();
+        }
+    }
+
+    private function madeUpId(string $born, string $sex, int $i): string
+    {
+        $start = substr(str_replace('-', '', $born), 2).($sex === 'female' ? '000' : '500').$i.'08';
+
+        for ($check = 0; $check < 9 && ! SouthAfricanId::isValid($start.$check); $check++);
+
+        return $start.$check;
     }
 }

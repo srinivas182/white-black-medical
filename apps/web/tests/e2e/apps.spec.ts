@@ -107,6 +107,52 @@ test('care app: second step, my day and prices', async ({ page }) => {
     await shot(page, 'care-prices');
 });
 
+test('care app: register a patient, warning for a double', async ({ page }) => {
+    test.setTimeout(60_000);
+    const phone = number();
+    const centre = `Sunrise ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Patients' }).click();
+    await expect(page.getByText('Kagiso Molefe')).toBeVisible();
+    await shot(page, 'care-patients');
+    await press(page, 'Register a patient');
+    await press(page, 'Register');
+    await expect(page.getByText('Type the first name.').first()).toBeVisible();
+    await page.getByLabel('ID number').fill('7503305044089');
+    await expect(page.getByText('The number is right.', { exact: false })).toBeVisible();
+    await expect(page.getByLabel('Year')).toHaveValue('1975');
+    await page.getByLabel('First name').fill('Sizwe');
+    await page.getByLabel('Last name').fill('Mthembu');
+    await press(page, 'The patient, Cash, card or bank transfer');
+    await expect(page.getByText('Type the first name.')).toHaveCount(0);
+    await shot(page, 'care-register');
+    await press(page, 'Register');
+    await expect(page.getByText('Sizwe Mthembu is registered')).toBeVisible();
+    await shot(page, 'care-patient');
+
+    await press(page, 'All patients');
+    await press(page, 'Register a patient');
+    await press(page, 'No ID now');
+    await page.getByLabel('First name').fill('Siswe');
+    await page.getByLabel('Last name').fill('Mthembu');
+    await page.getByLabel('Day', { exact: true }).fill('30');
+    await page.getByLabel('Month').fill('3');
+    await page.getByLabel('Year').fill('1975');
+    await press(page, /^Male$/);
+    await press(page, 'The patient, Cash, card or bank transfer');
+    await press(page, 'Register');
+    await expect(page.getByText('Is this the same person?')).toBeVisible();
+    await shot(page, 'care-double');
+    await press(page, 'Yes, open this file');
+    await expect(page.getByText('7503305044089')).toBeVisible();
+});
+
 test('care app: a patient without a workplace gets a kind answer', async ({ page }) => {
     await page.goto('http://localhost:8092');
     await signIn(page, number());

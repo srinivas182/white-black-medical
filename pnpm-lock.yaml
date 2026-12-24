@@ -27,6 +27,9 @@ importers:
       '@bwm/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@bwm/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@bwm/mobile':
         specifier: workspace:*
         version: link:../../packages/mobile
@@ -164,6 +167,9 @@ importers:
       '@bwm/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@bwm/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@fontsource-variable/atkinson-hyperlegible-next':
         specifier: ^5.2.0
         version: 5.3.1
@@ -238,7 +244,14 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4))
 
-  packages/domain: {}
+  packages/domain:
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4))
 
   packages/mobile:
     dependencies:

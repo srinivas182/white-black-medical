@@ -13,14 +13,14 @@ import { useSession } from './session';
 
 export const useDesignFonts = (): boolean => { const [ready, failed] = useFonts({ Gabarito_700Bold, AtkinsonHyperlegibleNext_400Regular, AtkinsonHyperlegibleNext_600SemiBold }); return ready || failed !== null; };
 
-export interface MenuItem { path: '/' | `/${string}`; label: string; icon: LucideIcon; area: Area }
+export interface MenuItem { path: '/' | `/${string}`; /** Screens that belong to this menu. */ also?: readonly string[]; label: string; icon: LucideIcon; area: Area }
 
 /** The white bar at the thumb. Everything else is the open screen. */
 export function Frame({ menu, children }: { menu: MenuItem[]; children: ReactNode }) {
     const at = usePathname();
     const router = useRouter();
     const edge = useSafeAreaInsets();
-    const open = menu.find((m) => m.path === at) ?? menu[0];
+    const open = menu.find((m) => m.path === at || m.also?.includes(at)) ?? menu[0];
     return (
         <AreaContext value={open?.area ?? 'day'}>
             <View style={{ flex: 1, backgroundColor: '#fff' }}>
