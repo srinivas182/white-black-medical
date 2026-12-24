@@ -9,3 +9,4 @@ Schedule::command('payments:watch')->everyFiveMinutes()->withoutOverlapping()->o
 Schedule::command('money:changes')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('invoices:make')->dailyAt('06:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('licences:remind')->dailyAt('09:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+Schedule::command('invoices:remind')->dailyAt('09:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();

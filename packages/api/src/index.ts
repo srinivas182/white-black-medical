@@ -129,7 +129,7 @@ export interface NewRecord { who: string; kind: 'medicine' | 'allergy'; name: st
 export interface CarePage {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean; asksPregnancy: boolean };
     visit: { id: string; state: VisitState; /** The bill is made already. */ billed: boolean } | null; told: Health | null; place: { id: string; number: number; urgency: Urgency; because: string | null } | null;
-    sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: { on: boolean; words: Record<string, string>; fromAge: number; source: string };
+    sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: { on: boolean; /** Tried out on a test system, no doctor said yes. */ test?: boolean; words: Record<string, string>; fromAge: number; source: string };
 }
 /** Values as they were typed: 36,8 and 36.8 both work. */
 export type NewVitals = Partial<Record<MeasureKey | 'awake' | 'pregnant' | 'note' | 'time' | 'why', string>> & { key: string; sure?: boolean; taken_out?: boolean };

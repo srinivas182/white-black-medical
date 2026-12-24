@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { BadgeCheck, Check, ExternalLink, Power, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, Check, ExternalLink, FlaskConical, Power, TriangleAlert } from 'lucide-react';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { day } from '@/kit/money';
 import { Button, Card, Field, IconBox } from '@/kit/ui';
@@ -7,7 +7,7 @@ import { Button, Card, Field, IconBox } from '@/kit/ui';
 interface Band { to: number | null; points: number }
 interface Props extends HqFrame {
     levels: { version: string; title: string; source: string; link: string; fromAge: number; limits: string[]; words: Record<string, string>; bands: Record<string, Band[]>; awake: Record<string, number> };
-    approval: { doctor: string; registration: string; note: string; by: string; at: string } | null;
+    approval: { doctor: string; registration: string; note: string; by: string; at: string; test: boolean } | null; mayTest: boolean;
     measures: { key: string; title: string; unit: string; decimals: number }[]; awake: Record<string, string>;
 }
 
@@ -21,14 +21,15 @@ function range(bands: Band[], i: number, decimals: number): string {
 }
 const looks = ['', 'bg-[#fff1cf]', 'bg-[#fff1cf]', 'bg-[#fde7ea] font-semibold'];
 
-export default function Levels({ levels: l, approval, measures, awake, ...frame }: Props) {
+export default function Levels({ levels: l, approval, measures, awake, mayTest, ...frame }: Props) {
     const form = useForm({ doctor: '', registration: '', note: '', read: false });
     const stop = useForm({ note: '' });
+    const test = useForm({ tester: '' });
     return (
         <HqShell at="settings" title="Warning levels" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <IconBox icon={approval ? BadgeCheck : TriangleAlert} />
-                <div className="min-w-60 flex-1"><h2 className="text-3xl">{approval ? 'The levels are on' : 'Draft. The levels are off'}</h2><p className="mt-1 text-lg">{approval ? `Approved by ${approval.doctor}, ${approval.registration}, on ${day(approval.at)}. Written down by ${approval.by}.` : 'No centre sees a sign until a doctor approved exactly these numbers.'}</p>{approval && <p className="mt-1">{approval.note}</p>}</div>
+                <div className="min-w-60 flex-1"><h2 className="text-3xl">{approval?.test ? 'On for a test' : approval ? 'The levels are on' : 'Draft. The levels are off'}</h2><p className="mt-1 text-lg">{approval?.test ? `${approval.doctor} tests them since ${day(approval.at)}. Only made-up patients. For real patients a doctor must approve them.` : approval ? `Approved by ${approval.doctor}, ${approval.registration}, on ${day(approval.at)}. Written down by ${approval.by}.` : 'No centre sees a sign until a doctor approved exactly these numbers.'}</p>{approval && <p className="mt-1">{approval.note}</p>}</div>
             </section>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
                 <Card title={l.title} note={`Version: ${l.version}`}>
@@ -60,6 +61,11 @@ export default function Levels({ levels: l, approval, measures, awake, ...frame 
                                 <div><label className="flex min-h-12 items-center gap-3 font-normal"><input type="checkbox" className="!min-h-6 !w-6 shrink-0 accent-k" checked={form.data.read} onChange={(e) => form.setData('read', e.target.checked)} />The doctor has seen each number and each limit on this page.</label>{form.errors.read && <p role="alert" className="mt-1 font-semibold text-bad">{form.errors.read}</p>}</div>
                                 <Button type="submit" icon={Check} disabled={form.processing}>Turn the levels on</Button>
                             </form>
+                        </Card>
+                    )}
+                    {!approval && mayTest && (
+                        <Card area="day" title="Only try them out" note="This is a test system with made-up patients. No doctor is needed for that.">
+                            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); test.post('/hq/settings/levels/test', { onSuccess: () => window.scrollTo(0, 0) }); }}><Field label="Who tests?" htmlFor="tester" error={test.errors.tester}><input id="tester" autoComplete="off" value={test.data.tester} onChange={(e) => test.setData('tester', e.target.value)} /></Field><Button type="submit" quiet icon={FlaskConical} disabled={test.processing}>Turn on for a test</Button></form>
                         </Card>
                     )}
                 </div>

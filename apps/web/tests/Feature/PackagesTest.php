@@ -57,7 +57,7 @@ it('opens and closes a module with the package, on the server too', function ():
 it('lets the owner buy and stop, and the practice manager only ask', function (): void {
     at($this, HELPER, $this->centre)->post('/centre/package/online/buy')->assertForbidden();
     at($this, HELPER, $this->centre)->post('/centre/package/online/ask')->assertSessionHas('message.kind', 'done');
-    ($this->owner)()->get('/centre/package')->assertInertia(fn (AssertableInertia $p) => $p->where('modules.2.state', 'closed')->where('modules.2.wishedBy', 'Lebo Practice')->where('modules.2.price.example', true));
+    ($this->owner)()->get('/centre/package')->assertInertia(fn (AssertableInertia $p) => $p->where('modules.2.state', 'closed')->where('modules.2.wishedBy', 'Lebo Practice')->where('modules.2.price.standard', true));
     ($this->owner)()->put('/centre/settings/connections/online', ['service' => 'test', 'keys' => ['word' => 'yes']])->assertSessionHas('message.text', 'Online payment is not in your package. You can add it under Package.');
     ($this->owner)()->post('/centre/package/online/buy');
     ($this->owner)()->post('/centre/package/online/buy')->assertSessionHas('message.kind', 'stopped');
@@ -114,18 +114,73 @@ it('does not bill the month in which an add-on was bought', function (): void {
     expect(Invoice::query()->sole()->details['lines'])->toHaveCount(1);
 });
 
-it('sends no real invoice with an example price', function (): void {
+it('bills the standard price until HQ changes it', function (): void {
     ($this->company)();
     ($this->terms)('2027-01-01');
-    config()->set('platform.demo', false);
     ($this->make)();
-    expect(Invoice::query()->count())->toBe(0);
-    ($this->hq)()->post('/hq/invoices')->assertSessionHas('message.text', 'First set the real prices.');
-    ($this->price)('package:solo-gp', '600', '2027-01-10');
-    // January began with the example, so January is not billed. February is.
-    $this->travelTo(new DateTimeImmutable('2027-02-01 09:00', new DateTimeZone('Africa/Johannesburg')));
+    expect(Invoice::query()->sole()->total_cents)->toBe(49_900);
+    // Somebody pays already, so the first change also needs notice.
+    ($this->price)('package:solo-gp', '600', '2027-01-20')->assertSessionHas('message.kind', 'stopped');
+    ($this->price)('package:solo-gp', '600', '2027-03-01')->assertSessionHas('message.kind', 'done');
+    $this->travelTo(new DateTimeImmutable('2027-03-01 09:00', new DateTimeZone('Africa/Johannesburg')));
     ($this->make)();
-    expect(Invoice::query()->sole()->month)->toBe('2027-02-01');
+    expect(Invoice::query()->where('month', '2027-03-01')->sole()->total_cents)->toBe(60_000);
+});
+
+it('warns first, then closes only the add-ons, and opens them when it is paid', function (): void {
+    $on = function (string $day): void {
+        $this->travelTo(new DateTimeImmutable("{$day} 09:30", new DateTimeZone('Africa/Johannesburg')));
+        app()->forgetScopedInstances();
+        $this->artisan('invoices:remind')->assertSuccessful();
+    };
+    $told = fn (): array => HqMessage::query()->whereIn('template', ['invoice_late', 'addons_closed'])->orderBy('created_at')->pluck('template')->all();
+    $can = fn (): bool => ($this->owner)()->get('/centre')->viewData('page')['props']['can']['queue'];
+    ($this->company)();
+    ($this->terms)('2027-01-01');
+    ($this->owner)()->post('/centre/package/queue/buy')->assertSessionHas('message.kind', 'done');
+    ($this->make)();
+    $invoice = Invoice::query()->sole();
+
+    $on('2027-01-24');
+    expect($told())->toBe([]);
+    $on('2027-01-25');
+    $on('2027-01-26');
+    expect($told())->toBe(['invoice_late'])->and($can())->toBeTrue();
+    ($this->owner)()->get('/centre/package')->assertInertia(fn (AssertableInertia $p) => $p->where('late.closes', '2027-02-08')->where('late.closed', false)->where('late.open', 49_900));
+    $on('2027-02-05');
+    $on('2027-02-07');
+    expect($told())->toBe(['invoice_late', 'invoice_late'])->and($can())->toBeTrue();
+    $on('2027-02-08');
+    $on('2027-02-09');
+    expect($told())->toBe(['invoice_late', 'invoice_late', 'addons_closed'])->and($can())->toBeFalse();
+    // The package, the files and the bills go on.
+    ($this->owner)()->get('/centre/patients')->assertOk();
+    ($this->owner)()->get('/centre/diary')->assertOk();
+    ($this->owner)()->get('/centre/queue')->assertForbidden();
+    ($this->owner)()->post('/centre/package/online/buy')->assertSessionHas('message.kind', 'stopped');
+
+    // They called: more time.
+    ($this->hq)()->put("/hq/centres/{$this->centre->id}/more-time", ['until' => '2027-06-01'])->assertSessionHasErrors('until');
+    ($this->hq)()->put("/hq/centres/{$this->centre->id}/more-time", ['until' => '2027-02-20'])->assertSessionHas('message.kind', 'done');
+    expect($can())->toBeTrue();
+    $on('2027-02-20');
+    expect($can())->toBeFalse();
+
+    ($this->hq)()->post("/hq/invoices/{$invoice->id}/payments", ['key' => (string) Str::uuid(), 'amount' => '499', 'day' => '2027-02-20', 'note' => ''])->assertSessionHas('message.kind', 'done');
+    expect($can())->toBeTrue();
+    ($this->hq)()->put("/hq/centres/{$this->centre->id}/more-time", ['until' => '2027-02-25'])->assertSessionHas('message.kind', 'stopped');
+});
+
+it('never closes without a warning, also when nobody ran the scheduler', function (): void {
+    ($this->company)();
+    ($this->terms)('2027-01-01');
+    ($this->owner)()->post('/centre/package/queue/buy');
+    ($this->make)();
+    $this->travelTo(new DateTimeImmutable('2027-06-01 09:30', new DateTimeZone('Africa/Johannesburg')));
+    expect(($this->owner)()->get('/centre')->viewData('page')['props']['can']['queue'])->toBeTrue();
+    app()->forgetScopedInstances();
+    $this->artisan('invoices:remind');
+    ($this->owner)()->get('/centre/package')->assertInertia(fn (AssertableInertia $p) => $p->where('late.closes', '2027-06-15'));
 });
 
 it('gives thirty days of notice before a new price', function (): void {

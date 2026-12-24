@@ -102,6 +102,7 @@ export default function Care({ patient: p, visit, told, place, sets, treatments,
             {form === 'measure' && <VitalsForm patient={p} asksPregnancy={p.asksPregnancy} levels={levels} onDone={() => setForm('none')} />}
             {typeof form === 'object' && <VitalsForm key={form.id} patient={p} old={form} asksPregnancy={p.asksPregnancy} levels={levels} onDone={() => setForm('none')} />}
             {far && <p role="alert" className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><TriangleAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{far}.</b> {levels.words['3']}.</span></p>}
+            {levels.test && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4"><b>Test levels.</b> No doctor has approved these signs. Use them only with made-up patients.</p>}
             <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#e8ecff] p-4"><Info aria-hidden className="mt-0.5 shrink-0" /><span>{!levels.on ? <><b>No warning signs.</b> A doctor has not approved the levels yet. Judge each value yourself.</> : child ? <><b>No warning signs for children.</b> The levels start at {levels.fromAge} years. Judge each value yourself.</> : <><b>Signs are a help, not a diagnosis.</b> No sign does not mean that all is well.</>}</span></p>
             <Tiles tiles={[
                 { area: 'store', icon: HeartPulse, label: 'Blood pressure', ...tile('systolic') }, { area: 'support', icon: Activity, label: 'Pulse', ...tile('pulse') },

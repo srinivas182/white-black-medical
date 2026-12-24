@@ -32,7 +32,7 @@ final readonly class Invoices
     /**
      * What this centre pays for a month that starts on this day.
      *
-     * @return array{lines: list<array{title: string, units: int, unit: string, price: int, amount: int}>, total: int, example: bool, missing: ?string}
+     * @return array{lines: list<array{title: string, units: int, unit: string, price: int, amount: int}>, total: int, missing: ?string}
      */
     public function sum(Centre $centre, string $first): array
     {
@@ -41,7 +41,6 @@ final readonly class Invoices
             'doctor' => max(1, $this->doctors($centre)), 'bed' => (int) DB::table('centre_accounts')->where('for_centre_id', $centre->id)->value('beds'), default => 1
         };
         $lines = [];
-        $example = false;
         $wanted = [["package:{$centre->package}", $units, self::UNITS[$per]]];
 
         foreach ($this->modules->addons($centre) as $module) {
@@ -53,11 +52,10 @@ final readonly class Invoices
 
         foreach ($wanted as [$item, $n, $unit]) {
             $price = $this->prices->price($item, $first);
-            $example = $example || $price['example'];
             $lines[] = ['title' => $this->prices->title($item), 'units' => $n, 'unit' => $unit, 'price' => $price['cents'], 'amount' => $n * $price['cents']];
         }
 
-        return ['lines' => $lines, 'total' => array_sum(array_column($lines, 'amount')), 'example' => $example, 'missing' => $units < 1 ? 'The number of beds is missing.' : null];
+        return ['lines' => $lines, 'total' => array_sum(array_column($lines, 'amount')), 'missing' => $units < 1 ? 'The number of beds is missing.' : null];
     }
 
     /**
@@ -89,11 +87,6 @@ final readonly class Invoices
 
             if ($sum['missing'] !== null) {
                 throw new Refusal("{$centre->name}: {$sum['missing']}");
-            }
-
-            // Example prices are for looking around. Nobody gets a real invoice with them.
-            if ($sum['example'] && ! config()->boolean('platform.demo')) {
-                throw new Refusal('First set the real prices.');
             }
 
             if ($sum['total'] === 0) {

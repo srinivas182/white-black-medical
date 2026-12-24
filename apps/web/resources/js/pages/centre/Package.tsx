@@ -2,7 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { CalendarDays, Check, FileText, Globe, HeartPulse, Hourglass, Pencil, Plus, ShoppingBag, Truck, Users, Video, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
-import { Example, InvoicePill, units, type PackageModule, type PackageOfCentre } from '@/kit/invoice';
+import { InvoicePill, LateNotice, units, type PackageModule, type PackageOfCentre } from '@/kit/invoice';
 import { List } from '@/kit/List';
 import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
@@ -22,8 +22,9 @@ function Module({ m, mayBuy, first }: { m: PackageModule; mayBuy: boolean; first
                 {m.state === 'inside' && <Pill area="money" icon={Check}>In your package</Pill>}
                 {m.state === 'addon' && <Pill area="support" icon={Check}>Add-on</Pill>}
                 {m.state === 'ending' && <Pill area="day" icon={Hourglass}>Open until {day(m.until!)}</Pill>}
+                {m.state === 'paused' && <Pill area="store" icon={Hourglass}>Closed until the invoice is paid</Pill>}
                 {m.state === 'coming' && <Pill area="setup" icon={Hourglass}>Coming later</Pill>}
-                {m.price && m.state !== 'inside' && <><b className="num text-xl">{money(m.price.cents)}</b><span>per month</span>{m.price.example && <Example />}</>}
+                {m.price && m.state !== 'inside' && <><b className="num text-xl">{money(m.price.cents)}</b><span>per month</span></>}
             </p>
             {m.wishedBy && !has && <p className="font-semibold">{m.wishedBy} asks for this.</p>}
             {asking && m.price && (
@@ -53,7 +54,7 @@ function Account({ account, centre, onDone }: { account: PackageOfCentre['accoun
     );
 }
 
-export default function Package({ package: p, modules, next: n, account, invoices, mayBuy, ...frame }: CentreFrame & PackageOfCentre & { mayBuy: boolean }) {
+export default function Package({ package: p, modules, next: n, account, invoices, late, mayBuy, ...frame }: CentreFrame & PackageOfCentre & { mayBuy: boolean }) {
     const [editing, setEditing] = useState(false);
     const open = modules.filter((m) => ['inside', 'addon', 'ending'].includes(m.state)).length;
     return (
@@ -62,13 +63,13 @@ export default function Package({ package: p, modules, next: n, account, invoice
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{p.title}</h2><p className="mt-1 text-lg">{open} modules open. We charge for the package only, never a part of what you earn.</p></div>
                 <p><span className="block">{n.billed ? `From ${day(n.from)}` : 'Would be'}</span><b className="num text-3xl">{money(n.total)}</b><span className="block text-mute">per month, VAT inside</span></p>
             </section>
+            {late && <LateNotice late={late} onOpen={() => router.visit(`/centre/package/invoices/${late.id}`)} />}
             <h2 className="mt-6 mb-3 text-2xl">What you have, and can add</h2>
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{modules.map((m) => <Module key={m.key} m={m} mayBuy={mayBuy} first={n.from} />)}</ul>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card title="Next month" note={n.billed ? `Invoice at the start of ${day(n.from).slice(2)}` : 'You are not billed yet. HQ agrees the first month with you.'}>
                     <ul className="grid gap-2.5">{n.lines.map((l) => <li key={l.title} className="flex justify-between gap-4 border-b border-line pb-2.5"><span><b>{l.title}</b><span className="block text-mute">{units(l)} × {money(l.price)}</span></span><span className="tabular-nums">{money(l.amount)}</span></li>)}</ul>
                     <p className="mt-3 flex items-baseline justify-between"><b className="text-lg">Together</b><b className="num text-2xl">{money(n.total)}</b></p>
-                    {n.example && <p className="mt-3"><Example /> <span className="text-mute">The real prices are not set yet.</span></p>}
                     {p.per === 'doctor' && <p className="mt-3 text-mute">Doctors who have come in are counted on the first day of the month. All other staff are free.</p>}
                 </Card>
                 <Card title="On your invoices" action={mayBuy && !editing ? <Button quiet icon={Pencil} className="!min-h-11 !px-3 !text-base" onClick={() => setEditing(true)}>Change</Button> : undefined}>

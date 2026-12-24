@@ -92,6 +92,15 @@ test('signs come only after HQ wrote down the yes of a doctor', async ({ page: h
     await looksRight(hq, 'hq-levels');
     if (!alone) return;
 
+    // First somebody who is not a doctor tries them out.
+    await hq.getByLabel('Who tests?').fill('Thabo');
+    await hq.getByRole('button', { name: 'Turn on for a test' }).click();
+    await expect(hq.getByRole('heading', { name: 'On for a test' })).toBeVisible();
+    await looksRight(hq, 'hq-levels-test');
+    await hq.getByLabel('Why?').fill('Now a doctor');
+    await hq.getByRole('button', { name: 'Turn the levels off' }).click();
+    await expect(done(hq)).toContainText('The levels are off');
+
     // The doctor is made up.
     await hq.getByLabel('Name of the doctor').fill('Dr Made Up');
     await hq.getByLabel('HPCSA number').fill('MP0123456');

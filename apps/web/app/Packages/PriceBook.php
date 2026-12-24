@@ -21,14 +21,14 @@ final readonly class PriceBook
 
     public function __construct(private RoleBook $book, private ActivityLog $log) {}
 
-    /** @return array{cents: int, example: bool} Example: HQ has not set a price yet. */
+    /** @return array{cents: int, standard: bool} Standard: the price from packages/domain, which HQ has not changed. */
     public function price(string $item, string $day): array
     {
         $set = DB::table('hq_prices')->where('item', $item)->where('from_day', '<=', $day)->orderByDesc('from_day')->orderByDesc('id')->value('price_cents');
         [$kind, $key] = explode(':', $item, 2);
-        $example = $kind === 'package' ? $this->book->package($key)['example'] : ($this->book->module($key)['example'] ?? 0);
+        $standard = $kind === 'package' ? $this->book->package($key)['price'] : ($this->book->module($key)['price'] ?? 0);
 
-        return $set === null ? ['cents' => $example, 'example' => true] : ['cents' => (int) $set, 'example' => false];
+        return $set === null ? ['cents' => $standard, 'standard' => true] : ['cents' => (int) $set, 'standard' => false];
     }
 
     /** @return ?array{cents: int, from: string} A price that starts later. */
@@ -43,8 +43,7 @@ final readonly class PriceBook
     {
         $today = $country->today();
         $this->checkItem($item);
-        // The first real price may start today. After that centres get notice.
-        $earliest = $this->price($item, $today->toDateString())['example'] ? $today : $today->copy()->addDays(self::NOTICE_DAYS);
+        $earliest = $this->earliest($item, $today);
 
         if ($from < $earliest->toDateString()) {
             throw new Refusal("Choose {$earliest->format('j M Y')} or later, so centres hear of it in time.");
@@ -52,6 +51,14 @@ final readonly class PriceBook
 
         DB::table('hq_prices')->insert(['item' => $item, 'price_cents' => $cents, 'from_day' => $from, 'set_by' => $by->name, 'created_at' => now()]);
         $this->log->hq($by, 'package.price', ['item' => $this->title($item), 'price' => Money::text($cents, $country->sign), 'from' => Carbon::parse($from)->format('j M Y')]);
+    }
+
+    /** The first change of a standard price may start today, as long as nobody pays yet. After that centres get notice. */
+    public function earliest(string $item, Carbon $today): Carbon
+    {
+        $nobodyPays = ! DB::table('centre_accounts')->where('billed_from', '<=', $today->toDateString())->exists();
+
+        return $nobodyPays && $this->price($item, $today->toDateString())['standard'] ? $today : $today->copy()->addDays(self::NOTICE_DAYS);
     }
 
     /** @return list<string> The modules inside a package, next to the base that everybody has. */

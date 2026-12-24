@@ -11,6 +11,7 @@ use App\Country\Country;
 use App\Packages\Invoice;
 use App\Packages\InvoicePayment;
 use App\Packages\Invoices;
+use App\Packages\Overdue;
 use App\Packages\PackageReport;
 use App\Packages\Subscription;
 use App\Prices\Money;
@@ -63,6 +64,16 @@ final class InvoicesController extends HqController
         $log->hq($this->me($request), 'company.saved');
 
         return to_route('hq.invoices')->with('message', $this->done('Saved', 'New invoices use it. Old ones stay as they were.'));
+    }
+
+    public function moreTime(Request $request, string $centre, Overdue $overdue): RedirectResponse
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $today = $this->country()->today();
+        $until = $request->validate(['until' => ['required', 'date_format:Y-m-d', 'after:'.$today->toDateString(), 'before_or_equal:'.$today->copy()->addDays(60)->toDateString()]], ['until.*' => 'Choose a day after today, at most 60 days away.'])['until'];
+        $overdue->moreTime(Centre::query()->findOrFail($centre), $until, $this->me($request));
+
+        return to_route('hq.centre', $centre)->with('message', $this->done('They have more time', 'The add-ons are open until that day.'));
     }
 
     public function show(Request $request, string $invoice, PackageReport $report): Response

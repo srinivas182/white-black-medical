@@ -247,3 +247,13 @@ it('keeps limits and levels in order', function (): void {
 
     expect(array_keys(app(WarningLevels::class)->levels['awake']))->toBe(array_keys($measures->awake))->and(Ability::GiveCare->allowed(['receptionist', 'practice-manager', 'centre-owner']))->toBeFalse();
 });
+
+it('lets somebody try the levels on a test system, and only there', function (): void {
+    hqMember('hq-super-admin', CHAIR);
+    at($this, CHAIR)->post('/hq/settings/levels/test', ['tester' => 'Thabo'])->assertSessionHas('message.kind', 'done');
+    expect(app(WarningLevels::class)->approval())->test->toBeTrue()->doctor->toBe('Thabo');
+    // The same yes counts for nothing with real patients.
+    config()->set('platform.demo', false);
+    expect(app(WarningLevels::class)->approval())->toBeNull();
+    at($this, CHAIR)->post('/hq/settings/levels/test', ['tester' => 'Thabo'])->assertNotFound();
+});

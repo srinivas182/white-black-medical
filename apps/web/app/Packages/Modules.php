@@ -15,7 +15,7 @@ final class Modules
     /** @var array<string, list<string>> */
     private array $known = [];
 
-    public function __construct(private readonly CentreContext $context, private readonly PriceBook $book) {}
+    public function __construct(private readonly CentreContext $context, private readonly PriceBook $book, private readonly Overdue $overdue) {}
 
     public function open(string $module): bool
     {
@@ -30,9 +30,13 @@ final class Modules
         return array_values(array_unique([...$this->book->modulesOf($centre->package), ...$this->addons($centre)]));
     }
 
-    /** @return list<string> */
+    /** @return list<string> Closed while an invoice is late after a warning. The package itself never closes. */
     public function addons(Centre $centre): array
     {
+        if ($this->overdue->isClosed($centre)) {
+            return [];
+        }
+
         $today = Country::of($centre->country)->today()->toDateString();
 
         return array_values(DB::table('centre_addons')->where('for_centre_id', $centre->id)->where('from_day', '<=', $today)->where(fn ($q) => $q->whereNull('until_day')->orWhere('until_day', '>=', $today))->pluck('module')->map(fn (mixed $m): string => (string) $m)->all());

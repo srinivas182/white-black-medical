@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class WarningLevels
 {
+    /** In place of the number of a doctor: somebody tries the levels out with made-up patients. */
+    public const string TEST = 'TEST';
+
     /** @var Levels */
     public readonly array $levels;
 
@@ -30,18 +33,26 @@ final class WarningLevels
         $this->fingerprint = hash('sha256', json_encode($levels, JSON_THROW_ON_ERROR));
     }
 
-    /** @return ?array{doctor: string, registration: string, note: ?string, by: string, at: string} */
+    /** @return ?array{doctor: string, registration: string, note: ?string, by: string, at: string, test: bool} */
     public function approval(): ?array
     {
         $last = DB::table('level_approvals as a')->join('hq_members as m', 'm.id', '=', 'a.hq_member_id')->where('a.fingerprint', $this->fingerprint)->orderByDesc('a.id')->first(['a.*', 'm.name as by']);
 
-        return $last === null || ! $last->approved ? null : ['doctor' => (string) $last->doctor, 'registration' => (string) $last->registration, 'note' => $last->note, 'by' => (string) $last->by, 'at' => substr((string) $last->created_at, 0, 10)];
+        // A tester is not a doctor. Outside a test system their yes does not count.
+        $test = $last !== null && $last->registration === self::TEST;
+
+        return $last === null || ! $last->approved || ($test && ! self::isTestSystem()) ? null : ['test' => $test, 'doctor' => (string) $last->doctor, 'registration' => (string) $last->registration, 'note' => $last->note, 'by' => (string) $last->by, 'at' => substr((string) $last->created_at, 0, 10)];
     }
 
     public function approve(string $doctor, string $registration, string $note, HqMember $by): void
     {
         $this->write(true, $by, ['doctor' => $doctor, 'registration' => $registration, 'note' => $note]);
         $this->log->hq($by, 'levels.approved', ['version' => $this->levels['version'], 'doctor' => $doctor]);
+    }
+
+    public static function isTestSystem(): bool
+    {
+        return config()->boolean('platform.demo') && ! app()->isProduction();
     }
 
     public function stop(string $note, HqMember $by): void

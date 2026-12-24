@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Bot, Check, Flag, HeartPulse } from 'lucide-react';
+import { Bot, Building, Check, Flag, HeartPulse } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConnectionCards, type ConnectionKind } from '@/kit/ConnectionCards';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -29,6 +29,7 @@ export default function Settings({ connections, launch, ...frame }: HqFrame & { 
             </section>
             <h2 className="mt-6 mb-3 text-2xl">Connections of HQ</h2>
             <ConnectionCards connections={connections} base="/hq/settings" canShare />
+            <Card title="Our company" note="Name, address, VAT number and bank details on the invoices to centres" className="mt-4"><Button quiet icon={Building} className="max-sm:w-full" onClick={() => router.visit('/hq/invoices#company')}>Open company details</Button></Card>
             <Card title="Warning levels" note="Signs on vitals work only after a doctor approved the numbers" className="mt-4"><Button quiet icon={HeartPulse} className="max-sm:w-full" onClick={() => router.visit('/hq/settings/levels')}>Open the levels</Button></Card>
             <Card title="Before going live" note="No real patients until all of this is done" className="mt-4">
                 <ul className="grid items-start gap-2.5 lg:grid-cols-2">

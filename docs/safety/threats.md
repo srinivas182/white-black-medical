@@ -104,3 +104,5 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 98 | A product photo hides a file or a place | Drawn again, like all pictures | Built, tested |
 | 99 | A checked vendor becomes another company | Name and numbers are fixed after the yes | Built, tested |
 | 100 | A vendor learns what centres look for | Only a number per day | Built, tested |
+| 101 | Late payment closes something that a patient needs | Only add-ons close, never the package, files or bills. Always after a warning with a date | Built, tested |
+| 102 | Test levels are used for real patients | Work only on test systems. In production the yes of a tester counts for nothing | Built, tested |

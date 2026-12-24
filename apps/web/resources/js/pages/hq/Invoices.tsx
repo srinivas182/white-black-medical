@@ -53,7 +53,7 @@ export default function Invoices({ invoices, onlyOpen, company, numbers: n, mont
             </Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <ChartCard title="Billed and paid" note="Per month" labels={months.labels} series={series} format={rand}><ColumnChart label="Billed and paid per month" labels={months.labels} series={series} format={rand} /></ChartCard>
-                <Card title="Our company" note="Stands on every invoice"><div className="mt-1">{frame.maySet ? <CompanyForm company={company} /> : company ? <p className="whitespace-pre-line"><Banknote aria-hidden className="mr-2 inline" size={20} />{company.name}</p> : <p>The super admin fills this in.</p>}</div></Card>
+                <Card title="Our company" note="Stands on every invoice"><div id="company" className="mt-1 scroll-mt-20">{frame.maySet ? <CompanyForm company={company} /> : company ? <p className="whitespace-pre-line"><Banknote aria-hidden className="mr-2 inline" size={20} />{company.name}</p> : <p>The super admin fills this in.</p>}</div></Card>
             </div>
         </HqShell>
     );

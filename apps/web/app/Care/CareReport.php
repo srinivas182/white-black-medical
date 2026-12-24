@@ -45,7 +45,7 @@ final readonly class CareReport
             ])->all()),
             'treatments' => $this->treatments($files, $country),
             'services' => Service::query()->where('offered', true)->orderBy('name')->get()->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name])->all(),
-            'levels' => ['on' => $this->levels->approval() !== null, 'words' => $this->levels->levels['words'], 'fromAge' => $this->levels->levels['fromAge'], 'source' => $this->levels->levels['title']],
+            'levels' => ['on' => ($yes = $this->levels->approval()) !== null, 'test' => $yes['test'] ?? false, 'words' => $this->levels->levels['words'], 'fromAge' => $this->levels->levels['fromAge'], 'source' => $this->levels->levels['title']],
         ];
     }
 
