@@ -22,6 +22,8 @@ SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. So
 - Thin controllers. Rules live in services or plain functions with tests.
 - Every table with centre data has `centre_id` and calls `CentreSeparation::protect()` in the same migration. Work inside `CentreContext::run()`.
 - Migrations run as `bwm_owner`, the app runs as `bwm_app`.
+- Website and API share their rules: put them in a service, then call it from both controllers. API v1 is only added to, never changed.
+- Icons of the phone apps only through `@bwm/mobile/icons`.
 - Colours only from `packages/design`. Roles only from `packages/domain/roles.json`.
 
 ## Screens

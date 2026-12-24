@@ -10,6 +10,7 @@ use App\Identity\SecondStep;
 use App\Refusal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,7 +21,7 @@ final class SecondStepController extends Controller
         $account = $this->account($request);
 
         return Inertia::render('SecondStep', [
-            'setup' => $step->isReady($account) ? null : $step->prepare($account),
+            'setup' => $step->isReady($account) ? null : Arr::only($step->prepare($account), ['secret', 'picture']),
             'recoveryCodes' => $request->session()->get('recovery_codes'),
         ]);
     }

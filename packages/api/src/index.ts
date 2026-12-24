@@ -1,0 +1,88 @@
+/** Talks to /api/v1. Used by all phone apps, no React in here. */
+
+export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
+export type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
+export interface Person { id: string; name: string; age: number; relation: Relation }
+export interface NewPerson { first_name: string; last_name: string; birth_date: string; relation: Relation }
+export interface Place { id: string; name: string; package: string }
+export interface ActivityLine { id: number; actor: string; action: string; details: Record<string, string>; at: string }
+export interface CentreHome {
+    centre: { name: string; package: string };
+    me: { id: string; name: string; roles: string[] };
+    can: { team: boolean; activity: boolean };
+    team: { active: number; invited: number };
+    roles: { name: string; value: number }[];
+    hasPrices: boolean;
+    week: { labels: string[]; values: number[] } | null;
+    latest: ActivityLine[];
+}
+export interface PricedService { id: string; name: string; kind: string; minutes: number; cash: number | null; medicalAid: number | null }
+
+/** Something the server or the network said no to, already in words for the screen. */
+export class ApiError extends Error {
+    constructor(
+        readonly status: number,
+        readonly shown: Message,
+        readonly fields: Record<string, string> = {},
+        readonly code?: string,
+    ) {
+        super(shown.text);
+    }
+
+    get signedOut(): boolean { return this.status === 401; }
+    get needsSecondStep(): boolean { return this.code === 'second_step'; }
+}
+
+const failed = (title: string, text: string): Message => ({ kind: 'failed', title, text });
+
+export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch }
+
+export function createApi({ address, token, patience = 15_000, send = fetch }: ApiOptions) {
+    async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: object): Promise<T> {
+        const key = token();
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), patience);
+        let response: Response;
+        try {
+            response = await send(`${address}/api/v1${path}`, {
+                method,
+                signal: stop.signal,
+                headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }), ...(key && { Authorization: `Bearer ${key}` }) },
+                body: body && JSON.stringify(body),
+            });
+        } catch {
+            throw new ApiError(0, failed('No connection', 'Nothing is lost. Check your internet and try again.'));
+        } finally {
+            clearTimeout(timer);
+        }
+
+        if (response.status === 204) return undefined as T;
+        const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string } | null;
+        if (response.ok && data) return data as T;
+
+        if (response.status === 422 && data?.errors) {
+            const fields = Object.fromEntries(Object.entries(data.errors).map(([k, v]) => [k, v[0] ?? '']));
+            throw new ApiError(422, { kind: 'stopped', title: 'Check one thing', text: Object.values(fields)[0] ?? '' }, fields);
+        }
+        if (response.status === 401) throw new ApiError(401, { kind: 'stopped', title: 'Sign in again', text: 'Your sign-in on this phone has ended.' });
+        if (response.status === 429) throw new ApiError(429, { kind: 'stopped', title: 'One moment', text: 'That was very often. Try again in a minute.' });
+        if (data?.message && typeof data.message === 'object') throw new ApiError(response.status, data.message, {}, data.code);
+        throw new ApiError(response.status, failed('Something went wrong on our side', 'Nothing is lost. Try again in a minute.'));
+    }
+
+    return {
+        sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
+        checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
+        signOut: () => call<void>('DELETE', '/session'),
+        people: () => call<{ people: Person[] }>('GET', '/me/people'),
+        addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
+        places: () => call<{ places: Place[] }>('GET', '/places'),
+        secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
+        setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),
+        checkSecondStep: (code: string) => call<{ ok: true }>('POST', '/second-step', { code }),
+        arrive: (centre: string) => call<CentreHome>('POST', `/centres/${centre}/arrive`, {}),
+        home: (centre: string) => call<CentreHome>('GET', `/centres/${centre}/home`),
+        prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
+    };
+}
+export type Api = ReturnType<typeof createApi>;

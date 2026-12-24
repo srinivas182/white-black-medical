@@ -1,0 +1,34 @@
+import { BarList, Button, Card, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
+import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
+import { useWork } from '../work';
+
+export default function MyDay() {
+    const { place, home: first, leave, askAgain } = useWork();
+    const { data, message, busy, again } = useLoad((api) => api.home(place.id), (e) => { if (e.needsSecondStep) askAgain(); else if (e.status === 404) leave(); else return false; return true; });
+    const home = data ?? first;
+    const steps = [
+        { icon: ShieldCheck, area: 'money', label: 'Safe sign-in', done: true },
+        { icon: Users, area: 'support', label: 'Team', done: home.team.active + home.team.invited > 1 },
+        { icon: Wallet, area: 'store', label: 'Prices', done: home.hasPrices },
+        { icon: CalendarDays, area: 'control', label: 'Diary', done: false },
+        { icon: HeartPulse, area: 'centres', label: 'First patient', done: false },
+    ] as const;
+    return (
+        <Screen under={home.centre.name} title="My day" message={message} busy={busy} again={again}>
+            <Panel>
+                <T look="title">Good to see you, {home.me.name.replace(/^Dr /, '').split(' ')[0]}</T>
+                <T style={{ fontSize: 18 }}>You work here as {home.me.roles.join(' and ')}.</T>
+                <Flower petals={[...steps]} value={`${steps.filter((s) => s.done).length} of 5`} caption="set-up steps done" />
+            </Panel>
+            <Tiles tiles={[
+                { area: 'support', icon: Users, value: String(home.team.active), label: 'People working', note: 'With access now' },
+                { area: 'store', icon: MailOpen, value: String(home.team.invited), label: 'Invited', note: 'Not signed in yet' },
+                { area: 'control', icon: ShieldCheck, value: 'On', label: 'Second step', note: 'Asked again each shift' },
+                { area: 'money', icon: Package, value: home.centre.package, label: 'Package' },
+            ]} />
+            {home.week && <Card title="Steps per day" note="Sign-ins and changes, last 7 days"><Columns labels={home.week.labels} values={home.week.values} name="steps" /></Card>}
+            <Card title="People per role"><BarList rows={home.roles} /></Card>
+            <Button quiet icon={ArrowLeftRight} label="Change workplace" onPress={leave} />
+        </Screen>
+    );
+}

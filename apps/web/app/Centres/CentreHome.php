@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Centres;
+
+use App\Access\Ability;
+use App\Access\RoleBook;
+use App\Activity\ActivityReport;
+use App\Prices\ServicePrice;
+
+/** The numbers of My day, for website and app. */
+final readonly class CentreHome
+{
+    public function __construct(private RoleBook $roles, private ActivityReport $report) {}
+
+    /** @return array{centre: array<string, string>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>} */
+    public function frame(Centre $centre, StaffMember $me): array
+    {
+        return [
+            'centre' => ['name' => $centre->name, 'package' => $this->roles->packageTitle($centre->package)],
+            'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
+            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity)],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function numbers(StaffMember $me): array
+    {
+        $team = StaffMember::query()->get(['id', 'centre_id', 'roles', 'status']);
+        $working = $team->where('status', 'active');
+        $seesActivity = $me->may(Ability::SeeActivity);
+
+        return [
+            'team' => ['active' => $working->count(), 'invited' => $team->where('status', 'invited')->count()],
+            'roles' => $working->flatMap(fn (StaffMember $m): array => $m->roles)->countBy()
+                ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),
+            'hasPrices' => ServicePrice::query()->exists(),
+            'week' => $seesActivity ? $this->report->perDay(7) : null,
+            'latest' => $seesActivity ? $this->report->latest(5) : [],
+        ];
+    }
+}

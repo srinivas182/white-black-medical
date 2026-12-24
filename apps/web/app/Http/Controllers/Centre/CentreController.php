@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Centres\Centre;
+use App\Centres\CentreHome;
 use App\Centres\StaffMember;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -43,13 +44,6 @@ abstract class CentreController extends Controller
      */
     protected function frame(Request $request): array
     {
-        $centre = $this->centre($request);
-        $me = $this->me($request);
-
-        return [
-            'centre' => ['name' => $centre->name, 'package' => $this->roles->packageTitle($centre->package)],
-            'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity)],
-        ];
+        return app(CentreHome::class)->frame($this->centre($request), $this->me($request));
     }
 }

@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Api\CentreController;
+use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\SecondStepController;
+use App\Http\Controllers\Api\SignInController;
+use App\Http\Middleware\EnterCentreByAddress;
+use App\Http\Middleware\RequireSecondStepOnPhone;
+use Illuminate\Support\Facades\Route;
+
+/*
+ | For the phone apps. Old app versions stay in use for months, so v1 is only added to, never changed.
+ | A breaking change becomes v2.
+ */
+Route::prefix('v1')->name('api.')->group(function (): void {
+    Route::middleware('throttle:sign-in')->group(function (): void {
+        Route::post('/sign-in', [SignInController::class, 'send']);
+        Route::post('/sign-in/code', [SignInController::class, 'check']);
+    });
+
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+        Route::delete('/session', [SignInController::class, 'signOut']);
+        Route::get('/me/people', [MeController::class, 'people']);
+        Route::post('/me/people', [MeController::class, 'add']);
+        Route::get('/places', [MeController::class, 'places']);
+        Route::get('/second-step', [SecondStepController::class, 'show']);
+        Route::post('/second-step', [SecondStepController::class, 'check']);
+        Route::post('/second-step/set-up', [SecondStepController::class, 'setUp']);
+
+        Route::middleware([RequireSecondStepOnPhone::class, EnterCentreByAddress::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
+            Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
+            Route::get('/home', [CentreController::class, 'home'])->name('home');
+            Route::get('/prices', [CentreController::class, 'prices'])->name('prices');
+        });
+    });
+});

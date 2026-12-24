@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * One phone number is one sign-in. Several people (a family) can be under it.
@@ -25,7 +26,8 @@ use Illuminate\Support\Carbon;
  */
 final class Account extends Model implements AuthenticatableContract
 {
-    use Authenticatable, HasUuids;
+    /** @use HasApiTokens<AppToken> */
+    use Authenticatable, HasApiTokens, HasUuids;
 
     protected $fillable = ['phone_index', 'phone', 'verified_at'];
 

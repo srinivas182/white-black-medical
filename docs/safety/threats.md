@@ -23,4 +23,5 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 17 | Power or internet failure | Reception keeps working, sync without doubles | Sprint 10 |
 | 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations that end after 7 days are still to build | Open, sprint 2 |
 | 20 | Guessing codes | 5 tries per code, 5 codes per hour per number, limit per address | Built |
+| 21 | A lost or stolen phone with the app | Token in the safe of the phone, not in its backup; second step per shift. Ending all phones from the website is still to build | Built in part, sprint 2 |
 | 18 | Our own staff misuse access | Timed access with a yes from the centre, all logged | Sprint 5 |

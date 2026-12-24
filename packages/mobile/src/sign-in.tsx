@@ -1,0 +1,60 @@
+import { ApiError, type Message } from '@bwm/api';
+import { KeyRound, MessageSquareText, Smartphone, type LucideIcon } from './icons';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, Field, IconBox, Notice, Panel, T } from './parts';
+import { useSession } from './session';
+
+/** The frame before somebody is inside. */
+export function Door({ icon, title, text, message, children }: { icon: LucideIcon; title: string; text: string; message: Message | null; children: ReactNode }) {
+    const edge = useSafeAreaInsets();
+    return (
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: '#fff' }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 18, padding: 18, paddingTop: edge.top + 18, paddingBottom: edge.bottom + 18 }}>
+                <Panel><IconBox icon={icon} size={56} /><T look="title">{title}</T><T style={{ fontSize: 18 }}>{text}</T></Panel>
+                <Notice message={message} />
+                {children}
+            </ScrollView>
+        </KeyboardAvoidingView>
+    );
+}
+
+/** Phone number, then the code. The same for all apps. */
+export function SignIn({ welcome }: { welcome: string }) {
+    const { api, signIn, ended } = useSession();
+    const [phone, setPhone] = useState('');
+    const [code, setCode] = useState('');
+    const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null } | null>(null);
+    const [message, setMessage] = useState<Message | null>(ended);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [busy, setBusy] = useState(false);
+
+    const step = async (work: () => Promise<void>) => {
+        setBusy(true); setMessage(null); setErrors({});
+        try { await work(); } catch (e) {
+            if (!(e instanceof ApiError)) throw e;
+            if (Object.keys(e.fields).length) setErrors(e.fields); else setMessage(e.shown);
+        } finally { setBusy(false); }
+    };
+    const send = () => step(async () => { setSent(await api.sendCode(phone)); setCode(''); });
+    const check = () => step(async () => { const { token } = await api.checkCode(phone, code, `${Platform.OS} phone`); await signIn(token); });
+
+    if (!sent) {
+        return (
+            <Door icon={Smartphone} title={welcome} text="Type your phone number. We send you a code. No password to remember." message={message}>
+                <Field big label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
+                <Button label="Send me a code" onPress={send} busy={busy} />
+            </Door>
+        );
+    }
+    return (
+        <Door icon={MessageSquareText} title="Type the code" text={`We sent 6 numbers to ${sent.sentTo}. They work for ${sent.minutes} minutes.`} message={message}>
+            {sent.testCode && <View style={{ backgroundColor: '#fff1cf', borderRadius: 18, padding: 14 }}><T>Test system, no message is sent. Your code is <T look="head" testID="code">{sent.testCode}</T></T></View>}
+            <Field big label="Code" value={code} onChangeText={(t) => setCode(t.replace(/\D/g, ''))} error={errors.code} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" onSubmitEditing={check} />
+            <Button icon={KeyRound} label="Sign in" onPress={check} busy={busy} />
+            <Button quiet label="Another number or a new code" onPress={() => { setSent(null); setMessage(null); setErrors({}); }} />
+            <T look="mute">Never tell this code to anyone. We will not call you to ask for it.</T>
+        </Door>
+    );
+}
