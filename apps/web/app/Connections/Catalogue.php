@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections;
+
+use App\Connections\Services\BulkSms;
+use App\Connections\Services\Clickatell;
+use App\Connections\Services\Smtp;
+use App\Connections\Services\TestService;
+use App\Connections\Services\WhatsAppCloud;
+use App\Refusal;
+
+/**
+ * Which outside services can be connected. The words and fields are in packages/domain/connections.json.
+ *
+ * @phpstan-type Field array{key: string, label: string, secret: bool}
+ * @phpstan-type Offer array{key: string, title: string, fields: list<Field>}
+ * @phpstan-type Kind array{kind: string, title: string, what: string, services: list<Offer>}
+ */
+final class Catalogue
+{
+    private const array SERVICES = ['bulksms' => BulkSms::class, 'clickatell' => Clickatell::class, 'whatsapp_cloud' => WhatsAppCloud::class, 'smtp' => Smtp::class];
+
+    private const array TEST = ['key' => 'test', 'title' => 'Test service', 'fields' => [['key' => 'word', 'label' => 'Type anything. Type "wrong" to see a failure', 'secret' => true]]];
+
+    /** @var list<Kind> */
+    private readonly array $kinds;
+
+    public function __construct(string $file, private readonly bool $demo)
+    {
+        /** @var list<Kind> $kinds */
+        $kinds = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+        $this->kinds = array_map(fn (array $k): array => [...$k, 'services' => $demo ? [...$k['services'], self::TEST] : $k['services']], $kinds);
+    }
+
+    /** @return list<Kind> */
+    public function kinds(): array
+    {
+        return $this->kinds;
+    }
+
+    /** @return Offer */
+    public function offer(string $kind, string $service): array
+    {
+        foreach ($this->kinds as $k) {
+            foreach ($k['services'] as $offer) {
+                if ($k['kind'] === $kind && $offer['key'] === $service) {
+                    return $offer;
+                }
+            }
+        }
+
+        throw new Refusal('This service cannot be connected.');
+    }
+
+    public function service(string $key): MessageService
+    {
+        if ($key === 'test' && $this->demo) {
+            return new TestService;
+        }
+
+        return app(self::SERVICES[$key] ?? throw new Refusal('This service cannot be connected.'));
+    }
+}

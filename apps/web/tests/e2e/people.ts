@@ -51,4 +51,11 @@ export async function setUpSecondStep(page: Page, shots = false) {
 
 export const someone = async (browser: Browser) => (await browser.newContext({ ...test.info().project.use })).newPage();
 export const done = (page: Page) => page.getByRole('status').filter({ hasText: /\S/ });
-export const menu = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name }).filter({ visible: true }).click();
+/** On a phone the last menus are behind More. */
+export async function menu(page: Page, name: string) {
+    const item = page.getByRole('navigation').getByRole('button', { name }).filter({ visible: true });
+    const more = page.getByRole('button', { name: 'More', exact: true });
+    await expect(item.or(more).first()).toBeVisible();
+    if (!(await item.count()) && (await more.isVisible())) await more.click();
+    await item.click();
+}

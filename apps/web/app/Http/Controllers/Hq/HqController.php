@@ -29,7 +29,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, openRequests: int} */
+    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, maySet: bool, openRequests: int} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -37,7 +37,7 @@ abstract class HqController extends Controller
 
         return [
             'me' => ['name' => $me->name, 'role' => $this->roles->title($me->role)],
-            'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees,
+            'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees, 'maySet' => $me->may(HqAbility::ManageSettings),
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
         ];
     }

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Access\Ability;
 use App\Bills\Bill;
 use App\Bills\BillMaker;
+use App\Bills\BillPost;
 use App\Bills\BillReport;
 use App\Bills\CashDesk;
 use App\Country\Country;
@@ -56,6 +57,14 @@ final class BillsController extends InsideCentre
         $desk->receive($found, $request->way(), $request->cents(), $request->string('key')->toString(), Country::of($this->centre($request)->country), $this->me($request));
 
         return response()->json(['bill' => $report->full($found->refresh()), 'mayReceive' => true], 201);
+    }
+
+    public function send(Request $request, string $centre, string $bill, BillPost $post): JsonResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $post->send(Bill::query()->findOrFail($bill), Country::of($this->centre($request)->country), $this->me($request));
+
+        return response()->json(['sent' => true], 202);
     }
 
     public function decide(Request $request, string $centre, string $discount, BillMaker $maker): JsonResponse

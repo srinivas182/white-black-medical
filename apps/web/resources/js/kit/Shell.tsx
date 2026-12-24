@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { Head, Link, router } from '@inertiajs/react';
-import { ALargeSmall, ArrowLeftRight, LogOut, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
 import { Button } from './ui';
@@ -62,6 +62,11 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     useEffect(() => { document.documentElement.dataset.text = large ? 'large' : 'normal'; }, [large]);
 
     const open = (key: K) => { go(key); window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); };
+    const more = useRef<HTMLDialogElement>(null);
+    // A thumb needs room: with more than five menus the last ones go behind More.
+    const shown = menu.length > 5 ? menu.slice(0, 4) : menu;
+    const hidden = menu.slice(shown.length);
+    const inMore = hidden.some((m) => m.key === at);
     const small = 'flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold text-[#c9d1e6] hover:bg-[#26324f]';
 
     return (
@@ -94,13 +99,24 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                 {children}
             </main>
 
+            <dialog ref={more} aria-label="More menus" className="mx-auto mt-auto w-full max-w-lg rounded-t-3xl p-5 backdrop:bg-[#16203a80]">
+                <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">More</h2><button type="button" aria-label="Close" onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
+                <nav aria-label="More menus" className="grid gap-2">
+                    {hidden.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{m.label}</button>)}
+                </nav>
+            </dialog>
             <nav aria-label="Main menu" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-                {menu.map((m) => (
+                {shown.map((m) => (
                     <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => open(m.key)} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
                         <span className={`relative grid h-8 w-12 place-items-center rounded-xl ${m.key === at ? 'bg-k text-white' : 'text-k'}`}><m.icon size={22} aria-hidden />{!!m.count && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-xs text-white">{m.count}</span>}</span>
                         <span className={m.key === at ? 'text-ink' : 'text-mute'}>{m.label}</span>
                     </button>
                 ))}
+                {hidden.length > 0 && (
+                    <button type="button" aria-haspopup="dialog" onClick={() => more.current?.showModal()} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
+                        <span className={`grid h-8 w-12 place-items-center rounded-xl ${inMore ? 'bg-k text-white' : 'text-mute'}`}><Ellipsis size={22} aria-hidden /></span><span className={inMore ? 'text-ink' : 'text-mute'}>More</span>
+                    </button>
+                )}
             </nav>
             <AskMe help={help} />
         </div>

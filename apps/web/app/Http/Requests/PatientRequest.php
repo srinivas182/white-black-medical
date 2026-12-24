@@ -32,6 +32,7 @@ final class PatientRequest extends FormRequest
             'plan' => ['nullable', 'string', 'max:80'],
             'member' => ['nullable', 'required_if:payer,medical_aid', 'string', 'max:40'],
             'dependant' => ['nullable', 'string', 'max:5'],
+            'messages' => ['nullable', Rule::in(['yes', 'no'])],
             'seconds' => ['nullable', 'integer'],
             'not_same' => ['sometimes', 'array', 'max:200'],
             'not_same.*' => ['uuid'],
@@ -87,6 +88,7 @@ final class PatientRequest extends FormRequest
             idKind: $kind,
             idNumber: $kind === 'none' ? null : $clean,
             phone: $this->phone(),
+            messages: $this->filled('messages') ? $this->string('messages')->toString() : null,
             payer: $aid ? 'medical_aid' : 'cash',
             medicalAid: $aid ? ['scheme' => $this->string('scheme')->squish()->toString(), 'plan' => $this->string('plan')->squish()->toString(), 'member' => $this->string('member')->squish()->toString(), 'dependant' => $this->string('dependant')->squish()->toString()] : null,
         );

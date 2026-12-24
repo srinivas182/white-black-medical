@@ -52,6 +52,15 @@ final readonly class PatientBook
         }
     }
 
+    /** Somebody wrote STOP. It counts for everybody in this centre with this phone number. */
+    public function stopMessages(string $phone): void
+    {
+        foreach (Patient::query()->where('phone_mark', $this->marks->of('phone', $phone))->where(fn ($q) => $q->whereNull('messages')->orWhere('messages', '<>', 'stop'))->get() as $patient) {
+            $patient->update(['messages' => 'stop']);
+            $this->log->centre(null, 'patient.stopped_messages', ['person' => $patient->name()], $patient->name(), $patient->id);
+        }
+    }
+
     /** Opens a file and writes down who did. Several clicks in a row are one visit. */
     public function open(string $id, StaffMember $by): Patient
     {
@@ -175,6 +184,7 @@ final readonly class PatientBook
         return [
             'first_name' => $d->firstName, 'last_name' => $d->lastName, 'birth_date' => $d->birthDate, 'sex' => $d->sex,
             'id_kind' => $d->idKind, 'id_number' => $d->idNumber, 'phone' => $d->phone, 'payer' => $d->payer, 'medical_aid' => $d->medicalAid,
+            ...($d->messages === null ? [] : ['messages' => $d->messages]),
             'id_mark' => $d->idNumber === null ? null : $this->marks->of('id', $d->idNumber),
             'phone_mark' => $d->phone === null ? null : $this->marks->of('phone', $d->phone),
             'birth_mark' => $this->marks->of('birth', $d->birthDate),
@@ -185,7 +195,7 @@ final readonly class PatientBook
     /** @return array<string, mixed> */
     private function plain(Patient $p): array
     {
-        return ['name' => $p->name(), 'birth date' => $p->birth_date, 'sex' => $p->sex, 'ID number' => $p->id_number, 'phone number' => $p->phone, 'payment' => [$p->payer, $p->medical_aid]];
+        return ['name' => $p->name(), 'birth date' => $p->birth_date, 'sex' => $p->sex, 'ID number' => $p->id_number, 'phone number' => $p->phone, 'payment' => [$p->payer, $p->medical_aid], 'answer about reminders' => $p->messages];
     }
 
     private function phoneMark(string $typed, string $country): ?string

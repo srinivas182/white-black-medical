@@ -2,11 +2,12 @@ import { router, useForm } from '@inertiajs/react';
 import { Check, DoorOpen, MessageSquareText, X } from 'lucide-react';
 import { useState } from 'react';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
+import { StatePill, type OutLine } from '@/kit/Outbox';
 import { Button, Card, Field } from '@/kit/ui';
 import { RequestPill, type RequestLine } from './Requests';
 
 interface Request extends RequestLine {
-    done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; before: number; message: string | null;
+    done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; before: number; message: OutLine | null;
     log: { id: number; actor: string; action: string; check: string | null; at: string }[];
 }
 
@@ -67,7 +68,7 @@ export default function JoinRequest({ request: r, ...frame }: HqFrame & { reques
                             </form>
                         </Card>
                     )}
-                    {r.message && <Card title="Tell them" note="No message is sent yet. Call them, or use these words."><p className="flex items-start gap-3 rounded-2xl bg-k-tint p-4"><MessageSquareText size={22} aria-hidden className="mt-0.5 shrink-0" />{r.message}</p></Card>}
+                    {r.message && <Card title="Message to them" action={<StatePill state={r.message.state} />}><p className="flex items-start gap-3 rounded-2xl bg-k-tint p-4"><MessageSquareText size={22} aria-hidden className="mt-0.5 shrink-0" /><span>{r.message.text}{r.message.reason && <span className="mt-1 block text-mute">{r.message.reason} Call them instead.</span>}</span></p></Card>}
                 </div>
                 <div className="grid gap-4">
                     <Card title="What they told us">

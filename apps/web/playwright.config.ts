@@ -19,7 +19,7 @@ export default defineConfig({
         // The phone apps in a browser: checks screens and rules, not the phone itself.
         { name: 'apps', testMatch: 'apps.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
     ],
-    webServer: [{ command: 'php artisan serve --port=8000', url: 'http://localhost:8000/up', reuseExistingServer: !process.env.CI },
+    webServer: [{ command: 'QUEUE_CONNECTION=sync php artisan serve --port=8000 --no-reload', url: 'http://localhost:8000/up', reuseExistingServer: !process.env.CI },
         ...(['patient', 'care'] as const).map((app, i) => ({ command: `php -S localhost:${8091 + i} -t ../${app}/dist-web`, url: `http://localhost:${8091 + i}`, reuseExistingServer: !process.env.CI })),
     ],
 });

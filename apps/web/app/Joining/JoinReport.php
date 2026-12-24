@@ -7,6 +7,8 @@ namespace App\Joining;
 use App\Access\RoleBook;
 use App\Centres\Centre;
 use App\Identity\HqMember;
+use App\Messages\HqMessage;
+use App\Messages\MessageReport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +16,7 @@ final readonly class JoinReport
 {
     private const string ZONE = 'Africa/Johannesburg';
 
-    public function __construct(private RoleBook $roles) {}
+    public function __construct(private RoleBook $roles, private MessageReport $messages) {}
 
     /** @return array<string, mixed> */
     public function overview(bool $all): array
@@ -51,19 +53,13 @@ final readonly class JoinReport
     /** @return array<string, mixed> */
     public function full(JoinRequest $r): array
     {
-        $centre = $r->opened_centre_id === null ? null : Centre::query()->find($r->opened_centre_id);
-
         return [
             ...$this->line($r),
             'done' => $r->checks, 'practiceNumber' => $r->practice_number, 'contact' => $r->contact_name, 'phone' => $r->phone, 'reason' => $r->reason,
             'handledBy' => $r->handled_by === null ? null : HqMember::query()->find($r->handled_by)?->name,
             'sameName' => $r->isOpen() && Centre::query()->whereRaw('lower(name) = lower(?)', [$r->centre_name])->exists(),
             'before' => JoinRequest::query()->where('phone_index', $r->phone_index)->whereKeyNot($r->id)->count(),
-            'message' => match ($r->stage) {
-                'approved' => "Good news, {$r->contact_name}. ".($centre->name ?? $r->centre_name).' is open on Black and White Medicals. Sign in with this phone number within 7 days.',
-                'refused' => "Hello {$r->contact_name}. We cannot open {$r->centre_name} yet. Reason: {$r->reason}",
-                default => null,
-            },
+            'message' => ($last = HqMessage::query()->where('about', $r->opened_centre_id === null ? "join:{$r->id}" : "centre:{$r->opened_centre_id}")->latest()->first()) === null ? null : $this->messages->line($last),
             'log' => DB::table('hq_activities')->whereRaw("details->>'request' = ?", [$r->id])->orderByDesc('id')->limit(50)->get()->map(fn (object $a): array => [
                 'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'check' => json_decode((string) $a->details, true)['check'] ?? null, 'at' => Carbon::parse($a->created_at)->setTimezone(self::ZONE)->format('j M, H:i'),
             ])->all(),

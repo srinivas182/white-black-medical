@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
-import { HeartPulse, History, ReceiptText, Sun, Users, Wallet } from 'lucide-react';
+import { HeartPulse, History, MessageSquareText, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-type Key = 'home' | 'patients' | 'bills' | 'prices' | 'team' | 'activity';
-const paths: Record<Key, string> = { home: '/centre', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity' };
+type Key = 'home' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', settings: '/centre/settings' };
 const help = [
     { question: 'There is a mistake on a bill', answer: 'A finished bill never changes. The owner or practice manager opens it and taps Cancel this bill. Then make a new one.' },
     { question: 'The patient has no ID with them', answer: 'Choose "No ID now". Name and birth date are enough. Add the number at the next visit.' },
@@ -24,6 +24,8 @@ export function CentreShell({ at, title, frame, children }: { at: Key; title: st
         { key: 'prices', label: 'Prices', icon: Wallet, area: 'money' },
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),
+        ...(frame.can.messages ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const] : []),
+        ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
     return (
         <Shell brand={frame.centre.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={help}>

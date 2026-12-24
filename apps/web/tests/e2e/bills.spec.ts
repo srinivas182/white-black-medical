@@ -29,7 +29,7 @@ test('from a visit to a paid bill, a cancelled bill and a discount with a yes', 
     await page.getByRole('button', { name: 'Save VAT' }).click();
     await expect(done(page)).toContainText('VAT is saved');
     await menu(page, 'Bills');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Settings' }).click();
     await page.getByLabel('Address of the centre').fill('12 Long Street\nPretoria');
     await page.getByLabel('Bank details for a transfer').fill('Test Bank\nAccount 000 000');
     await looksRight(page, 'bills-settings');

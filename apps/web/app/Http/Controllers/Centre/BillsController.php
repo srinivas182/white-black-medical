@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Bills\Bill;
 use App\Bills\BillMaker;
+use App\Bills\BillPost;
 use App\Bills\BillReport;
 use App\Bills\BillSettings;
 use App\Bills\CashDesk;
@@ -78,6 +79,14 @@ final class BillsController extends CentreController
         $payment = $desk->receive(Bill::query()->findOrFail($bill), $request->way(), $request->cents(), $request->string('key')->toString(), $this->country($request), $this->me($request));
 
         return to_route('centre.bill', $bill)->with('message', $this->done('The payment is written down', "Receipt {$payment->number} is on the bill."));
+    }
+
+    public function send(Request $request, string $bill, BillPost $post): RedirectResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $post->send(Bill::query()->findOrFail($bill), $this->country($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $this->done('The message is on its way', 'It says the amount, never what was done.'));
     }
 
     public function undo(Request $request, string $bill, string $payment, CashDesk $desk): RedirectResponse

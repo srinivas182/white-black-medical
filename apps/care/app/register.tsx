@@ -47,7 +47,7 @@ function Form({ patient }: { patient?: PatientFile }) {
     const [y = '', m = '', d = ''] = (patient?.birthDate ?? '').split('-');
     const [form, setForm] = useState({
         id_kind: patient?.idKind ?? 'za', id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '', d, m, y, sex: patient?.sex ?? '', phone: patient?.phone ?? '',
-        payer: patient?.payer ?? '', scheme: patient?.medicalAid?.scheme ?? '', plan: patient?.medicalAid?.plan ?? '', member: patient?.medicalAid?.member ?? '', dependant: patient?.medicalAid?.dependant ?? '',
+        payer: patient?.payer ?? '', scheme: patient?.medicalAid?.scheme ?? '', plan: patient?.medicalAid?.plan ?? '', member: patient?.medicalAid?.member ?? '', dependant: patient?.medicalAid?.dependant ?? '', messages: patient?.messages === 'yes' || patient?.messages === 'no' ? patient.messages : '',
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [message, setMessage] = useState<Message | null>(null);
@@ -110,6 +110,7 @@ function Form({ patient }: { patient?: PatientFile }) {
             {errors.birth_date && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{errors.birth_date}</T>}
             <Chips name="Sex" options={sexes} value={form.sex} onChange={(k) => set({ sex: k })} error={errors.sex} />
             <Field label="Phone number, if there is one" value={form.phone} onChangeText={(v) => set({ phone: v })} error={errors.phone} keyboardType="phone-pad" autoComplete="off" />
+            {form.phone.trim() !== '' && <Chips name="May we send reminders to this phone?" options={{ yes: 'Yes, send', no: 'No, do not' }} value={form.messages} onChange={(k) => set({ messages: k })} />}
             <T look="strong">Who pays?</T>
             <Choice title="The patient" note="Cash, card or bank transfer" icon={Banknote} area="money" on={form.payer === 'cash'} onPress={() => set({ payer: 'cash' })} />
             <Choice title="Medical aid" note="Keep the card at hand" icon={CreditCard} area="support" on={form.payer === 'medical_aid'} onPress={() => set({ payer: 'medical_aid' })} />

@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Messages;
+
+use App\Connections\Catalogue;
+use App\Connections\Connections;
+use App\Connections\SendFailed;
+use App\Country\Country;
+use App\Identity\Phone;
+use App\Patients\Patient;
+use App\Refusal;
+use App\Tenancy\CentreContext;
+use Illuminate\Support\Carbon;
+
+/** Everything that is sent to a person goes through here. */
+final readonly class Messenger
+{
+    private const int TRIES = 3;
+
+    public function __construct(private Templates $templates, private Connections $connections, private Catalogue $catalogue, private CentreContext $context) {}
+
+    /** @param  array<string, string>  $values */
+    public function toStaff(string $template, array $values, string $phone): Message
+    {
+        return $this->put(new CentreMessage, $template, $values, $phone);
+    }
+
+    /** @param  array<string, string>  $values */
+    public function toPatient(string $template, array $values, Patient $patient): Message
+    {
+        if ($patient->phone === null) {
+            throw new Refusal("{$patient->first_name} has no phone number in the file.");
+        }
+
+        if ($patient->messages === 'stop') {
+            throw new Refusal("{$patient->first_name} asked us to send no messages.");
+        }
+
+        // A bill at the desk is asked for. A reminder or news needs a yes in the file.
+        if (in_array($this->templates->get($template)['kind'], ['reminder', 'news'], true) && $patient->messages !== 'yes') {
+            throw new Refusal("{$patient->first_name} has not said yes to reminders.");
+        }
+
+        return $this->put(new CentreMessage(['patient_id' => $patient->id]), $template, $values, $patient->phone);
+    }
+
+    /** @param  array<string, string>  $values */
+    public function fromHq(string $template, array $values, string $phone, string $about): Message
+    {
+        return $this->put(new HqMessage(['about' => $about]), $template, $values, $phone);
+    }
+
+    /** Sent while the person waits. The code itself is never kept. Returns false when no service is connected. */
+    public function code(Phone $phone, string $code): bool
+    {
+        $letter = $this->templates->letter('sign_in_code', ['code' => $code], (string) $phone);
+        $words = null;
+
+        foreach ($this->templates->get('sign_in_code')['ways'] as $way) {
+            $connection = $this->connections->ready($way);
+
+            if ($connection === null) {
+                continue;
+            }
+
+            try {
+                $id = $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+                HqMessage::create(['template' => 'sign_in_code', 'phone' => (string) $phone, 'ways' => [], 'way' => $way, 'state' => 'sent', 'tries' => 1, 'service_id' => $id ?: null, 'sent_at' => now()]);
+
+                return true;
+            } catch (SendFailed $failed) {
+                $words = $failed->getMessage();
+            }
+        }
+
+        if ($words === null) {
+            return false;
+        }
+
+        HqMessage::create(['template' => 'sign_in_code', 'phone' => (string) $phone, 'ways' => [], 'state' => 'failed', 'reason' => $words, 'tries' => 1]);
+
+        throw new Refusal('We could not send the code now. Try again in a few minutes.');
+    }
+
+    /** Called by the queue. Tries each way until one takes the message. */
+    public function deliver(Message $message): void
+    {
+        $letter = $this->templates->letter($message->template, $message->values ?? [], $message->phone);
+        $ways = $message->ways;
+        $later = [];
+        $words = 'No service is connected.';
+
+        while ($ways !== []) {
+            $way = array_shift($ways);
+            $connection = $this->connections->ready($way);
+
+            if ($connection === null) {
+                continue;
+            }
+
+            try {
+                $id = $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+                // The other ways stay open: WhatsApp can say hours later that it did not arrive.
+                $message->update(['state' => 'sent', 'way' => $way, 'ways' => $ways, 'reason' => null, 'tries' => $message->tries + 1, 'service_id' => $id ?: null, 'sent_at' => now()]);
+
+                return;
+            } catch (SendFailed $failed) {
+                $words = $failed->getMessage();
+                $failed->later && $later[] = $way;
+            }
+        }
+
+        $again = $later !== [] && $message->tries + 1 < self::TRIES;
+        $message->update(['state' => $again ? 'waiting' : 'failed', 'ways' => $again ? $later : [], 'reason' => $words, 'tries' => $message->tries + 1]);
+
+        if ($again) {
+            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->delay(now()->addSeconds(30 * 2 ** $message->tries))->afterCommit();
+        }
+    }
+
+    /** The service tells later what became of a message. */
+    public function report(Message $message, bool $arrived): void
+    {
+        if ($arrived) {
+            $message->update(['state' => 'delivered']);
+
+            return;
+        }
+
+        if ($message->state !== 'sent') {
+            return;
+        }
+
+        $message->update(['state' => $message->ways === [] ? 'failed' : 'waiting', 'reason' => 'It did not arrive by '.($message->way === 'whatsapp' ? 'WhatsApp' : $message->way).'.']);
+
+        if ($message->ways !== []) {
+            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->afterCommit();
+        }
+    }
+
+    /** Reminders and news wait until the morning. */
+    public static function after(string $kind, Carbon $now, Country $country): ?Carbon
+    {
+        if (! in_array($kind, ['reminder', 'news'], true)) {
+            return null;
+        }
+
+        $here = $now->copy()->setTimezone($country->timezone);
+        $morning = $here->copy()->setTimeFromTimeString($country->quietUntil);
+
+        return match (true) {
+            $here->lt($morning) => $morning,
+            $here->gte($here->copy()->setTimeFromTimeString($country->quietFrom)) => $morning->addDay(),
+            default => null,
+        };
+    }
+
+    /** @param  array<string, string>  $values */
+    private function put(Message $message, string $template, array $values, string $phone): Message
+    {
+        $info = $this->templates->get($template);
+        $this->templates->letter($template, $values, $phone);
+        $connected = array_filter($info['ways'], fn (string $way): bool => $this->connections->ready($way) !== null) !== [];
+        $after = self::after($info['kind'], now(), Country::of(config()->string('platform.country')));
+        $message->fill([
+            'template' => $template, 'phone' => $phone, 'values' => $values, 'ways' => $info['ways'], 'send_after' => $after,
+            'state' => $connected ? 'waiting' : (config()->boolean('platform.demo') && ! app()->isProduction() ? 'test' : 'failed'),
+            'reason' => $connected ? null : 'No service is connected.',
+        ])->save();
+
+        if ($connected) {
+            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->delay($after)->afterCommit();
+        }
+
+        return $message;
+    }
+}

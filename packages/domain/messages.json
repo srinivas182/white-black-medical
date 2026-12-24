@@ -1,0 +1,8 @@
+[
+  { "key": "sign_in_code", "title": "Sign-in code", "kind": "code", "ways": ["sms", "whatsapp"], "text": "{code} is your code for Black and White Medicals. It works for 10 minutes. Never tell it to anyone." },
+  { "key": "owner_invited", "title": "Centre is open", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Good news, {name}. {centre} is open on Black and White Medicals. Sign in with this phone number within 7 days: {link}" },
+  { "key": "join_refused", "title": "Request refused", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Hello {name}. We cannot open {centre} yet. Sign in with this phone number to read why: {link}" },
+  { "key": "staff_invited", "title": "Invitation for staff", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Hello {name}. {centre} invites you to work with them on Black and White Medicals. Sign in with this phone number within 7 days: {link}" },
+  { "key": "bill", "title": "Bill", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: bill {number} is {total}. Still to pay: {open}. Questions? Ask reception." },
+  { "key": "test", "title": "Test", "kind": "asked", "ways": [], "text": "This is a test from {centre}. Your connection works." }
+]

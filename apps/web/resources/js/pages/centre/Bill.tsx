@@ -1,6 +1,6 @@
 import { newKey, payWays, type PayWay } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, CreditCard, Landmark, Printer, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
+import { Ban, Banknote, Check, CreditCard, Landmark, Printer, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { Area } from '@bwm/design';
 import type { BillFile } from '@/kit/bill';
@@ -51,6 +51,7 @@ export default function Bill({ bill: b, mayReceive, mayCorrect, ...frame }: Cent
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{headline}</h2><p className="mt-1 text-lg">{b.patient}, {day(b.day)}</p>{!b.corrects && <p className="mt-2"><BillPill state={b.state} /></p>}</div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
                     <Button quiet onClick={() => router.visit(`/centre/patients/${b.patientId}`)}>File of the patient</Button>
+                    {mayReceive && !b.corrects && !b.creditNote && <Button quiet icon={Send} onClick={() => router.post(`/centre/bills/${b.id}/send`, {}, { preserveScroll: true })}>Send to phone</Button>}
                     <Button quiet={b.open > 0} icon={Printer} onClick={() => router.visit(`/centre/bills/${b.id}/paper`)}>Print or save</Button>
                 </div>
             </section>

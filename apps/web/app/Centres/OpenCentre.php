@@ -7,6 +7,7 @@ namespace App\Centres;
 use App\Activity\ActivityLog;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Messages\Messenger;
 use App\Security\CentreKeys;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 /** Opens a new centre in this cell, with its own key and its first owner. */
 final readonly class OpenCentre
 {
-    public function __construct(private CentreKeys $keys, private CentreContext $context, private Team $team, private ActivityLog $log) {}
+    public function __construct(private CentreKeys $keys, private CentreContext $context, private Team $team, private ActivityLog $log, private Messenger $messenger) {}
 
     public function open(string $name, string $package, Phone $ownerPhone, string $ownerName, HqMember $by): Centre
     {
@@ -28,9 +29,15 @@ final readonly class OpenCentre
             ]);
 
             $this->context->run($centre->id, fn () => $this->team->invite($ownerPhone, $ownerName, ['centre-owner'], null));
+            $this->tellOwner($centre, $ownerName, (string) $ownerPhone);
             $this->log->hq($by, 'centre.opened', ['centre' => $name, 'package' => $package]);
 
             return $centre;
         });
+    }
+
+    public function tellOwner(Centre $centre, string $name, string $phone): void
+    {
+        $this->messenger->fromHq('owner_invited', ['name' => $name, 'centre' => $centre->name, 'link' => route('sign-in')], $phone, "centre:{$centre->id}");
     }
 }

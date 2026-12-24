@@ -18,5 +18,7 @@ final readonly class PatientDetails
         public ?string $phone,
         public string $payer,
         public ?array $medicalAid,
+        /** May we send reminders? yes or no. Null: not asked now, so the old answer stays. */
+        public ?string $messages = null,
     ) {}
 }
