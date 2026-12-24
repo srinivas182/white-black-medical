@@ -26,6 +26,8 @@ final readonly class Country
         public int $fullInvoiceAbove,
         public string $practiceNumber,
         public string $practiceNumberHint,
+        public string $quietFrom,
+        public string $quietUntil,
     ) {}
 
     public static function of(string $code): self
@@ -34,7 +36,7 @@ final readonly class Country
 
         foreach (json_decode((string) $json, true, flags: JSON_THROW_ON_ERROR) as $c) {
             if ($c['code'] === $code) {
-                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint']);
+                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint'], $c['quietFrom'], $c['quietUntil']);
             }
         }
 

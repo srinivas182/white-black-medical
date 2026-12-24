@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Activity\ActivityLog;
 use App\Identity\Account;
 use App\Identity\Phone;
+use App\Messages\Messenger;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** Who works at the current centre, and in which roles. */
 final readonly class Team
 {
-    public function __construct(private CentreContext $context, private RoleBook $roles, private ActivityLog $log) {}
+    public function __construct(private CentreContext $context, private RoleBook $roles, private ActivityLog $log, private Messenger $messenger) {}
 
     /** @param  list<string>  $roles */
     public function invite(Phone $phone, string $name, array $roles, ?StaffMember $by): StaffMember
@@ -30,6 +31,8 @@ final readonly class Team
         $member = StaffMember::create(['account_id' => $account->id, 'name' => $name, 'phone' => (string) $phone, 'roles' => $roles, 'status' => 'invited', 'invited_at' => now()]);
         $this->addWorkplace($member);
         $this->log->centre($by, 'team.invited', ['person' => $name, 'roles' => $this->titles($roles)]);
+        // The first owner is invited by HQ: see OpenCentre.
+        $by === null || $this->tell($member);
 
         return $member;
     }
@@ -76,15 +79,24 @@ final readonly class Team
     {
         $this->checkCanChange($member, $by);
         $this->renew($member);
+        $this->tell($member);
         $this->log->centre($by, 'team.invited_again', ['person' => $member->name]);
     }
 
     /** Asked for by HQ when the first owner came too late. */
-    public function inviteOwnerAgain(): void
+    public function inviteOwnerAgain(): StaffMember
     {
         $owner = StaffMember::query()->where('status', 'invited')->whereJsonContains('roles', 'centre-owner')->oldest()->firstOrFail();
         $this->renew($owner);
         $this->log->centre(null, 'team.invited_again', ['person' => $owner->name]);
+
+        return $owner;
+    }
+
+    private function tell(StaffMember $member): void
+    {
+        $centre = Centre::query()->findOrFail($this->context->requireCentreId());
+        $this->messenger->toStaff('staff_invited', ['name' => $member->name, 'centre' => $centre->name, 'link' => route('sign-in')], $member->phone);
     }
 
     private function renew(StaffMember $member): void

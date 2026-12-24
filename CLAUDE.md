@@ -15,7 +15,8 @@ SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. So
 - Website: Laravel, Inertia, React, TypeScript, Tailwind. Phone apps: React Native with Expo. No Flutter.
 - Three phone apps: patient, care, delivery. HQ, vendors and outside parties use the website.
 - **Money goes straight to the tenant's own account, with the tenant's own branding. No split payments, no commission. HQ only sells packages.** See `docs/decisions/0002`.
-- Keys of outside services are entered in HQ or in the centre's own settings, stored encrypted, never in `.env`.
+- Keys of outside services are entered in HQ or in the centre's own settings, stored encrypted, never in `.env`. New services go into `packages/domain/connections.json` and get a card in Settings with a test button.
+- Everything sent to a person goes through `App\Messages\Messenger`, with a fixed text from `packages/domain/messages.json`.
 - AI writes drafts only. A person checks and signs. No diagnosis.
 
 ## Code

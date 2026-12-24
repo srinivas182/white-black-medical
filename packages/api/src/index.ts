@@ -32,12 +32,12 @@ export interface PatientLine { id: string; number: number; name: string; birthDa
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile extends PatientLine {
     firstName: string; lastName: string; sex: 'female' | 'male' | 'other'; idKind: 'za' | 'passport' | 'none'; idNumber: string | null;
-    medicalAid: MedicalAid | null; since: string; looks: ActivityLine[];
+    medicalAid: MedicalAid | null; messages: 'yes' | 'no' | 'stop' | null; since: string; looks: ActivityLine[];
 }
 export interface PatientNumbers { all: number; week: number; medicalAid: number; noId: number; seconds: number | null; days: { labels: string[]; values: number[] } }
 export interface NewPatient {
     first_name: string; last_name: string; birth_date: string; sex: string; id_kind: string; id_number: string; phone: string; payer: string;
-    scheme: string; plan: string; member: string; dependant: string; seconds?: number; /** Shown as a possible double, and somebody else. */ not_same?: string[];
+    scheme: string; plan: string; member: string; dependant: string; /** May we send reminders? */ messages?: string; seconds?: number; /** Shown as a possible double, and somebody else. */ not_same?: string[];
 }
 export interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
 
@@ -143,6 +143,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         makeBill: (centre: string, patient: string, bill: NewBill) => call<{ bill: string | null; waiting: boolean }>('POST', `/centres/${centre}/patients/${patient}/bill`, bill),
         bill: (centre: string, id: string) => call<{ bill: BillFile; mayReceive: boolean }>('GET', `/centres/${centre}/bills/${id}`),
         pay: (centre: string, bill: string, payment: { key: string; way: PayWay | ''; amount: string }) => call<{ bill: BillFile; mayReceive: boolean }>('POST', `/centres/${centre}/bills/${bill}/payments`, payment),
+        sendBill: (centre: string, bill: string) => call<{ sent: true }>('POST', `/centres/${centre}/bills/${bill}/send`, {}),
         answerDiscount: (centre: string, id: string, yes: boolean) => call<{ bill: string | null }>('POST', `/centres/${centre}/discounts/${id}`, { yes }),
         prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
     };

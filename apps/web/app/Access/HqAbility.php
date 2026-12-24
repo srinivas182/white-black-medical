@@ -9,11 +9,13 @@ enum HqAbility
 {
     case OpenCentres;
     case HandleRequests;
+    case ManageSettings;
 
     public function allowed(string $role): bool
     {
         return in_array($role, match ($this) {
             self::OpenCentres => ['hq-super-admin', 'hq-onboarding-and-training'],
+            self::ManageSettings => ['hq-super-admin'],
             self::HandleRequests => ['hq-super-admin', 'hq-onboarding-and-training', 'hq-country-manager', 'hq-sales'],
         }, true);
     }

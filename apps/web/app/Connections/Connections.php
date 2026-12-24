@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections;
+
+use App\Messages\Letter;
+use App\Refusal;
+use App\Tenancy\CentreContext;
+
+/** Finds, saves and tests connections: those of HQ, or those of the current centre. */
+final readonly class Connections
+{
+    public function __construct(private Catalogue $catalogue, private CentreContext $context) {}
+
+    /** The own connection of the centre comes first. After that the one HQ shares. */
+    public function ready(string $kind): ?Connection
+    {
+        if ($this->context->currentCentreId() === null) {
+            return HqConnection::query()->where(['kind' => $kind, 'active' => true])->first();
+        }
+
+        return CentreConnection::query()->where(['kind' => $kind, 'active' => true])->first()
+            ?? HqConnection::query()->where(['kind' => $kind, 'active' => true, 'shared' => true])->first();
+    }
+
+    /** @param  array<string, mixed>  $typed  An empty secret keeps the old one. */
+    public function save(string $kind, string $service, array $typed): Connection
+    {
+        $offer = $this->catalogue->offer($kind, $service);
+        $old = $this->own($kind);
+        $keep = $old?->service === $service ? $old->keys : [];
+        $keys = [];
+
+        foreach ($offer['fields'] as $field) {
+            $value = trim((string) ($typed[$field['key']] ?? ''));
+            $keys[$field['key']] = $value !== '' ? $value : ($field['secret'] ? ($keep[$field['key']] ?? '') : '');
+
+            if ($keys[$field['key']] === '') {
+                throw new Refusal("Fill in: {$field['label']}.");
+            }
+        }
+
+        $values = ['service' => $service, 'keys' => $keys, 'active' => true, 'tested_at' => null, 'test_ok' => null, 'test_note' => null];
+
+        return $this->context->currentCentreId() === null
+            ? HqConnection::query()->updateOrCreate(['kind' => $kind], $values)
+            : CentreConnection::query()->updateOrCreate(['kind' => $kind], $values);
+    }
+
+    public function own(string $kind): ?Connection
+    {
+        return ($this->context->currentCentreId() === null ? HqConnection::query() : CentreConnection::query())->where('kind', $kind)->first();
+    }
+
+    public function test(Connection $connection, Letter $letter): bool
+    {
+        try {
+            $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+            $connection->update(['tested_at' => now(), 'test_ok' => true, 'test_note' => null]);
+
+            return true;
+        } catch (SendFailed $failed) {
+            $connection->update(['tested_at' => now(), 'test_ok' => false, 'test_note' => $failed->getMessage()]);
+
+            return false;
+        }
+    }
+
+    /**
+     * For the screen. Secrets are never in it, only if there is one.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function overview(): array
+    {
+        return array_map(function (array $kind): array {
+            $c = $this->own($kind['kind']);
+            $offer = $c === null ? null : $this->catalogue->offer($c->kind, $c->service);
+
+            return [...$kind, 'shared' => $c === null && $this->ready($kind['kind']) !== null, 'connected' => $offer === null ? null : [
+                'service' => $c->service, 'title' => $offer['title'], 'active' => $c->active, 'shares' => $c instanceof HqConnection && $c->shared,
+                'values' => collect($offer['fields'])->mapWithKeys(fn (array $f): array => [$f['key'] => $f['secret'] ? '' : ($c->keys[$f['key']] ?? '')])->all(),
+                'testedAt' => $c->tested_at?->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,
+                'hook' => $c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null,
+            ]];
+        }, $this->catalogue->kinds());
+    }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "sms",
+    "title": "SMS",
+    "what": "Reaches every phone, also without internet. Used for sign-in codes, and when WhatsApp does not arrive.",
+    "services": [
+      { "key": "bulksms", "title": "BulkSMS", "fields": [
+        { "key": "id", "label": "Token ID", "secret": false },
+        { "key": "secret", "label": "Token secret", "secret": true }
+      ] },
+      { "key": "clickatell", "title": "Clickatell", "fields": [
+        { "key": "api_key", "label": "API key", "secret": true }
+      ] }
+    ]
+  },
+  {
+    "kind": "whatsapp",
+    "title": "WhatsApp",
+    "what": "Your own WhatsApp Business number. Meta must approve each text first.",
+    "services": [
+      { "key": "whatsapp_cloud", "title": "WhatsApp from Meta", "fields": [
+        { "key": "phone_number_id", "label": "Phone number ID", "secret": false },
+        { "key": "token", "label": "Access token", "secret": true },
+        { "key": "app_secret", "label": "App secret", "secret": true }
+      ] }
+    ]
+  },
+  {
+    "kind": "email",
+    "title": "Email",
+    "what": "Any mailbox that can send by SMTP.",
+    "services": [
+      { "key": "smtp", "title": "Mailbox (SMTP)", "fields": [
+        { "key": "host", "label": "Server", "secret": false },
+        { "key": "port", "label": "Port, 465 or 587", "secret": false },
+        { "key": "user", "label": "User name", "secret": false },
+        { "key": "password", "label": "Password", "secret": true },
+        { "key": "from", "label": "Sender address", "secret": false }
+      ] }
+    ]
+  }
+]

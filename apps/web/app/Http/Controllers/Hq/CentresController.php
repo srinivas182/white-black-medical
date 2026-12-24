@@ -76,13 +76,18 @@ final class CentresController extends HqController
     }
 
     /** Works only as long as nobody has come in. After that the centre invites its own people. */
-    public function inviteAgain(Request $request, string $centre, CentreContext $context, Team $team): RedirectResponse
+    public function inviteAgain(Request $request, string $centre, CentreContext $context, Team $team, OpenCentre $opener): RedirectResponse
     {
         $this->allow($request, HqAbility::OpenCentres);
         $found = Centre::query()->whereNull('first_opened_at')->findOrFail($centre);
-        $context->run($found->id, fn () => $team->inviteOwnerAgain());
+        [$name, $phone] = $context->run($found->id, function () use ($team): array {
+            $owner = $team->inviteOwnerAgain();
+
+            return [$owner->name, $owner->phone];
+        });
+        $opener->tellOwner($found, $name, $phone);
         $this->log->hq($this->me($request), 'centre.owner_invited_again', ['centre' => $found->name]);
 
-        return to_route('hq.centres')->with('message', $this->done("The owner of {$found->name} has 7 more days", 'Call them: no message is sent yet.'));
+        return to_route('hq.centres')->with('message', $this->done("The owner of {$found->name} has 7 more days", 'We have sent a new message.'));
     }
 }

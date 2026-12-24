@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Identity\Account;
 use App\Identity\CodeSender;
-use App\Identity\OnScreenCodeSender;
 use App\Identity\Phone;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
@@ -82,7 +81,7 @@ it('never stores the number or the code in the clear', function (): void {
 
 it('gives no code on the screen in production or without the test setting', function (): void {
     config(['platform.demo' => false]);
-    expect(fn () => (new OnScreenCodeSender)->send(Phone::from('0821234567'), '123456'))->toThrow(LogicException::class);
+    expect(fn () => app(CodeSender::class)->send(Phone::from('0821234567'), '123456'))->toThrow(LogicException::class);
 
     config(['platform.demo' => true]);
     app()->detectEnvironment(fn () => 'production');

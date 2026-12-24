@@ -46,7 +46,7 @@ final class RequestsController extends HqController
         $name = trim($request->validate(['name' => ['required', 'string', 'max:120']], ['name.*' => 'Type the name of the centre.'])['name']);
         $centre = $joining->approve(JoinRequest::query()->findOrFail($join), $name, $this->me($request));
 
-        return to_route('hq.request', $join)->with('message', $this->done("{$centre->name} is open", 'The owner has 7 days to sign in. Call them: no message is sent yet.'));
+        return to_route('hq.request', $join)->with('message', $this->done("{$centre->name} is open", 'The owner has 7 days to sign in. The message is in the outbox.'));
     }
 
     public function refuse(Request $request, string $join, Joining $joining): RedirectResponse
@@ -55,6 +55,6 @@ final class RequestsController extends HqController
         $reason = trim($request->validate(['reason' => ['required', 'string', 'max:300']], ['reason.*' => 'Type the reason. The person who asked can read it.'])['reason']);
         $joining->refuse(JoinRequest::query()->findOrFail($join), $reason, $this->me($request));
 
-        return to_route('hq.request', $join)->with('message', $this->done('You said no', 'The person sees the reason after sign-in, and can ask again.'));
+        return to_route('hq.request', $join)->with('message', $this->done('You said no', 'The person gets a message, sees the reason after sign-in, and can ask again.'));
     }
 }

@@ -10,13 +10,14 @@ use App\Centres\OpenCentre;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Messages\Messenger;
 use App\Refusal;
 use Illuminate\Support\Facades\DB;
 
 /** From "we want to join" to an open centre. */
 final readonly class Joining
 {
-    public function __construct(private OpenCentre $opener, private ActivityLog $log) {}
+    public function __construct(private OpenCentre $opener, private ActivityLog $log, private Messenger $messenger) {}
 
     /**
      * One open request per phone number. A second one changes nothing and says nothing,
@@ -74,6 +75,7 @@ final readonly class Joining
     {
         $this->locked($request, function (JoinRequest $r) use ($reason, $by): void {
             $r->update(['stage' => 'refused', 'reason' => $reason, 'handled_by' => $by->id, 'decided_at' => now()]);
+            $this->messenger->fromHq('join_refused', ['name' => $r->contact_name, 'centre' => $r->centre_name, 'link' => route('sign-in')], $r->phone, "join:{$r->id}");
             $this->log->hq($by, 'join.refused', ['request' => $r->id]);
         });
     }

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\PatientsController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
+use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/bill', [BillsController::class, 'store'])->whereUuid('patient');
             Route::get('/bills/{bill}', [BillsController::class, 'show'])->whereUuid('bill');
             Route::post('/bills/{bill}/payments', [BillsController::class, 'pay'])->whereUuid('bill');
+            Route::post('/bills/{bill}/send', [BillsController::class, 'send'])->whereUuid('bill');
             Route::post('/discounts/{discount}', [BillsController::class, 'decide'])->whereUuid('discount');
             Route::post('/patients/find', [PatientsController::class, 'find']);
             Route::post('/patients', [PatientsController::class, 'store']);
@@ -54,3 +56,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         });
     });
 });
+
+// Called by Meta, not by our apps. The signature is checked inside.
+Route::get('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hello'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->name('hooks.whatsapp');
+Route::post('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hear'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->middleware('throttle:600,1');

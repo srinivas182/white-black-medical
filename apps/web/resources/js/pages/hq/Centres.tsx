@@ -23,7 +23,7 @@ export default function Centres({ cell, packages, weeks, centres, ...frame }: Pr
     const save = (e: FormEvent) => { e.preventDefault(); form.post('/hq/centres', { onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') { form.reset(); go('list'); } } }); };
     const total = packages.reduce((n, p) => n + p.centres, 0);
     return (
-        <HqShell at={at} go={(k) => { if (k === 'requests') return false; go(k); return true; }} title={at === 'list' ? 'Centres' : 'Open a centre'} frame={frame}>
+        <HqShell at={at} go={(k) => { if (k !== 'list' && k !== 'new') return false; go(k); return true; }} title={at === 'list' ? 'Centres' : 'Open a centre'} frame={frame}>
             {at === 'new' ? (
                 <Card className="lg:max-w-3xl lg:p-7">
                     <form onSubmit={save} noValidate className="grid gap-5">

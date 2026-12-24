@@ -32,6 +32,8 @@
     ],
     "fullInvoiceAbove": 500000,
     "practiceNumber": "^[0-9]{7}$",
-    "practiceNumberHint": "A practice number has 7 digits. Leave it empty if you do not have it here."
+    "practiceNumberHint": "A practice number has 7 digits. Leave it empty if you do not have it here.",
+    "quietFrom": "20:00",
+    "quietUntil": "07:00"
   }
 ]

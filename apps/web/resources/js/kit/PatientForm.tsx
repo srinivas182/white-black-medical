@@ -7,7 +7,7 @@ import { Button, Card, Choice, Field, IconBox } from './ui';
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile {
     id: string; number: number; name: string; firstName: string; lastName: string; birthDate: string; age: number; sex: string;
-    idKind: string; idNumber: string | null; phone: string | null; payer: string; medicalAid: MedicalAid | null; since: string;
+    idKind: string; idNumber: string | null; phone: string | null; payer: string; medicalAid: MedicalAid | null; since: string; messages: 'yes' | 'no' | 'stop' | null;
 }
 interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
 
@@ -57,6 +57,7 @@ export function PatientForm({ patient, medicalAids, onBack }: { patient?: Patien
         id_kind: patient?.idKind ?? 'za', id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '',
         birth_date: patient?.birthDate ?? '', sex: patient?.sex ?? '', phone: patient?.phone ?? '', payer: patient?.payer ?? '',
         scheme: patient?.medicalAid?.scheme ?? '', plan: patient?.medicalAid?.plan ?? '', member: patient?.medicalAid?.member ?? '', dependant: patient?.medicalAid?.dependant ?? '',
+        messages: patient?.messages === 'yes' || patient?.messages === 'no' ? patient.messages : '',
     });
     const { data, errors } = form;
     /** Changes fields and takes away their old errors, so a corrected field never still looks wrong. */
@@ -92,6 +93,8 @@ export function PatientForm({ patient, medicalAids, onBack }: { patient?: Patien
                     <Field label="Birth date" htmlFor="birth_date" error={errors.birth_date}><input {...text('birth_date')} type="date" /></Field>
                     <Field label="Phone number" unit="if there is one" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" placeholder="082 123 4567" /></Field>
                 </div>
+                {data.phone.trim() !== '' && <Chips name="May we send reminders to this phone?" options={{ yes: 'Yes', no: 'No' }} value={data.messages} onChange={(v) => change({ messages: v })} />}
+                {patient?.messages === 'stop' && <p className="rounded-2xl bg-[#fff1cf] p-3.5">This person wrote STOP. Choose Yes only if they ask for messages again.</p>}
                 <Chips name="Sex" options={sexes} value={data.sex} onChange={(v) => change({ sex: v })} error={errors.sex} />
                 <fieldset>
                     <legend className="mb-1 font-semibold">Who pays?</legend>

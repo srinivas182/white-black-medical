@@ -24,13 +24,16 @@ use Illuminate\Support\Carbon;
  * @property string $sex female, male or other
  * @property string $payer cash or medical_aid
  * @property ?array{scheme: string, plan: string, member: string, dependant: string} $medical_aid
+ * @property ?string $messages yes, no or stop. Null: not asked
  * @property Carbon $created_at
  */
 final class Patient extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['file_number', 'first_name', 'last_name', 'birth_date', 'id_number', 'id_kind', 'phone', 'sex', 'payer', 'medical_aid', 'id_mark', 'phone_mark', 'birth_mark', 'name_marks', 'seconds', 'registered_by'];
+    protected $fillable = ['file_number', 'first_name', 'last_name', 'birth_date', 'id_number', 'id_kind', 'phone', 'sex', 'payer', 'medical_aid', 'messages', 'id_mark', 'phone_mark', 'birth_mark', 'name_marks', 'seconds', 'registered_by'];
+
+    protected $attributes = ['messages' => null];
 
     protected $hidden = ['id_mark', 'phone_mark', 'birth_mark', 'name_marks'];
 

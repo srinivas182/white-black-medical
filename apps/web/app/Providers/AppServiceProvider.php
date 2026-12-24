@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\RoleBook;
+use App\Connections\Catalogue;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
-use App\Identity\OnScreenCodeSender;
+use App\Identity\MessageCodeSender;
+use App\Messages\Templates;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Security\AppKeyVault;
@@ -33,7 +35,9 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CentreKeys::class);
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
-        $this->app->bind(CodeSender::class, OnScreenCodeSender::class);
+        $this->app->bind(CodeSender::class, MessageCodeSender::class);
+        $this->app->singleton(Templates::class, fn (): Templates => new Templates(base_path('../../packages/domain/messages.json')));
+        $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.
             if ($app->isProduction()) {

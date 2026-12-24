@@ -36,3 +36,8 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 30 | A second tap or a slow line makes a bill or payment twice | Each has a key that works once | Built |
 | 31 | A false doctor opens a centre | Three checks before a yes, the person is called on a number found by HQ, every tick in the log | Built, automatic check of the register later |
 | 32 | The public page is flooded | 10 requests per hour per address, one open request per phone | Built, a human check can follow |
+| 33 | Keys of a service are stolen from the screen, log or a copy | Locked per centre, never shown again, answers of a service are never copied into messages or logs | Built |
+| 34 | A centre types a server inside our own network as mailbox | Only outside addresses, ports 465 and 587, encrypted line | Built |
+| 35 | Somebody pretends to be Meta and says messages failed | Each call must carry the signature of the app secret | Built |
+| 36 | Strangers ask for thousands of sign-in codes and we pay | 5 per hour per number, 60 per minute per address | Partly: a limit per day for the whole platform is still to build |
+| 37 | A message tells others about an illness | Fixed texts with few blanks, a test refuses new ones that could name a treatment | Built |

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, MailOpen, Pencil, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -11,6 +11,13 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
     'team.stopped': { icon: UserX, area: 'store', say: (d) => `stopped the access of ${d.person}` },
     'team.returned': { icon: UserRoundCheck, area: 'money', say: (d) => `let ${d.person} back in` },
+    'connection.saved': { icon: Plug, area: 'setup', say: (d) => `connected ${d.service}` },
+    'connection.works': { icon: PlugZap, area: 'money', say: (d) => `tested ${d.service}, and it works` },
+    'connection.fails': { icon: PlugZap, area: 'store', say: (d) => `tested ${d.service}, and it does not work` },
+    'connection.on': { icon: Plug, area: 'money', say: (d) => `turned ${d.service} on` },
+    'connection.off': { icon: Plug, area: 'control', say: (d) => `turned ${d.service} off` },
+    'bill.sent': { icon: Send, area: 'support', say: (d) => `sent bill ${d.number} to ${d.person}` },
+    'patient.stopped_messages': { icon: MessageSquareOff, area: 'control', say: () => 'wrote STOP and gets no more messages' },
     'patient.registered': { icon: HeartPulse, area: 'store', say: (d) => `registered ${d.person}${d.not_same && d.not_same !== '0' ? ', after a warning for a double' : ''}` },
     'patient.corrected': { icon: Pencil, area: 'control', say: (d) => `corrected the ${d.what} of ${d.person}` },
     'patient.opened': { icon: Eye, area: 'centres', say: (d) => `opened the file of ${d.person}` },

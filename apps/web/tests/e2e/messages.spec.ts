@@ -1,0 +1,63 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { fits } from './checks';
+import { done, looksRight, menu, number, setUpSecondStep, signIn } from './people';
+
+test('an owner connects a service, tests it, and sends a bill', async ({ page }) => {
+    test.setTimeout(120_000);
+    const phone = number();
+    execFileSync('php', ['artisan', 'demo:centre', phone]);
+    await signIn(page, phone);
+    await page.getByRole('button', { name: /Sunrise/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /Sunrise/ }).click();
+    await menu(page, 'Settings');
+    await expect(page.getByRole('heading', { name: '0 of 3 connections work' })).toBeVisible();
+    await page.getByRole('button', { name: 'Connect SMS' }).click();
+    await page.getByRole('button', { name: 'BulkSMS' }).click();
+    await page.getByLabel('Token ID').fill('my-id');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Token secret' })).toBeVisible();
+    await page.getByRole('button', { name: 'Test service' }).click();
+    await page.getByLabel(/Type anything/).fill('wrong');
+    await looksRight(page, 'settings-connect');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(done(page)).toContainText('Test service is saved');
+    await page.getByRole('button', { name: 'Test SMS' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'The test did not work' })).toBeVisible();
+    await page.getByRole('button', { name: 'Change SMS' }).click();
+    await page.getByLabel(/Type anything/).fill('right');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Test SMS' }).click();
+    await expect(done(page)).toContainText('The test is sent');
+    await expect(page.getByRole('heading', { name: '1 of 3 connections work' })).toBeVisible();
+    await looksRight(page, 'settings');
+
+    await menu(page, 'Bills');
+    await page.getByRole('button', { name: 'Open bill 1' }).filter({ visible: true }).click();
+    await page.getByRole('button', { name: 'Send to phone' }).click();
+    await expect(done(page)).toContainText('The message is on its way');
+    await menu(page, 'Messages');
+    await expect(page.getByText('Still to pay: R360')).toBeVisible();
+    await looksRight(page, 'messages');
+    await page.getByRole('button', { name: 'Larger text' }).click();
+    await fits(page);
+    await menu(page, 'Settings');
+    await fits(page);
+});
+
+test('HQ sees what is missing before going live', async ({ page }) => {
+    test.setTimeout(60_000);
+    const phone = number();
+    execFileSync('php', ['artisan', 'hq:add', phone, 'Lindiwe Maseko']);
+    await signIn(page, phone);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await menu(page, 'Settings');
+    await expect(page.getByText('Accountant checked bills and VAT')).toBeVisible();
+    await looksRight(page, 'hq-settings');
+    await menu(page, 'Messages');
+    await expect(page.getByRole('heading', { name: 'Newest messages' })).toBeVisible();
+    await looksRight(page, 'hq-messages');
+});
