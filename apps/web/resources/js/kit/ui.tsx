@@ -8,7 +8,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: LucideIcon
 export function Button({ icon: Icon, quiet, area, children, className = '', ...rest }: ButtonProps) {
     const look = quiet ? 'border-[1.5px] border-line bg-white text-ink hover:bg-k-tint' : 'bg-k text-white hover:brightness-110';
     return (
-        <button type="button" data-area={area} className={`inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 font-head text-[1.05rem] font-bold disabled:opacity-50 ${look} ${className}`} {...rest}>
+        <button type="button" data-area={area} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-head text-[1.05rem] font-bold disabled:opacity-50 ${look} ${className}`} {...rest}>
             {Icon && <Icon size={20} aria-hidden />}
             {children}
         </button>
