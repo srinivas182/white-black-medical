@@ -5,3 +5,4 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('visits:remind')->hourly()->between('09:00', '18:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+Schedule::command('payments:watch')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

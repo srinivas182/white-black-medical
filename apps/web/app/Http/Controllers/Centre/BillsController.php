@@ -16,6 +16,11 @@ use App\Bills\Payment;
 use App\Country\Country;
 use App\Http\Requests\BillRequest;
 use App\Http\Requests\PaymentRequest;
+use App\Http\Requests\RefundRequest;
+use App\Online\OnlinePayment;
+use App\Online\PayLinks;
+use App\Online\Refund;
+use App\Online\Refunds;
 use App\Patients\Patient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +66,7 @@ final class BillsController extends CentreController
 
         return Inertia::render('centre/Bill', [
             ...$this->frame($request), 'bill' => $report->full(Bill::query()->findOrFail($bill)),
+            'payLink' => $request->session()->get('payLink'), 'mayGiveBack' => $this->me($request)->may(Ability::GiveMoneyBack),
             'mayReceive' => $this->me($request)->may(Ability::MakeBills), 'mayCorrect' => $this->me($request)->may(Ability::CorrectBills),
         ]);
     }
@@ -87,6 +93,32 @@ final class BillsController extends CentreController
         $post->send(Bill::query()->findOrFail($bill), $this->country($request), $this->me($request));
 
         return to_route('centre.bill', $bill)->with('message', $this->done('The message is on its way', 'It says the amount, never what was done.'));
+    }
+
+    /** The link and a picture for the phone of a patient at the desk. */
+    public function payLink(Request $request, string $bill, PayLinks $links): RedirectResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $address = $links->make(Bill::query()->findOrFail($bill));
+
+        return to_route('centre.bill', $bill)->with('payLink', ['address' => $address, 'picture' => 'data:image/svg+xml;base64,'.base64_encode(PayLinks::picture($address))]);
+    }
+
+    public function giveBack(RefundRequest $request, string $bill, string $online, Refunds $refunds): RedirectResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $refund = $refunds->ask(OnlinePayment::query()->where('bill_id', $bill)->findOrFail($online), $request->cents(), $request->string('reason')->squish()->toString(), $request->string('key')->toString(), $this->country($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $refund->state === 'waiting' ? $this->done('Sent for a yes', 'The money goes back when the owner or practice manager agrees.') : $this->done('The money goes back', 'It can take some days until the patient sees it.'));
+    }
+
+    public function answerRefund(Request $request, string $refund, Refunds $refunds): RedirectResponse
+    {
+        $this->allow($request, Ability::GiveMoneyBack);
+        $yes = (bool) $request->validate(['yes' => ['required', 'boolean']])['yes'];
+        $refunds->answer(Refund::query()->findOrFail($refund), $yes, $this->country($request), $this->me($request));
+
+        return to_route('centre.bills')->with('message', $yes ? $this->done('The money goes back', 'It can take some days until the patient sees it.') : $this->done('You said no', 'No money goes back.'));
     }
 
     public function undo(Request $request, string $bill, string $payment, CashDesk $desk): RedirectResponse

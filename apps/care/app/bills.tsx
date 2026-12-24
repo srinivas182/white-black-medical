@@ -32,6 +32,15 @@ export default function Bills() {
         await again();
     };
 
+    const giveBack = async (id: string, yes: boolean) => {
+        setAnswering(true);
+        try { await api.answerRefund(place.id, id, yes); setTold(yes ? { kind: 'done', title: 'The money goes back', text: 'It can take some days until the patient sees it.' } : { kind: 'done', title: 'You said no', text: 'No money goes back.' }); } catch (e) {
+            if (!(e instanceof ApiError)) throw e;
+            if (e.signedOut) await signOut(); else if (!refused(e)) setTold(e.shown);
+        } finally { setAnswering(false); }
+        await again();
+    };
+
     return (
         <Screen under={place.name} title="Bills" message={message ?? told} busy={busy} again={again}>
             {data && n && (
@@ -45,6 +54,12 @@ export default function Bills() {
                         <Card key={w.id} title={`Discount for ${w.patient}?`} note={`${w.asker}: ${w.reason}`}>
                             <T>Discount {w.discount}, then {money(w.total)} to pay.</T>
                             {data.mayApprove ? <><Button icon={Check} label="Yes, make the bill" busy={answering} onPress={() => void answer(w.id, true)} /><Button quiet icon={X} label="No" busy={answering} onPress={() => void answer(w.id, false)} /></> : <T look="mute">The owner or practice manager decides.</T>}
+                        </Card>
+                    ))}
+                    {data.refunds.map((r) => (
+                        <Card key={r.id} title={`Give ${money(r.amount)} back to ${r.patient}?`} note={`${r.asker}: ${r.reason}`}>
+                            <T>Bill {r.number}, paid online.</T>
+                            {data.mayApprove ? <><Button icon={Check} label="Yes, give it back" busy={answering} onPress={() => void giveBack(r.id, true)} /><Button quiet icon={X} label="No, keep it" busy={answering} onPress={() => void giveBack(r.id, false)} /></> : <T look="mute">The owner or practice manager decides.</T>}
                         </Card>
                     ))}
                     <Tiles tiles={[

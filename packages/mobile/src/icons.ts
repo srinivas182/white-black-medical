@@ -27,6 +27,8 @@ export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
 export { default as DoorOpen } from 'lucide-react-native/icons/door-open';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as FileText } from 'lucide-react-native/icons/file-text';
+export { default as Globe } from 'lucide-react-native/icons/globe';
+export { default as QrCode } from 'lucide-react-native/icons/qr-code';
 export { default as Hand } from 'lucide-react-native/icons/hand';
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';

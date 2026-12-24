@@ -24,6 +24,12 @@ final readonly class Connections
             ?? HqConnection::query()->where(['kind' => $kind, 'active' => true, 'shared' => true])->first();
     }
 
+    /** Online payment: only the own account of the centre, and only after a test that worked. */
+    public function forPayments(): ?CentreConnection
+    {
+        return $this->context->currentCentreId() === null ? null : CentreConnection::query()->where(['kind' => 'online', 'active' => true, 'test_ok' => true])->first();
+    }
+
     /** @param  array<string, mixed>  $typed  An empty secret keeps the old one. */
     public function save(string $kind, string $service, array $typed): Connection
     {
@@ -36,7 +42,7 @@ final readonly class Connections
             $value = trim((string) ($typed[$field['key']] ?? ''));
             $keys[$field['key']] = $value !== '' ? $value : ($field['secret'] ? ($keep[$field['key']] ?? '') : '');
 
-            if ($keys[$field['key']] === '') {
+            if ($keys[$field['key']] === '' && ! ($field['optional'] ?? false)) {
                 throw new Refusal("Fill in: {$field['label']}.");
             }
         }
@@ -53,10 +59,11 @@ final readonly class Connections
         return ($this->context->currentCentreId() === null ? HqConnection::query() : CentreConnection::query())->where('kind', $kind)->first();
     }
 
-    public function test(Connection $connection, Letter $letter): bool
+    public function test(Connection $connection, ?Letter $letter): bool
     {
         try {
-            $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+            // For payments only a question to the service. No money moves.
+            $letter === null ? $this->catalogue->payments($connection->service)->test($connection->keys) : $this->catalogue->service($connection->service)->send($connection->keys, $letter);
             $connection->update(['tested_at' => now(), 'test_ok' => true, 'test_note' => null]);
 
             return true;
@@ -82,8 +89,9 @@ final readonly class Connections
                 'service' => $c->service, 'title' => $offer['title'], 'active' => $c->active, 'shares' => $c instanceof HqConnection && $c->shared,
                 'values' => collect($offer['fields'])->mapWithKeys(fn (array $f): array => [$f['key'] => $f['secret'] ? '' : ($c->keys[$f['key']] ?? '')])->all(),
                 'testedAt' => $c->tested_at?->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,
-                'hook' => $c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null,
+                'practice' => $c->kind === 'online' && $this->catalogue->payments($c->service)->isPractice($c->keys),
+                'hook' => $c->kind === 'online' ? ['address' => route('hooks.payments', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null),
             ]];
-        }, $this->catalogue->kinds());
+        }, $this->catalogue->kinds($this->context->currentCentreId() === null));
     }
 }

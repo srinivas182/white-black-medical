@@ -10,7 +10,9 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field } from '@/kit/ui';
 
 interface Waiting { id: string; patient: string; asker: string; discount: string; reason: string; total: number }
+interface Refund { id: string; amount: number; reason: string; asker: string; bill: string; number: number; patient: string }
 interface Props extends CentreFrame {
+    refunds: Refund[];
     bills: BillLine[]; waiting: Waiting[]; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
     numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
 }
@@ -33,10 +35,12 @@ function SettingsForm({ settings, onDone }: { settings: NonNullable<Props['setti
     );
 }
 
-export default function Bills({ bills, waiting, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
+export default function Bills({ bills, waiting, refunds, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
     const [setting, setSetting] = useState(() => new URLSearchParams(window.location.search).has('settings'));
     const [busy, setBusy] = useState(false);
     const answer = (id: string, yes: boolean) => router.post(`/centre/discounts/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+
+    const giveBack = (id: string, yes: boolean) => router.post(`/centre/refunds/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
     if (setting && settings) return <CentreShell at="bills" title="Bills" frame={frame}><SettingsForm settings={settings} onDone={() => setSetting(false)} /></CentreShell>;
     return (
@@ -56,6 +60,18 @@ export default function Bills({ bills, waiting, onlyOpen, mayApprove, settings, 
                             <li key={w.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-k-tint p-3.5">
                                 <span className="min-w-52 flex-1"><b className="font-head text-lg">{w.patient}</b><span className="block">Discount {w.discount.includes('%') ? w.discount : `R${w.discount.replace(/^R\s*/i, '')}`}, then {money(w.total)} to pay</span><span className="block text-mute">{w.asker}: {w.reason}</span></span>
                                 {mayApprove && <span className="flex gap-2.5 max-sm:w-full max-sm:*:flex-1"><Button quiet icon={X} disabled={busy} onClick={() => answer(w.id, false)} aria-label={`No to the discount for ${w.patient}`}>No</Button><Button icon={Check} disabled={busy} onClick={() => answer(w.id, true)} aria-label={`Yes to the discount for ${w.patient}`}>Yes</Button></span>}
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
+            {refunds.length > 0 && (
+                <Card title="Money to give back" note={mayApprove ? 'It goes to the card or account it came from' : 'The owner or practice manager decides'} className="mt-4">
+                    <ul className="grid gap-2.5">
+                        {refunds.map((r) => (
+                            <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-k-tint p-3.5">
+                                <span className="min-w-52 flex-1"><b className="font-head text-lg">{money(r.amount)} to {r.patient}</b><span className="block">Bill {r.number}, paid online</span><span className="block text-mute">{r.asker}: {r.reason}</span></span>
+                                {mayApprove && <span className="flex gap-2.5 max-sm:w-full max-sm:*:flex-1"><Button quiet icon={X} disabled={busy} onClick={() => giveBack(r.id, false)} aria-label={`No to giving money back to ${r.patient}`}>No</Button><Button icon={Check} disabled={busy} onClick={() => giveBack(r.id, true)} aria-label={`Yes to giving money back to ${r.patient}`}>Yes</Button></span>}
                             </li>
                         ))}
                     </ul>

@@ -18,7 +18,7 @@ final class PaymentRequest extends FormRequest
     {
         return [
             'key' => ['required', 'uuid'],
-            'way' => ['required', Rule::enum(PayWay::class)],
+            'way' => ['required', Rule::enum(PayWay::class)->except(PayWay::Online)],
             'amount' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value);

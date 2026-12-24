@@ -21,6 +21,8 @@ use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
+use App\Http\Controllers\PayController;
+use App\Http\Controllers\TestPayController;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
@@ -31,6 +33,12 @@ Route::redirect('/', '/start');
 
 Route::get('/join', [JoinController::class, 'show'])->name('join');
 Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:join');
+
+// No sign-in: whoever has the link may pay. 24 random letters, and a limit per address.
+Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(function (): void {
+    Route::get('/pay/{word}', [PayController::class, 'show'])->name('pay');
+    Route::post('/pay/{word}', [PayController::class, 'start']);
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
@@ -101,6 +109,9 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/bills/{bill}/payments/{payment}/undo', [BillsController::class, 'undo'])->whereUuid(['bill', 'payment']);
             Route::post('/bills/{bill}/cancel', [BillsController::class, 'cancel'])->whereUuid('bill');
             Route::post('/bills/{bill}/send', [BillsController::class, 'send'])->whereUuid('bill');
+            Route::post('/bills/{bill}/pay-link', [BillsController::class, 'payLink'])->whereUuid('bill')->middleware('throttle:60,1');
+            Route::post('/bills/{bill}/online/{online}/back', [BillsController::class, 'giveBack'])->whereUuid(['bill', 'online']);
+            Route::post('/refunds/{refund}', [BillsController::class, 'answerRefund'])->whereUuid('refund');
             Route::get('/messages', [CentreSettings::class, 'messages'])->name('messages');
             Route::get('/settings', [CentreSettings::class, 'index'])->name('settings');
             Route::put('/settings/connections/{kind}', [CentreSettings::class, 'save'])->whereAlpha('kind');
@@ -144,6 +155,8 @@ Route::middleware('auth')->group(function (): void {
 });
 
 Route::middleware(EnsureDemoIsOn::class)->prefix('demo')->name('demo.')->group(function (): void {
+    Route::get('/pay/{reference}', [TestPayController::class, 'show'])->whereUuid('reference')->name('pay');
+    Route::post('/pay/{reference}', [TestPayController::class, 'finish'])->whereUuid('reference');
     Route::get('/', [DemoController::class, 'start'])->name('start');
     Route::get('/{screen}', [DemoController::class, 'show'])->name('show');
 });

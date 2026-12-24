@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PatientsController;
+use App\Http\Controllers\Api\PaymentHookController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
@@ -64,6 +65,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/bills/{bill}', [BillsController::class, 'show'])->whereUuid('bill');
             Route::post('/bills/{bill}/payments', [BillsController::class, 'pay'])->whereUuid('bill');
             Route::post('/bills/{bill}/send', [BillsController::class, 'send'])->whereUuid('bill');
+            Route::post('/bills/{bill}/pay-link', [BillsController::class, 'payLink'])->whereUuid('bill');
+            Route::post('/refunds/{refund}', [BillsController::class, 'answerRefund'])->whereUuid('refund');
             Route::post('/discounts/{discount}', [BillsController::class, 'decide'])->whereUuid('discount');
             Route::post('/patients/find', [PatientsController::class, 'find']);
             Route::post('/patients', [PatientsController::class, 'store']);
@@ -76,3 +79,6 @@ Route::prefix('v1')->name('api.')->group(function (): void {
 // Called by Meta, not by our apps. The signature is checked inside.
 Route::get('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hello'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->name('hooks.whatsapp');
 Route::post('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hear'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->middleware('throttle:600,1');
+
+// Called by the payment service of a centre. The signature is checked inside.
+Route::post('/hooks/payments/{centre}/{hook}', PaymentHookController::class)->whereUuid(['centre', 'hook'])->middleware('throttle:600,1')->name('hooks.payments');

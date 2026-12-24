@@ -38,5 +38,18 @@
         { "key": "from", "label": "Sender address", "secret": false }
       ] }
     ]
+  },
+  {
+    "kind": "online",
+    "title": "Online payment",
+    "what": "Patients pay a bill on their phone. The money goes straight to your own account at the service. We never hold it and take nothing from it.",
+    "centreOnly": true,
+    "services": [
+      { "key": "paystack", "title": "Paystack", "fields": [
+        { "key": "secret_key", "label": "Secret key", "secret": true },
+        { "key": "email", "label": "Email of the centre for receipts", "secret": false },
+        { "key": "signing_secret", "label": "Signing secret for webhooks, if you have one", "secret": true, "optional": true }
+      ] }
+    ]
   }
 ]

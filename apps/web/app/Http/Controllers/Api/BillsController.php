@@ -14,6 +14,9 @@ use App\Country\Country;
 use App\Http\Controllers\Centre\CentreController as InsideCentre;
 use App\Http\Requests\BillRequest;
 use App\Http\Requests\PaymentRequest;
+use App\Online\PayLinks;
+use App\Online\Refund;
+use App\Online\Refunds;
 use App\Patients\Patient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,6 +68,23 @@ final class BillsController extends InsideCentre
         $post->send(Bill::query()->findOrFail($bill), Country::of($this->centre($request)->country), $this->me($request));
 
         return response()->json(['sent' => true], 202);
+    }
+
+    public function payLink(Request $request, string $centre, string $bill, PayLinks $links): JsonResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $address = $links->make(Bill::query()->findOrFail($bill));
+
+        return response()->json(['address' => $address, 'picture' => PayLinks::picture($address)], 201);
+    }
+
+    public function answerRefund(Request $request, string $centre, string $refund, Refunds $refunds): JsonResponse
+    {
+        $this->allow($request, Ability::GiveMoneyBack);
+        $yes = (bool) $request->validate(['yes' => ['required', 'boolean']])['yes'];
+        $refunds->answer(Refund::query()->findOrFail($refund), $yes, Country::of($this->centre($request)->country), $this->me($request));
+
+        return response()->json(['answered' => true]);
     }
 
     public function decide(Request $request, string $centre, string $discount, BillMaker $maker): JsonResponse

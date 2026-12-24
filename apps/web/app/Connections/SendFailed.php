@@ -15,13 +15,13 @@ final class SendFailed extends RuntimeException
         parent::__construct($words);
     }
 
-    public static function status(int $status): self
+    public static function status(int $status, string $what = 'the message'): self
     {
         return match (true) {
             $status === 401, $status === 403 => new self('The service does not accept the keys. Check them.'),
             $status === 402 => new self('There is no credit left at the service.'),
             $status === 429, $status >= 500 => new self('The service is too busy or down.', true),
-            default => new self("The service refused the message (code {$status})."),
+            default => new self("The service refused {$what} (code {$status})."),
         };
     }
 

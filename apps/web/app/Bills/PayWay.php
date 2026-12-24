@@ -11,11 +11,13 @@ enum PayWay: string
     case Card = 'card';
     case BankTransfer = 'bank_transfer';
     case MedicalAid = 'medical_aid';
+    /** Written by the payment service only, never by hand. */
+    case Online = 'online';
 
     public function label(): string
     {
         return match ($this) {
-            self::Cash => 'Cash', self::Card => 'Card', self::BankTransfer => 'Bank transfer', self::MedicalAid => 'Medical aid',
+            self::Cash => 'Cash', self::Card => 'Card', self::BankTransfer => 'Bank transfer', self::MedicalAid => 'Medical aid', self::Online => 'Online',
         };
     }
 }
