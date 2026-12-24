@@ -1,6 +1,6 @@
 # Black and White Medicals
 
-One platform for the whole medical visit. Sprint 0: clickable screens, shared design and the base of the code. It is not ready for real patients.
+One platform for the whole medical visit. Sprint 1: real sign-in, separate centres, teams and roles, beside the clickable test screens. It is not ready for real patients.
 
 ![Owner](docs/previews/owner-desktop.png)
 
@@ -16,14 +16,20 @@ psql -h 127.0.0.1 -U postgres -v owner_password=OWNER -v app_password=APP -v db=
 php artisan migrate --database=pgsql_owner
 php artisan serve        # and in a second window, from the main folder: pnpm dev
 ```
-Open http://localhost:8000 and choose a role.
+Fill `PHONE_INDEX_KEY` in `apps/web/.env` with `openssl rand -hex 32` before the first sign-in.
+
+- Test screens with made-up people: http://localhost:8000/demo
+- The real sign-in: http://localhost:8000. Give yourself HQ access first: `php artisan hq:add 0821234567 "Your name"`. The code shows on the screen, because no SMS service is connected yet.
+
+## Tests
+The server tests need a second database, `bwm_test`: run `roles.sql` again with `-v db=bwm_test`, then `DB_DATABASE=bwm_test php artisan migrate --database=pgsql_owner`.
 
 ## Folders
 | Folder | What |
 |---|---|
 | `apps/web` | API and website (Laravel, Inertia, React) |
 | `packages/design` | Colours and tokens for website and phone apps |
-| `packages/domain` | The 68 roles, their menus and their app |
+| `packages/domain` | The 68 roles and the packages that open them |
 | `docs` | Sprints, decisions, rules, safety, previews |
 
-The phone apps (`apps/patient`, `apps/care`) start in sprint 1.
+The phone apps (`apps/patient`, `apps/care`) come in part 3 of sprint 1.

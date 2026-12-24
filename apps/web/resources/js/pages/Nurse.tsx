@@ -66,7 +66,7 @@ export default function Nurse() {
     const person = visit && patientOf(visit.patientId);
 
     return (
-        <Shell menu={menu} at={at} go={show} person="Thandi Radebe" help={help} under={today} place={centre} title={at === 'day' ? 'My day' : 'Checks before the doctor'}>
+        <Shell demo menu={menu} at={at} go={show} person="Thandi Radebe" help={help} under={today} place={centre} title={at === 'day' ? 'My day' : 'Checks before the doctor'}>
             <Notice message={message} />
             {at === 'day' && (
                 <>

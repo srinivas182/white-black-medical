@@ -56,7 +56,7 @@ export default function Reception() {
     const methods = visits.filter((v) => v.paidBy);
 
     return (
-        <Shell menu={menu} at={at} go={show} person="Busisiwe Nkosi" help={help} under={today} place={centre} title={{ day: 'My day', book: 'Book a visit', diary: 'Diary', money: 'Money' }[at]}>
+        <Shell demo menu={menu} at={at} go={show} person="Busisiwe Nkosi" help={help} under={today} place={centre} title={{ day: 'My day', book: 'Book a visit', diary: 'Diary', money: 'Money' }[at]}>
             <Notice message={message} />
             {at === 'day' && (
                 <>

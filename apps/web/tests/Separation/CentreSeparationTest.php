@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /*
  | Needs PostgreSQL with the two users from database/setup/roles.sql.
- | The release check in GitHub Actions always runs these tests.
+ | It is the database bwm_test, never one with real data.
  */
 
 function owner(): Connection
@@ -25,15 +25,6 @@ function appDb(): Connection
 }
 
 beforeEach(function (): void {
-    if (! env('SEPARATION_DB')) {
-        $this->markTestSkipped('Set SEPARATION_DB to run the separation tests on PostgreSQL.');
-    }
-
-    config([
-        'database.connections.pgsql.database' => env('SEPARATION_DB'),
-        'database.connections.pgsql_owner.database' => env('SEPARATION_DB'),
-    ]);
-
     owner()->statement('drop table if exists probe_records');
     owner()->statement('create table probe_records (id bigserial primary key, centre_id uuid not null, note text not null)');
     (new CentreSeparation(owner()))->protect('probe_records');
@@ -48,9 +39,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    if (env('SEPARATION_DB')) {
-        owner()->statement('drop table if exists probe_records');
-    }
+    owner()->statement('drop table if exists probe_records');
 });
 
 it('shows a centre only its own records, even without a filter in the query', function (): void {
@@ -97,6 +86,14 @@ it('forgets the centre after the work, also after a failure', function (): void 
 it('does not let work switch to another centre', function (): void {
     $this->context->run($this->sunrise, fn () => $this->context->run($this->hillside, fn () => null));
 })->throws(LogicException::class);
+
+it('puts the centre back when the work runs inside another transaction', function (): void {
+    appDb()->transaction(function (): void {
+        $this->context->run($this->sunrise, fn () => null);
+
+        expect(appDb()->table('probe_records')->count())->toBe(0);
+    });
+});
 
 it('holds for the owner of the table too', function (): void {
     expect(owner()->table('probe_records')->count())->toBe(0);

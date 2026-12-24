@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Staff and HQ need the second step. It is asked again after 30 quiet minutes, because computers are shared. */
+final class RequireSecondStep
+{
+    private const int QUIET_SECONDS = 1800;
+
+    /** @param  Closure(Request): Response  $next */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $last = $request->session()->get('second_step_at');
+
+        if (! is_int($last) || now()->getTimestamp() - $last > self::QUIET_SECONDS) {
+            $request->session()->forget('second_step_at');
+
+            return redirect()->guest(route('second-step'));
+        }
+
+        self::passed($request);
+
+        return $next($request);
+    }
+
+    public static function passed(Request $request): void
+    {
+        $request->session()->put('second_step_at', now()->getTimestamp());
+    }
+}

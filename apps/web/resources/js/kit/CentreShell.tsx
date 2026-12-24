@@ -1,0 +1,29 @@
+import { router } from '@inertiajs/react';
+import { History, Sun, Users } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useMessage, type CentreFrame } from './page';
+import { Shell, type MenuItem } from './Shell';
+import { Notice } from './ui';
+
+type Key = 'home' | 'team' | 'activity';
+const paths: Record<Key, string> = { home: '/centre', team: '/centre/team', activity: '/centre/activity' };
+const help = [
+    { question: 'How do I add someone?', answer: 'Open Team, tap Invite, type the name and phone number, and choose the role.' },
+    { question: 'Someone left. What now?', answer: 'Open Team and tap Stop access. It ends at once on every device. The log stays.' },
+    { question: 'Can HQ see our records?', answer: 'No. HQ sees the name and package of your centre, nothing inside.' },
+];
+
+/** The frame for everyone who works in a centre. The menu shows only what the role may do. */
+export function CentreShell({ at, title, frame, children }: { at: Key; title: string; frame: CentreFrame; children: ReactNode }) {
+    const menu: MenuItem<Key>[] = [
+        { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
+        ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
+        ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),
+    ];
+    return (
+        <Shell brand={frame.centre.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={help}>
+            <Notice message={useMessage()} />
+            {children}
+        </Shell>
+    );
+}

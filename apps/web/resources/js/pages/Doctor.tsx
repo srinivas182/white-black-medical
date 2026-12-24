@@ -51,7 +51,7 @@ export default function Doctor() {
     const name = next && patientOf(next.patientId).name;
 
     return (
-        <Shell menu={menu} at={at} go={show} person={me.name} help={help} under={today} place={centre} title={at === 'day' ? 'My day' : person ? person.name : 'Visit'}>
+        <Shell demo menu={menu} at={at} go={show} person={me.name} help={help} under={today} place={centre} title={at === 'day' ? 'My day' : person ? person.name : 'Visit'}>
             <Notice message={message} />
             {at === 'day' && (
                 <>

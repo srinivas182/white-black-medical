@@ -101,13 +101,14 @@ export function Choice({ on, onPick, title, note, icon, area }: { on: boolean; o
     );
 }
 
-export function Field({ label, unit, children, htmlFor }: { label: string; unit?: string; children: ReactNode; htmlFor: string }) {
+export function Field({ label, unit, children, htmlFor, error }: { label: string; unit?: string; children: ReactNode; htmlFor: string; error?: string }) {
     return (
         <div>
             <label htmlFor={htmlFor} className="mb-1 block">
                 {label} {unit && <span className="font-normal text-mute">({unit})</span>}
             </label>
             {children}
+            {error && <p role="alert" className="mt-1.5 flex items-start gap-1.5 font-semibold text-bad"><CircleAlert size={19} aria-hidden className="mt-0.5 shrink-0" />{error}</p>}
         </div>
     );
 }

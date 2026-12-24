@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
-import { Head, Link } from '@inertiajs/react';
-import { ALargeSmall, ArrowLeftRight, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ALargeSmall, ArrowLeftRight, LogOut, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
 import { Button } from './ui';
@@ -22,6 +22,8 @@ function useChoice(key: string): [boolean, () => void] {
 export function Logo({ size = 40 }: { size?: number }) {
     return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0"><rect width="32" height="32" rx="10" fill="#fff" /><path d="M16 0h6a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-6z" fill="#3d4866" /><path d="M13 7h3v18h-3v-6H7v-6h6z" fill="#16203a" /><path d="M16 7h3v6h6v6h-6v6h-3z" fill="#fff" /></svg>;
 }
+
+export const signOut = (): void => router.post('/sign-out');
 
 /** Fixed answers for now. The real assistant comes later and is chosen in HQ, Integrations. */
 function AskMe({ help }: { help: Help[] }) {
@@ -47,14 +49,15 @@ function AskMe({ help }: { help: Help[] }) {
     );
 }
 
-interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: Help[]; children: ReactNode }
+interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: Help[]; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, brand = 'Black and White Medicals', demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
     const main = useRef<HTMLElement>(null);
+    const [elsewhere, change] = demo ? ['/demo', 'Change role'] : ['/start', 'Change place'];
 
     useEffect(() => { document.documentElement.dataset.text = large ? 'large' : 'normal'; }, [large]);
 
@@ -65,7 +68,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
             <nav aria-label="Main menu" className={`sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
-                <div className="mb-4 flex items-center gap-3 p-1.5"><Logo />{!closed && <span className="font-head text-lg leading-tight font-bold">Black and White Medicals</span>}</div>
+                <div className="mb-4 flex items-center gap-3 p-1.5"><Logo />{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
                 {menu.map((m) => (
                     <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={m.label} title={closed ? m.label : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : 'text-white hover:bg-[#26324f]'}`}>
                         <span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>
@@ -74,8 +77,9 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                     </button>
                 ))}
                 <div className="mt-auto grid gap-1">
-                    <Link href="/demo" className={small} aria-label="Change role"><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && 'Change role'}</Link>
-                    <button type="button" className={small} onClick={startAgain} aria-label="Start the test day again"><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && 'Start day again'}</button>
+                    <Link href={elsewhere} className={small} aria-label={change}><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && change}</Link>
+                    {demo ? <button type="button" className={small} onClick={startAgain} aria-label="Start the test day again"><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && 'Start day again'}</button>
+                        : <button type="button" className={small} onClick={signOut} aria-label="Sign out"><LogOut size={20} aria-hidden className="shrink-0" />{!closed && 'Sign out'}</button>}
                     <button type="button" className={small} onClick={toggleMenu} aria-expanded={!closed} aria-label={closed ? 'Open menu' : 'Close menu'}>{closed ? <PanelLeftOpen size={20} aria-hidden className="shrink-0" /> : <PanelLeftClose size={20} aria-hidden className="shrink-0" />}{!closed && 'Close menu'}</button>
                 </div>
             </nav>
@@ -83,7 +87,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
             <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 outline-none lg:px-8 lg:pt-6 lg:pb-28">
                 <header className="mb-4 flex items-center gap-2.5">
                     <h1 className="min-w-0 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="mb-0.5 block font-sans text-base font-normal text-mute">{place && <span className="max-lg:hidden">{place}, </span>}{under}</span>{title}</h1>
-                    <Link href="/demo" aria-label="Change role" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f1f4fa] lg:hidden"><ArrowLeftRight size={21} aria-hidden /></Link>
+                    <Link href={elsewhere} aria-label={change} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f1f4fa] lg:hidden"><ArrowLeftRight size={21} aria-hidden /></Link>
                     <button type="button" aria-pressed={large} aria-label="Larger text" onClick={toggleText} className={`grid size-11 shrink-0 place-items-center rounded-full ${large ? 'bg-k text-white' : 'bg-[#f1f4fa]'}`}><ALargeSmall size={24} aria-hidden /></button>
                     <span role="img" aria-label={`Signed in as ${person}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-head font-bold text-white">{person.replace('Dr ', '').split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
                 </header>

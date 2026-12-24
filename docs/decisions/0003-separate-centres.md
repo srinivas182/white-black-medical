@@ -1,6 +1,6 @@
 # 0003: How centres are kept apart
 
-Status: **waiting for approval**
+Status: agreed 24 December 2026: **cells** (A)
 
 | | A. Cells, recommended | B. One database per customer |
 |---|---|---|
@@ -15,7 +15,13 @@ Recommendation: A, with an own cell for hospitals and groups that need it. This 
 
 **Proven in sprint 0, on test tables:** without a filter in the query, one centre sees only its own rows; with no centre set, nothing; it cannot write, move, change or delete the rows of another. `php artisan separation:check` stops a release when a table is not protected.
 
-This code is useful with both choices, so sprint 1 can start. The choice is needed before the first real centre.
+## What sprint 1 added
+- `PLATFORM_CELL` names the cell of an installation. A centre opens only in its own cell.
+- **Directory:** `accounts`, `people`, `centres`, `workplaces`, `hq_members`. No health data. Centre tables have no foreign key to it, so it can move to a central database when the second cell comes (sprint 13).
+- **Cell:** `staff_members`, `activities` and everything that follows, always protected per centre.
+- `workplaces` is the only table with a centre ID that is not protected. It holds only "this account works at this centre", so a person can choose a centre after sign-in.
+- Each request inside a centre runs in one transaction that knows the centre. An error undoes the whole step.
+- Each centre has its own key (AES-256-GCM), locked by a key service. **In development that service uses the app key. In production the app refuses to start this part until AWS KMS is connected.**
 
 ## Cells
 A small central directory knows which cell a centre lives in. A cell has its own database, Redis, search, files and workers. Start with one cell, add the second in sprint 13. Updates go to a test cell, then a few centres, then the rest.

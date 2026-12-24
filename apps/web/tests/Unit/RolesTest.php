@@ -12,3 +12,7 @@ it('holds the 68 agreed roles in the agreed apps', function (): void {
         ->and($apps['delivery'])->toBe(6)
         ->and($apps['patient'])->toBe(3);
 });
+
+it('opens real roles in every package', function (string $package, string $role): void {
+    expect(roleBook()->roleKeysOf($package))->toContain('centre-owner', 'receptionist', $role);
+})->with([['solo-gp', 'nurse'], ['centre', 'midwife'], ['diagnostics', 'pathologist'], ['hospital', 'surgeon']]);

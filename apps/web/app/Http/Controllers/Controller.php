@@ -4,7 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Identity\Account;
+use Illuminate\Http\Request;
+use RuntimeException;
+
 abstract class Controller
 {
-    //
+    protected function account(Request $request): Account
+    {
+        $account = $request->user();
+
+        return $account instanceof Account ? $account : throw new RuntimeException('Nobody is signed in.');
+    }
+
+    /** @return array{kind: string, title: string, text: string} */
+    protected function done(string $title, string $text): array
+    {
+        return ['kind' => 'done', 'title' => $title, 'text' => $text];
+    }
 }

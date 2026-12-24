@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Activity;
+
+use App\Centres\StaffMember;
+use App\Identity\HqMember;
+use Illuminate\Support\Facades\DB;
+
+final class ActivityLog
+{
+    /** @param  array<string, string>  $details */
+    public function centre(?StaffMember $by, string $action, array $details = [], string $actor = 'Black and White Medicals'): void
+    {
+        Activity::create([
+            'staff_member_id' => $by?->id,
+            'actor' => $by !== null ? $by->name : $actor,
+            'action' => $action,
+            'details' => $details,
+        ]);
+    }
+
+    /** @param  array<string, string>  $details */
+    public function hq(HqMember $by, string $action, array $details = []): void
+    {
+        DB::table('hq_activities')->insert([
+            'hq_member_id' => $by->id,
+            'actor' => $by->name,
+            'action' => $action,
+            'details' => json_encode($details, JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+    }
+}

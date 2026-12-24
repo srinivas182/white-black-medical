@@ -70,7 +70,7 @@ export default function Patient() {
     const shown = records.filter((r) => from === 'All doctors' || r.doctor === from);
 
     return (
-        <Shell menu={menu} at={at} go={open} person={me.name} help={help} title={{ home: `Hello, ${me.name.split(' ')[0]}`, book: 'Book a visit', records: 'My records', pay: 'Pay' }[at]} under={{ home: today, book: 'Three short steps', records: 'From every doctor, in one place', pay: 'You pay the centre directly' }[at]}>
+        <Shell demo menu={menu} at={at} go={open} person={me.name} help={help} title={{ home: `Hello, ${me.name.split(' ')[0]}`, book: 'Book a visit', records: 'My records', pay: 'Pay' }[at]} under={{ home: today, book: 'Three short steps', records: 'From every doctor, in one place', pay: 'You pay the centre directly' }[at]}>
             <Notice message={message} />
             {at === 'home' && (
                 <>

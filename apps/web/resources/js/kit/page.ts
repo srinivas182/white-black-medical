@@ -1,0 +1,11 @@
+import { usePage } from '@inertiajs/react';
+import type { Message } from './ui';
+
+/** The message the server sends after a step: done or stopped. */
+export const useMessage = (): Message | null => (usePage().props.message as Message | null | undefined) ?? null;
+
+export interface CentreFrame {
+    centre: { name: string; package: string };
+    me: { id: string; name: string; roles: string[] };
+    can: { team: boolean; activity: boolean };
+}

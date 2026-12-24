@@ -4,10 +4,21 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\RoleBook;
+use App\Identity\CodeSender;
+use App\Identity\OnScreenCodeSender;
+use App\Security\AppKeyVault;
+use App\Security\CentreKeys;
+use App\Security\KeyVault;
 use App\Tenancy\CentreContext;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -15,11 +26,23 @@ final class AppServiceProvider extends ServiceProvider
     {
         // Scoped, not singleton: a long-running worker starts each request without a centre.
         $this->app->scoped(CentreContext::class);
+        $this->app->scoped(CentreKeys::class);
+        $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
+        $this->app->bind(CodeSender::class, OnScreenCodeSender::class);
+        $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
+            // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.
+            if ($app->isProduction()) {
+                throw new RuntimeException('Connect a key service before production.');
+            }
+
+            return $app->make(AppKeyVault::class);
+        });
     }
 
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
         DB::prohibitDestructiveCommands($this->app->isProduction());
+        RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
     }
 }

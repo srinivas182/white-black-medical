@@ -42,11 +42,14 @@ final class CentreContext
         $previous = $this->centreId;
 
         try {
-            return $this->db->transaction(function () use ($centreId, $work): mixed {
-                $this->db->select("select set_config('app.centre_id', ?, true)", [$centreId]);
+            return $this->db->transaction(function () use ($centreId, $previous, $work): mixed {
+                $this->tellDatabase($centreId);
                 $this->centreId = $centreId;
+                $result = $work();
+                // Inside an outer transaction the setting would live on, so it is put back by hand.
+                $this->tellDatabase($previous ?? '');
 
-                return $work();
+                return $result;
             });
         } finally {
             $this->centreId = $previous;
@@ -56,5 +59,16 @@ final class CentreContext
     public function currentCentreId(): ?string
     {
         return $this->centreId;
+    }
+
+    /** For code that makes no sense outside a centre. */
+    public function requireCentreId(): string
+    {
+        return $this->centreId ?? throw new LogicException('This work needs a centre.');
+    }
+
+    private function tellDatabase(string $centreId): void
+    {
+        $this->db->select("select set_config('app.centre_id', ?, true)", [$centreId]);
     }
 }
