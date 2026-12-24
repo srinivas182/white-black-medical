@@ -7,12 +7,13 @@ namespace App\Bills;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Look\Looks;
 use Illuminate\Support\Carbon;
 
 /** The cash-up of one day on paper: every drawer, all money by way, and what went to the bank. */
 final readonly class DayReport
 {
-    public function __construct(private DrawerReport $drawers) {}
+    public function __construct(private DrawerReport $drawers, private Looks $looks) {}
 
     /** @return array<string, mixed> */
     public function paper(Centre $centre, string $day, StaffMember $by): array
@@ -24,7 +25,7 @@ final readonly class DayReport
         $sum = fn (?PayWay $way): int => (int) ($way === null ? $payments : $payments->where('way', $way))->sum('amount_cents');
 
         return [
-            'centre' => $centre->name, 'address' => BillSettings::current()->address, 'day' => $day, 'made' => now($country->timezone)->format('Y-m-d H:i'), 'by' => $by->name,
+            'centre' => $centre->name, 'look' => $this->looks->of($centre)->front(), 'address' => BillSettings::current()->address, 'day' => $day, 'made' => now($country->timezone)->format('Y-m-d H:i'), 'by' => $by->name,
             'drawers' => $closed->map(fn (Drawer $d): array => [
                 'id' => $d->id, 'person' => $names[$d->staff_member_id] ?? '', 'state' => $d->state, 'float' => $d->float_cents, 'cash' => (int) $d->payments->where('way', PayWay::Cash)->sum('amount_cents'), 'moves' => (int) $d->moves->sum('amount_cents'),
                 'expected' => $d->expected(), 'counted' => $d->counted_cents, 'difference' => $d->difference(), 'reason' => $d->reason, 'decidedBy' => $d->decided_by === null ? null : $names[$d->decided_by] ?? '', 'toSafe' => $this->drawers->toSafe($d),

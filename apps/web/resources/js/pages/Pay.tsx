@@ -2,11 +2,12 @@ import { Head, router } from '@inertiajs/react';
 import { Check, CreditCard, Hourglass, LinkIcon, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MiniFlower } from '@/kit/Flower';
+import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { money } from '@/kit/money';
 import { useMessage } from '@/kit/page';
 import { Button, Notice } from '@/kit/ui';
 
-interface Props { bill: null | { centre: string; number: number; total: number; open: number; cancelled: boolean; possible: boolean; waits: boolean; practice: boolean; word: string }; back?: boolean }
+interface Props { bill: null | { centre: string; /** Only when the centre shows itself with another name. */ registered: string | null; look: OwnLook; number: number; total: number; open: number; cancelled: boolean; possible: boolean; waits: boolean; practice: boolean; word: string }; back?: boolean }
 
 /** For the patient, without signing in. Only the centre and the amount: the link may be read by somebody else. */
 export default function Pay({ bill: b, back }: Props) {
@@ -28,9 +29,9 @@ export default function Pay({ bill: b, back }: Props) {
         : back ? ['Nothing was paid', 'You can try again, or pay at the centre.'] : [`${money(b.open)} to pay`, b.open < b.total ? `Of ${money(b.total)}. The rest is paid already.` : `Bill ${b.number}`];
     const paid = !!b && b.open === 0 && !b.cancelled;
     return (
-        <main data-area="money" className="mx-auto grid min-h-dvh w-full max-w-xl content-center px-4 py-8 sm:px-8">
+        <main data-area="money" style={ownStyle(b?.look.colour)} className="mx-auto grid min-h-dvh w-full max-w-xl content-center px-4 py-8 sm:px-8">
             <Head title={b ? `Pay ${b.centre}` : 'Pay'} />
-            {b && <p className="mb-4 font-head text-2xl font-bold">{b.centre}</p>}
+            {b && <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2"><OwnLogo logo={b.look.logo} className="h-16 max-w-56 !p-0" /><div className="min-w-0"><p className="font-head text-2xl font-bold break-words">{b.centre}</p>{b.registered && <p className="text-mute">Registered as {b.registered}</p>}</div></header>}
             {b?.practice && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-3.5">This is for practice. No real money moves.</p>}
             <Notice message={message} />
             <section className="hero rounded-3xl p-6 text-center sm:p-9" aria-live="polite">
@@ -42,7 +43,7 @@ export default function Pay({ bill: b, back }: Props) {
                     : <p className="mt-4">Online payment is off at the moment. Ask the centre how you can pay.</p>)}
                 {b && waiting && rounds > 24 && <p className="mt-4">This takes longer than usual. You can close this page. The centre sees it as soon as it is paid.</p>}
             </section>
-            {b && b.open > 0 && b.possible && <p className="mt-5 flex items-start gap-3"><ShieldCheck aria-hidden className="mt-0.5 shrink-0 text-k" /><span>You pay on the page of a payment service. The money goes straight to {b.centre}. We never see your card number.</span></p>}
+            {b && b.open > 0 && b.possible && <p className="mt-5 flex items-start gap-3"><ShieldCheck aria-hidden className="mt-0.5 shrink-0 text-k" /><span>You pay on the page of a payment service. The money goes straight to {b.registered ?? b.centre}. We never see your card number.</span></p>}
         </main>
     );
 }

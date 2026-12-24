@@ -17,7 +17,10 @@ export interface Privacy {
 }
 export interface Place { id: string; name: string; package: string }
 export interface ActivityLine { id: number; actor: string; action: string; details: Record<string, string>; at: string }
+/** What a centre chose for itself. The logo is a path on our server: use picture(). */
+export interface OwnLook { colour: string | null; logo: string | null }
 export interface CentreHome {
+    look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean };
@@ -119,9 +122,9 @@ export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | nul
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
 export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
-export interface BookingPlace { id: string; name: string; town: string }
+export interface BookingPlace { id: string; name: string; town: string; logo?: string | null }
 export interface MyBooking {
-    centre: BookingPlace & { phone: string }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
+    centre: BookingPlace & { phone: string; look?: OwnLook }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
     medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number;
 }
@@ -182,6 +185,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
     }
 
     return {
+        /** Only paths of ours, so an answer can never make the phone load a picture from somewhere else. */
+        picture: (path: string) => (path.startsWith('/looks/') ? `${address}${path}` : undefined),
         sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
         checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
         signOut: () => call<void>('DELETE', '/session'),

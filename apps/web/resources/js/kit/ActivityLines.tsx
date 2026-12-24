@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Monitor, Siren, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -16,6 +16,11 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'connection.fails': { icon: PlugZap, area: 'store', say: (d) => `tested ${d.service}, and it does not work` },
     'connection.on': { icon: Plug, area: 'money', say: (d) => `turned ${d.service} on` },
     'connection.off': { icon: Plug, area: 'control', say: (d) => `turned ${d.service} off` },
+    'look.saved': { icon: Palette, area: 'setup', say: (d) => `changed the look (${d.what}), name now ${d.name}` },
+    'look.logo': { icon: Palette, area: 'setup', say: () => 'changed the logo' },
+    'look.logo_off': { icon: Palette, area: 'control', say: () => 'took the logo off' },
+    'text.saved': { icon: MessageSquareText, area: 'support', say: (d) => `wrote an own text for "${d.title}"` },
+    'text.standard': { icon: MessageSquareText, area: 'control', say: (d) => `went back to the standard text for "${d.title}"` },
     'bill.sent': { icon: Send, area: 'support', say: (d) => `sent bill ${d.number} to ${d.person}` },
     'patient.stopped_messages': { icon: MessageSquareOff, area: 'control', say: () => 'wrote STOP and gets no more messages' },
     'visit.booked': { icon: CalendarPlus, area: 'control', say: (d) => `booked ${d.person} for ${d.day} at ${d.time}` },

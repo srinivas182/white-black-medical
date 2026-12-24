@@ -14,6 +14,7 @@ use App\Diary\Visit;
 use App\Diary\VisitState;
 use App\Identity\Account;
 use App\Identity\Person;
+use App\Look\Looks;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
 use App\Prices\Service;
@@ -35,7 +36,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -77,7 +78,7 @@ final readonly class PatientDesk
             }
 
             return [
-                'centre' => ['id' => $centre->id, 'name' => $centre->name, 'town' => $this->places->town($centre), 'phone' => $settings->phone],
+                'centre' => ['id' => $centre->id, 'name' => ($look = $this->looks->of($centre))->name(), 'look' => $look->front(), 'town' => $this->places->town($centre), 'phone' => $settings->phone],
                 'family' => array_values($account->people()->oldest()->get()->map(fn (Person $p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}", 'first' => ! in_array($p->id, $known, true)])->all()),
                 'services' => array_values($services->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name, 'minutes' => $s->minutes])->all()),
                 'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
@@ -121,7 +122,7 @@ final readonly class PatientDesk
 
             $this->check($wish, $centre, null);
             $this->diary->book($wish, $link->patient_id, $key, $centre, null, $link->id);
-            $this->events->add($account, 'visit_booked', ['person' => $person->first_name, 'centre' => $centre->name]);
+            $this->events->add($account, 'visit_booked', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
             return $this->address($link, $key);
         });
@@ -134,7 +135,7 @@ final readonly class PatientDesk
             $new = new BookingWish($visit->service_id, $wish->person, $wish->day, $wish->time, null, (string) $visit->reason);
             $this->check($new, $centre, $visit->id);
             $this->diary->move($visit, $new, 'Moved by the patient', $centre, null);
-            $this->events->add($account, 'visit_moved', ['person' => $link->person->first_name, 'centre' => $centre->name]);
+            $this->events->add($account, 'visit_moved', ['person' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name()]);
         });
     }
 
@@ -142,7 +143,7 @@ final readonly class PatientDesk
     {
         $this->change($account, $linkId, $visitId, function (Visit $visit, Centre $centre, CareLink $link) use ($account, $why): void {
             $this->diary->cancel($visit, $why === '' ? 'Cancelled by the patient' : "Patient: {$why}", $centre, null);
-            $this->events->add($account, 'visit_cancelled', ['person' => $link->person->first_name, 'centre' => $centre->name]);
+            $this->events->add($account, 'visit_cancelled', ['person' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name()]);
         });
     }
 
@@ -180,7 +181,7 @@ final readonly class PatientDesk
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
             $lines = $this->inside($link, function (Centre $centre, CareLink $link) use (&$links): array {
-                $links[] = ['id' => $link->id, 'centre' => $centre->name, 'person' => $link->person->first_name, 'checked' => $link->checked_at !== null];
+                $links[] = ['id' => $link->id, 'centre' => $this->looks->of($centre)->name(), 'person' => $link->person->first_name, 'checked' => $link->checked_at !== null];
 
                 return $this->seen($link)->with(['person', 'service'])->orderByDesc('starts_at')->limit(50)->get()->map(fn (Visit $v): array => $this->line($v, $centre, $link))->all();
             });
@@ -221,7 +222,7 @@ final readonly class PatientDesk
                 return array_values($visits->map(function (Visit $v) use ($centre, $link, $forms): array {
                     $line = $this->line($v, $centre, $link);
 
-                    return ['person' => $line['who'], 'centre' => $centre->name, 'when' => "{$line['day']} {$line['time']}", 'service' => $line['service'], 'state' => $line['state'], 'health' => $forms->get($v->id)?->health];
+                    return ['person' => $line['who'], 'centre' => $this->looks->of($centre)->name(), 'when' => "{$line['day']} {$line['time']}", 'service' => $line['service'], 'state' => $line['state'], 'health' => $forms->get($v->id)?->health];
                 })->all());
             }) ?? []);
         }
@@ -269,9 +270,9 @@ final readonly class PatientDesk
             CareLink::query()->updateOrCreate(['person_id' => $person->id, 'for_centre_id' => $centre->id], ['patient_id' => $found->patient_id, 'checked_at' => now(), 'sees_all' => $person->relation === 'self' || ! $person->isAdult()]);
             DB::table('connect_codes')->where('fingerprint', $found->fingerprint)->delete();
         });
-        $this->events->add($account, 'file_connected', ['person' => $person->first_name, 'centre' => $centre->name]);
+        $this->events->add($account, 'file_connected', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
-        return $centre->name;
+        return $this->looks->of($centre)->name();
     }
 
     /** @return array{link: string, id: string} */
@@ -289,7 +290,7 @@ final readonly class PatientDesk
             $settings = BookingSettings::current();
 
             if ($visit->state === VisitState::Booked && ! $this->inTime($visit, $settings)) {
-                throw new Refusal("It is too late to change this here. Please call {$centre->name}: {$settings->phone}");
+                throw new Refusal("It is too late to change this here. Please call {$this->looks->of($centre)->name()}: {$settings->phone}");
             }
 
             $work($visit, $centre, $link);
@@ -321,7 +322,7 @@ final readonly class PatientDesk
         $here = $v->starts_at->copy()->setTimezone(Country::of($centre->country)->timezone);
 
         return [
-            'id' => $v->id, 'link' => $link->id, 'centre' => $centre->name, 'centreId' => $centre->id, 'who' => $link->person->first_name, 'whoId' => $link->person_id, 'staff' => $v->person->name, 'service' => $v->service->name,
+            'id' => $v->id, 'link' => $link->id, 'centre' => $this->looks->of($centre)->name(), 'centreId' => $centre->id, 'who' => $link->person->first_name, 'whoId' => $link->person_id, 'staff' => $v->person->name, 'service' => $v->service->name,
             'day' => $here->toDateString(), 'time' => $here->format('H:i'), 'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'at' => $v->starts_at->getTimestamp(),
             'ahead' => in_array($v->state, [VisitState::Booked, VisitState::Arrived, VisitState::Inside], true) && $v->ends_at->gt(now()->subHours(2)),
         ];

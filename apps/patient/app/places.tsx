@@ -1,5 +1,5 @@
 import type { BookingPlace } from '@bwm/api';
-import { Button, Choice, Field, Panel, Screen, T, useLoad } from '@bwm/mobile';
+import { Button, CentreLogo, Choice, Field, Panel, Screen, T, useLoad } from '@bwm/mobile';
 import { Building2, Search, UserPlus } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ function Found({ asked, ask }: { asked: string; ask: (text: string) => void }) {
     const router = useRouter();
     const [text, setText] = useState(asked);
     const { data, message, busy, again } = useLoad(async (api) => { const [found, family] = await Promise.all([api.bookingPlaces(asked), api.people()]); return { ...found, family: family.people }; });
-    const row = (p: BookingPlace) => <Choice key={p.id} title={p.name} note={p.town} icon={Building2} area="centres" onPress={() => router.push({ pathname: '/book', params: { centre: p.id } })} />;
+    const row = (p: BookingPlace) => <Choice key={p.id} title={p.name} note={p.town} icon={Building2} picture={p.logo ? <CentreLogo small logo={p.logo} /> : undefined} area="centres" onPress={() => router.push({ pathname: '/book', params: { centre: p.id } })} />;
     return (
         <Screen under="Where do you want to go?" title="Book a visit" message={message} busy={busy} again={again}>
             {data && data.family.length === 0 && <Panel><T look="title">First tell us who you are</T><T style={{ fontSize: 18 }}>Name and birth date. It takes less than a minute.</T><Button icon={UserPlus} label="Start" onPress={() => router.navigate('/add')} /></Panel>}

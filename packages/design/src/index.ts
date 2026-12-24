@@ -56,3 +56,37 @@ export function contrast(a: string, b: string): number {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
     return (hi + 0.05) / (lo + 0.05);
 }
+
+/** WCAG AA for normal text. The server checks the same number before it saves a colour. */
+export const readable = 4.5;
+
+function mixed(a: string, b: string, part: number): string {
+    const [x, y] = [Number.parseInt(a.slice(1), 16), Number.parseInt(b.slice(1), 16)];
+    const at = (shift: number) => Math.round(((x >> shift) & 255) * (1 - part) + ((y >> shift) & 255) * part);
+    return `#${((at(16) << 16) | (at(8) << 8) | at(0)).toString(16).padStart(6, '0')}`;
+}
+
+/** The same colour, only as much darker as needed to reach the contrast. */
+function darkened(colour: string, against: string, wanted: number): string {
+    let now = colour;
+    for (let part = 0.02; contrast(now, against) < wanted && part <= 1; part += 0.02) now = mixed(colour, '#000000', part);
+    return now;
+}
+
+/** A colour of a centre on which white words can be read. Unchanged when it is dark enough already. */
+export const readableColour = (colour: string): string => darkened(colour.toLowerCase(), '#ffffff', readable);
+
+export interface OwnColours extends AreaColour {
+    /** Background of the menu, with white text on it. */
+    deep: string;
+    /** Softer end of the welcome panel. */
+    soft: string;
+}
+
+/** Everything a page needs, made from the one colour that a centre chose. */
+export function ownColours(colour: string): OwnColours {
+    const base = readableColour(colour);
+    let tint = mixed(base, '#ffffff', 0.88);
+    for (let part = 0.89; contrast(ink.mute, tint) < readable && part <= 1; part += 0.01) tint = mixed(base, '#ffffff', part);
+    return { base, light: mixed(base, '#ffffff', 0.4), tint, ink: darkened(base, tint, 7), deep: darkened(base, '#ffffff', 9), soft: mixed(tint, '#fff3e0', 0.7) };
+}

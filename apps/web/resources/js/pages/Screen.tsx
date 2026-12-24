@@ -1,9 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { Logo } from '@/kit/Shell';
 
-interface Data { centre: string; called: { number: number; where: string; at: number }[]; waiting: number; code: string; time: string }
+interface Data { centre: string; look: OwnLook; called: { number: number; where: string; at: number }[]; waiting: number; code: string; time: string }
 
 /** Says the number, for people who cannot see the screen. The browser needs one tap before it may make a sound. */
 function speak(number: number, where: string) {
@@ -63,9 +64,9 @@ export default function Screen({ data: first, code }: { data: Data | null; code:
     }
     const [now, ...before] = data.called;
     return (
-        <main data-area="support" className="flex min-h-dvh flex-col bg-white p-4 lg:p-8">
+        <main data-area="support" style={ownStyle(data.look.colour)} className="flex min-h-dvh flex-col bg-white p-4 lg:p-8">
             <Head title={data.centre} />
-            <header className="mb-4 flex items-center gap-4 lg:mb-6"><span className="rounded-2xl bg-ink p-2"><Logo size={44} /></span><h1 className="min-w-0 flex-1 text-2xl break-words lg:text-5xl">{data.centre}</h1><button type="button" aria-pressed={sound} onClick={() => { if (!sound) speak(now?.number ?? 1, now?.where ?? 'the desk'); setSound(!sound); }} aria-label={sound ? 'Turn the voice off' : 'Turn the voice on'} className={`grid size-14 shrink-0 place-items-center rounded-full ${sound ? 'bg-k text-white' : 'bg-k-tint text-k-ink'}`}>{sound ? <Volume2 size={28} aria-hidden /> : <VolumeX size={28} aria-hidden />}</button><span className="num text-3xl lg:text-6xl">{data.time}</span></header>
+            <header className="mb-4 flex items-center gap-4 lg:mb-6">{data.look.logo ? <OwnLogo logo={data.look.logo} className="h-12 max-w-24 !p-0 lg:h-20 lg:max-w-72" /> : <span className="rounded-2xl bg-ink p-2"><Logo size={44} /></span>}<h1 className="min-w-0 flex-1 text-2xl break-words lg:text-5xl">{data.centre}</h1><button type="button" aria-pressed={sound} onClick={() => { if (!sound) speak(now?.number ?? 1, now?.where ?? 'the desk'); setSound(!sound); }} aria-label={sound ? 'Turn the voice off' : 'Turn the voice on'} className={`grid size-14 shrink-0 place-items-center rounded-full ${sound ? 'bg-k text-white' : 'bg-k-tint text-k-ink'}`}>{sound ? <Volume2 size={28} aria-hidden /> : <VolumeX size={28} aria-hidden />}</button><span className="num text-3xl lg:text-6xl">{data.time}</span></header>
             {lost && <p role="alert" className="mb-4 rounded-2xl bg-[#fff1cf] p-4 text-xl font-semibold">No connection. Please listen for your number.</p>}
             <div className="grid flex-1 gap-4 lg:grid-cols-[1.7fr_1fr] lg:gap-6">
                 <section aria-live="assertive" className="hero grid place-items-center rounded-[2.5rem] p-6 text-center">
@@ -74,7 +75,7 @@ export default function Screen({ data: first, code }: { data: Data | null; code:
                 <div className="flex flex-col gap-4 lg:gap-6">
                     <ul className={`grid content-start gap-3 empty:hidden ${before.length ? 'flex-1' : ''}`}>{before.slice(0, 4).map((c) => <li key={c.number} className="flex items-center justify-between gap-4 rounded-3xl bg-[#f1f4fa] px-6 py-3 lg:py-5"><span className="num text-4xl lg:text-7xl">{c.number}</span><span className="text-right font-head text-2xl font-bold lg:text-4xl">{c.where}</span></li>)}</ul>
                     <p className={`grid content-center rounded-3xl bg-[#fff1cf] p-5 text-xl lg:text-3xl ${before.length ? '' : 'flex-1'}`}><span>{data.waiting === 0 ? 'Nobody is waiting.' : `${data.waiting} ${data.waiting === 1 ? 'person is' : 'people are'} waiting.`} People who cannot wait go first.</span></p>
-                    <p data-area="centres" className={`flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-k-tint p-5 text-xl lg:text-2xl ${before.length ? '' : 'flex-1'}`}><span className="flex-1">Booked? Check in on your phone with</span><b className="num text-5xl text-k-ink lg:text-7xl">{data.code}</b></p>
+                    <p data-area={data.look.colour ? undefined : 'centres'} className={`flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-k-tint p-5 text-xl lg:text-2xl ${before.length ? '' : 'flex-1'}`}><span className="flex-1">Booked? Check in on your phone with</span><b className="num text-5xl text-k-ink lg:text-7xl">{data.code}</b></p>
                 </div>
             </div>
             <p className="mt-4 text-center text-xl lg:text-2xl"><b>Do you feel worse? Tell the desk at once.</b></p>

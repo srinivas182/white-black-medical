@@ -30,6 +30,7 @@ enum Ability
     case ConnectScreens;
     case SeeMessages;
     case ManageConnections;
+    case SetLook;
     case AgreeToMoneyChange;
     case BuyPackage;
     case AskForPackage;
@@ -56,7 +57,7 @@ enum Ability
     {
         return array_intersect($roles, match ($this) {
             self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
-            self::SetBills, self::ManageConnections, self::BuyPackage => ['centre-owner'],
+            self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage => ['centre-owner'],
             self::SeeAllDrawers, self::SeeIncome, self::KeepSafe => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],

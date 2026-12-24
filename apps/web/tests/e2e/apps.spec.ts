@@ -75,7 +75,7 @@ test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
 test('patient app: book, tell the doctor, move and cancel', async ({ page }) => {
     test.setTimeout(120_000);
     const centre = `App booking ${number().slice(4)}`;
-    execFileSync('php', ['artisan', 'demo:centre', number(), centre]);
+    execFileSync('php', ['artisan', 'demo:centre', number(), centre, '--look']);
     await page.goto('http://localhost:8091');
     await signIn(page, number());
     await press(page, 'Start');
@@ -95,6 +95,8 @@ test('patient app: book, tell the doctor, move and cancel', async ({ page }) => 
     await press(page, 'No ID now');
     await press(page, 'Female');
     await press(page, 'We pay ourselves');
+    const pictures = () => page.evaluate(() => [...document.images].filter((i) => i.src.includes('/looks/') && i.naturalWidth > 0).length);
+    await expect.poll(pictures).toBeGreaterThan(0);
     await shot(page, 'patient-book');
     await press(page, 'Book this visit');
     await expect(page.getByText('Your visit is booked')).toBeVisible();
@@ -129,7 +131,7 @@ test('care app: second step, my day and prices', async ({ page }) => {
     test.setTimeout(60_000);
     const phone = number();
     const centre = `Sunrise ${phone.slice(-4)}`;
-    execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--history']);
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--history', '--look']);
     await page.goto('http://localhost:8092');
     await signIn(page, phone);
     await shot(page, 'care-places');

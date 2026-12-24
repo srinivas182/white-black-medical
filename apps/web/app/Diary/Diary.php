@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
 use App\Prices\Service;
@@ -31,7 +32,7 @@ final readonly class Diary
     /** Stands in the log when nobody of the team did it. */
     private const string PATIENT = 'A patient, online';
 
-    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles, private QueueBook $queue) {}
+    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles, private QueueBook $queue, private Looks $looks) {}
 
     /**
      * Everybody of the care team who works here.
@@ -157,7 +158,7 @@ final readonly class Diary
     public function offer(Waiting $waiting, Visit $freed, Centre $centre, StaffMember $by): void
     {
         $when = $this->when($freed, $centre);
-        $this->messenger->toPatient('time_free', ['centre' => $centre->name, 'day' => $when['day'], 'time' => $when['time']], $waiting->patient);
+        $this->messenger->toPatient('time_free', ['centre' => $this->looks->of($centre)->messageName(), 'day' => $when['day'], 'time' => $when['time']], $waiting->patient);
         $waiting->update(['offered_at' => now()]);
         $this->log->centre($by, 'visit.offered', ['person' => $waiting->patient->name(), ...$when], patientId: $waiting->patient_id);
     }
@@ -177,7 +178,7 @@ final readonly class Diary
             return false;
         }
 
-        $this->messenger->toPatient($template, ['centre' => $centre->name, ...$this->when($visit, $centre)], $patient);
+        $this->messenger->toPatient($template, ['centre' => $this->looks->of($centre)->messageName(), ...$this->when($visit, $centre)], $patient);
 
         return true;
     }

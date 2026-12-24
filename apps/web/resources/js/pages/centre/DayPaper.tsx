@@ -3,11 +3,12 @@ import { addDays } from '@bwm/domain/visit';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Printer } from 'lucide-react';
 import { differs } from '@/kit/DrawerWords';
+import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { day, money } from '@/kit/money';
 import { Button } from '@/kit/ui';
 
 interface Paper {
-    centre: string; address: string | null; day: string; made: string; by: string; stillOpen: string[]; received: number; billed: number; toSafe: number;
+    centre: string; look: OwnLook; address: string | null; day: string; made: string; by: string; stillOpen: string[]; received: number; billed: number; toSafe: number;
     drawers: { id: string; person: string; state: DrawerState; float: number; cash: number; moves: number; expected: number; counted: number; difference: number; reason: string | null; decidedBy: string | null; toSafe: number }[];
     ways: { name: string; value: number; count: number }[]; banked: { id: string; amount: number; slip: string | null; by: string }[];
 }
@@ -17,7 +18,7 @@ export default function DayPaper({ paper: p, today }: { paper: Paper; today: str
     const go = (to: string) => router.get('/centre/cash/paper', { day: to });
     const row = (k: string, v: string, strong = false) => <div key={k} className={`flex justify-between gap-6 ${strong ? 'border-t border-ink pt-1.5 font-bold' : ''}`}><dt>{k}</dt><dd className="text-right whitespace-nowrap tabular-nums">{v}</dd></div>;
     return (
-        <main className="mx-auto max-w-[48rem] p-4 sm:p-8 print:max-w-none print:p-0" data-area="money">
+        <main className="mx-auto max-w-[48rem] p-4 sm:p-8 print:max-w-none print:p-0" data-area="money" style={ownStyle(p.look.colour)}>
             <Head title={`Cash-up ${p.day}`} />
             <div className="mb-6 flex flex-wrap gap-2.5 print:hidden">
                 <Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/cash')}>Back</Button>
@@ -25,7 +26,7 @@ export default function DayPaper({ paper: p, today }: { paper: Paper; today: str
                 <Button quiet icon={ChevronRight} aria-label="Day after" disabled={p.day >= today} onClick={() => go(addDays(p.day, 1))} />
                 <Button icon={Printer} className="max-sm:flex-1" onClick={() => window.print()}>Print or save as PDF</Button>
             </div>
-            <header className="flex flex-wrap justify-between gap-5 border-b-2 border-ink pb-5"><div><p className="font-head text-2xl font-bold break-words">{p.centre}</p>{p.address && <p className="whitespace-pre-line">{p.address}</p>}</div><div className="sm:text-right"><h1 className="text-3xl">Cash-up</h1><p className="text-lg">{day(p.day)}</p></div></header>
+            <header className={`flex flex-wrap justify-between gap-5 border-b-2 pb-5 ${p.look.colour ? 'border-k' : 'border-ink'}`}><div><OwnLogo logo={p.look.logo} className="mb-2 h-16 max-w-64 !p-0" /><p className="font-head text-2xl font-bold break-words">{p.centre}</p>{p.address && <p className="whitespace-pre-line">{p.address}</p>}</div><div className="sm:text-right"><h1 className="text-3xl">Cash-up</h1><p className="text-lg">{day(p.day)}</p></div></header>
             {p.stillOpen.length > 0 && <p className="mt-5 rounded-2xl border-2 border-warn p-3.5"><b>Not complete.</b> Drawers still open: {p.stillOpen.join(', ')}.</p>}
             <section className="py-5">
                 <h2 className="mb-3 text-xl">Drawers</h2>

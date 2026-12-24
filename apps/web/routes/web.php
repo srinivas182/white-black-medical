@@ -8,6 +8,7 @@ use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\IncomeController;
+use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PatientsController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\TeamController;
+use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\InvoicesController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
+use App\Http\Controllers\LogoController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\VisitsController;
@@ -47,6 +50,9 @@ Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(
     Route::get('/pay/{word}', [PayController::class, 'show'])->name('pay');
     Route::post('/pay/{word}', [PayController::class, 'start']);
 });
+
+// A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
+Route::get('/looks/{centre}/{mark}.png', LogoController::class)->whereUuid('centre')->where('mark', '[a-f0-9]{16}')->withoutMiddleware('web')->middleware('throttle:600,1');
 
 // The television in the waiting room. Nobody is signed in: it is known by its own cookie.
 Route::get('/screen', [ScreenController::class, 'show'])->middleware('throttle:60,1');
@@ -165,6 +171,13 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/settings/connections/{kind}', [CentreSettings::class, 'save'])->whereAlpha('kind');
             Route::post('/settings/connections/{kind}/test', [CentreSettings::class, 'test'])->whereAlpha('kind')->middleware('throttle:10,60');
             Route::post('/settings/connections/{kind}/turn', [CentreSettings::class, 'turn'])->whereAlpha('kind');
+            Route::get('/settings/look', [LookController::class, 'index'])->name('look');
+            Route::put('/settings/look', [LookController::class, 'update']);
+            Route::post('/settings/look/logo', [LookController::class, 'logo'])->middleware('throttle:20,1');
+            Route::delete('/settings/look/logo', [LookController::class, 'removeLogo']);
+            Route::get('/settings/texts', [TextsController::class, 'index'])->name('texts');
+            Route::put('/settings/texts/{key}', [TextsController::class, 'update'])->where('key', '[a-z_]+');
+            Route::delete('/settings/texts/{key}', [TextsController::class, 'standard'])->where('key', '[a-z_]+');
             Route::post('/discounts/{discount}', [BillsController::class, 'decide'])->whereUuid('discount');
             Route::get('/prices', [PricesController::class, 'index'])->name('prices');
             Route::post('/prices/services', [PricesController::class, 'store']);

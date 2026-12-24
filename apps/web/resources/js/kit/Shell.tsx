@@ -1,8 +1,9 @@
-import type { Area } from '@bwm/design';
+import { ownColours, type Area } from '@bwm/design';
 import { Head, Link, router } from '@inertiajs/react';
 import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
+import { OwnLogo, type OwnLook } from './look';
 import { Button } from './ui';
 
 export interface MenuItem<K extends string> { key: K; label: string; icon: LucideIcon; area: Area; count?: number }
@@ -49,10 +50,10 @@ function AskMe({ help }: { help: Help[] }) {
     );
 }
 
-interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: Help[]; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
+interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: Help[]; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, brand = 'Black and White Medicals', demo = false, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, brand = 'Black and White Medicals', look, demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
@@ -67,15 +68,16 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     const shown = menu.length > 5 ? menu.slice(0, 4) : menu;
     const hidden = menu.slice(shown.length);
     const inMore = hidden.some((m) => m.key === at);
-    const small = 'flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold text-[#c9d1e6] hover:bg-[#26324f]';
+    const over = look?.colour ? 'hover:bg-white/15' : 'hover:bg-[#26324f]';
+    const small = `flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold ${look?.colour ? 'text-white' : 'text-[#c9d1e6]'} ${over}`;
 
     return (
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
-            <nav aria-label="Main menu" className={`sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
-                <div className="mb-4 flex items-center gap-3 p-1.5"><Logo />{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
+            <nav aria-label="Main menu" style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
+                <div className={`mb-4 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
                 {menu.map((m) => (
-                    <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={m.label} title={closed ? m.label : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : 'text-white hover:bg-[#26324f]'}`}>
+                    <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={m.label} title={closed ? m.label : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
                         <span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>
                         {!closed && m.label}
                         {!!m.count && <span className={`grid h-6 min-w-6 place-items-center rounded-full bg-bad px-1.5 text-sm text-white ${closed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'}`}>{m.count}</span>}
@@ -90,6 +92,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
             </nav>
 
             <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 outline-none lg:px-8 lg:pt-6 lg:pb-28">
+                {look?.logo && <p className="mb-2.5 flex items-center gap-2.5 font-semibold lg:hidden"><OwnLogo logo={look.logo} className="h-9 max-w-28 !p-0" /><span className="min-w-0 break-words">{brand}</span></p>}
                 <header className="mb-4 flex items-center gap-2.5">
                     <h1 className="min-w-0 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="mb-0.5 block font-sans text-base font-normal text-mute">{place && <span className="max-lg:hidden">{place}, </span>}{under}</span>{title}</h1>
                     <Link href={elsewhere} aria-label={change} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f1f4fa] lg:hidden"><ArrowLeftRight size={21} aria-hidden /></Link>

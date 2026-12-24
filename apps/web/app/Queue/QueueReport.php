@@ -10,6 +10,7 @@ use App\Country\Country;
 use App\Diary\Diary;
 use App\Diary\Room;
 use App\Diary\Visit;
+use App\Look\Looks;
 use App\Prices\Service;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -21,7 +22,7 @@ final readonly class QueueReport
     /** So long a number stays on the television after it was called. */
     private const int SHOWN_MINUTES = 10;
 
-    public function __construct(private QueueBook $book, private Diary $diary, private Screens $screens, private CheckInCode $code) {}
+    public function __construct(private QueueBook $book, private Diary $diary, private Screens $screens, private CheckInCode $code, private Looks $looks) {}
 
     /** @return array<string, mixed> */
     public function page(Centre $centre): array
@@ -47,14 +48,14 @@ final readonly class QueueReport
     /**
      * Numbers and rooms only. No name of a patient ever leaves through here.
      *
-     * @return array{centre: string, called: list<array{number: int, where: string, at: int}>, waiting: int, code: string, time: string}
+     * @return array{centre: string, look: array{colour: ?string, logo: ?string}, called: list<array{number: int, where: string, at: int}>, waiting: int, code: string, time: string}
      */
     public function screen(Centre $centre): array
     {
         $country = Country::of($centre->country);
 
         return [
-            'centre' => $centre->name,
+            'centre' => ($look = $this->looks->of($centre))->name(), 'look' => $look->front(),
             'called' => array_values($this->book->inside($country)->filter(fn (Place $p): bool => $p->called_at?->gt(now()->subMinutes(self::SHOWN_MINUTES)) ?? false)->take(6)->map(fn (Place $p): array => ['number' => $p->number, 'where' => $this->where($p), 'at' => (int) $p->called_at?->getTimestamp()])->all()),
             'waiting' => $this->book->waiting($country)->count(),
             'code' => $this->code->of($centre),

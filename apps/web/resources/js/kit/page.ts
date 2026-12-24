@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import type { OwnLook } from './look';
 import type { Message } from './ui';
 
 /** The message the server sends after a step: done or stopped. */
@@ -6,6 +7,7 @@ export const useMessage = (): Message | null => (usePage().props.message as Mess
 
 export interface CentreFrame {
     centre: { name: string; package: string };
+    look: OwnLook;
     me: { id: string; name: string; roles: string[] };
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean };
 }

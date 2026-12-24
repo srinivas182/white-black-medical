@@ -2,20 +2,21 @@ import { payWays } from '@bwm/domain/bill';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
 import type { BillFile } from '@/kit/bill';
+import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { day, money } from '@/kit/money';
 import { Button } from '@/kit/ui';
 
 /** The paper the patient gets. Only the centre stands on it, never the platform. */
-export default function BillPaper({ bill: b }: { bill: BillFile }) {
+export default function BillPaper({ bill: b, look }: { bill: BillFile; look: OwnLook }) {
     const d = b.details;
     const name = b.corrects ? 'Credit note' : d.vatNumber ? 'Tax invoice' : 'Invoice';
     const vatWord = (l: BillFile['lines'][number]) => (l.vatKind === 'exempt' ? 'Exempt' : `${l.vatRate}%`);
     return (
-        <main className="mx-auto max-w-[48rem] p-4 sm:p-8 print:max-w-none print:p-0" data-area="day">
+        <main className="mx-auto max-w-[48rem] p-4 sm:p-8 print:max-w-none print:p-0" data-area="day" style={ownStyle(look.colour)}>
             <Head title={`${name} ${b.number}`} />
             <div className="mb-6 flex flex-wrap gap-2.5 print:hidden"><Button quiet icon={ArrowLeft} onClick={() => router.visit(`/centre/bills/${b.id}`)}>Back</Button><Button icon={Printer} className="max-sm:flex-1" onClick={() => window.print()}>Print or save as PDF</Button></div>
-            <header className="flex flex-wrap justify-between gap-5 border-b-2 border-ink pb-5">
-                <div><p className="font-head text-2xl font-bold">{d.centre}</p>{d.address && <p className="whitespace-pre-line">{d.address}</p>}{d.vatNumber && <p>VAT number {d.vatNumber}</p>}</div>
+            <header className={`flex flex-wrap justify-between gap-5 border-b-2 pb-5 ${look.colour ? 'border-k' : 'border-ink'}`}>
+                <div><OwnLogo logo={look.logo} className="mb-2 h-16 max-w-64 !p-0" /><p className="font-head text-2xl font-bold">{d.centre}</p>{d.address && <p className="whitespace-pre-line">{d.address}</p>}{d.vatNumber && <p>VAT number {d.vatNumber}</p>}</div>
                 <div className="sm:text-right"><h1 className="text-3xl">{name}</h1><p>Number {b.number}</p><p>{day(b.day)}</p>{b.corrects && <p>For bill {b.corrects.number}</p>}</div>
             </header>
             <section className="flex flex-wrap justify-between gap-5 py-5">

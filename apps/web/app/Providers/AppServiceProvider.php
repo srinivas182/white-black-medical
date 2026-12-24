@@ -9,6 +9,8 @@ use App\Connections\Catalogue;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
+use App\Look\Looks;
+use App\Messages\PrivateWords;
 use App\Messages\Templates;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
@@ -35,10 +37,12 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CentreContext::class);
         $this->app->scoped(CentreKeys::class);
         $this->app->scoped(Modules::class);
+        $this->app->scoped(Looks::class);
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
         $this->app->bind(CodeSender::class, MessageCodeSender::class);
         $this->app->singleton(Templates::class, fn (): Templates => new Templates(base_path('../../packages/domain/messages.json')));
+        $this->app->singleton(PrivateWords::class, fn (): PrivateWords => new PrivateWords(base_path('../../packages/domain/private-words.json')));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.

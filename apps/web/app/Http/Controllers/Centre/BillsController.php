@@ -17,6 +17,7 @@ use App\Country\Country;
 use App\Http\Requests\BillRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Http\Requests\RefundRequest;
+use App\Look\Looks;
 use App\Online\OnlinePayment;
 use App\Online\PayLinks;
 use App\Online\Refund;
@@ -74,11 +75,11 @@ final class BillsController extends CentreController
     }
 
     /** The paper itself, with only the name of the centre on it. */
-    public function paper(Request $request, string $bill, BillReport $report): Response
+    public function paper(Request $request, string $bill, BillReport $report, Looks $looks): Response
     {
         $this->allow($request, Ability::SeeBills);
 
-        return Inertia::render('centre/BillPaper', ['bill' => $report->full(Bill::query()->findOrFail($bill))]);
+        return Inertia::render('centre/BillPaper', ['look' => $looks->of($this->centre($request))->front(), 'bill' => $report->full(Bill::query()->findOrFail($bill))]);
     }
 
     public function pay(PaymentRequest $request, string $bill, CashDesk $desk): RedirectResponse
