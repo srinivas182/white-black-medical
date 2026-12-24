@@ -6,6 +6,7 @@ namespace App\Identity;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -20,6 +21,11 @@ final class Person extends Model
     use HasUuids;
 
     protected $fillable = ['first_name', 'last_name', 'birth_date', 'relation'];
+
+    public function isAdult(): bool
+    {
+        return Carbon::parse($this->birth_date)->age >= 18;
+    }
 
     protected function casts(): array
     {

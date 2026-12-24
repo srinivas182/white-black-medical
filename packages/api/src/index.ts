@@ -2,8 +2,15 @@
 
 export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
 export type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
-export interface Person { id: string; name: string; age: number; relation: Relation }
+export interface Person { id: string; name: string; first_name: string; last_name: string; birth_date: string; age: number; relation: Relation }
 export interface NewPerson { first_name: string; last_name: string; birth_date: string; relation: Relation }
+export type Answer = 'yes' | 'no' | 'open';
+export interface Privacy {
+    questions: { key: string; title: string; text: string; no: string }[];
+    people: { id: string; name: string; otherAdult: boolean; answers: Record<string, Answer> }[];
+    phones: { id: number; name: string; last: string; here: boolean }[];
+    history: { id: number; text: string; at: string }[];
+}
 export interface Place { id: string; name: string; package: string }
 export interface ActivityLine { id: number; actor: string; action: string; details: Record<string, string>; at: string }
 export interface CentreHome {
@@ -38,7 +45,7 @@ const failed = (title: string, text: string): Message => ({ kind: 'failed', titl
 export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch }
 
 export function createApi({ address, token, patience = 15_000, send = fetch }: ApiOptions) {
-    async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: object): Promise<T> {
+    async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<T> {
         const key = token();
         const stop = new AbortController();
         const timer = setTimeout(() => stop.abort(), patience);
@@ -76,6 +83,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         signOut: () => call<void>('DELETE', '/session'),
         people: () => call<{ people: Person[] }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
+        correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
+        privacy: () => call<Privacy>('GET', '/me/privacy'),
+        answer: (person: string, purpose: string, answer: boolean, asked: boolean) => call<Privacy>('POST', '/me/privacy/answers', { person, purpose, answer, asked }),
+        endPhone: (id: number) => call<Privacy>('DELETE', `/me/privacy/phones/${id}`),
+        endAllOthers: () => call<Privacy>('POST', '/me/privacy/sign-out-everywhere', {}),
         places: () => call<{ places: Place[] }>('GET', '/places'),
         secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
         setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),

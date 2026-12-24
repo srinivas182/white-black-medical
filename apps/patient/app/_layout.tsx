@@ -1,12 +1,13 @@
 import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { House, UserPlus } from '@bwm/mobile/icons';
+import { House, ShieldCheck, UserPlus } from '@bwm/mobile/icons';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const menu: MenuItem[] = [
     { path: '/', label: 'Home', icon: House, area: 'day' },
     { path: '/add', label: 'Add', icon: UserPlus, area: 'support' },
+    { path: '/privacy', label: 'Privacy', icon: ShieldCheck, area: 'control' },
 ];
 
 function Gate() {

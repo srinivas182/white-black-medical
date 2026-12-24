@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
-import { useForm } from '@inertiajs/react';
-import { Baby, CalendarDays, FileText, HeartHandshake, House, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { Baby, CalendarDays, FileText, HeartHandshake, House, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Flower } from '@/kit/Flower';
 import { useMessage } from '@/kit/page';
@@ -9,7 +9,7 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Choice, Field, IconBox, Notice } from '@/kit/ui';
 
 type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
-interface Person { id: string; name: string; age: number; relation: Relation }
+interface Person { id: string; name: string; first_name: string; last_name: string; birth_date: string; age: number; relation: Relation }
 
 const look: Record<Relation, { title: string; icon: LucideIcon; area: Area }> = {
     self: { title: 'Me', icon: UserRound, area: 'centres' },
@@ -18,25 +18,26 @@ const look: Record<Relation, { title: string; icon: LucideIcon; area: Area }> = 
     partner: { title: 'My partner', icon: Users, area: 'control' },
     other: { title: 'Someone else', icon: UserPlus, area: 'setup' },
 };
-const menu: MenuItem<'home' | 'add'>[] = [
+export const myMenu: MenuItem<'home' | 'add' | 'privacy'>[] = [
     { key: 'home', label: 'Home', icon: House, area: 'day' },
     { key: 'add', label: 'Add', icon: UserPlus, area: 'support' },
+    { key: 'privacy', label: 'Privacy', icon: ShieldCheck, area: 'control' },
 ];
 const help = [
     { question: 'Why add my family?', answer: 'You can book and see records for each person, all with your own phone number.' },
     { question: 'Who can see this?', answer: 'Only you. A doctor sees a record after you say yes.' },
 ];
 
-function Add({ first, onSaved }: { first: boolean; onSaved: () => void }) {
-    const form = useForm({ relation: (first ? 'self' : 'child') as Relation, first_name: '', last_name: '', birth_date: '' });
-    const save = (e: FormEvent) => { e.preventDefault(); form.post('/me/people', { onSuccess: (page) => { if ((page.props.message as { kind?: string } | null)?.kind === 'done') onSaved(); } }); };
+function PersonForm({ person, first, onSaved }: { person?: Person; first: boolean; onSaved: () => void }) {
+    const form = useForm({ relation: person?.relation ?? ((first ? 'self' : 'child') as Relation), first_name: person?.first_name ?? '', last_name: person?.last_name ?? '', birth_date: person?.birth_date ?? '' });
+    const save = (e: FormEvent) => { e.preventDefault(); form.submit(person ? 'put' : 'post', person ? `/me/people/${person.id}` : '/me/people', { onSuccess: (page) => { if ((page.props.message as { kind?: string } | null)?.kind === 'done') onSaved(); } }); };
     return (
         <Card className="lg:max-w-3xl lg:p-7">
             <form onSubmit={save} noValidate className="grid gap-5">
                 <div>
                     <p className="mb-2 font-semibold">Who is it?</p>
                     <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="Who is it?">
-                        {(Object.keys(look) as Relation[]).filter((r) => first || r !== 'self').map((r) => <Choice key={r} on={form.data.relation === r} onPick={() => form.setData('relation', r)} title={look[r].title} icon={look[r].icon} area={look[r].area} />)}
+                        {(Object.keys(look) as Relation[]).filter((r) => first || r !== 'self' || person?.relation === 'self').map((r) => <Choice key={r} on={form.data.relation === r} onPick={() => form.setData('relation', r)} title={look[r].title} icon={look[r].icon} area={look[r].area} />)}
                     </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -51,13 +52,16 @@ function Add({ first, onSaved }: { first: boolean; onSaved: () => void }) {
 }
 
 export default function Me({ people }: { people: Person[] }) {
-    const [at, go] = useState<'home' | 'add'>(people.length ? 'home' : 'add');
+    const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
+    const [person, setPerson] = useState<Person | undefined>();
+    const go = (key: 'home' | 'add' | 'privacy') => { setPerson(undefined); if (key === 'privacy') router.visit('/me/privacy'); else setAt(key); };
+    const correct = (p: Person) => { setPerson(p); setAt('add'); window.scrollTo(0, 0); };
     const me = people.find((p) => p.relation === 'self');
     const children = people.filter((p) => p.age < 18).length;
     return (
-        <Shell menu={menu} at={at} go={go} person={me?.name ?? 'You'} help={help} under={at === 'home' ? 'Your care' : 'Takes less than a minute'} title={at === 'home' ? (me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello') : me ? 'Add a person' : 'Tell us who you are'}>
+        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? 'You'} help={help} under={at === 'home' ? 'Your care' : 'Takes less than a minute'} title={at === 'home' ? (me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello') : person ? `Correct ${person.first_name}` : me ? 'Add a person' : 'Tell us who you are'}>
             <Notice message={useMessage()} />
-            {at === 'add' && <Add key={people.length} first={!me} onSaved={() => go('home')} />}
+            {at === 'add' && <PersonForm key={person?.id ?? people.length} person={person} first={!me} onSaved={() => go('home')} />}
             {at === 'home' && (
                 <>
                     <Welcome title="Your family, one number" text="Add the people you care for. Booking and records come to this page next." action={{ label: 'Add a person', icon: Plus, run: () => go('add') }}
@@ -69,7 +73,7 @@ export default function Me({ people }: { people: Person[] }) {
                         { area: 'control', icon: FileText, value: '0', label: 'Records', note: 'Open in sprint 5' },
                     ]} />
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                        {people.map((p) => <li key={p.id} data-area={look[p.relation].area} className="flex items-center gap-4 rounded-3xl bg-k-tint p-4"><IconBox icon={look[p.relation].icon} /><span className="min-w-0"><b className="block truncate font-head text-xl">{p.name}</b><span>{look[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</span></span></li>)}
+                        {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{look[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />Names and birth dates are stored locked.</p>
                 </>

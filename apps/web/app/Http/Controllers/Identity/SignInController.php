@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\Account;
 use App\Identity\Phone;
 use App\Identity\SignInCodes;
+use App\Privacy\AccountEvents;
 use App\Refusal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ final class SignInController extends Controller
         return to_route('sign-in')->with('test_code', $codes->send($phone));
     }
 
-    public function check(Request $request, SignInCodes $codes): RedirectResponse
+    public function check(Request $request, SignInCodes $codes, AccountEvents $events): RedirectResponse
     {
         $code = $request->validate(['code' => ['required', 'digits:6']], ['code.*' => 'Type the 6 numbers from the message.'])['code'];
         $typed = $request->session()->get('sign_in_phone');
@@ -66,6 +67,8 @@ final class SignInController extends Controller
         Auth::login($account);
         $request->session()->regenerate();
         $request->session()->forget('sign_in_phone');
+        $request->session()->put(['signed_in_at' => now()->getTimestamp(), 'session_round' => $account->refresh()->session_round]);
+        $events->add($account, 'sign_in', ['where' => 'the website']);
 
         return to_route('start');
     }

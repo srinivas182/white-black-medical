@@ -1,0 +1,30 @@
+[
+  {
+    "key": "reminders",
+    "version": "2026-12-draft-1",
+    "title": "Reminders by message",
+    "text": "We may send reminders about visits and payments by SMS or WhatsApp. A message never names an illness.",
+    "no": "Without it, look in the app for your visits."
+  },
+  {
+    "key": "ai_notes",
+    "version": "2026-12-draft-1",
+    "title": "Computer help with notes",
+    "text": "The doctor may use a computer that listens and writes a draft of the notes. The doctor checks and signs every note.",
+    "no": "Without it, the doctor writes the notes alone. Your care stays the same."
+  },
+  {
+    "key": "reports",
+    "version": "2026-12-draft-1",
+    "title": "Counting without names",
+    "text": "Your visits may be counted in reports that help to improve care. Your name is never in them.",
+    "no": "Without it, your visits are left out of these reports."
+  },
+  {
+    "key": "news",
+    "version": "2026-12-draft-1",
+    "title": "News and offers",
+    "text": "Your centre may send you news and offers by message. You can stop it at any time.",
+    "no": "Without it, you get no news and no offers."
+  }
+]

@@ -2,18 +2,18 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { Button, Flower, IconBox, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Baby, CalendarDays, FileText, Plus, Users } from '@bwm/mobile/icons';
-import { View } from 'react-native';
+import { Baby, CalendarDays, FileText, Pencil, Plus, Users } from '@bwm/mobile/icons';
+import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
 export default function Home() {
     const { data, message, busy, again } = useLoad((api) => api.people());
-    const { added } = useLocalSearchParams<{ added?: string }>();
+    const { added, saved } = useLocalSearchParams<{ added?: string; saved?: string }>();
     const router = useRouter();
     const people = data?.people ?? [];
     const me = people.find((p) => p.relation === 'self');
     return (
-        <Screen under="Your care" title={me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello'} busy={busy} again={again} message={message ?? (added ? { kind: 'done', title: `${added} is added`, text: 'You can add another person at any time.' } : null)}>
+        <Screen under="Your care" title={me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello'} busy={busy} again={again} message={message ?? (added ? { kind: 'done', title: `${added} is added`, text: 'You can add another person at any time.' } : saved ? { kind: 'done', title: `${saved} is saved`, text: 'The correction is in your history.' } : null)}>
             {data && (
                 <>
                     <Panel>
@@ -29,10 +29,11 @@ export default function Home() {
                         { area: 'control', icon: FileText, value: '0', label: 'Records', note: 'Open in sprint 5' },
                     ]} />
                     {people.map((p) => (
-                        <View key={p.id} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, backgroundColor: areas[relations[p.relation].area].tint }}>
+                        <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Correct ${p.name}`} onPress={() => router.navigate({ pathname: '/add', params: { id: p.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, backgroundColor: areas[relations[p.relation].area].tint }}>
                             <IconBox icon={relations[p.relation].icon} area={relations[p.relation].area} />
                             <View style={{ flex: 1 }}><T look="head">{p.name}</T><T>{relations[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</T></View>
-                        </View>
+                            <Pencil size={20} color={areas[relations[p.relation].area].base} />
+                        </Pressable>
                     ))}
                 </>
             )}

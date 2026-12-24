@@ -25,6 +25,13 @@ final class MeController extends Controller
         return response()->json(['people' => $family->list($this->account($request))], 201);
     }
 
+    public function correct(PersonRequest $request, string $person, Family $family): JsonResponse
+    {
+        $family->correct($this->account($request), $person, $request->person());
+
+        return response()->json(['people' => $family->list($this->account($request))]);
+    }
+
     public function places(Request $request, Workplaces $places): JsonResponse
     {
         return response()->json(['places' => $places->of($this->account($request))]);

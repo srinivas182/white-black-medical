@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
 use App\Http\Middleware\EnterCentreByAddress;
@@ -24,6 +25,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::delete('/session', [SignInController::class, 'signOut']);
         Route::get('/me/people', [MeController::class, 'people']);
         Route::post('/me/people', [MeController::class, 'add']);
+        Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
+        Route::get('/me/privacy', [PrivacyController::class, 'index']);
+        Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
+        Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
+        Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
         Route::get('/places', [MeController::class, 'places']);
         Route::get('/second-step', [SecondStepController::class, 'show']);
         Route::post('/second-step', [SecondStepController::class, 'check']);

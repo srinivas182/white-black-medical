@@ -23,6 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property ?int $authenticator_last_step
  * @property ?list<string> $recovery_codes
  * @property ?Carbon $verified_at
+ * @property int $session_round
  */
 final class Account extends Model implements AuthenticatableContract
 {
@@ -30,6 +31,8 @@ final class Account extends Model implements AuthenticatableContract
     use Authenticatable, HasApiTokens, HasUuids;
 
     protected $fillable = ['phone_index', 'phone', 'verified_at'];
+
+    protected $attributes = ['session_round' => 1];
 
     protected $hidden = ['phone_index', 'phone', 'authenticator_secret', 'recovery_codes', 'remember_token'];
 

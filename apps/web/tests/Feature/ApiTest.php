@@ -90,3 +90,16 @@ it('ends a phone sign-in after 90 days', function (): void {
     $this->travel(91)->days();
     $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();
 });
+
+it('answers privacy questions on the phone', function (): void {
+    $me = phoneOf('0821111111');
+    $id = $this->postJson('/api/v1/me/people', ['first_name' => 'Lerato', 'last_name' => 'Khumalo', 'birth_date' => '1992-03-14', 'relation' => 'self'], $me)->json('people.0.id');
+    $this->postJson('/api/v1/me/privacy/answers', ['person' => $id, 'purpose' => 'reminders', 'answer' => true], $me)->assertOk()->assertJsonPath('people.0.answers.reminders', 'yes')->assertJsonPath('phones.0.here', true);
+    $this->putJson("/api/v1/me/people/{$id}", ['first_name' => 'Lerato', 'last_name' => 'Dlamini', 'birth_date' => '1992-03-14', 'relation' => 'self'], $me)->assertOk()->assertJsonPath('people.0.name', 'Lerato Dlamini');
+
+    $second = phoneOf('0821111111');
+    fresh();
+    $this->postJson('/api/v1/me/privacy/sign-out-everywhere', [], $second)->assertOk()->assertJsonCount(1, 'phones');
+    fresh();
+    $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();
+});
