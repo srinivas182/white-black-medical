@@ -8,6 +8,7 @@
     "./id-number": "./src/id-number.ts",
     "./bill": "./src/bill.ts",
     "./visit": "./src/visit.ts",
+    "./queue": "./src/queue.ts",
     "./drawer": "./src/drawer.ts"
   },
   "scripts": {

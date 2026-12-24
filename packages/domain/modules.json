@@ -2,7 +2,7 @@
   { "key": "base", "title": "Patients, bills and cash-up", "what": "Files of patients, prices, bills, payments at the desk, cash-up, team and messages.", "built": true, "always": true, "example": 0 },
   { "key": "diary", "title": "Diary", "what": "Book visits, rooms, waiting list and reminders.", "built": true, "always": false, "example": 14900 },
   { "key": "online", "title": "Online payment", "what": "A link and a code to pay. The money goes straight to your own account.", "built": true, "always": false, "example": 9900 },
-  { "key": "queue", "title": "Check-in and queue", "what": "Queue numbers on the screen and on the phone.", "built": false, "always": false, "example": 0 },
+  { "key": "queue", "title": "Check-in and queue", "what": "Queue numbers on the screen and on the phone, urgent people first.", "built": true, "always": false, "example": 9900 },
   { "key": "video", "title": "Video visits", "what": "See patients who are far away.", "built": false, "always": false, "example": 0 },
   { "key": "claims", "title": "Medical aid claims", "what": "Send claims and follow what is paid.", "built": false, "always": false, "example": 0 },
   { "key": "store", "title": "Equipment store", "what": "Buy equipment straight from vendors.", "built": false, "always": false, "example": 0 }

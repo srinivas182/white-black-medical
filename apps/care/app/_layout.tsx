@@ -1,17 +1,19 @@
 import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { CalendarDays, HeartPulse, ReceiptText, Sun, Wallet } from '@bwm/mobile/icons';
+import { CalendarDays, HeartPulse, ListOrdered, ReceiptText, Sun, Wallet } from '@bwm/mobile/icons';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useWork, WorkGate } from '../work';
 
 /** One app for all 40 roles. Each sprint adds the menus of its roles here; the server checks every request. */
-const menu = (can: { patients: boolean; bills: boolean; diary: boolean }): MenuItem[] => [
-    { path: '/', label: 'My day', icon: Sun, area: 'centres' },
+const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: boolean }): MenuItem[] => [
+    { path: '/', ...(can.queue && { also: ['/prices'] }), label: 'My day', icon: Sun, area: 'centres' },
+    ...(can.queue ? [{ path: '/queue', also: ['/walk-in'], label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
     ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
     ...(can.bills ? [{ path: '/bills', also: ['/bill', '/new-bill', '/cash', '/drawer'], label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
-    { path: '/prices', label: 'Prices', icon: Wallet, area: 'money' },
+    // Five menus fit under a thumb. With the queue, prices open from My day.
+    ...(can.queue ? [] : [{ path: '/prices', label: 'Prices', icon: Wallet, area: 'money' } as const]),
 ];
 
 function Inside() {

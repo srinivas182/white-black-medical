@@ -1,4 +1,5 @@
 import type { DrawerState } from '@bwm/domain/drawer';
+import type { Urgency } from '@bwm/domain/queue';
 import type { Health, VisitState } from '@bwm/domain/visit';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
@@ -19,7 +20,7 @@ export interface ActivityLine { id: number; actor: string; action: string; detai
 export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -32,11 +33,11 @@ export interface CentreHome {
 }
 export interface PricedService { id: string; name: string; kind: string; minutes: number; cash: number | null; medicalAid: number | null }
 
-export interface PatientLine { id: string; number: number; name: string; birthDate: string; age: number; payer: 'cash' | 'medical_aid'; phone: string | null }
+export interface PatientLine { id: string; number: number; name: string; birthDate: string; age: number; payer: 'cash' | 'medical_aid'; phone: string | null; /** Nobody at the desk has seen who it is. */ unchecked?: boolean }
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile extends PatientLine {
     firstName: string; lastName: string; sex: 'female' | 'male' | 'other'; idKind: 'za' | 'passport' | 'none'; idNumber: string | null;
-    medicalAid: MedicalAid | null; messages: 'yes' | 'no' | 'stop' | null; since: string; looks: ActivityLine[];
+    medicalAid: MedicalAid | null; messages: 'yes' | 'no' | 'stop' | null; since: string; /** The patient sees all visits in the app. */ app?: boolean; looks: ActivityLine[];
 }
 export interface PatientNumbers { all: number; week: number; medicalAid: number; noId: number; seconds: number | null; days: { labels: string[]; values: number[] } }
 export interface NewPatient {
@@ -95,9 +96,20 @@ export interface DrawerFile extends DrawerLine {
 }
 export interface NewVisit { key: string; service: string; person: string; day: string; time: string; room?: string; reason?: string; /** Needed when a visit is moved. */ why?: string }
 
+export interface QueueLine { id: string; visit: string; number: number; patient: string; patientId: string; unchecked: boolean; person: string; personId: string; /** Whoever is free first may call. */ anyone: boolean; service: string; booked: string | null }
+export interface QueueInside extends QueueLine { inside: number; planned: number }
+export interface QueueNow {
+    waiting: (QueueLine & { waited: number; urgency: Urgency; because: string | null; skipped: number; byPatient: boolean; about: number })[];
+    rooms: { id: string; name: string; who: QueueInside | null }[]; elsewhere: QueueInside[]; code: string;
+    numbers: { waiting: number; longest: number; urgent: number; average: number | null; seen: number; walkIns: number };
+    hours: { labels: string[]; came: number[]; waited: number[] }; people: { id: string; name: string }[]; services: { id: string; name: string; minutes: number }[];
+}
+export interface WalkIn { key: string; service: string; person: string; urgency: Urgency; because: string }
+export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | null; maybe: Double[] }
+
 /** A visit of the family, in the patient app. */
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
-export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; emergency: { title: string; number: string }[] }
+export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
 export interface BookingPlace { id: string; name: string; town: string }
 export interface MyBooking {
@@ -179,6 +191,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         myVisit: (link: string, id: string) => call<{ visit: MyVisitFile }>('GET', `/me/visits/${link}/${id}`),
         moveMine: (link: string, id: string, wish: MyWish) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}`, wish),
         cancelMine: (link: string, id: string, why: string) => call<{ visit: MyVisitFile }>('POST', `/me/visits/${link}/${id}/cancel`, { why }),
+        arriveMine: (link: string, id: string, code: string) => call<{ visit: MyVisitFile }>('POST', `/me/visits/${link}/${id}/arrive`, { code }),
         tellBefore: (link: string, id: string, health: Health) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}/form`, health),
         connectFile: (who: string, code: string) => call<{ centre: string }>('POST', '/me/connect', { who, code }),
         places: () => call<{ places: Place[]; /** Centres where the invitation has ended. */ ended: string[] }>('GET', '/places'),
@@ -188,9 +201,17 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         arrive: (centre: string) => call<CentreHome>('POST', `/centres/${centre}/arrive`, {}),
         home: (centre: string) => call<CentreHome>('GET', `/centres/${centre}/home`),
         findPatients: (centre: string, find: string) => call<{ patients: PatientLine[]; numbers: PatientNumbers; medicalAids: string[] }>('POST', `/centres/${centre}/patients/find`, { find }),
-        patient: (centre: string, id: string) => call<{ patient: PatientFile }>('GET', `/centres/${centre}/patients/${id}`),
+        patient: (centre: string, id: string) => call<{ patient: PatientFile; check?: IdCheck | null }>('GET', `/centres/${centre}/patients/${id}`),
         registerPatient: (centre: string, patient: NewPatient) => call<{ patient: PatientFile }>('POST', `/centres/${centre}/patients`, patient),
         correctPatient: (centre: string, id: string, patient: NewPatient) => call<{ patient: PatientFile }>('PUT', `/centres/${centre}/patients/${id}`, patient),
+        checkPatient: (centre: string, id: string, answer: { same?: string; id_seen: boolean }) => call<{ /** The file that stays. */ file: string }>('POST', `/centres/${centre}/patients/${id}/check`, answer),
+        appCode: (centre: string, id: string) => call<{ code: string }>('POST', `/centres/${centre}/patients/${id}/code`, {}),
+        queue: (centre: string) => call<QueueNow>('GET', `/centres/${centre}/queue`),
+        callPlace: (centre: string, place: string, room: string | null) => call<QueueNow>('POST', `/centres/${centre}/queue/${place}/call`, { room }),
+        callAgain: (centre: string, place: string) => call<QueueNow>('POST', `/centres/${centre}/queue/${place}/again`, {}),
+        notThere: (centre: string, place: string) => call<QueueNow>('POST', `/centres/${centre}/queue/${place}/not-there`, {}),
+        setUrgent: (centre: string, place: string, urgency: Urgency, because: string) => call<QueueNow>('PUT', `/centres/${centre}/queue/${place}/urgency`, { urgency, because }),
+        walkIn: (centre: string, patient: string, walkIn: WalkIn) => call<{ number: number }>('POST', `/centres/${centre}/patients/${patient}/walk-in`, walkIn),
         bills: (centre: string) => call<BillsToday>('GET', `/centres/${centre}/bills`),
         billForm: (centre: string, patient: string) => call<BillForm>('GET', `/centres/${centre}/patients/${patient}/bill`),
         makeBill: (centre: string, patient: string, bill: NewBill) => call<{ bill: string | null; waiting: boolean }>('POST', `/centres/${centre}/patients/${patient}/bill`, bill),

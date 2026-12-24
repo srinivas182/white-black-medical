@@ -19,6 +19,7 @@ use App\Patients\PatientDetails;
 use App\Prices\Service;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
+use App\Queue\PatientQueue;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +35,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -145,6 +146,14 @@ final readonly class PatientDesk
         });
     }
 
+    /** The patient is in the waiting room and types the number of today. */
+    public function arrive(Account $account, string $linkId, string $visitId, string $code): void
+    {
+        $this->inside(CareLink::mine($account, $linkId), function (Centre $centre, CareLink $link) use ($visitId, $code): void {
+            $this->queue->arrive($this->seen($link)->findOrFail($visitId), $code, $centre);
+        });
+    }
+
     /** @param  array{medicines: string, allergies: string, more: string}  $health */
     public function fill(Account $account, string $linkId, string $visitId, array $health): void
     {
@@ -231,6 +240,7 @@ final readonly class PatientDesk
             return [
                 ...$this->line($visit, $centre, $link), 'staffId' => $visit->staff_member_id, 'serviceId' => $visit->service_id, 'phone' => $settings->phone, 'town' => $this->places->town($centre), 'checked' => $link->checked_at !== null,
                 'mayChange' => $visit->state === VisitState::Booked && $visit->link_id === $link->id && $this->inTime($visit, $settings), 'changeHours' => $settings->change_hours,
+                'checkIn' => $this->queue->checkIn($visit, $centre), 'queue' => $this->queue->place($visit, $centre),
                 'mayFill' => in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true), 'health' => $form?->health, 'emergency' => Country::of($centre->country)->emergency,
             ];
         }) ?? abort(404);

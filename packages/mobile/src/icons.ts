@@ -61,4 +61,8 @@ export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as X } from 'lucide-react-native/icons/x';
 export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as BellRing } from 'lucide-react-native/icons/bell-ring';
+export { default as ListOrdered } from 'lucide-react-native/icons/list-ordered';
+export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
+export { default as Siren } from 'lucide-react-native/icons/siren';
 export { default as Phone } from 'lucide-react-native/icons/phone';

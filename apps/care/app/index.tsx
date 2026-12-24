@@ -1,11 +1,13 @@
 import { BarList, Button, Card, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
 import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
+import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
 export default function MyDay() {
     const { place, home: first, leave, askAgain } = useWork();
     const { data, message, busy, again } = useLoad((api) => api.home(place.id), (e) => { if (e.needsSecondStep) askAgain(); else if (e.status === 404) leave(); else return false; return true; });
     const home = data ?? first;
+    const router = useRouter();
     const steps = [
         { icon: ShieldCheck, area: 'money', label: 'Safe sign-in', done: true },
         { icon: Users, area: 'support', label: 'Team', done: home.team.active + home.team.invited > 1 },
@@ -32,6 +34,7 @@ export default function MyDay() {
             ]} />
             {home.week && <Card title="Steps per day" note="Sign-ins and changes, last 7 days"><Columns labels={home.week.labels} values={home.week.values} name="steps" /></Card>}
             <Card title="People per role"><BarList rows={home.roles} /></Card>
+            {home.can.queue && <Button quiet icon={Wallet} label="Prices" onPress={() => router.push('/prices')} />}
             <Button quiet icon={ArrowLeftRight} label="Change workplace" onPress={leave} />
         </Screen>
     );

@@ -1,10 +1,11 @@
-import { ApiError, type Message } from '@bwm/api';
+import { ApiError, type Message, type MyVisitFile } from '@bwm/api';
 import { ink } from '@bwm/design';
+import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, visitStates, type Health } from '@bwm/domain/visit';
 import { Button, Card, Field, Panel, Screen, shortDay, T, useLoad, useSession } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, Pencil } from '@bwm/mobile/icons';
+import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, DoorOpen, Pencil } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Call, Emergency } from '../parts';
 
@@ -19,6 +20,22 @@ export default function Visit() {
     return <Open key={id + (told ?? '')} link={link} id={id} told={told} />;
 }
 
+/** Looks again by itself, so nobody has to ask the desk. */
+function InQueue({ place: p, look }: { place: NonNullable<MyVisitFile['queue']>; look: () => Promise<void> }) {
+    const again = useRef(look);
+    useEffect(() => { again.current = look; });
+    useEffect(() => { const timer = setInterval(() => void again.current(), 10_000); return () => clearInterval(timer); }, []);
+    return (
+        <Panel area={p.called ? 'money' : 'support'}>
+            <T look="strong">Your number</T>
+            <T look="title" accessibilityLiveRegion="assertive" style={{ fontSize: 72, lineHeight: 78 }}>{p.number}</T>
+            <T look="title" accessibilityLiveRegion="polite">{p.called ? `Go to ${p.where} now` : p.ahead === 0 ? 'You are next' : `${p.ahead} ${p.ahead === 1 ? 'person' : 'people'} before you`}</T>
+            <T style={{ fontSize: 18 }}>{p.called ? 'The doctor or nurse waits for you.' : `${p.minutes ? `About ${p.minutes} minutes. ` : ''}Your number shows here and on the screen when it is your turn.`}</T>
+            {!p.called && <T look="mute">Somebody who cannot wait may go first. Do you feel worse? Tell the desk at once.</T>}
+        </Panel>
+    );
+}
+
 function Open({ link, id, told }: { link: string; id: string; told?: string }) {
     const { data, setData, message, busy, again } = useLoad((a) => a.myVisit(link, id));
     const { api, signOut } = useSession();
@@ -26,6 +43,7 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
     const [said, setSaid] = useState<Message | null>(told ? (words[told] ?? null) : null);
     const [working, setWorking] = useState(false);
     const [cancelling, setCancelling] = useState(false);
+    const [code, setCode] = useState('');
     const [why, setWhy] = useState('');
     const [health, setHealth] = useState<Health | null>(null);
     const v = data?.visit;
@@ -49,6 +67,14 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
                         {v.mayChange && !cancelling && <Button quiet icon={Ban} label="Cancel" onPress={() => setCancelling(true)} />}
                         {!v.ahead && <Button icon={CalendarPlus} label="Book again" onPress={() => router.push({ pathname: '/book', params: { centre: v.centreId } })} />}
                     </Panel>
+                    {v.queue && <InQueue place={v.queue} look={again} />}
+                    {v.checkIn && v.checkIn !== 'now' && <Card title={checkInWords[v.checkIn]}>{null}</Card>}
+                    {v.checkIn === 'now' && (
+                        <Card title="Are you there?" note="Type the 4 numbers from the screen in the waiting room. You can also go to the desk.">
+                            <Field big label="Number of today" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} autoComplete="off" />
+                            <Button icon={DoorOpen} label="I am here" busy={working} onPress={() => void attempt(async () => { setData(await api.arriveMine(link, id, code)); setSaid({ kind: 'done', title: 'You are checked in', text: 'Sit down. Your number is below.' }); })} />
+                        </Card>
+                    )}
                     {cancelling && (
                         <Card title="Cancel this visit?" note="Somebody else can have the time then.">
                             <Field label="Why? You can leave this empty" value={why} onChangeText={setWhy} autoComplete="off" />

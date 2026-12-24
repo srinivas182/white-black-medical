@@ -23,7 +23,7 @@ export default function Visit({ visit: v, form: told, mayBook, ...frame }: Centr
     const step = (to: Step) => router.post(`/centre/visits/${v.id}/step`, { to }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     const forward = v.next.find((s) => order.indexOf(s) > order.indexOf(v.state));
     const others = v.next.filter((s) => s !== forward);
-    const rows: [string, string | null][] = [['Service', `${v.service}, ${v.minutes} minutes`], ['Booked', v.online ? 'By the patient, online' : 'By the desk'], ['With', v.person], ['Room', v.room], ['Reason', v.reason], ['Phone', v.phone], ['Arrived', v.arrivedAt], ['Went in', v.insideAt], ['Done', v.doneAt], ['Cancelled because', v.cancelledBecause], ['Reminder', v.reminders === 'yes' ? (v.reminded ? 'Taken care of' : 'Goes out the day before') : 'No message: no yes in the file']];
+    const rows: [string, string | null][] = [['Service', `${v.service}, ${v.minutes} minutes`], ['Booked', v.walkIn ? 'No, came without an appointment' : v.online ? 'By the patient, online' : 'By the desk'], ['With', v.person], ['Room', v.room], ['Reason', v.reason], ['Phone', v.phone], ['Arrived', v.arrivedAt], ['Went in', v.insideAt], ['Done', v.doneAt], ['Cancelled because', v.cancelledBecause], ['Reminder', v.reminders === 'yes' ? (v.reminded ? 'Taken care of' : 'Goes out the day before') : 'No message: no yes in the file']];
     return (
         <CentreShell at="diary" title="Visit" frame={frame}>
             <section className="hero rounded-3xl p-5 lg:p-7">

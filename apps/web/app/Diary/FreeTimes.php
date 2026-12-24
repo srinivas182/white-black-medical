@@ -18,7 +18,7 @@ final class FreeTimes
     {
         $date = Carbon::parse($day, $zone)->startOfDay();
         $hours = $this->hours($date, $people);
-        $busy = Visit::query()->whereIn('staff_member_id', $people)->whereNotIn('state', ['cancelled', 'missed'])
+        $busy = Visit::query()->whereIn('staff_member_id', $people)->whereNotIn('state', ['cancelled', 'missed'])->where('walk_in', false)
             ->where('starts_at', '<', $date->copy()->addDay())->where('ends_at', '>', $date)
             ->when($exceptVisit !== null, fn ($q) => $q->whereKeyNot($exceptVisit))
             ->get(['id', 'centre_id', 'staff_member_id', 'starts_at', 'ends_at'])->groupBy('staff_member_id');

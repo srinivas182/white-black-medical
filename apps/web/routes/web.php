@@ -11,6 +11,7 @@ use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
+use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\DemoController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
+use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\TestPayController;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
@@ -44,6 +46,10 @@ Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(
     Route::get('/pay/{word}', [PayController::class, 'show'])->name('pay');
     Route::post('/pay/{word}', [PayController::class, 'start']);
 });
+
+// The television in the waiting room. Nobody is signed in: it is known by its own cookie.
+Route::get('/screen', [ScreenController::class, 'show'])->middleware('throttle:60,1');
+Route::get('/screen/state', [ScreenController::class, 'state'])->middleware('throttle:240,1');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
@@ -69,6 +75,7 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/', [VisitsController::class, 'update'])->middleware('throttle:own-visits');
         Route::post('/cancel', [VisitsController::class, 'cancel']);
         Route::put('/form', [VisitsController::class, 'fill']);
+        Route::post('/arrive', [VisitsController::class, 'arrive'])->middleware('throttle:connect');
     });
     Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
     Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
@@ -114,6 +121,15 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::post('/visits/{visit}/offer/{waiting}', [DiaryController::class, 'offer'])->whereUuid(['visit', 'waiting']);
+            Route::get('/queue', [QueueController::class, 'index'])->name('queue');
+            Route::post('/queue/screens', [QueueController::class, 'connect'])->middleware('throttle:20,1');
+            Route::delete('/queue/screens/{screen}', [QueueController::class, 'endScreen'])->whereUuid('screen');
+            Route::post('/queue/{place}/call', [QueueController::class, 'call'])->whereUuid('place');
+            Route::post('/queue/{place}/again', [QueueController::class, 'again'])->whereUuid('place');
+            Route::post('/queue/{place}/not-there', [QueueController::class, 'notThere'])->whereUuid('place');
+            Route::put('/queue/{place}/urgency', [QueueController::class, 'urgency'])->whereUuid('place');
+            Route::get('/patients/{patient}/walk-in', [QueueController::class, 'create'])->whereUuid('patient');
+            Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::get('/cash', [DrawersController::class, 'index'])->name('cash');
             Route::post('/cash', [DrawersController::class, 'start']);
             Route::get('/cash/{drawer}', [DrawersController::class, 'show'])->whereUuid('drawer')->name('drawer');

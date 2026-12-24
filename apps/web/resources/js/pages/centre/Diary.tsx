@@ -35,7 +35,7 @@ function Columns({ people, visits }: { people: Props['people']; visits: VisitLin
                     <h3 className="h-10 truncate text-lg">{p.name}</h3>
                     <div className="relative rounded-2xl bg-[#f6f8fc]" style={{ height: (to - from) * scale }}>
                         {hours.slice(1, -1).map((h) => <span key={h} aria-hidden className="absolute inset-x-0 border-t border-line" style={{ top: (h - from) * scale }} />)}
-                        {visits.filter((v) => v.personId === p.id && v.state !== 'missed').map((v) => (
+                        {visits.filter((v) => v.personId === p.id && v.state !== 'missed' && !v.walkIn).map((v) => (
                             <button key={v.id} type="button" data-area={visitLooks[v.state][0]} onClick={() => router.visit(`/centre/visits/${v.id}`)} aria-label={`Open the visit of ${v.patient} at ${v.time}`} title={`${v.time} ${v.patient}, ${v.service}`}
                                 className="absolute inset-x-1 flex min-h-11 items-center gap-2 overflow-hidden rounded-xl border-l-4 border-k bg-k-tint px-2.5 text-left hover:z-10" style={{ top: (minute(v.time) - from) * scale, height: Math.max(44, v.minutes * scale - 2) }}>
                                 <span className="num text-k-ink">{v.time}</span><b className="truncate">{v.patient}</b>
@@ -76,7 +76,7 @@ export default function Diary({ day, today, hasHours, mayPlan, people, visits, w
                 {view === 'day' ? (
                     <>
                         <div className="lg:hidden"><VisitList visits={shown} show="time" empty="Nothing is booked on this day." /></div>
-                        <div className="hidden lg:block">{seen.length === 0 ? <p>Invite a doctor or nurse first.</p> : <Columns people={seen} visits={shown} />}</div>
+                        <div className="hidden lg:block">{seen.length === 0 ? <p>Invite a doctor or nurse first.</p> : <Columns people={seen} visits={shown.filter((v) => !v.walkIn)} />}{shown.some((v) => v.walkIn) && <section className="mt-5"><h3 className="mb-2 text-lg">Without an appointment</h3><VisitList visits={shown.filter((v) => v.walkIn)} show="time" empty="" /></section>}</div>
                     </>
                 ) : (
                     <div className="grid gap-5 xl:grid-cols-2">

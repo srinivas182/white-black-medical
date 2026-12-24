@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Monitor, Siren, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -28,6 +28,10 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'booking.opened': { icon: Globe, area: 'money', say: () => 'opened online booking' },
     'booking.closed': { icon: Globe, area: 'store', say: () => 'closed online booking' },
     'booking.changed': { icon: Globe, area: 'setup', say: () => 'changed online booking' },
+    'queue.walk_in': { icon: ListPlus, area: 'support', say: (d) => `took in ${d.person} without an appointment, number ${d.number}` },
+    'queue.urgency': { icon: Siren, area: 'store', say: (d) => `set ${d.person} from "${d.before}" to "${d.now}"${d.why ? `: ${d.why}` : ''}` },
+    'queue.screen': { icon: Monitor, area: 'setup', say: (d) => `connected the screen ${d.name}` },
+    'queue.screen_ended': { icon: Monitor, area: 'control', say: (d) => `took off the screen ${d.name}` },
     'visit.moved': { icon: CalendarClock, area: 'control', say: (d) => `moved ${d.person} from ${d.before} to ${d.day} at ${d.time}: ${d.why}` },
     'visit.cancelled': { icon: CalendarX, area: 'store', say: (d) => `cancelled ${d.person} on ${d.day} at ${d.time}: ${d.why}` },
     'visit.offered': { icon: Send, area: 'support', say: (d) => `offered ${d.person} the free time ${d.day} at ${d.time}` },

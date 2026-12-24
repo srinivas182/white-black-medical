@@ -69,6 +69,14 @@ final class VisitsController extends Controller
         return to_route('me.visits')->with('message', $this->done('Your visit is cancelled', 'Somebody else can have the time now. Thank you for telling us.'));
     }
 
+    public function arrive(Request $request, string $link, string $id, PatientDesk $desk): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:10']], ['code.*' => 'Type the 4 numbers from the screen in the waiting room.']);
+        $desk->arrive($this->account($request), $link, $id, $data['code']);
+
+        return to_route('me.visit', ['link' => $link, 'id' => $id])->with('message', $this->done('You are checked in', 'Sit down. Your number is below.'));
+    }
+
     public function fill(VisitFormRequest $request, string $link, string $id, PatientDesk $desk): RedirectResponse
     {
         $desk->fill($this->account($request), $link, $id, $request->health());
