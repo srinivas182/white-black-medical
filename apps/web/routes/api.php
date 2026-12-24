@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PatientsController;
@@ -40,6 +41,12 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
             Route::get('/home', [CentreController::class, 'home'])->name('home');
             Route::get('/prices', [CentreController::class, 'prices'])->name('prices');
+            Route::get('/bills', [BillsController::class, 'index']);
+            Route::get('/patients/{patient}/bill', [BillsController::class, 'form'])->whereUuid('patient');
+            Route::post('/patients/{patient}/bill', [BillsController::class, 'store'])->whereUuid('patient');
+            Route::get('/bills/{bill}', [BillsController::class, 'show'])->whereUuid('bill');
+            Route::post('/bills/{bill}/payments', [BillsController::class, 'pay'])->whereUuid('bill');
+            Route::post('/discounts/{discount}', [BillsController::class, 'decide'])->whereUuid('discount');
             Route::post('/patients/find', [PatientsController::class, 'find']);
             Route::post('/patients', [PatientsController::class, 'store']);
             Route::get('/patients/{patient}', [PatientsController::class, 'show'])->whereUuid('patient');

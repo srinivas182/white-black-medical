@@ -1,5 +1,5 @@
 import { Button, Card, Panel, Screen, T, useLoad } from '@bwm/mobile';
-import { HeartPulse, Pencil } from '@bwm/mobile/icons';
+import { HeartPulse, Pencil, ReceiptText } from '@bwm/mobile/icons';
 import type { Message } from '@bwm/api';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
@@ -30,7 +30,8 @@ function File({ id, done }: { id: string; done?: string }) {
                     <Panel><T look="title">{p.name}</T><T style={{ fontSize: 18 }}>Born {day(p.birthDate)}, file {p.number}</T></Panel>
                     <Card title="Details">{rows.map(([k, v]) => <View key={k} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 14 }}><T look="mute">{k}</T><T look="strong">{v}</T></View>)}</Card>
                     <T look="mute">Each person who opens this file is written down.</T>
-                    {home.can.register && <Button icon={Pencil} label="Correct" onPress={() => router.push({ pathname: '/register', params: { id: p.id } })} />}
+                    {home.can.makeBills && <Button icon={ReceiptText} label="Make a bill" onPress={() => router.push({ pathname: '/new-bill', params: { patient: p.id } })} />}
+                    {home.can.register && <Button quiet icon={Pencil} label="Correct" onPress={() => router.push({ pathname: '/register', params: { id: p.id } })} />}
                 </>
             )}
             <Button quiet icon={HeartPulse} label="All patients" onPress={() => router.replace('/patients')} />

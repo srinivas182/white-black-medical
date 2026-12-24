@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Bills\BillReport;
 use App\Country\Country;
 use App\Http\Requests\PatientRequest;
 use App\Patients\Patient;
@@ -42,13 +43,14 @@ final class PatientsController extends CentreController
         return to_route('centre.patients')->with('find', mb_substr($request->string('find')->toString(), 0, 80));
     }
 
-    public function show(Request $request, string $patient, PatientBook $book, PatientReport $report): Response
+    public function show(Request $request, string $patient, PatientBook $book, PatientReport $report, BillReport $bills): Response
     {
         $this->allow($request, Ability::SeePatients);
         $centre = $this->centre($request);
 
         return Inertia::render('centre/Patient', [
             ...$this->frame($request),
+            'bills' => $this->me($request)->may(Ability::SeeBills) ? $bills->ofPatient($patient) : null,
             'patient' => $report->full($book->open($patient, $this->me($request))),
             'medicalAids' => Country::of($centre->country)->medicalAids,
             'doubles' => $request->session()->get('doubles'),

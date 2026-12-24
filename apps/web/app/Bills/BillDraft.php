@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bills;
+
+/** What the desk asks for. Prices are not in it: the server looks them up. */
+final readonly class BillDraft
+{
+    /** @param  list<array{service: string, quantity: int}>  $lines */
+    public function __construct(
+        public string $patient,
+        public string $payer,
+        public ?string $doctor,
+        public array $lines,
+        public string $discount,
+        public string $reason,
+        public string $billTo,
+        public int $expected,
+        public string $key,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function toArray(): array
+    {
+        return get_object_vars($this);
+    }
+
+    /** @param  array<string, mixed>  $kept  Written by toArray. */
+    public static function from(array $kept): self
+    {
+        return new self(...$kept);
+    }
+}

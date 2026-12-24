@@ -1,4 +1,5 @@
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
+import type { BillState, PayWay } from '@bwm/domain/bill';
 
 export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
 export type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
@@ -16,7 +17,7 @@ export interface ActivityLine { id: number; actor: string; action: string; detai
 export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean };
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
@@ -38,6 +39,28 @@ export interface NewPatient {
     scheme: string; plan: string; member: string; dependant: string; seconds?: number; /** Shown as a possible double, and somebody else. */ not_same?: string[];
 }
 export interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
+
+export type Payer = 'cash' | 'medical_aid';
+export interface BillLine { id: string; number: number; day: string; patient: string; patientId: string; total: number; open: number; state: BillState }
+export interface BillFile extends BillLine {
+    payer: Payer; vat: number; discount: number;
+    details: { centre: string; doctor: string | null; discountReason: string; madeBy: string };
+    lines: { id: number; name: string; quantity: number; price: number; amount: number }[];
+    payments: { id: string; number: number; way: PayWay; amount: number; day: string; by: string; undoes: boolean }[];
+    creditNote: { id: string; number: number; reason: string } | null;
+}
+export interface BillsToday {
+    bills: BillLine[]; mayApprove: boolean;
+    waiting: { id: string; patient: string; asker: string; discount: string; reason: string; total: number }[];
+    numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
+}
+export interface BillForm {
+    patient: { id: string; name: string; number: number; payer: Payer; medicalAid: string | null };
+    doctors: { id: string; name: string }[];
+    services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
+    freeDiscount: number; addressAbove: number | null;
+}
+export interface NewBill { key: string; payer: Payer; doctor: string; lines: { service: string; quantity: number }[]; discount: string; reason: string; bill_to: string; /** The total on the screen, in cents. */ expected: number }
 
 /** Something the server or the network said no to, already in words for the screen. */
 export class ApiError extends Error {
@@ -114,6 +137,12 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         patient: (centre: string, id: string) => call<{ patient: PatientFile }>('GET', `/centres/${centre}/patients/${id}`),
         registerPatient: (centre: string, patient: NewPatient) => call<{ patient: PatientFile }>('POST', `/centres/${centre}/patients`, patient),
         correctPatient: (centre: string, id: string, patient: NewPatient) => call<{ patient: PatientFile }>('PUT', `/centres/${centre}/patients/${id}`, patient),
+        bills: (centre: string) => call<BillsToday>('GET', `/centres/${centre}/bills`),
+        billForm: (centre: string, patient: string) => call<BillForm>('GET', `/centres/${centre}/patients/${patient}/bill`),
+        makeBill: (centre: string, patient: string, bill: NewBill) => call<{ bill: string | null; waiting: boolean }>('POST', `/centres/${centre}/patients/${patient}/bill`, bill),
+        bill: (centre: string, id: string) => call<{ bill: BillFile; mayReceive: boolean }>('GET', `/centres/${centre}/bills/${id}`),
+        pay: (centre: string, bill: string, payment: { key: string; way: PayWay | ''; amount: string }) => call<{ bill: BillFile; mayReceive: boolean }>('POST', `/centres/${centre}/bills/${bill}/payments`, payment),
+        answerDiscount: (centre: string, id: string, yes: boolean) => call<{ bill: string | null }>('POST', `/centres/${centre}/discounts/${id}`, { yes }),
         prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
     };
 }

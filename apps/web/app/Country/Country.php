@@ -12,6 +12,7 @@ final readonly class Country
 {
     /**
      * @param  list<array{from: string, basisPoints: int}>  $vatRates
+     * @param  int  $fullInvoiceAbove  In cents. Above it a bill with VAT needs the address of the buyer.
      * @param  list<string>  $medicalAids  Suggestions only. People can type another name.
      */
     private function __construct(
@@ -22,6 +23,7 @@ final readonly class Country
         public string $vatNumberHint,
         private array $vatRates,
         public array $medicalAids,
+        public int $fullInvoiceAbove,
     ) {}
 
     public static function of(string $code): self
@@ -30,7 +32,7 @@ final readonly class Country
 
         foreach (json_decode((string) $json, true, flags: JSON_THROW_ON_ERROR) as $c) {
             if ($c['code'] === $code) {
-                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids']);
+                return new self($c['code'], $c['sign'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove']);
             }
         }
 

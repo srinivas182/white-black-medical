@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Centre;
+
+use App\Access\Ability;
+use App\Activity\ActivityLog;
+use App\Bills\Bill;
+use App\Bills\BillMaker;
+use App\Bills\BillReport;
+use App\Bills\BillSettings;
+use App\Bills\CashDesk;
+use App\Bills\Payment;
+use App\Country\Country;
+use App\Http\Requests\BillRequest;
+use App\Http\Requests\PaymentRequest;
+use App\Patients\Patient;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class BillsController extends CentreController
+{
+    public function index(Request $request, BillReport $report): Response
+    {
+        $this->allow($request, Ability::SeeBills);
+        $open = $request->boolean('open');
+        $me = $this->me($request);
+        $settings = BillSettings::current();
+
+        return Inertia::render('centre/Bills', [
+            ...$this->frame($request), ...$report->overview($this->centre($request), $open),
+            'onlyOpen' => $open, 'mayApprove' => $me->may(Ability::ApproveDiscounts),
+            'settings' => $me->may(Ability::SetBills) ? ['address' => $settings->address ?? '', 'bank' => $settings->bank_details ?? '', 'percent' => (string) ($settings->free_discount / 100)] : null,
+        ]);
+    }
+
+    public function create(Request $request, string $patient, BillReport $report): Response
+    {
+        $this->allow($request, Ability::MakeBills);
+
+        return Inertia::render('centre/NewBill', [...$this->frame($request), ...$report->form(Patient::query()->findOrFail($patient), $this->centre($request))]);
+    }
+
+    public function store(BillRequest $request, string $patient, BillMaker $maker): RedirectResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $made = $maker->make($request->draft($patient), $this->centre($request), $this->me($request));
+
+        return $made instanceof Bill
+            ? to_route('centre.bill', $made->id)->with('message', $this->done("Bill {$made->number} is ready", 'Now write down how it is paid.'))
+            : to_route('centre.bills')->with('message', $this->done('The discount is sent for a yes', 'The bill is made as soon as the owner or practice manager agrees.'));
+    }
+
+    public function show(Request $request, string $bill, BillReport $report): Response
+    {
+        $this->allow($request, Ability::SeeBills);
+
+        return Inertia::render('centre/Bill', [
+            ...$this->frame($request), 'bill' => $report->full(Bill::query()->findOrFail($bill)),
+            'mayReceive' => $this->me($request)->may(Ability::MakeBills), 'mayCorrect' => $this->me($request)->may(Ability::CorrectBills),
+        ]);
+    }
+
+    /** The paper itself, with only the name of the centre on it. */
+    public function paper(Request $request, string $bill, BillReport $report): Response
+    {
+        $this->allow($request, Ability::SeeBills);
+
+        return Inertia::render('centre/BillPaper', ['bill' => $report->full(Bill::query()->findOrFail($bill))]);
+    }
+
+    public function pay(PaymentRequest $request, string $bill, CashDesk $desk): RedirectResponse
+    {
+        $this->allow($request, Ability::MakeBills);
+        $payment = $desk->receive(Bill::query()->findOrFail($bill), $request->way(), $request->cents(), $request->string('key')->toString(), $this->country($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $this->done('The payment is written down', "Receipt {$payment->number} is on the bill."));
+    }
+
+    public function undo(Request $request, string $bill, string $payment, CashDesk $desk): RedirectResponse
+    {
+        $this->allow($request, Ability::CorrectBills);
+        $reason = $this->reason($request);
+        $desk->undo(Payment::query()->where('bill_id', $bill)->findOrFail($payment), $reason, $this->country($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $this->done('The payment is undone', 'Both lines stay on the bill, so everybody can see what happened.'));
+    }
+
+    public function cancel(Request $request, string $bill, BillMaker $maker): RedirectResponse
+    {
+        $this->allow($request, Ability::CorrectBills);
+        $found = Bill::query()->findOrFail($bill);
+        $note = $maker->credit($found, $this->reason($request), $this->centre($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $this->done("Bill {$found->number} is cancelled", "Credit note {$note->number} takes it back."));
+    }
+
+    public function decide(Request $request, string $discount, BillMaker $maker): RedirectResponse
+    {
+        $this->allow($request, Ability::ApproveDiscounts);
+        $yes = (bool) $request->validate(['yes' => ['required', 'boolean']])['yes'];
+        $bill = $maker->decide($discount, $yes, $this->centre($request), $this->me($request));
+
+        return to_route('centre.bills')->with('message', $bill === null ? $this->done('You said no', 'No bill was made. Reception can make one without the discount.') : $this->done("Bill {$bill->number} is made", 'With the discount you agreed to.'));
+    }
+
+    public function settings(Request $request, ActivityLog $log): RedirectResponse
+    {
+        $this->allow($request, Ability::SetBills);
+        $request->merge(['percent' => str_replace(',', '.', $request->string('percent')->toString())]);
+        $data = $request->validate([
+            'address' => ['nullable', 'string', 'max:300'], 'bank' => ['nullable', 'string', 'max:300'], 'percent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+        ], ['percent.*' => 'Type a percentage from 0 to 100.', 'address.*' => 'Keep the address under 300 letters.', 'bank.*' => 'Keep the bank details under 300 letters.']);
+        $settings = BillSettings::current();
+        $new = ['address' => $data['address'] ?? null, 'bank_details' => $data['bank'] ?? null, 'free_discount' => (int) round((float) $data['percent'] * 100)];
+        $names = ['address' => 'address', 'bank_details' => 'bank details', 'free_discount' => 'discount limit'];
+        $changed = array_values(array_filter(array_keys($new), fn (string $k): bool => $settings->getAttribute($k) !== $new[$k]));
+
+        if ($changed !== []) {
+            $settings->fill($new)->save();
+            $log->centre($this->me($request), 'bill.settings', ['what' => implode(', ', array_map(fn (string $k): string => $names[$k], $changed))]);
+        }
+
+        return to_route('centre.bills')->with('message', $this->done('Saved', 'New bills use it. Old bills stay as they were.'));
+    }
+
+    private function reason(Request $request): string
+    {
+        return trim($request->validate(['reason' => ['required', 'string', 'max:200']], ['reason.*' => 'Type the reason.'])['reason']);
+    }
+
+    private function country(Request $request): Country
+    {
+        return Country::of($this->centre($request)->country);
+    }
+}

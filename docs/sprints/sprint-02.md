@@ -1,4 +1,4 @@
-# Sprint 2: Patients and approval of centres
+# Sprint 2: Patients, bills and approval of centres
 
 Started 24 December 2026. Four parts, each its own pull request.
 
@@ -8,8 +8,8 @@ Started 24 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Family and consent per purpose with history, correct a person, phones signed in, download my data | **Done** |
 | 2 | Register a patient at the centre, warning for doubles, check of ID and birth date | **Done** |
-| 3 | Bill from a visit, cash and card recorded, receipt, discount with approval | Next |
-| 4 | HQ: leads, approval of a centre, set-up checklist; invitations end after 7 days | |
+| 3 | Bill from a visit, cash and card recorded, receipt, discount with approval | **Done** |
+| 4 | HQ: leads, approval of a centre, set-up checklist; invitations end after 7 days | Next |
 
 **Finished when** no patient can be made twice without a warning.
 
@@ -81,6 +81,39 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 
 **Our score, own judgement, minimum 9:** warning for doubles 9, privacy 9, look 9, speed **not proven** (no receptionist has tried it), family by medical aid number **5, below our minimum**: it needs a contract with a claims service (sprint for claims).
 
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Payments | Only written down. The money goes straight to the centre | Online payment: sprint 3, also straight to the centre |
+| A mistake | Credit note for the whole bill, then a new one | Part of a bill: more buttons and more mistakes, add when centres ask |
+| Discount above the limit | Waits as a request, no bill exists yet | Bill first, approval later: then a wrong bill is out already |
+| Total | Shown by the screen, worked out again by the server, refused when different | Trust the screen: a price change would go unseen |
+| Names on a bill | A locked copy of that day | Look them up later: old bills would change |
+| Taking money back | Owner and practice manager | Reception too: quicker, but the easiest way to hide cash |
+
+## Part 3
+**For reception:** open a patient, tap Make a bill, tap what was done, choose the doctor, give a discount with a reason, write down one or more payments. Print or save as PDF, with only the name of the centre on it. **For the owner:** yes or no to a discount, money of today per way, open bills, own address, own bank details, discount limit. Care app: all of it except printing, cancelling, undoing and settings.
+
+**Not yet:** the bill starts from the patient, because the diary comes in sprint 3. No codes for medical aid claims (claims sprint). No sending of the bill to the patient (sprint 3). Cash-up per person at the end of a shift is not built.
+
+**Database:** new tables bill_settings, bills, bill_lines, payments, discount_requests, all protected per centre. The app cannot change or delete bills, lines and payments. Names, services, reasons and bank details are locked. Amounts are open, for the sums.
+
+**API v1, added:** bills, form for a bill, make, open, pay, answer a discount; `can.bills` and `can.makeBills` in home.
+
+## Leaders, part 3
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX (SA) | [Receipts are written back instead of changed](https://learning.goodx.co.za/pluginfile.php/8880/mod_resource/content/2/356117%20Transaction%20Descriptions%2003.pdf) | Same idea; ours has one Undo button that asks why |
+| GoodX (SA) | [Cash register per user with a cash-up](https://learning.goodx.co.za/mod/page/view.php?id=5184) | Better than ours: we show cash of today for the whole centre only |
+| HotDoc with Best Practice (AU) | [Takes the card payment and writes the receipt by itself](https://support.hotdoc.com.au/hc/en-gb/articles/7811625870617-How-to-collect-a-payment-for-a-patient-s-appointment) | Better than ours until online payment in sprint 3 |
+
+We found no public page of these three about a yes from the owner before a discount.
+
+**Our score, own judgement, minimum 9:** bill and payment 9, protection against cheating 9, look 9, cash-up per person **6, below our minimum** (planned next to the diary, sprint 3), VAT **not proven** (no accountant yet), easy to use **not proven** (no receptionist yet).
+
 ## Risks
+- An accountant must check the tax invoice, the credit note and the VAT before the first real bill.
 - The wording is a draft until a health lawyer has checked it.
 - From what age a child decides alone about own health data is a legal question for the lawyer.

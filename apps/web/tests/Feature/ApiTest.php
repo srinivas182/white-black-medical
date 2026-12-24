@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Centres\Centre;
 use App\Identity\Account;
 use App\Identity\Phone;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 
 /** Signs a phone in and returns the headers of its next calls. */
@@ -114,4 +116,18 @@ it('registers, finds and corrects a patient on the phone', function (): void {
     $this->postJson("{$base}/find", ['find' => 'khum'], $me)->assertOk()->assertJsonCount(1, 'patients')->assertJsonPath('numbers.all', 1);
     $this->putJson("{$base}/{$id}", [...$new, 'phone' => '0825550101'], $me)->assertOk()->assertJsonPath('patient.phone', '+27825550101');
     $this->getJson("{$base}/{$id}", $me)->assertOk()->assertJsonPath('patient.number', 1);
+});
+
+it('makes a bill and takes a payment on the phone', function (): void {
+    $this->artisan('demo:centre', ['phone' => '0821111111']);
+    $centre = Centre::query()->sole();
+    $me = workPhoneOf('0821111111');
+    $base = "/api/v1/centres/{$centre->id}";
+    $patient = $this->postJson("{$base}/patients/find", ['find' => 'dlamini'], $me)->json('patients.0.id');
+    $form = $this->getJson("{$base}/patients/{$patient}/bill", $me)->assertOk()->json();
+    $visit = collect($form['services'])->firstWhere('name', 'Doctor visit');
+    expect($visit['prices']['cash'][''])->toBe(52000);
+    $bill = $this->postJson("{$base}/patients/{$patient}/bill", ['key' => (string) Str::uuid(), 'payer' => 'cash', 'lines' => [['service' => $visit['id'], 'quantity' => 1]], 'expected' => 52000], $me)->assertCreated()->json('bill');
+    $this->postJson("{$base}/bills/{$bill}/payments", ['key' => (string) Str::uuid(), 'way' => 'cash', 'amount' => '520'], $me)->assertCreated()->assertJsonPath('bill.state', 'paid');
+    $this->getJson("{$base}/bills", $me)->assertOk()->assertJsonPath('bills.0.id', $bill)->assertJsonPath('mayApprove', true);
 });

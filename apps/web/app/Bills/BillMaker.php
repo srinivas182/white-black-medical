@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bills;
+
+use App\Access\Ability;
+use App\Activity\ActivityLog;
+use App\Centres\Centre;
+use App\Centres\StaffMember;
+use App\Country\Country;
+use App\Patients\Patient;
+use App\Prices\Money;
+use App\Prices\Payer;
+use App\Prices\PriceList;
+use App\Prices\Service;
+use App\Prices\VatSettings;
+use App\Refusal;
+use App\Tenancy\CentreContext;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+/** Makes bills and credit notes of the current centre. */
+final readonly class BillMaker
+{
+    public function __construct(private ActivityLog $log, private CentreContext $context) {}
+
+    /** Makes the bill, or asks for a yes when the discount is above the limit. */
+    public function make(BillDraft $draft, Centre $centre, StaffMember $by): Bill|DiscountRequest
+    {
+        $this->oneAtATime();
+        $known = Bill::query()->where('key', $draft->key)->first() ?? DiscountRequest::query()->where('key', $draft->key)->first();
+
+        if ($known !== null) {
+            return $known;
+        }
+
+        $sum = $this->work($draft, $centre);
+
+        if ($sum['discount'] * 10_000 > $sum['before'] * BillSettings::current()->free_discount && ! $by->may(Ability::ApproveDiscounts)) {
+            $request = DiscountRequest::create(['patient_id' => $draft->patient, 'draft' => $draft->toArray(), 'key' => $draft->key, 'asked_by' => $by->id]);
+            $this->log->centre($by, 'discount.asked', ['amount' => Money::text($sum['discount'], $sum['sign']), 'person' => $sum['patient']->name()], patientId: $draft->patient);
+
+            return $request;
+        }
+
+        return $this->issue($draft, $sum, $centre, $by, null);
+    }
+
+    public function decide(string $id, bool $yes, Centre $centre, StaffMember $by): ?Bill
+    {
+        $this->oneAtATime();
+        $request = DiscountRequest::query()->findOrFail($id);
+
+        if ($request->state !== 'waiting') {
+            throw new Refusal('Somebody has answered this already.');
+        }
+
+        $draft = BillDraft::from($request->draft);
+        $asker = StaffMember::query()->findOrFail($request->asked_by);
+        $bill = $yes ? $this->issue($draft, $this->work($draft, $centre), $centre, $asker, $by) : null;
+        $request->update(['state' => $yes ? 'yes' : 'no', 'decided_by' => $by->id]);
+        $this->log->centre($by, $yes ? 'discount.approved' : 'discount.refused', ['asker' => $asker->name, 'person' => Patient::query()->findOrFail($request->patient_id)->name()], patientId: $request->patient_id);
+
+        return $bill;
+    }
+
+    /** Takes a whole bill back. The bill itself stays as it was. */
+    public function credit(Bill $bill, string $reason, Centre $centre, StaffMember $by): Bill
+    {
+        $this->oneAtATime();
+
+        if ($bill->corrects_id !== null || $bill->creditNote()->exists()) {
+            throw new Refusal('This bill is cancelled already.');
+        }
+
+        $note = DB::transaction(function () use ($bill, $reason, $centre, $by): Bill {
+            $note = Bill::create([
+                ...$bill->only(['patient_id', 'staff_member_id', 'payer']),
+                'number' => $this->nextNumber(), 'corrects_id' => $bill->id, 'day' => Country::of($centre->country)->today()->toDateString(),
+                'total_cents' => -$bill->total_cents, 'vat_cents' => -$bill->vat_cents, 'discount_cents' => -$bill->discount_cents,
+                'details' => [...$bill->details, 'reason' => $reason, 'corrects' => $bill->number], 'key' => (string) str()->uuid(), 'made_by' => $by->id,
+            ]);
+
+            foreach ($bill->lines as $l) {
+                BillLine::create([
+                    ...$l->only(['service_id', 'name', 'price_cents', 'vat_kind', 'vat_rate']),
+                    'bill_id' => $note->id, 'quantity' => -$l->quantity, 'discount_cents' => -$l->discount_cents, 'amount_cents' => -$l->amount_cents, 'vat_cents' => -$l->vat_cents,
+                ]);
+            }
+
+            return $note;
+        });
+        $this->log->centre($by, 'bill.cancelled', ['number' => (string) $bill->number, 'note' => (string) $note->number, 'person' => (string) $bill->details['patient']], patientId: $bill->patient_id);
+
+        return $note;
+    }
+
+    /** @return array{patient: Patient, doctor: ?StaffMember, lines: list<array<string, mixed>>, before: int, discount: int, total: int, vat: int, day: string, sign: string, vatNumber: ?string} */
+    private function work(BillDraft $draft, Centre $centre): array
+    {
+        $country = Country::of($centre->country);
+        $day = $country->today()->toDateString();
+        $payer = Payer::from($draft->payer);
+        $patient = Patient::query()->findOrFail($draft->patient);
+        $doctor = $draft->doctor === null ? null : StaffMember::query()->findOrFail($draft->doctor);
+        $prices = PriceList::load();
+        $vat = VatSettings::current();
+        $services = Service::query()->whereIn('id', array_column($draft->lines, 'service'))->where('offered', true)->get()->keyBy('id');
+        $lines = [];
+
+        foreach ($draft->lines as ['service' => $id, 'quantity' => $quantity]) {
+            $service = $services->get($id) ?? throw new Refusal('A service on this bill is no longer offered. Start again.');
+            $price = $prices->on($day, $id, $payer, $doctor?->id) ?? throw new Refusal("{$service->name} has no {$payer->label()} yet. The owner sets it under Prices.");
+            $lines[] = ['service_id' => $id, 'name' => $service->name, 'quantity' => $quantity, 'price_cents' => $price, 'vat_kind' => $service->vat_kind, 'vat_rate' => $vat->rateFor($service, $country->vatRateOn($day))];
+        }
+
+        $amounts = array_map(fn (array $l): int => $l['price_cents'] * $l['quantity'], $lines);
+        $before = array_sum($amounts);
+
+        try {
+            $discount = Sum::discount($draft->discount, $before);
+        } catch (InvalidArgumentException $e) {
+            throw new Refusal($e->getMessage());
+        }
+
+        if ($before > 100_000_000) {
+            throw new Refusal('This bill is too high. Make two bills.');
+        }
+
+        if ($discount > 0 && $draft->reason === '') {
+            throw new Refusal('Type the reason for the discount.');
+        }
+
+        foreach (Sum::spread($discount, $amounts) as $i => $part) {
+            $amount = $amounts[$i] - $part;
+            $lines[$i] += ['discount_cents' => $part, 'amount_cents' => $amount, 'vat_cents' => Money::vatInside($amount, $lines[$i]['vat_rate'])];
+        }
+
+        $total = $before - $discount;
+
+        if ($total !== $draft->expected) {
+            throw new Refusal('A price has changed, and the total is now '.Money::text($total, $country->sign).'. Start the bill again.');
+        }
+
+        if ($vat->registered && BillSettings::current()->address === null) {
+            throw new Refusal('A bill with VAT needs the address of the centre. The owner adds it under Bills, Settings.');
+        }
+
+        if ($vat->registered && $total > $country->fullInvoiceAbove && $draft->billTo === '') {
+            throw new Refusal('A bill above '.Money::text($country->fullInvoiceAbove, $country->sign).' needs the address of the patient.');
+        }
+
+        return ['patient' => $patient, 'doctor' => $doctor, 'lines' => $lines, 'before' => $before, 'discount' => $discount, 'total' => $total, 'vat' => array_sum(array_column($lines, 'vat_cents')), 'day' => $day, 'sign' => $country->sign, 'vatNumber' => $vat->registered ? $vat->number : null];
+    }
+
+    /** @param  array{patient: Patient, doctor: ?StaffMember, lines: list<array<string, mixed>>, before: int, discount: int, total: int, vat: int, day: string, sign: string, vatNumber: ?string}  $sum */
+    private function issue(BillDraft $draft, array $sum, Centre $centre, StaffMember $by, ?StaffMember $approver): Bill
+    {
+        $settings = BillSettings::current();
+        $aid = $draft->payer === Payer::MedicalAid->value ? $sum['patient']->medical_aid : null;
+        $bill = DB::transaction(function () use ($draft, $sum, $centre, $by, $approver, $settings, $aid): Bill {
+            $bill = Bill::create([
+                'number' => $this->nextNumber(), 'patient_id' => $draft->patient, 'staff_member_id' => $draft->doctor, 'payer' => $draft->payer, 'day' => $sum['day'],
+                'total_cents' => $sum['total'], 'vat_cents' => $sum['vat'], 'discount_cents' => $sum['discount'], 'key' => $draft->key, 'made_by' => $by->id, 'approved_by' => $approver?->id,
+                // As it was on this day. A later change of a name or address does not change an old bill.
+                'details' => [
+                    'centre' => $centre->name, 'address' => $settings->address, 'vatNumber' => $sum['vatNumber'], 'bank' => $settings->bank_details,
+                    'patient' => $sum['patient']->name(), 'file' => $sum['patient']->file_number, 'billTo' => $draft->billTo, 'medicalAid' => $aid,
+                    'doctor' => $sum['doctor']?->name, 'discountReason' => $draft->reason, 'madeBy' => $by->name, 'approvedBy' => $approver?->name,
+                ],
+            ]);
+
+            foreach ($sum['lines'] as $line) {
+                BillLine::create(['bill_id' => $bill->id, ...$line]);
+            }
+
+            return $bill;
+        });
+        $this->log->centre($by, 'bill.made', ['number' => (string) $bill->number, 'amount' => Money::text($bill->total_cents, $sum['sign']), 'person' => $sum['patient']->name()], patientId: $draft->patient);
+
+        return $bill;
+    }
+
+    private function nextNumber(): int
+    {
+        return (int) Bill::query()->max('number') + 1;
+    }
+
+    /** Bill numbers have no gaps and no doubles, also when two desks work at the same time. */
+    private function oneAtATime(): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['bills:'.$this->context->requireCentreId()]);
+    }
+}

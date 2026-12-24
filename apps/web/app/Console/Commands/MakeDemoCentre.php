@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bills\Bill;
+use App\Bills\BillDraft;
+use App\Bills\BillMaker;
+use App\Bills\CashDesk;
+use App\Bills\PayWay;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
@@ -29,7 +34,7 @@ use Illuminate\Support\Facades\DB;
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
-    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices, PatientBook $patients): int
+    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -37,17 +42,17 @@ final class MakeDemoCentre extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($opener, $context, $team, $prices, $patients): void {
+        DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk): void {
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
-            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients));
+            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk));
         });
         $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
 
         return self::SUCCESS;
     }
 
-    private function fill(Centre $centre, Team $team, PriceBook $prices, PatientBook $patients): void
+    private function fill(Centre $centre, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk): void
     {
         $owner = StaffMember::query()->sole();
         $owner->update(['roles' => ['centre-owner', 'doctor-and-solo-gp']]);
@@ -76,6 +81,17 @@ final class MakeDemoCentre extends Command
             $aid = $scheme === null ? null : ['scheme' => $scheme, 'plan' => '', 'member' => (string) (40_000_000 + $i), 'dependant' => '00'];
             $patient = $patients->register(new PatientDetails($first, $last, $born, $sex, 'za', $this->madeUpId($born, $sex, $i), '+2772555010'.$i, $aid === null ? 'cash' : 'medical_aid', $aid), [], 38 + $i * 4, $owner);
             $patient->forceFill(['created_at' => now()->subDays($daysAgo)])->saveQuietly();
+
+            // Bills cannot be moved to another day, so all of them are of today.
+            if ($i < 4) {
+                $payer = $aid === null ? Payer::Cash : Payer::MedicalAid;
+                $bill = $bills->make(new BillDraft($patient->id, $payer->value, $owner->id, [['service' => Service::query()->where('name', 'Doctor visit')->sole()->id, 'quantity' => 1]], '', '', '', $amounts['Doctor visit'][$aid === null ? 0 : 1] * 100, (string) str()->uuid()), $centre, $owner);
+                $pays = [[PayWay::Cash, 20_000], [PayWay::MedicalAid, 56_000], [PayWay::Card, 52_000], null][$i];
+
+                if ($pays !== null && $bill instanceof Bill) {
+                    $desk->receive($bill, $pays[0], $pays[1], (string) str()->uuid(), $country, $owner);
+                }
+            }
         }
     }
 

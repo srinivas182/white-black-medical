@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { DoorOpen, Eye, HeartPulse, ListPlus, Pencil, Percent, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, Pencil, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -13,6 +13,14 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'patient.registered': { icon: HeartPulse, area: 'store', say: (d) => `registered ${d.person}${d.not_same && d.not_same !== '0' ? ', after a warning for a double' : ''}` },
     'patient.corrected': { icon: Pencil, area: 'control', say: (d) => `corrected the ${d.what} of ${d.person}` },
     'patient.opened': { icon: Eye, area: 'centres', say: (d) => `opened the file of ${d.person}` },
+    'bill.made': { icon: ReceiptText, area: 'day', say: (d) => `made bill ${d.number} of ${d.amount} for ${d.person}` },
+    'bill.cancelled': { icon: FileX2, area: 'store', say: (d) => `cancelled bill ${d.number} of ${d.person} with credit note ${d.note}` },
+    'bill.settings': { icon: Settings, area: 'setup', say: (d) => `changed on bills: ${d.what}` },
+    'payment.received': { icon: Banknote, area: 'money', say: (d) => `wrote down ${d.amount} by ${d.way} for bill ${d.number}` },
+    'payment.undone': { icon: Undo2, area: 'store', say: (d) => `undid ${d.amount} by ${d.way} on bill ${d.number}` },
+    'discount.asked': { icon: BadgePercent, area: 'support', say: (d) => `asked for a discount of ${d.amount} for ${d.person}` },
+    'discount.approved': { icon: BadgeCheck, area: 'money', say: (d) => `agreed to the discount that ${d.asker} asked for ${d.person}` },
+    'discount.refused': { icon: BadgeX, area: 'store', say: (d) => `said no to the discount that ${d.asker} asked for ${d.person}` },
     'price.set': { icon: Wallet, area: 'money', say: (d) => `set the ${d.payer} of ${d.service}${d.person ? ` for ${d.person}` : ''} ${d.before ? `from ${d.before} ` : ''}to ${d.now}, starting ${d.from}` },
     'price.raised': { icon: TrendingUp, area: 'money', say: (d) => `changed ${d.count} prices by ${d.percent}%, starting ${d.from}` },
     'price.vat': { icon: Percent, area: 'setup', say: (d) => `set VAT to ${d.now}` },

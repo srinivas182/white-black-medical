@@ -1,5 +1,6 @@
 /** Cents to text: 152050 becomes R1 520,50. The server does all sums. */
 export function money(cents: number): string {
+    if (cents < 0) return `−${money(-cents)}`;
     const whole = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+$)/g, ' ');
     const rest = cents % 100;
     return `R${whole}${rest ? `,${String(rest).padStart(2, '0')}` : ''}`;

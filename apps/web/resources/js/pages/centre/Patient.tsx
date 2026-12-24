@@ -1,13 +1,14 @@
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
+import { BillList, type BillLine } from '@/kit/BillList';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import type { CentreFrame } from '@/kit/page';
 import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/PatientForm';
 import { Button, Card, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, ...frame }: CentreFrame & { patient: PatientFile & { looks: Line[] }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, ...frame }: CentreFrame & { bills: BillLine[] | null; patient: PatientFile & { looks: Line[] }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
@@ -30,9 +31,11 @@ export default function Patient({ patient: p, medicalAids, ...frame }: CentreFra
                         </div>
                         <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
                             <Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/patients')}>All patients</Button>
-                            {frame.can.register && <Button icon={Pencil} onClick={() => setChanging(true)}>Correct</Button>}
+                            {frame.can.register && <Button quiet icon={Pencil} onClick={() => setChanging(true)}>Correct</Button>}
+                            {frame.can.makeBills && <Button icon={ReceiptText} onClick={() => router.visit(`/centre/patients/${p.id}/bill`)}>Make a bill</Button>}
                         </div>
                     </section>
+                    {bills && <Card title="Bills" className="mt-4"><BillList bills={bills} withPatient={false} empty="No bills yet." /></Card>}
                     <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                         <Card title="Details">
                             <dl className="grid gap-2.5">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
