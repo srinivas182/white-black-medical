@@ -53,7 +53,7 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | Finding locked data | Keyed marks per centre, for ID, phone, birth date and the beginnings of names | Open text: quick, but readable in a stolen copy |
 | Search text | In the body of the call, never in the address | In the address: names end up in server logs |
 | Link to the patient's own account | None yet, and the centre gets no hint. It needs the yes of the patient | Link by phone number: families share phones |
-| Who may register | Owner, practice manager, receptionist, call centre agent | Nurses too: easy to add in `Ability` |
+| Who may register | Owner, practice manager, receptionist | Call centre agents or nurses too: easy to add in `Ability` |
 | Who may see | The same, care roles and billing | Everybody: not needed for their work |
 
 ## Part 2

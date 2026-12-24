@@ -13,7 +13,7 @@ enum Ability
     case SeePatients;
     case RegisterPatients;
 
-    private const array DESK = ['centre-owner', 'practice-manager', 'receptionist', 'call-centre-agent'];
+    private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
     private const array CARE = [
         'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'optometrist',

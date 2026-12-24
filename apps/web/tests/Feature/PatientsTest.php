@@ -131,7 +131,7 @@ it('lets each role do only its part', function (string $role, bool $see, bool $r
     worker($this->centre, '0823333333', $role);
     at($this, '0823333333', $this->centre)->get('/centre/patients')->assertStatus($see ? 200 : 403);
     at($this, '0823333333', $this->centre)->post('/centre/patients', sipho())->assertStatus($register ? 302 : 403);
-})->with([['receptionist', true, true], ['practice-manager', true, true], ['nurse', true, false], ['human-resources', false, false]]);
+})->with([['receptionist', true, true], ['practice-manager', true, true], ['nurse', true, false], ['call-centre-agent', false, false], ['human-resources', false, false]]);
 
 it('uses only roles that exist', function (): void {
     foreach (Ability::cases() as $ability) {
