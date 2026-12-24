@@ -1,12 +1,11 @@
 import { ApiError, type Message, type VisitStep } from '@bwm/api';
-import { visitStates, visitSteps } from '@bwm/domain/visit';
-import { Button, Card, Field, Panel, Screen, T, useLoad, useSession } from '@bwm/mobile';
+import { healthQuestions, visitStates, visitSteps, type Health } from '@bwm/domain/visit';
+import { Button, Card, Field, Panel, Screen, T, useLoad, useSession, visitLooks } from '@bwm/mobile';
 import { Ban, CalendarClock, CalendarDays, ReceiptText } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { day } from '../patient-words';
-import { visitLooks } from '../visit-parts';
 import { useRefused, useWork } from '../work';
 
 const order = ['booked', 'arrived', 'inside', 'done'];
@@ -57,6 +56,8 @@ function Open({ id, done }: { id: string; done?: string }) {
                             <Button quiet label="Keep it" onPress={() => setCancelling(false)} />
                         </Card>
                     )}
+                    {v.unchecked && <Card title="Check who this is" note="Booked online. Nobody has looked at an ID yet. Do it on the website: open the file of the patient.">{null}</Card>}
+                    {data.form?.filled && <Card title="Written by the patient" note={data.form.health ? 'Before the visit. Ask again before you rely on it.' : 'The doctor or nurse can read it.'}>{data.form.health && (Object.keys(healthQuestions) as (keyof Health)[]).map((k) => <View key={k} accessible><T look="mute">{healthQuestions[k].title}</T><T look="strong">{data.form!.health![k] || 'Left empty. Please ask.'}</T></View>)}</Card>}
                     <Card title="Details">{rows.filter(([, t]) => t).map(([k, t]) => <View key={k} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 14 }}><T look="mute">{k}</T><T look="strong">{t}</T></View>)}</Card>
                     {home.can.book && v.state === 'booked' && <Button quiet icon={CalendarClock} label="Move" onPress={() => router.push({ pathname: '/book', params: { patient: v.patientId, visit: v.id, service: v.serviceId } })} />}
                     {home.can.book && v.state === 'booked' && !cancelling && <Button quiet icon={Ban} label="Cancel the visit" onPress={() => setCancelling(true)} />}

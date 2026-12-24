@@ -1,5 +1,5 @@
 import type { DrawerState } from '@bwm/domain/drawer';
-import type { VisitState } from '@bwm/domain/visit';
+import type { Health, VisitState } from '@bwm/domain/visit';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
 
@@ -69,7 +69,7 @@ export interface BillForm {
 }
 export interface NewBill { key: string; payer: Payer; doctor: string; lines: { service: string; quantity: number }[]; discount: string; reason: string; bill_to: string; /** The total on the screen, in cents. */ expected: number; /** The visit this bill is for. */ visit?: string }
 
-export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null }
+export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null; /** Booked by the patient. */ online?: boolean; /** Nobody at the desk has seen who it is. */ unchecked?: boolean }
 export type VisitStep = Exclude<VisitState, 'cancelled'>;
 export interface VisitFile extends VisitLine { serviceId: string; roomId: string | null; reason: string | null; cancelledBecause: string | null; phone: string | null; arrivedAt: string | null; insideAt: string | null; doneAt: string | null; bill: string | null; next: VisitStep[] }
 export interface DiaryDay {
@@ -94,6 +94,18 @@ export interface DrawerFile extends DrawerLine {
     counted: null | { cash: number; expected: number; total: number; toSafe: number; ways: { name: string; value: number }[]; counts: { id: string; total: number; difference: number; by: string; time: string }[] };
 }
 export interface NewVisit { key: string; service: string; person: string; day: string; time: string; room?: string; reason?: string; /** Needed when a visit is moved. */ why?: string }
+
+/** A visit of the family, in the patient app. */
+export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
+export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; emergency: { title: string; number: string }[] }
+export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
+export interface BookingPlace { id: string; name: string; town: string }
+export interface MyBooking {
+    centre: BookingPlace & { phone: string }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
+    service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
+    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number;
+}
+export interface MyWish { staff: string; day: string; time: string; service?: string; key?: string; who?: string; reason?: string; sex?: string; id_kind?: string; id_number?: string; payer?: string; scheme?: string; member?: string; dependant?: string; /** May the centre send reminders? */ messages?: string }
 
 /** Something the server or the network said no to, already in words for the screen. */
 export class ApiError extends Error {
@@ -160,6 +172,15 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         answer: (person: string, purpose: string, answer: boolean, asked: boolean) => call<Privacy>('POST', '/me/privacy/answers', { person, purpose, answer, asked }),
         endPhone: (id: number) => call<Privacy>('DELETE', `/me/privacy/phones/${id}`),
         endAllOthers: () => call<Privacy>('POST', '/me/privacy/sign-out-everywhere', {}),
+        myVisits: () => call<MyVisits>('GET', '/me/visits'),
+        bookingPlaces: (find: string) => call<{ places: BookingPlace[]; mine: BookingPlace[] }>('GET', `/me/book?find=${encodeURIComponent(find)}`),
+        myBooking: (centre: string, wish: { service?: string; staff?: string; day?: string; visit?: string }) => call<MyBooking>('GET', `/me/book/${centre}?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),
+        bookMine: (centre: string, wish: MyWish) => call<{ link: string; id: string }>('POST', `/me/book/${centre}`, wish),
+        myVisit: (link: string, id: string) => call<{ visit: MyVisitFile }>('GET', `/me/visits/${link}/${id}`),
+        moveMine: (link: string, id: string, wish: MyWish) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}`, wish),
+        cancelMine: (link: string, id: string, why: string) => call<{ visit: MyVisitFile }>('POST', `/me/visits/${link}/${id}/cancel`, { why }),
+        tellBefore: (link: string, id: string, health: Health) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}/form`, health),
+        connectFile: (who: string, code: string) => call<{ centre: string }>('POST', '/me/connect', { who, code }),
         places: () => call<{ places: Place[]; /** Centres where the invitation has ended. */ ended: string[] }>('GET', '/places'),
         secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
         setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),
@@ -182,7 +203,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         diary: (centre: string, day?: string) => call<DiaryDay>('GET', `/centres/${centre}/diary${day ? `?day=${day}` : ''}`),
         visitForm: (centre: string, patient: string, wish: { service?: string; person?: string; day?: string; visit?: string }) => call<VisitForm>('GET', `/centres/${centre}/patients/${patient}/visit?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),
         bookVisit: (centre: string, patient: string, visit: NewVisit) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/patients/${patient}/visit`, visit),
-        visit: (centre: string, id: string) => call<{ visit: VisitFile }>('GET', `/centres/${centre}/visits/${id}`),
+        visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null } }>('GET', `/centres/${centre}/visits/${id}`),
         moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
         stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
         cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),

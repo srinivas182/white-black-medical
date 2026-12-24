@@ -1,11 +1,12 @@
 import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { House, ShieldCheck, UserPlus } from '@bwm/mobile/icons';
+import { CalendarDays, House, ShieldCheck, UserPlus } from '@bwm/mobile/icons';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const menu: MenuItem[] = [
     { path: '/', label: 'Home', icon: House, area: 'day' },
+    { path: '/visits', also: ['/places', '/book', '/visit'], label: 'Visits', icon: CalendarDays, area: 'centres' },
     { path: '/add', label: 'Add', icon: UserPlus, area: 'support' },
     { path: '/privacy', label: 'Privacy', icon: ShieldCheck, area: 'control' },
 ];

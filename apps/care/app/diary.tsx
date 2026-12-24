@@ -1,12 +1,12 @@
 import type { Message } from '@bwm/api';
 import { addDays } from '@bwm/domain/visit';
-import { BarList, Button, Card, Columns, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
+import { BarList, Button, Card, Columns, DayStrip, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
 import { CalendarPlus, Clock, Hourglass, Stethoscope, UserX } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { day as dayText } from '../patient-words';
-import { DayStrip, VisitRow } from '../visit-parts';
+import { VisitRow } from '../visit-parts';
 import { useRefused, useWork } from '../work';
 
 export default function Diary() {

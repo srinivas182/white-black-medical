@@ -10,3 +10,11 @@ export function addDays(iso: string, days: number): string {
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
 }
+
+/** What a patient can tell before a visit. */
+export interface Health { medicines: string; allergies: string; more: string }
+export const healthQuestions: Record<keyof Health, { title: string; ask: string; hint: string }> = {
+    allergies: { title: 'Allergies', ask: 'Is there anything you must not get?', hint: 'For example: penicillin, nuts, plasters' },
+    medicines: { title: 'Medicines', ask: 'Which medicines do you take now?', hint: 'Also from the pharmacy or a healer' },
+    more: { title: 'More', ask: 'What else should the doctor know?', hint: 'For example: since when, or if something is new' },
+};

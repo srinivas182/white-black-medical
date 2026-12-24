@@ -27,6 +27,9 @@ final readonly class Diary
 
     private const int DAYS_AHEAD = 365;
 
+    /** Stands in the log when nobody of the team did it. */
+    private const string PATIENT = 'A patient, online';
+
     public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles) {}
 
     /**
@@ -41,7 +44,7 @@ final readonly class Diary
         return StaffMember::query()->where('status', '<>', 'stopped')->oldest()->get()->toBase()->filter(fn (StaffMember $m): bool => array_intersect($m->roles, $care) !== [])->values();
     }
 
-    public function book(BookingWish $wish, string $patientId, string $key, Centre $centre, StaffMember $by): Visit
+    public function book(BookingWish $wish, string $patientId, string $key, Centre $centre, ?StaffMember $by, ?string $link = null): Visit
     {
         $known = Visit::query()->where('key', $key)->first();
 
@@ -55,16 +58,16 @@ final readonly class Diary
             'patient_id' => $patient->id, 'staff_member_id' => $wish->person, 'service_id' => $service->id, 'room_id' => $wish->room,
             // The message about the booking is the reminder when the visit is tomorrow.
             'reminded_at' => $starts->lt(Country::of($centre->country)->today()->addDays(2)) ? now() : null,
-            'starts_at' => $starts, 'ends_at' => $ends, 'reason' => $wish->reason === '' ? null : $wish->reason, 'key' => $key, 'booked_by' => $by->id,
+            'starts_at' => $starts, 'ends_at' => $ends, 'reason' => $wish->reason === '' ? null : $wish->reason, 'key' => $key, 'booked_by' => $by?->id, 'link_id' => $link,
         ]));
         Waiting::query()->where(['patient_id' => $patient->id, 'service_id' => $service->id])->delete();
-        $this->log->centre($by, 'visit.booked', ['person' => $patient->name(), ...$this->when($visit, $centre)], patientId: $patient->id);
+        $this->log->centre($by, 'visit.booked', ['person' => $patient->name(), ...$this->when($visit, $centre)], self::PATIENT, $patient->id);
         $this->tell('visit_booked', $visit, $patient, $centre);
 
         return $visit;
     }
 
-    public function move(Visit $visit, BookingWish $wish, string $why, Centre $centre, StaffMember $by): void
+    public function move(Visit $visit, BookingWish $wish, string $why, Centre $centre, ?StaffMember $by): void
     {
         if (! $visit->state->isAhead()) {
             throw new Refusal('Only a visit that has not started can be moved.');
@@ -74,11 +77,11 @@ final readonly class Diary
         $before = $this->when($visit, $centre);
         $this->save(fn (): bool => $visit->update(['staff_member_id' => $wish->person, 'service_id' => $service->id, 'room_id' => $wish->room, 'starts_at' => $starts, 'ends_at' => $ends, 'reason' => $wish->reason === '' ? null : $wish->reason, 'reminded_at' => null]));
         $patient = Patient::query()->findOrFail($visit->patient_id);
-        $this->log->centre($by, 'visit.moved', ['person' => $patient->name(), 'before' => "{$before['day']} {$before['time']}", ...$this->when($visit, $centre), 'why' => $why], patientId: $patient->id);
+        $this->log->centre($by, 'visit.moved', ['person' => $patient->name(), 'before' => "{$before['day']} {$before['time']}", ...$this->when($visit, $centre), 'why' => $why], self::PATIENT, $patient->id);
         $this->tell('visit_moved', $visit, $patient, $centre);
     }
 
-    public function cancel(Visit $visit, string $why, Centre $centre, StaffMember $by): void
+    public function cancel(Visit $visit, string $why, Centre $centre, ?StaffMember $by): void
     {
         if (! $visit->state->isAhead()) {
             throw new Refusal('Only a visit that has not started can be cancelled.');
@@ -86,7 +89,7 @@ final readonly class Diary
 
         $visit->update(['state' => VisitState::Cancelled, 'cancelled_because' => $why]);
         $patient = Patient::query()->findOrFail($visit->patient_id);
-        $this->log->centre($by, 'visit.cancelled', ['person' => $patient->name(), ...$this->when($visit, $centre), 'why' => $why], patientId: $patient->id);
+        $this->log->centre($by, 'visit.cancelled', ['person' => $patient->name(), ...$this->when($visit, $centre), 'why' => $why], self::PATIENT, $patient->id);
         $this->tell('visit_cancelled', $visit, $patient, $centre);
     }
 

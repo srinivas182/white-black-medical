@@ -60,3 +60,5 @@ export { default as UserRound } from 'lucide-react-native/icons/user-round';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as X } from 'lucide-react-native/icons/x';
+export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as Phone } from 'lucide-react-native/icons/phone';

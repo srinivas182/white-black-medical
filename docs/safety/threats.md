@@ -58,3 +58,9 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 52 | HQ learns who works in a centre through billing | Only the number of doctors leaves the centre | Built, tested |
 | 53 | A centre reads the invoice of another centre | Found only together with the own centre. Names and lines are locked | Built, tested |
 | 54 | An HQ person changes the bank details of HQ | Only the super admin, and it is in the log | Partly: a second person is still to build |
+| 55 | Somebody types the name and ID number of a patient, to see the file | A booking makes a new file. The screen never tells that another one exists | Built, tested |
+| 56 | Somebody books in the name of a partner and waits for the desk to put both files together | The account still sees only its own bookings. More needs a code given by hand | Built, tested |
+| 57 | A code from the desk is guessed | 8 numbers, 15 minutes, once, birth date must fit, 10 tries an hour, only a fingerprint is kept | Built, tested |
+| 58 | Made-up names fill the diary | One visit per person before the ID check, 30 bookings an hour per account | Partly: one account can still add 12 people |
+| 59 | The desk reads what a patient wrote about an illness | Only the care team, and each reading is in the log | Built, tested. The reason typed at booking is seen by the desk, and the form says so |
+| 60 | Two files of different people are put together by mistake | The screen shows birth date and why, and asks twice | Built. It cannot be taken back |

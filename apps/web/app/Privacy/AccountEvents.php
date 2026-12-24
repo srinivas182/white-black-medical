@@ -41,6 +41,10 @@ final class AccountEvents
             'download' => 'You downloaded your data',
             'phone_ended' => "You signed out {$d['phone']}",
             'all_ended' => 'You signed out everywhere else',
+            'visit_booked' => "You booked a visit for {$d['person']} at {$d['centre']}",
+            'visit_moved' => "You moved a visit of {$d['person']} at {$d['centre']}",
+            'visit_cancelled' => "You cancelled a visit of {$d['person']} at {$d['centre']}",
+            'file_connected' => "You connected the file of {$d['person']} at {$d['centre']}",
             default => $e->action,
         };
     }

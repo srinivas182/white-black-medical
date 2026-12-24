@@ -104,6 +104,11 @@ final readonly class BillMaker
         $day = $country->today()->toDateString();
         $payer = Payer::from($draft->payer);
         $patient = Patient::query()->findOrFail($draft->patient);
+
+        if ($patient->unchecked) {
+            throw new Refusal('First check who this is: open the file of the patient. A bill stays with its file for ever.');
+        }
+
         $doctor = $draft->doctor === null ? null : StaffMember::query()->findOrFail($draft->doctor);
         $prices = PriceList::load();
         $vat = VatSettings::current();

@@ -1,0 +1,85 @@
+import { ApiError, type Message, type MyVisit } from '@bwm/api';
+import { areas, ink } from '@bwm/design';
+import { visitStates } from '@bwm/domain/visit';
+import { BarList, Button, Card, Chips, Field, Flower, Panel, Screen, shortDay, T, Tiles, useLoad, useSession, visitLooks } from '@bwm/mobile';
+import { Building2, CalendarCheck, CalendarPlus, ClipboardList, KeyRound, Users } from '@bwm/mobile/icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+function Row({ visit: v }: { visit: MyVisit }) {
+    const router = useRouter();
+    const [area, Icon] = visitLooks[v.state];
+    const c = areas[area];
+    return (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open the visit of ${v.who} on ${shortDay(v.day)}`} onPress={() => router.push({ pathname: '/visit', params: { link: v.link, id: v.id } })} style={({ pressed }) => [{ flexDirection: 'row', gap: 13, borderRadius: 22, borderWidth: 1.5, borderColor: ink.line, padding: 12 }, pressed && { opacity: 0.6 }]}>
+            <View style={{ alignSelf: 'flex-start', minWidth: 78, alignItems: 'center', borderRadius: 14, backgroundColor: c.tint, paddingHorizontal: 8, paddingVertical: 8 }}><T look="head" style={{ fontSize: 20, color: c.ink }}>{v.time}</T><T style={{ fontSize: 15, color: c.ink }}>{shortDay(v.day)}</T></View>
+            <View style={{ flex: 1, gap: 2 }}>
+                <T look="head">{v.who}</T><T look="mute">{v.service}, {v.staff}</T><T look="mute">{v.centre}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon size={18} color={c.ink} /><T look="strong" style={{ color: c.ink }}>{visitStates[v.state]}</T></View>
+            </View>
+        </Pressable>
+    );
+}
+
+export default function Visits() {
+    const { told } = useLocalSearchParams<{ told?: string }>();
+    return <All key={told ?? ''} told={told} />;
+}
+
+function All({ told }: { told?: string }) {
+    const { data, message, busy, again } = useLoad(async (api) => { const [visits, family] = await Promise.all([api.myVisits(), api.people()]); return { ...visits, family: family.people }; });
+    const { api, signOut } = useSession();
+    const router = useRouter();
+    const [typing, setTyping] = useState(false);
+    const [form, setForm] = useState({ who: '', code: '' });
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [said, setSaid] = useState<Message | null>(told === 'cancelled' ? { kind: 'done', title: 'Your visit is cancelled', text: 'Somebody else can have the time now. Thank you for telling us.' } : null);
+    const [working, setWorking] = useState(false);
+    const connect = async () => {
+        setWorking(true); setErrors({}); setSaid(null);
+        try {
+            const { centre } = await api.connectFile(form.who, form.code);
+            setTyping(false); setSaid({ kind: 'done', title: `${centre} is connected`, text: 'Visits that the desk books show here too.' });
+            await again();
+        } catch (e) {
+            if (!(e instanceof ApiError)) throw e;
+            if (e.signedOut) await signOut(); else { setErrors(e.fields); setSaid(e.shown); }
+        } finally { setWorking(false); }
+    };
+    if (!data) return <Screen under="You and your family" title="Visits" message={message} busy={busy} again={again}>{!busy && <Button label="Try again" onPress={() => void again()} />}</Screen>;
+    const first = data.next[0];
+    const all = [...data.next, ...data.before].filter((v) => v.state !== 'cancelled');
+    const people = [...new Set(all.map((v) => v.who))].map((name) => ({ name, value: all.filter((v) => v.who === name).length }));
+    return (
+        <Screen under="You and your family" title="Visits" message={said ?? message} busy={busy} again={again}>
+            <Panel>
+                <T look="title">{first ? `${shortDay(first.day)}, ${first.time}` : 'Need a doctor?'}</T>
+                <T style={{ fontSize: 18 }}>{first ? `${first.who} sees ${first.staff} at ${first.centre}.` : 'Choose a free time for you or your family. No phone call.'}</T>
+                <Button icon={CalendarPlus} label="Book a visit" onPress={() => router.navigate('/places')} />
+                <Flower size={190} value={String(data.next.length)} caption={data.next.length === 1 ? 'visit ahead' : 'visits ahead'} petals={(['booked', 'arrived', 'inside', 'done', 'missed'] as const).map((s) => ({ icon: visitLooks[s][1], area: visitLooks[s][0], label: visitStates[s], done: all.some((v) => v.state === s) }))} />
+            </Panel>
+            {typing && (
+                <Card title="I have a code" note="From the desk of your centre, after they looked at the ID. It works for 15 minutes.">
+                    <Chips name="Whose file is it?" options={Object.fromEntries(data.family.map((f) => [f.id, f.name]))} value={form.who} onChange={(who) => setForm((f) => ({ ...f, who }))} error={errors.who} />
+                    <Field big label="Code" value={form.code} onChangeText={(code) => setForm((f) => ({ ...f, code }))} error={errors.code} keyboardType="number-pad" autoComplete="off" placeholder="1234 5678" />
+                    <Button label="Connect the file" busy={working} onPress={() => void connect()} />
+                    <Button quiet label="Back" onPress={() => setTyping(false)} />
+                </Card>
+            )}
+            <Tiles tiles={[
+                { area: 'centres', icon: CalendarCheck, value: String(data.next.length), label: 'Coming up', note: first ? `Next: ${shortDay(first.day)}` : 'None booked' },
+                { area: 'money', icon: ClipboardList, value: String(data.before.filter((v) => v.state === 'done').length), label: 'Done' },
+                { area: 'support', icon: Users, value: String(people.length), label: 'People', note: 'With a visit' },
+                { area: 'store', icon: Building2, value: String(new Set(data.links.map((l) => l.centre)).size), label: 'Centres', note: 'Where you have been' },
+            ]} />
+            <T look="head" style={{ fontSize: 21 }}>Coming up</T>
+            {data.next.length ? data.next.map((v) => <Row key={v.id} visit={v} />) : <T>Nothing booked.</T>}
+            {data.before.length > 0 && <T look="head" style={{ fontSize: 21 }}>Before</T>}
+            {data.before.map((v) => <Row key={v.id} visit={v} />)}
+            {people.length > 0 && <Card title="Visits per person" note="Without cancelled ones"><BarList rows={people} /></Card>}
+            {!typing && data.family.length > 0 && <Button quiet icon={KeyRound} label="I have a code from my centre" onPress={() => { setTyping(true); setSaid(null); }} />}
+            <T look="mute">You see what you booked here. A visit that the desk booked shows after you type a code from the desk.</T>
+        </Screen>
+    );
+}

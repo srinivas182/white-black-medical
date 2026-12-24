@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patients;
 
 use App\Activity\Activity;
+use App\Booking\CareLink;
 use Illuminate\Support\Carbon;
 
 /** Patients in the shape that screens need, and the numbers above them. */
@@ -12,10 +13,10 @@ final class PatientReport
 {
     private const string ZONE = 'Africa/Johannesburg';
 
-    /** @return array{id: string, number: int, name: string, birthDate: string, age: int, payer: string, phone: ?string} */
+    /** @return array{id: string, number: int, name: string, birthDate: string, age: int, payer: string, phone: ?string, unchecked: bool} */
     public function line(Patient $p): array
     {
-        return ['id' => $p->id, 'number' => $p->file_number, 'name' => $p->name(), 'birthDate' => $p->birth_date, 'age' => Carbon::parse($p->birth_date)->age, 'payer' => $p->payer, 'phone' => $p->phone];
+        return ['id' => $p->id, 'number' => $p->file_number, 'name' => $p->name(), 'birthDate' => $p->birth_date, 'age' => Carbon::parse($p->birth_date)->age, 'payer' => $p->payer, 'phone' => $p->phone, 'unchecked' => $p->unchecked];
     }
 
     /** @return array<string, mixed> */
@@ -24,6 +25,7 @@ final class PatientReport
         return [
             ...$this->line($p),
             'firstName' => $p->first_name, 'lastName' => $p->last_name, 'sex' => $p->sex, 'idKind' => $p->id_kind, 'idNumber' => $p->id_number, 'medicalAid' => $p->medical_aid, 'messages' => $p->messages,
+            'app' => CareLink::query()->where(['patient_id' => $p->id, 'sees_all' => true])->exists(),
             'since' => $p->created_at->setTimezone(self::ZONE)->format('j M Y'),
             'looks' => Activity::query()->where('patient_id', $p->id)->orderByDesc('id')->limit(20)->get()->map(fn (Activity $a): array => [
                 'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'details' => $a->details, 'at' => $a->created_at->setTimezone(self::ZONE)->format('j M, H:i'),

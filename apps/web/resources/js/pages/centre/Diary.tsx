@@ -1,6 +1,6 @@
 import { addDays } from '@bwm/domain/visit';
 import { router } from '@inertiajs/react';
-import { CalendarPlus, Clock, Hourglass, ListOrdered, Settings2, Stethoscope, UserX } from 'lucide-react';
+import { CalendarPlus, Clock, Globe, Hourglass, ListOrdered, Settings2, Stethoscope, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -86,6 +86,7 @@ export default function Diary({ day, today, hasHours, mayPlan, people, visits, w
             </Card>
             <div className="mt-4 flex flex-wrap gap-2.5">
                 <Button quiet icon={ListOrdered} className="max-sm:w-full" onClick={() => router.visit('/centre/diary/waiting')}>Waiting list</Button>
+                {mayPlan && <Button quiet icon={Globe} className="max-sm:w-full" onClick={() => router.visit('/centre/diary/online')}>Online booking</Button>}
                 {mayPlan && <Button quiet icon={Settings2} className="max-sm:w-full" onClick={() => router.visit('/centre/diary/plan')}>Hours and rooms</Button>}
             </div>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">

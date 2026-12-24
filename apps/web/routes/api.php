@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\PaymentHookController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
+use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\RequireSecondStepOnPhone;
@@ -32,6 +33,17 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::get('/me/people', [MeController::class, 'people']);
         Route::post('/me/people', [MeController::class, 'add']);
         Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
+        Route::get('/me/visits', [VisitsController::class, 'index']);
+        Route::get('/me/book', [VisitsController::class, 'places']);
+        Route::get('/me/book/{centre}', [VisitsController::class, 'form'])->whereUuid('centre');
+        Route::post('/me/book/{centre}', [VisitsController::class, 'store'])->whereUuid('centre')->middleware('throttle:own-visits');
+        Route::post('/me/connect', [VisitsController::class, 'connect'])->middleware('throttle:connect');
+        Route::whereUuid(['link', 'id'])->prefix('/me/visits/{link}/{id}')->group(function (): void {
+            Route::get('/', [VisitsController::class, 'show']);
+            Route::put('/', [VisitsController::class, 'update'])->middleware('throttle:own-visits');
+            Route::post('/cancel', [VisitsController::class, 'cancel']);
+            Route::put('/form', [VisitsController::class, 'fill']);
+        });
         Route::get('/me/privacy', [PrivacyController::class, 'index']);
         Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
