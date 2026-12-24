@@ -23,6 +23,7 @@ enum Ability
     case SeeDiary;
     case BookVisits;
     case PlanDiary;
+    case ReadVisitForms;
     case SeeMessages;
     case ManageConnections;
     case AgreeToMoneyChange;
@@ -40,7 +41,7 @@ enum Ability
     public function module(): ?string
     {
         return match ($this) {
-            self::SeeDiary, self::BookVisits, self::PlanDiary => 'diary',
+            self::SeeDiary, self::BookVisits, self::PlanDiary, self::ReadVisitForms => 'diary',
             default => null,
         };
     }
@@ -55,6 +56,8 @@ enum Ability
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
             self::SeeDiary, self::BookVisits => [...self::DESK, ...self::CARE],
+            // What a patient wrote about medicines and allergies is for the people who give care.
+            self::ReadVisitForms => self::CARE,
             self::RegisterPatients => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

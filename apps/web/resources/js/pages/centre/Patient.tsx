@@ -1,25 +1,27 @@
 import { router } from '@inertiajs/react';
-import { ArrowLeft, CalendarPlus, Pencil, ReceiptText } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Pencil, ReceiptText, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import type { CentreFrame } from '@/kit/page';
+import { AppCode, WhoIsThis, type Check } from '@/kit/WhoIsThis';
 import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/PatientForm';
 import { Button, Card, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, bills, visits, ...frame }: CentreFrame & { bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[] }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, visits, check, code, ...frame }: CentreFrame & { check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
         ['Birth date', `${day(p.birthDate)}, ${p.age} years old`],
         ['Sex', sexes[p.sex as keyof typeof sexes] ?? p.sex],
-        [p.idKind === 'none' ? 'ID' : idKinds[p.idKind as keyof typeof idKinds], p.idNumber ?? 'Not given yet'],
+        [p.idKind === 'none' ? 'ID' : idKinds[p.idKind as keyof typeof idKinds], p.idNumber ?? (p.unchecked ? 'Not checked yet' : 'Not given yet')],
         ['Phone', p.phone ?? 'None'],
         ['Reminders', p.messages ? { yes: 'Yes', no: 'No', stop: 'Wrote STOP, gets no messages' }[p.messages] : 'Not asked yet'],
         ...(aid ? [['Medical aid', [aid.scheme, aid.plan].filter(Boolean).join(', ')], ['Member number', aid.member], ['Dependant code', aid.dependant || 'Not given']] as [string, string][] : []),
         ['Patient since', p.since],
+        ['In the app of the patient', p.app ? 'Yes' : 'No'],
     ];
     return (
         <CentreShell at="patients" title="Patients" frame={frame}>
@@ -38,11 +40,14 @@ export default function Patient({ patient: p, medicalAids, bills, visits, ...fra
                             {frame.can.book && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
                         </div>
                     </section>
+                    {check && <WhoIsThis patient={p} check={check} />}
+                    {code && <AppCode code={code} name={p.name} />}
                     {visits && <Card title="Visits" className="mt-4"><VisitList visits={visits} show="day" empty="No visits yet." /></Card>}
                     {bills && <Card title="Bills" className="mt-4"><BillList bills={bills} withPatient={false} empty="No bills yet." /></Card>}
                     <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                         <Card title="Details">
                             <dl className="grid gap-2.5">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
+                            {frame.can.register && !p.unchecked && <div className="mt-4 flex flex-wrap gap-2.5"><Button quiet icon={Smartphone} onClick={() => router.post(`/centre/patients/${p.id}/code`, {}, { onSuccess: () => window.scrollTo(0, 0) })}>Show in the app of the patient</Button>{p.app && <Button quiet onClick={() => router.delete(`/centre/patients/${p.id}/app`)}>Take out of the app</Button>}</div>}
                         </Card>
                         <Card title="Who looked at this file" note="Each person who opens it is written down"><ActivityLines lines={p.looks} /></Card>
                     </div>

@@ -1,10 +1,11 @@
-import { visitSteps, type VisitState } from '@bwm/domain/visit';
+import { visitSteps, type Health, type VisitState } from '@bwm/domain/visit';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, Phone, ReceiptText, Send } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, IdCard, Phone, ReceiptText, Send } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
+import { HealthLines } from '@/kit/Health';
 import { Button, Card, Field, Steps } from '@/kit/ui';
 import { visitLooks, VisitPill, type VisitLine } from '@/kit/VisitList';
 
@@ -15,14 +16,14 @@ interface Full extends VisitLine {
 }
 const order: VisitState[] = ['booked', 'arrived', 'inside', 'done'];
 
-export default function Visit({ visit: v, mayBook, ...frame }: CentreFrame & { visit: Full; mayBook: boolean }) {
+export default function Visit({ visit: v, form: told, mayBook, ...frame }: CentreFrame & { visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
     const [cancelling, setCancelling] = useState(false);
     const [busy, setBusy] = useState(false);
     const form = useForm({ reason: '' });
     const step = (to: Step) => router.post(`/centre/visits/${v.id}/step`, { to }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     const forward = v.next.find((s) => order.indexOf(s) > order.indexOf(v.state));
     const others = v.next.filter((s) => s !== forward);
-    const rows: [string, string | null][] = [['Service', `${v.service}, ${v.minutes} minutes`], ['With', v.person], ['Room', v.room], ['Reason', v.reason], ['Phone', v.phone], ['Arrived', v.arrivedAt], ['Went in', v.insideAt], ['Done', v.doneAt], ['Cancelled because', v.cancelledBecause], ['Reminder', v.reminders === 'yes' ? (v.reminded ? 'Taken care of' : 'Goes out the day before') : 'No message: no yes in the file']];
+    const rows: [string, string | null][] = [['Service', `${v.service}, ${v.minutes} minutes`], ['Booked', v.online ? 'By the patient, online' : 'By the desk'], ['With', v.person], ['Room', v.room], ['Reason', v.reason], ['Phone', v.phone], ['Arrived', v.arrivedAt], ['Went in', v.insideAt], ['Done', v.doneAt], ['Cancelled because', v.cancelledBecause], ['Reminder', v.reminders === 'yes' ? (v.reminded ? 'Taken care of' : 'Goes out the day before') : 'No message: no yes in the file']];
     return (
         <CentreShell at="diary" title="Visit" frame={frame}>
             <section className="hero rounded-3xl p-5 lg:p-7">
@@ -33,6 +34,8 @@ export default function Visit({ visit: v, mayBook, ...frame }: CentreFrame & { v
                 </div>
                 {order.includes(v.state) && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={order.indexOf(v.state)} /></div>}
             </section>
+            {v.unchecked && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Check who this is</b><span className="block">{v.patient} booked online. Nobody has looked at an ID yet.</span></span><Button icon={IdCard} className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${v.patientId}`)}>Check now</Button></section>}
+            {told.filled && <Card title="Written by the patient" note={told.health ? 'Before the visit. Ask again before you rely on it.' : undefined} className="mt-4">{told.health ? <HealthLines health={told.health} /> : <p>The form is filled in. The doctor or nurse can read it.</p>}</Card>}
             {v.couldTake.length > 0 && (
                 <Card title="Who could take this time?" note="From the waiting list. Who waits longest is first." className="mt-4">
                     <ul className="grid gap-2.5">

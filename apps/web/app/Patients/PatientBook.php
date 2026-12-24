@@ -8,6 +8,7 @@ use App\Activity\Activity;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Identity\Phone;
+use App\Refusal;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ final readonly class PatientBook
 
         $patient = Patient::create([
             ...$this->columns($details),
-            'file_number' => (int) Patient::query()->max('file_number') + 1,
+            'file_number' => (int) Patient::query()->withoutGlobalScope('real')->max('file_number') + 1,
             'seconds' => $seconds === null ? null : max(1, min($seconds, 3600)),
             'registered_by' => $by->id,
         ]);
@@ -117,8 +118,66 @@ final readonly class PatientBook
         return $query->get()->toBase();
     }
 
+    /**
+     * By the patient, online. Nothing is said about files that exist: that would tell a stranger who comes here.
+     * The ID waits next to the file until the desk has seen it.
+     */
+    public function registerSelf(PatientDetails $details, ?string $messages): Patient
+    {
+        $this->oneAtATime();
+        $without = new PatientDetails($details->firstName, $details->lastName, $details->birthDate, $details->sex, 'none', null, $details->phone, $details->payer, $details->medicalAid, $messages);
+        $patient = Patient::create([
+            ...$this->columns($without), 'file_number' => (int) Patient::query()->withoutGlobalScope('real')->max('file_number') + 1, 'unchecked' => true,
+            'typed_id' => $details->idNumber === null ? null : ['kind' => $details->idKind, 'number' => $details->idNumber],
+        ]);
+        $this->log->centre(null, 'patient.registered_online', ['person' => $patient->name()], 'A patient, online', $patient->id);
+
+        return $patient;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function maybeSame(Patient $patient): array
+    {
+        return array_values(array_filter($this->doubles($this->detailsOf($patient, $patient->typed_id), $patient), fn (array $d): bool => ! $d['unchecked']));
+    }
+
+    /** @param  ?array{kind: string, number: string}  $id */
+    public function confirm(Patient $patient, ?array $id, StaffMember $by): void
+    {
+        $this->oneAtATime();
+        $details = $this->detailsOf($patient, $id);
+        $same = array_filter($this->doubles($details, $patient), fn (array $d): bool => $d['sure']);
+
+        if ($same !== []) {
+            throw new Refusal('Another file has this ID number: file '.implode(', ', array_column($same, 'number')).'. Choose that file.');
+        }
+
+        $patient->update([...$this->columns($details), 'unchecked' => false, 'typed_id' => null]);
+    }
+
+    public function hasBirthDate(string $patientId, string $day): bool
+    {
+        return Patient::query()->find($patientId)?->birth_date === $day;
+    }
+
+    /** @param  ?array{kind: string, number: string}  $id */
+    private function detailsOf(Patient $p, ?array $id): PatientDetails
+    {
+        return new PatientDetails($p->first_name, $p->last_name, $p->birth_date, $p->sex, $id['kind'] ?? $p->id_kind, $id['number'] ?? $p->id_number, $p->phone, $p->payer, $p->medical_aid, null);
+    }
+
     /** @param  list<string>  $notSame */
     private function refuseDoubles(PatientDetails $d, array $notSame, ?Patient $self): void
+    {
+        $doubles = array_values(array_filter($this->doubles($d, $self), fn (array $x): bool => $x['sure'] || ! in_array($x['id'], $notSame, true)));
+
+        if ($doubles !== []) {
+            throw new DoublesFound($doubles);
+        }
+    }
+
+    /** @return list<array{id: string, number: int, name: string, birthDate: string, why: string, sure: bool, unchecked: bool}> */
+    private function doubles(PatientDetails $d, ?Patient $self): array
     {
         $doubles = [];
         $candidates = Patient::query()
@@ -142,14 +201,12 @@ final readonly class PatientBook
                 default => null,
             };
 
-            if ($why !== null && ($sameId || ! in_array($p->id, $notSame, true))) {
-                $doubles[] = ['id' => $p->id, 'number' => $p->file_number, 'name' => $p->name(), 'birthDate' => $p->birth_date, 'why' => $why, 'sure' => $sameId];
+            if ($why !== null) {
+                $doubles[] = ['id' => $p->id, 'number' => $p->file_number, 'name' => $p->name(), 'birthDate' => $p->birth_date, 'why' => $why, 'sure' => $sameId, 'unchecked' => $p->unchecked];
             }
         }
 
-        if ($doubles !== []) {
-            throw new DoublesFound($doubles);
-        }
+        return $doubles;
     }
 
     /** One wrong number, or day and month the other way round. */

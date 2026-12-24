@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Booking\FormReader;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\DaysAway;
@@ -51,11 +52,12 @@ final class DiaryController extends CentreController
         return to_route('centre.visit', $visit->id)->with('message', $this->done("Booked for {$when['day']} at {$when['time']}", $visit->patient->messages === 'yes' ? 'The patient gets a message.' : 'No message is sent: the patient has not said yes to messages.'));
     }
 
-    public function show(Request $request, string $visit, DiaryReport $report): Response
+    public function show(Request $request, string $visit, DiaryReport $report, FormReader $forms): Response
     {
         $this->allow($request, Ability::SeeDiary);
+        $found = Visit::query()->findOrFail($visit);
 
-        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full(Visit::query()->findOrFail($visit), $this->centre($request)), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
+        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
     }
 
     public function edit(Request $request, string $visit, DiaryReport $report): Response

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Bills\BillReport;
+use App\Booking\IdentityCheck;
 use App\Country\Country;
 use App\Diary\DiaryReport;
 use App\Http\Requests\PatientRequest;
@@ -44,16 +45,19 @@ final class PatientsController extends CentreController
         return to_route('centre.patients')->with('find', mb_substr($request->string('find')->toString(), 0, 80));
     }
 
-    public function show(Request $request, string $patient, PatientBook $book, PatientReport $report, BillReport $bills, DiaryReport $diary): Response
+    public function show(Request $request, string $patient, PatientBook $book, PatientReport $report, BillReport $bills, DiaryReport $diary, IdentityCheck $check): Response
     {
         $this->allow($request, Ability::SeePatients);
         $centre = $this->centre($request);
+        $file = $book->open($patient, $this->me($request));
 
         return Inertia::render('centre/Patient', [
             ...$this->frame($request),
             'visits' => $this->me($request)->may(Ability::SeeDiary) ? $diary->ofPatient($patient, $centre) : null,
             'bills' => $this->me($request)->may(Ability::SeeBills) ? $bills->ofPatient($patient) : null,
-            'patient' => $report->full($book->open($patient, $this->me($request))),
+            'patient' => $report->full($file),
+            'check' => $this->me($request)->may(Ability::RegisterPatients) ? $check->open($file) : null,
+            'code' => $request->session()->get('code'),
             'medicalAids' => Country::of($centre->country)->medicalAids,
             'doubles' => $request->session()->get('doubles'),
         ]);

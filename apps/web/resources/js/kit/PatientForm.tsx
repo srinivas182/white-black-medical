@@ -7,7 +7,7 @@ import { Button, Card, Choice, Field, IconBox } from './ui';
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile {
     id: string; number: number; name: string; firstName: string; lastName: string; birthDate: string; age: number; sex: string;
-    idKind: string; idNumber: string | null; phone: string | null; payer: string; medicalAid: MedicalAid | null; since: string; messages: 'yes' | 'no' | 'stop' | null;
+    idKind: string; idNumber: string | null; phone: string | null; payer: string; medicalAid: MedicalAid | null; since: string; messages: 'yes' | 'no' | 'stop' | null; app: boolean;
 }
 interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
 
@@ -15,7 +15,7 @@ export const sexes = { female: 'Female', male: 'Male', other: 'Other' } as const
 export const idKinds = { za: 'South African ID', passport: 'Passport', none: 'No ID now' } as const;
 export const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-function Chips<K extends string>({ name, options, value, onChange, error }: { name: string; options: Record<K, string>; value: string; onChange: (v: K) => void; error?: string }) {
+export function Chips<K extends string>({ name, options, value, onChange, error }: { name: string; options: Record<K, string>; value: string; onChange: (v: K) => void; error?: string }) {
     return (
         <fieldset>
             <legend className="mb-1 font-semibold">{name}</legend>

@@ -9,7 +9,7 @@ import { day, PatientForm } from '@/kit/PatientForm';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
-interface Line { id: string; number: number; name: string; birthDate: string; age: number; payer: string; phone: string | null }
+interface Line { id: string; number: number; name: string; birthDate: string; age: number; payer: string; phone: string | null; unchecked: boolean }
 interface Numbers { all: number; week: number; medicalAid: number; noId: number; seconds: number | null; days: { labels: string[]; values: number[] } }
 
 export default function Patients({ find, patients, numbers, medicalAids, ...frame }: CentreFrame & { find: string; patients: Line[]; numbers: Numbers; medicalAids: string[] }) {
@@ -38,7 +38,7 @@ export default function Patients({ find, patients, numbers, medicalAids, ...fram
             ]} />
             <Card title={find ? `Found for "${find}"` : 'Newest patients'} className="mt-4" action={find ? <Button quiet icon={X} className="!min-h-11 !px-3 !text-base" onClick={() => search('')}>Clear</Button> : undefined}>
                 <List rows={patients} id={(p) => p.id} caption="Patients" empty={find ? 'Nobody found. Check the spelling, or register a new patient.' : 'No patients yet. Register the first one.'} columns={[
-                    { title: 'Name', cell: (p) => <b className="font-head text-lg">{p.name}</b> },
+                    { title: 'Name', cell: (p) => <span className="inline-flex flex-wrap items-center gap-2"><b className="font-head text-lg">{p.name}</b>{p.unchecked && <Pill area="day" icon={IdCard}>Check who this is</Pill>}</span> },
                     { title: 'Born', cell: (p) => `${day(p.birthDate)} (${p.age})` },
                     { title: 'File', cell: (p) => p.number },
                     { title: 'Phone', cell: (p) => p.phone ?? 'None' },

@@ -14,6 +14,7 @@ final readonly class Country
      * @param  list<array{from: string, basisPoints: int}>  $vatRates
      * @param  int  $fullInvoiceAbove  In cents. Above it a bill with VAT needs the address of the buyer.
      * @param  list<int>  $cash  Notes and coins in cents, the biggest first.
+     * @param  list<array{title: string, number: string}>  $emergency  Phone numbers for an emergency.
      * @param  list<string>  $medicalAids  Suggestions only. People can type another name.
      */
     private function __construct(
@@ -31,6 +32,7 @@ final readonly class Country
         public string $quietFrom,
         public string $quietUntil,
         public array $cash,
+        public array $emergency,
     ) {}
 
     public static function of(string $code): self
@@ -39,7 +41,7 @@ final readonly class Country
 
         foreach (json_decode((string) $json, true, flags: JSON_THROW_ON_ERROR) as $c) {
             if ($c['code'] === $code) {
-                return new self($c['code'], $c['sign'], $c['currency'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint'], $c['quietFrom'], $c['quietUntil'], $c['cash']);
+                return new self($c['code'], $c['sign'], $c['currency'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint'], $c['quietFrom'], $c['quietUntil'], $c['cash'], $c['emergency']);
             }
         }
 

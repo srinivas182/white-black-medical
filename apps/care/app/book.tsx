@@ -2,13 +2,12 @@ import { ApiError, type Message } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { addDays } from '@bwm/domain/visit';
-import { Button, Choice, Field, Panel, Screen, T, useLoad, useSession } from '@bwm/mobile';
+import { Button, Choice, DayStrip, Field, Panel, Screen, T, useLoad, useSession } from '@bwm/mobile';
 import { CalendarCheck, Stethoscope, UserRound, Users } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { day as dayText } from '../patient-words';
-import { DayStrip } from '../visit-parts';
 import { useRefused, useWork } from '../work';
 
 interface Wish { service?: string; person?: string; day?: string }

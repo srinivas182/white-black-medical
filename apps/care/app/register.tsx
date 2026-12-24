@@ -1,11 +1,11 @@
 import { ApiError, type Double, type Message, type PatientFile } from '@bwm/api';
-import { ink, status } from '@bwm/design';
+import { status } from '@bwm/design';
 import { readIdNumber } from '@bwm/domain/id-number';
-import { Button, Choice, Field, Screen, T, useLoad, useSession } from '@bwm/mobile';
+import { Button, Chips, Choice, Field, Screen, T, useLoad, useSession } from '@bwm/mobile';
 import { Banknote, Check, CreditCard, UserPlus } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { day, idKinds, sexes } from '../patient-words';
 import { useRefused, useWork } from '../work';
 
@@ -19,21 +19,6 @@ function Loaded({ id }: { id: string }) {
     const { place } = useWork();
     const { data, message, busy, again } = useLoad((api) => api.patient(place.id, id), useRefused());
     return data ? <Form patient={data.patient} /> : <Screen under={place.name} title="Correct" message={message} busy={busy} again={again}>{null}</Screen>;
-}
-
-function Chips<K extends string>({ name, options, value, onChange, error }: { name: string; options: Record<K, string>; value: string; onChange: (k: K) => void; error?: string }) {
-    return (
-        <View style={{ gap: 7 }}>
-            <T look="strong">{name}</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {(Object.entries(options) as [K, string][]).map(([k, label]) => {
-                    const on = value === k;
-                    return <Pressable key={k} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ minHeight: 48, justifyContent: 'center', borderRadius: 24, borderWidth: 2, paddingHorizontal: 17, borderColor: on ? ink.text : ink.line, backgroundColor: on ? ink.text : '#fff' }}><T look="strong" style={{ color: on ? '#fff' : ink.text }}>{label}</T></Pressable>;
-                })}
-            </View>
-            {error && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{error}</T>}
-        </View>
-    );
 }
 
 const iso = (d: string, m: string, y: string) => (d && m && y.length === 4 ? `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` : '');

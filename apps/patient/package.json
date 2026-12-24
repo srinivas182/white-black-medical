@@ -12,6 +12,7 @@
   "dependencies": {
     "@bwm/api": "workspace:*",
     "@bwm/design": "workspace:*",
+    "@bwm/domain": "workspace:*",
     "@bwm/mobile": "workspace:*",
     "@expo/metro-runtime": "~58.0.19",
     "expo": "~58.1.5",

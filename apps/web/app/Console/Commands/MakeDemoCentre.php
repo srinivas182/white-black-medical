@@ -13,6 +13,7 @@ use App\Bills\DrawerCount;
 use App\Bills\DrawerMove;
 use App\Bills\Drawers;
 use App\Bills\PayWay;
+use App\Booking\BookingPlanner;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
@@ -99,6 +100,7 @@ final class MakeDemoCentre extends Command
         $this->oldDrawers($country, $owner);
         Room::create(['name' => 'Room 1']);
         Room::create(['name' => 'Room 2']);
+        $this->onlineBooking($centre, $owner);
         $people = [['Sipho', 'Khumalo', '1975-03-30', 'male', 'Discovery Health', 6], ['Lerato', 'Khumalo', '1978-08-14', 'female', 'Discovery Health', 6], ['Johan', 'Botha', '1961-11-02', 'male', null, 4], ['Ayesha', 'Patel', '1990-01-25', 'female', 'Bonitas', 3], ['Nomsa', 'Dlamini', '1984-06-09', 'female', null, 1], ['Kagiso', 'Molefe', '2001-12-17', 'male', null, 0]];
 
         foreach ($people as $i => [$first, $last, $born, $sex, $scheme, $daysAgo]) {
@@ -119,6 +121,15 @@ final class MakeDemoCentre extends Command
                 }
             }
         }
+    }
+
+    private function onlineBooking(Centre $centre, StaffMember $owner): void
+    {
+        app(BookingPlanner::class)->save([
+            'open' => true, 'phone' => '011 555 0100', 'town' => 'Soweto', 'lead_hours' => 2, 'days_ahead' => 30, 'change_hours' => 4,
+            'people' => array_values(StaffMember::query()->get()->filter(fn (StaffMember $m): bool => in_array('doctor-and-solo-gp', $m->roles, true))->pluck('id')->all()),
+            'services' => array_values(Service::query()->whereIn('name', ['Doctor visit', 'Follow-up visit', 'Injection'])->pluck('id')->all()),
+        ], $centre, $owner);
     }
 
     /** Shifts of the last days, one of them still waiting for a yes. Written straight to the table, because nobody can count in the past. */

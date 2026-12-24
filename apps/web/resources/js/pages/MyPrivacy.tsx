@@ -7,7 +7,7 @@ import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, IconBox, Notice, Pill } from '@/kit/ui';
-import { myMenu } from './Me';
+import { myMenu, myPaths, type MyKey } from '@/kit/MyShell';
 
 type Answer = 'yes' | 'no' | 'open';
 interface Question { key: string; title: string; text: string; no: string }
@@ -47,7 +47,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
     const all = people.flatMap((p) => questions.map((q) => p.answers[q.key]));
     const open = all.filter((a) => a === 'open').length;
     const next = people.find((p) => questions.some((q) => p.answers[q.key] === 'open'));
-    const go = (key: 'home' | 'add' | 'privacy') => { if (key !== 'privacy') router.visit(key === 'add' ? '/me?add=1' : '/me'); };
+    const go = (key: MyKey) => { if (key !== 'privacy') router.visit(myPaths[key]); };
     const choose = (p: string) => { setId(p); setAgreed(false); };
 
     return (

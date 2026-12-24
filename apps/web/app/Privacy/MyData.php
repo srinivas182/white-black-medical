@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Privacy;
 
+use App\Booking\PatientDesk;
 use App\Centres\Workplaces;
 use App\Identity\Account;
 use App\Identity\Person;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 /** Everything the platform keeps about an account. New tables with data of a person are added here in the same sprint. */
 final readonly class MyData
 {
-    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining) {}
+    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining, private PatientDesk $visits) {}
 
     /** @return array<string, mixed> */
     public function collect(Account $account): array
@@ -40,8 +41,8 @@ final readonly class MyData
             ])->all(),
             'workplaces' => array_column($this->workplaces->of($account), 'name'),
             'requests' => $this->joining->of($account),
-            // A file at a centre is not linked to an account: a phone number alone does not prove who somebody is.
-            'centre_files' => 'A medical centre keeps its own file of its patients, with their visits and bills. Ask the centre for a copy. Linking it to this account comes later, and only with your yes.',
+            'visits' => $this->visits->export($account),
+            'centre_files' => 'A medical centre keeps its own file of its patients, with their visits and bills. Here you find only the visits that you see in your account. Ask the centre for a copy of the file.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),
         ];
     }

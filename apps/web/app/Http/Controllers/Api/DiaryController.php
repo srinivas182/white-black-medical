@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Access\Ability;
+use App\Booking\FormReader;
 use App\Country\Country;
 use App\Diary\Diary;
 use App\Diary\DiaryReport;
@@ -45,11 +46,12 @@ final class DiaryController extends InsideCentre
         return response()->json(['visit' => $report->full($visit, $this->centre($request))], 201);
     }
 
-    public function show(Request $request, string $centre, string $visit, DiaryReport $report): JsonResponse
+    public function show(Request $request, string $centre, string $visit, DiaryReport $report, FormReader $forms): JsonResponse
     {
         $this->allow($request, Ability::SeeDiary);
+        $found = Visit::query()->findOrFail($visit);
 
-        return response()->json(['visit' => $report->full(Visit::query()->findOrFail($visit), $this->centre($request))]);
+        return response()->json(['visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request))]);
     }
 
     public function update(VisitRequest $request, string $centre, string $visit, Diary $diary, DiaryReport $report): JsonResponse

@@ -72,6 +72,49 @@ test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
     await expect(page.getByLabel('Phone number')).toBeVisible();
 });
 
+test('patient app: book, tell the doctor, move and cancel', async ({ page }) => {
+    test.setTimeout(120_000);
+    const centre = `App booking ${number().slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', number(), centre]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, number());
+    await press(page, 'Start');
+    await page.getByLabel('First name').fill('Lerato');
+    await page.getByLabel('Last name').fill('Mokoena');
+    await page.getByLabel('Day').fill('14');
+    await page.getByLabel('Month').fill('3');
+    await page.getByLabel('Year').fill('1992');
+    await press(page, 'Save this person');
+    await press(page, 'Book a visit');
+    await page.getByLabel('Name or town').fill(centre);
+    await press(page, 'Find');
+    await press(page, new RegExp(centre));
+    await press(page, /^Doctor visit/);
+    await page.getByRole('button', { name: /, \d+ free$/ }).nth(2).click();
+    await press(page, '10:45');
+    await press(page, 'No ID now');
+    await press(page, 'Female');
+    await press(page, 'We pay ourselves');
+    await shot(page, 'patient-book');
+    await press(page, 'Book this visit');
+    await expect(page.getByText('Your visit is booked')).toBeVisible();
+    await page.getByLabel('Is there anything you must not get?').fill('Penicillin');
+    await press(page, 'Give this to the doctor');
+    await expect(page.getByText('The doctor can read it now')).toBeVisible();
+    await shot(page, 'patient-visit');
+    await press(page, 'Move');
+    await press(page, '11:45');
+    await press(page, 'Move my visit');
+    await expect(page.getByText('Your visit is moved')).toBeVisible();
+    await press(page, 'All visits');
+    await expect(page.getByText('visit ahead')).toBeVisible();
+    await shot(page, 'patient-visits');
+    await press(page, /^Open the visit of Lerato/);
+    await press(page, 'Cancel');
+    await press(page, 'Yes, cancel my visit');
+    await expect(page.getByText('Your visit is cancelled')).toBeVisible();
+});
+
 test('patient app: says so when there is no connection', async ({ page }) => {
     await page.goto('http://localhost:8091');
     await page.route('**/api/v1/**', (r) => r.abort());

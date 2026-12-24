@@ -100,6 +100,9 @@ importers:
       '@bwm/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@bwm/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@bwm/mobile':
         specifier: workspace:*
         version: link:../../packages/mobile
@@ -265,6 +268,9 @@ importers:
       '@bwm/design':
         specifier: workspace:*
         version: link:../design
+      '@bwm/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@expo-google-fonts/atkinson-hyperlegible-next':
         specifier: ^0.4.1
         version: 0.4.1

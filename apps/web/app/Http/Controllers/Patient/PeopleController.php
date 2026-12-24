@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Patient;
 
+use App\Booking\PatientDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PersonRequest;
 use App\Identity\Family;
@@ -14,9 +15,9 @@ use Inertia\Response;
 
 final class PeopleController extends Controller
 {
-    public function index(Request $request, Family $family): Response
+    public function index(Request $request, Family $family, PatientDesk $desk): Response
     {
-        return Inertia::render('Me', ['people' => $family->list($this->account($request))]);
+        return Inertia::render('Me', ['people' => $family->list($this->account($request)), 'visits' => $desk->visits($this->account($request))['next']]);
     }
 
     public function store(PersonRequest $request, Family $family): RedirectResponse
