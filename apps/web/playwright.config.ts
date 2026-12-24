@@ -9,6 +9,8 @@ export default defineConfig({
     use: {
         baseURL: 'http://localhost:8000',
         trace: 'retain-on-failure',
+        // A button that does not come is a mistake. Say so soon.
+        actionTimeout: 20_000,
         launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
     },
     projects: [

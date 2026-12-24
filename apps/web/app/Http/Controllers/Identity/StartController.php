@@ -8,7 +8,9 @@ use App\Access\RoleBook;
 use App\Centres\Workplaces;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnterCentre;
+use App\Http\Middleware\EnterVendor;
 use App\Joining\Joining;
+use App\Shop\VendorMember;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,16 +25,25 @@ final class StartController extends Controller
         $centres = $workplaces->of($account);
         $hq = $account->hqMember;
 
+        $vendors = VendorMember::query()->with('vendor')->where('account_id', $account->id)->oldest()->orderBy('id')->get()->filter(fn (VendorMember $m): bool => $m->mayEnter())
+            ->map(fn (VendorMember $m): array => ['id' => $m->vendor_id, 'name' => $m->vendor->name, 'stage' => $m->vendor->stage])->values()->all();
         $ended = $workplaces->ended($account);
         $requests = $joining->of($account);
 
-        if ($centres === [] && $hq === null && $ended === [] && $requests === []) {
+        if ($centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors]);
+    }
+
+    public function chooseVendor(Request $request, string $vendor): RedirectResponse
+    {
+        EnterVendor::choose($request, $vendor);
+
+        return to_route('vendor.home');
     }
 
     public function choose(Request $request, string $centre, Workplaces $workplaces): RedirectResponse

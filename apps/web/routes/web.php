@@ -16,6 +16,7 @@ use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
+use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\DemoController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
+use App\Http\Controllers\Hq\StoreController as HqStore;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
@@ -37,10 +39,15 @@ use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\ScreenController;
+use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
+use App\Http\Controllers\Vendor\ProductsController;
+use App\Http\Controllers\Vendor\SellController;
+use App\Http\Controllers\Vendor\ShopController;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
+use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +65,9 @@ Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(
 
 // A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
 Route::get('/looks/{centre}/{mark}.png', LogoController::class)->whereUuid('centre')->where('mark', '[a-f0-9]{16}')->withoutMiddleware('web')->middleware('throttle:600,1');
+
+// Photos of products are public. The address never changes and cannot be guessed.
+Route::get('/shop/photos/{photo}.jpg', ShopPhotoController::class)->whereUuid('photo')->withoutMiddleware('web')->middleware('throttle:1200,1');
 
 // The television in the waiting room. Nobody is signed in: it is known by its own cookie.
 Route::get('/screen', [ScreenController::class, 'show'])->middleware('throttle:60,1');
@@ -107,6 +117,9 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/me/passport/papers/{paper}', [PassportController::class, 'removePaper'])->whereUuid('paper');
     });
 
+    Route::get('/sell', [SellController::class, 'show'])->name('sell');
+    Route::post('/sell', [SellController::class, 'store'])->middleware('throttle:join');
+
     Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
     Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');
     Route::post('/second-step/set-up', [SecondStepController::class, 'confirm'])->middleware('throttle:sign-in');
@@ -117,6 +130,8 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/store', [CentreStore::class, 'index'])->name('store');
+            Route::get('/store/{product}', [CentreStore::class, 'show'])->whereUuid('product');
             Route::get('/patients', [PatientsController::class, 'index'])->name('patients');
             Route::post('/patients', [PatientsController::class, 'store']);
             Route::post('/patients/find', [PatientsController::class, 'find']);
@@ -224,6 +239,33 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/team/{member}/let-back-in', [TeamController::class, 'letBackIn'])->whereUuid('member');
         });
 
+        Route::post('/start/vendors/{vendor}', [StartController::class, 'chooseVendor'])->whereUuid('vendor');
+
+        Route::middleware(EnterVendor::class)->prefix('vendor')->name('vendor.')->group(function (): void {
+            Route::get('/', [ShopController::class, 'home'])->name('home');
+            Route::get('/company', [ShopController::class, 'company'])->name('company');
+            Route::put('/company', [ShopController::class, 'saveCompany']);
+            Route::get('/licences', [ShopController::class, 'licences'])->name('licences');
+            Route::post('/licences', [ShopController::class, 'addLicence'])->middleware('throttle:papers');
+            Route::get('/licences/{licence}/picture', [ShopController::class, 'licencePicture'])->whereUuid('licence');
+            Route::get('/team', [ShopController::class, 'team'])->name('team');
+            Route::post('/team', [ShopController::class, 'invite'])->middleware('throttle:30,1');
+            Route::post('/team/{member}/stop', [ShopController::class, 'stop'])->whereUuid('member');
+            Route::get('/products', [ProductsController::class, 'index'])->name('products');
+            Route::get('/products/new', [ProductsController::class, 'create']);
+            Route::post('/products', [ProductsController::class, 'store'])->middleware('throttle:shop-photos');
+            Route::whereUuid(['product', 'photo'])->prefix('/products/{product}')->group(function (): void {
+                Route::get('/', [ProductsController::class, 'show'])->name('product');
+                Route::get('/edit', [ProductsController::class, 'edit']);
+                Route::put('/', [ProductsController::class, 'update']);
+                Route::put('/offer', [ProductsController::class, 'offer']);
+                Route::post('/photos', [ProductsController::class, 'photo'])->middleware('throttle:shop-photos');
+                Route::match(['put', 'delete'], '/photos/{photo}', [ProductsController::class, 'movePhoto']);
+                Route::post('/send', [ProductsController::class, 'send']);
+                Route::post('/turn', [ProductsController::class, 'turn']);
+            });
+        });
+
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
@@ -252,6 +294,14 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/levels', [LevelsController::class, 'approve']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
             Route::post('/settings/launch/{check}', [HqSettings::class, 'launch'])->whereAlpha('check');
+            Route::get('/store', [HqStore::class, 'index'])->name('store');
+            Route::get('/store/vendors/{vendor}', [HqStore::class, 'vendor'])->whereUuid('vendor')->name('vendor');
+            Route::put('/store/vendors/{vendor}/checks', [HqStore::class, 'check'])->whereUuid('vendor');
+            Route::post('/store/vendors/{vendor}/answer', [HqStore::class, 'decide'])->whereUuid('vendor');
+            Route::get('/store/licences/{licence}/picture', [HqStore::class, 'licencePicture'])->whereUuid('licence');
+            Route::post('/store/licences/{licence}/answer', [HqStore::class, 'licence'])->whereUuid('licence');
+            Route::get('/store/products/{product}', [HqStore::class, 'product'])->whereUuid('product')->name('product');
+            Route::post('/store/products/{product}/answer', [HqStore::class, 'decideProduct'])->whereUuid('product');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
             Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');
             Route::put('/requests/{join}/checks', [RequestsController::class, 'check'])->whereUuid('join');

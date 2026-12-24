@@ -35,6 +35,7 @@ enum Ability
     case AgreeToMoneyChange;
     case BuyPackage;
     case AskForPackage;
+    case SeeStore;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -65,6 +66,7 @@ enum Ability
             self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
             self::ReadVisitForms, self::GiveCare => self::CARE,
+            self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

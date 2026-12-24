@@ -498,3 +498,31 @@ test('patient app: health passport and the birth date at the door', async ({ pag
     await press(page, 'Open');
     await expect(page.getByText('Sipho Khumalo').first()).toBeVisible();
 });
+
+test('care app: look through the store', async ({ page }) => {
+    test.setTimeout(120_000);
+    const phone = number();
+    const centre = `Shop ${phone.slice(-4)}`;
+    const vendor = number();
+    execFileSync('php', ['artisan', 'demo:shop', vendor, `Ubuntu Medical ${vendor.slice(4)}`]);
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Store');
+    await expect(page.getByText('What do you need?')).toBeVisible();
+    await page.getByLabel('Name, brand or use').fill(`gloves ${vendor.slice(4)}`);
+    await press(page, 'Find');
+    await expect(page.getByText(/^1 product for/)).toBeVisible();
+    await page.getByLabel('Name, brand or use').fill(vendor.slice(4));
+    await press(page, 'Find');
+    await expect(page.getByText(/^11 products for/)).toBeVisible();
+    await shot(page, 'care-store');
+    await press(page, /^Blood pressure monitor, arm/);
+    await expect(page.getByText('number 00012345MD', { exact: false })).toBeVisible();
+    await shot(page, 'care-product');
+});

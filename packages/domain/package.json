@@ -12,7 +12,9 @@
     "./drawer": "./src/drawer.ts",
     "./sms": "./src/sms.ts",
     "./vitals": "./src/vitals.ts",
-    "./passport": "./src/passport.ts"
+    "./passport": "./src/passport.ts",
+    "./shop": "./src/shop.ts",
+    "./store.json": "./store.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

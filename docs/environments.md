@@ -8,6 +8,7 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Data | Made up | Made up | Real, never copied out |
 | Outside services | Test keys | Test keys | Live keys, from HQ |
 | Papers of patients (`PLATFORM_PAPERS_DISK`) | Own private store | Own private store | Own private store, in the country, with copies |
+| Photos in the store (`PLATFORM_SHOP_DISK`) | Own store | Own store | Own store, may lie behind a fast public address |
 | Test screens (`PLATFORM_DEMO`) | On, behind a password | On, behind a password | **Off** |
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |

@@ -1,0 +1,34 @@
+{
+  "groups": [
+    { "key": "gloves", "title": "Gloves, masks and dressings", "area": "centres" },
+    { "key": "needles", "title": "Needles and syringes", "area": "support" },
+    { "key": "checks", "title": "Blood pressure, heart and lungs", "area": "store" },
+    { "key": "tests", "title": "Quick tests and strips", "area": "control" },
+    { "key": "tools", "title": "Instruments", "area": "setup" },
+    { "key": "clean", "title": "Cleaning and sterilising", "area": "money" },
+    { "key": "furniture", "title": "Beds and furniture", "area": "day" },
+    { "key": "emergency", "title": "Emergency", "area": "support" },
+    { "key": "pictures", "title": "Ultrasound and imaging", "area": "centres" },
+    { "key": "laboratory", "title": "Laboratory", "area": "control" },
+    { "key": "moving", "title": "Walking and home care", "area": "store" },
+    { "key": "cold", "title": "Fridges and storage", "area": "setup" }
+  ],
+  "rules": {
+    "ZA": {
+      "source": "https://sahpra.org.za/medical-devices",
+      "read": "2026-12-25",
+      "kinds": [
+        { "key": "none", "title": "Not a medical device", "note": "Furniture for the waiting room, paper, cleaning goods", "needs": [] },
+        { "key": "a-simple", "title": "Class A, simple", "note": "Lowest risk, not sterile, does not measure. For example a walking stick", "needs": [] },
+        { "key": "a", "title": "Class A, sterile or measures", "note": "Lowest risk, but sterile or it measures something", "needs": ["device"] },
+        { "key": "b", "title": "Class B", "note": "Low to medium risk. For example a blood pressure monitor", "needs": ["device"] },
+        { "key": "c", "title": "Class C", "note": "Medium to high risk. For example a ventilator", "needs": ["device"] },
+        { "key": "d", "title": "Class D", "note": "Highest risk. For example a heart valve", "needs": ["device"] }
+      ],
+      "licences": [
+        { "key": "device", "title": "Medical device establishment licence", "from": "SAHPRA", "check": "Look up the company and the number at SAHPRA. Compare with the photo.", "years": 5 },
+        { "key": "radiation", "title": "Licence for products with radiation", "from": "SAHPRA Radiation Control", "check": "Ask SAHPRA Radiation Control if the number belongs to this brand and model.", "years": null }
+      ]
+    }
+  }
+}

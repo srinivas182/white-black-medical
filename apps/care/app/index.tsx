@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
+import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, Store, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -37,6 +37,7 @@ export default function MyDay() {
             <Card title="People per role"><BarList rows={home.roles} /></Card>
             {home.can.income && <Button icon={TrendingUp} label="Income" onPress={() => router.push('/income')} />}
             {home.can.queue && <Button quiet icon={Wallet} label="Prices" onPress={() => router.push('/prices')} />}
+            {home.can.store && <Button quiet icon={Store} label="Store" onPress={() => router.push('/store')} />}
             <Button quiet icon={ArrowLeftRight} label="Change workplace" onPress={leave} />
         </Screen>
     );
