@@ -19,6 +19,7 @@ php artisan serve        # and in a second window, from the main folder: pnpm de
 Fill `PHONE_INDEX_KEY` in `apps/web/.env` with `openssl rand -hex 32` before the first sign-in.
 
 - Test screens with made-up people: http://localhost:8000/demo
+- A filled centre to try: `php artisan demo:centre 0821234567`, then sign in with that number.
 - The real sign-in: http://localhost:8000. Give yourself HQ access first: `php artisan hq:add 0821234567 "Your name"`. The code shows on the screen, because no SMS service is connected yet.
 
 ## Tests

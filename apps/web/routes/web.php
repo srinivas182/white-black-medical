@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\HomeController;
+use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
@@ -42,6 +43,14 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/prices', [PricesController::class, 'index'])->name('prices');
+            Route::post('/prices/services', [PricesController::class, 'store']);
+            Route::post('/prices/starter', [PricesController::class, 'starter']);
+            Route::post('/prices/raise', [PricesController::class, 'raise']);
+            Route::put('/prices/vat', [PricesController::class, 'vat']);
+            Route::put('/prices/services/{service}', [PricesController::class, 'update'])->whereUuid('service');
+            Route::post('/prices/services/{service}/offer', [PricesController::class, 'offer'])->whereUuid('service');
+            Route::post('/prices/services/{service}/price', [PricesController::class, 'set'])->whereUuid('service');
             Route::get('/team', [TeamController::class, 'index'])->name('team');
             Route::post('/team', [TeamController::class, 'store']);
             Route::put('/team/{member}', [TeamController::class, 'update'])->whereUuid('member');

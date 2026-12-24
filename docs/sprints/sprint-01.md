@@ -7,8 +7,8 @@ Approved 24 December 2026. Built in three parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Separate centres, sign-in, family, team and roles, activity log, HQ opens centres (website) | **Done** |
-| 2 | Services, prices, VAT, cash or medical aid price per service (website) | Next |
-| 3 | Patient app and care app: base and sign-in, API for the apps | After part 2 |
+| 2 | Services, prices, VAT, cash or medical aid price per service (website) | **Done** |
+| 3 | Patient app and care app: base and sign-in, API for the apps | Next |
 
 Discounts with approval move to sprint 2, because they need a bill.
 
@@ -36,6 +36,18 @@ Discounts with approval move to sprint 2, because they need a bill.
 - AWS KMS must be connected before the first real centre.
 - An invitation does not end by itself yet (sprint 2).
 
+## Part 2
+**For people:** a list of services with one tap to start; a cash price and a medical aid price; a price that starts on a later day by itself; an own price for one doctor; change all prices by a percentage with an exact preview; VAT on or off per centre and per service. Everyone in the centre sees the prices, only the owner and practice manager change them.
+
+**Database, new tables:** vat_settings, services, service_prices. The database refuses a price for the service of another centre.
+
+**Rules in one place:** VAT rates, VAT number and time zone come from `packages/domain/countries.json`, not from the code. Money is whole cents. Prices of past days cannot change.
+
+**Open**
+- An accountant confirms the VAT rules (`docs/rules/prices-and-vat.md`).
+- Medical aid codes per service come with claims (sprint 14).
+- Prices per scheme come with claims. Today there is one medical aid price.
+
 ## Leaders
 From public pages, 24 December 2026. We have not used these products ourselves.
 
@@ -44,6 +56,7 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | GoodX (SA) | Patient portal by app and website, check-in by face or tablet | [Several features cost extra](https://learning.goodx.co.za/mod/book/tool/print/index.php?id=8023) |
 | Healthbridge (SA) | Virtual waiting room, digital files, family check for new patients | One family under one phone number across centres: not found on its pages |
 | athenahealth (US) | [Self check-in, AI at the front desk](https://www.athenahealth.com/resources/blog/athenaone-summer-2026-release) | Made for the US |
+| Price changes | Leaders keep price lists too; we could not see on their public pages how they work | Planned prices, preview and history in plain words |
 | Semble (UK) | Access rights per person, activity dashboard | We show the log in plain sentences to the owner |
 
 ## Our score
@@ -56,4 +69,5 @@ Our own judgement. Minimum is 9.
 | Modern look, KPIs, charts, tables | 9 | Real numbers from the database |
 | Phone first | 9 | Whole flow tested at 390 px, plus 340 px and two desktop sizes |
 | Easy to use | **7 until tested** | No real person has used it yet |
-| Features against the leaders | **2** | Accounts and teams only |
+| Prices | 9 | Exact sums with tests; preview before a change. Accountant has not checked the rules |
+| Features against the leaders | **2** | Accounts, teams and prices only |

@@ -1,6 +1,6 @@
 # Prices and VAT
 
-Draft. An accountant must confirm before sprint 1C.
+Draft, built in sprint 1. An accountant must confirm before the first real bill.
 
 1. Money is stored in whole cents with its currency. Never in decimals.
 2. Each centre sets its own prices per service, per doctor, for cash and for medical aid, from a start date. Old bills keep the old price.

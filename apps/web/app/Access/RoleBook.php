@@ -61,6 +61,12 @@ final class RoleBook
         return array_column($this->rolesOf($package), 'key');
     }
 
+    /** @return list<string> */
+    public function roleKeysIn(string $group): array
+    {
+        return array_column(array_filter($this->roles, fn (array $role): bool => $role['group'] === $group), 'key');
+    }
+
     /** @return list<mixed> */
     private static function read(string $file): array
     {

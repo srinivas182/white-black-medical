@@ -9,12 +9,13 @@ enum Ability
 {
     case ManageTeam;
     case SeeActivity;
+    case ManagePrices;
 
     /** @param  list<string>  $roles */
     public function allowed(array $roles): bool
     {
         return array_intersect($roles, match ($this) {
-            self::ManageTeam, self::SeeActivity => ['centre-owner', 'practice-manager'],
+            self::ManageTeam, self::SeeActivity, self::ManagePrices => ['centre-owner', 'practice-manager'],
         }) !== [];
     }
 }

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { DoorOpen, UserCog, UserPlus, UserRoundCheck, UserX, type LucideIcon } from 'lucide-react';
+import { DoorOpen, ListPlus, Pencil, Percent, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -10,6 +10,14 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
     'team.stopped': { icon: UserX, area: 'store', say: (d) => `stopped the access of ${d.person}` },
     'team.returned': { icon: UserRoundCheck, area: 'money', say: (d) => `let ${d.person} back in` },
+    'price.set': { icon: Wallet, area: 'money', say: (d) => `set the ${d.payer} of ${d.service}${d.person ? ` for ${d.person}` : ''} ${d.before ? `from ${d.before} ` : ''}to ${d.now}, starting ${d.from}` },
+    'price.raised': { icon: TrendingUp, area: 'money', say: (d) => `changed ${d.count} prices by ${d.percent}%, starting ${d.from}` },
+    'price.vat': { icon: Percent, area: 'setup', say: (d) => `set VAT to ${d.now}` },
+    'price.starter': { icon: ListPlus, area: 'money', say: (d) => `added ${d.count} common services` },
+    'price.service_added': { icon: ListPlus, area: 'money', say: (d) => `added the service ${d.service}` },
+    'price.service_changed': { icon: Pencil, area: 'control', say: (d) => (d.service === d.now ? `changed the service ${d.service}` : `renamed ${d.service} to ${d.now}`) },
+    'price.service_stopped': { icon: CircleOff, area: 'store', say: (d) => `stopped offering ${d.service}` },
+    'price.service_returned': { icon: Undo2, area: 'money', say: (d) => `offers ${d.service} again` },
 };
 
 /** The log in plain sentences. */
