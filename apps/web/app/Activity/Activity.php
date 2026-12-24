@@ -24,7 +24,7 @@ final class Activity extends Model
 
     public const null UPDATED_AT = null;
 
-    protected $fillable = ['staff_member_id', 'actor', 'action', 'details'];
+    protected $fillable = ['staff_member_id', 'patient_id', 'actor', 'action', 'details'];
 
     protected function casts(): array
     {

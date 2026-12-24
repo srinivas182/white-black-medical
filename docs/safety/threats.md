@@ -27,3 +27,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 22 | Data used for something the person did not agree to | One question per purpose, no answer means no, answers cannot be changed | Built, each use must ask |
 | 23 | Someone at an open computer downloads the data of a family | Fresh sign-in, five downloads a day, a line in the history | Built |
 | 18 | Our own staff misuse access | Timed access with a yes from the centre, all logged | Sprint 5 |
+| 24 | Two files for one person, so an allergy is missed | Same ID number is stopped, a look-alike needs an answer that is logged | Built |
+| 25 | Staff look at files out of curiosity | Only roles that need it, each opening is logged and shown on the file | Built, alerts later |
+| 26 | A centre finds out that a person uses the platform elsewhere | No hint at registration, marks of two centres cannot be compared | Built |

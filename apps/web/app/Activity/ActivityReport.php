@@ -34,7 +34,7 @@ final class ActivityReport
     /** @return list<array{id: int, actor: string, action: string, details: array<string, string>, at: string}> */
     public function latest(int $lines): array
     {
-        return array_values(Activity::query()->orderByDesc('id')->limit($lines)->get()->map(fn (Activity $a): array => [
+        return array_values(Activity::query()->where('action', '<>', 'patient.opened')->orderByDesc('id')->limit($lines)->get()->map(fn (Activity $a): array => [
             'id' => $a->id,
             'actor' => $a->actor,
             'action' => $a->action,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionStillOpen;
+use App\Patients\DoublesFound;
 use App\Refusal;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,7 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SessionStillOpen::class, HandleInertiaRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontReport(Refusal::class);
+        $exceptions->dontReport([Refusal::class, DoublesFound::class]);
+        $exceptions->render(fn (DoublesFound $found, Request $request) => $request->is('api/*')
+            ? response()->json(['code' => 'doubles', 'doubles' => $found->doubles, 'message' => ['kind' => 'stopped', 'title' => 'Is this the same person?', 'text' => 'Look at the list before you go on.']], 409)
+            : back()->with('doubles', $found->doubles));
         $exceptions->render(function (Refusal $refusal, Request $request) {
             $message = ['kind' => 'stopped', 'title' => 'Not done yet', 'text' => $refusal->getMessage()];
 

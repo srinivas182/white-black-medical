@@ -7,6 +7,28 @@
     "timezone": "Africa/Johannesburg",
     "vatNumber": "^4[0-9]{9}$",
     "vatNumberHint": "A South African VAT number has 10 digits and starts with 4.",
-    "vatRates": [{ "from": "2018-04-01", "basisPoints": 1500 }]
+    "vatRates": [
+      {
+        "from": "2018-04-01",
+        "basisPoints": 1500
+      }
+    ],
+    "idNumber": {
+      "kind": "za",
+      "title": "South African ID",
+      "hint": "13 numbers. They start with the birth date."
+    },
+    "medicalAids": [
+      "Discovery Health",
+      "GEMS",
+      "Bonitas",
+      "Momentum",
+      "Medihelp",
+      "Bestmed",
+      "Fedhealth",
+      "Medshield",
+      "Polmed",
+      "Sizwe Hosmed"
+    ]
   }
 ]

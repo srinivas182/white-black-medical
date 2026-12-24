@@ -10,12 +10,23 @@ enum Ability
     case ManageTeam;
     case SeeActivity;
     case ManagePrices;
+    case SeePatients;
+    case RegisterPatients;
+
+    private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
+
+    private const array CARE = [
+        'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'optometrist',
+        'allied-health-therapist', 'counsellor-psychologist-or-social-worker', 'community-health-worker',
+    ];
 
     /** @param  list<string>  $roles */
     public function allowed(array $roles): bool
     {
         return array_intersect($roles, match ($this) {
             self::ManageTeam, self::SeeActivity, self::ManagePrices => ['centre-owner', 'practice-manager'],
+            self::RegisterPatients => self::DESK,
+            self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];
     }
 }

@@ -7,5 +7,5 @@ export const useMessage = (): Message | null => (usePage().props.message as Mess
 export interface CentreFrame {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean };
 }

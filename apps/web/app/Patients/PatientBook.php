@@ -1,0 +1,211 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Patients;
+
+use App\Activity\Activity;
+use App\Activity\ActivityLog;
+use App\Centres\StaffMember;
+use App\Identity\Phone;
+use App\Tenancy\CentreContext;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/** The patients of the current centre: register, correct, find, open. */
+final readonly class PatientBook
+{
+    private const int QUIET_MINUTES = 10;
+
+    public function __construct(private SearchMarks $marks, private ActivityLog $log, private CentreContext $context) {}
+
+    /** @param  list<string>  $notSame  Patients that were shown as a possible double, and are somebody else. */
+    public function register(PatientDetails $details, array $notSame, ?int $seconds, StaffMember $by): Patient
+    {
+        $this->oneAtATime();
+        $this->refuseDoubles($details, $notSame, null);
+
+        $patient = Patient::create([
+            ...$this->columns($details),
+            'file_number' => (int) Patient::query()->max('file_number') + 1,
+            'seconds' => $seconds === null ? null : max(1, min($seconds, 3600)),
+            'registered_by' => $by->id,
+        ]);
+        $this->log->centre($by, 'patient.registered', ['person' => $patient->name(), 'not_same' => (string) count($notSame)], patientId: $patient->id);
+
+        return $patient;
+    }
+
+    /** @param  list<string>  $notSame */
+    public function correct(Patient $patient, PatientDetails $details, array $notSame, StaffMember $by): void
+    {
+        $this->oneAtATime();
+        $this->refuseDoubles($details, $notSame, $patient);
+
+        $before = $this->plain($patient);
+        $patient->update($this->columns($details));
+        $changed = array_keys(array_filter($this->plain($patient), fn (mixed $value, string $key): bool => $value !== $before[$key], ARRAY_FILTER_USE_BOTH));
+
+        if ($changed !== []) {
+            // The log says what kind of thing changed. The old value stays out of it.
+            $this->log->centre($by, 'patient.corrected', ['person' => $patient->name(), 'what' => implode(', ', $changed)], patientId: $patient->id);
+        }
+    }
+
+    /** Opens a file and writes down who did. Several clicks in a row are one visit. */
+    public function open(string $id, StaffMember $by): Patient
+    {
+        $patient = Patient::query()->findOrFail($id);
+        $justNow = Activity::query()->where(['patient_id' => $id, 'staff_member_id' => $by->id, 'action' => 'patient.opened'])->where('created_at', '>', now()->subMinutes(self::QUIET_MINUTES))->exists();
+
+        if (! $justNow) {
+            $this->log->centre($by, 'patient.opened', ['person' => $patient->name()], patientId: $id);
+        }
+
+        return $patient;
+    }
+
+    /**
+     * By name, phone number, ID number or file number. Without text: the newest.
+     *
+     * @return Collection<int, Patient>
+     */
+    public function find(string $typed, string $country): Collection
+    {
+        $typed = trim($typed);
+        $query = Patient::query()->latest()->orderByDesc('file_number')->limit(20);
+
+        if ($typed === '') {
+            return $query->get()->toBase();
+        }
+
+        $digits = preg_replace('/[\s+().-]/', '', $typed) ?? '';
+
+        if (ctype_digit($digits)) {
+            $marks = array_filter([$this->phoneMark($typed, $country), $this->marks->of('id', $digits)]);
+            $query->where(function ($q) use ($marks, $digits): void {
+                $q->whereIn('phone_mark', $marks)->orWhereIn('id_mark', $marks);
+
+                if (strlen($digits) <= 8) {
+                    $q->orWhere('file_number', (int) $digits);
+                }
+            });
+
+            return $query->get()->toBase();
+        }
+
+        $names = $this->marks->typed($typed);
+
+        // A passport number has letters and numbers.
+        $query->where(function ($q) use ($names, $typed): void {
+            $q->where('id_mark', $this->marks->of('id', mb_strtoupper(SouthAfricanId::clean($typed))));
+
+            if ($names !== []) {
+                $q->orWhereRaw('name_marks @> ?::text[]', [self::textArray($names)]);
+            }
+        });
+
+        return $query->get()->toBase();
+    }
+
+    /** @param  list<string>  $notSame */
+    private function refuseDoubles(PatientDetails $d, array $notSame, ?Patient $self): void
+    {
+        $doubles = [];
+        $candidates = Patient::query()
+            ->when($self, fn ($q) => $q->whereKeyNot($self?->id))
+            ->where(function ($q) use ($d): void {
+                $q->where('birth_mark', $this->marks->of('birth', $d->birthDate));
+                $d->idNumber === null ?: $q->orWhere('id_mark', $this->marks->of('id', $d->idNumber));
+                $d->phone === null ?: $q->orWhere('phone_mark', $this->marks->of('phone', $d->phone));
+                $q->orWhereRaw('name_marks @> ?::text[]', [self::textArray($this->marks->typed("{$d->firstName} {$d->lastName}"))]);
+            })->limit(200)->get();
+
+        foreach ($candidates as $p) {
+            $sameId = $d->idNumber !== null && $p->id_number === $d->idNumber;
+            $why = match (true) {
+                $sameId => 'Same ID number',
+                // Two different valid ID numbers are two people, also when names look alike.
+                $d->idNumber !== null && $p->id_number !== null && $d->idKind === $p->id_kind => null,
+                $p->birth_date === $d->birthDate && $this->alike($p, $d) => 'Same birth date and almost the same name',
+                $d->phone !== null && $p->phone === $d->phone && $this->alike($p, $d) => 'Same phone number and almost the same name',
+                $this->almostSameDay($p->birth_date, $d->birthDate) && $this->alike($p, $d) => 'Same name, and the birth date differs by one number',
+                default => null,
+            };
+
+            if ($why !== null && ($sameId || ! in_array($p->id, $notSame, true))) {
+                $doubles[] = ['id' => $p->id, 'number' => $p->file_number, 'name' => $p->name(), 'birthDate' => $p->birth_date, 'why' => $why, 'sure' => $sameId];
+            }
+        }
+
+        if ($doubles !== []) {
+            throw new DoublesFound($doubles);
+        }
+    }
+
+    /** One wrong number, or day and month the other way round. */
+    private function almostSameDay(string $a, string $b): bool
+    {
+        [$year, $month, $day] = explode('-', $a);
+
+        return levenshtein($a, $b) === 1 || $b === "{$year}-{$day}-{$month}";
+    }
+
+    /** Catches typing mistakes, names in the wrong box and a second name that was left out. */
+    private function alike(Patient $p, PatientDetails $d): bool
+    {
+        $a = SearchMarks::words($p->name());
+        $b = SearchMarks::words("{$d->firstName} {$d->lastName}");
+        [$few, $many] = count($a) <= count($b) ? [$a, $b] : [$b, $a];
+
+        foreach ($few as $word) {
+            $near = array_filter($many, fn (string $other): bool => levenshtein($word, $other) <= (strlen($word) > 4 ? 2 : 1));
+
+            if ($near === []) {
+                return false;
+            }
+        }
+
+        return $few !== [];
+    }
+
+    /** @return array<string, mixed> */
+    private function columns(PatientDetails $d): array
+    {
+        return [
+            'first_name' => $d->firstName, 'last_name' => $d->lastName, 'birth_date' => $d->birthDate, 'sex' => $d->sex,
+            'id_kind' => $d->idKind, 'id_number' => $d->idNumber, 'phone' => $d->phone, 'payer' => $d->payer, 'medical_aid' => $d->medicalAid,
+            'id_mark' => $d->idNumber === null ? null : $this->marks->of('id', $d->idNumber),
+            'phone_mark' => $d->phone === null ? null : $this->marks->of('phone', $d->phone),
+            'birth_mark' => $this->marks->of('birth', $d->birthDate),
+            'name_marks' => self::textArray($this->marks->names($d->firstName, $d->lastName)),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function plain(Patient $p): array
+    {
+        return ['name' => $p->name(), 'birth date' => $p->birth_date, 'sex' => $p->sex, 'ID number' => $p->id_number, 'phone number' => $p->phone, 'payment' => [$p->payer, $p->medical_aid]];
+    }
+
+    private function phoneMark(string $typed, string $country): ?string
+    {
+        try {
+            return $this->marks->of('phone', (string) Phone::from($typed, $country));
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    /** Two desks that register the same person at the same second wait for each other. */
+    private function oneAtATime(): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['patients:'.$this->context->requireCentreId()]);
+    }
+
+    /** @param  list<string>  $marks  Only letters a to f and numbers. */
+    private static function textArray(array $marks): string
+    {
+        return '{'.implode(',', $marks).'}';
+    }
+}

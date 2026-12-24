@@ -1,0 +1,46 @@
+import { router } from '@inertiajs/react';
+import { ArrowLeft, Pencil } from 'lucide-react';
+import { useState } from 'react';
+import { ActivityLines, type Line } from '@/kit/ActivityLines';
+import { CentreShell } from '@/kit/CentreShell';
+import type { CentreFrame } from '@/kit/page';
+import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/PatientForm';
+import { Button, Card, Pill } from '@/kit/ui';
+
+export default function Patient({ patient: p, medicalAids, ...frame }: CentreFrame & { patient: PatientFile & { looks: Line[] }; medicalAids: string[] }) {
+    const [changing, setChanging] = useState(false);
+    const aid = p.medicalAid;
+    const rows: [string, string][] = [
+        ['Birth date', `${day(p.birthDate)}, ${p.age} years old`],
+        ['Sex', sexes[p.sex as keyof typeof sexes] ?? p.sex],
+        [p.idKind === 'none' ? 'ID' : idKinds[p.idKind as keyof typeof idKinds], p.idNumber ?? 'Not given yet'],
+        ['Phone', p.phone ?? 'None'],
+        ...(aid ? [['Medical aid', [aid.scheme, aid.plan].filter(Boolean).join(', ')], ['Member number', aid.member], ['Dependant code', aid.dependant || 'Not given']] as [string, string][] : []),
+        ['Patient since', p.since],
+    ];
+    return (
+        <CentreShell at="patients" title="Patients" frame={frame}>
+            {changing ? <PatientForm patient={p} medicalAids={medicalAids} onBack={() => setChanging(false)} /> : (
+                <>
+                    <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
+                        <div className="min-w-60 flex-1">
+                            <h2 className="text-3xl break-words">{p.name}</h2>
+                            <p className="mt-1 text-lg">Born {day(p.birthDate)}, file {p.number}</p>
+                            <p className="mt-2"><Pill area={aid ? 'support' : 'money'}>{aid ? 'Medical aid' : 'Patient pays'}</Pill></p>
+                        </div>
+                        <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
+                            <Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/patients')}>All patients</Button>
+                            {frame.can.register && <Button icon={Pencil} onClick={() => setChanging(true)}>Correct</Button>}
+                        </div>
+                    </section>
+                    <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                        <Card title="Details">
+                            <dl className="grid gap-2.5">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
+                        </Card>
+                        <Card title="Who looked at this file" note="Each person who opens it is written down"><ActivityLines lines={p.looks} /></Card>
+                    </div>
+                </>
+            )}
+        </CentreShell>
+    );
+}

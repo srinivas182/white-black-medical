@@ -8,6 +8,12 @@ interface Work { place: Place; home: CentreHome; leave: () => void; /** The shif
 const WorkContext = createContext<Work | null>(null);
 export const useWork = (): Work => { const w = useContext(WorkContext); if (!w) throw new Error('No centre is open.'); return w; };
 
+/** What to do when a call says no: ask the second step again, or leave a centre that is closed for this person. */
+export function useRefused() {
+    const { leave, askAgain } = useWork();
+    return (e: ApiError): boolean => { if (e.needsSecondStep) askAgain(); else if (e.status === 404) leave(); else return false; return true; };
+}
+
 /** Second step on the phone. The authenticator is often on the same phone, so one tap opens it. */
 function SecondStep({ onDone }: { onDone: () => void }) {
     const { api, signOut } = useSession();

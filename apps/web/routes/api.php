@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\PatientsController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
@@ -39,6 +40,10 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
             Route::get('/home', [CentreController::class, 'home'])->name('home');
             Route::get('/prices', [CentreController::class, 'prices'])->name('prices');
+            Route::post('/patients/find', [PatientsController::class, 'find']);
+            Route::post('/patients', [PatientsController::class, 'store']);
+            Route::get('/patients/{patient}', [PatientsController::class, 'show'])->whereUuid('patient');
+            Route::put('/patients/{patient}', [PatientsController::class, 'update'])->whereUuid('patient');
         });
     });
 });
