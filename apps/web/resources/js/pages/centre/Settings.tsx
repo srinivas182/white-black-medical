@@ -1,15 +1,17 @@
 import { router } from '@inertiajs/react';
-import { Check, ChevronRight, Landmark, MapPin, Percent, PlugZap, type LucideIcon } from 'lucide-react';
+import { Check, ChevronRight, Landmark, MapPin, Package, Percent, PlugZap, type LucideIcon } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ConnectionCards, works, type ConnectionKind } from '@/kit/ConnectionCards';
+import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
 import type { CentreFrame } from '@/kit/page';
 import { Card, IconBox } from '@/kit/ui';
 
-export default function Settings({ connections, ready, ...frame }: CentreFrame & { connections: ConnectionKind[]; ready: { address: boolean; bank: boolean; vat: boolean } }) {
+export default function Settings({ connections, ready, changes, ...frame }: CentreFrame & { connections: ConnectionKind[]; ready: { address: boolean; bank: boolean; vat: boolean }; changes: MoneyChange[] }) {
     const count = connections.filter((c) => works(c) || (!c.connected && c.shared)).length;
     const more: [LucideIcon, string, string, string][] = [
         [MapPin, 'Address and discount limit', ready.address ? 'Address is filled in' : 'Address is missing', '/centre/bills?settings=1'],
         [Landmark, 'Your bank details on bills', ready.bank ? 'Filled in' : 'Not on your bills yet', '/centre/bills?settings=1'],
+        [Package, 'Package and invoices', 'What you have, and add-ons', '/centre/package'],
         [Percent, 'VAT', ready.vat ? 'Registered' : 'Not registered', '/centre/prices'],
     ];
     return (
@@ -18,10 +20,11 @@ export default function Settings({ connections, ready, ...frame }: CentreFrame &
                 <IconBox icon={count === connections.length ? Check : PlugZap} />
                 <div><h2 className="text-3xl">{count} of {connections.length} connections work</h2><p className="mt-1 text-lg">Your own accounts, in your own name. You can change them at any time.</p></div>
             </section>
+            <MoneyChanges changes={changes} />
             <h2 className="mt-6 mb-3 text-2xl">Connections</h2>
             <ConnectionCards connections={connections} base="/centre/settings" />
             <Card title="Bills and money" className="mt-4">
-                <ul className="grid gap-2.5 lg:grid-cols-3">{more.map(([icon, title, note, to]) => <li key={title}><button type="button" onClick={() => router.visit(to)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={icon} size={36} /><span className="flex-1"><b className="font-head text-lg">{title}</b><span className="block text-mute">{note}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>
+                <ul className="grid gap-2.5 lg:grid-cols-2">{more.map(([icon, title, note, to]) => <li key={title}><button type="button" onClick={() => router.visit(to)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={icon} size={36} /><span className="flex-1"><b className="font-head text-lg">{title}</b><span className="block text-mute">{note}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>
             </Card>
         </CentreShell>
     );

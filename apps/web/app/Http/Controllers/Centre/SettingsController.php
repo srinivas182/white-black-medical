@@ -9,11 +9,16 @@ use App\Activity\ActivityLog;
 use App\Bills\BillSettings;
 use App\Connections\Catalogue;
 use App\Connections\Connections;
+use App\Country\Country;
 use App\Http\Controllers\HandlesConnections;
 use App\Messages\CentreMessage;
 use App\Messages\MessageReport;
 use App\Messages\Templates;
+use App\Packages\Modules;
 use App\Prices\VatSettings;
+use App\Refusal;
+use App\Safety\MoneyChange;
+use App\Safety\MoneyChanges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,19 +29,32 @@ final class SettingsController extends CentreController
 {
     use HandlesConnections;
 
-    public function index(Request $request, Connections $connections): Response
+    public function index(Request $request, Connections $connections, MoneyChanges $changes): Response
     {
         $this->allow($request, Ability::ManageConnections);
 
         return Inertia::render('centre/Settings', [
-            ...$this->frame($request), 'connections' => $connections->overview(),
+            ...$this->frame($request), 'connections' => $connections->overview(), 'changes' => $changes->report($this->me($request), Country::of($this->centre($request)->country)),
             'ready' => ['address' => BillSettings::current()->address !== null, 'bank' => BillSettings::current()->bank_details !== null, 'vat' => VatSettings::current()->registered],
         ]);
     }
 
-    public function save(Request $request, string $kind, Connections $connections, Catalogue $catalogue, ActivityLog $log): RedirectResponse
+    public function save(Request $request, string $kind, Connections $connections, Catalogue $catalogue, ActivityLog $log, MoneyChanges $changes, Modules $modules): RedirectResponse
     {
         $this->allow($request, Ability::ManageConnections);
+
+        if ($kind === 'online' && ! $modules->open('online')) {
+            throw new Refusal('Online payment is not in your package. You can add it under Package.');
+        }
+
+        $service = $request->string('service')->toString();
+
+        if ($kind === 'online' && $changes->needed('online') && $connections->movesMoney($kind, $service, $request->array('keys'))) {
+            $change = $changes->ask('online', ['service' => $service, 'keys' => $connections->keys($kind, $service, $request->array('keys'))], $this->me($request));
+
+            return to_route('centre.settings')->with('message', $this->changeWords($change->state));
+        }
+
         $saved = $this->saveConnection($request, $kind, $connections, $catalogue);
         $title = $catalogue->offer($kind, $saved->service)['title'];
         $log->centre($this->me($request), 'connection.saved', ['service' => $title]);
@@ -61,6 +79,22 @@ final class SettingsController extends CentreController
         $log->centre($this->me($request), $active ? 'connection.on' : 'connection.off', ['service' => $kind]);
 
         return to_route('centre.settings')->with('message', $active ? $this->done('It is on', $kind === 'online' ? 'Patients can pay online.' : 'New messages use it.') : $this->done('It is off', 'The keys are kept, so you can turn it on again.'));
+    }
+
+    public function agreeToChange(Request $request, string $change, MoneyChanges $changes): RedirectResponse
+    {
+        $this->allow($request, Ability::AgreeToMoneyChange);
+        $changes->agree(MoneyChange::query()->findOrFail($change), $this->me($request));
+
+        return to_route('centre.bills')->with('message', $this->done('You said yes', 'The new account starts in 24 hours. Until then you can still stop it.'));
+    }
+
+    public function stopChange(Request $request, string $change, MoneyChanges $changes): RedirectResponse
+    {
+        $this->allow($request, Ability::AgreeToMoneyChange);
+        $changes->stop(MoneyChange::query()->findOrFail($change), $this->me($request));
+
+        return to_route('centre.bills')->with('message', $this->done('The change is stopped', 'The old account stays. Did nobody expect this? Look at your team, and call us.'));
     }
 
     public function messages(Request $request, MessageReport $report): Response

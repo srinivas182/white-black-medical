@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -46,6 +46,14 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'bill.made': { icon: ReceiptText, area: 'day', say: (d) => `made bill ${d.number} of ${d.amount} for ${d.person}` },
     'bill.cancelled': { icon: FileX2, area: 'store', say: (d) => `cancelled bill ${d.number} of ${d.person} with credit note ${d.note}` },
     'bill.settings': { icon: Settings, area: 'setup', say: (d) => `changed on bills: ${d.what}` },
+    'money.change_asked': { icon: Landmark, area: 'store', say: (d) => `asked to change ${d.what}` },
+    'money.change_agreed': { icon: Landmark, area: 'support', say: (d) => `said yes to changing ${d.what}` },
+    'money.change_stopped': { icon: Landmark, area: 'store', say: (d) => `stopped the change of ${d.what}` },
+    'money.change_done': { icon: Landmark, area: 'money', say: (d) => `started the change of ${d.what}` },
+    'package.bought': { icon: Package, area: 'money', say: (d) => `bought ${d.what}` },
+    'package.stopped': { icon: Package, area: 'control', say: (d) => `stopped ${d.what}, open until ${d.until}` },
+    'package.wished': { icon: Package, area: 'day', say: (d) => `asked for ${d.what}` },
+    'package.account': { icon: Package, area: 'setup', say: () => 'changed what stands on invoices to this centre' },
     'payment.received': { icon: Banknote, area: 'money', say: (d) => `wrote down ${d.amount} by ${d.way} for bill ${d.number}` },
     'payment.online': { icon: Globe, area: 'money', say: (d) => `received ${d.amount} online for bill ${d.number}` },
     'payment.online_back': { icon: Undo2, area: 'store', say: (d) => `gave ${d.amount} back online for bill ${d.number}` },

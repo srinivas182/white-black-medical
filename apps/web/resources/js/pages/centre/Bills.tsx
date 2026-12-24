@@ -5,6 +5,7 @@ import { BillList, type BillLine } from '@/kit/BillList';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { money } from '@/kit/money';
+import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
 import type { CentreFrame } from '@/kit/page';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field } from '@/kit/ui';
@@ -12,7 +13,7 @@ import { Button, Card, Field } from '@/kit/ui';
 interface Waiting { id: string; patient: string; asker: string; discount: string; reason: string; total: number }
 interface Refund { id: string; amount: number; reason: string; asker: string; bill: string; number: number; patient: string }
 interface Props extends CentreFrame {
-    refunds: Refund[];
+    refunds: Refund[]; changes: MoneyChange[];
     bills: BillLine[]; waiting: Waiting[]; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
     numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
 }
@@ -35,7 +36,7 @@ function SettingsForm({ settings, onDone }: { settings: NonNullable<Props['setti
     );
 }
 
-export default function Bills({ bills, waiting, refunds, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
+export default function Bills({ bills, waiting, refunds, changes, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
     const [setting, setSetting] = useState(() => new URLSearchParams(window.location.search).has('settings'));
     const [busy, setBusy] = useState(false);
     const answer = (id: string, yes: boolean) => router.post(`/centre/discounts/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
@@ -53,6 +54,7 @@ export default function Bills({ bills, waiting, refunds, onlyOpen, mayApprove, s
                     {frame.can.makeBills && <Button icon={UserRound} onClick={() => router.visit('/centre/patients')}>Choose a patient</Button>}
                 </div>
             </section>
+            <MoneyChanges changes={changes} />
             {waiting.length > 0 && (
                 <Card title="Waiting for a yes" note={mayApprove ? 'The bill is made when you agree' : 'The owner or practice manager decides'} className="mt-4">
                     <ul className="grid gap-2.5">

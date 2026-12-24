@@ -53,4 +53,8 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 47 | Card numbers are stolen from us | They never reach us. The patient types them on the page of the service | Built |
 | 48 | Staff send money back to themselves | It can only go back to the card it came from, needs the owner or practice manager, never more than was paid | Built |
 | 49 | Money of patients goes to HQ or to a wrong page | HQ has no card for it. Only pages of the service itself are opened | Built, tested |
-| 50 | Somebody with the sign-in of the owner changes the payment account, and the money goes to a stranger | Second step at sign-in, and the change is in the log | **Still to build before real money:** two people and a waiting time, decision 0002 |
+| 50 | Somebody with the sign-in of the owner changes the payment account, and the money goes to a stranger | A second person says yes, then 24 hours. Alone 72 hours. A message to everybody who can stop it | Built, tested. The very first account starts at once |
+| 51 | A centre uses a module it has not paid for | The server checks the package at every request, not only the menu | Built, tested |
+| 52 | HQ learns who works in a centre through billing | Only the number of doctors leaves the centre | Built, tested |
+| 53 | A centre reads the invoice of another centre | Found only together with the own centre. Names and lines are locked | Built, tested |
+| 54 | An HQ person changes the bank details of HQ | Only the super admin, and it is in the log | Partly: a second person is still to build |

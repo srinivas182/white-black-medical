@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Connections;
 
 use App\Messages\Letter;
+use App\Packages\Modules;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 
 /** Finds, saves and tests connections: those of HQ, or those of the current centre. */
 final readonly class Connections
 {
-    public function __construct(private Catalogue $catalogue, private CentreContext $context) {}
+    public function __construct(private Catalogue $catalogue, private CentreContext $context, private Modules $modules) {}
 
     /** The own connection of the centre comes first. After that the one HQ shares. */
     public function ready(string $kind): ?Connection
@@ -27,11 +28,42 @@ final readonly class Connections
     /** Online payment: only the own account of the centre, and only after a test that worked. */
     public function forPayments(): ?CentreConnection
     {
-        return $this->context->currentCentreId() === null ? null : CentreConnection::query()->where(['kind' => 'online', 'active' => true, 'test_ok' => true])->first();
+        return $this->context->currentCentreId() === null || ! $this->modules->open('online') ? null : CentreConnection::query()->where(['kind' => 'online', 'active' => true, 'test_ok' => true])->first();
     }
 
     /** @param  array<string, mixed>  $typed  An empty secret keeps the old one. */
     public function save(string $kind, string $service, array $typed): Connection
+    {
+        $values = ['service' => $service, 'keys' => $this->keys($kind, $service, $typed), 'active' => true, 'tested_at' => null, 'test_ok' => null, 'test_note' => null];
+
+        return $this->context->currentCentreId() === null
+            ? HqConnection::query()->updateOrCreate(['kind' => $kind], $values)
+            : CentreConnection::query()->updateOrCreate(['kind' => $kind], $values);
+    }
+
+    /**
+     * Would this send the money of patients to another account? Another service or another secret can.
+     *
+     * @param  array<string, mixed>  $typed
+     */
+    public function movesMoney(string $kind, string $service, array $typed): bool
+    {
+        if ($kind !== 'online') {
+            return false;
+        }
+
+        $secrets = array_filter($this->catalogue->offer($kind, $service)['fields'], fn (array $f): bool => $f['secret'] && trim((string) ($typed[$f['key']] ?? '')) !== '');
+
+        return $this->own($kind)?->service !== $service || $secrets !== [];
+    }
+
+    /**
+     * What was typed, with the kept secrets filled in.
+     *
+     * @param  array<string, mixed>  $typed
+     * @return array<string, string>
+     */
+    public function keys(string $kind, string $service, array $typed): array
     {
         $offer = $this->catalogue->offer($kind, $service);
         $old = $this->own($kind);
@@ -47,11 +79,7 @@ final readonly class Connections
             }
         }
 
-        $values = ['service' => $service, 'keys' => $keys, 'active' => true, 'tested_at' => null, 'test_ok' => null, 'test_note' => null];
-
-        return $this->context->currentCentreId() === null
-            ? HqConnection::query()->updateOrCreate(['kind' => $kind], $values)
-            : CentreConnection::query()->updateOrCreate(['kind' => $kind], $values);
+        return $keys;
     }
 
     public function own(string $kind): ?Connection
@@ -85,7 +113,7 @@ final readonly class Connections
             $c = $this->own($kind['kind']);
             $offer = $c === null ? null : $this->catalogue->offer($c->kind, $c->service);
 
-            return [...$kind, 'shared' => $c === null && $this->ready($kind['kind']) !== null, 'connected' => $offer === null ? null : [
+            return [...$kind, 'closed' => $kind['kind'] === 'online' && ! $this->modules->open('online'), 'shared' => $c === null && $this->ready($kind['kind']) !== null, 'connected' => $offer === null ? null : [
                 'service' => $c->service, 'title' => $offer['title'], 'active' => $c->active, 'shares' => $c instanceof HqConnection && $c->shared,
                 'values' => collect($offer['fields'])->mapWithKeys(fn (array $f): array => [$f['key'] => $f['secret'] ? '' : ($c->keys[$f['key']] ?? '')])->all(),
                 'testedAt' => $c->tested_at?->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,

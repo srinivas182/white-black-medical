@@ -6,7 +6,7 @@ import { Button, Card, Choice, Field, IconBox, Pill } from './ui';
 
 interface Offer { key: string; title: string; fields: { key: string; label: string; secret: boolean; optional?: boolean }[] }
 export interface ConnectionKind {
-    kind: string; title: string; what: string; services: Offer[]; shared: boolean;
+    kind: string; title: string; what: string; services: Offer[]; shared: boolean; closed: boolean;
     connected: { service: string; title: string; active: boolean; shares: boolean; values: Record<string, string>; testedAt: string | null; testOk: boolean | null; testNote: string | null; practice: boolean; hook: { address: string; word: string | null } | null } | null;
 }
 
@@ -58,7 +58,7 @@ export function ConnectionCards({ connections, base, canShare = false }: { conne
                         {!on && c.shared && <p className="mt-2 text-mute">HQ sends for you. Connect your own to use your own name and number.</p>}
                         {on?.practice && <p className="mt-2 rounded-2xl bg-[#fff1cf] p-3">Practice keys: no real money moves.</p>}
                         {on?.testedAt && <p className="mt-2 text-mute">Last test {on.testedAt}{on.testNote && `: ${on.testNote}`}</p>}
-                        {open === c.kind ? <Connect c={c} base={base} onDone={() => setOpen(null)} /> : (
+                        {c.closed ? <Button quiet className="mt-4 w-full" onClick={() => router.visit('/centre/package')}>Not in your package. Look at add-ons</Button> : open === c.kind ? <Connect c={c} base={base} onDone={() => setOpen(null)} /> : (
                             <div className="mt-4 grid gap-2.5">
                                 {on && on.active && c.kind === 'email' && <Field label="Send the test to" htmlFor="test-email"><input id="test-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.co.za" /></Field>}
                                 {on?.active && <Button icon={PlugZap} disabled={busy === c.kind} onClick={() => send(c.kind, 'test', c.kind === 'email' ? { email } : {})} aria-label={`Test ${c.title}`}>{busy === c.kind ? 'One moment' : c.kind === 'online' ? 'Test the keys' : 'Send a test to me'}</Button>}

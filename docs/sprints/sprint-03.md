@@ -10,7 +10,7 @@ Started 24 December 2026. Five parts, each its own pull request.
 | 2 | Diary: doctors, rooms, move and cancel, waiting list, reminders | **Done** |
 | 3 | Cash-up per person at the end of a shift | **Done** |
 | 4 | Online payment straight to the centre, refund with approval | **Done**, with a test service |
-| 5 | Packages and add-ons sold by HQ, invoice to the centre | Next |
+| 5 | Packages and add-ons sold by HQ, invoice to the centre | **Done** |
 
 **Finished when** a failed WhatsApp goes out by SMS within 2 minutes.
 
@@ -144,7 +144,7 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 
 **Limits:** one service. The whole open amount only, no part payments online. Money that is given back opens the bill again: for a wrong bill, cancel it first. The fee of the service is not shown. No instalments. A payment that is disputed at the bank is not read.
 
-**Open from decision 0002, needed before real money:** a change of the payment account or the bank details needs two people and a waiting time. Today the owner can change it alone, and it is only in the log. The logo on the payment page comes with the own look in sprint 4.
+**Closed in part 5:** a change of the payment account or the bank details needs two people and a waiting time. The logo on the payment page comes with the own look in sprint 4.
 
 ## Leaders, part 4
 From public pages, 24 December 2026. We have not used these products ourselves.
@@ -157,3 +157,46 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 We found no public page of them about a refund with a yes inside the program.
 
 **Our score, own judgement, minimum 9:** easy for the patient 9, privacy of the link 9, a payment is written once 9 in tests, refund with a yes 9 in tests, look 9, choice of services **6, below our minimum**: a second service when the owner has decided which one. All of it is **not proven** with a real service.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| What is charged | Per doctor for Solo GP and Medical centre, per site, per bed. Other staff free. Add-ons per centre | Per user: a centre then shares sign-ins to save money |
+| Prices | Set by HQ from a day on. Until then an example from `packages.json`, marked on every screen. No real invoice with an example | A price in the code |
+| New price | 30 days of notice | At once: unfair |
+| Add-on in the middle of a month | Opens at once, the rest of the month is free | Part-month sums: hard to explain |
+| Stopping | Open until the month ends, nothing is deleted | At once |
+| Who buys | The owner. The practice manager can ask | Everybody |
+| First invoice | Only after HQ has chosen a first month with the centre | From the day of opening: the pilot would be billed |
+| What HQ learns | The number of doctors | Names: not needed |
+| A module that is not built | Shown as "Coming later", cannot be sold | Sell it early |
+| Centre that pays late | Shown as late, nothing is closed | Close add-ons: **a decision of the owner is still open** |
+| New account for patients' money | Yes by a second person, then 24 hours. Nobody else there: 72 hours. Everybody who can stop it gets a message. New keys are tested first | Only a password: not enough against a stolen sign-in |
+
+## Part 5
+**HQ:** prices and contents of packages, add-ons, first month and beds per centre, change of a package, invoices each morning or by a button, payments by bank transfer written down, undo, credit note, print, numbers and a chart. Super admin sets prices, finance handles invoices. **Centre:** the page Package with what is open, what can be added and for how much, the sum of the next month, invoices to print. A closed module disappears from the menu and is refused by the server, in the care app too.
+**Protection of the account:** old account goes on until the change starts, each owner or practice manager can stop it until the last moment.
+
+**Run it:** the scheduler makes invoices at 06:00 and starts agreed changes every five minutes.
+
+**Database:** hq_prices, hq_package_modules, hq_company, centre_accounts, centre_addons, hq_invoices, hq_invoice_payments (HQ side, nothing about patients); money_changes and addon_wishes per centre. Invoices, payments and prices cannot be changed, the database refuses it.
+
+**API v1:** nothing changed. `can` follows the package by itself.
+
+**Limits:** centres pay HQ by bank transfer only, written down by hand. No reminder for a late invoice. No yearly price, no discount, no trial with an end day. HQ creates no new kind of package yet, it changes the four that exist. The bank details of HQ itself can be changed by one super admin. The very first payment account of a centre starts at once.
+
+## Leaders, part 5
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Cliniko | [Price by number of practitioners, all functions in each step](https://pabau.com/blog/cliniko-pricing/) | Simpler to understand than packages with add-ons. We show the sum before anything is bought |
+| Healthbridge (SA) | [No public prices, extras such as online booking and telehealth cost more](https://pabau.com/blog/healthbridge-pricing/), as a competitor writes | We show each price inside the app |
+| GoodX (SA) | [Price by diary and user](https://www.capterra.co.za/software/1039417/goodx), as Capterra writes | Our staff who are not doctors are free |
+
+**Our score, own judgement, minimum 9:** clear price before buying 9, fair rules 9, protection of the account 9, look 9, numbers and charts 9, collecting the money for HQ **7, below our minimum**: reminders and payment online to HQ come when the owner has a payment service. Real prices, VAT words and the agreement are **not proven**: owner, accountant and lawyer.
+
+## Sprint 3 as a whole
+**Finished when** a failed WhatsApp goes out by SMS within 2 minutes: true in tests, **not proven** with real services.
+
+Below our minimum of 9 at the end of the sprint: own texts of a centre (5), choice of payment services (6), bank deposits and printing of the cash-up (7), collecting the money for HQ (7), filling a freed time by itself (8).

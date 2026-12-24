@@ -25,6 +25,9 @@ enum Ability
     case PlanDiary;
     case SeeMessages;
     case ManageConnections;
+    case AgreeToMoneyChange;
+    case BuyPackage;
+    case AskForPackage;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -33,12 +36,21 @@ enum Ability
         'allied-health-therapist', 'counsellor-psychologist-or-social-worker', 'community-health-worker',
     ];
 
+    /** The module this belongs to. Null: every package has it. */
+    public function module(): ?string
+    {
+        return match ($this) {
+            self::SeeDiary, self::BookVisits, self::PlanDiary => 'diary',
+            default => null,
+        };
+    }
+
     /** @param  list<string>  $roles */
     public function allowed(array $roles): bool
     {
         return array_intersect($roles, match ($this) {
-            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
-            self::SetBills, self::ManageConnections => ['centre-owner'],
+            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
+            self::SetBills, self::ManageConnections, self::BuyPackage => ['centre-owner'],
             self::SeeAllDrawers => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
