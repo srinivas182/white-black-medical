@@ -10,7 +10,8 @@
     "./visit": "./src/visit.ts",
     "./queue": "./src/queue.ts",
     "./drawer": "./src/drawer.ts",
-    "./sms": "./src/sms.ts"
+    "./sms": "./src/sms.ts",
+    "./vitals": "./src/vitals.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -9,5 +9,5 @@ export interface CentreFrame {
     centre: { name: string; package: string };
     look: OwnLook;
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; care: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean };
 }

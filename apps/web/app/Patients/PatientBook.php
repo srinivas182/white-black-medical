@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Patients;
 
-use App\Activity\Activity;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Identity\Phone;
@@ -16,8 +15,6 @@ use Illuminate\Support\Facades\DB;
 /** The patients of the current centre: register, correct, find, open. */
 final readonly class PatientBook
 {
-    private const int QUIET_MINUTES = 10;
-
     public function __construct(private SearchMarks $marks, private ActivityLog $log, private CentreContext $context) {}
 
     /** @param  list<string>  $notSame  Patients that were shown as a possible double, and are somebody else. */
@@ -66,11 +63,7 @@ final readonly class PatientBook
     public function open(string $id, StaffMember $by): Patient
     {
         $patient = Patient::query()->findOrFail($id);
-        $justNow = Activity::query()->where(['patient_id' => $id, 'staff_member_id' => $by->id, 'action' => 'patient.opened'])->where('created_at', '>', now()->subMinutes(self::QUIET_MINUTES))->exists();
-
-        if (! $justNow) {
-            $this->log->centre($by, 'patient.opened', ['person' => $patient->name()], patientId: $id);
-        }
+        $this->log->centreOnce($by, 'patient.opened', ['person' => $patient->name()], $id);
 
         return $patient;
     }

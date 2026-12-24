@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\RoleBook;
+use App\Activity\ActivityLog;
+use App\Care\Measures;
+use App\Care\WarningLevels;
 use App\Connections\Catalogue;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
@@ -43,6 +46,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(CodeSender::class, MessageCodeSender::class);
         $this->app->singleton(Templates::class, fn (): Templates => new Templates(base_path('../../packages/domain/messages.json')));
         $this->app->singleton(PrivateWords::class, fn (): PrivateWords => new PrivateWords(base_path('../../packages/domain/private-words.json')));
+        $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
+        $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.

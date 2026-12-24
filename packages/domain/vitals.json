@@ -1,0 +1,16 @@
+{
+  "about": "What can be measured. min and max only catch typing mistakes: a value inside them can still be dangerous. Warning levels stand in warning-levels.json.",
+  "measures": [
+    { "key": "systolic", "title": "Blood pressure, upper", "short": "Upper", "unit": "mmHg", "min": 40, "max": 300, "decimals": 0 },
+    { "key": "diastolic", "title": "Blood pressure, lower", "short": "Lower", "unit": "mmHg", "min": 20, "max": 200, "decimals": 0 },
+    { "key": "pulse", "title": "Pulse", "short": "Pulse", "unit": "a minute", "min": 20, "max": 300, "decimals": 0 },
+    { "key": "breaths", "title": "Breaths", "short": "Breaths", "unit": "a minute", "min": 3, "max": 120, "decimals": 0 },
+    { "key": "temperature", "title": "Temperature", "short": "Temperature", "unit": "°C", "min": 25, "max": 45, "decimals": 1 },
+    { "key": "oxygen", "title": "Oxygen", "short": "Oxygen", "unit": "%", "min": 40, "max": 100, "decimals": 0 },
+    { "key": "sugar", "title": "Blood sugar", "short": "Sugar", "unit": "mmol/L", "min": 0.5, "max": 60, "decimals": 1 },
+    { "key": "pain", "title": "Pain", "short": "Pain", "unit": "0 to 10", "min": 0, "max": 10, "decimals": 0 },
+    { "key": "weight", "title": "Weight", "short": "Weight", "unit": "kg", "min": 0.3, "max": 400, "decimals": 1 },
+    { "key": "height", "title": "Height", "short": "Height", "unit": "cm", "min": 25, "max": 250, "decimals": 0 }
+  ],
+  "awake": { "alert": "Awake", "confused": "New confusion", "voice": "Reacts to voice", "pain": "Reacts to pain", "none": "No reaction" }
+}

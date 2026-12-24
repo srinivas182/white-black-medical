@@ -1,7 +1,7 @@
 import { ApiError, type Message, type VisitStep } from '@bwm/api';
 import { healthQuestions, visitStates, visitSteps, type Health } from '@bwm/domain/visit';
 import { Button, Card, Field, Panel, Screen, T, useLoad, useSession, visitLooks } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, IdCard, ReceiptText } from '@bwm/mobile/icons';
+import { Ban, CalendarClock, CalendarDays, HeartPulse, IdCard, ReceiptText } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -56,6 +56,7 @@ function Open({ id, done }: { id: string; done?: string }) {
                             <Button quiet label="Keep it" onPress={() => setCancelling(false)} />
                         </Card>
                     )}
+                    {home.can.care && <Button quiet icon={HeartPulse} label="Vitals and treatment" onPress={() => router.push({ pathname: '/care', params: { patient: v.patientId } })} />}
                     {v.unchecked && <Card title="Check who this is" note="Booked online. Nobody has looked at an ID yet."><Button icon={IdCard} label="Check now" onPress={() => router.push({ pathname: '/patient', params: { id: v.patientId } })} /></Card>}
                     {data.form?.filled && <Card title="Written by the patient" note={data.form.health ? 'Before the visit. Ask again before you rely on it.' : 'The doctor or nurse can read it.'}>{data.form.health && (Object.keys(healthQuestions) as (keyof Health)[]).map((k) => <View key={k} accessible><T look="mute">{healthQuestions[k].title}</T><T look="strong">{data.form!.health![k] || 'Left empty. Please ask.'}</T></View>)}</Card>}
                     <Card title="Details">{rows.filter(([, t]) => t).map(([k, t]) => <View key={k} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 14 }}><T look="mute">{k}</T><T look="strong">{t}</T></View>)}</Card>

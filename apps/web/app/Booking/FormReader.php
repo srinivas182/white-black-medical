@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Booking;
 
 use App\Access\Ability;
-use App\Activity\Activity;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Diary\Visit;
@@ -24,9 +23,7 @@ final readonly class FormReader
             return ['filled' => $form !== null, 'health' => null];
         }
 
-        if (! Activity::query()->where(['patient_id' => $visit->patient_id, 'staff_member_id' => $by->id, 'action' => 'patient.form_read'])->where('created_at', '>', now()->subMinutes(10))->exists()) {
-            $this->log->centre($by, 'patient.form_read', ['person' => $visit->patient->name()], patientId: $visit->patient_id);
-        }
+        $this->log->centreOnce($by, 'patient.form_read', ['person' => $visit->patient->name()], $visit->patient_id);
 
         return ['filled' => true, 'health' => $form->health];
     }

@@ -17,6 +17,7 @@ use App\Bills\Payment;
 use App\Bills\PayWay;
 use App\Bills\SafeMove;
 use App\Booking\BookingPlanner;
+use App\Care\VitalSigns;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
@@ -119,6 +120,8 @@ final class MakeDemoCentre extends Command
             $patient->forceFill(['created_at' => now()->subDays($daysAgo)])->saveQuietly();
 
             $this->visits($patient, $i, $country, $owner);
+
+            $this->vitals($patient, $i, $country);
 
             // Bills cannot be moved to another day, so all of them are of today.
             if ($i < 4) {
@@ -230,6 +233,23 @@ final class MakeDemoCentre extends Command
                 $place = app(QueueBook::class)->give($visit, $country, false, false);
                 $state === 'inside' && $place->update(['called_at' => $visit->inside_at, 'room_id' => Room::query()->where('name', 'Room 1')->value('id')]);
             }
+        }
+    }
+
+    /** Made-up values of the last months for two patients. */
+    private function vitals(Patient $patient, int $i, Country $country): void
+    {
+        $nurse = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('nurse', $m->roles, true));
+        $sets = [
+            [[150, 158, 96, 84, 92.4, 7.9], [118, 152, 94, 80, 91.1, 7.4], [90, 149, 92, 82, 90.2, 7.1], [55, 146, 90, 78, 89.0, 6.8], [28, 141, 88, 76, 88.1, 6.6], [6, 138, 86, 74, 87.6, 6.4]],
+            [[60, 122, 78, 70, 68.0, 5.2], [6, 119, 76, 72, 67.4, 5.4]],
+        ][$i] ?? [];
+
+        foreach ($sets as [$ago, $upper, $lower, $pulse, $weight, $sugar]) {
+            VitalSigns::create([
+                'patient_id' => $patient->id, 'taken_by' => $nurse->id, 'taken_at' => $country->today()->subDays($ago)->setTime(9, 12)->utc(), 'key' => (string) str()->uuid(),
+                'values' => ['systolic' => $upper, 'diastolic' => $lower, 'pulse' => $pulse, 'breaths' => 16, 'temperature' => 36.6, 'oxygen' => 98, 'sugar' => $sugar, 'weight' => $weight, 'awake' => 'alert'],
+            ]);
         }
     }
 

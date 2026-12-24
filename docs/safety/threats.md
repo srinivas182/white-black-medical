@@ -83,3 +83,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 77 | An own text sends people to a false page | No web address in own texts, only our link | Built, tested |
 | 78 | An own text weakens a warning about money or a sign-in code | These texts cannot be changed | Built, tested |
 | 79 | Nobody can read the page in the colour of the centre | 4.5 to 1, checked on the page and on the server. Other tones are made from it and tested with 400 colours | Built, tested |
+| 80 | A warning sign is wrong, and somebody trusts it | Off until a named doctor approved exactly these numbers. One change ends the approval. Never a diagnosis, never a total | Built, tested. **No doctor has approved anything yet** |
+| 81 | No sign is read as "all is well" | The page says that it is not so, and says when signs are off or do not fit: children, pregnancy, no answer | Built, tested |
+| 82 | HQ approves without a doctor | Name, HPCSA number and place of the signed paper are kept with the name of who typed it | Partly: the system cannot check the paper |
+| 83 | A wrong key or the wrong patient | Impossible values are stopped, a jump in weight is asked again, name, age and birth date stand on top, a line can be taken out | Built, tested. A possible but wrong value is not found |
+| 84 | Somebody hides a mistake in care | Only new lines, with name and reason. The database refuses a change | Built, tested |
+| 85 | The desk learns values or treatments | Page and API are closed for them, the log names no values. Services on a bill can be seen | Built, tested |
+| 86 | Values get lost when two files are put together | They are found through the old file | Built, tested |
+| 87 | We use a medical scale without the right to | Source and licence are looked at before use. The South African Triage Scale is not in the code | A lawyer must confirm NEWS2 |

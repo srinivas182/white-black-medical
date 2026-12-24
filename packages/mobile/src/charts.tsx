@@ -1,6 +1,7 @@
 import { chart, ink } from '@bwm/design';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { T } from './parts';
 
 /** Compare a few named things. The value stands beside every bar. */
@@ -33,6 +34,33 @@ export function Columns({ labels, values, name }: { labels: string[]; values: nu
                 ))}
             </View>
             <View style={{ flexDirection: 'row' }}>{labels.map((l, i) => <T key={`${l}${i}`} look="mute" maxFontSizeMultiplier={1.2} style={{ flex: 1, textAlign: 'center', fontSize: 14 }}>{l}</T>)}</View>
+        </View>
+    );
+}
+
+/** Change over time, up to two lines. Touch a point to read it; the newest is read out at first. */
+export function Trend({ labels, lines, names, from, format }: { labels: string[]; lines: number[][]; names: string[]; from: number; format: (n: number) => string }) {
+    const [at, setAt] = useState(labels.length - 1);
+    const [width, setWidth] = useState(300);
+    const [H, edge] = [170, 14];
+    const top = Math.max(...lines.flat());
+    const x = (i: number) => (width / labels.length) * (i + 0.5);
+    const y = (v: number) => edge + (H - 2 * edge) * (1 - (v - from) / Math.max(1, top - from));
+    return (
+        <View style={{ gap: 8 }}>
+            <View accessibilityLiveRegion="polite" style={{ gap: 3 }}>
+                <T look="mute">{labels[at]}</T>
+                {lines.map((l, k) => <View key={names[k]} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: chart[k] }} /><T>{names[k]}</T><T look="head">{format(l[at] ?? 0)}</T></View>)}
+            </View>
+            <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: H, borderBottomWidth: 1, borderColor: ink.line }}>
+                <Svg width={width} height={H} style={{ position: 'absolute' }}>
+                    <Line x1={x(at)} x2={x(at)} y1={0} y2={H} stroke={ink.line} strokeWidth={2} />
+                    {lines.map((l, k) => <Path key={names[k]} d={l.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join('')} fill="none" stroke={chart[k]} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />)}
+                    {lines.map((l, k) => <Circle key={names[k]} cx={x(at)} cy={y(l[at] ?? from)} r={6} fill={chart[k]} stroke="#fff" strokeWidth={2} />)}
+                </Svg>
+                <View style={{ flexDirection: 'row', height: H }}>{labels.map((l, i) => <Pressable key={l} accessibilityRole="button" accessibilityState={{ selected: i === at }} accessibilityLabel={`${l}: ${lines.map((v, k) => `${names[k]} ${format(v[i] ?? 0)}`).join(', ')}`} onPress={() => setAt(i)} style={{ flex: 1 }} />)}</View>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T look="mute">{labels[0]}</T><T look="mute">{labels.at(-1)}</T></View>
         </View>
     );
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\BillsController;
+use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
@@ -74,6 +75,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/check', [PatientsController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [PatientsController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::get('/patients/{patient}/care', [CareController::class, 'index'])->whereUuid('patient');
+            Route::post('/patients/{patient}/vitals', [CareController::class, 'measure'])->whereUuid('patient');
+            Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);
+            Route::post('/patients/{patient}/treatments', [CareController::class, 'treat'])->whereUuid('patient');
+            Route::put('/patients/{patient}/urgency', [CareController::class, 'urgency'])->whereUuid('patient');
             Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);
             Route::post('/cash', [DrawersController::class, 'start']);

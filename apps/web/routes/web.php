@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BillsController;
+use App\Http\Controllers\Centre\CareController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
 use App\Http\Controllers\Centre\HomeController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\InvoicesController;
+use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
@@ -137,6 +139,12 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/queue/{place}/urgency', [QueueController::class, 'urgency'])->whereUuid('place');
             Route::get('/patients/{patient}/walk-in', [QueueController::class, 'create'])->whereUuid('patient');
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
+            Route::get('/patients/{patient}/care', [CareController::class, 'index'])->whereUuid('patient')->name('care');
+            Route::post('/patients/{patient}/vitals', [CareController::class, 'measure'])->whereUuid('patient');
+            Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);
+            Route::post('/patients/{patient}/treatments', [CareController::class, 'treat'])->whereUuid('patient');
+            Route::post('/patients/{patient}/treatments/{treatment}/undo', [CareController::class, 'undo'])->whereUuid(['patient', 'treatment']);
+            Route::put('/patients/{patient}/urgency', [CareController::class, 'urgency'])->whereUuid('patient');
             Route::get('/cash', [DrawersController::class, 'index'])->name('cash');
             Route::post('/cash', [DrawersController::class, 'start']);
             Route::get('/income', [IncomeController::class, 'index'])->name('income');
@@ -225,6 +233,9 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/connections/{kind}/test', [HqSettings::class, 'test'])->whereAlpha('kind')->middleware('throttle:10,60');
             Route::post('/settings/connections/{kind}/turn', [HqSettings::class, 'turn'])->whereAlpha('kind');
             Route::post('/settings/connections/{kind}/share', [HqSettings::class, 'share'])->whereAlpha('kind');
+            Route::get('/settings/levels', [LevelsController::class, 'index'])->name('levels');
+            Route::post('/settings/levels', [LevelsController::class, 'approve']);
+            Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
             Route::post('/settings/launch/{check}', [HqSettings::class, 'launch'])->whereAlpha('check');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
             Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');

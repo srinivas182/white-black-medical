@@ -1,3 +1,4 @@
+import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { Urgency } from '@bwm/domain/queue';
 import type { Health, VisitState } from '@bwm/domain/visit';
@@ -23,7 +24,7 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -122,6 +123,14 @@ export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | nul
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
 export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
+export interface CarePage {
+    patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean; asksPregnancy: boolean };
+    visit: { id: string; state: VisitState; /** The bill is made already. */ billed: boolean } | null; told: Health | null; place: { id: string; number: number; urgency: Urgency; because: string | null } | null;
+    sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: { on: boolean; words: Record<string, string>; fromAge: number; source: string };
+}
+/** Values as they were typed: 36,8 and 36.8 both work. */
+export type NewVitals = Partial<Record<MeasureKey | 'awake' | 'pregnant' | 'note' | 'time' | 'why', string>> & { key: string; sure?: boolean; taken_out?: boolean };
+export interface NewTreatment { key: string; service?: string; what: string; items: { name: string; count: string; batch: string }[] }
 export interface BookingPlace { id: string; name: string; town: string; logo?: string | null }
 export interface MyBooking {
     centre: BookingPlace & { phone: string; look?: OwnLook }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
@@ -241,6 +250,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
         stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
         cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),
+        care: (centre: string, patient: string) => call<CarePage>('GET', `/centres/${centre}/patients/${patient}/care`),
+        measure: (centre: string, patient: string, vitals: NewVitals, corrects?: string) => call<CarePage>('POST', `/centres/${centre}/patients/${patient}/vitals${corrects ? `/${corrects}/correct` : ''}`, vitals),
+        treat: (centre: string, patient: string, treatment: NewTreatment) => call<CarePage & { /** What to know about the bill. */ words: string }>('POST', `/centres/${centre}/patients/${patient}/treatments`, treatment),
+        setUrgentHere: (centre: string, patient: string, urgency: Urgency, because: string) => call<CarePage>('PUT', `/centres/${centre}/patients/${patient}/urgency`, { urgency, because }),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),
         startDrawer: (centre: string, amount: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash`, { amount }),

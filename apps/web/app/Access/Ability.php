@@ -26,6 +26,7 @@ enum Ability
     case BookVisits;
     case PlanDiary;
     case ReadVisitForms;
+    case GiveCare;
     case SeeQueue;
     case ConnectScreens;
     case SeeMessages;
@@ -63,7 +64,7 @@ enum Ability
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
             self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
-            self::ReadVisitForms => self::CARE,
+            self::ReadVisitForms, self::GiveCare => self::CARE,
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];
