@@ -67,3 +67,8 @@ export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
 export { default as Siren } from 'lucide-react-native/icons/siren';
 export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
 export { default as Phone } from 'lucide-react-native/icons/phone';
+export { default as Activity } from 'lucide-react-native/icons/activity';
+export { default as Syringe } from 'lucide-react-native/icons/syringe';
+export { default as Thermometer } from 'lucide-react-native/icons/thermometer';
+export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-exclamation-point';
+export { default as Wind } from 'lucide-react-native/icons/wind';

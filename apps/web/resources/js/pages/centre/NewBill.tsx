@@ -9,7 +9,7 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 
 type Payer = 'cash' | 'medical_aid';
 interface Props extends CentreFrame {
-    visit: { id: string; service: string; person: string } | null;
+    visit: { id: string; service: string; person: string; /** Written down by the care team in this visit. */ done: Record<string, number> } | null;
     patient: { id: string; name: string; number: number; payer: Payer; medicalAid: string | null };
     doctors: { id: string; name: string }[];
     services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
@@ -17,7 +17,7 @@ interface Props extends CentreFrame {
 }
 
 export default function NewBill({ visit, patient, doctors, services, freeDiscount, addressAbove, ...frame }: Props) {
-    const [count, setCount] = useState<Record<string, number>>(visit ? { [visit.service]: 1 } : {});
+    const [count, setCount] = useState<Record<string, number>>(visit ? { [visit.service]: 1, ...visit.done } : {});
     const form = useForm({ key: newKey(), payer: patient.payer, doctor: visit?.person ?? doctors.find((d) => d.id === frame.me.id)?.id ?? (doctors.length === 1 ? doctors[0]!.id : ''), discount: '', reason: '', bill_to: '' });
     const { data, errors } = form;
     const price = (s: Props['services'][number]) => s.prices[data.payer][data.doctor] ?? s.prices[data.payer][''] ?? null;
@@ -37,7 +37,7 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
     return (
         <CentreShell at="bills" title="Bills" frame={frame}>
             <form onSubmit={save} noValidate className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
-                <Card title={`Bill for ${patient.name}`} note={`File ${patient.number}. Tap what was done today.`} className="lg:p-7">
+                <Card title={`Bill for ${patient.name}`} note={`File ${patient.number}. ${visit && Object.keys(visit.done).length ? 'What the care team wrote down is filled in. Check it.' : 'Tap what was done today.'}`} className="lg:p-7">
                     <ul className="grid gap-2.5" aria-label="Services">
                         {services.map((s) => {
                             const p = price(s);

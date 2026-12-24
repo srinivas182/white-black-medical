@@ -401,3 +401,35 @@ test('care app: a patient without a workplace gets a kind answer', async ({ page
     await signIn(page, number());
     await expect(page.getByText('No workplace yet')).toBeVisible();
 });
+
+test('care app: measure, trend and treatment', async ({ page }) => {
+    test.setTimeout(90_000);
+    const phone = number();
+    const centre = `Vitals ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Patients' }).or(page.getByRole('button', { name: 'Patients', exact: true })).first().click();
+    await press(page, /Sipho Khumalo/);
+    await press(page, 'Vitals and treatment');
+    await expect(page.getByText('Over time')).toBeVisible();
+    await press(page, 'Measure');
+    await page.getByRole('textbox', { name: /^Temperature/ }).fill('99');
+    await press(page, 'Save and sign');
+    await expect(page.getByText('It must be between 25 and 45.').first()).toBeVisible();
+    await page.getByRole('textbox', { name: /^Temperature/ }).fill('37,1');
+    await shot(page, 'care-measure');
+    await press(page, 'Save and sign');
+    await expect(page.getByText('With your name and the time.')).toBeVisible();
+    await press(page, 'Treatment');
+    await press(page, 'Wound dressing');
+    await page.getByLabel('More about it').fill('Right knee');
+    await press(page, 'Save and sign');
+    await expect(page.getByText('Wound dressing: Right knee')).toBeVisible();
+    await shot(page, 'care-vitals');
+});

@@ -22,6 +22,17 @@ final class ActivityLog
         ]);
     }
 
+    /**
+     * For reading: several looks within ten minutes are one line.
+     *
+     * @param  array<string, string>  $details
+     */
+    public function centreOnce(StaffMember $by, string $action, array $details, string $patientId): void
+    {
+        $justNow = Activity::query()->where(['patient_id' => $patientId, 'staff_member_id' => $by->id, 'action' => $action])->where('created_at', '>', now()->subMinutes(10))->exists();
+        $justNow || $this->centre($by, $action, $details, patientId: $patientId);
+    }
+
     /** @param  array<string, string>  $details */
     public function hq(HqMember $by, string $action, array $details = []): void
     {

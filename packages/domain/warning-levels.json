@@ -1,0 +1,24 @@
+{
+  "key": "news2-single-values",
+  "version": "draft 1, December 2026",
+  "title": "Points for single values, from NEWS2",
+  "source": "Royal College of Physicians. National Early Warning Score (NEWS) 2. London: RCP, 2017.",
+  "link": "https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/",
+  "fromAge": 16,
+  "limits": [
+    "Only for people of 16 years and older, and not in pregnancy.",
+    "Made for hospitals in England. Nobody has shown yet that it fits a practice or clinic in South Africa.",
+    "Only single values. We never add the points up, so this is not a NEWS2 score.",
+    "For oxygen only scale 1. It is wrong for people with a lung illness whose oxygen is always low.",
+    "The words for the staff are ours, not from NEWS2. The doctor must approve them too."
+  ],
+  "words": { "1": "Outside", "2": "Outside", "3": "Far outside. Tell a doctor now" },
+  "bands": {
+    "breaths": [{ "to": 8, "points": 3 }, { "to": 11, "points": 1 }, { "to": 20, "points": 0 }, { "to": 24, "points": 2 }, { "to": null, "points": 3 }],
+    "oxygen": [{ "to": 91, "points": 3 }, { "to": 93, "points": 2 }, { "to": 95, "points": 1 }, { "to": null, "points": 0 }],
+    "systolic": [{ "to": 90, "points": 3 }, { "to": 100, "points": 2 }, { "to": 110, "points": 1 }, { "to": 219, "points": 0 }, { "to": null, "points": 3 }],
+    "pulse": [{ "to": 40, "points": 3 }, { "to": 50, "points": 1 }, { "to": 90, "points": 0 }, { "to": 110, "points": 1 }, { "to": 130, "points": 2 }, { "to": null, "points": 3 }],
+    "temperature": [{ "to": 35.0, "points": 3 }, { "to": 36.0, "points": 1 }, { "to": 38.0, "points": 0 }, { "to": 39.0, "points": 1 }, { "to": null, "points": 2 }]
+  },
+  "awake": { "alert": 0, "confused": 3, "voice": 3, "pain": 3, "none": 3 }
+}

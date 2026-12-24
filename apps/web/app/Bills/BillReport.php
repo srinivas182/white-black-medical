@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bills;
 
 use App\Access\RoleBook;
+use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -106,7 +107,7 @@ final readonly class BillReport
         $doctors = StaffMember::query()->where('status', '<>', 'stopped')->get()->filter(fn (StaffMember $m): bool => array_intersect($m->roles, $care) !== []);
 
         return [
-            'visit' => $visit === null ? null : ['id' => $visit->id, 'service' => $visit->service_id, 'person' => $visit->staff_member_id],
+            'visit' => $visit === null ? null : ['id' => $visit->id, 'service' => $visit->service_id, 'person' => $visit->staff_member_id, 'done' => (object) CareBook::servicesOf($visit->id)],
             'patient' => ['id' => $patient->id, 'name' => $patient->name(), 'number' => $patient->file_number, 'payer' => $patient->payer, 'medicalAid' => $patient->medical_aid['scheme'] ?? null],
             'doctors' => array_values($doctors->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all()),
             // Per service and payer: "" is the price of the centre, the rest is per doctor.

@@ -1,6 +1,6 @@
 import { visitSteps, type Health, type VisitState } from '@bwm/domain/visit';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, IdCard, Phone, ReceiptText, Send } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Phone, ReceiptText, Send } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
@@ -63,6 +63,7 @@ export default function Visit({ visit: v, form: told, mayBook, ...frame }: Centr
                 <Card title="Details"><dl className="grid gap-2.5">{rows.filter(([, t]) => t).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{t}</dd></div>)}</dl></Card>
                 <Card title="What else?">
                     <div className="grid gap-2.5">
+                        {frame.can.care && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/patients/${v.patientId}/care`)}>Vitals and treatment</Button>}
                         <Button quiet onClick={() => router.visit(`/centre/patients/${v.patientId}`)}>File of the patient</Button>
                         {mayBook && v.state === 'booked' && <Button quiet icon={CalendarClock} onClick={() => router.visit(`/centre/visits/${v.id}/move`)}>Move</Button>}
                         {mayBook && v.state === 'booked' && !cancelling && <Button quiet icon={Ban} onClick={() => { setCancelling(true); window.scrollTo(0, 0); }}>Cancel the visit</Button>}
