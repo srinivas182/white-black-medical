@@ -38,7 +38,7 @@ export function SignIn({ welcome }: { welcome: string }) {
         } finally { setBusy(false); }
     };
     const send = () => step(async () => { setSent(await api.sendCode(phone)); setCode(''); });
-    const check = () => step(async () => { const { token } = await api.checkCode(phone, code, `${Platform.OS} phone`); await signIn(token); });
+    const check = () => step(async () => { const { token } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview'); await signIn(token); });
 
     if (!sent) {
         return (

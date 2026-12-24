@@ -25,4 +25,11 @@ final class PeopleController extends Controller
 
         return to_route('me')->with('message', $this->done("{$person->first_name} is added", 'You can add another person at any time.'));
     }
+
+    public function update(PersonRequest $request, string $person, Family $family): RedirectResponse
+    {
+        $saved = $family->correct($this->account($request), $person, $request->person());
+
+        return to_route('me')->with('message', $this->done("{$saved->first_name} is saved", 'The correction is in your history.'));
+    }
 }

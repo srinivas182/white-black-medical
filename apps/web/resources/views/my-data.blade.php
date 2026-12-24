@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My data</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;color:#16203a;max-width:46rem;margin:2rem auto;padding:0 1rem}h1{font-size:2rem;margin-bottom:0}h2{margin-top:2rem}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem .5rem .45rem 0;border-bottom:1px solid #dfe4ee;vertical-align:top}p{color:#56607a}</style>
+</head>
+<body>
+<h1>My data</h1>
+<p>Black and White Medicals, made on {{ $made }}. This file holds personal information. Keep it safe.</p>
+<h2>Sign-in</h2><table><tr><th>Phone number</th><td>{{ $phone }}</td></tr></table>
+<h2>People</h2><table><tr><th>Name</th><th>Birth date</th><th>Who</th></tr>@foreach ($people as $p)<tr><td>{{ $p['name'] }}</td><td>{{ $p['birth_date'] }}</td><td>{{ $p['relation'] }}</td></tr>@endforeach</table>
+<h2>Your answers</h2><table><tr><th>When</th><th>For</th><th>Question</th><th>Answer</th></tr>@forelse ($answers as $a)<tr><td>{{ $a['at'] }}</td><td>{{ $a['person'] }}</td><td>{{ $a['question'] }}</td><td>{{ $a['answer'] }}</td></tr>@empty<tr><td colspan="4">No answers yet</td></tr>@endforelse</table>
+@if ($workplaces)<h2>Where you work</h2><ul>@foreach ($workplaces as $w)<li>{{ $w }}</li>@endforeach</ul>@endif
+<h2>What happened</h2><table>@foreach ($history as $h)<tr><td>{{ $h['at'] }}</td><td>{{ $h['what'] }}</td></tr>@endforeach</table>
+<p>Medical records are kept by your centres. They are added to this file when records open in the app.</p>
+</body>
+</html>

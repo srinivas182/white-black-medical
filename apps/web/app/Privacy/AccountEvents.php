@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Privacy;
+
+use App\Identity\Account;
+
+/** The own history of a patient: sign-ins, people, answers, downloads. */
+final class AccountEvents
+{
+    private const string ZONE = 'Africa/Johannesburg';
+
+    /** @param  array<string, string>  $details */
+    public function add(Account $account, string $action, array $details = []): void
+    {
+        AccountEvent::create(['account_id' => $account->id, 'action' => $action, 'details' => $details]);
+    }
+
+    /** @return list<array{id: int, text: string, action: string, at: string}> */
+    public function latest(Account $account, int $lines): array
+    {
+        return array_values(AccountEvent::query()->where('account_id', $account->id)->orderByDesc('id')->limit($lines)->get()->map(fn (AccountEvent $e): array => [
+            'id' => $e->id,
+            'action' => $e->action,
+            'text' => $this->say($e),
+            'at' => $e->created_at->setTimezone(self::ZONE)->format('j M Y, H:i'),
+        ])->all());
+    }
+
+    /** One sentence, the same on website, app and download. */
+    private function say(AccountEvent $e): string
+    {
+        $d = $e->details;
+
+        return match ($e->action) {
+            'sign_in' => "You signed in on {$d['where']}",
+            'person_added' => "You added {$d['person']}",
+            'person_changed' => "You corrected {$d['person']}",
+            'consent' => "You said {$d['answer']} to \"{$d['question']}\" for {$d['person']}",
+            'download' => 'You downloaded your data',
+            'phone_ended' => "You signed out {$d['phone']}",
+            'all_ended' => 'You signed out everywhere else',
+            default => $e->action,
+        };
+    }
+}

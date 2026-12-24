@@ -12,6 +12,7 @@ use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\Patient\PeopleController;
+use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
@@ -32,6 +33,12 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/start', [StartController::class, 'show'])->name('start');
     Route::get('/me', [PeopleController::class, 'index'])->name('me');
     Route::post('/me/people', [PeopleController::class, 'store']);
+    Route::put('/me/people/{person}', [PeopleController::class, 'update'])->whereUuid('person');
+    Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
+    Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
+    Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
+    Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
+    Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
 
     Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
     Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');

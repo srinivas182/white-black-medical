@@ -28,7 +28,8 @@ async function signIn(page: Page, phone: string) {
     await press(page, 'Sign in');
 }
 
-test('patient app: sign in, add yourself and a child, sign out', async ({ page }) => {
+test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('http://localhost:8091');
     await expect(page.getByText('Your care, in one place')).toBeVisible();
     await press(page, 'Send me a code');
@@ -54,7 +55,20 @@ test('patient app: sign in, add yourself and a child, sign out', async ({ page }
     await add('Amo', '2', '5', '2020');
     await expect(page.getByText('Amo Khumalo')).toBeVisible();
     await shot(page, 'patient-home');
-    await press(page, 'Sign out');
+
+    await press(page, 'Correct Amo Khumalo');
+    await expect(page.getByLabel('Year')).toHaveValue('2020');
+    await page.getByLabel('First name').fill('Amogelang');
+    await press(page, 'Save this person');
+    await expect(page.getByText('Amogelang is saved')).toBeVisible();
+    await page.getByRole('tab', { name: 'Privacy' }).click();
+    await press(page, 'Yes to Reminders by message');
+    await expect(page.getByText('Saved for Lerato')).toBeVisible();
+    await press(page, 'Answers for Amogelang');
+    await press(page, 'No to News and offers');
+    await expect(page.getByText('6 questions for you')).toBeVisible();
+    await shot(page, 'patient-privacy');
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByLabel('Phone number')).toBeVisible();
 });
 

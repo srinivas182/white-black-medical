@@ -9,6 +9,7 @@ use App\Identity\Account;
 use App\Identity\AppToken;
 use App\Identity\Phone;
 use App\Identity\SignInCodes;
+use App\Privacy\AccountEvents;
 use App\Refusal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ final class SignInController extends Controller
         return response()->json(['sentTo' => $phone->masked(), 'minutes' => SignInCodes::MINUTES, 'testCode' => $codes->send($phone)]);
     }
 
-    public function check(Request $request, SignInCodes $codes): JsonResponse
+    public function check(Request $request, SignInCodes $codes, AccountEvents $events): JsonResponse
     {
         $phone = $this->phone($request);
         $data = $request->validate(['code' => ['required', 'digits:6'], 'device' => ['required', 'string', 'max:80']], ['code.*' => 'Type the 6 numbers from the message.']);
@@ -36,6 +37,8 @@ final class SignInController extends Controller
 
         $account = Account::forPhone($phone);
         $account->verified_at ?? $account->update(['verified_at' => now()]);
+
+        $events->add($account, 'sign_in', ['where' => $data['device']]);
 
         return response()->json(['token' => $account->createToken($data['device'], ['app'], now()->addDays(AppToken::DAYS))->plainTextToken]);
     }

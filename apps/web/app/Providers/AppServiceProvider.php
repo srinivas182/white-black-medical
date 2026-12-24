@@ -8,6 +8,8 @@ use App\Access\RoleBook;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\OnScreenCodeSender;
+use App\Privacy\AccountEvents;
+use App\Privacy\ConsentBook;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
 use App\Security\KeyVault;
@@ -30,6 +32,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CentreContext::class);
         $this->app->scoped(CentreKeys::class);
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
+        $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
         $this->app->bind(CodeSender::class, OnScreenCodeSender::class);
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.
