@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Identity\Account;
+use App\Identity\Phone;
+use Illuminate\Support\Facades\DB;
+use PragmaRX\Google2FA\Google2FA;
+
+/** Signs a phone in and returns the headers of its next calls. */
+function phoneOf(string $number): array
+{
+    $code = test()->postJson('/api/v1/sign-in', ['phone' => $number])->assertOk()->json('testCode');
+    $token = test()->postJson('/api/v1/sign-in/code', ['phone' => $number, 'code' => $code, 'device' => 'Test phone'])->assertOk()->json('token');
+
+    return ['Authorization' => "Bearer {$token}"];
+}
+
+function workPhoneOf(string $number): array
+{
+    $headers = phoneOf($number);
+    test()->getJson('/api/v1/second-step', $headers)->assertOk()->assertJsonStructure(['setup' => ['secret', 'address']]);
+    $code = app(Google2FA::class)->getCurrentOtp((string) Account::forPhone(Phone::from($number))->authenticator_secret);
+    test()->postJson('/api/v1/second-step/set-up', ['code' => $code], $headers)->assertOk()->assertJsonCount(8, 'recoveryCodes');
+
+    return $headers;
+}
+
+/** Each call of an app is a new request on the server. */
+function fresh(): void
+{
+    app('auth')->forgetGuards();
+    app()->forgetScopedInstances();
+}
+
+it('signs a patient in on the phone and adds a child', function (): void {
+    $me = phoneOf('0821111111');
+    $child = ['first_name' => 'Amo', 'last_name' => 'Khumalo', 'birth_date' => '2020-05-02', 'relation' => 'child'];
+    $this->postJson('/api/v1/me/people', $child, $me)->assertCreated()->assertJsonPath('people.0.name', 'Amo Khumalo');
+    $this->postJson('/api/v1/me/people', $child, $me)->assertConflict()->assertJsonPath('message.kind', 'stopped');
+    $this->postJson('/api/v1/me/people', [...$child, 'first_name' => ''], $me)->assertUnprocessable()->assertJsonPath('errors.first_name.0', 'Type the first name.');
+});
+
+it('needs a token, and a signed-out phone is out', function (): void {
+    $this->getJson('/api/v1/me/people')->assertUnauthorized();
+    $me = phoneOf('0821111111');
+    $this->deleteJson('/api/v1/session', [], $me)->assertNoContent();
+    fresh();
+    $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();
+});
+
+it('does not accept the session of the website', function (): void {
+    at($this, '0821111111')->getJson('/api/v1/me/people')->assertUnauthorized();
+});
+
+it('lets staff work after the second step, for one shift', function (): void {
+    $centre = openCentre('Sunrise', '0821111111');
+    $early = phoneOf('0821111111');
+    $this->getJson("/api/v1/centres/{$centre->id}/home", $early)->assertForbidden()->assertJsonPath('code', 'second_step');
+    fresh();
+
+    $me = workPhoneOf('0821111111');
+    $this->getJson('/api/v1/places', $me)->assertJsonPath('places.0.name', 'Sunrise');
+    fresh();
+    $this->postJson("/api/v1/centres/{$centre->id}/arrive", [], $me)->assertOk()->assertJsonPath('me.roles.0', 'Centre owner')->assertJsonPath('latest.0.action', 'centre.entered');
+    fresh();
+    $this->getJson("/api/v1/centres/{$centre->id}/prices", $me)->assertOk()->assertJsonPath('services', []);
+    fresh();
+    $this->travel(13)->hours();
+    $this->getJson("/api/v1/centres/{$centre->id}/home", $me)->assertForbidden();
+});
+
+it('keeps a phone out of another centre', function (): void {
+    openCentre('Sunrise', '0821111111');
+    $hill = openCentre('Hillside', '0822222222');
+    $me = workPhoneOf('0821111111');
+    fresh();
+    $this->getJson("/api/v1/centres/{$hill->id}/home", $me)->assertNotFound();
+    fresh();
+    $this->postJson("/api/v1/centres/{$hill->id}/arrive", [], $me)->assertNotFound();
+});
+
+it('stores only a hash of the token', function (): void {
+    $token = substr(phoneOf('0821111111')['Authorization'], 7);
+    expect((string) json_encode(DB::table('personal_access_tokens')->get()))->not->toContain(explode('|', $token)[1]);
+});
+
+it('ends a phone sign-in after 90 days', function (): void {
+    $me = phoneOf('0821111111');
+    $this->travel(91)->days();
+    $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();
+});

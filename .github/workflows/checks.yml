@@ -12,7 +12,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:18
@@ -38,7 +38,8 @@ jobs:
         run: |
           composer audit --working-dir=apps/web
           pnpm audit --audit-level high
-      - name: Types, unit tests and build
+      - name: Types, unit tests, website, and the iPhone and Android bundles
+        env: { CI: "1", EXPO_NO_TELEMETRY: "1" }
         run: pnpm typecheck && pnpm test && pnpm build
       - name: Prepare the databases
         working-directory: apps/web
@@ -65,6 +66,7 @@ jobs:
         working-directory: apps/web
         run: |
           pnpm exec playwright install --with-deps chromium
+          pnpm --filter @bwm/patient --filter @bwm/care preview
           pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()

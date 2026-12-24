@@ -5,7 +5,7 @@ import { fits, usable } from './checks';
 export const number = () => `08${randomInt(10_000_000, 99_999_999)}`;
 
 /** The same sum an authenticator app does. */
-function appCode(secret: string): string {
+export function appCode(secret: string): string {
     const bits = [...secret.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
     const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2)));
     const step = Buffer.alloc(8);

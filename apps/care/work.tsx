@@ -1,0 +1,76 @@
+import { ApiError, type CentreHome, type Message, type Place } from '@bwm/api';
+import { Button, Choice, Door, Field, T, useLoad, useSession } from '@bwm/mobile';
+import { Building2, DoorOpen, ShieldCheck } from '@bwm/mobile/icons';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { Linking, View } from 'react-native';
+
+interface Work { place: Place; home: CentreHome; leave: () => void; /** The shift is over: ask for the second step again. */ askAgain: () => void }
+const WorkContext = createContext<Work | null>(null);
+export const useWork = (): Work => { const w = useContext(WorkContext); if (!w) throw new Error('No centre is open.'); return w; };
+
+/** Second step on the phone. The authenticator is often on the same phone, so one tap opens it. */
+function SecondStep({ onDone }: { onDone: () => void }) {
+    const { api, signOut } = useSession();
+    const { data, message: loading } = useLoad((a) => a.secondStep());
+    const [code, setCode] = useState('');
+    const [codes, setCodes] = useState<string[] | null>(null);
+    const [message, setMessage] = useState<Message | null>(null);
+    const [busy, setBusy] = useState(false);
+    const setup = data?.setup;
+
+    const go = async () => {
+        setBusy(true); setMessage(null);
+        try {
+            if (setup) setCodes((await api.setUpSecondStep(code)).recoveryCodes);
+            else { await api.checkSecondStep(code); onDone(); }
+        } catch (e) { if (!(e instanceof ApiError)) throw e; setMessage(e.shown); } finally { setCode(''); setBusy(false); }
+    };
+
+    if (codes) {
+        return (
+            <Door icon={ShieldCheck} title="Keep these codes safe" text="Lost your phone? Each code lets you in once. Write them on paper now. We do not show them again." message={null}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{codes.map((c) => <View key={c} style={{ flexGrow: 1, flexBasis: '45%', backgroundColor: '#e8ecff', borderRadius: 16, padding: 13 }}><T look="head" selectable style={{ textAlign: 'center' }}>{c}</T></View>)}</View>
+                <Button label="I have written them down" onPress={onDone} />
+            </Door>
+        );
+    }
+    return (
+        <Door icon={ShieldCheck} title={setup ? 'Protect your patients' : 'Second step'} text={setup ? 'Staff sign in with two steps. You need an authenticator app, such as Google or Microsoft Authenticator.' : 'Open your authenticator app and type the 6 numbers. A recovery code works too.'} message={message ?? loading}>
+            {setup && <><Button quiet label="Open my authenticator app" onPress={() => { Linking.openURL(setup.address).catch(() => setMessage({ kind: 'stopped', title: 'No authenticator app found', text: 'Install one first, or type the key below into it.' })); }} /><View style={{ gap: 3 }}><T look="strong">Or type this key:</T><T selectable testID="secret">{setup.secret.match(/.{1,4}/g)?.join(' ')}</T></View></>}
+            <Field big label="Code from the app" value={code} onChangeText={setCode} autoCapitalize="none" autoCorrect={false} autoComplete="one-time-code" keyboardType={setup ? 'number-pad' : 'default'} />
+            <Button label={setup ? 'Turn on the second step' : 'Continue'} onPress={go} busy={busy} />
+            <Button quiet label="Sign out" onPress={() => void signOut()} />
+        </Door>
+    );
+}
+
+/** Choose a centre, pass the second step, and work. */
+export function WorkGate({ children }: { children: ReactNode }) {
+    const { api, signOut } = useSession();
+    const { data, message: loading, again, busy } = useLoad((a) => a.places());
+    const [place, setPlace] = useState<Place | null>(null);
+    const [home, setHome] = useState<CentreHome | null>(null);
+    const [asking, setAsking] = useState(false);
+    const [message, setMessage] = useState<Message | null>(null);
+
+    const enter = async (p: Place) => {
+        setPlace(p); setMessage(null);
+        try { setHome(await api.arrive(p.id)); setAsking(false); } catch (e) {
+            if (!(e instanceof ApiError)) throw e;
+            if (e.needsSecondStep) setAsking(true); else { setPlace(null); setMessage(e.shown); }
+        }
+    };
+    const leave = () => { setPlace(null); setHome(null); setAsking(false); void again(); };
+
+    if (asking && place) return <SecondStep onDone={() => void enter(place)} />;
+    if (place && home) return <WorkContext value={{ place, home, leave, askAgain: () => { setHome(null); setAsking(true); } }}>{children}</WorkContext>;
+
+    const none = data && data.places.length === 0;
+    return (
+        <Door icon={DoorOpen} title={none ? 'No workplace yet' : 'Where do you work today?'} text={none ? 'Ask the owner or practice manager to invite this phone number. Patients use the patient app.' : 'Choose the centre. Your role decides what you see.'} message={message ?? loading}>
+            {data?.places.map((p) => <Choice key={p.id} title={p.name} note={p.package} icon={Building2} area="centres" onPress={() => void enter(p)} />)}
+            {(none || loading) && <Button label="Look again" onPress={() => void again()} busy={busy} />}
+            <Button quiet label="Sign out" onPress={() => void signOut()} />
+        </Door>
+    );
+}

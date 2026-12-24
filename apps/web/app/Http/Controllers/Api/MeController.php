@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api;
+
+use App\Centres\Workplaces;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PersonRequest;
+use App\Identity\Family;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+final class MeController extends Controller
+{
+    public function people(Request $request, Family $family): JsonResponse
+    {
+        return response()->json(['people' => $family->list($this->account($request))]);
+    }
+
+    public function add(PersonRequest $request, Family $family): JsonResponse
+    {
+        $family->add($this->account($request), $request->person());
+
+        return response()->json(['people' => $family->list($this->account($request))], 201);
+    }
+
+    public function places(Request $request, Workplaces $places): JsonResponse
+    {
+        return response()->json(['places' => $places->of($this->account($request))]);
+    }
+}

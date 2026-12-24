@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Black and White Medicals",
+    "slug": "bwm-patient",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "bwm-patient",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.blackandwhitemedicals.patient"
+    },
+    "android": {
+      "package": "com.blackandwhitemedicals.patient",
+      "allowBackup": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}

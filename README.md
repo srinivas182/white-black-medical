@@ -31,6 +31,14 @@ The server tests need a second database, `bwm_test`: run `roles.sql` again with 
 | `apps/web` | API and website (Laravel, Inertia, React) |
 | `packages/design` | Colours and tokens for website and phone apps |
 | `packages/domain` | The 68 roles and the packages that open them |
+| `packages/api`, `packages/mobile` | What the phone apps share |
+| `apps/patient`, `apps/care` | Phone apps (React Native, Expo) |
 | `docs` | Sprints, decisions, rules, safety, previews |
 
-The phone apps (`apps/patient`, `apps/care`) come in part 3 of sprint 1.
+## Phone apps
+Start the server so a phone can reach it: `php artisan serve --host=0.0.0.0`. Then, in `apps/patient` or `apps/care`:
+```sh
+EXPO_PUBLIC_API_URL=http://YOUR-COMPUTER:8000 pnpm start
+```
+Scan the picture with Expo Go. In a browser on this computer: `pnpm preview`, then `php -S localhost:8091 -t dist-web` (patient) or port 8092 (care).
+

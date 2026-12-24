@@ -50,7 +50,7 @@ function Add({ first, onSaved }: { first: boolean; onSaved: () => void }) {
     );
 }
 
-export default function Me({ people }: { people: Person[]; worksSomewhere: boolean }) {
+export default function Me({ people }: { people: Person[] }) {
     const [at, go] = useState<'home' | 'add'>(people.length ? 'home' : 'add');
     const me = people.find((p) => p.relation === 'self');
     const children = people.filter((p) => p.age < 18).length;

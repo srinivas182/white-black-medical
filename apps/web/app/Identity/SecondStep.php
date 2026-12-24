@@ -24,7 +24,7 @@ final readonly class SecondStep
         return $account->authenticator_confirmed_at !== null;
     }
 
-    /** @return array{secret: string, picture: string} */
+    /** @return array{secret: string, picture: string, address: string} */
     public function prepare(Account $account): array
     {
         if ($this->isReady($account)) {
@@ -39,7 +39,7 @@ final readonly class SecondStep
         $address = $this->codes->getQRCodeUrl('Black and White Medicals', Phone::from($account->phone)->masked(), $secret);
         $svg = (new Writer(new ImageRenderer(new RendererStyle(220, 1), new SvgImageBackEnd)))->writeString($address);
 
-        return ['secret' => $secret, 'picture' => 'data:image/svg+xml;base64,'.base64_encode($svg)];
+        return ['secret' => $secret, 'address' => $address, 'picture' => 'data:image/svg+xml;base64,'.base64_encode($svg)];
     }
 
     /** @return list<string> Eight recovery codes, shown once. */

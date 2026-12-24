@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "B&W Medicals Care",
+    "slug": "bwm-care",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "bwm-care",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.blackandwhitemedicals.care"
+    },
+    "android": {
+      "package": "com.blackandwhitemedicals.care",
+      "allowBackup": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}
