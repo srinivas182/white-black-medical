@@ -65,7 +65,7 @@ final readonly class DiaryReport
         return [
             'id' => $v->id, 'patient' => $v->patient->name(), 'patientId' => $v->patient_id, 'person' => $v->person->name, 'personId' => $v->staff_member_id,
             'service' => $v->service->name, 'room' => $v->room?->name, 'day' => $from->toDateString(), 'time' => $from->format('H:i'), 'until' => $v->ends_at->copy()->setTimezone($zone)->format('H:i'),
-            'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'online' => $v->link_id !== null, 'unchecked' => $v->patient->unchecked, 'since' => $v->state === VisitState::Arrived ? $v->arrived_at?->copy()->setTimezone($zone)->format('H:i') : null,
+            'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'online' => $v->link_id !== null, 'walkIn' => $v->walk_in, 'unchecked' => $v->patient->unchecked, 'since' => $v->state === VisitState::Arrived ? $v->arrived_at?->copy()->setTimezone($zone)->format('H:i') : null,
         ];
     }
 
@@ -98,6 +98,7 @@ final readonly class DiaryReport
         return array_values(array_map(fn (VisitState $s): string => $s->value, array_filter($v->state->next(), fn (VisitState $s): bool => match ($s) {
             VisitState::Arrived => $today || $v->state !== VisitState::Booked,
             VisitState::Missed => $v->starts_at->isPast(),
+            VisitState::Booked => ! $v->walk_in,
             default => true,
         })));
     }
@@ -169,6 +170,6 @@ final readonly class DiaryReport
     /** @param  Collection<int, Visit>  $visits */
     private function booked(Collection $visits, string $person): int
     {
-        return (int) $visits->filter(fn (Visit $v): bool => $v->staff_member_id === $person && $v->state !== VisitState::Missed)->sum(fn (Visit $v): float => $v->starts_at->diffInMinutes($v->ends_at));
+        return (int) $visits->filter(fn (Visit $v): bool => $v->staff_member_id === $person && ! $v->walk_in && $v->state !== VisitState::Missed)->sum(fn (Visit $v): float => $v->starts_at->diffInMinutes($v->ends_at));
     }
 }

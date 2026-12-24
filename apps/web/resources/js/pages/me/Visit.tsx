@@ -1,13 +1,44 @@
+import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, type Health } from '@bwm/domain/visit';
-import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, Check, Pencil, Phone } from 'lucide-react';
+import { router, useForm, usePoll } from '@inertiajs/react';
+import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone } from 'lucide-react';
 import { useState } from 'react';
 import { HealthLines } from '@/kit/Health';
 import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
 import { Button, Card, Field, Steps } from '@/kit/ui';
 import { VisitPill } from '@/kit/VisitList';
 
-interface Full extends MyVisit { phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; emergency: { title: string; number: string }[] }
+interface Full extends MyVisit { phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn: 'now' | keyof typeof checkInWords | null; queue: MyPlace | null; emergency: { title: string; number: string }[] }
+interface MyPlace { number: number; ahead: number; minutes: number; called: boolean; where: string | null }
+
+/** Looks again by itself, so nobody has to ask the desk. */
+function InQueue({ place: p }: { place: MyPlace }) {
+    usePoll(10_000, { only: ['visit'] });
+    return (
+        <section data-area={p.called ? 'money' : 'support'} aria-live="polite" className="hero mt-4 flex flex-wrap items-center gap-5 rounded-3xl p-5 lg:p-7">
+            <span className="num grid size-28 shrink-0 place-items-center rounded-[2rem] bg-white text-6xl text-k-ink"><span className="sr-only">Your number is </span>{p.number}</span>
+            <div className="min-w-52 flex-1">
+                <h2 className="text-3xl">{p.called ? `Go to ${p.where} now` : p.ahead === 0 ? 'You are next' : `${p.ahead} ${p.ahead === 1 ? 'person' : 'people'} before you`}</h2>
+                <p className="mt-1.5 text-lg">{p.called ? 'The doctor or nurse waits for you.' : `${p.minutes ? `About ${p.minutes} minutes. ` : ''}Your number shows here and on the screen when it is your turn.`}</p>
+                {!p.called && <p className="mt-1.5 text-mute">Somebody who cannot wait may go first. Do you feel worse? Tell the desk at once.</p>}
+            </div>
+        </section>
+    );
+}
+
+function CheckIn({ visit: v }: { visit: Full }) {
+    const form = useForm({ code: '' });
+    if (v.checkIn !== 'now') return v.checkIn && <p className="mt-4 rounded-2xl bg-[#fff1cf] p-4 text-lg">{checkInWords[v.checkIn]}</p>;
+    return (
+        <Card title="Are you there?" note="Type the 4 numbers from the screen in the waiting room. You can also go to the desk." className="mt-4 lg:max-w-3xl">
+            <form noValidate className="flex flex-wrap items-start gap-3" onSubmit={(e) => { e.preventDefault(); form.post(`/me/visits/${v.link}/${v.id}/arrive`, { preserveScroll: true }); }}>
+                <div className="min-w-40 flex-1"><Field label="Number of today" htmlFor="arrive" error={form.errors.code}><input id="arrive" inputMode="numeric" autoComplete="off" maxLength={6} value={form.data.code} onChange={(e) => form.setData('code', e.target.value)} className="!text-2xl" /></Field></div>
+                <Button type="submit" icon={DoorOpen} className="mt-7 max-sm:mt-0 max-sm:w-full" disabled={form.processing}>I am here</Button>
+            </form>
+        </Card>
+    );
+}
+
 const order = ['booked', 'arrived', 'inside', 'done'];
 
 function Before({ visit: v, onDone }: { visit: Full; onDone: () => void }) {
@@ -35,6 +66,8 @@ export default function Visit({ visit: v }: { visit: Full }) {
                 </div>
                 {at >= 0 && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={at} /></div>}
             </section>
+            {v.queue && <InQueue place={v.queue} />}
+            {v.checkIn && <CheckIn visit={v} />}
             {cancelling && (
                 <Card title="Cancel this visit?" note="Somebody else can have the time then." className="mt-4 lg:max-w-3xl">
                     <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/me/visits/${v.link}/${v.id}/cancel`); }}>

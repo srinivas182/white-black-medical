@@ -1,14 +1,15 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, HeartPulse, History, MessageSquareText, Package, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
+import { CalendarDays, HeartPulse, History, ListOrdered, MessageSquareText, Package, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-type Key = 'home' | 'diary' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'queue' | 'diary' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 const help = [
     { question: 'A menu is missing', answer: 'It may not be in your package. The owner can add it: Settings, Package and invoices.' },
+    { question: 'Somebody cannot wait', answer: 'Open Queue and tap Urgent next to the person. Say in a few words why. They go first.' },
     { question: 'No free times show', answer: 'The owner or practice manager sets the working hours: Diary, Hours and rooms.' },
     { question: 'There is a mistake on a bill', answer: 'A finished bill never changes. The owner or practice manager opens it and taps Cancel this bill. Then make a new one.' },
     { question: 'The patient has no ID with them', answer: 'Choose "No ID now". Name and birth date are enough. Add the number at the next visit.' },
@@ -21,6 +22,7 @@ const help = [
 export function CentreShell({ at, title, frame, children }: { at: Key; title: string; frame: CentreFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [
         { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
+        ...(frame.can.queue ? [{ key: 'queue', label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
         ...(frame.can.diary ? [{ key: 'diary', label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
         ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
         ...(frame.can.bills ? [{ key: 'bills', label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),

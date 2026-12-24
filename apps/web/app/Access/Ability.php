@@ -24,6 +24,8 @@ enum Ability
     case BookVisits;
     case PlanDiary;
     case ReadVisitForms;
+    case SeeQueue;
+    case ConnectScreens;
     case SeeMessages;
     case ManageConnections;
     case AgreeToMoneyChange;
@@ -42,6 +44,7 @@ enum Ability
     {
         return match ($this) {
             self::SeeDiary, self::BookVisits, self::PlanDiary, self::ReadVisitForms => 'diary',
+            self::SeeQueue, self::ConnectScreens => 'queue',
             default => null,
         };
     }
@@ -55,10 +58,10 @@ enum Ability
             self::SeeAllDrawers => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
-            self::SeeDiary, self::BookVisits => [...self::DESK, ...self::CARE],
+            self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
             self::ReadVisitForms => self::CARE,
-            self::RegisterPatients => self::DESK,
+            self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];
     }

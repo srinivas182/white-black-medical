@@ -45,7 +45,7 @@ export function Field({ label, error, big, ...rest }: TextInputProps & { label: 
     return (
         <View style={{ gap: 6 }}>
             <T look="strong">{label}</T>
-            <TextInput accessibilityLabel={label} placeholderTextColor={ink.mute} {...rest} style={[box.input, big && { fontFamily: font.head, fontSize: 26, minHeight: 60 }, !!error && { borderColor: status.bad, borderWidth: 2 }]} />
+            <TextInput accessibilityLabel={label} placeholderTextColor={ink.mute} {...rest} style={[box.input, big && { fontFamily: font.head, fontSize: 26, minHeight: 60 }, rest.multiline && { minHeight: 84, paddingVertical: 13, textAlignVertical: 'top' }, !!error && { borderColor: status.bad, borderWidth: 2 }]} />
             {!!error && <View accessibilityRole="alert" style={box.row}><CircleAlert size={19} color={status.bad} /><T look="strong" style={{ color: status.bad, flex: 1 }}>{error}</T></View>}
         </View>
     );

@@ -12,6 +12,7 @@ use App\Country\Country;
 use App\Messages\Messenger;
 use App\Patients\Patient;
 use App\Prices\Service;
+use App\Queue\QueueBook;
 use App\Refusal;
 use Closure;
 use Illuminate\Database\QueryException;
@@ -30,7 +31,7 @@ final readonly class Diary
     /** Stands in the log when nobody of the team did it. */
     private const string PATIENT = 'A patient, online';
 
-    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles) {}
+    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles, private QueueBook $queue) {}
 
     /**
      * Everybody of the care team who works here.
@@ -94,7 +95,7 @@ final readonly class Diary
     }
 
     /** Arrived, with the doctor, done, or missed. */
-    public function step(Visit $visit, VisitState $to, Centre $centre, StaffMember $by): void
+    public function step(Visit $visit, VisitState $to, Centre $centre, ?StaffMember $by): void
     {
         $visit = Visit::query()->lockForUpdate()->findOrFail($visit->id);
 
@@ -104,6 +105,10 @@ final readonly class Diary
 
         if (! in_array($to, $visit->state->next(), true)) {
             throw new Refusal('Somebody else has changed this visit. Look at it again.');
+        }
+
+        if ($visit->walk_in && $to === VisitState::Booked) {
+            throw new Refusal('This person had no appointment. If they have left, tap Did not come.');
         }
 
         $zone = Country::of($centre->country)->timezone;
@@ -125,7 +130,8 @@ final readonly class Diary
         };
         // Back from "missed": the time may have been given to somebody else by now.
         $this->save(fn (): bool => $visit->update(['state' => $to, ...$times]));
-        $this->log->centre($by, $to === VisitState::Booked ? 'visit.booked_again' : 'visit.'.$to->value, ['person' => Patient::query()->findOrFail($visit->patient_id)->name(), ...$this->when($visit, $centre)], patientId: $visit->patient_id);
+        $this->queue->follow($visit, Country::of($centre->country), $by === null);
+        $this->log->centre($by, $to === VisitState::Booked ? 'visit.booked_again' : 'visit.'.$to->value, ['person' => Patient::query()->findOrFail($visit->patient_id)->name(), ...$this->when($visit, $centre)], self::PATIENT, $visit->patient_id);
     }
 
     /**

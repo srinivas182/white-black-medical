@@ -142,7 +142,7 @@ test('care app: second step, my day and prices', async ({ page }) => {
     await press(page, 'I have written them down');
     await expect(page.getByText('Good to see you, Naledi')).toBeVisible();
     await shot(page, 'care-day');
-    await page.getByRole('tab', { name: 'Prices' }).click();
+    await press(page, 'Prices');
     await expect(page.getByText('R520')).toBeVisible();
     await page.getByLabel('Find a service').fill('video');
     await expect(page.getByText('R520')).toHaveCount(0);
@@ -255,6 +255,78 @@ test('care app: book a visit, move it and cancel it', async ({ page }) => {
     await page.getByLabel('Reason').fill('Feels better');
     await press(page, 'Yes, cancel the visit');
     await expect(page.getByText('The visit is cancelled')).toBeVisible();
+});
+
+test('care app: queue, urgent first, call and done; the patient follows on the phone', async ({ page, browser }) => {
+    test.setTimeout(120_000);
+    const phone = number();
+    const centre = `Queue ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    // Somebody books online first, so the desk has to look at an ID.
+    const patient = await (await browser.newContext({ ...test.info().project.use })).newPage();
+    await patient.goto('http://localhost:8091');
+    await signIn(patient, number());
+    await press(patient, 'Start');
+    await patient.getByLabel('First name').fill('Nomsa');
+    await patient.getByLabel('Last name').fill('Dlamini');
+    await patient.getByLabel('Day').fill('9');
+    await patient.getByLabel('Month').fill('6');
+    await patient.getByLabel('Year').fill('1984');
+    await press(patient, 'Save this person');
+    await press(patient, 'Book a visit');
+    await patient.getByLabel('Name or town').fill(centre);
+    await press(patient, 'Find');
+    await press(patient, new RegExp(centre));
+    await press(patient, /^Doctor visit/);
+    await patient.getByRole('button', { name: /, \d+ free$/ }).nth(2).click();
+    await press(patient, '15:45');
+    await press(patient, 'No ID now');
+    await press(patient, 'Female');
+    await press(patient, 'We pay ourselves');
+    await press(patient, 'Book this visit');
+    await expect(patient.getByText('Your visit is booked')).toBeVisible();
+
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Queue' }).click();
+    await expect(page.getByText('Next: 2, Ayesha Patel')).toBeVisible();
+    await press(page, 'Somebody else is here');
+    await page.getByRole('button', { name: /Nomsa Dlamini/ }).first().click();
+    await expect(page.getByText('Who is this?')).toBeVisible();
+    await shot(page, 'care-who-is-this');
+    await press(page, 'Somebody else: a new patient');
+    await expect(page.getByText('Nomsa Dlamini is checked')).toBeVisible();
+    await press(page, 'Show in the app of the patient');
+    const code = await page.getByTestId('app-code').innerText();
+    await press(patient, 'All visits');
+    await press(patient, 'I have a code from my centre');
+    await press(patient, 'Nomsa Dlamini');
+    await patient.getByLabel('Code', { exact: true }).fill(code);
+    await press(patient, 'Connect the file');
+    await expect(patient.getByText('is connected')).toBeVisible();
+    await press(page, 'Is here now');
+    await press(page, /^Soon/);
+    await press(page, 'Give a number');
+    await expect(page.getByText('Type in a few words why this person cannot wait.').first()).toBeVisible();
+    await page.getByLabel('Why?').fill('Pain in the arm');
+    await shot(page, 'care-walk-in');
+    await press(page, 'Give a number');
+    await expect(page.getByText('Number 3', { exact: true })).toBeVisible();
+    await shot(page, 'care-queue');
+    await patient.getByRole('tab', { name: 'Home' }).click();
+    await patient.getByRole('tab', { name: 'Visits' }).click();
+    await patient.getByRole('button', { name: /^Open the visit of Nomsa/ }).filter({ hasText: 'Arrived' }).click();
+    await expect(patient.getByText('You are next')).toBeVisible();
+    await shot(patient, 'patient-queue');
+    await press(page, 'Call number 3');
+    await expect(page.getByText('Number 3 is called')).toBeVisible();
+    await expect(patient.getByText('Go to Room 2 now')).toBeVisible({ timeout: 15_000 });
+    await press(page, 'Visit of Nomsa Dlamini is done');
+    await expect(page.getByText('Next: 2, Ayesha Patel')).toBeVisible();
 });
 
 test('care app: count the drawer and finish it', async ({ page }) => {

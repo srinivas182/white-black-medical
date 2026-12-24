@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Access\Ability;
+use App\Booking\IdentityCheck;
 use App\Country\Country;
 use App\Http\Controllers\Centre\CentreController as InsideCentre;
 use App\Http\Requests\PatientRequest;
@@ -29,11 +30,35 @@ final class PatientsController extends InsideCentre
         ]);
     }
 
-    public function show(Request $request, string $centre, string $patient, PatientBook $book, PatientReport $report): JsonResponse
+    public function show(Request $request, string $centre, string $patient, PatientBook $book, PatientReport $report, IdentityCheck $check): JsonResponse
     {
         $this->allow($request, Ability::SeePatients);
+        $file = $book->open($patient, $this->me($request));
 
-        return response()->json(['patient' => $report->full($book->open($patient, $this->me($request)))]);
+        return response()->json(['patient' => $report->full($file), 'check' => $this->me($request)->may(Ability::RegisterPatients) ? $check->open($file) : null]);
+    }
+
+    /** Answers with the file that stays: the same one, or the older file of this person. */
+    public function check(Request $request, string $centre, string $patient, IdentityCheck $check): JsonResponse
+    {
+        $this->allow($request, Ability::RegisterPatients);
+        $data = $request->validate(['same' => ['nullable', 'uuid'], 'id_seen' => ['required', 'boolean']]);
+        $found = Patient::query()->findOrFail($patient);
+
+        if (isset($data['same'])) {
+            return response()->json(['file' => $check->isSame($found, $data['same'], $this->me($request))->id]);
+        }
+
+        $check->isNew($found, $request->boolean('id_seen'), $this->me($request));
+
+        return response()->json(['file' => $found->id]);
+    }
+
+    public function code(Request $request, string $centre, string $patient, IdentityCheck $check): JsonResponse
+    {
+        $this->allow($request, Ability::RegisterPatients);
+
+        return response()->json(['code' => $check->code(Patient::query()->findOrFail($patient), $this->me($request))]);
     }
 
     public function store(PatientRequest $request, PatientBook $book, PatientReport $report): JsonResponse

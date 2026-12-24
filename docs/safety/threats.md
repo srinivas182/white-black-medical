@@ -64,3 +64,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 58 | Made-up names fill the diary | One visit per person before the ID check, 30 bookings an hour per account | Partly: one account can still add 12 people |
 | 59 | The desk reads what a patient wrote about an illness | Only the care team, and each reading is in the log | Built, tested. The reason typed at booking is seen by the desk, and the form says so |
 | 60 | Two files of different people are put together by mistake | The screen shows birth date and why, and asks twice | Built. It cannot be taken back |
+| 61 | The waiting room learns who is a patient, or who is urgent | Only numbers and rooms on the television, no order of who waits | Built, tested |
+| 62 | A stranger connects a television to a centre | 6 letters, 30 minutes, once, typed by the desk. The centre sees and ends each screen | Built, tested |
+| 63 | A patient checks in from home | 4 numbers of today from the waiting room, 10 tries an hour | Partly: a friend in the waiting room can pass them on. The desk calls and taps Not there |
+| 64 | Somebody who needs help at once waits in the row | Red line on top of every queue screen, goes before everybody, and the form says: tell a doctor or nurse now | Built, tested. It depends on the desk asking |
+| 65 | Staff put friends first | A reason is needed and stands in the log with the name of who did it | Built, tested |
+| 66 | Two doctors call the same person, or into the same room | The place and the room are locked while calling | Built, tested one after the other, not at the same second |
+| 67 | The network is down and nobody is called | The television says so and asks to listen | Partly: the queue itself needs internet |

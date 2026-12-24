@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ArrowLeft, CalendarPlus, Pencil, ReceiptText, Smartphone } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, ListPlus, Pencil, ReceiptText, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -37,6 +37,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             <Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/patients')}>All patients</Button>
                             {frame.can.register && <Button quiet icon={Pencil} onClick={() => setChanging(true)}>Correct</Button>}
                             {frame.can.makeBills && <Button quiet icon={ReceiptText} onClick={() => router.visit(`/centre/patients/${p.id}/bill`)}>Make a bill</Button>}
+                            {frame.can.queue && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}
                             {frame.can.book && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
                         </div>
                     </section>

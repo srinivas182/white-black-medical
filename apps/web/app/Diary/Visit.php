@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property ?Carbon $done_at
  * @property ?Carbon $reminded_at
  * @property ?string $bill_id
+ * @property bool $walk_in Came without an appointment
  * @property ?string $link_id Booked by the patient, through this link
  * @property Patient $patient
  * @property StaffMember $person
@@ -40,14 +41,14 @@ final class Visit extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['patient_id', 'staff_member_id', 'service_id', 'room_id', 'starts_at', 'ends_at', 'state', 'reason', 'cancelled_because', 'arrived_at', 'inside_at', 'done_at', 'reminded_at', 'bill_id', 'key', 'booked_by', 'link_id'];
+    protected $fillable = ['patient_id', 'staff_member_id', 'service_id', 'room_id', 'starts_at', 'ends_at', 'state', 'reason', 'cancelled_because', 'arrived_at', 'inside_at', 'done_at', 'reminded_at', 'bill_id', 'key', 'booked_by', 'link_id', 'walk_in'];
 
-    protected $attributes = ['state' => 'booked', 'reason' => null, 'room_id' => null, 'cancelled_because' => null, 'arrived_at' => null, 'inside_at' => null, 'done_at' => null, 'reminded_at' => null, 'bill_id' => null, 'link_id' => null];
+    protected $attributes = ['state' => 'booked', 'reason' => null, 'room_id' => null, 'cancelled_because' => null, 'arrived_at' => null, 'inside_at' => null, 'done_at' => null, 'reminded_at' => null, 'bill_id' => null, 'link_id' => null, 'walk_in' => false];
 
     protected function casts(): array
     {
         return [
-            'state' => VisitState::class, 'reason' => LockedByCentre::class, 'cancelled_because' => LockedByCentre::class,
+            'walk_in' => 'boolean', 'state' => VisitState::class, 'reason' => LockedByCentre::class, 'cancelled_because' => LockedByCentre::class,
             'starts_at' => 'datetime', 'ends_at' => 'datetime', 'arrived_at' => 'datetime', 'inside_at' => 'datetime', 'done_at' => 'datetime', 'reminded_at' => 'datetime',
         ];
     }

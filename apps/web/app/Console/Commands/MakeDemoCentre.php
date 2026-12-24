@@ -33,6 +33,7 @@ use App\Patients\SouthAfricanId;
 use App\Prices\Payer;
 use App\Prices\PriceBook;
 use App\Prices\Service;
+use App\Queue\QueueBook;
 use App\Tenancy\CentreContext;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -168,11 +169,16 @@ final class MakeDemoCentre extends Command
         foreach ([[$today, ['done', 'done', 'inside', 'arrived', 'booked', 'booked'][$i]], [$today->copy()->addDay(), 'booked']] as [$day, $state]) {
             $starts = $day->copy()->setTime(9 + intdiv($i, 2), $i % 2 * 30);
             $arrived = $starts->copy()->subMinutes(5);
-            Visit::create([
+            $visit = Visit::create([
                 'patient_id' => $patient->id, 'staff_member_id' => $i % 3 === 2 ? $second->id : $owner->id, 'service_id' => $service->id, 'starts_at' => $starts->copy()->utc(), 'ends_at' => $starts->copy()->addMinutes(15)->utc(), 'state' => $state,
                 'arrived_at' => in_array($state, ['done', 'inside', 'arrived'], true) ? $arrived->utc() : null, 'inside_at' => in_array($state, ['done', 'inside'], true) ? $arrived->copy()->addMinutes(8 + $i * 3)->utc() : null, 'done_at' => $state === 'done' ? $starts->copy()->addMinutes(18)->utc() : null,
                 'key' => (string) str()->uuid(), 'booked_by' => $owner->id,
             ]);
+
+            if (in_array($state, ['arrived', 'inside'], true) && app(QueueBook::class)->isOpen()) {
+                $place = app(QueueBook::class)->give($visit, $country, false, false);
+                $state === 'inside' && $place->update(['called_at' => $visit->inside_at, 'room_id' => Room::query()->where('name', 'Room 1')->value('id')]);
+            }
         }
     }
 

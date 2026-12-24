@@ -57,6 +57,14 @@ final class VisitsController extends Controller
         return $this->show($request, $link, $id, $desk);
     }
 
+    public function arrive(Request $request, string $link, string $id, PatientDesk $desk): JsonResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:10']], ['code.*' => 'Type the 4 numbers from the screen in the waiting room.']);
+        $desk->arrive($this->account($request), $link, $id, $data['code']);
+
+        return $this->show($request, $link, $id, $desk);
+    }
+
     public function fill(VisitFormRequest $request, string $link, string $id, PatientDesk $desk): JsonResponse
     {
         $desk->fill($this->account($request), $link, $id, $request->health());
