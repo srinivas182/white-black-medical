@@ -3,8 +3,9 @@
 SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. South Africa first, then Africa.
 
 ## Every sprint
-1. Written plan first (`docs/sprints/sprint-NN.md`). Build only after approval.
-2. Work on a branch, open a pull request, merge when all checks are green.
+1. Written plan first (`docs/sprints/sprint-NN.md`).
+2. Work on a branch, open a pull request, merge when all checks are green, report the status, and go on with the next part. No approval is needed in between (owner, 24 December 2026).
+   Still ask first for: anything that cannot be undone, contracts and costs, real patient data, going live, and a change of a fixed decision.
 3. The status report always has:
    - what the leaders do, their gaps, our recommendation, what we did better, a score out of 10. Minimum 9. Say plainly what is not proven.
    - preview PNGs, desktop and phone.

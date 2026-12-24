@@ -6,3 +6,4 @@ node_modules/
 .vscode/
 apps/web/test-results/
 apps/web/playwright-report/
+*.rdb

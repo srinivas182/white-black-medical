@@ -12,17 +12,19 @@ import { Button, Card } from '@/kit/ui';
 interface Props extends CentreFrame {
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
+    hasPrices: boolean;
     week: { labels: string[]; values: number[] } | null;
     latest: Line[];
 }
 
-export default function Home({ team, roles, week, latest, ...frame }: Props) {
+export default function Home({ team, roles, hasPrices, week, latest, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
+    const teamReady = team.active + team.invited > 1;
     const steps = [
         { icon: ShieldCheck, area: 'money', label: 'Safe sign-in', done: true },
-        { icon: Users, area: 'support', label: 'Team', done: team.active + team.invited > 1 },
-        { icon: Wallet, area: 'store', label: 'Prices' },
+        { icon: Users, area: 'support', label: 'Team', done: teamReady },
+        { icon: Wallet, area: 'store', label: 'Prices', done: hasPrices },
         { icon: CalendarDays, area: 'control', label: 'Diary' },
         { icon: HeartPulse, area: 'centres', label: 'First patient' },
     ] as const;
@@ -35,8 +37,8 @@ export default function Home({ team, roles, week, latest, ...frame }: Props) {
     ];
     return (
         <CentreShell at="home" title="My day" frame={frame}>
-            <Welcome title={`Good to see you, ${first}`} text={frame.can.team ? 'Your centre is open. Bring in your team, so each person has their own sign-in.' : `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.`}
-                action={frame.can.team ? { label: 'Invite someone', icon: UserPlus, run: () => router.visit('/centre/team?invite=1') } : undefined}
+            <Welcome title={`Good to see you, ${first}`} text={frame.can.team ? (teamReady && !hasPrices ? 'Your team can sign in. Next, set what your services cost.' : 'Your centre is open. Bring in your team, so each person has their own sign-in.') : `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.`}
+                action={frame.can.team ? (teamReady && !hasPrices ? { label: 'Set your prices', icon: Wallet, run: () => router.visit('/centre/prices') } : { label: 'Invite someone', icon: UserPlus, run: () => router.visit('/centre/team?invite=1') }) : undefined}
                 flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
             <div className="mt-4 grid gap-4 lg:grid-cols-2">

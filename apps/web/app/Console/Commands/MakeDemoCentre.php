@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use App\Centres\Centre;
+use App\Centres\OpenCentre;
+use App\Centres\StaffMember;
+use App\Centres\Team;
+use App\Country\Country;
+use App\Identity\Account;
+use App\Identity\HqMember;
+use App\Identity\Phone;
+use App\Prices\Payer;
+use App\Prices\PriceBook;
+use App\Prices\Service;
+use App\Tenancy\CentreContext;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+/** A centre with made-up people and prices, for demos and browser tests. */
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services}')]
+#[Description('Open a made-up centre on a test system')]
+final class MakeDemoCentre extends Command
+{
+    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices): int
+    {
+        if (app()->isProduction() || ! config()->boolean('platform.demo')) {
+            $this->components->error('Only for test systems.');
+
+            return self::FAILURE;
+        }
+
+        DB::transaction(function () use ($opener, $context, $team, $prices): void {
+            $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
+            $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
+            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices));
+        });
+        $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
+
+        return self::SUCCESS;
+    }
+
+    private function fill(Centre $centre, Team $team, PriceBook $prices): void
+    {
+        $owner = StaffMember::query()->sole();
+        $owner->update(['roles' => ['centre-owner', 'doctor-and-solo-gp']]);
+
+        foreach ([['Dr Pieter van Wyk', 'doctor-and-solo-gp'], ['Thandi Radebe', 'nurse'], ['Busisiwe Nkosi', 'receptionist']] as [$name, $role]) {
+            $team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), $name, [$role], $owner);
+        }
+
+        if ($this->option('empty')) {
+            return;
+        }
+
+        $country = Country::of($centre->country);
+        $today = $country->today()->toDateString();
+        $prices->addStarter($owner);
+        $amounts = ['Doctor visit' => [520, 560], 'Long doctor visit' => [890, 940], 'Follow-up visit' => [310, 330], 'Video visit' => [420, 450], 'Blood pressure check' => [90, 110], 'Blood sugar test' => [120, 135], 'Wound dressing' => [260, 285], 'Injection' => [150, 165]];
+
+        foreach (Service::query()->get()->keyBy('name')->toBase()->only(array_keys($amounts)) as $name => $service) {
+            $prices->set($service, Payer::Cash, $amounts[$name][0] * 100, $today, null, $country, $owner);
+            $prices->set($service, Payer::MedicalAid, $amounts[$name][1] * 100, $today, null, $country, $owner);
+        }
+    }
+}
