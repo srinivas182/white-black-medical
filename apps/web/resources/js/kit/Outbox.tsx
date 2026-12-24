@@ -40,7 +40,7 @@ export function Outbox({ messages, numbers: n, ways, days }: OutboxData) {
                                 <IconBox icon={MessageSquareText} area={states[m.state][0]} size={36} />
                                 <div className="min-w-0 flex-1">
                                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><b className="font-head text-lg">{m.title}</b><StatePill state={m.state} /></p>
-                                    <p className="break-words">{m.text ?? 'We never keep the code itself.'}</p>
+                                    <p className="wrap-anywhere">{m.text ?? 'We never keep the code itself.'}</p>
                                     <p className="text-mute">To {m.to}{m.way && ` by ${m.way}`}, {m.at}</p>
                                     {m.reason && <p className="font-semibold">{m.reason}</p>}
                                 </div>
