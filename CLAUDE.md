@@ -1,0 +1,32 @@
+# Black and White Medicals: working rules
+
+SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. South Africa first, then Africa.
+
+## Every sprint
+1. Written plan first (`docs/sprints/sprint-NN.md`). Build only after approval.
+2. Work on a branch, open a pull request, merge when all checks are green.
+3. The status report always has:
+   - what the leaders do, their gaps, our recommendation, what we did better, a score out of 10. Minimum 9. Say plainly what is not proven.
+   - preview PNGs, desktop and phone.
+4. Keep the documents in step with the code.
+
+## Fixed decisions
+- Website: Laravel, Inertia, React, TypeScript, Tailwind. Phone apps: React Native with Expo. No Flutter.
+- Three phone apps: patient, care, delivery. HQ, vendors and outside parties use the website.
+- **Money goes straight to the tenant's own account, with the tenant's own branding. No split payments, no commission. HQ only sells packages.** See `docs/decisions/0002`.
+- Keys of outside services are entered in HQ or in the centre's own settings, stored encrypted, never in `.env`.
+- AI writes drafts only. A person checks and signs. No diagnosis.
+
+## Code
+- Thin controllers. Rules live in services or plain functions with tests.
+- Every table with centre data has `centre_id` and calls `CentreSeparation::protect()` in the same migration. Work inside `CentreContext::run()`.
+- Migrations run as `bwm_owner`, the app runs as `bwm_app`.
+- Colours only from `packages/design`. Roles only from `packages/domain/roles.json`.
+
+## Screens
+- Phone first, white page, one colour per area, welcome panel with the flower, four number tiles, charts with a table switch.
+- One main button per screen. Touch targets of 44 px. Text contrast of 4.5 to 1. Works with large text.
+- Simple words, no jargon. Three messages: done, stopped, failed. Each says what to do next.
+
+## Checks
+`pnpm typecheck && pnpm test && pnpm build && pnpm e2e`, and in `apps/web`: `composer check`

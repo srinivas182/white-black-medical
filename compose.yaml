@@ -1,0 +1,13 @@
+# Database and Redis for development. The website itself runs with "pnpm dev" and "php artisan serve".
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file next to this file}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+  redis:
+    image: redis:8
+    ports: ["127.0.0.1:6379:6379"]
+volumes:
+  postgres:

@@ -1,0 +1,14 @@
+# Environments
+
+Plan only. Nothing is running yet: an AWS account in the name of the joint venture is needed.
+
+| | Test | Practice | Live |
+|---|---|---|---|
+| Purpose | Every merged change | Release check, training, demos | Real centres |
+| Data | Made up | Made up | Real, never copied out |
+| Outside services | Test keys | Test keys | Live keys, from HQ |
+| Test screens (`PLATFORM_DEMO`) | On, behind a password | On, behind a password | **Off** |
+| Who can release | Automatic after green checks | Lead | Two people |
+| Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
+
+Steps of a release: checks green, backup, new tables as `bwm_owner`, `separation:check`, new version for a few centres, health check, all centres. If the health check fails, the old version comes back by itself. Table changes come in two steps (add first, remove in a later release), so going back is always possible.
