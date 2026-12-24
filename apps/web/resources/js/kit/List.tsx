@@ -18,7 +18,7 @@ export function List<T>({ rows, id, columns, empty, caption }: { rows: T[]; id: 
                 <tbody>
                     {rows.map((r) => (
                         <tr key={id(r)} className="border-b border-line last:border-0">
-                            {columns.map((c, i) => <td key={c.title || i} className={`whitespace-nowrap px-2 py-3 first:pl-0 last:pr-0 ${c.right ? 'text-right tabular-nums' : ''}`}>{c.cell(r)}</td>)}
+                            {columns.map((c, i) => <td key={c.title || i} className={`px-2 py-3 first:pl-0 last:pr-0 ${c.right ? 'text-right tabular-nums' : ''}`}>{c.cell(r)}</td>)}
                         </tr>
                     ))}
                 </tbody>

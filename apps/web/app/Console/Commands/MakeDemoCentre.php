@@ -47,6 +47,8 @@ final class MakeDemoCentre extends Command
         }
 
         DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk): void {
+            // Two demo centres at the same moment on an empty system would both make the first HQ person.
+            DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
             $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk));
