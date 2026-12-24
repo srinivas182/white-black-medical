@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -18,6 +18,20 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'connection.off': { icon: Plug, area: 'control', say: (d) => `turned ${d.service} off` },
     'bill.sent': { icon: Send, area: 'support', say: (d) => `sent bill ${d.number} to ${d.person}` },
     'patient.stopped_messages': { icon: MessageSquareOff, area: 'control', say: () => 'wrote STOP and gets no more messages' },
+    'visit.booked': { icon: CalendarPlus, area: 'control', say: (d) => `booked ${d.person} for ${d.day} at ${d.time}` },
+    'visit.moved': { icon: CalendarClock, area: 'control', say: (d) => `moved ${d.person} from ${d.before} to ${d.day} at ${d.time}: ${d.why}` },
+    'visit.cancelled': { icon: CalendarX, area: 'store', say: (d) => `cancelled ${d.person} on ${d.day} at ${d.time}: ${d.why}` },
+    'visit.offered': { icon: Send, area: 'support', say: (d) => `offered ${d.person} the free time ${d.day} at ${d.time}` },
+    'visit.arrived': { icon: DoorOpen, area: 'centres', say: (d) => `saw ${d.person} arrive for ${d.time}` },
+    'visit.inside': { icon: UserRoundCheck, area: 'support', say: (d) => `brought ${d.person} in` },
+    'visit.done': { icon: CalendarCheck, area: 'money', say: (d) => `finished the visit of ${d.person}` },
+    'visit.missed': { icon: CalendarX, area: 'store', say: (d) => `noted that ${d.person} did not come at ${d.time}` },
+    'visit.booked_again': { icon: CalendarPlus, area: 'control', say: (d) => `took back a step for ${d.person}` },
+    'diary.hours': { icon: Clock, area: 'control', say: (d) => `set the working hours of ${d.person}` },
+    'diary.away': { icon: CalendarX, area: 'day', say: (d) => `noted ${d.person} away from ${d.from} to ${d.to}` },
+    'diary.back': { icon: CalendarCheck, area: 'money', say: (d) => `took back days away of ${d.person}` },
+    'diary.room': { icon: DoorOpen, area: 'centres', say: (d) => `added ${d.room}` },
+    'diary.room_closed': { icon: DoorClosed, area: 'control', say: (d) => `took off ${d.room}` },
     'patient.registered': { icon: HeartPulse, area: 'store', say: (d) => `registered ${d.person}${d.not_same && d.not_same !== '0' ? ', after a warning for a double' : ''}` },
     'patient.corrected': { icon: Pencil, area: 'control', say: (d) => `corrected the ${d.what} of ${d.person}` },
     'patient.opened': { icon: Eye, area: 'centres', say: (d) => `opened the file of ${d.person}` },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\CentreController;
+use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PatientsController;
 use App\Http\Controllers\Api\PrivacyController;
@@ -42,6 +43,13 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
             Route::get('/home', [CentreController::class, 'home'])->name('home');
             Route::get('/prices', [CentreController::class, 'prices'])->name('prices');
+            Route::get('/diary', [DiaryController::class, 'day']);
+            Route::get('/patients/{patient}/visit', [DiaryController::class, 'form'])->whereUuid('patient');
+            Route::post('/patients/{patient}/visit', [DiaryController::class, 'store'])->whereUuid('patient');
+            Route::get('/visits/{visit}', [DiaryController::class, 'show'])->whereUuid('visit');
+            Route::put('/visits/{visit}', [DiaryController::class, 'update'])->whereUuid('visit');
+            Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
+            Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/bills', [BillsController::class, 'index']);
             Route::get('/patients/{patient}/bill', [BillsController::class, 'form'])->whereUuid('patient');
             Route::post('/patients/{patient}/bill', [BillsController::class, 'store'])->whereUuid('patient');

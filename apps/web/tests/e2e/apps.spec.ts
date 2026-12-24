@@ -172,6 +172,48 @@ test('care app: register a patient, warning for a double', async ({ page }) => {
     await shot(page, 'care-bills');
 });
 
+test('care app: book a visit, move it and cancel it', async ({ page }) => {
+    test.setTimeout(60_000);
+    const phone = number();
+    const centre = `Sunrise ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Diary' }).click();
+    await expect(page.getByText('Waiting now')).toBeVisible();
+    const all = page.getByRole('button', { name: 'Show everybody' });
+    if (await all.count()) await all.click();
+    await shot(page, 'care-diary');
+    await press(page, 'Book a visit');
+    await page.getByRole('button', { name: /Nomsa Dlamini/ }).click();
+    await press(page, 'Book a visit');
+    await press(page, /^Doctor visit/);
+    await press(page, 'Book this visit');
+    await expect(page.getByText('Choose a time first.')).toBeVisible();
+    await press(page, 'Week after');
+    const time = page.getByRole('button', { name: /^\d\d:\d\d$/ });
+    await time.nth(2).click();
+    await page.getByLabel('Why does the patient come?').fill('Cough');
+    await shot(page, 'care-book');
+    await press(page, 'Book this visit');
+    await expect(page.getByText(/^Booked for/)).toBeVisible();
+    await shot(page, 'care-visit');
+    await press(page, 'Move');
+    await time.nth(1).click();
+    await page.getByLabel('Why is it moved?').fill('Patient asked');
+    await press(page, 'Move the visit');
+    await expect(page.getByText(/^Moved to/)).toBeVisible();
+    await expect(page.getByText('Cough')).toBeVisible();
+    await press(page, 'Cancel the visit');
+    await page.getByLabel('Reason').fill('Feels better');
+    await press(page, 'Yes, cancel the visit');
+    await expect(page.getByText('The visit is cancelled')).toBeVisible();
+});
+
 test('care app: a patient without a workplace gets a kind answer', async ({ page }) => {
     await page.goto('http://localhost:8092');
     await signIn(page, number());

@@ -41,3 +41,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 35 | Somebody pretends to be Meta and says messages failed | Each call must carry the signature of the app secret | Built |
 | 36 | Strangers ask for thousands of sign-in codes and we pay | 5 per hour per number, 60 per minute per address | Partly: a limit per day for the whole platform is still to build |
 | 37 | A message tells others about an illness | Fixed texts with few blanks, a test refuses new ones that could name a treatment | Built |
+| 38 | Two people book the same time in the same second | The database itself refuses an overlap for the doctor, the room and the patient | Built, tested with a direct insert |
+| 39 | The reason for a visit is read from a copy of the database | Locked with the key of the centre. Messages carry centre, day and time only | Built |
+| 40 | A role without a need reads the diary | Only the front desk, the care team and managers. Hours and rooms: owner and practice manager | Built |

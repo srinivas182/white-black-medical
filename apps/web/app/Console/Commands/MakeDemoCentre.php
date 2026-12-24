@@ -14,9 +14,13 @@ use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
 use App\Centres\Team;
 use App\Country\Country;
+use App\Diary\Room;
+use App\Diary\Visit;
+use App\Diary\WorkHours;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
 use App\Patients\SouthAfricanId;
@@ -43,6 +47,8 @@ final class MakeDemoCentre extends Command
         }
 
         DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk): void {
+            // Two demo centres at the same moment on an empty system would both make the first HQ person.
+            DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
             $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk));
@@ -75,12 +81,24 @@ final class MakeDemoCentre extends Command
             $prices->set($service, Payer::MedicalAid, $amounts[$name][1] * 100, $today, null, $country, $owner);
         }
 
+        foreach (StaffMember::query()->get()->filter(fn (StaffMember $m): bool => ! in_array('receptionist', $m->roles, true)) as $m) {
+            // Every day, so a demo works on Sunday too.
+            for ($d = 1; $d <= 7; $d++) {
+                WorkHours::create(['staff_member_id' => $m->id, 'weekday' => $d, 'starts' => '08:00', 'ends' => '13:00']);
+                WorkHours::create(['staff_member_id' => $m->id, 'weekday' => $d, 'starts' => '14:00', 'ends' => '17:00']);
+            }
+        }
+
+        Room::create(['name' => 'Room 1']);
+        Room::create(['name' => 'Room 2']);
         $people = [['Sipho', 'Khumalo', '1975-03-30', 'male', 'Discovery Health', 6], ['Lerato', 'Khumalo', '1978-08-14', 'female', 'Discovery Health', 6], ['Johan', 'Botha', '1961-11-02', 'male', null, 4], ['Ayesha', 'Patel', '1990-01-25', 'female', 'Bonitas', 3], ['Nomsa', 'Dlamini', '1984-06-09', 'female', null, 1], ['Kagiso', 'Molefe', '2001-12-17', 'male', null, 0]];
 
         foreach ($people as $i => [$first, $last, $born, $sex, $scheme, $daysAgo]) {
             $aid = $scheme === null ? null : ['scheme' => $scheme, 'plan' => '', 'member' => (string) (40_000_000 + $i), 'dependant' => '00'];
             $patient = $patients->register(new PatientDetails($first, $last, $born, $sex, 'za', $this->madeUpId($born, $sex, $i), '+2772555010'.$i, $aid === null ? 'cash' : 'medical_aid', $aid), [], 38 + $i * 4, $owner);
             $patient->forceFill(['created_at' => now()->subDays($daysAgo)])->saveQuietly();
+
+            $this->visits($patient, $i, $country, $owner);
 
             // Bills cannot be moved to another day, so all of them are of today.
             if ($i < 4) {
@@ -92,6 +110,24 @@ final class MakeDemoCentre extends Command
                     $desk->receive($bill, $pays[0], $pays[1], (string) str()->uuid(), $country, $owner);
                 }
             }
+        }
+    }
+
+    /** Past visits of today and some of tomorrow. Written straight to the table: the diary itself never books the past. */
+    private function visits(Patient $patient, int $i, Country $country, StaffMember $owner): void
+    {
+        $service = Service::query()->where('name', 'Doctor visit')->sole();
+        $today = $country->today();
+        $second = StaffMember::query()->oldest()->oldest('id')->get()->first(fn (StaffMember $m): bool => $m->roles === ['doctor-and-solo-gp']) ?? $owner;
+
+        foreach ([[$today, ['done', 'done', 'inside', 'arrived', 'booked', 'booked'][$i]], [$today->copy()->addDay(), 'booked']] as [$day, $state]) {
+            $starts = $day->copy()->setTime(9 + intdiv($i, 2), $i % 2 * 30);
+            $arrived = $starts->copy()->subMinutes(5);
+            Visit::create([
+                'patient_id' => $patient->id, 'staff_member_id' => $i % 3 === 2 ? $second->id : $owner->id, 'service_id' => $service->id, 'starts_at' => $starts->copy()->utc(), 'ends_at' => $starts->copy()->addMinutes(15)->utc(), 'state' => $state,
+                'arrived_at' => in_array($state, ['done', 'inside', 'arrived'], true) ? $arrived->utc() : null, 'inside_at' => in_array($state, ['done', 'inside'], true) ? $arrived->copy()->addMinutes(8 + $i * 3)->utc() : null, 'done_at' => $state === 'done' ? $starts->copy()->addMinutes(18)->utc() : null,
+                'key' => (string) str()->uuid(), 'booked_by' => $owner->id,
+            ]);
         }
     }
 

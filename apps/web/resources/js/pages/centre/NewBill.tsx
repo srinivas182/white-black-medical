@@ -9,15 +9,16 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 
 type Payer = 'cash' | 'medical_aid';
 interface Props extends CentreFrame {
+    visit: { id: string; service: string; person: string } | null;
     patient: { id: string; name: string; number: number; payer: Payer; medicalAid: string | null };
     doctors: { id: string; name: string }[];
     services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
     freeDiscount: number; addressAbove: number | null;
 }
 
-export default function NewBill({ patient, doctors, services, freeDiscount, addressAbove, ...frame }: Props) {
-    const [count, setCount] = useState<Record<string, number>>({});
-    const form = useForm({ key: newKey(), payer: patient.payer, doctor: doctors.find((d) => d.id === frame.me.id)?.id ?? (doctors.length === 1 ? doctors[0]!.id : ''), discount: '', reason: '', bill_to: '' });
+export default function NewBill({ visit, patient, doctors, services, freeDiscount, addressAbove, ...frame }: Props) {
+    const [count, setCount] = useState<Record<string, number>>(visit ? { [visit.service]: 1 } : {});
+    const form = useForm({ key: newKey(), payer: patient.payer, doctor: visit?.person ?? doctors.find((d) => d.id === frame.me.id)?.id ?? (doctors.length === 1 ? doctors[0]!.id : ''), discount: '', reason: '', bill_to: '' });
     const { data, errors } = form;
     const price = (s: Props['services'][number]) => s.prices[data.payer][data.doctor] ?? s.prices[data.payer][''] ?? null;
     const chosen = services.filter((s) => (count[s.id] ?? 0) > 0);
@@ -28,7 +29,7 @@ export default function NewBill({ patient, doctors, services, freeDiscount, addr
     const change = (id: string, by: number) => { setCount((c) => ({ ...c, [id]: Math.min(99, Math.max(0, (c[id] ?? 0) + by)) })); form.clearErrors(); };
     const save = (e: FormEvent) => {
         e.preventDefault();
-        form.transform((d) => ({ ...d, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id] })), expected: total }));
+        form.transform((d) => ({ ...d, visit: visit?.id, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id] })), expected: total }));
         form.post(`/centre/patients/${patient.id}/bill`, { preserveState: true });
     };
     const noLines = (errors as Record<string, string>).lines;

@@ -1,5 +1,5 @@
 import { BarList, Button, Card, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { ArrowLeftRight, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
+import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
 import { useWork } from '../work';
 
 export default function MyDay() {
@@ -26,7 +26,9 @@ export default function MyDay() {
                     ? { area: 'store', icon: HeartPulse, value: String(home.patients), label: 'Patients', note: 'In your files' }
                     : { area: 'store', icon: MailOpen, value: String(home.team.invited), label: 'Invited', note: 'Not signed in yet' },
                 { area: 'control', icon: ShieldCheck, value: 'On', label: 'Second step', note: 'Asked again each shift' },
-                { area: 'money', icon: Package, value: home.centre.package, label: 'Package' },
+                home.visitsToday === null
+                    ? { area: 'money', icon: Package, value: home.centre.package, label: 'Package' }
+                    : { area: 'money', icon: CalendarDays, value: String(home.visitsToday), label: 'Visits today', note: 'In the diary' },
             ]} />
             {home.week && <Card title="Steps per day" note="Sign-ins and changes, last 7 days"><Columns labels={home.week.labels} values={home.week.values} name="steps" /></Card>}
             <Card title="People per role"><BarList rows={home.roles} /></Card>

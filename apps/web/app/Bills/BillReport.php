@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Diary\Visit;
 use App\Patients\Patient;
 use App\Prices\Payer;
 use App\Prices\PriceList;
@@ -92,15 +93,17 @@ final readonly class BillReport
      *
      * @return array<string, mixed>
      */
-    public function form(Patient $patient, Centre $centre): array
+    public function form(Patient $patient, Centre $centre, ?string $visitId = null): array
     {
         $country = Country::of($centre->country);
         $today = $country->today()->toDateString();
         $list = PriceList::load();
+        $visit = $visitId === null ? null : Visit::query()->where('patient_id', $patient->id)->find($visitId);
         $care = $this->roles->roleKeysIn('care-team');
         $doctors = StaffMember::query()->where('status', '<>', 'stopped')->get()->filter(fn (StaffMember $m): bool => array_intersect($m->roles, $care) !== []);
 
         return [
+            'visit' => $visit === null ? null : ['id' => $visit->id, 'service' => $visit->service_id, 'person' => $visit->staff_member_id],
             'patient' => ['id' => $patient->id, 'name' => $patient->name(), 'number' => $patient->file_number, 'payer' => $patient->payer, 'medicalAid' => $patient->medical_aid['scheme'] ?? null],
             'doctors' => array_values($doctors->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all()),
             // Per service and payer: "" is the price of the centre, the rest is per doctor.

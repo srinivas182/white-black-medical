@@ -7,6 +7,14 @@ export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-
 export { default as Baby } from 'lucide-react-native/icons/baby';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Building2 } from 'lucide-react-native/icons/building-complex';
+export { default as Ban } from 'lucide-react-native/icons/ban';
+export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-check';
+export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock';
+export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';
+export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
+export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
+export { default as Stethoscope } from 'lucide-react-native/icons/stethoscope';
+export { default as UserX } from 'lucide-react-native/icons/user-x';
 export { default as CalendarDays } from 'lucide-react-native/icons/calendar-days';
 export { default as Banknote } from 'lucide-react-native/icons/banknote';
 export { default as Check } from 'lucide-react-native/icons/check';

@@ -166,8 +166,8 @@ export function ColumnChart(props: ChartProps & { now?: number }) {
 }
 
 /** Compare a few named things. The value stands beside every bar. */
-export function BarList({ rows, format = String }: { rows: { name: string; value: number; note?: string }[]; format?: (n: number) => string }) {
-    const max = Math.max(1, ...rows.map((r) => r.value));
+export function BarList({ rows, max: full, format = String }: { /** What a full bar means. Left out: the biggest row. */ max?: number; rows: { name: string; value: number; note?: string }[]; format?: (n: number) => string }) {
+    const max = full ?? Math.max(1, ...rows.map((r) => r.value));
     return (
         <ul className="grid gap-3.5">
             {rows.map((r) => (

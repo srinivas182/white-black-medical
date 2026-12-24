@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Diary\Visit;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Prices\Payer;
@@ -174,6 +175,9 @@ final readonly class BillMaker
             foreach ($sum['lines'] as $line) {
                 BillLine::create(['bill_id' => $bill->id, ...$line]);
             }
+
+            // The visit has to be of this patient. A second bill for the same visit does not replace the first.
+            $draft->visit === null || Visit::query()->where(['id' => $draft->visit, 'patient_id' => $draft->patient])->whereNull('bill_id')->update(['bill_id' => $bill->id]);
 
             return $bill;
         });

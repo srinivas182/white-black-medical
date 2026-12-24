@@ -10,25 +10,25 @@ import { money } from '../patient-words';
 import { useRefused, useWork } from '../work';
 
 export default function NewBill() {
-    const { patient = '' } = useLocalSearchParams<{ patient: string }>();
+    const { patient = '', visit, service, person } = useLocalSearchParams<{ patient: string; visit?: string; service?: string; person?: string }>();
     const { place } = useWork();
     const { data, message, busy, again } = useLoad((api) => api.billForm(place.id, patient), useRefused());
-    return data ? <Form key={patient} form={data} /> : <Screen under={place.name} title="Make a bill" message={message} busy={busy} again={again}>{null}</Screen>;
+    return data ? <Form key={patient} form={data} visit={visit} service={service} person={person} /> : <Screen under={place.name} title="Make a bill" message={message} busy={busy} again={again}>{null}</Screen>;
 }
 
 const Round = ({ label, icon: Icon, onPress }: { label: string; icon: LucideIcon; onPress: () => void }) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 16, borderWidth: 1.5, borderColor: ink.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}><Icon size={22} color={ink.text} /></Pressable>
 );
 
-function Form({ form: f }: { form: BillForm }) {
+function Form({ form: f, visit, service, person }: { form: BillForm; visit?: string; service?: string; person?: string }) {
     const { api, signOut } = useSession();
     const { place, home } = useWork();
     const refused = useRefused();
     const router = useRouter();
     const [key] = useState(newKey);
-    const [count, setCount] = useState<Record<string, number>>({});
+    const [count, setCount] = useState<Record<string, number>>(service ? { [service]: 1 } : {});
     const [payer, setPayer] = useState<Payer>(f.patient.payer);
-    const [doctor, setDoctor] = useState(f.doctors.find((d) => d.id === home.me.id)?.id ?? (f.doctors.length === 1 ? f.doctors[0]!.id : ''));
+    const [doctor, setDoctor] = useState(f.doctors.find((d) => d.id === (person ?? home.me.id))?.id ?? (f.doctors.length === 1 ? f.doctors[0]!.id : ''));
     const [discount, setDiscount] = useState('');
     const [reason, setReason] = useState('');
     const [address, setAddress] = useState('');
@@ -47,7 +47,7 @@ function Form({ form: f }: { form: BillForm }) {
         if (off === null) { setMessage({ kind: 'stopped', title: 'Check the discount', text: 'Type it like 50 or 10%, not more than the bill.' }); return; }
         setBusy(true); setMessage(null);
         try {
-            const made = await api.makeBill(place.id, f.patient.id, { key, payer, doctor, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id]! })), discount, reason, bill_to: address, expected: total });
+            const made = await api.makeBill(place.id, f.patient.id, { key, payer, doctor, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id]! })), discount, reason, bill_to: address, expected: total, visit });
             router.replace(made.bill ? { pathname: '/bill', params: { id: made.bill, made: '1' } } : { pathname: '/bills', params: { asked: '1' } });
         } catch (e) {
             if (!(e instanceof ApiError)) throw e;

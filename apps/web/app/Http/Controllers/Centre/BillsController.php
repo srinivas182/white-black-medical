@@ -42,7 +42,7 @@ final class BillsController extends CentreController
     {
         $this->allow($request, Ability::MakeBills);
 
-        return Inertia::render('centre/NewBill', [...$this->frame($request), ...$report->form(Patient::query()->findOrFail($patient), $this->centre($request))]);
+        return Inertia::render('centre/NewBill', [...$this->frame($request), ...$report->form(Patient::query()->findOrFail($patient), $this->centre($request), str()->isUuid($request->query('visit')) ? $request->string('visit')->toString() : null)]);
     }
 
     public function store(BillRequest $request, string $patient, BillMaker $maker): RedirectResponse

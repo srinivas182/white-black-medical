@@ -7,8 +7,8 @@ Started 24 December 2026. Five parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Messages by WhatsApp, SMS and email; connections in Settings for HQ and centres; list before going live | **Done** |
-| 2 | Diary: doctors, rooms, move and cancel, waiting list, reminders | Next |
-| 3 | Cash-up per person at the end of a shift | |
+| 2 | Diary: doctors, rooms, move and cancel, waiting list, reminders | **Done** |
+| 3 | Cash-up per person at the end of a shift | Next |
 | 4 | Online payment straight to the centre, refund with approval | |
 | 5 | Packages and add-ons sold by HQ, invoice to the centre | |
 
@@ -56,3 +56,34 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 We found no public page about going on by SMS when WhatsApp fails.
 
 **Our score, own judgement, minimum 9:** connections without a developer 9, privacy of messages 9, look 9, going on by SMS 9 in tests and **not proven** with a real service, own texts of a centre **5, below our minimum**: add with the look of the centre in sprint 4.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Double booking | Never, the database refuses it | Allow it with a warning, as some leaders do. Can be asked for by the pilot centre |
+| Times offered | Every 15 minutes inside the working hours, 10 minutes for services of 10 minutes | Any minute: more choice, more holes in the day |
+| Who gets a freed time | A person sees who fits, longest waiting first, and offers or books it | The system offers and books alone: faster, planned after the pilot |
+| Reminder | One, the day before, between 9 and 18, only with a yes | Several: more cost, more people say STOP |
+| A visit that is moved or cancelled | A reason is needed, and it is in the log | No reason: nobody knows later why |
+
+## Part 2
+**Website:** diary per day and week with a column per doctor, a list on phones, numbers and two charts; book, move and cancel; the visit from booked to arrived, inside and done with one button; waiting list; hours, breaks, days away and rooms; visits in the file of the patient; the bill starts from the visit. **Care app:** diary, book, move, cancel, steps and the bill. Waiting list, hours and rooms are on the website only.
+
+**Run it:** reminders need the scheduler, `php artisan schedule:work` or cron, next to the worker.
+
+**Database:** rooms, work_hours, days_away, visits, waiting_list, all per centre.
+
+**API v1, added:** diary of a day, form and booking, one visit, move, step, cancel.
+
+**Limits:** no dragging in the diary. Patients cannot book or confirm by themselves yet. Days away do not move visits that are booked, the screen says how many there are. People without an appointment come with the queue in sprint 4. Public holidays are not known: use days away.
+
+## Leaders, part 2
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX (SA) | Diaries for several doctors, waiting list, warning for double booking, states of a booking, automatic reminders | Same basics. We refuse the double booking instead of a warning |
+| Cliniko | Picks people from the waiting list who fit the day and the doctor | Same, we also show who waits longest |
+| Jane | After a cancellation it holds the time and writes to the people who fit, by itself | **Better than ours**: we need one tap by a person |
+
+**Our score, own judgement, minimum 9:** no double booking 10, booking on a phone 9, look 9, days with charts 9, filling a freed time **8, below our minimum**: automatic offers after the pilot, when we know what centres want. Reminders 9 in tests and **not proven** with a real service.
