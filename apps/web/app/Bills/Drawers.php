@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\DB;
 /** Each person has an own drawer, counts it at the end of the shift, and somebody else says yes to a difference. */
 final readonly class Drawers
 {
+    private const int MOST_SMALL = 3;
+
+    private const int SMALL_DAYS = 30;
+
     public function __construct(private ActivityLog $log, private CentreContext $context) {}
 
     public function start(int $float, Country $country, StaffMember $by): Drawer
@@ -111,8 +115,27 @@ final readonly class Drawers
             throw new Refusal('Count the drawer first.');
         }
 
+        if ($this->isSmall($drawer, $country, $by)) {
+            $drawer->update(['state' => 'agreed', 'reason' => $reason, 'note' => null, 'expected_cents' => $drawer->expected(), 'decided_at' => now()]);
+            $this->log->centre($by, 'drawer.small', ['person' => $this->owner($drawer), 'difference' => $this->words($drawer->difference() ?? 0, $country), 'why' => $reason]);
+
+            return;
+        }
+
         $drawer->update(['state' => 'waiting', 'reason' => $reason, 'note' => null]);
         $this->log->centre($by, 'drawer.explained', ['person' => $this->owner($drawer), 'difference' => $this->words($drawer->difference() ?? 0, $country), 'why' => $reason]);
+    }
+
+    /**
+     * May this person finish with a reason alone? Only the own drawer, within the limit of the owner, and not again and again:
+     * R20 every day would be a pattern that somebody should see.
+     */
+    public function isSmall(Drawer $drawer, Country $country, StaffMember $by): bool
+    {
+        $limit = BillSettings::current()->small_difference_cents;
+
+        return $limit > 0 && $drawer->staff_member_id === $by->id && abs($drawer->difference() ?? 0) <= $limit && $drawer->note === null
+            && Drawer::query()->where(['staff_member_id' => $by->id, 'state' => 'agreed'])->whereNull('decided_by')->whereColumn('counted_cents', '<>', 'expected_cents')->where('closed_day', '>', $country->today()->subDays(self::SMALL_DAYS)->toDateString())->count() < self::MOST_SMALL;
     }
 
     public function answer(Drawer $drawer, bool $yes, ?string $note, Country $country, StaffMember $by): void

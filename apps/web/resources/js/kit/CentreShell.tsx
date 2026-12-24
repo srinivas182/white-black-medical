@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, HeartPulse, History, ListOrdered, MessageSquareText, Package, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
+import { CalendarDays, HeartPulse, History, ListOrdered, MessageSquareText, Package, ReceiptText, Settings, Sun, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-type Key = 'home' | 'queue' | 'diary' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'queue' | 'diary' | 'patients' | 'bills' | 'income' | 'prices' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 const help = [
     { question: 'A menu is missing', answer: 'It may not be in your package. The owner can add it: Settings, Package and invoices.' },
     { question: 'Somebody cannot wait', answer: 'Open Queue and tap Urgent next to the person. Say in a few words why. They go first.' },
@@ -26,6 +26,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key; title: st
         ...(frame.can.diary ? [{ key: 'diary', label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
         ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
         ...(frame.can.bills ? [{ key: 'bills', label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
+        ...(frame.can.income ? [{ key: 'income', label: 'Income', icon: TrendingUp, area: 'centres' } as const] : []),
         { key: 'prices', label: 'Prices', icon: Wallet, area: 'money' },
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),

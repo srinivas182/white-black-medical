@@ -6,13 +6,16 @@ namespace App\Console\Commands;
 
 use App\Bills\Bill;
 use App\Bills\BillDraft;
+use App\Bills\BillLine;
 use App\Bills\BillMaker;
 use App\Bills\CashDesk;
 use App\Bills\Drawer;
 use App\Bills\DrawerCount;
 use App\Bills\DrawerMove;
 use App\Bills\Drawers;
+use App\Bills\Payment;
 use App\Bills\PayWay;
+use App\Bills\SafeMove;
 use App\Booking\BookingPlanner;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
@@ -41,7 +44,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--history : With bills of the last two months}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -121,6 +124,48 @@ final class MakeDemoCentre extends Command
                     $desk->receive($bill, $pays[0], $pays[1], (string) str()->uuid(), $country, $owner);
                 }
             }
+        }
+
+        $this->option('history') && $this->history($country, $owner);
+    }
+
+    /** Bills and payments of the last two months, always the same ones. Written straight to the tables: nobody can make a bill in the past. */
+    private function history(Country $country, StaffMember $owner): void
+    {
+        $patients = Patient::query()->orderBy('file_number')->get();
+        $services = Service::query()->whereIn('name', ['Doctor visit', 'Follow-up visit', 'Injection', 'Wound dressing', 'Blood sugar test'])->orderBy('name')->get()->all();
+        $prices = ['Doctor visit' => 52_000, 'Follow-up visit' => 31_000, 'Injection' => 15_000, 'Wound dressing' => 26_000, 'Blood sugar test' => 12_000];
+        $doctors = StaffMember::query()->oldest()->oldest('id')->get()->filter(fn (StaffMember $m): bool => in_array('doctor-and-solo-gp', $m->roles, true))->values();
+        [$bill, $receipt] = [(int) Bill::query()->max('number'), (int) Payment::query()->max('number')];
+
+        for ($ago = 130; $ago > 0; $ago -= $ago > 64 ? 11 : 1) {
+            $day = $country->today()->subDays($ago)->toDateString();
+
+            for ($i = 0; $i < 3 + ($ago * 7) % 4; $i++) {
+                $seed = $ago * 13 + $i * 5;
+                $service = $services[$seed % count($services)];
+                $patient = $patients[$seed % count($patients)];
+                $doctor = $doctors[$seed % 3 === 0 ? 1 : 0] ?? $owner;
+                $cents = $prices[$service->name];
+                $made = Bill::create([
+                    'number' => ++$bill, 'patient_id' => $patient->id, 'staff_member_id' => $doctor->id, 'payer' => $patient->payer, 'day' => $day, 'total_cents' => $cents, 'vat_cents' => 0, 'discount_cents' => 0,
+                    'details' => ['centre' => 'Demo', 'address' => null, 'vatNumber' => null, 'bank' => null, 'patient' => $patient->name(), 'file' => $patient->file_number, 'billTo' => '', 'doctor' => $doctor->name, 'medicalAid' => $patient->medical_aid, 'discountReason' => '', 'madeBy' => $owner->name],
+                    'key' => (string) str()->uuid(), 'made_by' => $owner->id,
+                ]);
+                BillLine::create(['bill_id' => $made->id, 'service_id' => $service->id, 'name' => $service->name, 'quantity' => 1, 'price_cents' => $cents, 'discount_cents' => 0, 'amount_cents' => $cents, 'vat_kind' => $service->vat_kind, 'vat_rate' => 0, 'vat_cents' => 0]);
+
+                // One in nine is still open.
+                if ($seed % 9 !== 4) {
+                    $way = $patient->payer === 'medical_aid' ? PayWay::MedicalAid : [PayWay::Cash, PayWay::Card, PayWay::Card, PayWay::BankTransfer][$seed % 4];
+                    Payment::create(['bill_id' => $made->id, 'number' => ++$receipt, 'way' => $way, 'amount_cents' => $cents, 'day' => $day, 'key' => (string) str()->uuid(), 'received_by' => $owner->id]);
+                }
+            }
+        }
+
+        $desk = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('receptionist', $m->roles, true));
+
+        foreach ([[4, 'bank', -250_000, 'DEP 40817', $desk], [1, 'bank', -120_000, 'DEP 40822', $desk]] as [$ago, $kind, $cents, $note, $who]) {
+            SafeMove::create(['kind' => $kind, 'amount_cents' => $cents, 'note' => $note, 'day' => $country->today()->subDays($ago)->toDateString(), 'key' => (string) str()->uuid(), 'moved_by' => $who->id]);
         }
     }
 

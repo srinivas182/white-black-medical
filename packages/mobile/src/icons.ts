@@ -65,4 +65,5 @@ export { default as BellRing } from 'lucide-react-native/icons/bell-ring';
 export { default as ListOrdered } from 'lucide-react-native/icons/list-ordered';
 export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
 export { default as Siren } from 'lucide-react-native/icons/siren';
+export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
 export { default as Phone } from 'lucide-react-native/icons/phone';

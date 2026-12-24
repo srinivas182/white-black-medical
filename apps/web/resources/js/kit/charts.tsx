@@ -118,12 +118,14 @@ export function LineChart(props: ChartProps & { target?: { value: number; name: 
                         const line = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join('');
                         const last = s.values.length - 1;
                         const lastValue = s.values[last] ?? 0;
+                        // Two ends close together: the lower number goes under its line.
+                        const under = series.some((o, j) => j !== k && Math.abs(y(o.values[last] ?? 0) - y(lastValue)) < 24 && ((o.values[last] ?? 0) > lastValue || ((o.values[last] ?? 0) === lastValue && j < k)));
                         return (
                             <g key={s.name}>
                                 {series.length === 1 && <path d={`${line}L${x(last)} ${y(from)}L${x(0)} ${y(from)}Z`} fill={chart[k]} opacity={0.1} />}
                                 <path d={line} fill="none" stroke={chart[k]} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
                                 {[...new Set([last, at ?? last])].map((i) => <circle key={i} cx={x(i)} cy={y(s.values[i] ?? 0)} r={5.5} fill={chart[k]} stroke="#fff" strokeWidth={2} />)}
-                                {at === null && <text x={x(last)} y={y(lastValue) + (target ? 23 : -12)} textAnchor="middle" className="fill-ink font-head text-[15px] font-bold">{(props.format ?? String)(lastValue)}</text>}
+                                {at === null && <text x={x(last)} y={y(lastValue) + (target || under ? 23 : -12)} textAnchor="middle" className="fill-ink font-head text-[15px] font-bold">{(props.format ?? String)(lastValue)}</text>}
                             </g>
                         );
                     })}

@@ -64,7 +64,7 @@ final class DrawersController extends CentreController
         $found = $this->mine($request, $drawer);
         $drawers->explain($found, trim($request->validate(['reason' => ['required', 'string', 'max:300']], ['reason.*' => 'Type the reason.'])['reason']), $this->country($request), $this->me($request));
 
-        return to_route('centre.drawer', $drawer)->with('message', $this->done('Sent for a yes', 'The owner or practice manager looks at it.'));
+        return to_route('centre.drawer', $drawer)->with('message', $found->state === 'agreed' ? $this->done('The drawer is finished', 'Your reason stays in the history.') : $this->done('Sent for a yes', 'The owner or practice manager looks at it.'));
     }
 
     public function answer(Request $request, string $drawer, Drawers $drawers): RedirectResponse

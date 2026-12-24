@@ -20,7 +20,7 @@ export interface ActivityLine { id: number; actor: string; action: string; detai
 export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -90,7 +90,7 @@ export interface DrawersToday {
     days: { labels: string[]; values: number[] }; people: { name: string; value: number; note: string }[];
 }
 export interface DrawerFile extends DrawerLine {
-    /** The notes and coins of the country, in cents. */ pieces: number[]; note: string | null; byItself: boolean; decidedBy: string | null; may: { count: boolean; move: boolean; answer: boolean };
+    /** The notes and coins of the country, in cents. */ pieces: number[]; note: string | null; byItself: boolean; decidedBy: string | null; may: { count: boolean; /** Small: a reason is enough. */ finish?: boolean; move: boolean; answer: boolean };
     moves: { id: string; amount: number; reason: string; time: string }[];
     counted: null | { cash: number; expected: number; total: number; toSafe: number; ways: { name: string; value: number }[]; counts: { id: string; total: number; difference: number; by: string; time: string }[] };
 }
@@ -104,6 +104,14 @@ export interface QueueNow {
     numbers: { waiting: number; longest: number; urgent: number; average: number | null; seen: number; walkIns: number };
     hours: { labels: string[]; came: number[]; waited: number[] }; people: { id: string; name: string }[]; services: { id: string; name: string; minutes: number }[];
 }
+export interface Income {
+    period: 'day' | 'week' | 'month'; before: string; from: string; to: string;
+    received: Compared; billed: Compared; visits: Compared;
+    ways: { name: string; value: number }[]; doctors: { name: string; value: number }[]; services: { name: string; value: number }[];
+    line: { labels: string[]; now: number[]; before: number[] | null };
+    open: { total: number; count: number; ages: { name: string; value: number; note: string }[]; payers: { name: string; value: number }[]; oldest: { id: string; number: number; patient: string; day: string; days: number; open: number }[] };
+}
+export interface Compared { now: number; before: number; /** Null: nothing to compare with. */ percent: number | null }
 export interface WalkIn { key: string; service: string; person: string; urgency: Urgency; because: string }
 export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | null; maybe: Double[] }
 
@@ -228,6 +236,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
         stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
         cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),
+        income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),
         startDrawer: (centre: string, amount: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash`, { amount }),
         drawer: (centre: string, id: string) => call<{ drawer: DrawerFile }>('GET', `/centres/${centre}/cash/${id}`),

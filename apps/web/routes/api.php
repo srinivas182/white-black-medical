@@ -74,6 +74,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/check', [PatientsController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [PatientsController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);
             Route::post('/cash', [DrawersController::class, 'start']);
             Route::get('/cash/{drawer}', [DrawersController::class, 'show'])->whereUuid('drawer');

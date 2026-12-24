@@ -129,7 +129,7 @@ test('care app: second step, my day and prices', async ({ page }) => {
     test.setTimeout(60_000);
     const phone = number();
     const centre = `Sunrise ${phone.slice(-4)}`;
-    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--history']);
     await page.goto('http://localhost:8092');
     await signIn(page, phone);
     await shot(page, 'care-places');
@@ -142,6 +142,12 @@ test('care app: second step, my day and prices', async ({ page }) => {
     await press(page, 'I have written them down');
     await expect(page.getByText('Good to see you, Naledi')).toBeVisible();
     await shot(page, 'care-day');
+    await press(page, 'Income');
+    await expect(page.getByText('How it came in')).toBeVisible();
+    await press(page, 'This month');
+    await expect(page.getByText('How old are open bills?')).toBeVisible();
+    await shot(page, 'care-income');
+    await press(page, 'My day');
     await press(page, 'Prices');
     await expect(page.getByText('R520')).toBeVisible();
     await page.getByLabel('Find a service').fill('video');

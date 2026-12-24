@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, ReceiptText, Scale, Target, Vault } from 'lucide-react';
+import { Banknote, Landmark, Printer, ReceiptText, Scale, Target, Vault } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { DrawerPill, Difference, differs, type DrawerLine } from '@/kit/DrawerWords';
@@ -10,7 +10,7 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field } from '@/kit/ui';
 
 interface Props extends CentreFrame {
-    mine: DrawerLine | null; mayStart: boolean; lastFloat: number; all: boolean; waiting: (DrawerLine & { mayAnswer: boolean })[]; open: DrawerLine[]; history: DrawerLine[];
+    limit: { cents: number; maySet: boolean }; mayPrint: boolean; mine: DrawerLine | null; mayStart: boolean; lastFloat: number; all: boolean; waiting: (DrawerLine & { mayAnswer: boolean })[]; open: DrawerLine[]; history: DrawerLine[];
     numbers: { open: number; waiting: number; toSafe: number; closed: number; right: number; difference: number };
     days: { labels: string[]; values: number[] }; people: { name: string; value: number; note: string }[];
 }
@@ -26,7 +26,16 @@ function Start({ last }: { last: number }) {
     );
 }
 
-export default function Cash({ mine, mayStart, lastFloat, all, waiting, open, history, numbers: n, days, people, ...frame }: Props) {
+function Limit({ cents }: { cents: number }) {
+    const form = useForm({ limit: String(cents / 100).replace('.', ',') });
+    return (
+        <Card title="Small differences" note="Up to this amount a person finishes the own drawer with a reason, without a yes. Three times in 30 days. 0 means: always ask.">
+            <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.put('/centre/cash/limit', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Up to" unit="rand, 100 at most" htmlFor="limit" error={form.errors.limit}><input id="limit" inputMode="decimal" autoComplete="off" value={form.data.limit} onChange={(e) => form.setData('limit', e.target.value)} /></Field></div><Button quiet type="submit" disabled={form.processing}>Save the limit</Button></form>
+        </Card>
+    );
+}
+
+export default function Cash({ limit, mayPrint, mine, mayStart, lastFloat, all, waiting, open, history, numbers: n, days, people, ...frame }: Props) {
     const busy = mine !== null && mine.state !== 'waiting';
     const title = mine?.state === 'counted' ? `${differs(mine.difference ?? 0)} in your drawer` : mine?.state === 'open' ? 'Your drawer is open' : mayStart ? 'Start your shift' : 'Cash-up';
     const text = mine?.state === 'counted' ? 'Count again, or say why.' : mine?.state === 'open' ? `Since ${mine.openedAt}, ${day(mine.openedDay)}. Count it at the end of your shift.` : mine?.state === 'waiting' ? 'Your last drawer waits for a yes. You can start a new one.' : mayStart ? 'Count the change that you start with.' : 'All drawers of this centre.';
@@ -34,6 +43,7 @@ export default function Cash({ mine, mayStart, lastFloat, all, waiting, open, hi
         <CentreShell at="bills" title="Cash-up" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{title}</h2><p className="mt-1 text-lg">{text}</p></div>
+                {mayPrint && <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto"><Button quiet icon={Landmark} onClick={() => router.visit('/centre/safe')}>Safe and bank</Button><Button quiet icon={Printer} onClick={() => router.visit('/centre/cash/paper')}>Print the day</Button></div>}
                 {busy ? <Button icon={Scale} className="max-sm:w-full" onClick={() => go(mine.id)}>{mine.state === 'open' ? 'Count my drawer' : 'Look at it'}</Button> : mayStart && <Start last={lastFloat} />}
             </section>
             {waiting.length > 0 && (
@@ -73,6 +83,7 @@ export default function Cash({ mine, mayStart, lastFloat, all, waiting, open, hi
                 <ChartCard title="To the safe" note="Cash per day, last 7 days" labels={days.labels} series={[{ name: 'Rand', values: days.values.map((v) => v / 100) }]} format={(v) => money(Math.round(v * 100))}><ColumnChart label="Cash to the safe per day" labels={days.labels} series={[{ name: 'Rand', values: days.values.map((v) => v / 100) }]} format={(v) => money(Math.round(v * 100))} /></ChartCard>
                 <Card title="Drawers that were right" note="Per person, last 30 days">{people.length === 0 ? <p>No drawer has been counted yet.</p> : <BarList rows={people} max={100} format={(v) => `${v}%`} />}</Card>
             </div>
+            {limit.maySet && <div className="mt-4 lg:max-w-3xl"><Limit cents={limit.cents} /></div>}
             <Button quiet icon={ReceiptText} className="mt-4 max-sm:w-full" onClick={() => router.visit('/centre/bills')}>Bills</Button>
         </CentreShell>
     );

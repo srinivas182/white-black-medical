@@ -10,7 +10,7 @@ import type { CentreFrame } from '@/kit/page';
 import { Button, Card, Field } from '@/kit/ui';
 
 interface Full extends DrawerLine {
-    pieces: number[]; note: string | null; byItself: boolean; decidedBy: string | null; may: { count: boolean; move: boolean; answer: boolean };
+    pieces: number[]; note: string | null; byItself: boolean; decidedBy: string | null; may: { count: boolean; /** Small: a reason is enough. */ finish: boolean; move: boolean; answer: boolean };
     moves: { id: string; amount: number; reason: string; time: string }[];
     counted: null | {
         cash: number; expected: number; total: number; toSafe: number; ways: { name: string; value: number }[]; payments: { id: string; number: number; bill: string; billNumber: number | null; amount: number; time: string }[];
@@ -63,10 +63,10 @@ function Move({ drawer }: { drawer: Full }) {
 function Reason({ drawer: d }: { drawer: Full }) {
     const form = useForm({ reason: '' });
     return (
-        <Card title="Say why" note="The owner or practice manager reads it and decides.">
+        <Card title="Say why" note={d.may.finish ? 'This is a small difference. Your reason is enough.' : 'The owner or practice manager reads it and decides.'}>
             <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/centre/cash/${d.id}/reason`); }} className="grid gap-3.5">
                 <Field label="Reason" htmlFor="reason" error={form.errors.reason}><textarea id="reason" rows={2} value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} placeholder="For example: gave wrong change" /></Field>
-                <Button type="submit" icon={Check} disabled={form.processing}>Send for a yes</Button>
+                <Button type="submit" icon={Check} disabled={form.processing}>{d.may.finish ? 'Finish my drawer' : 'Send for a yes'}</Button>
             </form>
         </Card>
     );
