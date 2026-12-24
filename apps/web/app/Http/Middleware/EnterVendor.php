@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use App\Shop\VendorLog;
+use App\Shop\VendorMember;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Opens the shop that the person chose after sign-in. The team list is read each time, so stopped access ends at once. */
+final readonly class EnterVendor
+{
+    public function __construct(private VendorLog $log) {}
+
+    public static function choose(Request $request, string $vendorId): void
+    {
+        $request->session()->put('vendor_id', $vendorId);
+    }
+
+    /** @param  Closure(Request): Response  $next */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $id = $request->session()->get('vendor_id');
+        $member = is_string($id) ? VendorMember::query()->with('vendor')->where(['vendor_id' => $id, 'account_id' => $request->user()?->getAuthIdentifier()])->first() : null;
+
+        if ($member === null || ! $member->mayEnter()) {
+            $request->session()->forget('vendor_id');
+
+            return to_route('start')->with('message', ['kind' => 'stopped', 'title' => 'Choose where you work', 'text' => 'You have no open access there. Ask the admin of the vendor if this is wrong.']);
+        }
+
+        if ($member->status === 'invited') {
+            $member->update(['status' => 'active']);
+            $this->log->add($member->vendor_id, $member, 'team.came');
+        }
+
+        $request->attributes->set(VendorMember::class, $member);
+
+        return $next($request);
+    }
+}

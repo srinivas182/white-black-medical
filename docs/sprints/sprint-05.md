@@ -8,8 +8,8 @@ Started 24 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Nurse: vitals with trends, how urgent, treatment and items used, warning levels that stay off until a doctor approves them | **Done** |
 | 2 | Health passport: one timeline with the source of each record, own medicines and allergies, papers by photo, birth date at the door | **Done** |
-| 3 | Store catalogue: products, vendors, licence dates, HQ approves products | Next |
-| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | |
+| 3 | Store: vendors, licences with their last day, products that HQ approves, a catalogue for centres | **Done** |
+| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | Next, after the answers of the owner on prices, late payment and test levels |
 
 **Finished when** the warning levels are approved by the doctor adviser. **This needs a doctor. We cannot do it ourselves.**
 
@@ -99,3 +99,48 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | My Health Record, Australia | [Parents lose access when the child turns 14](https://www.digitalhealth.gov.au/1800MEDICAREapp/support/guide/view-and-manage-a-childs-record) | The same idea, a whole country. Ours from 12, after our own law |
 
 **Our score, own judgement, minimum 9:** one story with sources 9, privacy and door 9, medicines and allergies 9, look 9. Papers **8**: no PDF, camera not tried on a real phone. Sharing with a doctor **5, below our minimum**: only through the form before a visit. How many centres are in it **0**: none yet.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| When may a vendor start | At once after sign-in: licences and products can be prepared while HQ checks the company | Wait for HQ first: days lost for both |
+| Words and photos | Need a yes of HQ. While a change waits, centres see the approved words | Take the product out during a change: the vendor loses sales and stops correcting |
+| Price and stock | Free at any time, each price change stays in the log | A yes for each price: always too late |
+| Licences | Which class needs which licence stands per country in `packages/domain/store.json`. The day after the last day the products are hidden by themselves, and come back with the new licence | A person hides them: forgotten once is enough |
+| Reminders | 60, 30 and 7 days before | |
+| HQ reads one text and approves another | Not possible: the yes belongs to the words that were read | |
+| HQ and own business | Nobody at HQ answers for a company they work for | |
+| Company after the yes | Name and numbers are fixed. A change goes through HQ | Free: a checked company could turn into another one |
+| What a vendor learns about centres | How often a product was opened. Not by whom | Names of centres: sales calls, and a hint about their work |
+| Who sees the store in a centre | Owner, practice manager, stock, and people who give care | Everybody |
+| Medicines | Not in the store | They need other licences and rules |
+
+## Part 3
+**Vendor (website, page `/sell`):** asks to join, first page with steps and looks per day, products with photos and facts, price and stock, licences with a photo, team with admins, company.
+
+**HQ, new menu Store:** what waits, three checks for a vendor, licences to look up, a product as a centre will see it with what is different, licences that end, close a shop for now, how many products per group.
+
+**Centre (website and care app):** search by the start of any word, groups, only in stock, four orders, product page with class, licence, price with VAT, delivery, returns, guarantee, similar products.
+
+**Database:** vendors, vendor_members, vendor_licences, products, product_photos, product_views, vendor_activities (only added to).
+
+**API v1, added:** `/centres/{centre}/store`, `/store/{product}`; `can.store` at home of a centre.
+
+**Scheduler:** `licences:remind`, each morning. **Test systems:** `php artisan demo:shop {phone} {name} [--asking]`.
+
+**Limits:** no buying yet (sprint 6). HQ makes no invoice for a vendor package yet, so there is no price for it. Photos only, no PDF and no video. No upload of many products at once. The most a product can cost is R1 000 000. A vendor without a company number cannot join. No ratings and no questions to a vendor. The store lies in each cell by itself: with a second cell the catalogue has to be copied.
+
+**Not proven:** no vendor has used it. A lawyer has not read which class needs which licence. We cannot look up a licence at SAHPRA by machine: a person does it.
+
+## Leaders, part 3
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Takealot | [A compliance team reads the licence of SAHPRA before the category opens. Products without a valid one are switched off](https://help.takealot.com/hc/en-us/articles/9618143180956-Regulatory-Product-Certification-Required) | The same idea. Ours goes by the last day alone, and centres see number and date |
+| Amazon | [Devices on prescription only for sellers of its healthcare program](https://sellercentral.amazon.com/help/hub/reference/external/G200164650) | Buying, delivery and millions of products: far ahead of us |
+| MedicYard, Nigeria | [Search, compare prices, order and follow the delivery, since September 2026](https://techcabal.com/2026/09/28/medicyard-launches-an-e-commerce-platform-for-medical-supplies-in-nigeria/) | Better than ours today: they sell already. We are inside the system that a centre works with all day |
+
+The rule for licences: [SAHPRA, medical devices](https://sahpra.org.za/medical-devices), read on 25 December 2026.
+
+**Our score, own judgement, minimum 9:** look and search 9, vendor start 9, checks and licences 9, clear answers to a vendor 9. Whole store **4, below our minimum**: nobody can buy yet. Many products at once **3**: one by one only.

@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shop;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A company that sells to centres.
+ *
+ * @property string $id
+ * @property int $number
+ * @property string $country
+ * @property string $name
+ * @property string $company
+ * @property string $company_number
+ * @property ?string $vat_number
+ * @property string $town
+ * @property string $phone
+ * @property string $about
+ * @property int $return_days
+ * @property string $stage new, active, paused or refused
+ * @property list<string> $checks
+ * @property ?string $reason
+ * @property ?Carbon $decided_at
+ * @property Carbon $created_at
+ */
+final class Vendor extends Model
+{
+    use HasUuids;
+
+    /** What HQ checks before a yes. The words are on the screen. */
+    public const array CHECKS = ['company', 'person', 'agreement'];
+
+    protected $fillable = ['country', 'name', 'company', 'company_number', 'vat_number', 'town', 'phone', 'about', 'return_days', 'stage', 'checks', 'reason', 'decided_at'];
+
+    protected $attributes = ['stage' => 'new', 'checks' => '[]', 'about' => '', 'return_days' => 14, 'reason' => null, 'decided_at' => null];
+
+    protected function casts(): array
+    {
+        return ['checks' => 'array', 'return_days' => 'integer', 'decided_at' => 'datetime'];
+    }
+
+    /** @return HasMany<VendorMember, $this> */
+    public function members(): HasMany
+    {
+        return $this->hasMany(VendorMember::class)->oldest()->orderBy('id');
+    }
+
+    /** @return HasMany<Licence, $this> */
+    public function licences(): HasMany
+    {
+        return $this->hasMany(Licence::class);
+    }
+
+    /** @return HasMany<Product, $this> */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+}

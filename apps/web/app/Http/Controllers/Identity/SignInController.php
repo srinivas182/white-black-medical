@@ -70,7 +70,8 @@ final class SignInController extends Controller
         $request->session()->put(['signed_in_at' => now()->getTimestamp(), 'session_round' => $account->refresh()->session_round]);
         $events->add($account, 'sign_in', ['where' => 'the website']);
 
-        return to_route('start');
+        // Only a new vendor goes on where they wanted to go. Everybody else chooses a place first.
+        return $request->session()->pull('url.intended') === route('sell') ? to_route('sell') : to_route('start');
     }
 
     public function otherNumber(Request $request): RedirectResponse

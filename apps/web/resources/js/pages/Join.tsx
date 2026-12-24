@@ -44,6 +44,7 @@ export default function Join({ packages, sent }: { packages: { key: string; titl
                     <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="082 123 4567" /></Field>
                 </div>
                 <Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>Send my request</Button>
+                <p>Do you sell equipment or supplies? <a href="/sell" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open a shop</a></p>
                 <p className="text-mute">We use your name and number only to answer this request.</p>
             </form>
         </Door>

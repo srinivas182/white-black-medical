@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\QueueController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\SignInController;
+use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Middleware\EnterCentreByAddress;
@@ -95,6 +96,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);
             Route::post('/patients/{patient}/treatments', [CareController::class, 'treat'])->whereUuid('patient');
             Route::put('/patients/{patient}/urgency', [CareController::class, 'urgency'])->whereUuid('patient');
+            Route::get('/store', [StoreController::class, 'index']);
+            Route::get('/store/{product}', [StoreController::class, 'show'])->whereUuid('product');
             Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);
             Route::post('/cash', [DrawersController::class, 'start']);

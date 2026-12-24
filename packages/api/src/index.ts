@@ -1,3 +1,4 @@
+import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
@@ -25,7 +26,7 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean; store?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -200,7 +201,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
 
     return {
         /** Only paths of ours, so an answer can never make the phone load a picture from somewhere else. */
-        picture: (path: string) => (path.startsWith('/looks/') ? `${address}${path}` : undefined),
+        picture: (path: string) => (path.startsWith('/looks/') || path.startsWith('/shop/photos/') ? `${address}${path}` : undefined),
         sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
         checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
         signOut: () => call<void>('DELETE', '/session'),
@@ -269,6 +270,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         measure: (centre: string, patient: string, vitals: NewVitals, corrects?: string) => call<CarePage>('POST', `/centres/${centre}/patients/${patient}/vitals${corrects ? `/${corrects}/correct` : ''}`, vitals),
         treat: (centre: string, patient: string, treatment: NewTreatment) => call<CarePage & { /** What to know about the bill. */ words: string }>('POST', `/centres/${centre}/patients/${patient}/treatments`, treatment),
         setUrgentHere: (centre: string, patient: string, urgency: Urgency, because: string) => call<CarePage>('PUT', `/centres/${centre}/patients/${patient}/urgency`, { urgency, because }),
+        store: (centre: string, ask: { find?: string; group?: string; here?: boolean; sort?: ShopSort; page?: number }) => call<ShopPage>('GET', `/centres/${centre}/store?${Object.entries({ ...ask, here: ask.here ? 1 : '' }).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`),
+        product: (centre: string, id: string) => call<{ product: ShopProduct }>('GET', `/centres/${centre}/store/${id}`),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),
         startDrawer: (centre: string, amount: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash`, { amount }),

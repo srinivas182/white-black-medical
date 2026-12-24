@@ -97,3 +97,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 91 | Someone steals the disk with the papers | Each paper is locked with the key of the platform before it is written | Built, tested. The key itself: hosting |
 | 92 | A patient trusts the list of medicines too much | Page says that we do not check if they fit together, and that an empty list of allergies does not mean none | Built |
 | 93 | A nurse writes something that hurts the patient to read | Notes are not shown. The page tells the nurse what the patient can read | Built |
+| 94 | A vendor without a licence sells a dangerous device | Class and licence per product. Hidden the day after the last day. HQ looks up each number | Built, tested. HQ can be deceived by a good forgery |
+| 95 | Good words get a yes, then other words come | A change needs a new yes, and the yes belongs to the words that were read | Built, tested |
+| 96 | Somebody at HQ helps their own company | Own companies are refused, each answer is in the log with a name | Built, tested. A cousin is not found |
+| 97 | A vendor sees drafts, prices or licences of another vendor | Each page asks only for things of the own shop | Built, tested |
+| 98 | A product photo hides a file or a place | Drawn again, like all pictures | Built, tested |
+| 99 | A checked vendor becomes another company | Name and numbers are fixed after the yes | Built, tested |
+| 100 | A vendor learns what centres look for | Only a number per day | Built, tested |

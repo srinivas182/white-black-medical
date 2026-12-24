@@ -34,6 +34,8 @@
     "practiceNumber": "^[0-9]{7}$",
     "practiceNumberHint": "A practice number has 7 digits. Leave it empty if you do not have it here.",
     "emergency": [{ "title": "Ambulance", "number": "10177" }, { "title": "From a cell phone", "number": "112" }],
+    "companyNumber": "^(19|20)[0-9]{2}/[0-9]{6}/[0-9]{2}$",
+    "companyNumberHint": "A company number looks like 2019/123456/07. It is on your papers of the CIPC.",
     "quietFrom": "20:00",
     "quietUntil": "07:00",
     "cash": [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10]

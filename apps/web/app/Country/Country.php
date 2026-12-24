@@ -29,6 +29,8 @@ final readonly class Country
         public int $fullInvoiceAbove,
         public string $practiceNumber,
         public string $practiceNumberHint,
+        public string $companyNumber,
+        public string $companyNumberHint,
         public string $quietFrom,
         public string $quietUntil,
         public array $cash,
@@ -41,7 +43,7 @@ final readonly class Country
 
         foreach (json_decode((string) $json, true, flags: JSON_THROW_ON_ERROR) as $c) {
             if ($c['code'] === $code) {
-                return new self($c['code'], $c['sign'], $c['currency'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint'], $c['quietFrom'], $c['quietUntil'], $c['cash'], $c['emergency']);
+                return new self($c['code'], $c['sign'], $c['currency'], $c['timezone'], $c['vatNumber'], $c['vatNumberHint'], $c['vatRates'], $c['medicalAids'], $c['fullInvoiceAbove'], $c['practiceNumber'], $c['practiceNumberHint'], $c['companyNumber'], $c['companyNumberHint'], $c['quietFrom'], $c['quietUntil'], $c['cash'], $c['emergency']);
             }
         }
 

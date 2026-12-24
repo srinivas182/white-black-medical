@@ -1,0 +1,160 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+
+const picture = (name: string) => `resources/demo/shop/${name}.jpg`;
+
+test('a vendor asks, HQ checks, and a centre finds the product', async ({ page, browser }) => {
+    test.setTimeout(300_000);
+    const shop = `Khanya Supplies ${number().slice(4)}`;
+    await page.goto('/sell');
+    // After the sign-in the person is back where they wanted to go.
+    await signIn(page, number());
+    await page.getByRole('button', { name: 'Send and start my shop' }).click();
+    await expect(page.getByText('A company number looks like', { exact: false })).toBeVisible();
+    await looksRight(page, 'sell');
+    await page.getByLabel(/^Name of your shop/).fill(shop);
+    await page.getByLabel('Name of the company, as registered').fill(`${shop} (Pty) Ltd`);
+    await page.getByLabel('Company number').fill(`2021/${number().slice(4)}/07`);
+    await page.getByLabel(/^VAT number/).fill('4123456789');
+    await page.getByLabel('Town').fill('Durban');
+    await page.getByLabel('Your name').fill('Zanele Mthembu');
+    await page.getByRole('button', { name: 'Send and start my shop' }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(shop) }).click();
+    await expect(page.getByRole('heading', { name: 'We are checking your company' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Add a product' }).click();
+    await page.getByLabel('Name', { exact: true }).fill(`Arm monitor ${shop.slice(-4)}`);
+    await page.getByLabel('One is').fill('each');
+    await page.getByLabel('What it is and what it is for').fill('Measures blood pressure on the arm. For adults, with one cuff.');
+    await page.getByLabel(/^Other names/).fill('BP machine');
+    await page.getByRole('button', { name: /^Blood pressure, heart and lungs/ }).click();
+    await page.getByRole('button', { name: /^Class B/ }).click();
+    await page.getByRole('button', { name: 'Add a fact' }).click();
+    await page.getByLabel('What', { exact: true }).fill('Cuff');
+    await page.getByLabel('Answer', { exact: true }).fill('22 to 42 cm');
+    await page.getByLabel(/^Price with VAT/).fill('890');
+    await looksRight(page, 'vendor-form');
+    await page.getByRole('button', { name: 'Save, then add photos' }).click();
+    await expect(page.getByText('Before you can send it')).toBeVisible();
+    await page.getByLabel('Photo of the product').setInputFiles(picture('monitor'));
+    await expect(done(page)).toContainText('The photo is added');
+
+    await menu(page, 'Licences');
+    await page.getByRole('button', { name: 'Add a licence' }).click();
+    await page.getByRole('button', { name: /^Medical device establishment licence/ }).click();
+    await page.getByLabel('Number on the licence').fill('00012345MD');
+    await page.getByLabel('Last day it is good').fill(new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10));
+    await page.getByLabel('Photo of the licence').setInputFiles(picture('paper'));
+    await expect(page.getByAltText('Your photo')).toBeVisible();
+    await page.getByRole('button', { name: 'Send this licence' }).click();
+    await expect(done(page)).toContainText('We have your licence');
+    await menu(page, 'Products');
+    await page.getByRole('button', { name: /^Open Arm monitor/ }).filter({ visible: true }).click();
+    await page.getByRole('button', { name: 'Send it to be checked' }).click();
+    await expect(done(page)).toContainText('Sent');
+    await looksRight(page, 'vendor-product');
+
+    const hq = await someone(browser);
+    const hqPhone = number();
+    execFileSync('php', ['artisan', 'hq:add', hqPhone, 'Lindiwe Maseko', 'hq-vendor-manager']);
+    await signIn(hq, hqPhone);
+    await hq.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(hq);
+    await hq.getByRole('button', { name: /^HQ/ }).click();
+    await menu(hq, 'Store');
+    await looksRight(hq, 'hq-store');
+    await hq.getByRole('button', { name: `Open ${shop}`, exact: true }).filter({ visible: true }).click();
+    for (const check of ['The company exists', 'It is really this person', 'Agreement is signed']) {
+        await hq.getByRole('checkbox', { name: new RegExp(`^${check}`) }).click();
+        await expect(hq.getByRole('checkbox', { name: new RegExp(`^${check}`) })).toHaveAttribute('aria-checked', 'true');
+    }
+    await looksRight(hq, 'hq-vendor');
+    await hq.getByRole('button', { name: 'Yes, open the shop' }).click();
+    await expect(done(hq)).toContainText('The shop is open');
+    await hq.getByRole('button', { name: 'Licence 00012345MD is good' }).click();
+    await expect(done(hq)).toContainText('The licence is good');
+    await hq.getByRole('button', { name: /^Read Arm monitor/ }).filter({ visible: true }).click();
+    await expect(hq.getByRole('heading', { name: 'A new product waits for you' })).toBeVisible();
+    await looksRight(hq, 'hq-product');
+    await hq.getByRole('button', { name: 'Yes, put it in the store' }).click();
+    await expect(done(hq)).toContainText('It is in the store');
+
+    const desk = await someone(browser);
+    const centre = `Store ${number().slice(4)}`;
+    const owner = number();
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre]);
+    await signIn(desk, owner);
+    await desk.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(desk);
+    await desk.getByRole('button', { name: new RegExp(centre) }).click();
+    await menu(desk, 'Store');
+    await desk.getByLabel('Name, brand or use').fill(`bp mach ${shop.slice(-6)}`);
+    await desk.getByRole('button', { name: 'Find' }).click();
+    await expect(desk.getByRole('status').filter({ hasText: /^1 product/ })).toBeVisible();
+    await desk.getByRole('button', { name: /^Arm monitor/ }).click();
+    await expect(desk.getByText('number 00012345MD', { exact: false })).toBeVisible();
+    await expect(desk.getByText('R890', { exact: true }).first()).toBeVisible();
+    await looksRight(desk, 'store-new-product');
+
+    // A price counts at once, words wait.
+    await menu(page, 'Products');
+    await page.getByRole('button', { name: /^Open Arm monitor/ }).filter({ visible: true }).click();
+    await page.getByLabel(/^Price with VAT/).fill('849,50');
+    await page.getByRole('button', { name: 'Save price and stock' }).click();
+    await expect(done(page)).toContainText('Price and stock are saved');
+    await desk.reload();
+    await expect(desk.getByText('R849,50', { exact: true }).first()).toBeVisible();
+});
+
+test('a full store is easy to look through, and a vendor sees how it goes', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const phone = number();
+    const shop = `Ubuntu Medical ${phone.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:shop', phone, shop]);
+    await signIn(page, phone);
+    await page.getByRole('button', { name: new RegExp(shop) }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(shop) }).click();
+    await expect(page.getByRole('heading', { name: '11 products are in the store' })).toBeVisible();
+    await looksRight(page, 'vendor-home');
+    await menu(page, 'Products');
+    await looksRight(page, 'vendor-products');
+    await menu(page, 'Licences');
+    await looksRight(page, 'vendor-licences');
+    await menu(page, 'Team');
+    await page.getByRole('button', { name: 'Invite somebody' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Sam Naidoo');
+    await page.getByLabel('Phone number').fill(number());
+    await page.getByRole('button', { name: 'Send the invitation' }).click();
+    await expect(done(page)).toContainText('Invited');
+    await looksRight(page, 'vendor-team');
+    await menu(page, 'Company');
+    await looksRight(page, 'vendor-company');
+
+    const nurse = await someone(browser);
+    const centre = `Look ${number().slice(4)}`;
+    const owner = number();
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre]);
+    await signIn(nurse, owner);
+    await nurse.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(nurse);
+    await nurse.getByRole('button', { name: new RegExp(centre) }).click();
+    await menu(nurse, 'Store');
+    await looksRight(nurse, 'store');
+    await nurse.getByLabel('Name, brand or use').fill(phone.slice(4));
+    await nurse.getByRole('button', { name: 'Find' }).click();
+    await expect(nurse.getByRole('status').filter({ hasText: '11 products' })).toBeVisible();
+    await nurse.getByRole('button', { name: /^Blood pressure, heart and lungs/ }).click();
+    await expect(nurse.getByRole('status').filter({ hasText: '3 products' })).toBeVisible();
+    await nurse.getByLabel('Order').selectOption('low');
+    await expect(nurse.getByRole('main').getByRole('listitem').first()).toContainText('Digital thermometer');
+    await nurse.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(nurse.getByRole('status').filter({ hasText: '11 products' })).toBeVisible();
+    await nurse.getByLabel('Name, brand or use').fill(`ultrasound ${phone.slice(4)}`);
+    await nurse.getByRole('button', { name: 'Find' }).click();
+    await nurse.getByRole('button', { name: /^Ultrasound with one probe/ }).click();
+    await expect(nurse.getByText('Licence for products with radiation', { exact: false })).toBeVisible();
+    await looksRight(nurse, 'store-product');
+});
