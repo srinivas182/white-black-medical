@@ -35,7 +35,7 @@ final readonly class MyData
         RateLimiter::hit($limit, 86_400);
         $this->events->add($account, 'download');
         $titles = array_column($this->consents->purposes(), 'title', 'key');
-        $people = $account->people()->oldest()->get();
+        $people = $account->people()->oldest()->orderBy('id')->get();
         $names = $people->mapWithKeys(fn (Person $p): array => [$p->id => "{$p->first_name} {$p->last_name}"]);
 
         return [

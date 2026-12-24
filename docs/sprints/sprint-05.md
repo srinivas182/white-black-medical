@@ -87,6 +87,8 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 
 **Not proven:** the camera on a real phone. The preview in a browser only chooses files. No patient has used it.
 
+**Error found and repaired:** questions to the database about "today" were two hours off, because Laravel sends a moment without its zone. Around midnight a visit, a drawer or a reminder could be counted on the wrong day. This was in sprints 2 to 5. Now each moment goes with its zone, in one place (`app/Database/ZonedPostgres.php`), with a test.
+
 ## Leaders, part 2
 From public pages, 25 December 2026. We have not used these products ourselves.
 

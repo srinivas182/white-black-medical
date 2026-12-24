@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Connections\Catalogue;
+use App\Database\ZonedPostgres;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
@@ -24,6 +25,7 @@ use App\Security\KeyVault;
 use App\Tenancy\CentreContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +38,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        Connection::resolverFor('pgsql', fn (...$with): ZonedPostgres => new ZonedPostgres(...$with));
         // Scoped, not singleton: a long-running worker starts each request without a centre.
         $this->app->scoped(CentreContext::class);
         $this->app->scoped(CentreKeys::class);

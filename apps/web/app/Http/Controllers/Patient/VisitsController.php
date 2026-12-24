@@ -103,6 +103,6 @@ final class VisitsController extends Controller
     /** @return list<array{id: string, name: string}> */
     private function names(Request $request): array
     {
-        return array_values($this->account($request)->people()->oldest()->get()->map(fn ($p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}"])->all());
+        return array_values($this->account($request)->people()->oldest()->orderBy('id')->get()->map(fn ($p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}"])->all());
     }
 }

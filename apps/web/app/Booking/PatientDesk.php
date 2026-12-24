@@ -79,7 +79,7 @@ final readonly class PatientDesk
 
             return [
                 'centre' => ['id' => $centre->id, 'name' => ($look = $this->looks->of($centre))->name(), 'look' => $look->front(), 'town' => $this->places->town($centre), 'phone' => $settings->phone],
-                'family' => array_values($account->people()->oldest()->get()->map(fn (Person $p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}", 'first' => ! in_array($p->id, $known, true)])->all()),
+                'family' => array_values($account->people()->oldest()->orderBy('id')->get()->map(fn (Person $p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}", 'first' => ! in_array($p->id, $known, true)])->all()),
                 'services' => array_values($services->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name, 'minutes' => $s->minutes])->all()),
                 'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
                 'service' => $service?->id, 'staff' => $staff?->id, 'days' => $days, 'times' => $times, 'last' => $last,

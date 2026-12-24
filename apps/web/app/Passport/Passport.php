@@ -34,7 +34,7 @@ final readonly class Passport
     /** @return array<string, mixed> */
     public function page(Account $account, ?string $personId): array
     {
-        $family = $account->people()->oldest()->get();
+        $family = $account->people()->oldest()->orderBy('id')->get();
         $person = $personId === null ? ($family->firstWhere('relation', 'self') ?? $family->first()) : ($family->firstWhere('id', $personId) ?? abort(404));
 
         if ($person === null) {

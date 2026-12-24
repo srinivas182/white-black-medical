@@ -22,7 +22,7 @@ final readonly class Family
     /** @return list<array{id: string, name: string, first_name: string, last_name: string, birth_date: string, age: int, relation: string}> */
     public function list(Account $account): array
     {
-        return array_values($account->people()->oldest()->get()->map(fn (Person $p): array => [
+        return array_values($account->people()->oldest()->orderBy('id')->get()->map(fn (Person $p): array => [
             'id' => $p->id,
             'name' => "{$p->first_name} {$p->last_name}",
             'first_name' => $p->first_name,
