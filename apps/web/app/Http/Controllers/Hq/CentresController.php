@@ -6,35 +6,39 @@ namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
 use App\Access\RoleBook;
+use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
-use App\Http\Controllers\Controller;
-use App\Identity\HqMember;
+use App\Centres\Team;
 use App\Identity\Phone;
+use App\Tenancy\CentreContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
-use RuntimeException;
 
 /** HQ sees which centres exist, never what is inside them. */
-final class CentresController extends Controller
+final class CentresController extends HqController
 {
-    public function __construct(private readonly RoleBook $roles) {}
+    public function __construct(RoleBook $roles, private readonly ActivityLog $log)
+    {
+        parent::__construct($roles);
+    }
 
     public function index(Request $request): Response
     {
-        $me = $this->me($request);
         $perPackage = Centre::query()->selectRaw('package, count(*) as n')->groupBy('package')->toBase()->pluck('n', 'package');
         $weeks = array_map(fn (int $back): Carbon => now('Africa/Johannesburg')->startOfWeek()->subWeeks($back), range(7, 0));
         $recent = Centre::query()->where('created_at', '>=', $weeks[0])->pluck('created_at');
 
+        $ends = DB::table('workplaces')->whereNotNull('invitation_ends_at')->whereIn('centre_id', Centre::query()->whereNull('first_opened_at')->select('id'))->groupBy('centre_id')->selectRaw('centre_id, max(invitation_ends_at) as ends')->pluck('ends', 'centre_id');
+
         return Inertia::render('hq/Centres', [
-            'me' => ['name' => $me->name, 'role' => $this->roles->title($me->role)],
-            'mayOpen' => $me->may(HqAbility::OpenCentres),
+            ...$this->frame($request),
             'cell' => ['name' => config()->string('platform.cell'), 'used' => Centre::query()->where('cell', config()->string('platform.cell'))->count(), 'size' => 1000],
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], 'centres' => (int) ($perPackage[$p['key']] ?? 0)], $this->roles->packages()),
             'weeks' => [
@@ -43,14 +47,15 @@ final class CentresController extends Controller
             ],
             'centres' => Centre::query()->latest()->limit(50)->get()->map(fn (Centre $c): array => [
                 'id' => $c->id, 'name' => $c->name, 'package' => $this->roles->packageTitle($c->package), 'cell' => $c->cell, 'opened' => $c->created_at->format('j M Y'),
+                // HQ knows only if somebody has come in, not who or what they do.
+                'state' => $c->first_opened_at !== null ? 'working' : (isset($ends[$c->id]) && now()->lt($ends[$c->id]) ? 'invited' : 'ended'),
             ])->all(),
         ]);
     }
 
     public function store(Request $request, OpenCentre $opener): RedirectResponse
     {
-        $me = $this->me($request);
-        abort_unless($me->may(HqAbility::OpenCentres), 403);
+        $this->allow($request, HqAbility::OpenCentres);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120', Rule::unique(Centre::class, 'name')],
@@ -65,15 +70,19 @@ final class CentresController extends Controller
             return back()->withErrors(['owner_phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
         }
 
-        $centre = $opener->open($data['name'], $data['package'], $phone, $data['owner_name'], $me);
+        $centre = $opener->open($data['name'], $data['package'], $phone, $data['owner_name'], $this->me($request));
 
         return to_route('hq.centres')->with('message', $this->done("{$centre->name} is open", "{$data['owner_name']} can sign in with their phone number and invite the team."));
     }
 
-    private function me(Request $request): HqMember
+    /** Works only as long as nobody has come in. After that the centre invites its own people. */
+    public function inviteAgain(Request $request, string $centre, CentreContext $context, Team $team): RedirectResponse
     {
-        $me = $request->attributes->get(HqMember::class);
+        $this->allow($request, HqAbility::OpenCentres);
+        $found = Centre::query()->whereNull('first_opened_at')->findOrFail($centre);
+        $context->run($found->id, fn () => $team->inviteOwnerAgain());
+        $this->log->hq($this->me($request), 'centre.owner_invited_again', ['centre' => $found->name]);
 
-        return $me instanceof HqMember ? $me : throw new RuntimeException('HQ is not open.');
+        return to_route('hq.centres')->with('message', $this->done("The owner of {$found->name} has 7 more days", 'Call them: no message is sent yet.'));
     }
 }

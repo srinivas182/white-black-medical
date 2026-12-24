@@ -20,21 +20,36 @@ use Illuminate\Support\Carbon;
  * @property list<string> $roles
  * @property string $status invited, active or stopped
  * @property ?Carbon $first_opened_at
+ * @property ?Carbon $invited_at
+ * @property Carbon $created_at
  */
 final class StaffMember extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['account_id', 'name', 'phone', 'roles', 'status', 'first_opened_at'];
+    public const int INVITATION_DAYS = 7;
+
+    protected $fillable = ['account_id', 'name', 'phone', 'roles', 'status', 'first_opened_at', 'invited_at'];
 
     protected function casts(): array
     {
-        return ['name' => LockedByCentre::class, 'phone' => LockedByCentre::class, 'roles' => 'array', 'first_opened_at' => 'datetime'];
+        return ['name' => LockedByCentre::class, 'phone' => LockedByCentre::class, 'roles' => 'array', 'first_opened_at' => 'datetime', 'invited_at' => 'datetime'];
     }
 
     public function may(Ability $ability): bool
     {
         return $ability->allowed($this->roles);
+    }
+
+    /** An invitation works for seven days. Null: this person is not waiting. */
+    public function invitationEnds(): ?Carbon
+    {
+        return $this->status === 'invited' ? ($this->invited_at ?? $this->created_at)->copy()->addDays(self::INVITATION_DAYS) : null;
+    }
+
+    public function mayEnter(): bool
+    {
+        return $this->status === 'active' || (bool) $this->invitationEnds()?->isFuture();
     }
 
     public function isOwner(): bool

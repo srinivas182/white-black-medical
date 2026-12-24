@@ -7,11 +7,11 @@ import type { CentreFrame } from '@/kit/page';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
-interface Member { id: string; name: string; phone: string; roles: string[]; status: 'invited' | 'active' | 'stopped' }
+interface Member { id: string; name: string; phone: string; roles: string[]; status: 'invited' | 'ended' | 'active' | 'stopped'; ends: string | null }
 interface Role { key: string; title: string; group: string; summary: string }
 
 const groups: Record<string, string> = { centre: 'Front desk and office', 'care-team': 'Doctors and care team', laboratory: 'Laboratory and imaging', hospital: 'Hospital' };
-const states = { active: ['money', Check, 'Working'], invited: ['store', MailOpen, 'Invited'], stopped: ['control', UserX, 'Stopped'] } as const;
+const states = { active: ['money', Check, 'Working'], invited: ['day', MailOpen, 'Invited'], ended: ['store', Clock, 'Invitation ended'], stopped: ['control', UserX, 'Stopped'] } as const;
 
 /** Roles in groups. One person can have more than one role. */
 function RolePicker({ choices, value, onChange, error }: { choices: Role[]; value: string[]; onChange: (v: string[]) => void; error?: string }) {
@@ -72,7 +72,7 @@ export default function Team({ members, choices, ...frame }: CentreFrame & { mem
                     </section>
                     <Tiles tiles={[
                         { area: 'money', icon: UserRoundCheck, value: count('active'), label: 'Working', note: 'With access now' },
-                        { area: 'store', icon: Clock, value: count('invited'), label: 'Invited', note: 'Not signed in yet' },
+                        { area: 'store', icon: Clock, value: count('invited'), label: 'Invited', note: count('ended') === '0' ? 'Not signed in yet' : `${count('ended')} came too late` },
                         { area: 'control', icon: UserX, value: count('stopped'), label: 'Stopped', note: 'No access' },
                         { area: 'centres', icon: UsersRound, value: String(new Set(members.filter((m) => m.status !== 'stopped').flatMap((m) => m.roles)).size), label: 'Roles in use', note: `${choices.length} in your package` },
                     ]} />
@@ -81,10 +81,11 @@ export default function Team({ members, choices, ...frame }: CentreFrame & { mem
                             { title: 'Name', cell: (m) => <b className="font-head text-lg">{m.name}{m.id === frame.me.id && ' (you)'}</b> },
                             { title: 'Roles', cell: (m) => <span className="whitespace-normal">{m.roles.map(title).join(', ')}</span> },
                             { title: 'Phone', cell: (m) => m.phone },
-                            { title: 'State', cell: (m) => { const [area, icon, word] = states[m.status]; return <Pill area={area} icon={icon}>{word}</Pill>; } },
+                            { title: 'State', cell: (m) => { const [area, icon, word] = states[m.status]; return <Pill area={area} icon={icon}>{m.status === 'invited' ? `${word} until ${m.ends}` : word}</Pill>; } },
                             { title: '', right: true, cell: (m) => {
                                 if (m.id === frame.me.id) return null;
                                 if (m.status === 'stopped') return <Button quiet className="!min-h-11" onClick={() => router.post(`/centre/team/${m.id}/let-back-in`)} aria-label={`Let ${m.name} back in`}>Let back in</Button>;
+                                if (m.status === 'ended' && stopping !== m.id) return <span className="inline-flex flex-wrap gap-2"><Button icon={MailOpen} className="!min-h-11 flex-1" onClick={() => router.post(`/centre/team/${m.id}/invite-again`)} aria-label={`Invite ${m.name} again`}>Invite again</Button><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(m.id)} aria-label={`Stop access of ${m.name}`}>Stop access</Button></span>;
                                 if (stopping === m.id) return <span className="inline-flex flex-wrap gap-2"><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(null)}>Keep</Button><Button area="store" className="!min-h-11 flex-1" onClick={() => router.post(`/centre/team/${m.id}/stop`, {}, { onFinish: () => setStopping(null) })}>Yes, stop</Button></span>;
                                 return <span className="inline-flex flex-wrap gap-2"><Button quiet icon={Pencil} className="!min-h-11 flex-1" onClick={() => start(m)} aria-label={`Change roles of ${m.name}`}>Roles</Button><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(m.id)} aria-label={`Stop access of ${m.name}`}>Stop access</Button></span>;
                             } },

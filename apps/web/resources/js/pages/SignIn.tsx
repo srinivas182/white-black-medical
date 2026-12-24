@@ -20,6 +20,7 @@ export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string |
                     <Button type="submit" className="min-h-14" disabled={phone.processing}>Send me a code</Button>
                 </form>
                 <p className="mt-6 text-mute">New here? It is the same step. Patients never pay for the app.</p>
+                <a href="/join" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Join with a practice, laboratory or hospital</a>
             </Door>
         );
     }

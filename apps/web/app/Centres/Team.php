@@ -27,7 +27,7 @@ final readonly class Team
             throw new Refusal('This phone number is already in your team. Change the person in the list instead.');
         }
 
-        $member = StaffMember::create(['account_id' => $account->id, 'name' => $name, 'phone' => (string) $phone, 'roles' => $roles, 'status' => 'invited']);
+        $member = StaffMember::create(['account_id' => $account->id, 'name' => $name, 'phone' => (string) $phone, 'roles' => $roles, 'status' => 'invited', 'invited_at' => now()]);
         $this->addWorkplace($member);
         $this->log->centre($by, 'team.invited', ['person' => $name, 'roles' => $this->titles($roles)]);
 
@@ -71,9 +71,35 @@ final readonly class Team
         $this->log->centre($by, 'team.returned', ['person' => $member->name]);
     }
 
+    /** Seven new days for somebody who has not come in yet. */
+    public function inviteAgain(StaffMember $member, StaffMember $by): void
+    {
+        $this->checkCanChange($member, $by);
+        $this->renew($member);
+        $this->log->centre($by, 'team.invited_again', ['person' => $member->name]);
+    }
+
+    /** Asked for by HQ when the first owner came too late. */
+    public function inviteOwnerAgain(): void
+    {
+        $owner = StaffMember::query()->where('status', 'invited')->whereJsonContains('roles', 'centre-owner')->oldest()->firstOrFail();
+        $this->renew($owner);
+        $this->log->centre(null, 'team.invited_again', ['person' => $owner->name]);
+    }
+
+    private function renew(StaffMember $member): void
+    {
+        if ($member->status !== 'invited') {
+            throw new Refusal('This person has come in already.');
+        }
+
+        $member->update(['invited_at' => now()]);
+        $this->addWorkplace($member);
+    }
+
     private function addWorkplace(StaffMember $member): void
     {
-        DB::table('workplaces')->insertOrIgnore(['account_id' => $member->account_id, 'centre_id' => $member->centre_id, 'created_at' => now()]);
+        DB::table('workplaces')->upsert(['account_id' => $member->account_id, 'centre_id' => $member->centre_id, 'created_at' => now(), 'invitation_ends_at' => $member->invitationEnds()], ['account_id', 'centre_id'], ['invitation_ends_at']);
     }
 
     /** @param  list<string>  $roles */

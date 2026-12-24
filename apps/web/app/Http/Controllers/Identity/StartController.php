@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Centres\Workplaces;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnterCentre;
+use App\Joining\Joining;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,19 +17,22 @@ use Inertia\Response;
 /** After sign-in: where do you want to go? Patients go straight to their own page. */
 final class StartController extends Controller
 {
-    public function show(Request $request, RoleBook $roles, Workplaces $workplaces): Response|RedirectResponse
+    public function show(Request $request, RoleBook $roles, Workplaces $workplaces, Joining $joining): Response|RedirectResponse
     {
         $account = $this->account($request);
         $centres = $workplaces->of($account);
         $hq = $account->hqMember;
 
-        if ($centres === [] && $hq === null) {
+        $ended = $workplaces->ended($account);
+        $requests = $joining->of($account);
+
+        if ($centres === [] && $hq === null && $ended === [] && $requests === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests]);
     }
 
     public function choose(Request $request, string $centre, Workplaces $workplaces): RedirectResponse

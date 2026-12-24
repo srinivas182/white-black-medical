@@ -7,7 +7,9 @@
         <meta name="theme-color" content="#16203a">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
-        <x-inertia::head />
+        <x-inertia::head>
+            <title data-inertia>Black and White Medicals</title>
+        </x-inertia::head>
     </head>
     <body>
         <x-inertia::app />

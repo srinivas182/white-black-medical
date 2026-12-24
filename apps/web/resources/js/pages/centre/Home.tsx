@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, HeartPulse, History, MailOpen, Package, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
+import { Check, ChevronRight, HeartPulse, History, MailOpen, Package, ReceiptText, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -7,18 +7,19 @@ import { Flower } from '@/kit/Flower';
 import type { CentreFrame } from '@/kit/page';
 import { Welcome } from '@/kit/Shell';
 import { Tiles, type Tile } from '@/kit/Tiles';
-import { Button, Card } from '@/kit/ui';
+import { Button, Card, IconBox } from '@/kit/ui';
 
 interface Props extends CentreFrame {
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
     hasPrices: boolean;
+    hasAddress: boolean;
     week: { labels: string[]; values: number[] } | null;
     latest: Line[];
 }
 
-export default function Home({ team, roles, patients, hasPrices, week, latest, ...frame }: Props) {
+export default function Home({ team, roles, patients, hasPrices, hasAddress, week, latest, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -26,10 +27,17 @@ export default function Home({ team, roles, patients, hasPrices, week, latest, .
         { icon: ShieldCheck, area: 'money', label: 'Safe sign-in', done: true },
         { icon: Users, area: 'support', label: 'Team', done: teamReady },
         { icon: Wallet, area: 'store', label: 'Prices', done: hasPrices },
-        { icon: CalendarDays, area: 'control', label: 'Diary' },
+        { icon: ReceiptText, area: 'control', label: 'Bills', done: hasAddress },
         { icon: HeartPulse, area: 'centres', label: 'First patient', done: patients > 0 },
     ] as const;
     const done = steps.filter((s) => 'done' in s && s.done).length;
+    const todo = [
+        { icon: Users, area: 'support', title: 'Invite your team', why: 'Bring in your team, so each person has their own sign-in.', button: 'Invite someone', path: '/centre/team?invite=1', done: teamReady },
+        { icon: Wallet, area: 'store', title: 'Set your prices', why: 'Set what your services cost.', button: 'Set your prices', path: '/centre/prices', done: hasPrices },
+        { icon: ReceiptText, area: 'control', title: 'Add your address for bills', why: 'Your bills need the address of the centre. Only the owner can add it.', button: 'Open bills', path: '/centre/bills?settings=1', done: hasAddress },
+        { icon: HeartPulse, area: 'centres', title: 'Register the first patient', why: 'Register your first patient.', button: 'Register a patient', path: '/centre/patients?new=1', done: patients > 0 },
+    ] as const;
+    const next = todo.find((t) => !t.done);
     const tiles: Tile[] = [
         { area: 'support', icon: Users, value: String(team.active), label: 'People working', note: 'With access now' },
         frame.can.patients
@@ -40,10 +48,22 @@ export default function Home({ team, roles, patients, hasPrices, week, latest, .
     ];
     return (
         <CentreShell at="home" title="My day" frame={frame}>
-            <Welcome title={`Good to see you, ${first}`} text={frame.can.team ? (teamReady && !hasPrices ? 'Your team can sign in. Next, set what your services cost.' : 'Your centre is open. Bring in your team, so each person has their own sign-in.') : `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.`}
-                action={frame.can.team ? (teamReady && !hasPrices ? { label: 'Set your prices', icon: Wallet, run: () => router.visit('/centre/prices') } : { label: 'Invite someone', icon: UserPlus, run: () => router.visit('/centre/team?invite=1') }) : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
+            <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.` : next ? `${done} of 5 steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
+                action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
                 flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
+            {frame.can.team && next && (
+                <Card title="Set up your centre" note="In any order. This list goes away when all is done." className="mt-4">
+                    <ul className="grid gap-2.5 lg:grid-cols-2">
+                        {todo.map((t) => (
+                            <li key={t.title} data-area={t.area}>
+                                {t.done ? <span className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-line p-3 text-mute"><span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-[#e2f5ec] text-[#0b6b45]"><Check size={20} aria-hidden /></span><span>{t.title}<span className="sr-only">, done</span></span></span>
+                                    : <button type="button" onClick={() => router.visit(t.path)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left font-head text-lg font-bold"><IconBox icon={t.icon} size={36} /><span className="flex-1">{t.title}</span><ChevronRight aria-hidden className="text-k" /></button>}
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 {week && <ChartCard title="Steps per day" note="Sign-ins and changes, last 7 days" labels={week.labels} series={[{ name: 'Steps', values: week.values }]}><ColumnChart label="Steps per day" labels={week.labels} series={[{ name: 'Steps', values: week.values }]} /></ChartCard>}
                 <Card title="People per role" note="Only people with access now"><BarList rows={roles} /></Card>

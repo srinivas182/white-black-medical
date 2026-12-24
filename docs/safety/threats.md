@@ -21,7 +21,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
 | 16 | Data lost or locked by criminals | Backups that cannot be deleted, restore practised | Sprints 6 and 12 |
 | 17 | Power or internet failure | Reception keeps working, sync without doubles | Sprint 10 |
-| 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations that end after 7 days are still to build | Open, sprint 2 |
+| 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations end after 7 days | Built |
 | 20 | Guessing codes | 5 tries per code, 5 codes per hour per number, limit per address | Built |
 | 21 | A lost or stolen phone with the app | Token in the safe of the phone, not in its backup; second step per shift; sign out everywhere from the website | Built |
 | 22 | Data used for something the person did not agree to | One question per purpose, no answer means no, answers cannot be changed | Built, each use must ask |
@@ -34,3 +34,5 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 28 | Discounts for friends | Limit set by the owner, above it a yes from a manager, reason on the bill | Built |
 | 29 | Somebody changes the bank account on the bills | Only the owner, second step, a line in the log | Built, a message to the owner comes with sprint 3 |
 | 30 | A second tap or a slow line makes a bill or payment twice | Each has a key that works once | Built |
+| 31 | A false doctor opens a centre | Three checks before a yes, the person is called on a number found by HQ, every tick in the log | Built, automatic check of the register later |
+| 32 | The public page is flooded | 10 requests per hour per address, one open request per phone | Built, a human check can follow |

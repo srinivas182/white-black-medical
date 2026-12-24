@@ -30,6 +30,8 @@
       "Polmed",
       "Sizwe Hosmed"
     ],
-    "fullInvoiceAbove": 500000
+    "fullInvoiceAbove": 500000,
+    "practiceNumber": "^[0-9]{7}$",
+    "practiceNumberHint": "A practice number has 7 digits. Leave it empty if you do not have it here."
   }
 ]

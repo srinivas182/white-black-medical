@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, Pencil, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, DoorOpen, Eye, FileX2, HeartPulse, ListPlus, MailOpen, Pencil, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -7,6 +7,7 @@ export interface Line { id: number; actor: string; action: string; details: Reco
 const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
     'centre.entered': { icon: DoorOpen, area: 'centres', say: () => 'opened the centre' },
     'team.invited': { icon: UserPlus, area: 'support', say: (d) => `invited ${d.person} as ${d.roles}` },
+    'team.invited_again': { icon: MailOpen, area: 'support', say: (d) => `invited ${d.person} again` },
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
     'team.stopped': { icon: UserX, area: 'store', say: (d) => `stopped the access of ${d.person}` },
     'team.returned': { icon: UserRoundCheck, area: 'money', say: (d) => `let ${d.person} back in` },

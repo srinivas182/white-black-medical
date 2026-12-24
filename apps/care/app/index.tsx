@@ -1,5 +1,5 @@
 import { BarList, Button, Card, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
+import { ArrowLeftRight, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, Users, Wallet } from '@bwm/mobile/icons';
 import { useWork } from '../work';
 
 export default function MyDay() {
@@ -10,7 +10,7 @@ export default function MyDay() {
         { icon: ShieldCheck, area: 'money', label: 'Safe sign-in', done: true },
         { icon: Users, area: 'support', label: 'Team', done: home.team.active + home.team.invited > 1 },
         { icon: Wallet, area: 'store', label: 'Prices', done: home.hasPrices },
-        { icon: CalendarDays, area: 'control', label: 'Diary', done: false },
+        { icon: ReceiptText, area: 'control', label: 'Bills', done: home.hasAddress },
         { icon: HeartPulse, area: 'centres', label: 'First patient', done: home.patients > 0 },
     ] as const;
     return (

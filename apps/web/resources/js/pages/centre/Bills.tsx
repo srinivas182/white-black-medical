@@ -34,7 +34,7 @@ function SettingsForm({ settings, onDone }: { settings: NonNullable<Props['setti
 }
 
 export default function Bills({ bills, waiting, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
-    const [setting, setSetting] = useState(false);
+    const [setting, setSetting] = useState(() => new URLSearchParams(window.location.search).has('settings'));
     const [busy, setBusy] = useState(false);
     const answer = (id: string, yes: boolean) => router.post(`/centre/discounts/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
