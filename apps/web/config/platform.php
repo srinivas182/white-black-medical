@@ -8,4 +8,18 @@ return [
      | Off by default; never turn them on in production.
      */
     'demo' => (bool) env('PLATFORM_DEMO', false),
+
+    /*
+     | The cell this installation serves. A cell holds about 1,000 centres.
+     | See docs/decisions/0003-separate-centres.md
+     */
+    'cell' => env('PLATFORM_CELL', 'za-1'),
+
+    'country' => env('PLATFORM_COUNTRY', 'ZA'),
+
+    /*
+     | Secret for looking up phone numbers without storing them in the clear.
+     | It can never change after the first real account.
+     */
+    'phone_index_key' => env('PHONE_INDEX_KEY'),
 ];

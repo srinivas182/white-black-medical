@@ -1,0 +1,6 @@
+[
+  { "key": "solo-gp", "title": "Solo GP", "groups": ["centre", "care-team"] },
+  { "key": "centre", "title": "Medical centre", "groups": ["centre", "care-team"] },
+  { "key": "diagnostics", "title": "Laboratory and imaging", "groups": ["centre", "laboratory"] },
+  { "key": "hospital", "title": "Hospital", "groups": ["centre", "care-team", "laboratory", "hospital"] }
+]

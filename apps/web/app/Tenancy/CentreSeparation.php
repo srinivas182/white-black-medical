@@ -14,6 +14,12 @@ use InvalidArgumentException;
  */
 final readonly class CentreSeparation
 {
+    /**
+     * The directory only knows who works where, so a person can choose a centre after sign-in.
+     * It holds no names, roles or health data. Every new entry here needs a review.
+     */
+    private const array DIRECTORY_TABLES = ['workplaces'];
+
     public function __construct(private ConnectionInterface $db) {}
 
     public function protect(string $table): void
@@ -59,6 +65,10 @@ final readonly class CentreSeparation
         SQL);
 
         foreach ($open as $table) {
+            if (in_array($table->name, self::DIRECTORY_TABLES, true)) {
+                continue;
+            }
+
             $problems[] = "Table '{$table->name}' holds centre data without the centre_only rule.";
         }
 

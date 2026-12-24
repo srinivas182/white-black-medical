@@ -5,7 +5,7 @@ import { applyTheme } from './kit/theme';
 
 applyTheme();
 
-const pages = import.meta.glob<{ default: ComponentType }>('./pages/*.tsx');
+const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 
 void createInertiaApp({
     title: (title) => (title ? `${title}, Black and White Medicals` : 'Black and White Medicals'),

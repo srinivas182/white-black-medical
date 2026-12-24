@@ -43,19 +43,20 @@ jobs:
       - name: Prepare the databases
         working-directory: apps/web
         run: |
-          for db in bwm bwm_separation; do
+          for db in bwm bwm_test; do
             psql -h 127.0.0.1 -U postgres -v owner_password=ci-owner -v app_password=ci-app -v db=$db -f database/setup/roles.sql
           done
           cp .env.example .env
           sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-app/; s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=ci-owner/' .env
           php artisan key:generate
+          sed -i "s/^PHONE_INDEX_KEY=.*/PHONE_INDEX_KEY=$(openssl rand -hex 32)/" .env
           php artisan migrate --database=pgsql_owner --force
+          DB_DATABASE=bwm_test php artisan migrate --database=pgsql_owner --force
       - name: No centre can read another centre
         working-directory: apps/web
         run: php artisan separation:check
       - name: Style, static checks and server tests
         working-directory: apps/web
-        env: { SEPARATION_DB: bwm_separation }
         run: |
           vendor/bin/pint --test
           vendor/bin/phpstan analyse --memory-limit=1G --no-progress

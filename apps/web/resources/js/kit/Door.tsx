@@ -1,0 +1,38 @@
+import { Head } from '@inertiajs/react';
+import { Building2, HeartPulse, ShieldCheck, Smile, Stethoscope, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Flower, type Petal } from './Flower';
+import { useMessage } from './page';
+import { Logo } from './Shell';
+import { Notice } from './ui';
+
+const all: Petal[] = [
+    { icon: Smile, area: 'support', label: 'Patients' },
+    { icon: Building2, area: 'centres', label: 'Centres' },
+    { icon: HeartPulse, area: 'store', label: 'Nurses' },
+    { icon: Stethoscope, area: 'control', label: 'Doctors' },
+    { icon: ShieldCheck, area: 'money', label: 'Private' },
+];
+
+/** The frame before somebody is inside: sign-in, second step, choose a place. */
+export function Door({ title, text, icon: Icon, children, step }: { title: string; text: string; icon: LucideIcon; children: ReactNode; step?: string }) {
+    return (
+        <main data-area="centres" className="grid min-h-dvh lg:grid-cols-[1fr_1.15fr]">
+            <Head title={title} />
+            <div className="hero hidden flex-col justify-between p-10 lg:flex">
+                <div className="flex items-center gap-3 font-head text-xl font-bold"><Logo />Black and White Medicals</div>
+                <Flower petals={all} value="1" caption="number for the whole family" className="mx-auto w-96" />
+                <p className="font-head text-3xl font-bold">Your care, in one place.</p>
+            </div>
+            <div className="mx-auto w-full max-w-xl self-center px-4 py-8 sm:px-8">
+                <div className="mb-8 flex items-center gap-3 font-head text-lg font-bold lg:hidden"><Logo />Black and White Medicals</div>
+                <span className="vivid mb-4 grid size-14 place-items-center rounded-2xl text-white"><Icon size={30} aria-hidden /></span>
+                {step && <p className="mb-1 text-mute">{step}</p>}
+                <h1 className="text-4xl">{title}</h1>
+                <p className="mt-2 mb-6 text-lg">{text}</p>
+                <Notice message={useMessage()} />
+                {children}
+            </div>
+        </main>
+    );
+}

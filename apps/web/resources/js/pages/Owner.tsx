@@ -37,7 +37,7 @@ export default function Owner() {
     const moneyChart = <ChartCard title="Money received" note={`${money(total)} last week, into your own account`} labels={week.days} format={money} series={paid}><ColumnChart label="Money received per day" labels={week.days} format={short} series={paid} /></ChartCard>;
 
     return (
-        <Shell menu={menu} at={at} go={go} person="Dr Naledi Mokoena" help={help} under="Last week" place={centre} title={{ day: 'How the centre is doing', money: 'Money', people: 'People' }[at]}>
+        <Shell demo menu={menu} at={at} go={go} person="Dr Naledi Mokoena" help={help} under="Last week" place={centre} title={{ day: 'How the centre is doing', money: 'Money', people: 'People' }[at]}>
             {at === 'day' && (
                 <>
                     <Welcome title="Waiting time fell by half" text="From 31 minutes on Monday to 16 on Saturday. Monday is still the longest wait." action={{ label: 'See who is busiest', icon: Users, run: () => go('people') }}

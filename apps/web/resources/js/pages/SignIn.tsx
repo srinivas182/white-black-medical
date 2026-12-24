@@ -1,0 +1,40 @@
+import { router, useForm } from '@inertiajs/react';
+import { KeyRound, MessageSquareText, Smartphone } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { Door } from '@/kit/Door';
+import { Button, Field } from '@/kit/ui';
+
+export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string | null; minutes: number; testCode: string | null }) {
+    const phone = useForm({ phone: '' });
+    const code = useForm({ code: '' });
+    const send = (e: FormEvent) => { e.preventDefault(); phone.post('/sign-in'); };
+    const check = (e: FormEvent) => { e.preventDefault(); code.post('/sign-in/code', { onFinish: () => code.reset() }); };
+
+    if (!sentTo) {
+        return (
+            <Door icon={Smartphone} title="Sign in" text="Type your phone number. We send you a code. No password to remember.">
+                <form onSubmit={send} noValidate className="grid gap-4">
+                    <Field label="Phone number" htmlFor="phone" error={phone.errors.phone}>
+                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder="082 123 4567" className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} />
+                    </Field>
+                    <Button type="submit" className="min-h-14" disabled={phone.processing}>Send me a code</Button>
+                </form>
+                <p className="mt-6 text-mute">New here? It is the same step. Patients never pay for the app.</p>
+            </Door>
+        );
+    }
+
+    return (
+        <Door icon={MessageSquareText} title="Type the code" text={`We sent 6 numbers to ${sentTo}. They work for ${minutes} minutes.`}>
+            {testCode && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-4">Test system, no message is sent. Your code is <b className="num text-xl" data-testid="code">{testCode}</b></p>}
+            <form onSubmit={check} noValidate className="grid gap-4">
+                <Field label="Code" htmlFor="code" error={code.errors.code}>
+                    <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus className="num !text-3xl tracking-[0.3em]" value={code.data.code} onChange={(e) => code.setData('code', e.target.value.replace(/\D/g, ''))} />
+                </Field>
+                <Button type="submit" icon={KeyRound} className="min-h-14" disabled={code.processing}>Sign in</Button>
+            </form>
+            <Button quiet className="mt-3 w-full" onClick={() => router.post('/sign-in/other-number')}>Use another number or get a new code</Button>
+            <p className="mt-6 text-mute">Never tell this code to anyone. We will not call you to ask for it.</p>
+        </Door>
+    );
+}

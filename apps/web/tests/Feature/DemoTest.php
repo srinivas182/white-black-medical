@@ -5,16 +5,15 @@ declare(strict_types=1);
 use App\Demo\DemoScreen;
 use Inertia\Testing\AssertableInertia;
 
-beforeEach(fn () => $this->withoutVite());
-
 it('opens every clickable screen', function (DemoScreen $screen): void {
     $this->get("/demo/{$screen->value}")
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->component($screen->page()));
 })->with(DemoScreen::cases());
 
-it('sends the home address to the start screen', function (): void {
-    $this->get('/')->assertRedirect('/demo');
+it('sends a visitor to the sign-in page', function (): void {
+    $this->get('/')->assertRedirect('/start');
+    $this->get('/start')->assertRedirect('/sign-in');
     $this->get('/demo')->assertOk();
 });
 

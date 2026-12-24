@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Identity;
+
+use App\Http\Controllers\Controller;
+use App\Identity\Account;
+use App\Identity\Phone;
+use App\Identity\SignInCodes;
+use App\Refusal;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
+use InvalidArgumentException;
+
+final class SignInController extends Controller
+{
+    public function show(Request $request): Response
+    {
+        $phone = $request->session()->get('sign_in_phone');
+
+        return Inertia::render('SignIn', [
+            'sentTo' => is_string($phone) ? Phone::from($phone)->masked() : null,
+            'minutes' => SignInCodes::MINUTES,
+            'testCode' => $request->session()->get('test_code'),
+        ]);
+    }
+
+    public function send(Request $request, SignInCodes $codes): RedirectResponse
+    {
+        $typed = $request->validate(['phone' => ['required', 'string', 'max:30']], ['phone.required' => 'Type your phone number.'])['phone'];
+
+        try {
+            $phone = Phone::from($typed, config()->string('platform.country'));
+        } catch (InvalidArgumentException) {
+            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+        }
+
+        // The answer is the same for a known and an unknown number.
+        $request->session()->put('sign_in_phone', (string) $phone);
+
+        return to_route('sign-in')->with('test_code', $codes->send($phone));
+    }
+
+    public function check(Request $request, SignInCodes $codes): RedirectResponse
+    {
+        $code = $request->validate(['code' => ['required', 'digits:6']], ['code.*' => 'Type the 6 numbers from the message.'])['code'];
+        $typed = $request->session()->get('sign_in_phone');
+
+        if (! is_string($typed)) {
+            return to_route('sign-in');
+        }
+
+        $phone = Phone::from($typed);
+
+        if (! $codes->check($phone, $code)) {
+            throw new Refusal('This code is wrong or too old. Check the numbers, or ask for a new code.');
+        }
+
+        $account = Account::forPhone($phone);
+        $account->verified_at ?? $account->update(['verified_at' => now()]);
+
+        Auth::login($account);
+        $request->session()->regenerate();
+        $request->session()->forget('sign_in_phone');
+
+        return to_route('start');
+    }
+
+    public function otherNumber(Request $request): RedirectResponse
+    {
+        $request->session()->forget('sign_in_phone');
+
+        return to_route('sign-in');
+    }
+
+    public function signOut(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return to_route('sign-in');
+    }
+}

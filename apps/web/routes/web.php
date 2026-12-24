@@ -2,11 +2,59 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Centre\ActivityController;
+use App\Http\Controllers\Centre\HomeController;
+use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\Hq\CentresController;
+use App\Http\Controllers\Identity\SecondStepController;
+use App\Http\Controllers\Identity\SignInController;
+use App\Http\Controllers\Identity\StartController;
+use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Middleware\EnsureDemoIsOn;
+use App\Http\Middleware\EnterCentre;
+use App\Http\Middleware\EnterHq;
+use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/demo');
+Route::redirect('/', '/start');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
+    Route::post('/sign-in', [SignInController::class, 'send'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/code', [SignInController::class, 'check'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/other-number', [SignInController::class, 'otherNumber']);
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('/sign-out', [SignInController::class, 'signOut']);
+    Route::get('/start', [StartController::class, 'show'])->name('start');
+    Route::get('/me', [PeopleController::class, 'index'])->name('me');
+    Route::post('/me/people', [PeopleController::class, 'store']);
+
+    Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
+    Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');
+    Route::post('/second-step/set-up', [SecondStepController::class, 'confirm'])->middleware('throttle:sign-in');
+
+    Route::middleware(RequireSecondStep::class)->group(function (): void {
+        Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
+
+        Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
+            Route::get('/', HomeController::class)->name('home');
+            Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/team', [TeamController::class, 'index'])->name('team');
+            Route::post('/team', [TeamController::class, 'store']);
+            Route::put('/team/{member}', [TeamController::class, 'update'])->whereUuid('member');
+            Route::post('/team/{member}/stop', [TeamController::class, 'stop'])->whereUuid('member');
+            Route::post('/team/{member}/let-back-in', [TeamController::class, 'letBackIn'])->whereUuid('member');
+        });
+
+        Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
+            Route::get('/', [CentresController::class, 'index'])->name('centres');
+            Route::post('/centres', [CentresController::class, 'store']);
+        });
+    });
+});
 
 Route::middleware(EnsureDemoIsOn::class)->prefix('demo')->name('demo.')->group(function (): void {
     Route::get('/', [DemoController::class, 'start'])->name('start');

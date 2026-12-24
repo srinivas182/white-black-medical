@@ -28,7 +28,8 @@ export function ticks(max: number, count = 4): number[] {
     if (max <= 0) return [0, 1];
     const raw = max / count;
     const unit = 10 ** Math.floor(Math.log10(raw));
-    const size = [1, 2, 2.5, 5, 10].map((m) => m * unit).find((s) => s >= raw) ?? raw;
+    // Charts here count whole things, so the smallest step is 1.
+    const size = Math.max(1, [1, 2, 2.5, 5, 10].map((m) => m * unit).find((s) => s >= raw) ?? raw);
     return Array.from({ length: Math.ceil(max / size) + 1 }, (_, i) => +(i * size).toFixed(6));
 }
 
@@ -65,7 +66,7 @@ function Frame({ labels, series, format = String, axis = format, label, scale, c
         else return;
         e.preventDefault();
     };
-    const every = Math.ceil(n / Math.max(1, Math.floor((w - pad.left - pad.right) / 34)));
+    const every = Math.ceil(n / Math.max(1, Math.floor((w - pad.left - pad.right) / 46)));
     return (
         <div ref={ref} className="relative w-full">
             <svg width={w} height={H} className="block max-w-full" role="img" tabIndex={0} aria-label={`${label}. Use the left and right arrow keys to read each value.`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={keys}>

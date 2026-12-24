@@ -4,14 +4,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 
 | # | Danger | Answer | State |
 |---|---|---|---|
-| 1 | One centre sees records of another | Row security in the database, release check, tests | Built, on test tables |
+| 1 | One centre sees records of another | Row security in the database, release check, tests | Built. Team and activity use it |
 | 2 | A developer forgets to protect a new table | `separation:check` stops the release | Built |
 | 3 | A page runs foreign code | Strict content policy without inline code, security headers | Built |
 | 4 | Test screens open on the live system | Off unless turned on, and tested | Built |
 | 5 | Known holes in packages | Checked on every change | Built |
-| 6 | Stolen password of staff | Second step at sign-in, new device warning, lost laptop button | Sprint 1 |
-| 7 | Lost or sold phone number of a patient | New phone asks for more than a code; family members stay separate | Sprint 1 |
-| 8 | Staff look at records without a reason | Log of every opening, patient can see it, alerts | Sprints 1 and 6 |
+| 6 | Stolen password of staff | Authenticator app for all staff and HQ, asked again after 30 quiet minutes. No passwords to steal. New device warning and lost laptop button come in sprint 6 | Built, in part |
+| 7 | Lost or sold phone number of a patient | A new phone will ask for the birth date before any record opens | Before records open, sprint 5 |
+| 8 | Staff look at records without a reason | Log that the app can only add to. Opening of records and alerts follow | Log built, rest sprint 6 |
 | 9 | Someone else gives consent | One-time code and photo match, or ID with a staff witness | Sprint 6, lawyer checks |
 | 10 | Bank details changed by a cheat | Two people, waiting time, message to the owner | Sprint 3 |
 | 11 | False payment message | Signed messages, amount checked, each handled once | Sprint 3 |
@@ -21,4 +21,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
 | 16 | Data lost or locked by criminals | Backups that cannot be deleted, restore practised | Sprints 6 and 12 |
 | 17 | Power or internet failure | Reception keeps working, sync without doubles | Sprint 10 |
+| 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations that end after 7 days are still to build | Open, sprint 2 |
+| 20 | Guessing codes | 5 tries per code, 5 codes per hour per number, limit per address | Built |
 | 18 | Our own staff misuse access | Timed access with a yes from the centre, all logged | Sprint 5 |
