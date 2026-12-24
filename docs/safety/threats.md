@@ -44,3 +44,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 38 | Two people book the same time in the same second | The database itself refuses an overlap for the doctor, the room and the patient | Built, tested with a direct insert |
 | 39 | The reason for a visit is read from a copy of the database | Locked with the key of the centre. Messages carry centre, day and time only | Built |
 | 40 | A role without a need reads the diary | Only the front desk, the care team and managers. Hours and rooms: owner and practice manager | Built |
+| 41 | Somebody takes cash and hides it | Own drawer per person, count without knowing the amount, every count kept, yes by somebody else | Built. On the page Bills the cash of today can still be seen |
+| 42 | A finished drawer or a count is changed later | The database refuses it, also for the app | Built, tested |
+| 43 | A person says yes to the own difference | Refused, unless nobody else in the centre can | Built |

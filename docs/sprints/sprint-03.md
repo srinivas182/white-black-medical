@@ -8,8 +8,8 @@ Started 24 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | Messages by WhatsApp, SMS and email; connections in Settings for HQ and centres; list before going live | **Done** |
 | 2 | Diary: doctors, rooms, move and cancel, waiting list, reminders | **Done** |
-| 3 | Cash-up per person at the end of a shift | Next |
-| 4 | Online payment straight to the centre, refund with approval | |
+| 3 | Cash-up per person at the end of a shift | **Done** |
+| 4 | Online payment straight to the centre, refund with approval | Next |
 | 5 | Packages and add-ons sold by HQ, invoice to the centre | |
 
 **Finished when** a failed WhatsApp goes out by SMS within 2 minutes.
@@ -87,3 +87,34 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | Jane | After a cancellation it holds the time and writes to the people who fit, by itself | **Better than ours**: we need one tap by a person |
 
 **Our score, own judgement, minimum 9:** no double booking 10, booking on a phone 9, look 9, days with charts 9, filling a freed time **8, below our minimum**: automatic offers after the pilot, when we know what centres want. Reminders 9 in tests and **not proven** with a real service.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Whose drawer | One per person and shift | One per desk: nobody knows who made the mistake |
+| Taking cash without a started drawer | The first cash opens one with R0 | Refuse it: a patient has to wait |
+| What the person sees before counting | Not what should be there | Show it: people type the amount they see |
+| Count | By note and coin. Each count is kept | Only a total: faster, more mistakes |
+| A drawer that is right | Finished at once | Always a yes: more work for the owner |
+| Who says yes to a difference | Owner or practice manager, never to the own drawer or own count. Only when nobody else can | Everybody for themselves: no protection |
+| A payment that is undone | Goes out of the drawer it came into, until that one is finished. Then out of the drawer of who gives it back | Always today: old drawers never explain themselves |
+
+## Part 3
+**Website and care app:** start with cash for change, take cash as before, write down cash without a bill (milk, change from the bank), count, see the difference, count again or say why, yes or "count again" by the owner or practice manager. Then the amount for the safe, and the card total to compare with the slip of the card machine. History, cash per day, and drawers that were right per person. An owner can count for somebody who left. Finance sees all drawers and changes none.
+
+**Database:** drawers, drawer_moves, drawer_counts, payments.drawer_id. A finished drawer, a count and a move cannot be changed, the database refuses it.
+
+**API v1, added:** drawers, start, one drawer, move, count, reason, answer. Notes and coins per country stand in `packages/domain/countries.json`.
+
+**Limits:** the page Bills still shows how much cash came in today for the whole centre, so a receptionist who works alone can work out the amount before counting. No list of what was brought to the bank. No limit for small differences: each one needs a yes. No report to print.
+
+## Leaders, part 3
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX (SA) | [Cash register per user with a float, cash-up, and a report per session](https://learning.goodx.co.za/mod/page/view.php?id=4312) | Same basics. They have a report to print, we do not |
+| Toast (restaurants) | [Count by note, hide the expected amount, a manager agrees above a limit](https://support.toasttab.com/en/article/Shift-Review-Overview?lang=en_US) | Same. Their limit for small differences is **better than ours** |
+| Shopify | [Float carried over from the last shift](https://help.shopify.com/manual/sell-in-person/setup/register-shifts//), cash added and taken out | Same: we suggest the last float |
+
+**Our score, own judgement, minimum 9:** protection against cheating 9, count on a phone 9, look 9, numbers and charts 9, bank and printing **7, below our minimum**: list of deposits and a report to print with the owner view in sprint 4. Easy to use is **not proven**, no receptionist has tried it.

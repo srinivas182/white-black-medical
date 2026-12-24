@@ -214,6 +214,39 @@ test('care app: book a visit, move it and cancel it', async ({ page }) => {
     await expect(page.getByText('The visit is cancelled')).toBeVisible();
 });
 
+test('care app: count the drawer and finish it', async ({ page }) => {
+    test.setTimeout(60_000);
+    const phone = number();
+    const centre = `Sunrise ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Bills' }).click();
+    await press(page, 'Cash-up');
+    await expect(page.getByText('Your drawer is open')).toBeVisible();
+    await shot(page, 'care-cash');
+    await press(page, 'Count my drawer');
+    await page.getByLabel('Amount in rand').fill('100');
+    await page.getByLabel('What for?').fill('Change from the bank');
+    await press(page, 'Added');
+    await expect(page.getByText('Written down')).toBeVisible();
+    await page.getByLabel('How many R200').fill('3');
+    await expect(page.getByText('Together R600')).toBeVisible();
+    await shot(page, 'care-count');
+    await press(page, 'This is my count');
+    await expect(page.getByText('R200 too little').first()).toBeVisible();
+    await press(page, 'Count again');
+    await page.getByLabel('How many R200').fill('4');
+    await press(page, 'This is my count');
+    await expect(page.getByText('It is finished. Put the cash away.')).toBeVisible();
+    await expect(page.getByText('Counted more than once')).toBeVisible();
+    await shot(page, 'care-drawer');
+});
+
 test('care app: a patient without a workplace gets a kind answer', async ({ page }) => {
     await page.goto('http://localhost:8092');
     await signIn(page, number());

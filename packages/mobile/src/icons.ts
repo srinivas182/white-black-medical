@@ -13,6 +13,10 @@ export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clo
 export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';
 export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as Scale } from 'lucide-react-native/icons/scale';
+export { default as Target } from 'lucide-react-native/icons/target';
+export { default as Vault } from 'lucide-react-native/icons/vault';
 export { default as Stethoscope } from 'lucide-react-native/icons/stethoscope';
 export { default as UserX } from 'lucide-react-native/icons/user-x';
 export { default as CalendarDays } from 'lucide-react-native/icons/calendar-days';

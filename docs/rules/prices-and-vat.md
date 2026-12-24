@@ -10,7 +10,7 @@ Draft, prices built in sprint 1, bills in sprint 2. An accountant must confirm b
 6. VAT is worked out per line, rounded half up to a cent, then added.
 7. A discount needs a reason and is spread over the lines, so the VAT per line stays right. Above the limit set by the owner (0% at the start) the owner or practice manager says yes first. No bill exists before that.
 8. A finished bill is never changed, also not in the database. A mistake is corrected with a credit note for the whole bill, and a new bill.
-9. A payment is only written down: cash, card, bank transfer or medical aid. A wrong payment, or money given back, gets a second line below zero.
+9. A payment is only written down: cash, card, bank transfer or medical aid. A wrong payment, or money given back, gets a second line below zero. Cash always belongs to the drawer of a person.
 10. A bill with VAT shows the words Tax invoice, the name, address and VAT number of the centre. Above R5 000 it also needs the address of the patient ([SARS](https://www.sars.gov.za/businesses-and-employers/tax-invoices/)). The limit is in the country settings.
 11. Bill numbers and receipt numbers run per centre, without gaps. Credit notes share the row of the bills.
 

@@ -10,7 +10,7 @@ const menu = (can: { patients: boolean; bills: boolean; diary: boolean }): MenuI
     { path: '/', label: 'My day', icon: Sun, area: 'centres' },
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
     ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
-    ...(can.bills ? [{ path: '/bills', also: ['/bill', '/new-bill'], label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
+    ...(can.bills ? [{ path: '/bills', also: ['/bill', '/new-bill', '/cash', '/drawer'], label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
     { path: '/prices', label: 'Prices', icon: Wallet, area: 'money' },
 ];
 
