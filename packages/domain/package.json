@@ -9,7 +9,8 @@
     "./bill": "./src/bill.ts",
     "./visit": "./src/visit.ts",
     "./queue": "./src/queue.ts",
-    "./drawer": "./src/drawer.ts"
+    "./drawer": "./src/drawer.ts",
+    "./sms": "./src/sms.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

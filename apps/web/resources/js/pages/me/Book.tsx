@@ -5,13 +5,14 @@ import { router, useForm } from '@inertiajs/react';
 import { CalendarCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { DayStrip } from '@/kit/DayStrip';
+import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
 import { Chips, idKinds, sexes } from '@/kit/PatientForm';
 import { Button, Card, Field } from '@/kit/ui';
 
 interface Named { id: string; name: string }
 interface Props {
-    centre: Named & { town: string; phone: string }; family: (Named & { /** Never been here. */ first: boolean })[]; services: (Named & { minutes: number })[]; people: Named[];
+    centre: Named & { town: string; phone: string; look: OwnLook }; family: (Named & { /** Never been here. */ first: boolean })[]; services: (Named & { minutes: number })[]; people: Named[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
     medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; visit: (MyVisit & { serviceId: string }) | null;
 }
@@ -47,7 +48,8 @@ export default function Book({ centre, family, services, people, service, staff,
     return (
         <MyShell at="visits" title={visit ? 'Move a visit' : 'Book a visit'} under={`${centre.name}, ${centre.town}`}>
             <Emergency numbers={emergency} />
-            <form onSubmit={save} noValidate className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+            {centre.look.logo && <p className="mb-4 flex flex-wrap items-center gap-3"><OwnLogo logo={centre.look.logo} className="h-14 max-w-52 !p-0" /><b className="font-head text-xl">{centre.name}</b></p>}
+            <form onSubmit={save} noValidate style={ownStyle(centre.look.colour)} className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
                 <div className="grid min-w-0 gap-4">
                     <Card className="lg:p-7">
                         <div className="grid gap-5">

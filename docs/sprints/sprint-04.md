@@ -9,7 +9,7 @@ Started 24 December 2026. Four parts, each its own pull request.
 | 1 | Patient books, moves and cancels on the website and in the patient app; settings for online booking; form before the visit; a safe link between a patient account and a file | **Done** |
 | 2 | Check-in and queue: numbers on screen and phone, urgent people first, people without an appointment, rooms live | **Done** |
 | 3 | Owner view: income in one look, bank deposits, limit for small differences, cash-up report to print | **Done** |
-| 4 | Own look and own texts of a centre: logo, name, colour with contrast check, logo on the payment page, texts that never name an illness | Next |
+| 4 | Own look and own texts of a centre: logo, name, colour with contrast check, logo on the payment page, texts checked for words that name an illness | **Done** |
 
 **Finished when** a cash-up takes less than 5 minutes with an exact result, and a practice day of 40 patients runs with real reception staff. The second needs the pilot centre.
 
@@ -137,3 +137,56 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | Healthbridge (SA) | [Dashboards for money, care and work](https://healthbridge.co.za/?p=2427) | Better than ours: also claims. Ours come with claims |
 
 **Our score, own judgement, minimum 9:** income in one look 9, safe and bank 9, small differences 9, paper of the day 9, look 9. Accounting **5, below our minimum**: no costs, no own dates, no export. Medical aid money is only as good as what is typed, until claims are built.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Names | Three: registered (bills, "registered as" on the payment page), the name people see, a short one for messages | One name: "Hope HIV Centre" would then stand in every SMS |
+| Who may read logo, name and colour | Everybody, they are public. Only the centre itself can write its line, the database refuses the rest | Protected like files: then no payment page or search could show them |
+| Where the logo is kept | In the database, drawn again as PNG, at most 640 by 320 | On a disk: needs a shared disk for many servers. Easy to move later, the address stays |
+| SVG | Refused: it can hold a program | Cleaning it: never sure |
+| Colour | One. We make the lighter and darker ones from it, always 4.5 to 1 or more | Two or three free colours: easily unreadable |
+| A colour that is too light | Not saved. The page offers the same colour, a bit darker | Changed silently: the centre wonders why |
+| Which texts | 7 texts to patients. Sign-in code, invitations and warnings about money stay ours | All: a warning about money could be weakened |
+| Blanks | Each one of the standard text, exactly once | Free: a reminder without a time |
+| Links | Only the one we put in | Free links: people learn to tap anything |
+| WhatsApp | Always the text that Meta approved | Own texts there: each one needs approval at Meta |
+| What was sent | Kept with the message. A later change does not change the outbox | Shown with the text of today: a wrong history |
+
+## Part 4
+**Your look** (Settings, only the owner): logo, name, name in messages, colour, with a live picture of the payment page, television and bill. It is used on the menu, payment page, bill, cash-up paper, television and when a patient books. The care app and the patient app show the logo.
+
+**Own message texts** (Settings, only the owner): 7 texts, blanks to tap, how the patient reads it, how many SMS it costs, back to the standard text.
+
+**The check for words:** `packages/domain/private-words.json`, English, Afrikaans, isiZulu, isiXhosa and Sesotho. A help, not a proof.
+
+**Database:** centre_looks (directory, everybody reads, only the own centre writes), message_texts (per centre, protected), messages.own_text.
+
+**API v1, added:** `look` at home of a centre and at booking, `logo` at places to book.
+
+**Demo:** `php artisan demo:centre {phone} --look`.
+
+**Limits:** the apps show the logo, not the colour. No own web address. No emails to patients yet, so no own look there. Own texts in one language per centre. Places to choose after sign-in show the registered name.
+
+**Not proven:** speakers of the languages have not read the word list. No real SMS was sent. No real logo of a centre was tried.
+
+## Leaders, part 4
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Jane | [Logo and colours for booking page, account and emails](https://jane.app/guide/branding-your-online-booking-page) | Better than ours: emails too |
+| Cliniko | [Free SMS texts with many blanks, a text per kind of visit](https://help.cliniko.com/en/articles/1023870-set-up-sms-appointment-reminders) | Better than ours: more blanks, more texts, when to send |
+| GoodX (SA) | [Own SMS texts in many parts of the system](https://learning.goodx.co.za/mod/page/view.php?id=580), [kiosk with logo and colours](https://goodx.co.za/?p=472) | They have a kiosk, we have a television |
+
+**Our score, own judgement, minimum 9:** logo, name and colour on the website 9, easy to read 9, checked texts 9, look 9. Own look in the apps **7**: logo only. Freedom in texts **7**: 7 texts, no text per kind of visit. WhatsApp in own words **4**: needs approval at Meta.
+
+## Sprint 4 as a whole
+A patient books, checks in with a number, is called by the television, pays, and the owner sees the money until it is at the bank. All of it in the look of the centre.
+
+| Goal | State |
+|---|---|
+| A cash-up with an exact result | Built and tested. The 5 minutes are not measured with real staff |
+| A day of 40 patients with real reception staff | **Open.** Needs the pilot centre |
+
+**Below 9 after this sprint:** without internet 3, WhatsApp in own words 4, accounting 5, finding a centre 7, look in the apps 7, freedom in texts 7, form before the visit 8, check-in on the phone 8.

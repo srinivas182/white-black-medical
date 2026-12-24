@@ -35,7 +35,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key; title: st
         ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
     return (
-        <Shell brand={frame.centre.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={help}>
+        <Shell brand={frame.centre.name} look={frame.look} menu={menu} at={at} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={help}>
             <Notice message={useMessage()} />
             {children}
         </Shell>

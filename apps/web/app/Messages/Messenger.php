@@ -43,7 +43,9 @@ final readonly class Messenger
             throw new Refusal("{$patient->first_name} has not said yes to reminders.");
         }
 
-        return $this->put(new CentreMessage(['patient_id' => $patient->id]), $template, $values, $patient->phone);
+        $own = MessageText::query()->where('template', $template)->value('text');
+
+        return $this->put(new CentreMessage(['patient_id' => $patient->id, 'own_text' => is_string($own) ? $own : null]), $template, $values, $patient->phone);
     }
 
     /** @param  array<string, string>  $values */
@@ -87,7 +89,8 @@ final readonly class Messenger
     /** Called by the queue. Tries each way until one takes the message. */
     public function deliver(Message $message): void
     {
-        $letter = $this->templates->letter($message->template, $message->values ?? [], $message->phone);
+        // WhatsApp takes only the blanks from it: the words stand at Meta.
+        $letter = $this->templates->letter($message->template, $message->values ?? [], $message->phone, own: $message->ownText());
         $ways = $message->ways;
         $later = [];
         $words = 'No service is connected.';
@@ -161,7 +164,7 @@ final readonly class Messenger
     private function put(Message $message, string $template, array $values, string $phone): Message
     {
         $info = $this->templates->get($template);
-        $this->templates->letter($template, $values, $phone);
+        $this->templates->letter($template, $values, $phone, own: $message->ownText());
         $connected = array_filter($info['ways'], fn (string $way): bool => $this->connections->ready($way) !== null) !== [];
         $after = self::after($info['kind'], now(), Country::of(config()->string('platform.country')));
         $message->fill([

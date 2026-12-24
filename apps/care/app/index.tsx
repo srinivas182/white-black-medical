@@ -1,4 +1,4 @@
-import { BarList, Button, Card, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
+import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
 import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, Package, ReceiptText, ShieldCheck, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
@@ -17,6 +17,7 @@ export default function MyDay() {
     ] as const;
     return (
         <Screen under={home.centre.name} title="My day" message={message} busy={busy} again={again}>
+            <CentreLogo logo={home.look?.logo} />
             <Panel>
                 <T look="title">Good to see you, {home.me.name.replace(/^Dr /, '').split(' ')[0]}</T>
                 <T style={{ fontSize: 18 }}>You work here as {home.me.roles.join(' and ')}.</T>

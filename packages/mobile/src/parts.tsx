@@ -82,11 +82,11 @@ export function Tiles({ tiles }: { tiles: Tile[] }) {
     );
 }
 
-export function Choice({ title, note, icon, area, on, onPress }: { title: string; note?: string; icon: LucideIcon; area: Area; on?: boolean; onPress: () => void }) {
+export function Choice({ title, note, icon, area, on, picture, onPress }: { title: string; note?: string; /** Stands in place of the icon. */ picture?: ReactNode; icon: LucideIcon; area: Area; on?: boolean; onPress: () => void }) {
     const c = useArea();
     return (
         <Pressable accessibilityRole="button" accessibilityLabel={note ? `${title}, ${note}` : title} accessibilityState={{ selected: !!on }} onPress={onPress} style={({ pressed }) => [box.choice, on && { borderColor: c.base, backgroundColor: c.tint }, pressed && { opacity: 0.6 }]}>
-            <IconBox icon={icon} area={area} />
+            {picture ?? <IconBox icon={icon} area={area} />}
             <View style={{ flex: 1 }}><T look="head" style={{ fontSize: 18 }}>{title}</T>{note && <T look="mute">{note}</T>}</View>
         </Pressable>
     );

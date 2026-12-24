@@ -3,7 +3,7 @@ import { areas, ink } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { readIdNumber } from '@bwm/domain/id-number';
 import { addDays } from '@bwm/domain/visit';
-import { Button, Card, Chips, Choice, DayStrip, Field, idKinds, Panel, Screen, sexes, shortDay, T, useLoad, useSession } from '@bwm/mobile';
+import { Button, Card, CentreLogo, Chips, Choice, DayStrip, Field, idKinds, Panel, Screen, sexes, shortDay, T, useLoad, useSession } from '@bwm/mobile';
 import { CalendarCheck, Stethoscope } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -71,6 +71,7 @@ function Form({ centre, old, first }: { centre: string; old?: MyVisitFile; first
     };
     return (
         <Screen under={`${f.centre.name}, ${f.centre.town}`} title={title} message={told ?? message}>
+            <CentreLogo logo={f.centre.look?.logo} />
             <Emergency numbers={f.emergency} />
             {old ? <T style={{ fontSize: 18 }}>Now: {shortDay(old.day)}, {old.time} for {old.who}, with {old.staff}.</T> : (
                 <>

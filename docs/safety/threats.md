@@ -16,7 +16,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 10 | Bank details changed by a cheat | Two people, waiting time, message to the owner | Sprint 3 |
 | 11 | False payment message | Signed messages, amount checked, each handled once | Sprint 3 |
 | 12 | Health details in SMS, WhatsApp or notifications | Templates without health words | Sprint 3 |
-| 13 | Dangerous file upload | Type check, virus scan, private storage, links that end | Sprint 5 |
+| 13 | Dangerous file upload | Type check, virus scan, private storage, links that end | Logos built (see 73). Files of patients: sprint 5 |
 | 14 | Prescription copied or changed | Accredited signature, code used once | Sprint 7 |
 | 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
 | 16 | Data lost or locked by criminals | Backups that cannot be deleted, restore practised | Sprints 6 and 12 |
@@ -76,3 +76,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 70 | Small amounts are taken again and again under the limit | 3 times in 30 days, then it needs a yes. The owner sees all of them | Built, tested |
 | 71 | The desk learns what the centre earns | Income, safe and paper are only for owner, practice manager and finance | Built, tested |
 | 72 | The owner decides on a wrong number | Same days compared, received and billed apart, cancelled bills taken out | Built, tested. An accountant has not looked at it |
+| 73 | A logo file holds a program or a giant picture | PNG, JPG or WebP only, 2 MB, size looked at before opening, drawn again. No SVG | Built, tested |
+| 74 | A centre uses the name of somebody else to collect money | The registered name stands on the payment page and on bills. Changes are in the log | Built, tested. HQ is not told when a name changes |
+| 75 | One centre changes the look of another | The database refuses it | Built, tested |
+| 76 | An SMS tells why somebody goes to a centre | Words are checked in five languages, also in the name for messages. A warning when the name itself says it | Partly: no list knows every word. Speakers must read it |
+| 77 | An own text sends people to a false page | No web address in own texts, only our link | Built, tested |
+| 78 | An own text weakens a warning about money or a sign-in code | These texts cannot be changed | Built, tested |
+| 79 | Nobody can read the page in the colour of the centre | 4.5 to 1, checked on the page and on the server. Other tones are made from it and tested with 400 colours | Built, tested |

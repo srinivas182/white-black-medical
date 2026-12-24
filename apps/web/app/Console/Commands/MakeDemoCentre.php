@@ -29,6 +29,7 @@ use App\Diary\WorkHours;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Look\Looks;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
@@ -44,7 +45,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--history : With bills of the last two months}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -79,6 +80,11 @@ final class MakeDemoCentre extends Command
 
         if ($this->option('empty')) {
             return;
+        }
+
+        if ($this->option('look')) {
+            app(Looks::class)->save($centre, null, null, '#0b7450', $owner);
+            app(Looks::class)->saveLogo($centre, (string) file_get_contents(resource_path('demo/sunrise.png')), $owner);
         }
 
         $this->option('online') && CentreConnection::create(['kind' => 'online', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);

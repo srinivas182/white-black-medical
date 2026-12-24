@@ -5,19 +5,22 @@ declare(strict_types=1);
 namespace App\Bills;
 
 use App\Activity\ActivityLog;
+use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Online\PayLinks;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Refusal;
+use App\Tenancy\CentreContext;
 use Illuminate\Support\Facades\RateLimiter;
 
 /** Sends the amount of a bill to the patient. Never what was done. */
 final readonly class BillPost
 {
-    public function __construct(private Messenger $messenger, private ActivityLog $log, private PayLinks $links) {}
+    public function __construct(private Messenger $messenger, private ActivityLog $log, private PayLinks $links, private Looks $looks, private CentreContext $context) {}
 
     public function send(Bill $bill, Country $country, StaffMember $by): void
     {
@@ -34,7 +37,7 @@ final readonly class BillPost
         $patient = Patient::query()->findOrFail($bill->patient_id);
         $online = $this->links->possible($bill);
         $this->messenger->toPatient($online ? 'bill_pay' : 'bill', [
-            'centre' => (string) $bill->details['centre'], 'number' => (string) $bill->number,
+            'centre' => $this->looks->of(Centre::query()->findOrFail($this->context->requireCentreId()))->messageName(), 'number' => (string) $bill->number,
             'total' => Money::text($bill->total_cents, $country->sign), 'open' => Money::text(max(0, $bill->open()), $country->sign),
             ...($online ? ['link' => $this->links->make($bill)] : []),
         ], $patient);

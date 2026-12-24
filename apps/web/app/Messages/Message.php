@@ -28,7 +28,13 @@ abstract class Message extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['template', 'phone', 'values', 'ways', 'way', 'state', 'reason', 'tries', 'service_id', 'send_after', 'sent_at', 'patient_id', 'about'];
+    /** The own words of the centre, with blanks. HQ has none. */
+    public function ownText(): ?string
+    {
+        return null;
+    }
+
+    protected $fillable = ['template', 'phone', 'values', 'ways', 'way', 'state', 'reason', 'tries', 'service_id', 'send_after', 'sent_at', 'patient_id', 'about', 'own_text'];
 
     protected $attributes = ['values' => null, 'way' => null, 'reason' => null, 'tries' => 0, 'service_id' => null, 'send_after' => null, 'sent_at' => null];
 
