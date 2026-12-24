@@ -1,3 +1,4 @@
+import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { Urgency } from '@bwm/domain/queue';
@@ -121,8 +122,9 @@ export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | nul
 
 /** A visit of the family, in the patient app. */
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
-export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
+export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; /** From the passport, to start the form with. */ own?: { medicines: string; allergies: string } | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
+export interface NewRecord { who: string; kind: 'medicine' | 'allergy'; name: string; how?: string; since?: string; from?: string; what?: string }
 export interface CarePage {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean; asksPregnancy: boolean };
     visit: { id: string; state: VisitState; /** The bill is made already. */ billed: boolean } | null; told: Health | null; place: { id: string; number: number; urgency: Urgency; because: string | null } | null;
@@ -153,6 +155,8 @@ export class ApiError extends Error {
     }
 
     get signedOut(): boolean { return this.status === 401; }
+    /** This phone has to type the birth date first. */
+    get needsBirthDate(): boolean { return this.code === 'birth_date'; }
     get needsSecondStep(): boolean { return this.code === 'second_step'; }
 }
 
@@ -161,17 +165,18 @@ const failed = (title: string, text: string): Message => ({ kind: 'failed', titl
 export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch }
 
 export function createApi({ address, token, patience = 15_000, send = fetch }: ApiOptions) {
-    async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<T> {
+    async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object, wait = patience): Promise<T> {
         const key = token();
         const stop = new AbortController();
-        const timer = setTimeout(() => stop.abort(), patience);
+        const timer = setTimeout(() => stop.abort(), wait);
         let response: Response;
         try {
             response = await send(`${address}/api/v1${path}`, {
                 method,
                 signal: stop.signal,
-                headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }), ...(key && { Authorization: `Bearer ${key}` }) },
-                body: body && JSON.stringify(body),
+                // A file goes as it is: the phone writes the border between the parts itself.
+                headers: { Accept: 'application/json', ...(body && !(body instanceof FormData) && { 'Content-Type': 'application/json' }), ...(key && { Authorization: `Bearer ${key}` }) },
+                body: body instanceof FormData ? body : body && JSON.stringify(body),
             });
         } catch {
             throw new ApiError(0, failed('No connection', 'Nothing is lost. Check your internet and try again.'));
@@ -199,7 +204,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
         checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ people: Person[] }>('GET', '/me/people'),
+        people: () => call<{ people: Person[]; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         privacy: () => call<Privacy>('GET', '/me/privacy'),
@@ -215,7 +220,17 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         cancelMine: (link: string, id: string, why: string) => call<{ visit: MyVisitFile }>('POST', `/me/visits/${link}/${id}/cancel`, { why }),
         arriveMine: (link: string, id: string, code: string) => call<{ visit: MyVisitFile }>('POST', `/me/visits/${link}/${id}/arrive`, { code }),
         tellBefore: (link: string, id: string, health: Health) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}/form`, health),
-        connectFile: (who: string, code: string) => call<{ centre: string }>('POST', '/me/connect', { who, code }),
+        door: () => call<{ open: boolean; /** Asks for the own birth date, else for one of the family. */ own: boolean }>('GET', '/me/door'),
+        openDoor: (birthDate: string) => call<{ open: boolean; own: boolean }>('POST', '/me/door', { birth_date: birthDate }),
+        passport: (who?: string) => call<PassportPage>('GET', `/me/passport${who ? `?who=${who}` : ''}`),
+        addRecord: (record: NewRecord) => call<PassportPage>('POST', '/me/passport/records', record),
+        stopMedicine: (id: string, who: string, stopped: boolean) => call<PassportPage>('POST', `/me/passport/records/${id}/stop`, { who, stopped }),
+        removeRecord: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/records/${id}`, { who }),
+        /** The form holds who, kind, title, day and picture. A photo on a slow line needs more time. */
+        addPaper: (form: FormData) => call<PassportPage>('POST', '/me/passport/papers', form, 90_000),
+        paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
+        removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
+        connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
         places: () => call<{ places: Place[]; /** Centres where the invitation has ended. */ ended: string[] }>('GET', '/places'),
         secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
         setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),

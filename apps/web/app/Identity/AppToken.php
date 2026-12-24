@@ -11,6 +11,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * The sign-in of one phone. For work it also remembers when the second step was done.
  *
  * @property ?Carbon $second_step_at
+ * @property bool $door_open The birth date was typed on this phone
  */
 final class AppToken extends PersonalAccessToken
 {
@@ -21,7 +22,7 @@ final class AppToken extends PersonalAccessToken
 
     protected $table = 'personal_access_tokens';
 
-    protected $casts = ['abilities' => 'json', 'last_used_at' => 'datetime', 'expires_at' => 'datetime', 'second_step_at' => 'datetime'];
+    protected $casts = ['abilities' => 'json', 'last_used_at' => 'datetime', 'expires_at' => 'datetime', 'second_step_at' => 'datetime', 'door_open' => 'boolean'];
 
     public function mayWork(): bool
     {

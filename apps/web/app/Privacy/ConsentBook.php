@@ -66,7 +66,7 @@ final class ConsentBook
      */
     public function overview(Account $account): array
     {
-        $people = $account->people()->oldest()->get();
+        $people = $account->people()->oldest()->orderBy('id')->get();
         $latest = $this->latest($people->modelKeys());
 
         return array_values($people->map(fn (Person $p): array => [

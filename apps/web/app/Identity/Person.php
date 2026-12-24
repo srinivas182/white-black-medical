@@ -20,11 +20,20 @@ final class Person extends Model
 {
     use HasUuids;
 
+    /** From this age a child can agree to treatment alone (Children's Act 38 of 2005, section 129). A lawyer still has to confirm how we use it. */
+    public const int OWN_SECRETS_FROM = 12;
+
     protected $fillable = ['first_name', 'last_name', 'birth_date', 'relation'];
 
     public function isAdult(): bool
     {
         return Carbon::parse($this->birth_date)->age >= 18;
+    }
+
+    /** What a centre writes about this person is not for the account of somebody else. */
+    public function keepsSecrets(): bool
+    {
+        return $this->relation !== 'self' && Carbon::parse($this->birth_date)->age >= self::OWN_SECRETS_FROM;
     }
 
     protected function casts(): array

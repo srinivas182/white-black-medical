@@ -101,6 +101,9 @@ it('answers privacy questions on the phone', function (): void {
 
     $second = phoneOf('0821111111');
     fresh();
+    $this->getJson('/api/v1/me/people', $second)->assertForbidden()->assertJsonPath('code', 'birth_date');
+    $this->postJson('/api/v1/me/door', ['birth_date' => '1992-03-14'], $second)->assertOk();
+    fresh();
     $this->postJson('/api/v1/me/privacy/sign-out-everywhere', [], $second)->assertOk()->assertJsonCount(1, 'phones');
     fresh();
     $this->getJson('/api/v1/me/people', $me)->assertUnauthorized();

@@ -27,7 +27,7 @@ export default function Home() {
                         { area: 'centres', icon: Users, value: String(people.length), label: 'People', note: 'Under your number' },
                         { area: 'support', icon: Baby, value: String(people.filter((p) => p.age < 18).length), label: 'Children', note: 'You decide for them' },
                         { area: 'store', icon: CalendarDays, value: String(data.next.length), label: 'Visits', note: data.next.length ? 'Coming up' : 'None booked' },
-                        { area: 'control', icon: FileText, value: '0', label: 'Records', note: 'Open in sprint 5' },
+                        { area: 'control', icon: FileText, value: String(data.records ?? 0), label: 'In your passport', note: data.records ? 'Written by you' : 'Add medicines' },
                     ]} />
                     {people.map((p) => (
                         <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Correct ${p.name}`} onPress={() => router.navigate({ pathname: '/add', params: { id: p.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, backgroundColor: areas[relations[p.relation].area].tint }}>

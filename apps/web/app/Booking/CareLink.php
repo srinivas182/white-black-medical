@@ -48,11 +48,11 @@ final class CareLink extends Model
     }
 
     /**
-     * May the account see visits that were booked at the desk? Only after the patient got a code in the hand, and only for yourself and your children.
+     * May the account see what the centre wrote? Only after the patient got a code in the hand, and only for yourself and your young children.
      * That the desk has seen an ID is not enough: somebody else may have booked in this name.
      */
     public function seesAll(): bool
     {
-        return $this->sees_all && ($this->person->relation === 'self' || ! $this->person->isAdult());
+        return $this->sees_all && ! $this->person->keepsSecrets();
     }
 }

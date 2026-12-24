@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity;
 
+use App\Booking\CareLink;
 use App\Privacy\AccountEvents;
 use App\Refusal;
 use Illuminate\Database\Eloquent\Collection;
@@ -21,7 +22,7 @@ final readonly class Family
     /** @return list<array{id: string, name: string, first_name: string, last_name: string, birth_date: string, age: int, relation: string}> */
     public function list(Account $account): array
     {
-        return array_values($account->people()->oldest()->get()->map(fn (Person $p): array => [
+        return array_values($account->people()->oldest()->orderBy('id')->get()->map(fn (Person $p): array => [
             'id' => $p->id,
             'name' => "{$p->first_name} {$p->last_name}",
             'first_name' => $p->first_name,
@@ -55,6 +56,12 @@ final readonly class Family
         $this->check($account->people()->whereKeyNot($personId)->get(), $data);
         $before = "{$person->first_name} {$person->last_name}, {$person->birth_date}";
         $person->update($data);
+
+        // The desk compared the birth date and looked at an ID. After a change it has to do that again.
+        if ($person->wasChanged(['birth_date', 'relation'])) {
+            CareLink::query()->where('person_id', $person->id)->update(['sees_all' => false]);
+        }
+
         $this->events->add($account, 'person_changed', ['person' => $person->first_name, 'before' => $before]);
 
         return $person;

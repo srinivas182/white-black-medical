@@ -238,7 +238,9 @@ it('lets only the owner and practice manager set it, and says what is missing', 
 });
 
 it('works the same in the patient app', function (): void {
-    $token = Account::forPhone(Phone::from(MOTHER))->createToken('Test phone')->plainTextToken;
+    $phone = Account::forPhone(Phone::from(MOTHER))->createToken('Test phone');
+    $phone->accessToken->forceFill(['door_open' => true])->save();
+    $token = $phone->plainTextToken;
     $call = function (string $method, string $path, array $data = []) use ($token) {
         app()->forgetScopedInstances();
 

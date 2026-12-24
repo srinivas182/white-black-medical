@@ -9,13 +9,19 @@ use App\Centres\Workplaces;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Joining\Joining;
+use App\Passport\OwnRecord;
+use App\Passport\Paper;
+use App\Passport\Papers;
+use App\Passport\Passport;
 use App\Refusal;
 use Illuminate\Support\Facades\RateLimiter;
 
 /** Everything the platform keeps about an account. New tables with data of a person are added here in the same sprint. */
 final readonly class MyData
 {
-    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining, private PatientDesk $visits) {}
+    private const int PICTURES_BYTES = 15_000_000;
+
+    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining, private PatientDesk $visits, private Passport $passport, private Papers $papers) {}
 
     /** @return array<string, mixed> */
     public function collect(Account $account): array
@@ -29,7 +35,7 @@ final readonly class MyData
         RateLimiter::hit($limit, 86_400);
         $this->events->add($account, 'download');
         $titles = array_column($this->consents->purposes(), 'title', 'key');
-        $people = $account->people()->oldest()->get();
+        $people = $account->people()->oldest()->orderBy('id')->get();
         $names = $people->mapWithKeys(fn (Person $p): array => [$p->id => "{$p->first_name} {$p->last_name}"]);
 
         return [
@@ -42,8 +48,42 @@ final readonly class MyData
             'workplaces' => array_column($this->workplaces->of($account), 'name'),
             'requests' => $this->joining->of($account),
             'visits' => $this->visits->export($account),
-            'centre_files' => 'A medical centre keeps its own file of its patients, with their visits and bills. Here you find only the visits that you see in your account. Ask the centre for a copy of the file.',
+            'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
+            'papers' => $this->papersOf($people->modelKeys(), $names->all()),
+            'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function passportOf(Person $person, string $name): array
+    {
+        $own = OwnRecord::query()->where('person_id', $person->id)->oldest()->get();
+        $care = array_filter($this->passport->story($person)['entries'], fn (array $e): bool => in_array($e['kind'], ['vitals', 'treatment'], true));
+
+        return [
+            'person' => $name,
+            'medicines' => array_values($own->where('kind', 'medicine')->map(fn (OwnRecord $r): array => [...$r->details, 'stopped' => $r->ended_on])->all()),
+            'allergies' => array_values($own->where('kind', 'allergy')->map(fn (OwnRecord $r): array => $r->details)->all()),
+            'care' => array_values(array_map(fn (array $e): array => ['at' => $e['at'], 'centre' => $e['centre'], 'by' => $e['by'], 'what' => $e['title'], 'values' => (array) $e['values'], 'used' => $e['items']], $care)),
+        ];
+    }
+
+    /**
+     * The newest pictures are inside the file, as long as it stays small enough to open on a phone.
+     *
+     * @param  array<int, mixed>  $personIds
+     * @param  array<string, string>  $names
+     * @return list<array{person: string, day: string, title: string, kind: string, picture: ?string}>
+     */
+    private function papersOf(array $personIds, array $names): array
+    {
+        $room = self::PICTURES_BYTES;
+
+        return array_values(Paper::query()->whereIn('person_id', $personIds)->orderByDesc('day')->get()->map(function (Paper $p) use (&$room, $names): array {
+            $room -= $p->bytes;
+
+            return ['person' => $names[$p->person_id], 'day' => $p->day, 'title' => $p->title, 'kind' => $p->kind, 'picture' => $room < 0 ? null : 'data:image/jpeg;base64,'.base64_encode($this->papers->read($p))];
+        })->all());
     }
 }

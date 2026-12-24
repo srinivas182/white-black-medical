@@ -39,7 +39,7 @@ export function VitalsForm({ patient, old, asksPregnancy, levels, onDone }: { pa
         });
     };
     return (
-        <Card title={old ? 'Correct a measurement' : `Measure ${patient.name}`} note={old ? 'The old line stays, crossed out.' : 'Fill in only what you measured.'} className="mt-4 lg:p-7">
+        <Card title={old ? 'Correct a measurement' : `Measure ${patient.name}`} note={old ? 'The old line stays, crossed out.' : 'Fill in only what you measured. The patient can see the values, not your note.'} className="mt-4 lg:p-7">
             <form noValidate className="grid gap-5" onSubmit={(e) => { e.preventDefault(); send(false); }}>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-4 lg:grid-cols-5">
                     {measures.map((m) => <Field key={m.key} label={m.title} unit={m.unit} htmlFor={m.key} error={errors[m.key]}><input id={m.key} inputMode={m.decimals ? 'decimal' : 'numeric'} autoComplete="off" maxLength={6} className="num !text-2xl" value={data[m.key]} onChange={(e) => set({ [m.key]: e.target.value } as Partial<Typed>)} /></Field>)}

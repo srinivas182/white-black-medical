@@ -14,6 +14,11 @@
 <h2>What happened</h2><table>@foreach ($history as $h)<tr><td>{{ $h['at'] }}</td><td>{{ $h['what'] }}</td></tr>@endforeach</table>
 @if ($requests)<h2>Requests to join with a centre</h2><ul>@foreach ($requests as $r)<li>{{ $r['centre'] }}, {{ $r['asked'] }}, {{ $r['stage'] }} {{ $r['reason'] }}</li>@endforeach</ul>@endif
 @if ($visits)<h2>Visits</h2><table><tr><th>When</th><th>Who</th><th>Where</th><th>What you wrote before</th></tr>@foreach ($visits as $v)<tr><td>{{ $v['when'] }}</td><td>{{ $v['person'] }}</td><td>{{ $v['centre'] }}, {{ $v['service'] }}</td><td>{{ $v['health'] ? implode('. ', array_filter($v['health'])) : '' }}</td></tr>@endforeach</table>@endif
+@foreach ($passport as $p)@if ($p['medicines'] || $p['allergies'] || $p['care'])<h2>Health passport of {{ $p['person'] }}</h2>
+@if ($p['allergies'])<table><tr><th>Allergy</th><th>What happens</th></tr>@foreach ($p['allergies'] as $a)<tr><td>{{ $a['name'] }}</td><td>{{ $a['what'] ?? '' }}</td></tr>@endforeach</table>@endif
+@if ($p['medicines'])<table><tr><th>Medicine</th><th>How much</th><th>Since</th><th>From</th><th>Stopped</th></tr>@foreach ($p['medicines'] as $m)<tr><td>{{ $m['name'] }}</td><td>{{ $m['how'] ?? '' }}</td><td>{{ $m['since'] ?? '' }}</td><td>{{ $m['from'] ?? '' }}</td><td>{{ $m['stopped'] }}</td></tr>@endforeach</table>@endif
+@if ($p['care'])<table><tr><th>When</th><th>Where</th><th>What</th></tr>@foreach ($p['care'] as $c)<tr><td>{{ $c['at'] }}</td><td>{{ $c['centre'] }}, {{ $c['by'] }}</td><td>{{ $c['what'] }}@foreach ($c['values'] as $k => $v)<br>{{ $k }}: {{ $v }}@endforeach @foreach ($c['used'] as $u)<br>{{ $u['count'] }} × {{ $u['name'] }} {{ $u['batch'] }}@endforeach</td></tr>@endforeach</table>@endif @endif @endforeach
+@if ($papers)<h2>Papers</h2>@foreach ($papers as $p)<h3>{{ $p['title'] }}, {{ $p['day'] }}, {{ $p['person'] }}</h3>@if ($p['picture'])<img src="{{ $p['picture'] }}" alt="{{ $p['title'] }}" style="max-width:100%">@else<p>This picture did not fit into the file. Open it in your passport.</p>@endif @endforeach @endif
 <h2>Files at medical centres</h2><p>{{ $centre_files }}</p>
 </body>
 </html>

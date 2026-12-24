@@ -20,7 +20,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo of a paper for your health passport.",
+          "cameraPermission": "Take a photo of a paper for your health passport.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

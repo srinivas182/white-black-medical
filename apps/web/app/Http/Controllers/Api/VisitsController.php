@@ -76,6 +76,6 @@ final class VisitsController extends Controller
     {
         $data = $request->validate(['who' => ['required', 'uuid'], 'code' => ['required', 'string', 'max:20']], ['who.*' => 'Choose who the file belongs to.', 'code.*' => 'Type the 8 numbers from the desk.']);
 
-        return response()->json(['centre' => $desk->connect($this->account($request), $data['who'], $data['code'])]);
+        return response()->json($desk->connect($this->account($request), $data['who'], $data['code']));
     }
 }

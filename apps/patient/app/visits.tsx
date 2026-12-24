@@ -23,24 +23,26 @@ function Row({ visit: v }: { visit: MyVisit }) {
 }
 
 export default function Visits() {
-    const { told } = useLocalSearchParams<{ told?: string }>();
-    return <All key={told ?? ''} told={told} />;
+    const { told, code } = useLocalSearchParams<{ told?: string; code?: string }>();
+    return <All key={`${told}${code}`} told={told} code={code} />;
 }
 
-function All({ told }: { told?: string }) {
+function All({ told, code }: { told?: string; code?: string }) {
     const { data, message, busy, again } = useLoad(async (api) => { const [visits, family] = await Promise.all([api.myVisits(), api.people()]); return { ...visits, family: family.people }; });
     const { api, signOut } = useSession();
     const router = useRouter();
-    const [typing, setTyping] = useState(false);
+    const [typing, setTyping] = useState(!!code);
     const [form, setForm] = useState({ who: '', code: '' });
+    // One person needs no question.
+    const who = form.who || (data?.family.length === 1 ? data.family[0]!.id : '');
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [said, setSaid] = useState<Message | null>(told === 'cancelled' ? { kind: 'done', title: 'Your visit is cancelled', text: 'Somebody else can have the time now. Thank you for telling us.' } : null);
     const [working, setWorking] = useState(false);
     const connect = async () => {
         setWorking(true); setErrors({}); setSaid(null);
         try {
-            const { centre } = await api.connectFile(form.who, form.code);
-            setTyping(false); setSaid({ kind: 'done', title: `${centre} is connected`, text: 'Visits that the desk books show here too.' });
+            const { centre, all } = await api.connectFile(who, form.code);
+            setTyping(false); setSaid({ kind: 'done', title: `${centre} is connected`, text: all ? 'Visits, values and treatments show in the passport.' : 'You see what you booked. The rest is private: from 12 years on it belongs to the person.' });
             await again();
         } catch (e) {
             if (!(e instanceof ApiError)) throw e;
@@ -61,7 +63,7 @@ function All({ told }: { told?: string }) {
             </Panel>
             {typing && (
                 <Card title="I have a code" note="From the desk of your centre, after they looked at the ID. It works for 15 minutes.">
-                    <Chips name="Whose file is it?" options={Object.fromEntries(data.family.map((f) => [f.id, f.name]))} value={form.who} onChange={(who) => setForm((f) => ({ ...f, who }))} error={errors.who} />
+                    <Chips name="Whose file is it?" options={Object.fromEntries(data.family.map((f) => [f.id, f.name]))} value={who} onChange={(who) => setForm((f) => ({ ...f, who }))} error={errors.who} />
                     <Field big label="Code" value={form.code} onChangeText={(code) => setForm((f) => ({ ...f, code }))} error={errors.code} keyboardType="number-pad" autoComplete="off" placeholder="1234 5678" />
                     <Button label="Connect the file" busy={working} onPress={() => void connect()} />
                     <Button quiet label="Back" onPress={() => setTyping(false)} />

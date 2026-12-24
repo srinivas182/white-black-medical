@@ -11,6 +11,9 @@ export function addDays(iso: string, days: number): string {
     return d.toISOString().slice(0, 10);
 }
 
+/** Lines from the passport, to start with. The patient reads them and decides. */
+export interface OwnWords { medicines: string; allergies: string }
+
 /** What a patient can tell before a visit. */
 export interface Health { medicines: string; allergies: string; more: string }
 export const healthQuestions: Record<keyof Health, { title: string; ask: string; hint: string }> = {

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHmac, randomInt } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fits, usable } from './checks';
@@ -58,4 +59,30 @@ export async function menu(page: Page, name: string) {
     await expect(item.or(more).first()).toBeVisible();
     if (!(await item.count()) && (await more.isVisible())) await more.click();
     await item.click();
+}
+
+/** The desk of the demo centre makes a code, so a patient can connect a file. */
+export async function codeOf(browser: Browser, centre: string, patient: string) {
+    const phone = number();
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    const desk = await someone(browser);
+    await signIn(desk, phone);
+    await desk.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(desk);
+    await desk.getByRole('button', { name: new RegExp(centre) }).click();
+    await menu(desk, 'Patients');
+    await desk.getByRole('button', { name: `Open the file of ${patient}` }).filter({ visible: true }).first().click();
+    await desk.getByRole('button', { name: 'Show in the app of the patient' }).click();
+    const code = await desk.getByTestId('app-code').innerText();
+    await desk.close();
+    return code;
+}
+
+/** A made-up blood test on paper, as big as a photo of a phone. */
+export function paper(path: string) {
+    execFileSync('php', ['-r', `$p = imagecreatetruecolor(1800, 2400); imagefill($p, 0, 0, imagecolorallocate($p, 246, 243, 236)); $dark = imagecolorallocate($p, 30, 36, 60); $grey = imagecolorallocate($p, 150, 156, 172);
+        $words = imagecreatetruecolor(360, 480); imagefill($words, 0, 0, imagecolorallocate($words, 246, 243, 236)); $ink = imagecolorallocate($words, 30, 36, 60);
+        foreach (['DEMO LABORATORY', '', 'Blood test, 12 December 2026', 'Sipho Khumalo', '', 'Sugar (HbA1c)     7.1 %', 'Cholesterol       4.9 mmol/l', 'Haemoglobin      14.2 g/dl', 'Creatinine       82 umol/l', '', 'Not a real result'] as $i => $line) imagestring($words, 5, 28, 40 + $i * 34, $line, $ink);
+        imagecopyresampled($p, $words, 0, 0, 0, 0, 1800, 2400, 360, 480); imagejpeg($p, $argv[1], 88);`, path]);
+    return path;
 }

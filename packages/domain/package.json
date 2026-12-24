@@ -11,7 +11,8 @@
     "./queue": "./src/queue.ts",
     "./drawer": "./src/drawer.ts",
     "./sms": "./src/sms.ts",
-    "./vitals": "./src/vitals.ts"
+    "./vitals": "./src/vitals.ts",
+    "./passport": "./src/passport.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

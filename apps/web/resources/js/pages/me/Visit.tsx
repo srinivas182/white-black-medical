@@ -1,5 +1,5 @@
 import { checkInWords } from '@bwm/domain/queue';
-import { healthQuestions, type Health } from '@bwm/domain/visit';
+import { healthQuestions, type Health, type OwnWords } from '@bwm/domain/visit';
 import { router, useForm, usePoll } from '@inertiajs/react';
 import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone } from 'lucide-react';
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
 import { Button, Card, Field, Steps } from '@/kit/ui';
 import { VisitPill } from '@/kit/VisitList';
 
-interface Full extends MyVisit { phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; checkIn: 'now' | keyof typeof checkInWords | null; queue: MyPlace | null; emergency: { title: string; number: string }[] }
+interface Full extends MyVisit { phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; own: OwnWords | null; checkIn: 'now' | keyof typeof checkInWords | null; queue: MyPlace | null; emergency: { title: string; number: string }[] }
 interface MyPlace { number: number; ahead: number; minutes: number; called: boolean; where: string | null }
 
 /** Looks again by itself, so nobody has to ask the desk. */
@@ -42,9 +42,10 @@ function CheckIn({ visit: v }: { visit: Full }) {
 const order = ['booked', 'arrived', 'inside', 'done'];
 
 function Before({ visit: v, onDone }: { visit: Full; onDone: () => void }) {
-    const form = useForm<{ medicines: string; allergies: string; more: string }>(v.health ?? { medicines: '', allergies: '', more: '' });
+    const form = useForm<{ medicines: string; allergies: string; more: string }>(v.health ?? { medicines: v.own?.medicines ?? '', allergies: v.own?.allergies ?? '', more: '' });
     return (
         <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.put(`/me/visits/${v.link}/${v.id}/form`, { onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') onDone(); } }); }}>
+            {!v.health && (v.own?.medicines || v.own?.allergies) && <p className="rounded-2xl bg-[#e8ecff] p-3.5"><b>From your passport.</b> Read it once more. The doctor gets it only when you tap the button.</p>}
             {(Object.keys(healthQuestions) as (keyof Health)[]).map((k) => <Field key={k} label={healthQuestions[k].ask} htmlFor={k} error={form.errors[k]}><textarea id={k} rows={2} maxLength={1000} value={form.data[k]} onChange={(e) => form.setData(k, e.target.value)} placeholder={healthQuestions[k].hint} /></Field>)}
             <div className="flex flex-wrap gap-2.5">{v.health && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" icon={Check} className="flex-1 sm:flex-none" disabled={form.processing}>Give this to the doctor</Button></div>
         </form>

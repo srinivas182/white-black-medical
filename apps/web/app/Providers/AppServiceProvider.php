@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Connections\Catalogue;
+use App\Database\ZonedPostgres;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
@@ -24,6 +25,7 @@ use App\Security\KeyVault;
 use App\Tenancy\CentreContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +38,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        Connection::resolverFor('pgsql', fn (...$with): ZonedPostgres => new ZonedPostgres(...$with));
         // Scoped, not singleton: a long-running worker starts each request without a centre.
         $this->app->scoped(CentreContext::class);
         $this->app->scoped(CentreKeys::class);
@@ -66,6 +69,7 @@ final class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('own-visits', fn (Request $request): Limit => Limit::perHour(30)->by('visits:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.
         RateLimiter::for('connect', fn (Request $request): Limit => Limit::perHour(10)->by('connect:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));

@@ -132,7 +132,7 @@ export default function Care({ patient: p, visit, told, place, sets, treatments,
                         {sets.length > 4 && <Button quiet className="mt-3 max-sm:w-full" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${sets.length}`}</Button>}
                     </Card>
                 </div>
-                <Card area="money" title="Treatment" note="What was done, and what was used">
+                <Card area="money" title="Treatment" note="What was done, and what was used. The patient can read it.">
                     {form === 'treat' && <TreatmentForm patient={p.id} services={services} onDone={() => setForm('none')} />}
                     {treatments.length === 0 && form !== 'treat' && <p>Nothing written down yet.</p>}
                     <ul className="grid gap-3">
