@@ -247,6 +247,32 @@ test('care app: count the drawer and finish it', async ({ page }) => {
     await shot(page, 'care-drawer');
 });
 
+test('care app: a patient scans and pays, and the bill changes', async ({ page, browser }) => {
+    test.setTimeout(90_000);
+    const phone = number();
+    const centre = `Sunrise ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--online']);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Bills' }).click();
+    await page.getByRole('button', { name: /of Ayesha Patel/ }).click();
+    const answer = page.waitForResponse(/pay-link/);
+    await press(page, 'Show the code to pay');
+    const { address } = (await (await answer).json()) as { address: string };
+    await expect(page.getByLabel('Code to scan with a phone')).toBeVisible();
+    await shot(page, 'care-scan');
+    const patient = await (await browser.newContext()).newPage();
+    await patient.goto(address);
+    await patient.getByRole('button', { name: /^Pay R/ }).click();
+    await patient.getByRole('button', { name: 'Play: it is paid' }).click();
+    await expect(patient.getByText('Paid. Thank you')).toBeVisible();
+    await expect(page.getByText('Paid in full')).toBeVisible({ timeout: 15_000 });
+});
+
 test('care app: a patient without a workplace gets a kind answer', async ({ page }) => {
     await page.goto('http://localhost:8092');
     await signIn(page, number());

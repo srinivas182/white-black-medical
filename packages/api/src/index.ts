@@ -1,7 +1,7 @@
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { VisitState } from '@bwm/domain/visit';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
-import type { BillState, PayWay } from '@bwm/domain/bill';
+import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
 
 export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
 export type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
@@ -52,11 +52,13 @@ export interface BillFile extends BillLine {
     details: { centre: string; doctor: string | null; discountReason: string; madeBy: string };
     lines: { id: number; name: string; quantity: number; price: number; amount: number }[];
     payments: { id: string; number: number; way: PayWay; amount: number; day: string; by: string; undoes: boolean }[];
+    online: { possible: boolean; /** Somebody has opened the page to pay. */ waits: boolean; refunds: { id: string; amount: number; reason: string; state: RefundState; note: string | null }[] };
     creditNote: { id: string; number: number; reason: string } | null;
 }
 export interface BillsToday {
     bills: BillLine[]; mayApprove: boolean;
     waiting: { id: string; patient: string; asker: string; discount: string; reason: string; total: number }[];
+    refunds: { id: string; amount: number; reason: string; asker: string; bill: string; number: number; patient: string }[];
     numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
 }
 export interface BillForm {
@@ -174,6 +176,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         bill: (centre: string, id: string) => call<{ bill: BillFile; mayReceive: boolean }>('GET', `/centres/${centre}/bills/${id}`),
         pay: (centre: string, bill: string, payment: { key: string; way: PayWay | ''; amount: string }) => call<{ bill: BillFile; mayReceive: boolean }>('POST', `/centres/${centre}/bills/${bill}/payments`, payment),
         sendBill: (centre: string, bill: string) => call<{ sent: true }>('POST', `/centres/${centre}/bills/${bill}/send`, {}),
+        payLink: (centre: string, bill: string) => call<{ address: string; /** The code to scan, as SVG. */ picture: string }>('POST', `/centres/${centre}/bills/${bill}/pay-link`, {}),
+        answerRefund: (centre: string, id: string, yes: boolean) => call<{ answered: true }>('POST', `/centres/${centre}/refunds/${id}`, { yes }),
         answerDiscount: (centre: string, id: string, yes: boolean) => call<{ bill: string | null }>('POST', `/centres/${centre}/discounts/${id}`, { yes }),
         diary: (centre: string, day?: string) => call<DiaryDay>('GET', `/centres/${centre}/diary${day ? `?day=${day}` : ''}`),
         visitForm: (centre: string, patient: string, wish: { service?: string; person?: string; day?: string; visit?: string }) => call<VisitForm>('GET', `/centres/${centre}/patients/${patient}/visit?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),

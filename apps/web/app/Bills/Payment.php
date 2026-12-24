@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $undoes_id
  * @property ?string $note
  * @property string $day
- * @property string $received_by
+ * @property ?string $received_by Empty: written by the payment service
  * @property ?string $drawer_id In whose drawer the money went. Cash always has one.
  * @property Carbon $created_at
  */

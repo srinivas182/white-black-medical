@@ -47,3 +47,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 41 | Somebody takes cash and hides it | Own drawer per person, count without knowing the amount, every count kept, yes by somebody else | Built. On the page Bills the cash of today can still be seen |
 | 42 | A finished drawer or a count is changed later | The database refuses it, also for the app | Built, tested |
 | 43 | A person says yes to the own difference | Refused, unless nobody else in the centre can | Built |
+| 44 | Somebody tells us "paid" without paying | Signature is checked, and then we ask the service ourselves with the keys of the centre | Built, tested |
+| 45 | A payment is written twice, or not at all | One number per payment, one line per number, and a watch every five minutes | Built, tested |
+| 46 | A link to pay is guessed or read by others | 24 random letters, 60 days, only a fingerprint is kept, limit per address. The page names no patient and no service | Built |
+| 47 | Card numbers are stolen from us | They never reach us. The patient types them on the page of the service | Built |
+| 48 | Staff send money back to themselves | It can only go back to the card it came from, needs the owner or practice manager, never more than was paid | Built |
+| 49 | Money of patients goes to HQ or to a wrong page | HQ has no card for it. Only pages of the service itself are opened | Built, tested |
+| 50 | Somebody with the sign-in of the owner changes the payment account, and the money goes to a stranger | Second step at sign-in, and the change is in the log | **Still to build before real money:** two people and a waiting time, decision 0002 |

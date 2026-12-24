@@ -17,6 +17,7 @@ use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Connections\CentreConnection;
 use App\Country\Country;
 use App\Diary\Room;
 use App\Diary\Visit;
@@ -38,7 +39,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -75,6 +76,7 @@ final class MakeDemoCentre extends Command
             return;
         }
 
+        $this->option('online') && CentreConnection::create(['kind' => 'online', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);
         $country = Country::of($centre->country);
         $today = $country->today()->toDateString();
         $prices->addStarter($owner);

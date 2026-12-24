@@ -9,8 +9,8 @@ Started 24 December 2026. Five parts, each its own pull request.
 | 1 | Messages by WhatsApp, SMS and email; connections in Settings for HQ and centres; list before going live | **Done** |
 | 2 | Diary: doctors, rooms, move and cancel, waiting list, reminders | **Done** |
 | 3 | Cash-up per person at the end of a shift | **Done** |
-| 4 | Online payment straight to the centre, refund with approval | Next |
-| 5 | Packages and add-ons sold by HQ, invoice to the centre | |
+| 4 | Online payment straight to the centre, refund with approval | **Done**, with a test service |
+| 5 | Packages and add-ons sold by HQ, invoice to the centre | Next |
 
 **Finished when** a failed WhatsApp goes out by SMS within 2 minutes.
 
@@ -118,3 +118,42 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | Shopify | [Float carried over from the last shift](https://help.shopify.com/manual/sell-in-person/setup/register-shifts//), cash added and taken out | Same: we suggest the last float |
 
 **Our score, own judgement, minimum 9:** protection against cheating 9, count on a phone 9, look 9, numbers and charts 9, bank and printing **7, below our minimum**: list of deposits and a report to print with the owner view in sprint 4. Easy to use is **not proven**, no receptionist has tried it.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Whose account | The own account of the centre. HQ has no card for it and cannot share one | HQ collects: not allowed by decision 0002 |
+| Which service first | Paystack: open documents for start, check, refund and signed calls, and rand | Yoco, Ozow, Peach, PayFast: each is one more class and one entry in `connections.json` |
+| Card number | Typed on the page of the service only | Own form: strict card rules for us, more risk |
+| When is a bill paid | Only after we asked the service ourselves. A call or a browser is a reason to ask | Believe the signed call: one step less, but a stolen key is enough to fake a payment |
+| A call that never comes | Every five minutes we ask about payments of the last day | Wait: the patient paid and the bill says open |
+| Money for a bill that is paid already | Written down, and the bill says "Give back" | Refuse it: the money is there and nobody sees it |
+| What the link shows | Centre, number of the bill, amount. No name, no service | More: the link can be read by somebody else |
+| Refund | Reception asks, owner or practice manager says yes, back to the same card | By hand on the site of the service: not on the bill |
+
+## Part 4
+**Centre:** connect Paystack in Settings with a test that moves no money. On a bill: a code to scan, a link to copy, and the link in the message. The bill changes by itself when it is paid. Give back all or a part. **Patient:** a page with the name of the centre, one button, the page of the service, and "Paid. Thank you". No sign-in. **Care app:** code to scan, message with link, yes or no to a refund.
+
+**Run it:** `payments:watch` runs every five minutes with the scheduler. The centre copies the webhook address from the card in Settings into its Paystack account.
+
+**Database:** online_payments and refunds per centre. pay_links finds the centre of a link and holds only a fingerprint. `payments.received_by` can be empty now.
+
+**API v1, added:** link to pay, answer to a refund, `online` on a bill, `refunds` in the overview. `/api/hooks/payments/...` is called by the service.
+
+**Not proven:** no real service has been called. The calls follow the public documents of Paystack and are tested against answers we made up. No contract, no real money.
+
+**Limits:** one service. The whole open amount only, no part payments online. Money that is given back opens the bill again: for a wrong bill, cancel it first. The fee of the service is not shown. No instalments. A payment that is disputed at the bank is not read.
+
+**Open from decision 0002, needed before real money:** a change of the payment account or the bank details needs two people and a waiting time. Today the owner can change it alone, and it is only in the log. The logo on the payment page comes with the own look in sprint 4.
+
+## Leaders, part 4
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX (SA) | [Link by SMS or email, paid through its patient portal](https://learning.goodx.co.za/mod/page/view.php?id=4023), [with Ozow and Peach](https://learning.goodx.co.za/mod/glossary/showentry.php?eid=4016) | They have two services that run today, **better than ours**. Our link needs no portal |
+| CGM MEDEDI (SA) | [Link by SMS, and link and code on the statement](https://www.cgm.com/zaf_en/data/downloads/mededi/cgm-mededi-easy-payments.html) | Same. Our code is on the screen, **not on the printed bill yet** |
+
+We found no public page of them about a refund with a yes inside the program.
+
+**Our score, own judgement, minimum 9:** easy for the patient 9, privacy of the link 9, a payment is written once 9 in tests, refund with a yes 9 in tests, look 9, choice of services **6, below our minimum**: a second service when the owner has decided which one. All of it is **not proven** with a real service.

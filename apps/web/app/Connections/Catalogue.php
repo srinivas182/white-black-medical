@@ -6,7 +6,9 @@ namespace App\Connections;
 
 use App\Connections\Services\BulkSms;
 use App\Connections\Services\Clickatell;
+use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
+use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestService;
 use App\Connections\Services\WhatsAppCloud;
 use App\Refusal;
@@ -14,9 +16,9 @@ use App\Refusal;
 /**
  * Which outside services can be connected. The words and fields are in packages/domain/connections.json.
  *
- * @phpstan-type Field array{key: string, label: string, secret: bool}
+ * @phpstan-type Field array{key: string, label: string, secret: bool, optional?: bool}
  * @phpstan-type Offer array{key: string, title: string, fields: list<Field>}
- * @phpstan-type Kind array{kind: string, title: string, what: string, services: list<Offer>}
+ * @phpstan-type Kind array{kind: string, title: string, what: string, centreOnly?: bool, services: list<Offer>}
  */
 final class Catalogue
 {
@@ -34,10 +36,14 @@ final class Catalogue
         $this->kinds = array_map(fn (array $k): array => [...$k, 'services' => $demo ? [...$k['services'], self::TEST] : $k['services']], $kinds);
     }
 
-    /** @return list<Kind> */
-    public function kinds(): array
+    /**
+     * HQ never takes the money of patients, so it has no card for online payment.
+     *
+     * @return list<Kind>
+     */
+    public function kinds(bool $hq): array
     {
-        return $this->kinds;
+        return array_values(array_filter($this->kinds, fn (array $k): bool => ! $hq || ! ($k['centreOnly'] ?? false)));
     }
 
     /** @return Offer */
@@ -52,6 +58,15 @@ final class Catalogue
         }
 
         throw new Refusal('This service cannot be connected.');
+    }
+
+    public function payments(string $key): PaymentService
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => app(TestPayments::class),
+            $key === 'paystack' => app(Paystack::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
     }
 
     public function service(string $key): MessageService

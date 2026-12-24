@@ -41,7 +41,7 @@ final class SettingsController extends CentreController
         $title = $catalogue->offer($kind, $saved->service)['title'];
         $log->centre($this->me($request), 'connection.saved', ['service' => $title]);
 
-        return to_route('centre.settings')->with('message', $this->done("{$title} is saved", 'Now send a test to yourself.'));
+        return to_route('centre.settings')->with('message', $this->done("{$title} is saved", $kind === 'online' ? 'Now test it. Patients can pay after that.' : 'Now send a test to yourself.'));
     }
 
     public function test(Request $request, string $kind, Connections $connections, Templates $templates, ActivityLog $log): RedirectResponse
@@ -50,7 +50,7 @@ final class SettingsController extends CentreController
         [$connection, $ok] = $this->testConnection($request, $kind, $connections, $templates, $this->centre($request)->name, $this->me($request)->phone);
         $log->centre($this->me($request), $ok ? 'connection.works' : 'connection.fails', ['service' => $kind]);
 
-        return to_route('centre.settings')->with('message', $ok ? $this->done('The test is sent', 'Look at your phone or mailbox.') : ['kind' => 'failed', 'title' => 'The test did not work', 'text' => (string) $connection->test_note]);
+        return to_route('centre.settings')->with('message', $ok ? ($kind === 'online' ? $this->done('It works', 'Patients can pay online now. No money was moved for this test.') : $this->done('The test is sent', 'Look at your phone or mailbox.')) : ['kind' => 'failed', 'title' => 'The test did not work', 'text' => (string) $connection->test_note]);
     }
 
     public function turn(Request $request, string $kind, Connections $connections, ActivityLog $log): RedirectResponse
@@ -60,7 +60,7 @@ final class SettingsController extends CentreController
         ($connections->own($kind) ?? abort(404))->update(['active' => $active]);
         $log->centre($this->me($request), $active ? 'connection.on' : 'connection.off', ['service' => $kind]);
 
-        return to_route('centre.settings')->with('message', $active ? $this->done('It is on', 'New messages use it.') : $this->done('It is off', 'The keys are kept, so you can turn it on again.'));
+        return to_route('centre.settings')->with('message', $active ? $this->done('It is on', $kind === 'online' ? 'Patients can pay online.' : 'New messages use it.') : $this->done('It is off', 'The keys are kept, so you can turn it on again.'));
     }
 
     public function messages(Request $request, MessageReport $report): Response

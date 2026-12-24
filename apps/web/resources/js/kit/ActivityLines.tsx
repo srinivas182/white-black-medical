@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -47,6 +47,12 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'bill.cancelled': { icon: FileX2, area: 'store', say: (d) => `cancelled bill ${d.number} of ${d.person} with credit note ${d.note}` },
     'bill.settings': { icon: Settings, area: 'setup', say: (d) => `changed on bills: ${d.what}` },
     'payment.received': { icon: Banknote, area: 'money', say: (d) => `wrote down ${d.amount} by ${d.way} for bill ${d.number}` },
+    'payment.online': { icon: Globe, area: 'money', say: (d) => `received ${d.amount} online for bill ${d.number}` },
+    'payment.online_back': { icon: Undo2, area: 'store', say: (d) => `gave ${d.amount} back online for bill ${d.number}` },
+    'refund.asked': { icon: Undo2, area: 'day', say: (d) => `asked to give ${d.amount} back for bill ${d.number}: ${d.why}` },
+    'refund.yes': { icon: Undo2, area: 'support', say: (d) => `said yes to giving ${d.amount} back for bill ${d.number}` },
+    'refund.no': { icon: Undo2, area: 'store', say: (d) => `said no to giving ${d.amount} back for bill ${d.number}` },
+    'refund.failed': { icon: Undo2, area: 'store', say: (d) => `could not give ${d.amount} back for bill ${d.number}: ${d.why}` },
     'payment.undone': { icon: Undo2, area: 'store', say: (d) => `undid ${d.amount} by ${d.way} on bill ${d.number}` },
     'discount.asked': { icon: BadgePercent, area: 'support', say: (d) => `asked for a discount of ${d.amount} for ${d.person}` },
     'discount.approved': { icon: BadgeCheck, area: 'money', say: (d) => `agreed to the discount that ${d.asker} asked for ${d.person}` },

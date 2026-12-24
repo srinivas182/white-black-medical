@@ -1,7 +1,7 @@
-import { newKey, payWays, type PayWay } from '@bwm/domain/bill';
+import { handWays, newKey, payWays, refundStates, type PayWay } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, CreditCard, Landmark, Printer, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Area } from '@bwm/design';
 import type { BillFile } from '@/kit/bill';
 import { BillPill } from '@/kit/BillList';
@@ -10,7 +10,7 @@ import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { Button, Card, Choice, Field } from '@/kit/ui';
 
-const wayLooks: Record<PayWay, [LucideIcon, Area]> = { cash: [Banknote, 'money'], card: [CreditCard, 'centres'], bank_transfer: [Landmark, 'setup'], medical_aid: [ShieldCheck, 'support'] };
+const wayLooks: Record<PayWay, [LucideIcon, Area]> = { cash: [Banknote, 'money'], card: [CreditCard, 'centres'], bank_transfer: [Landmark, 'setup'], medical_aid: [ShieldCheck, 'support'], online: [Globe, 'day'] };
 const plain = (cents: number) => `${Math.floor(cents / 100)}${cents % 100 ? `,${String(cents % 100).padStart(2, '0')}` : ''}`;
 
 function Pay({ bill }: { bill: BillFile }) {
@@ -19,10 +19,37 @@ function Pay({ bill }: { bill: BillFile }) {
     return (
         <Card title="Write down a payment" note="After the money is in your drawer or account">
             <form onSubmit={save} noValidate className="grid gap-4">
-                <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How is it paid?">{(Object.keys(payWays) as PayWay[]).map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
+                <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How is it paid?">{handWays.map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
                 {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
                 <Field label="Amount" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Button type="submit" icon={Check} disabled={form.processing}>Save the payment</Button>
+            </form>
+        </Card>
+    );
+}
+
+/** Patient at the desk: scan and pay. Patient at home: Send to phone puts the link into the message. */
+function PayOnline({ bill, link }: { bill: BillFile; link: { address: string; picture: string } | null }) {
+    const [copied, setCopied] = useState(false);
+    const [busy, setBusy] = useState(false);
+    if (!link) return <Card title="Pay online" note="Straight to the account of your centre"><Button quiet icon={QrCode} className="w-full" disabled={busy} onClick={() => router.post(`/centre/bills/${bill.id}/pay-link`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>Show the code to pay</Button>{bill.online.waits && <p className="mt-3 text-mute">Somebody has opened the payment page.</p>}</Card>;
+    return (
+        <Card title={`Scan to pay ${money(bill.open)}`} note="With the camera of the phone. The bill changes by itself.">
+            <img src={link.picture} alt="Code to scan with a phone" className="mx-auto w-full max-w-64" />
+            <p className="mt-3 rounded-2xl bg-k-tint p-3 break-all" data-testid="pay-link">{link.address}</p>
+            <Button quiet icon={copied ? Check : Copy} className="mt-3 w-full" onClick={() => void navigator.clipboard.writeText(link.address).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy the link'}</Button>
+        </Card>
+    );
+}
+
+function GiveBack({ bill, online, left, mayAgree, onBack }: { bill: BillFile; online: string; left: number; mayAgree: boolean; onBack: () => void }) {
+    const form = useForm({ key: newKey(), amount: plain(left), reason: '' });
+    return (
+        <Card title="Give money back" note="It goes to the card or account it came from." className="mt-4 lg:max-w-3xl">
+            <form onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/online/${online}/back`, { onSuccess: onBack }); }} noValidate className="grid gap-4">
+                <Field label="How much?" unit="rand" htmlFor="back-amount" error={form.errors.amount}><input id="back-amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Reason" htmlFor="reason" error={form.errors.reason}><input id="reason" autoComplete="off" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} placeholder="For example: paid twice" /></Field>
+                <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onBack}>Keep it</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={form.processing}>{mayAgree ? 'Yes, give it back' : 'Ask for a yes'}</Button></div>
             </form>
         </Card>
     );
@@ -41,9 +68,19 @@ function Why({ title, note, button, url, onBack }: { title: string; note: string
     );
 }
 
-export default function Bill({ bill: b, mayReceive, mayCorrect, ...frame }: CentreFrame & { bill: BillFile; mayReceive: boolean; mayCorrect: boolean }) {
+export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
     const [asking, setAsking] = useState<string | null>(null);
     const payment = b.payments.find((p) => p.id === asking);
+    const back = payment && b.online.back[payment.id];
+    const [link] = useState(payLink);
+    const shown = payLink ?? link;
+    // While a patient is paying, look now and then. The code stays on the screen.
+    const watching = b.open > 0 && (b.online.waits || !!shown);
+    useEffect(() => {
+        if (!watching) return;
+        const timer = setInterval(() => router.reload({ only: ['bill'] }), 6000);
+        return () => clearInterval(timer);
+    }, [watching]);
     const headline = b.corrects ? `Takes back bill ${b.corrects.number}` : b.open > 0 ? `${money(b.open)} to pay` : b.open < 0 ? `Give ${money(-b.open)} back` : b.creditNote ? 'Cancelled' : 'Paid in full';
     return (
         <CentreShell at="bills" title={`${b.corrects ? 'Credit note' : 'Bill'} ${b.number}`} frame={frame}>
@@ -56,10 +93,12 @@ export default function Bill({ bill: b, mayReceive, mayCorrect, ...frame }: Cent
                 </div>
             </section>
             {asking === 'bill' && <Why title={`Cancel bill ${b.number}?`} note="A credit note takes the whole bill back. This cannot be undone. You can make a new bill." button="Yes, cancel the bill" url={`/centre/bills/${b.id}/cancel`} onBack={() => setAsking(null)} />}
-            {payment && <Why title={`Undo the payment of ${money(payment.amount)}?`} note="For a typing mistake, or when you gave the money back. Both lines stay." button="Yes, undo it" url={`/centre/bills/${b.id}/payments/${payment.id}/undo`} onBack={() => setAsking(null)} />}
+            {back && <GiveBack bill={b} online={back.id} left={back.left} mayAgree={mayGiveBack} onBack={() => setAsking(null)} />}
+            {payment && !back && <Why title={`Undo the payment of ${money(payment.amount)}?`} note="For a typing mistake, or when you gave the money back. Both lines stay." button="Yes, undo it" url={`/centre/bills/${b.id}/payments/${payment.id}/undo`} onBack={() => setAsking(null)} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
                     {mayReceive && !b.corrects && b.open > 0 && <Pay key={b.open} bill={b} />}
+                    {mayReceive && b.online.possible && <PayOnline bill={b} link={shown} />}
                     <Card title="Payments">
                         {b.payments.length === 0 ? <p>None yet.</p> : (
                             <ul className="grid gap-3">
@@ -67,12 +106,14 @@ export default function Bill({ bill: b, mayReceive, mayCorrect, ...frame }: Cent
                                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line pb-3 last:border-0 last:pb-0">
                                         <span className="min-w-40 flex-1"><b>{payWays[p.way]}</b>{p.undoes && ', undone'}<span className="block text-mute">Receipt {p.number}, {day(p.day)}, {p.by}</span>{p.note && <span className="block">{p.note}</span>}</span>
                                         <b className="num text-xl">{money(p.amount)}</b>
-                                        {mayCorrect && !p.undone && !p.undoes && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => { setAsking(p.id); window.scrollTo(0, 0); }} aria-label={`Undo the payment of ${money(p.amount)}`}>Undo</Button>}
+                                        {mayReceive && (b.online.back[p.id]?.left ?? 0) > 0 && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => { setAsking(p.id); window.scrollTo(0, 0); }} aria-label={`Give back the payment of ${money(p.amount)}`}>Give back</Button>}
+                                        {mayCorrect && p.way !== 'online' && !p.undone && !p.undoes && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => { setAsking(p.id); window.scrollTo(0, 0); }} aria-label={`Undo the payment of ${money(p.amount)}`}>Undo</Button>}
                                     </li>
                                 ))}
                             </ul>
                         )}
                     </Card>
+                    {b.online.refunds.length > 0 && <Card title="Money given back online"><ul className="grid gap-3">{b.online.refunds.map((r) => <li key={r.id} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-3 last:border-0 last:pb-0"><span className="flex-1"><b>{refundStates[r.state]}</b><span className="block text-mute">{r.reason}</span>{r.note && <span className="block">{r.note}</span>}</span><b className="num text-xl">{money(r.amount)}</b></li>)}</ul></Card>}
                 </div>
                 <Card title="What is on it" note={[b.details.doctor && `Treated by ${b.details.doctor}`, `made by ${b.details.madeBy}`].filter(Boolean).join(', ')}>
                     <ul className="grid gap-3">

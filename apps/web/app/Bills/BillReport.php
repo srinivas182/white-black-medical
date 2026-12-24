@@ -9,6 +9,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
+use App\Online\OnlineReport;
 use App\Patients\Patient;
 use App\Prices\Payer;
 use App\Prices\PriceList;
@@ -21,7 +22,7 @@ final readonly class BillReport
 {
     private const string OPEN = 'b.total_cents + coalesce(c.total_cents, 0) - coalesce((select sum(p.amount_cents) from payments p where p.bill_id = b.id), 0)';
 
-    public function __construct(private RoleBook $roles) {}
+    public function __construct(private RoleBook $roles, private OnlineReport $online) {}
 
     /** @return array<string, mixed> */
     public function overview(Centre $centre, bool $onlyOpen): array
@@ -53,6 +54,7 @@ final readonly class BillReport
                 'days' => ['labels' => $labels, 'values' => $values],
             ],
             'waiting' => $this->waiting(),
+            'refunds' => $this->online->waiting(),
         ];
     }
 
@@ -80,9 +82,10 @@ final readonly class BillReport
             'payer' => $b->payer->value, 'vat' => $b->vat_cents, 'discount' => $b->discount_cents, 'details' => $b->details,
             'lines' => $b->lines->map(fn (BillLine $l): array => ['id' => $l->id, 'name' => $l->name, 'quantity' => $l->quantity, 'price' => $l->price_cents, 'discount' => $l->discount_cents, 'amount' => $l->amount_cents, 'vatKind' => $l->vat_kind, 'vatRate' => $l->vat_rate / 100, 'vat' => $l->vat_cents])->all(),
             'payments' => $b->payments->map(fn (Payment $p): array => [
-                'id' => $p->id, 'number' => $p->number, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day, 'by' => $names[$p->received_by] ?? '', 'note' => $p->note,
+                'id' => $p->id, 'number' => $p->number, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day, 'by' => $p->received_by === null ? 'Payment service' : $names[$p->received_by] ?? '', 'note' => $p->note,
                 'undone' => in_array($p->id, $undone, true), 'undoes' => $p->undoes_id !== null,
             ])->all(),
+            'online' => $this->online->ofBill($b),
             'creditNote' => $b->creditNote === null ? null : ['id' => $b->creditNote->id, 'number' => $b->creditNote->number, 'reason' => $b->creditNote->details['reason']],
             'corrects' => $corrected === null ? null : ['id' => $corrected->id, 'number' => $corrected->number],
         ];
