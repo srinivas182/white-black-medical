@@ -8,8 +8,8 @@ Started 24 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Patient books, moves and cancels on the website and in the patient app; settings for online booking; form before the visit; a safe link between a patient account and a file | **Done** |
 | 2 | Check-in and queue: numbers on screen and phone, urgent people first, people without an appointment, rooms live | **Done** |
-| 3 | Owner view: income in one look, bank deposits, limit for small differences, cash-up report to print | Next |
-| 4 | Own look and own texts of a centre: logo, name, colour with contrast check, logo on the payment page, texts that never name an illness | |
+| 3 | Owner view: income in one look, bank deposits, limit for small differences, cash-up report to print | **Done** |
+| 4 | Own look and own texts of a centre: logo, name, colour with contrast check, logo on the payment page, texts that never name an illness | Next |
 
 **Finished when** a cash-up takes less than 5 minutes with an exact result, and a practice day of 40 patients runs with real reception staff. The second needs the pilot centre.
 
@@ -94,3 +94,46 @@ From public pages, 24 December 2026. We have not used these products ourselves.
 | South African Triage Scale | [Colours with target times, from at once to 4 hours](https://pmc.ncbi.nlm.nih.gov/articles/PMC6400395/table/pone.0213362.t001) | A nurse uses it with vitals. Ours is only "can this person wait?". Sprint 5, with a doctor adviser |
 
 **Our score, own judgement, minimum 9:** queue for the team 9, television 9, urgent first 9 as a hand-over from the desk, privacy in the waiting room 9, look 9, check-in on the phone **8**: no message when it is nearly your turn. Without internet **3**: planned for the offline work.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| What is income | Received (money that came in). Billed stands next to it, never added to it | Billed only: looks good, but nobody can pay salaries with it |
+| Compared with | The same number of days before: 1 to 14 April with 1 to 14 March | The whole month before: the first days always look bad |
+| By doctor | The doctor on the bill, by money received | By money billed: a doctor whose patients do not pay looks the same |
+| By service | Billed, because a payment is for a whole bill | Splitting each payment over services: a guess |
+| What is in the safe | Worked out from counted drawers and what was written down after that. A count sets it right | Typed by hand each day |
+| Deposits | Number of the slip, and somebody else looks for it on the bank statement. After 3 days a warning | Only written down: a deposit that never arrived is not seen |
+| Mistakes | A second line. The first stays, also in the database | Change the line |
+| Small differences | The owner sets a limit, R100 at most, 0 at the start. A reason is enough, for the own drawer, 3 times in 30 days | No limit on how often: R20 a day is R600 a month |
+| Who sees it | Owner, practice manager and finance | Everybody at the desk |
+
+## Part 3
+**Income:** today, this week, this month. Received next to the same days before, line day by day, by way of payment, doctor and service. Open bills by age and by who owes, the five oldest to ask about.
+
+**Safe and bank:** what should be in the safe, deposits with slip, seen at the bank, count, take out, put in, undo.
+
+**Cash-up:** limit for small differences, and the whole day on one paper with room for two names.
+
+**Care app:** the short income view, from My day. Safe and paper are on the website.
+
+**Demo:** `php artisan demo:centre {phone} --history` makes bills of the last months, always the same ones.
+
+**Database:** safe_moves and bank_checks (per centre, protected, only added to), bill_settings.small_difference_cents.
+
+**API v1, added:** `/income`. A drawer also has `may.finish`.
+
+**Limits:** no costs and no profit, no export to accounting software yet, no reading of bank statements, no statement for the tax office. The cash for change is counted as staying in the drawer.
+
+**Not proven:** real cash, a real bank, a centre with years of bills, and nobody has checked the sums as an accountant.
+
+## Leaders, part 3
+From public pages, 24 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Cliniko | [Revenue over any period, for the clinic or a practitioner, open invoices, expenses](https://www.cliniko.com/features/reporting/) | Better than ours: any dates, and expenses. We show three periods, next to the days before |
+| GoodX (SA) | [Cash-up without seeing the expected amount, with sign-off](https://goodx.co.za/?p=472) | The same idea. We found no public page of theirs about deposits seen at the bank |
+| Healthbridge (SA) | [Dashboards for money, care and work](https://healthbridge.co.za/?p=2427) | Better than ours: also claims. Ours come with claims |
+
+**Our score, own judgement, minimum 9:** income in one look 9, safe and bank 9, small differences 9, paper of the day 9, look 9. Accounting **5, below our minimum**: no costs, no own dates, no export. Medical aid money is only as good as what is typed, until claims are built.

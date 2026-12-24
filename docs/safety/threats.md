@@ -71,3 +71,8 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 65 | Staff put friends first | A reason is needed and stands in the log with the name of who did it | Built, tested |
 | 66 | Two doctors call the same person, or into the same room | The place and the room are locked while calling | Built, tested one after the other, not at the same second |
 | 67 | The network is down and nobody is called | The television says so and asks to listen | Partly: the queue itself needs internet |
+| 68 | Cash leaves the safe and never reaches the bank | Slip number, somebody else looks at the statement, warning after 3 days | Built, tested. Whoever works alone checks alone |
+| 69 | Somebody hides a deposit or a count | Only new lines. The database refuses a change, also from the app | Built, tested |
+| 70 | Small amounts are taken again and again under the limit | 3 times in 30 days, then it needs a yes. The owner sees all of them | Built, tested |
+| 71 | The desk learns what the centre earns | Income, safe and paper are only for owner, practice manager and finance | Built, tested |
+| 72 | The owner decides on a wrong number | Same days compared, received and billed apart, cancelled bills taken out | Built, tested. An accountant has not looked at it |

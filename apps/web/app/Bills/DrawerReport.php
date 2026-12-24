@@ -30,6 +30,7 @@ final readonly class DrawerReport
         return [
             // One that needs a reason comes before one that is open.
             'mine' => ($found = $busy->where('staff_member_id', $me->id)->sortBy(fn (Drawer $d): int => (int) array_search($d->state, ['counted', 'open', 'waiting'], true))->first()) === null ? null : $line($found),
+            'limit' => ['cents' => BillSettings::current()->small_difference_cents, 'maySet' => $me->may(Ability::SetBills)], 'mayPrint' => $me->may(Ability::SeeAllDrawers),
             'mayStart' => $me->may(Ability::MakeBills) && $this->drawers->openOf($me) === null,
             'lastFloat' => Drawer::query()->where(['staff_member_id' => $me->id, 'by_itself' => false])->latest('opened_at')->latest('id')->value('float_cents') ?? 0,
             'all' => $all,
@@ -63,6 +64,7 @@ final readonly class DrawerReport
             'pieces' => $country->cash, 'note' => $d->note, 'byItself' => $d->by_itself,
             'may' => [
                 'count' => in_array($d->state, ['open', 'counted'], true) && ($d->staff_member_id === $me->id || $me->may(Ability::AgreeToDrawers)),
+                'finish' => $d->state === 'counted' && $this->drawers->isSmall($d, $country, $me),
                 'move' => $d->state === 'open' && $d->staff_member_id === $me->id,
                 'answer' => $d->state === 'waiting' && $this->drawers->mayAnswer($d, $me),
             ],
@@ -89,7 +91,7 @@ final readonly class DrawerReport
     }
 
     /** What goes to the safe or the bank when the cash for change stays in the drawer. */
-    private function toSafe(Drawer $d): int
+    public function toSafe(Drawer $d): int
     {
         return max(0, ($d->counted_cents ?? 0) - $d->float_cents);
     }

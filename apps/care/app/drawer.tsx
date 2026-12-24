@@ -50,7 +50,7 @@ function Open({ id }: { id: string }) {
                     </Panel>
                     {d.note && d.state === 'counted' && <Card title="Sent back"><T>{d.note}</T></Card>}
                     {d.may.answer && <Answer drawer={d} busy={working} send={(yes, note) => send(() => api.answerDrawer(place.id, id, yes, note), () => (yes ? { kind: 'done', title: 'The drawer is finished', text: 'The difference and the reason stay in the history.' } : { kind: 'done', title: 'Sent back', text: 'The person sees your words and counts again.' }))} />}
-                    {d.may.count && d.state === 'counted' && <Reason busy={working} send={(why) => send(() => api.explainDrawer(place.id, id, why), () => ({ kind: 'done', title: 'Sent for a yes', text: 'The owner or practice manager looks at it.' }))} />}
+                    {d.may.count && d.state === 'counted' && <Reason small={!!d.may.finish} busy={working} send={(why) => send(() => api.explainDrawer(place.id, id, why), (now) => (now.state === 'agreed' ? { kind: 'done', title: 'The drawer is finished', text: 'Your reason stays in the history.' } : { kind: 'done', title: 'Sent for a yes', text: 'The owner or practice manager looks at it.' }))} />}
                     {d.may.count && (d.state === 'open' || recount
                         ? <Count key={c?.counts.length ?? 0} drawer={d} busy={working} send={(key, pieces) => send(() => api.countDrawer(place.id, id, { key, pieces }), (n) => (n.difference === 0 ? { kind: 'done', title: 'The drawer is right', text: 'It is finished. Put the cash away.' } : { kind: 'stopped', title: differs(n.difference ?? 0), text: 'Count again, or say why.' }))} />
                         : <Button quiet icon={RotateCcw} label="Count again" onPress={() => { setTold(null); setRecount(true); }} />)}
@@ -89,9 +89,9 @@ function Count({ drawer: d, busy, send }: { drawer: DrawerFile; busy: boolean; s
     );
 }
 
-function Reason({ busy, send }: { busy: boolean; send: (why: string) => Promise<boolean> }) {
+function Reason({ small, busy, send }: { small: boolean; busy: boolean; send: (why: string) => Promise<boolean> }) {
     const [why, setWhy] = useState('');
-    return <Card title="Say why" note="The owner or practice manager reads it and decides."><Field label="Reason" value={why} onChangeText={setWhy} placeholder="For example: gave wrong change" autoComplete="off" /><Button icon={Check} label="Send for a yes" busy={busy} onPress={() => void send(why)} /></Card>;
+    return <Card title="Say why" note={small ? 'This is a small difference. Your reason is enough.' : 'The owner or practice manager reads it and decides.'}><Field label="Reason" value={why} onChangeText={setWhy} placeholder="For example: gave wrong change" autoComplete="off" /><Button icon={Check} label={small ? 'Finish my drawer' : 'Send for a yes'} busy={busy} onPress={() => void send(why)} /></Card>;
 }
 
 function Answer({ drawer: d, busy, send }: { drawer: DrawerFile; busy: boolean; send: (yes: boolean, note: string) => Promise<boolean> }) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Access\Ability;
+use App\Bills\IncomeReport;
 use App\Centres\CentreHome;
 use App\Country\Country;
 use App\Http\Controllers\Centre\CentreController as InsideCentre;
@@ -12,6 +14,7 @@ use App\Prices\PriceList;
 use App\Prices\Service;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class CentreController extends InsideCentre
 {
@@ -19,6 +22,14 @@ final class CentreController extends InsideCentre
     public function home(Request $request, CentreHome $home): JsonResponse
     {
         return response()->json([...$this->frame($request), ...$home->numbers($this->me($request))]);
+    }
+
+    public function income(Request $request, IncomeReport $report): JsonResponse
+    {
+        $this->allow($request, Ability::SeeIncome);
+        $period = $request->validate(['period' => ['nullable', Rule::in(['day', 'week', 'month'])]])['period'] ?? 'day';
+
+        return response()->json($report->page(Country::of($this->centre($request)->country), $period));
     }
 
     public function prices(Request $request): JsonResponse
