@@ -2,7 +2,7 @@ import { ApiError, type Message } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { billStates } from '@bwm/domain/bill';
 import { BarList, Button, Card, Panel, Screen, T, Tiles, useLoad, useSession } from '@bwm/mobile';
-import { Banknote, Check, HeartPulse, Hourglass, ReceiptText, Users, X } from '@bwm/mobile/icons';
+import { Banknote, Check, HeartPulse, Hourglass, ReceiptText, Users, Vault, X } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -39,6 +39,7 @@ export default function Bills() {
                     <Panel>
                         <T look="title">{n.openCount === 0 ? 'Everything is paid' : `${n.openCount} ${n.openCount === 1 ? 'bill is' : 'bills are'} still open`}</T>
                         {home.can.makeBills && <Button icon={HeartPulse} label="Choose a patient" onPress={() => router.push('/patients')} />}
+                        <Button quiet icon={Vault} label="Cash-up" onPress={() => router.push('/cash')} />
                     </Panel>
                     {data.waiting.map((w) => (
                         <Card key={w.id} title={`Discount for ${w.patient}?`} note={`${w.asker}: ${w.reason}`}>
@@ -63,7 +64,7 @@ export default function Bills() {
                             </Pressable>
                         ))}
                     </View>
-                    <Card title="How it came in today" note="Count the drawer against Cash">
+                    <Card title="How it came in today" note="All people together">
                         <BarList rows={n.ways} format={money} />
                     </Card>
                 </>

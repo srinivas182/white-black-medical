@@ -150,3 +150,17 @@ it('books, follows and cancels a visit on the phone', function (): void {
     $this->postJson("{$base}/visits/{$id}/step", ['to' => 'arrived'], $me)->assertConflict();
     $this->postJson("{$base}/visits/{$id}/cancel", ['reason' => 'Feels better'], $me)->assertOk()->assertJsonPath('visit.state', 'cancelled');
 });
+
+it('counts a drawer on the phone', function (): void {
+    $this->artisan('demo:centre', ['phone' => '0821111111']);
+    $me = workPhoneOf('0821111111');
+    $base = '/api/v1/centres/'.Centre::query()->sole()->id.'/cash';
+    // The demo owner has started with R500 and received R200 in cash.
+    $id = $this->getJson($base, $me)->assertOk()->assertJsonPath('mine.state', 'open')->json('mine.id');
+    $this->postJson($base, ['amount' => '500'], $me)->assertConflict();
+    $this->getJson("{$base}/{$id}", $me)->assertOk()->assertJsonPath('drawer.counted', null);
+    $this->postJson("{$base}/{$id}/moves", ['key' => (string) Str::uuid(), 'amount' => '50', 'out' => true, 'reason' => 'Milk'], $me)->assertCreated();
+    $this->postJson("{$base}/{$id}/counts", ['key' => (string) Str::uuid(), 'pieces' => ['20000' => 3]], $me)->assertCreated()->assertJsonPath('drawer.difference', -5000);
+    $this->postJson("{$base}/{$id}/reason", ['reason' => 'Wrong change'], $me)->assertOk()->assertJsonPath('drawer.state', 'waiting');
+    $this->postJson("{$base}/{$id}/answer", ['yes' => true], $me)->assertOk()->assertJsonPath('drawer.state', 'agreed');
+});

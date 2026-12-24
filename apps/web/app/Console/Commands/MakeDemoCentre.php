@@ -8,6 +8,10 @@ use App\Bills\Bill;
 use App\Bills\BillDraft;
 use App\Bills\BillMaker;
 use App\Bills\CashDesk;
+use App\Bills\Drawer;
+use App\Bills\DrawerCount;
+use App\Bills\DrawerMove;
+use App\Bills\Drawers;
 use App\Bills\PayWay;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
@@ -38,7 +42,7 @@ use Illuminate\Support\Facades\DB;
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
-    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk): int
+    public function handle(OpenCentre $opener, CentreContext $context, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk, Drawers $drawers): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -46,19 +50,19 @@ final class MakeDemoCentre extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk): void {
+        DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk, $drawers): void {
             // Two demo centres at the same moment on an empty system would both make the first HQ person.
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
-            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk));
+            $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk, $drawers));
         });
         $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
 
         return self::SUCCESS;
     }
 
-    private function fill(Centre $centre, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk): void
+    private function fill(Centre $centre, Team $team, PriceBook $prices, PatientBook $patients, BillMaker $bills, CashDesk $desk, Drawers $drawers): void
     {
         $owner = StaffMember::query()->sole();
         $owner->update(['roles' => ['centre-owner', 'doctor-and-solo-gp']]);
@@ -89,6 +93,8 @@ final class MakeDemoCentre extends Command
             }
         }
 
+        $drawers->start(50_000, $country, $owner);
+        $this->oldDrawers($country, $owner);
         Room::create(['name' => 'Room 1']);
         Room::create(['name' => 'Room 2']);
         $people = [['Sipho', 'Khumalo', '1975-03-30', 'male', 'Discovery Health', 6], ['Lerato', 'Khumalo', '1978-08-14', 'female', 'Discovery Health', 6], ['Johan', 'Botha', '1961-11-02', 'male', null, 4], ['Ayesha', 'Patel', '1990-01-25', 'female', 'Bonitas', 3], ['Nomsa', 'Dlamini', '1984-06-09', 'female', null, 1], ['Kagiso', 'Molefe', '2001-12-17', 'male', null, 0]];
@@ -110,6 +116,32 @@ final class MakeDemoCentre extends Command
                     $desk->receive($bill, $pays[0], $pays[1], (string) str()->uuid(), $country, $owner);
                 }
             }
+        }
+    }
+
+    /** Shifts of the last days, one of them still waiting for a yes. Written straight to the table, because nobody can count in the past. */
+    private function oldDrawers(Country $country, StaffMember $owner): void
+    {
+        $desk = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('receptionist', $m->roles, true));
+
+        foreach ([[1, 164_000, -2_000, 'waiting', 'Gave change for a R20 note twice.'], [2, 191_050, 0, 'agreed', null], [3, 142_500, 1_000, 'agreed', 'Patient did not want the change.'], [4, 178_000, 0, 'agreed', null], [5, 120_000, 0, 'agreed', null], [6, 97_500, 0, 'agreed', null]] as [$ago, $counted, $off, $state, $reason]) {
+            $day = $country->today()->subDays($ago);
+            $done = $state === 'agreed';
+            $drawer = Drawer::create([
+                'staff_member_id' => $ago % 3 === 2 ? $owner->id : $desk->id, 'state' => $state, 'float_cents' => 50_000, 'opened_at' => $day->copy()->setTime(7, 45)->utc(), 'closed_day' => $day->toDateString(),
+                'counted_cents' => $counted, 'expected_cents' => $done ? $counted - $off : null, 'reason' => $reason, 'decided_by' => $done && $off !== 0 ? $owner->id : null, 'decided_at' => $done ? $day->copy()->setTime(17, 10)->utc() : null,
+            ]);
+            // The one that waits is still added up, and has no payments behind it.
+            $done || DrawerMove::create(['drawer_id' => $drawer->id, 'amount_cents' => $counted - $off - 50_000, 'reason' => 'Cash from before the system started', 'key' => (string) str()->uuid(), 'moved_by' => $desk->id]);
+            $left = $counted;
+            $pieces = [];
+
+            foreach ($country->cash as $cents) {
+                $pieces[$cents] = intdiv($left, $cents);
+                $left -= $pieces[$cents] * $cents;
+            }
+
+            DrawerCount::create(['drawer_id' => $drawer->id, 'pieces' => array_filter($pieces), 'total_cents' => $counted, 'expected_cents' => $counted - $off, 'key' => (string) str()->uuid(), 'counted_by' => $drawer->staff_member_id]);
         }
     }
 

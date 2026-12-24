@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, Check, HandCoins, Hourglass, ReceiptText, Settings, UserRound, X } from 'lucide-react';
+import { Banknote, Check, HandCoins, Hourglass, Vault, ReceiptText, Settings, UserRound, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { CentreShell } from '@/kit/CentreShell';
@@ -44,6 +44,7 @@ export default function Bills({ bills, waiting, onlyOpen, mayApprove, settings, 
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{n.openCount === 0 ? 'Everything is paid' : `${n.openCount} ${n.openCount === 1 ? 'bill is' : 'bills are'} still open`}</h2><p className="mt-1 text-lg">All money goes straight to your centre. Here you write it down.</p></div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
+                    <Button quiet icon={Vault} onClick={() => router.visit('/centre/cash')}>Cash-up</Button>
                     {settings && <Button quiet icon={Settings} onClick={() => setSetting(true)}>Settings</Button>}
                     {frame.can.makeBills && <Button icon={UserRound} onClick={() => router.visit('/centre/patients')}>Choose a patient</Button>}
                 </div>
@@ -72,7 +73,7 @@ export default function Bills({ bills, waiting, onlyOpen, mayApprove, settings, 
             </Card>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <ChartCard title="Received" note="Per day, last 7 days" labels={n.days.labels} series={[{ name: 'Rand', values: n.days.values.map((v) => v / 100) }]} format={(v) => money(Math.round(v * 100))}><ColumnChart label="Received per day" labels={n.days.labels} series={[{ name: 'Rand', values: n.days.values.map((v) => v / 100) }]} format={(v) => money(Math.round(v * 100))} /></ChartCard>
-                <Card title="How it came in today" note="Count the drawer against Cash"><BarList rows={n.ways} format={money} /></Card>
+                <Card title="How it came in today" note="All people together"><BarList rows={n.ways} format={money} /></Card>
             </div>
         </CentreShell>
     );

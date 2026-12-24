@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $note
  * @property string $day
  * @property string $received_by
+ * @property ?string $drawer_id In whose drawer the money went. Cash always has one.
  * @property Carbon $created_at
  */
 final class Payment extends Model
@@ -30,9 +31,9 @@ final class Payment extends Model
 
     public const null UPDATED_AT = null;
 
-    protected $fillable = ['bill_id', 'number', 'way', 'amount_cents', 'undoes_id', 'note', 'day', 'key', 'received_by'];
+    protected $fillable = ['bill_id', 'number', 'way', 'amount_cents', 'undoes_id', 'note', 'day', 'key', 'received_by', 'drawer_id'];
 
-    protected $attributes = ['undoes_id' => null, 'note' => null];
+    protected $attributes = ['undoes_id' => null, 'note' => null, 'drawer_id' => null];
 
     protected function casts(): array
     {

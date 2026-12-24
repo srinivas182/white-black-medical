@@ -1,3 +1,4 @@
+import type { DrawerState } from '@bwm/domain/drawer';
 import type { VisitState } from '@bwm/domain/visit';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay } from '@bwm/domain/bill';
@@ -78,6 +79,17 @@ export interface DiaryDay {
 export interface VisitForm {
     patient: { id: string; name: string; number: number }; people: { id: string; name: string }[]; services: { id: string; name: string; minutes: number }[]; rooms: { id: string; name: string }[];
     hasHours: boolean; service: string | null; person: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>;
+}
+export interface DrawerLine { id: string; person: string; state: DrawerState; float: number; openedDay: string; openedAt: string; day: string | null; total: number | null; /** Below zero: too little. Null until it is counted. */ difference: number | null; reason: string | null }
+export interface DrawersToday {
+    mine: DrawerLine | null; mayStart: boolean; lastFloat: number; all: boolean; waiting: (DrawerLine & { mayAnswer: boolean })[]; open: DrawerLine[]; history: DrawerLine[];
+    numbers: { open: number; waiting: number; toSafe: number; closed: number; right: number; difference: number };
+    days: { labels: string[]; values: number[] }; people: { name: string; value: number; note: string }[];
+}
+export interface DrawerFile extends DrawerLine {
+    /** The notes and coins of the country, in cents. */ pieces: number[]; note: string | null; byItself: boolean; decidedBy: string | null; may: { count: boolean; move: boolean; answer: boolean };
+    moves: { id: string; amount: number; reason: string; time: string }[];
+    counted: null | { cash: number; expected: number; total: number; toSafe: number; ways: { name: string; value: number }[]; counts: { id: string; total: number; difference: number; by: string; time: string }[] };
 }
 export interface NewVisit { key: string; service: string; person: string; day: string; time: string; room?: string; reason?: string; /** Needed when a visit is moved. */ why?: string }
 
@@ -170,6 +182,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
         stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
         cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),
+        drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),
+        startDrawer: (centre: string, amount: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash`, { amount }),
+        drawer: (centre: string, id: string) => call<{ drawer: DrawerFile }>('GET', `/centres/${centre}/cash/${id}`),
+        moveCash: (centre: string, id: string, move: { key: string; amount: string; out: boolean; reason: string }) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash/${id}/moves`, move),
+        countDrawer: (centre: string, id: string, count: { key: string; pieces: Record<string, number> }) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash/${id}/counts`, count),
+        explainDrawer: (centre: string, id: string, reason: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash/${id}/reason`, { reason }),
+        answerDrawer: (centre: string, id: string, yes: boolean, note: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash/${id}/answer`, { yes, note }),
         prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
     };
 }
