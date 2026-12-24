@@ -1,0 +1,73 @@
+import { visitSteps, type VisitState } from '@bwm/domain/visit';
+import { router, useForm } from '@inertiajs/react';
+import { Ban, CalendarClock, CalendarPlus, Phone, ReceiptText, Send } from 'lucide-react';
+import { useState } from 'react';
+import { CentreShell } from '@/kit/CentreShell';
+import { day } from '@/kit/money';
+import type { CentreFrame } from '@/kit/page';
+import { Button, Card, Field, Steps } from '@/kit/ui';
+import { visitLooks, VisitPill, type VisitLine } from '@/kit/VisitList';
+
+type Step = keyof typeof visitSteps;
+interface Full extends VisitLine {
+    serviceId: string; reason: string | null; cancelledBecause: string | null; phone: string | null; reminders: string | null; arrivedAt: string | null; insideAt: string | null; doneAt: string | null; reminded: boolean; bill: string | null; next: Step[];
+    couldTake: { id: string; patient: string; patientId: string; phone: string | null; service: string; serviceId: string; mayMessage: boolean; offered: boolean }[];
+}
+const order: VisitState[] = ['booked', 'arrived', 'inside', 'done'];
+
+export default function Visit({ visit: v, mayBook, ...frame }: CentreFrame & { visit: Full; mayBook: boolean }) {
+    const [cancelling, setCancelling] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const form = useForm({ reason: '' });
+    const step = (to: Step) => router.post(`/centre/visits/${v.id}/step`, { to }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    const forward = v.next.find((s) => order.indexOf(s) > order.indexOf(v.state));
+    const others = v.next.filter((s) => s !== forward);
+    const rows: [string, string | null][] = [['Service', `${v.service}, ${v.minutes} minutes`], ['With', v.person], ['Room', v.room], ['Reason', v.reason], ['Phone', v.phone], ['Arrived', v.arrivedAt], ['Went in', v.insideAt], ['Done', v.doneAt], ['Cancelled because', v.cancelledBecause], ['Reminder', v.reminders === 'yes' ? (v.reminded ? 'Taken care of' : 'Goes out the day before') : 'No message: no yes in the file']];
+    return (
+        <CentreShell at="diary" title="Visit" frame={frame}>
+            <section className="hero rounded-3xl p-5 lg:p-7">
+                <div className="flex flex-wrap items-center gap-4">
+                    <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{v.patient}</h2><p className="mt-1 text-lg">{day(v.day)}, {v.time} to {v.until}</p><p className="mt-2"><VisitPill state={v.state} /></p></div>
+                    {mayBook && forward && <Button icon={visitLooks[forward][1]} className="min-h-14 max-sm:w-full lg:text-xl" disabled={busy} onClick={() => step(forward)}>{visitSteps[forward]}</Button>}
+                    {v.state === 'done' && frame.can.makeBills && (v.bill ? <Button icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit(`/centre/bills/${v.bill}`)}>Open the bill</Button> : <Button icon={ReceiptText} className="min-h-14 max-sm:w-full lg:text-xl" onClick={() => router.visit(`/centre/patients/${v.patientId}/bill?visit=${v.id}`)}>Make the bill</Button>)}
+                </div>
+                {order.includes(v.state) && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={order.indexOf(v.state)} /></div>}
+            </section>
+            {v.couldTake.length > 0 && (
+                <Card title="Who could take this time?" note="From the waiting list. Who waits longest is first." className="mt-4">
+                    <ul className="grid gap-2.5">
+                        {v.couldTake.map((w) => (
+                            <li key={w.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-k-tint p-3.5">
+                                <span className="min-w-48 flex-1"><b className="font-head text-lg">{w.patient}</b><span className="block">{w.service}</span>{w.phone && <a href={`tel:${w.phone}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4"><Phone size={18} aria-hidden />{w.phone}</a>}{w.offered && <span className="block text-mute">Has got a message</span>}</span>
+                                {mayBook && <span className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
+                                    {w.mayMessage && !w.offered && <Button quiet icon={Send} onClick={() => router.post(`/centre/visits/${v.id}/offer/${w.id}`, {}, { preserveScroll: true })} aria-label={`Offer the time to ${w.patient}`}>Offer by message</Button>}
+                                    <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${w.patientId}/visit?service=${w.serviceId}&person=${v.personId}&day=${v.day}`)} aria-label={`Book ${w.patient}`}>Book</Button>
+                                </span>}
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
+            {cancelling && (
+                <Card title="Cancel this visit?" note="The time becomes free for somebody else." className="mt-4 lg:max-w-3xl">
+                    <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/centre/visits/${v.id}/cancel`, { onSuccess: () => setCancelling(false) }); }} className="grid gap-4">
+                        <Field label="Reason" htmlFor="reason" error={form.errors.reason}><input id="reason" autoComplete="off" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} placeholder="For example: patient called" /></Field>
+                        <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setCancelling(false)}>Keep it</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={form.processing}>Yes, cancel the visit</Button></div>
+                    </form>
+                </Card>
+            )}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                <Card title="Details"><dl className="grid gap-2.5">{rows.filter(([, t]) => t).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{t}</dd></div>)}</dl></Card>
+                <Card title="What else?">
+                    <div className="grid gap-2.5">
+                        <Button quiet onClick={() => router.visit(`/centre/patients/${v.patientId}`)}>File of the patient</Button>
+                        {mayBook && v.state === 'booked' && <Button quiet icon={CalendarClock} onClick={() => router.visit(`/centre/visits/${v.id}/move`)}>Move</Button>}
+                        {mayBook && v.state === 'booked' && !cancelling && <Button quiet icon={Ban} onClick={() => { setCancelling(true); window.scrollTo(0, 0); }}>Cancel the visit</Button>}
+                        {mayBook && others.map((s) => <Button key={s} quiet disabled={busy} onClick={() => step(s)}>{s === 'missed' ? visitSteps.missed : `Step back: ${visitSteps[s].toLowerCase()}`}</Button>)}
+                        <Button quiet onClick={() => router.visit(`/centre/diary?day=${v.day}`)}>Diary of this day</Button>
+                    </div>
+                </Card>
+            </div>
+        </CentreShell>
+    );
+}

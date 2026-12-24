@@ -8,6 +8,8 @@ use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Activity\ActivityReport;
 use App\Bills\BillSettings;
+use App\Country\Country;
+use App\Diary\Visit;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
 
@@ -22,7 +24,7 @@ final readonly class CentreHome
         return [
             'centre' => ['name' => $centre->name, 'package' => $this->roles->packageTitle($centre->package)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections)],
+            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections)],
         ];
     }
 
@@ -38,10 +40,18 @@ final readonly class CentreHome
             'roles' => $working->flatMap(fn (StaffMember $m): array => $m->roles)->countBy()
                 ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),
             'patients' => Patient::query()->count(),
+            'visitsToday' => $me->may(Ability::SeeDiary) ? $this->visitsToday() : null,
             'hasAddress' => BillSettings::current()->address !== null,
             'hasPrices' => ServicePrice::query()->exists(),
             'week' => $seesActivity ? $this->report->perDay(7) : null,
             'latest' => $seesActivity ? $this->report->latest(5) : [],
         ];
+    }
+
+    private function visitsToday(): int
+    {
+        $today = Country::of(config()->string('platform.country'))->today();
+
+        return Visit::query()->whereNotIn('state', ['cancelled', 'missed'])->where('starts_at', '>=', $today)->where('starts_at', '<', $today->copy()->addDay())->count();
     }
 }

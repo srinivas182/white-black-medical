@@ -41,7 +41,7 @@ final readonly class MyData
             'workplaces' => array_column($this->workplaces->of($account), 'name'),
             'requests' => $this->joining->of($account),
             // A file at a centre is not linked to an account: a phone number alone does not prove who somebody is.
-            'centre_files' => 'A medical centre keeps its own file of its patients, with their bills. Ask the centre for a copy. Linking it to this account comes later, and only with your yes.',
+            'centre_files' => 'A medical centre keeps its own file of its patients, with their visits and bills. Ask the centre for a copy. Linking it to this account comes later, and only with your yes.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),
         ];
     }

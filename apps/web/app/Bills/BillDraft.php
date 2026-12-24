@@ -18,6 +18,7 @@ final readonly class BillDraft
         public string $billTo,
         public int $expected,
         public string $key,
+        public ?string $visit = null,
     ) {}
 
     /** @return array<string, mixed> */

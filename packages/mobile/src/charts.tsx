@@ -4,8 +4,8 @@ import { Pressable, View } from 'react-native';
 import { T } from './parts';
 
 /** Compare a few named things. The value stands beside every bar. */
-export function BarList({ rows, format = String }: { rows: { name: string; value: number }[]; format?: (n: number) => string }) {
-    const max = Math.max(1, ...rows.map((r) => r.value));
+export function BarList({ rows, max: full, format = String }: { /** What a full bar means. Left out: the biggest row. */ max?: number; rows: { name: string; value: number }[]; format?: (n: number) => string }) {
+    const max = full ?? Math.max(1, ...rows.map((r) => r.value));
     return (
         <View style={{ gap: 13 }}>
             {rows.map((r) => (

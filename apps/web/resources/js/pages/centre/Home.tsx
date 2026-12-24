@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Check, ChevronRight, HeartPulse, History, MailOpen, Package, ReceiptText, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, HeartPulse, History, MailOpen, Package, ReceiptText, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -13,13 +13,14 @@ interface Props extends CentreFrame {
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
+    visitsToday: number | null;
     hasPrices: boolean;
     hasAddress: boolean;
     week: { labels: string[]; values: number[] } | null;
     latest: Line[];
 }
 
-export default function Home({ team, roles, patients, hasPrices, hasAddress, week, latest, ...frame }: Props) {
+export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -44,12 +45,14 @@ export default function Home({ team, roles, patients, hasPrices, hasAddress, wee
             ? { area: 'store', icon: HeartPulse, value: String(patients), label: 'Patients', note: 'In the files of this centre' }
             : { area: 'store', icon: MailOpen, value: String(team.invited), label: 'Invited', note: 'Not signed in yet' },
         { area: 'control', icon: week ? History : ShieldCheck, value: week ? String(today) : 'On', label: week ? 'Steps today' : 'Second step', note: week ? 'Everything is in the log' : 'Your sign-in is protected', trend: week && today > 0 ? week.values : undefined },
-        { area: 'money', icon: Package, value: frame.centre.package, label: 'Package', note: 'Only the owner can change it' },
+        visitsToday === null
+            ? { area: 'money', icon: Package, value: frame.centre.package, label: 'Package', note: 'Only the owner can change it' }
+            : { area: 'money', icon: CalendarDays, value: String(visitsToday), label: 'Visits today', note: 'In the diary' },
     ];
     return (
         <CentreShell at="home" title="My day" frame={frame}>
             <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.` : next ? `${done} of 5 steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
-                action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
+                action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.diary && patients > 0 ? { label: 'Open the diary', icon: CalendarDays, run: () => router.visit('/centre/diary') } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
                 flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
             {frame.can.team && next && (

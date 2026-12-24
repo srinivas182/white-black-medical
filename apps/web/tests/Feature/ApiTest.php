@@ -131,3 +131,22 @@ it('makes a bill and takes a payment on the phone', function (): void {
     $this->postJson("{$base}/bills/{$bill}/payments", ['key' => (string) Str::uuid(), 'way' => 'cash', 'amount' => '520'], $me)->assertCreated()->assertJsonPath('bill.state', 'paid');
     $this->getJson("{$base}/bills", $me)->assertOk()->assertJsonPath('bills.0.id', $bill)->assertJsonPath('mayApprove', true);
 });
+
+it('books, follows and cancels a visit on the phone', function (): void {
+    $this->artisan('demo:centre', ['phone' => '0821111111']);
+    $centre = Centre::query()->sole();
+    $me = workPhoneOf('0821111111');
+    $base = "/api/v1/centres/{$centre->id}";
+    $patient = $this->postJson("{$base}/patients/find", ['find' => 'dlamini'], $me)->json('patients.0.id');
+    $form = $this->getJson("{$base}/patients/{$patient}/visit", $me)->assertOk()->json();
+    $service = collect($form['services'])->firstWhere('name', 'Doctor visit')['id'];
+    $day = now('Africa/Johannesburg')->addDays(3)->toDateString();
+    $slot = $this->getJson("{$base}/patients/{$patient}/visit?service={$service}&day={$day}", $me)->json("times.{$day}.0");
+    $wish = ['key' => (string) Str::uuid(), 'service' => $service, 'person' => $slot['people'][0], 'day' => $day, 'time' => $slot['time']];
+    $id = $this->postJson("{$base}/patients/{$patient}/visit", [...$wish, 'reason' => 'Cough'], $me)->assertCreated()->assertJsonPath('visit.state', 'booked')->json('visit.id');
+    $this->getJson("{$base}/diary?day={$day}", $me)->assertOk()->assertJsonPath('visits.0.id', $id);
+    // The reason is not sent when a visit is moved, and stays.
+    $this->putJson("{$base}/visits/{$id}", [...$wish, 'why' => 'Asked for it'], $me)->assertOk()->assertJsonPath('visit.reason', 'Cough');
+    $this->postJson("{$base}/visits/{$id}/step", ['to' => 'arrived'], $me)->assertConflict();
+    $this->postJson("{$base}/visits/{$id}/cancel", ['reason' => 'Feels better'], $me)->assertOk()->assertJsonPath('visit.state', 'cancelled');
+});

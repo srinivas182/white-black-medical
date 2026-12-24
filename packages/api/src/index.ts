@@ -1,3 +1,4 @@
+import type { VisitState } from '@bwm/domain/visit';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay } from '@bwm/domain/bill';
 
@@ -17,7 +18,9 @@ export interface ActivityLine { id: number; actor: string; action: string; detai
 export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean };
+    /** Null for roles without the diary. */
+    visitsToday: number | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
@@ -61,7 +64,22 @@ export interface BillForm {
     services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
     freeDiscount: number; addressAbove: number | null;
 }
-export interface NewBill { key: string; payer: Payer; doctor: string; lines: { service: string; quantity: number }[]; discount: string; reason: string; bill_to: string; /** The total on the screen, in cents. */ expected: number }
+export interface NewBill { key: string; payer: Payer; doctor: string; lines: { service: string; quantity: number }[]; discount: string; reason: string; bill_to: string; /** The total on the screen, in cents. */ expected: number; /** The visit this bill is for. */ visit?: string }
+
+export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null }
+export type VisitStep = Exclude<VisitState, 'cancelled'>;
+export interface VisitFile extends VisitLine { serviceId: string; roomId: string | null; reason: string | null; cancelledBecause: string | null; phone: string | null; arrivedAt: string | null; insideAt: string | null; doneAt: string | null; bill: string | null; next: VisitStep[] }
+export interface DiaryDay {
+    day: string; today: string; hasHours: boolean; people: { id: string; name: string }[]; visits: VisitLine[];
+    week: { day: string; name: string; number: string; count: number }[];
+    numbers: { visits: number; waiting: number; /** Minutes from arriving to going in. */ wait: number | null; done: number; missed: number; free: number };
+    full: { name: string; value: number }[];
+}
+export interface VisitForm {
+    patient: { id: string; name: string; number: number }; people: { id: string; name: string }[]; services: { id: string; name: string; minutes: number }[]; rooms: { id: string; name: string }[];
+    hasHours: boolean; service: string | null; person: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>;
+}
+export interface NewVisit { key: string; service: string; person: string; day: string; time: string; room?: string; reason?: string; /** Needed when a visit is moved. */ why?: string }
 
 /** Something the server or the network said no to, already in words for the screen. */
 export class ApiError extends Error {
@@ -145,6 +163,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         pay: (centre: string, bill: string, payment: { key: string; way: PayWay | ''; amount: string }) => call<{ bill: BillFile; mayReceive: boolean }>('POST', `/centres/${centre}/bills/${bill}/payments`, payment),
         sendBill: (centre: string, bill: string) => call<{ sent: true }>('POST', `/centres/${centre}/bills/${bill}/send`, {}),
         answerDiscount: (centre: string, id: string, yes: boolean) => call<{ bill: string | null }>('POST', `/centres/${centre}/discounts/${id}`, { yes }),
+        diary: (centre: string, day?: string) => call<DiaryDay>('GET', `/centres/${centre}/diary${day ? `?day=${day}` : ''}`),
+        visitForm: (centre: string, patient: string, wish: { service?: string; person?: string; day?: string; visit?: string }) => call<VisitForm>('GET', `/centres/${centre}/patients/${patient}/visit?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),
+        bookVisit: (centre: string, patient: string, visit: NewVisit) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/patients/${patient}/visit`, visit),
+        visit: (centre: string, id: string) => call<{ visit: VisitFile }>('GET', `/centres/${centre}/visits/${id}`),
+        moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
+        stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
+        cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),
         prices: (centre: string) => call<{ services: PricedService[] }>('GET', `/centres/${centre}/prices`),
     };
 }

@@ -32,7 +32,7 @@ final class BillsController extends InsideCentre
     {
         $this->allow($request, Ability::MakeBills);
 
-        return response()->json($report->form(Patient::query()->findOrFail($patient), $this->centre($request)));
+        return response()->json($report->form(Patient::query()->findOrFail($patient), $this->centre($request), str()->isUuid($request->query('visit')) ? $request->string('visit')->toString() : null));
     }
 
     public function store(BillRequest $request, string $centre, string $patient, BillMaker $maker): JsonResponse
