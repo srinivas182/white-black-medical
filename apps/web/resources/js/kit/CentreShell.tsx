@@ -1,13 +1,14 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, HeartPulse, History, MessageSquareText, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
+import { CalendarDays, HeartPulse, History, MessageSquareText, Package, ReceiptText, Settings, Sun, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-type Key = 'home' | 'diary' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', settings: '/centre/settings' };
+type Key = 'home' | 'diary' | 'patients' | 'bills' | 'prices' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', prices: '/centre/prices', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 const help = [
+    { question: 'A menu is missing', answer: 'It may not be in your package. The owner can add it: Settings, Package and invoices.' },
     { question: 'No free times show', answer: 'The owner or practice manager sets the working hours: Diary, Hours and rooms.' },
     { question: 'There is a mistake on a bill', answer: 'A finished bill never changes. The owner or practice manager opens it and taps Cancel this bill. Then make a new one.' },
     { question: 'The patient has no ID with them', answer: 'Choose "No ID now". Name and birth date are enough. Add the number at the next visit.' },
@@ -27,6 +28,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key; title: st
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),
         ...(frame.can.messages ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const] : []),
+        ...(frame.can.package && !frame.can.connect ? [{ key: 'package', label: 'Package', icon: Package, area: 'setup' } as const] : []),
         ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
     return (

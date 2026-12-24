@@ -10,7 +10,8 @@ use RuntimeException;
  * The agreed roles and packages, read from packages/domain. A package opens groups of roles.
  *
  * @phpstan-type Role array{number: int, key: string, title: string, group: string, app: string, summary: string, menus: list<array{icon: string, title: string, area: string}>}
- * @phpstan-type Package array{key: string, title: string, groups: list<string>}
+ * @phpstan-type Package array{key: string, title: string, groups: list<string>, per: string, modules: list<string>, example: int}
+ * @phpstan-type Module array{key: string, title: string, what: string, built: bool, always: bool, example: int}
  */
 final class RoleBook
 {
@@ -20,6 +21,9 @@ final class RoleBook
     /** @var array<string, Package> */
     private readonly array $packages;
 
+    /** @var array<string, Module> */
+    private readonly array $modules;
+
     public function __construct(string $folder)
     {
         /** @var list<Role> $roles */
@@ -27,6 +31,10 @@ final class RoleBook
         /** @var list<Package> $packages */
         $packages = self::read("{$folder}/packages.json");
 
+        /** @var list<Module> $modules */
+        $modules = self::read("{$folder}/modules.json");
+
+        $this->modules = array_column($modules, null, 'key');
         $this->roles = array_column($roles, null, 'key');
         $this->packages = array_column($packages, null, 'key');
     }
@@ -40,6 +48,24 @@ final class RoleBook
     public function packages(): array
     {
         return array_values($this->packages);
+    }
+
+    /** @return Package */
+    public function package(string $key): array
+    {
+        return $this->packages[$key] ?? throw new RuntimeException("There is no package {$key}.");
+    }
+
+    /** @return list<Module> */
+    public function modules(): array
+    {
+        return array_values($this->modules);
+    }
+
+    /** @return ?Module */
+    public function module(string $key): ?array
+    {
+        return $this->modules[$key] ?? null;
     }
 
     public function packageTitle(string $package): string

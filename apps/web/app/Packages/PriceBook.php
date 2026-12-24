@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Packages;
+
+use App\Access\RoleBook;
+use App\Activity\ActivityLog;
+use App\Country\Country;
+use App\Identity\HqMember;
+use App\Prices\Money;
+use App\Refusal;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/** What HQ sells and for how much. Prices are per month with VAT inside. */
+final readonly class PriceBook
+{
+    /** A centre that pays already hears of a new price this many days before. */
+    public const int NOTICE_DAYS = 30;
+
+    public function __construct(private RoleBook $book, private ActivityLog $log) {}
+
+    /** @return array{cents: int, example: bool} Example: HQ has not set a price yet. */
+    public function price(string $item, string $day): array
+    {
+        $set = DB::table('hq_prices')->where('item', $item)->where('from_day', '<=', $day)->orderByDesc('from_day')->orderByDesc('id')->value('price_cents');
+        [$kind, $key] = explode(':', $item, 2);
+        $example = $kind === 'package' ? $this->book->package($key)['example'] : ($this->book->module($key)['example'] ?? 0);
+
+        return $set === null ? ['cents' => $example, 'example' => true] : ['cents' => (int) $set, 'example' => false];
+    }
+
+    /** @return ?array{cents: int, from: string} A price that starts later. */
+    public function next(string $item, string $day): ?array
+    {
+        $next = DB::table('hq_prices')->where('item', $item)->where('from_day', '>', $day)->orderBy('from_day')->orderByDesc('id')->first();
+
+        return $next === null ? null : ['cents' => (int) $next->price_cents, 'from' => (string) $next->from_day];
+    }
+
+    public function set(string $item, int $cents, string $from, Country $country, HqMember $by): void
+    {
+        $today = $country->today();
+        $this->checkItem($item);
+        // The first real price may start today. After that centres get notice.
+        $earliest = $this->price($item, $today->toDateString())['example'] ? $today : $today->copy()->addDays(self::NOTICE_DAYS);
+
+        if ($from < $earliest->toDateString()) {
+            throw new Refusal("Choose {$earliest->format('j M Y')} or later, so centres hear of it in time.");
+        }
+
+        DB::table('hq_prices')->insert(['item' => $item, 'price_cents' => $cents, 'from_day' => $from, 'set_by' => $by->name, 'created_at' => now()]);
+        $this->log->hq($by, 'package.price', ['item' => $this->title($item), 'price' => Money::text($cents, $country->sign), 'from' => Carbon::parse($from)->format('j M Y')]);
+    }
+
+    /** @return list<string> The modules inside a package, next to the base that everybody has. */
+    public function modulesOf(string $package): array
+    {
+        $own = DB::table('hq_package_modules')->where('package', $package)->value('modules');
+
+        return $own === null ? $this->book->package($package)['modules'] : json_decode((string) $own, true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** @param  list<string>  $modules */
+    public function setModules(string $package, array $modules, HqMember $by): void
+    {
+        $this->book->package($package);
+
+        foreach ($modules as $module) {
+            $this->checkModule($module);
+        }
+
+        DB::table('hq_package_modules')->upsert(['package' => $package, 'modules' => json_encode($modules, JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now()], ['package'], ['modules', 'updated_at']);
+        $this->log->hq($by, 'package.modules', ['item' => $this->book->packageTitle($package), 'modules' => implode(', ', array_map(fn (string $m): string => $this->title("module:{$m}"), $modules)) ?: 'only the base']);
+    }
+
+    /** Only what is built and is not in the base can be sold. */
+    public function checkModule(string $key): void
+    {
+        $module = $this->book->module($key);
+
+        if ($module === null || $module['always'] || ! $module['built']) {
+            throw new Refusal('This module cannot be sold yet.');
+        }
+    }
+
+    public function title(string $item): string
+    {
+        [$kind, $key] = explode(':', $item, 2);
+
+        return $kind === 'package' ? $this->book->packageTitle($key) : ($this->book->module($key)['title'] ?? $key);
+    }
+
+    private function checkItem(string $item): void
+    {
+        [$kind, $key] = [...explode(':', $item, 2), ''];
+
+        match ($kind) {
+            'package' => $this->book->package($key), 'module' => $this->checkModule($key), default => throw new Refusal('This cannot be sold.')
+        };
+    }
+}

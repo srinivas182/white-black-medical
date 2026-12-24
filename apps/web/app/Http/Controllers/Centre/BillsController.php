@@ -22,6 +22,7 @@ use App\Online\PayLinks;
 use App\Online\Refund;
 use App\Online\Refunds;
 use App\Patients\Patient;
+use App\Safety\MoneyChanges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,7 +30,7 @@ use Inertia\Response;
 
 final class BillsController extends CentreController
 {
-    public function index(Request $request, BillReport $report): Response
+    public function index(Request $request, BillReport $report, MoneyChanges $changes): Response
     {
         $this->allow($request, Ability::SeeBills);
         $open = $request->boolean('open');
@@ -38,6 +39,7 @@ final class BillsController extends CentreController
 
         return Inertia::render('centre/Bills', [
             ...$this->frame($request), ...$report->overview($this->centre($request), $open),
+            'changes' => $changes->report($me, $this->country($request)),
             'onlyOpen' => $open, 'mayApprove' => $me->may(Ability::ApproveDiscounts),
             'settings' => $me->may(Ability::SetBills) ? ['address' => $settings->address ?? '', 'bank' => $settings->bank_details ?? '', 'percent' => (string) ($settings->free_discount / 100)] : null,
         ]);
@@ -148,7 +150,7 @@ final class BillsController extends CentreController
         return to_route('centre.bills')->with('message', $bill === null ? $this->done('You said no', 'No bill was made. Reception can make one without the discount.') : $this->done("Bill {$bill->number} is made", 'With the discount you agreed to.'));
     }
 
-    public function settings(Request $request, ActivityLog $log): RedirectResponse
+    public function settings(Request $request, ActivityLog $log, MoneyChanges $changes): RedirectResponse
     {
         $this->allow($request, Ability::SetBills);
         $request->merge(['percent' => str_replace(',', '.', $request->string('percent')->toString())]);
@@ -157,6 +159,13 @@ final class BillsController extends CentreController
         ], ['percent.*' => 'Type a percentage from 0 to 100.', 'address.*' => 'Keep the address under 300 letters.', 'bank.*' => 'Keep the bank details under 300 letters.']);
         $settings = BillSettings::current();
         $new = ['address' => $data['address'] ?? null, 'bank_details' => $data['bank'] ?? null, 'free_discount' => (int) round((float) $data['percent'] * 100)];
+        $change = null;
+
+        if ($settings->bank_details !== $new['bank_details'] && $changes->needed('bank')) {
+            $change = $changes->ask('bank', ['bank' => $new['bank_details']], $this->me($request));
+            $new['bank_details'] = $settings->bank_details;
+        }
+
         $names = ['address' => 'address', 'bank_details' => 'bank details', 'free_discount' => 'discount limit'];
         $changed = array_values(array_filter(array_keys($new), fn (string $k): bool => $settings->getAttribute($k) !== $new[$k]));
 
@@ -165,7 +174,7 @@ final class BillsController extends CentreController
             $log->centre($this->me($request), 'bill.settings', ['what' => implode(', ', array_map(fn (string $k): string => $names[$k], $changed))]);
         }
 
-        return to_route('centre.bills')->with('message', $this->done('Saved', 'New bills use it. Old bills stay as they were.'));
+        return to_route('centre.bills')->with('message', $change !== null ? $this->changeWords($change->state) : $this->done('Saved', 'New bills use it. Old bills stay as they were.'));
     }
 
     private function reason(Request $request): string

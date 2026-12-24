@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Centres;
 
 use App\Access\Ability;
+use App\Packages\Modules;
 use App\Security\LockedByCentre;
 use App\Tenancy\BelongsToCentre;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -38,7 +39,9 @@ final class StaffMember extends Model
 
     public function may(Ability $ability): bool
     {
-        return $ability->allowed($this->roles);
+        $module = $ability->module();
+
+        return $ability->allowed($this->roles) && ($module === null || app(Modules::class)->open($module));
     }
 
     /** An invitation works for seven days. Null: this person is not waiting. */

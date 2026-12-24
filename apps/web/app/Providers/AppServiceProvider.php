@@ -10,6 +10,7 @@ use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
 use App\Messages\Templates;
+use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Security\AppKeyVault;
@@ -33,6 +34,7 @@ final class AppServiceProvider extends ServiceProvider
         // Scoped, not singleton: a long-running worker starts each request without a centre.
         $this->app->scoped(CentreContext::class);
         $this->app->scoped(CentreKeys::class);
+        $this->app->scoped(Modules::class);
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
         $this->app->bind(CodeSender::class, MessageCodeSender::class);

@@ -52,7 +52,7 @@ export default function Centres({ cell, packages, weeks, centres, ...frame }: Pr
                             { title: 'Cell', cell: (c) => <Pill area="setup" icon={Server}>{c.cell}</Pill> },
                             { title: 'Opened', cell: (c) => c.opened },
                             { title: 'State', cell: (c) => (c.state === 'working' ? <Pill area="money" icon={Check}>Working</Pill> : c.state === 'invited' ? <Pill area="day" icon={MailOpen}>Owner invited</Pill> : <Pill area="store" icon={Clock}>Invitation ended</Pill>) },
-                            { title: '', right: true, cell: (c) => (frame.mayOpen && c.state === 'ended' ? <Button quiet className="!min-h-11" onClick={() => router.post(`/hq/centres/${c.id}/invite-again`, {}, { preserveScroll: true })} aria-label={`Invite the owner of ${c.name} again`}>Invite again</Button> : null) },
+                            { title: '', right: true, cell: (c) => (frame.maySeeInvoices && c.state !== 'ended' ? <Button quiet className="!min-h-11" onClick={() => router.visit(`/hq/centres/${c.id}`)} aria-label={`Open ${c.name}`}>Open</Button> : frame.mayOpen && c.state === 'ended' ? <Button quiet className="!min-h-11" onClick={() => router.post(`/hq/centres/${c.id}/invite-again`, {}, { preserveScroll: true })} aria-label={`Invite the owner of ${c.name} again`}>Invite again</Button> : null) },
                         ]} />
                     </Card>
                 </>
