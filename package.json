@@ -1,0 +1,14 @@
+{
+  "name": "white-black-medical",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "pnpm --filter @bwm/web e2e"
+  },
+  "devDependencies": { "turbo": "^2.11.17" }
+}

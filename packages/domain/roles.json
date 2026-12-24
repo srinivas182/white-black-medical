@@ -1,0 +1,1962 @@
+[
+  {
+    "number": 1,
+    "key": "hq-super-admin",
+    "title": "Super admin",
+    "group": "hq",
+    "app": "web",
+    "summary": "Runs the platform: centres, packages, HQ staff, security and releases.",
+    "menus": []
+  },
+  {
+    "number": 2,
+    "key": "hq-country-manager",
+    "title": "Country manager",
+    "group": "hq",
+    "app": "web",
+    "summary": "Runs one country: settings, targets, partners and local rules.",
+    "menus": []
+  },
+  {
+    "number": 3,
+    "key": "hq-sales",
+    "title": "Sales",
+    "group": "hq",
+    "app": "web",
+    "summary": "Brings in centres: leads, demos, quotes and trials.",
+    "menus": []
+  },
+  {
+    "number": 4,
+    "key": "hq-onboarding-and-training",
+    "title": "Onboarding and training",
+    "group": "hq",
+    "app": "web",
+    "summary": "Gets centres live: setup, data import, training and go-live check.",
+    "menus": []
+  },
+  {
+    "number": 5,
+    "key": "hq-support",
+    "title": "Support",
+    "group": "hq",
+    "app": "web",
+    "summary": "Solves problems for centres, with timed access after a yes.",
+    "menus": []
+  },
+  {
+    "number": 6,
+    "key": "hq-vendor-manager",
+    "title": "Vendor manager",
+    "group": "hq",
+    "app": "web",
+    "summary": "Checks vendors, licences and products, and settles disputes.",
+    "menus": []
+  },
+  {
+    "number": 7,
+    "key": "hq-order-and-delivery-manager",
+    "title": "Order and delivery manager",
+    "group": "hq",
+    "app": "web",
+    "summary": "Keeps store orders moving: late orders, reassignment and returns.",
+    "menus": []
+  },
+  {
+    "number": 8,
+    "key": "hq-finance",
+    "title": "HQ finance",
+    "group": "hq",
+    "app": "web",
+    "summary": "Handles HQ money: packages, add-ons, invoices and tax reports.",
+    "menus": []
+  },
+  {
+    "number": 9,
+    "key": "hq-compliance-and-privacy",
+    "title": "Compliance and privacy",
+    "group": "hq",
+    "app": "web",
+    "summary": "Protects patients and the company: access log, breaches and licences.",
+    "menus": []
+  },
+  {
+    "number": 10,
+    "key": "hq-data-analyst",
+    "title": "Data analyst",
+    "group": "hq",
+    "app": "web",
+    "summary": "Finds trends in grouped data without patient names.",
+    "menus": []
+  },
+  {
+    "number": 11,
+    "key": "centre-owner",
+    "title": "Centre owner",
+    "group": "centre",
+    "app": "care",
+    "summary": "Sees the health of the business in one look, approves the big things, and buys what the centre needs.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "chart-no-axes-column",
+        "title": "Business",
+        "area": "money"
+      },
+      {
+        "icon": "building-2",
+        "title": "Branches",
+        "area": "centres"
+      },
+      {
+        "icon": "layers",
+        "title": "Plan",
+        "area": "control"
+      },
+      {
+        "icon": "settings",
+        "title": "Settings",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "key": "practice-manager",
+    "title": "Practice manager",
+    "group": "centre",
+    "app": "care",
+    "summary": "Runs the day. Staff, rooms, stock, workflows, cash-up and complaints, all from one place.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "activity",
+        "title": "Today",
+        "area": "support"
+      },
+      {
+        "icon": "users",
+        "title": "Staff",
+        "area": "control"
+      },
+      {
+        "icon": "package",
+        "title": "Stock",
+        "area": "store"
+      },
+      {
+        "icon": "settings",
+        "title": "Settings",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "key": "receptionist",
+    "title": "Receptionist",
+    "group": "centre",
+    "app": "care",
+    "summary": "The first friendly face. Books, checks in, runs the queue and takes payment, even when the internet is down.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Diary",
+        "area": "support"
+      },
+      {
+        "icon": "ticket",
+        "title": "Queue",
+        "area": "control"
+      },
+      {
+        "icon": "wallet",
+        "title": "Money",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "key": "call-centre-agent",
+    "title": "Call-centre agent",
+    "group": "centre",
+    "app": "care",
+    "summary": "Answers for one or more centres. Sees who is calling, books them, and keeps promises to call back.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "phone",
+        "title": "Calls",
+        "area": "support"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "phone-outgoing",
+        "title": "Call back",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "key": "billing-and-claims",
+    "title": "Billing and claims",
+    "group": "centre",
+    "app": "care",
+    "summary": "Gets the centre paid. Sends clean claims with proof, fixes rejections, and follows what is owed.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "receipt-text",
+        "title": "Claims",
+        "area": "centres"
+      },
+      {
+        "icon": "folder-check",
+        "title": "Proof",
+        "area": "control"
+      },
+      {
+        "icon": "wallet",
+        "title": "Payments",
+        "area": "money"
+      },
+      {
+        "icon": "users",
+        "title": "Statements",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "key": "centre-finance",
+    "title": "Centre finance",
+    "group": "centre",
+    "app": "care",
+    "summary": "Closes the month without stress. Splits income between doctors, checks costs, and sends clean figures to the accountant.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "landmark",
+        "title": "Bank",
+        "area": "centres"
+      },
+      {
+        "icon": "receipt-text",
+        "title": "Costs",
+        "area": "store"
+      },
+      {
+        "icon": "users",
+        "title": "Doctors",
+        "area": "support"
+      },
+      {
+        "icon": "calendar-check",
+        "title": "Month",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "key": "human-resources",
+    "title": "Human resources",
+    "group": "centre",
+    "app": "care",
+    "summary": "Looks after the people who look after patients. Joining, leave, registration, training and leaving.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "People",
+        "area": "centres"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Leave",
+        "area": "support"
+      },
+      {
+        "icon": "badge-check",
+        "title": "Registration",
+        "area": "control"
+      },
+      {
+        "icon": "graduation-cap",
+        "title": "Training",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "key": "stock-and-dispensary",
+    "title": "Stock and dispensary",
+    "group": "centre",
+    "app": "care",
+    "summary": "Keeps supplies safe and never empty. Orders, checks batches, gives medicine and pulls back unsafe items.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "pill",
+        "title": "Dispense",
+        "area": "support"
+      },
+      {
+        "icon": "package",
+        "title": "Stock",
+        "area": "store"
+      },
+      {
+        "icon": "truck",
+        "title": "Orders",
+        "area": "centres"
+      },
+      {
+        "icon": "shield-check",
+        "title": "Safety",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "key": "quality-lead",
+    "title": "Quality lead",
+    "group": "centre",
+    "app": "care",
+    "summary": "Keeps care safe. Learns from mistakes without blame, prevents infection, and checks that promises are kept.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "triangle-alert",
+        "title": "Incidents",
+        "area": "support"
+      },
+      {
+        "icon": "bug-off",
+        "title": "Infection",
+        "area": "store"
+      },
+      {
+        "icon": "clipboard-check",
+        "title": "Checks",
+        "area": "money"
+      },
+      {
+        "icon": "book-open",
+        "title": "Lessons",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "key": "doctor-and-solo-gp",
+    "title": "Doctor and solo GP",
+    "group": "care-team",
+    "app": "care",
+    "summary": "More time with the patient, less time typing. Works the same for a doctor in a centre and for a GP who works alone.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "video",
+        "title": "Online",
+        "area": "support"
+      },
+      {
+        "icon": "flask-conical",
+        "title": "Results",
+        "area": "money"
+      },
+      {
+        "icon": "settings",
+        "title": "Settings",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "key": "clinical-associate",
+    "title": "Clinical associate",
+    "group": "care-team",
+    "app": "care",
+    "summary": "Treats patients under a doctor's supervision. The app knows the limits and asks the doctor at the right moment.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "user-check",
+        "title": "Sign-off",
+        "area": "control"
+      },
+      {
+        "icon": "book-open",
+        "title": "Learning",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "key": "nurse",
+    "title": "Nurse",
+    "group": "care-team",
+    "app": "care",
+    "summary": "Sees the patient first, finds danger early, treats, and follows up. In the centre and at home.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "activity",
+        "title": "Triage",
+        "area": "support"
+      },
+      {
+        "icon": "syringe",
+        "title": "Treat",
+        "area": "money"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "Care",
+        "area": "centres"
+      },
+      {
+        "icon": "house",
+        "title": "Visits",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 23,
+    "key": "midwife",
+    "title": "Midwife",
+    "group": "care-team",
+    "app": "care",
+    "summary": "Cares for mother and baby from the first visit to the first weeks at home.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "baby",
+        "title": "Mothers",
+        "area": "support"
+      },
+      {
+        "icon": "activity",
+        "title": "Birth",
+        "area": "control"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "After birth",
+        "area": "money"
+      },
+      {
+        "icon": "siren",
+        "title": "Help",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "key": "paramedic",
+    "title": "Paramedic",
+    "group": "care-team",
+    "app": "care",
+    "summary": "Large buttons, few words. Record while you treat, and warn the hospital before you arrive.",
+    "menus": [
+      {
+        "icon": "siren",
+        "title": "Now",
+        "area": "support"
+      },
+      {
+        "icon": "user",
+        "title": "Patient",
+        "area": "centres"
+      },
+      {
+        "icon": "hospital",
+        "title": "Hand over",
+        "area": "money"
+      },
+      {
+        "icon": "briefcase-medical",
+        "title": "Kit",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "key": "dentist-and-oral-hygienist",
+    "title": "Dentist and oral hygienist",
+    "group": "care-team",
+    "app": "care",
+    "summary": "The whole mouth on one picture. Plan, price, treat, and remind.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "smile",
+        "title": "Chart",
+        "area": "centres"
+      },
+      {
+        "icon": "clipboard-list",
+        "title": "Plans",
+        "area": "money"
+      },
+      {
+        "icon": "image",
+        "title": "X-rays",
+        "area": "control"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Recall",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "key": "optometrist",
+    "title": "Optometrist",
+    "group": "care-team",
+    "app": "care",
+    "summary": "From eye test to the right glasses, with danger signs sent to an eye doctor.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "eye",
+        "title": "Test",
+        "area": "centres"
+      },
+      {
+        "icon": "glasses",
+        "title": "Glasses",
+        "area": "store"
+      },
+      {
+        "icon": "send",
+        "title": "Refer",
+        "area": "control"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Recall",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 27,
+    "key": "allied-health-therapist",
+    "title": "Allied health therapist",
+    "group": "care-team",
+    "app": "care",
+    "summary": "For physiotherapists, occupational and speech therapists, dietitians and others. Sessions, exercises and progress.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "dumbbell",
+        "title": "Exercises",
+        "area": "money"
+      },
+      {
+        "icon": "chart-line",
+        "title": "Progress",
+        "area": "support"
+      },
+      {
+        "icon": "file-text",
+        "title": "Reports",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 28,
+    "key": "counsellor-psychologist-or-social-worker",
+    "title": "Counsellor, psychologist or social worker",
+    "group": "care-team",
+    "app": "care",
+    "summary": "A private space for difficult talks. Notes have an extra lock, and safety always has a plan.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "People",
+        "area": "centres"
+      },
+      {
+        "icon": "lock-keyhole",
+        "title": "Notes",
+        "area": "control"
+      },
+      {
+        "icon": "heart-handshake",
+        "title": "Plan",
+        "area": "support"
+      },
+      {
+        "icon": "phone",
+        "title": "Follow up",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "key": "community-health-worker",
+    "title": "Community health worker",
+    "group": "care-team",
+    "app": "care",
+    "summary": "Care at the front door. Simple questions, pictures, and it works without internet.",
+    "menus": [
+      {
+        "icon": "map",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "clipboard-list",
+        "title": "Ask",
+        "area": "centres"
+      },
+      {
+        "icon": "send",
+        "title": "Send",
+        "area": "money"
+      },
+      {
+        "icon": "play",
+        "title": "Teach",
+        "area": "support"
+      },
+      {
+        "icon": "circle-user",
+        "title": "Me",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "key": "sample-collector",
+    "title": "Sample collector",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "The right sample, from the right person, with the right label, every time.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "droplets",
+        "title": "Collect",
+        "area": "support"
+      },
+      {
+        "icon": "package",
+        "title": "Samples",
+        "area": "store"
+      },
+      {
+        "icon": "map-pin",
+        "title": "Route",
+        "area": "centres"
+      }
+    ]
+  },
+  {
+    "number": 31,
+    "key": "lab-technologist",
+    "title": "Lab technologist",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Runs the tests. Machines send results in, the app checks them, and a person decides.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "list-checks",
+        "title": "Work",
+        "area": "centres"
+      },
+      {
+        "icon": "monitor",
+        "title": "Machines",
+        "area": "setup"
+      },
+      {
+        "icon": "shield-check",
+        "title": "Quality",
+        "area": "money"
+      },
+      {
+        "icon": "flask-conical",
+        "title": "Results",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 32,
+    "key": "pathologist",
+    "title": "Pathologist",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Reads what matters, signs with confidence, and makes sure urgent news reaches a doctor.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "siren",
+        "title": "Urgent",
+        "area": "support"
+      },
+      {
+        "icon": "signature",
+        "title": "Sign",
+        "area": "centres"
+      },
+      {
+        "icon": "messages-square",
+        "title": "Doctors",
+        "area": "control"
+      },
+      {
+        "icon": "chart-line",
+        "title": "Trends",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 33,
+    "key": "radiographer-or-sonographer",
+    "title": "Radiographer or sonographer",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Prepares people well, takes the right picture once, and sends it at once.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "list-checks",
+        "title": "List",
+        "area": "centres"
+      },
+      {
+        "icon": "shield-check",
+        "title": "Prepare",
+        "area": "support"
+      },
+      {
+        "icon": "image",
+        "title": "Pictures",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "key": "radiologist",
+    "title": "Radiologist",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Reads pictures with the story and old pictures beside them, and reports in clear words.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "image",
+        "title": "Read",
+        "area": "centres"
+      },
+      {
+        "icon": "file-pen-line",
+        "title": "Reports",
+        "area": "support"
+      },
+      {
+        "icon": "siren",
+        "title": "Urgent",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 35,
+    "key": "lab-or-imaging-manager",
+    "title": "Lab or imaging manager",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Keeps results on time, machines healthy and costs in view.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "timer",
+        "title": "On time",
+        "area": "centres"
+      },
+      {
+        "icon": "monitor",
+        "title": "Machines",
+        "area": "setup"
+      },
+      {
+        "icon": "users",
+        "title": "Staff",
+        "area": "control"
+      },
+      {
+        "icon": "wallet",
+        "title": "Costs",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 36,
+    "key": "laboratory-quality-lead",
+    "title": "Laboratory quality lead",
+    "group": "laboratory",
+    "app": "care",
+    "summary": "Proves that every result can be trusted. Checks, corrections and audits without paper hunting.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "shield-check",
+        "title": "Checks",
+        "area": "money"
+      },
+      {
+        "icon": "triangle-alert",
+        "title": "Corrections",
+        "area": "support"
+      },
+      {
+        "icon": "book-open",
+        "title": "Methods",
+        "area": "centres"
+      },
+      {
+        "icon": "clipboard-check",
+        "title": "Audit",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 37,
+    "key": "admissions-clerk",
+    "title": "Admissions clerk",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Welcomes people to hospital with the papers, the bed and the cost clear before they arrive.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Planned",
+        "area": "centres"
+      },
+      {
+        "icon": "user-plus",
+        "title": "Admit",
+        "area": "support"
+      },
+      {
+        "icon": "wallet",
+        "title": "Money",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 38,
+    "key": "bed-manager",
+    "title": "Bed manager",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Every bed on one board. The right patient, the right bed, without endless calls.",
+    "menus": [
+      {
+        "icon": "bed",
+        "title": "Board",
+        "area": "centres"
+      },
+      {
+        "icon": "arrow-left-right",
+        "title": "Moves",
+        "area": "support"
+      },
+      {
+        "icon": "log-out",
+        "title": "Going home",
+        "area": "money"
+      },
+      {
+        "icon": "chart-line",
+        "title": "Forecast",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 39,
+    "key": "ward-nurse",
+    "title": "Ward nurse",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Your patients, your shift, your list. Safe medicine rounds and early warning when someone gets worse.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My shift",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Patients",
+        "area": "centres"
+      },
+      {
+        "icon": "pill",
+        "title": "Medicine",
+        "area": "support"
+      },
+      {
+        "icon": "triangle-alert",
+        "title": "Warnings",
+        "area": "store"
+      },
+      {
+        "icon": "arrow-left-right",
+        "title": "Hand over",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 40,
+    "key": "ward-manager",
+    "title": "Ward manager",
+    "group": "hospital",
+    "app": "care",
+    "summary": "The right staff, safe patients, enough stock. See the ward, not the paperwork.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My ward",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Staff",
+        "area": "control"
+      },
+      {
+        "icon": "triangle-alert",
+        "title": "Risks",
+        "area": "support"
+      },
+      {
+        "icon": "package",
+        "title": "Supplies",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 41,
+    "key": "ward-doctor",
+    "title": "Ward doctor",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Rounds without paper. See what changed, decide, order, and prepare people to go home from day one.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My list",
+        "area": "day"
+      },
+      {
+        "icon": "clipboard-list",
+        "title": "Round",
+        "area": "centres"
+      },
+      {
+        "icon": "pill",
+        "title": "Orders",
+        "area": "support"
+      },
+      {
+        "icon": "log-out",
+        "title": "Going home",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 42,
+    "key": "emergency-nurse-and-doctor",
+    "title": "Emergency nurse and doctor",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Seconds count. Start with only a name, sort by colour, and run the first hour as one team.",
+    "menus": [
+      {
+        "icon": "siren",
+        "title": "Board",
+        "area": "store"
+      },
+      {
+        "icon": "user-plus",
+        "title": "Arrive",
+        "area": "support"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "Treat",
+        "area": "centres"
+      },
+      {
+        "icon": "arrow-right-left",
+        "title": "Next",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 43,
+    "key": "theatre-manager",
+    "title": "Theatre manager",
+    "group": "hospital",
+    "app": "care",
+    "summary": "The right team, room and tools at the right time, with fewer cancelled operations.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Plan",
+        "area": "centres"
+      },
+      {
+        "icon": "package",
+        "title": "Tools",
+        "area": "store"
+      },
+      {
+        "icon": "chart-line",
+        "title": "Time",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 44,
+    "key": "surgeon",
+    "title": "Surgeon",
+    "group": "hospital",
+    "app": "care",
+    "summary": "From the first talk to the last check. Consent, plan, operation note and follow-up belong together.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "signature",
+        "title": "Consent",
+        "area": "control"
+      },
+      {
+        "icon": "scissors",
+        "title": "Operate",
+        "area": "support"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "After",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 45,
+    "key": "theatre-nurse",
+    "title": "Theatre nurse",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Counts, checks and speaks up. Every tool, swab and implant is known.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "package",
+        "title": "Prepare",
+        "area": "store"
+      },
+      {
+        "icon": "calculator",
+        "title": "Count",
+        "area": "support"
+      },
+      {
+        "icon": "test-tube",
+        "title": "Samples",
+        "area": "centres"
+      }
+    ]
+  },
+  {
+    "number": 46,
+    "key": "anaesthetist",
+    "title": "Anaesthetist",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Know the risk, watch every minute, wake up safely. The machine writes the numbers.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "clipboard-list",
+        "title": "Assess",
+        "area": "centres"
+      },
+      {
+        "icon": "activity",
+        "title": "Watch",
+        "area": "support"
+      },
+      {
+        "icon": "bed",
+        "title": "Recovery",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 47,
+    "key": "hospital-pharmacist",
+    "title": "Hospital pharmacist",
+    "group": "hospital",
+    "app": "care",
+    "summary": "The last safe pair of eyes. Checks orders, ward stock and the medicines people take home.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "clipboard-check",
+        "title": "Orders",
+        "area": "support"
+      },
+      {
+        "icon": "log-out",
+        "title": "Going home",
+        "area": "money"
+      },
+      {
+        "icon": "package",
+        "title": "Wards",
+        "area": "store"
+      },
+      {
+        "icon": "lock-keyhole",
+        "title": "Locked",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 48,
+    "key": "case-manager",
+    "title": "Case manager",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Keeps the scheme, the doctor and the patient on the same page, so nobody gets a surprise bill.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "receipt-text",
+        "title": "Cases",
+        "area": "centres"
+      },
+      {
+        "icon": "send",
+        "title": "Ask",
+        "area": "money"
+      },
+      {
+        "icon": "users",
+        "title": "Families",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 49,
+    "key": "discharge-coordinator",
+    "title": "Discharge coordinator",
+    "group": "hospital",
+    "app": "care",
+    "summary": "Gets people home safely, with medicine, transport, a plan, and someone who checks on them.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "log-out",
+        "title": "Home plan",
+        "area": "money"
+      },
+      {
+        "icon": "truck",
+        "title": "Transport",
+        "area": "store"
+      },
+      {
+        "icon": "phone",
+        "title": "Calls",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 50,
+    "key": "porter-cleaning-and-kitchen",
+    "title": "Porter, cleaning and kitchen",
+    "group": "hospital",
+    "app": "care",
+    "summary": "One simple list on a phone. Where to go, what to do, and how to stay safe. No medical notes.",
+    "menus": [
+      {
+        "icon": "list-checks",
+        "title": "Jobs",
+        "area": "day"
+      },
+      {
+        "icon": "bed",
+        "title": "Beds",
+        "area": "setup"
+      },
+      {
+        "icon": "utensils",
+        "title": "Meals",
+        "area": "store"
+      },
+      {
+        "icon": "triangle-alert",
+        "title": "Report",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 51,
+    "key": "patient",
+    "title": "Patient",
+    "group": "patient",
+    "app": "patient",
+    "summary": "One place for your health. Book, talk to a doctor, see every record, choose who may look, and pay the doctor directly.",
+    "menus": [
+      {
+        "icon": "house",
+        "title": "Home",
+        "area": "day"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "Health",
+        "area": "centres"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Visits",
+        "area": "support"
+      },
+      {
+        "icon": "users",
+        "title": "Sharing",
+        "area": "control"
+      },
+      {
+        "icon": "circle-user",
+        "title": "Me",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 52,
+    "key": "parent-or-guardian",
+    "title": "Parent or guardian",
+    "group": "patient",
+    "app": "patient",
+    "summary": "Look after a child or another person from your own phone, with the right consent for each age.",
+    "menus": [
+      {
+        "icon": "house",
+        "title": "Home",
+        "area": "day"
+      },
+      {
+        "icon": "users",
+        "title": "Family",
+        "area": "support"
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "Health",
+        "area": "centres"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Visits",
+        "area": "money"
+      },
+      {
+        "icon": "circle-user",
+        "title": "Me",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 53,
+    "key": "home-carer",
+    "title": "Home carer",
+    "group": "patient",
+    "app": "patient",
+    "summary": "Helps someone at home each day. Sees only the tasks and medicine times the patient chose to share.",
+    "menus": [
+      {
+        "icon": "house",
+        "title": "Today",
+        "area": "day"
+      },
+      {
+        "icon": "pill",
+        "title": "Medicines",
+        "area": "money"
+      },
+      {
+        "icon": "notebook-pen",
+        "title": "Notes",
+        "area": "centres"
+      },
+      {
+        "icon": "phone",
+        "title": "Help",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 54,
+    "key": "buyer",
+    "title": "Buyer",
+    "group": "store",
+    "app": "patient-and-care",
+    "summary": "Finds the right equipment, compares it fairly, and follows it to the door. For a centre, a doctor or a person at home.",
+    "menus": [
+      {
+        "icon": "store",
+        "title": "Shop",
+        "area": "store"
+      },
+      {
+        "icon": "package",
+        "title": "My orders",
+        "area": "centres"
+      },
+      {
+        "icon": "wrench",
+        "title": "My equipment",
+        "area": "setup"
+      },
+      {
+        "icon": "repeat",
+        "title": "Monthly",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 55,
+    "key": "distributor-or-branch-manager",
+    "title": "Distributor or branch manager",
+    "group": "store",
+    "app": "delivery",
+    "summary": "Runs a delivery area. Accept orders, plan drivers, keep stock, and earn on every delivery.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My branch",
+        "area": "day"
+      },
+      {
+        "icon": "clipboard-list",
+        "title": "Orders",
+        "area": "store"
+      },
+      {
+        "icon": "truck",
+        "title": "Drivers",
+        "area": "centres"
+      },
+      {
+        "icon": "package",
+        "title": "Stock",
+        "area": "support"
+      },
+      {
+        "icon": "wallet",
+        "title": "Earnings",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 56,
+    "key": "sales-agent",
+    "title": "Sales agent",
+    "group": "store",
+    "app": "delivery",
+    "summary": "Visit the right customers, make a fair quote on the spot, and keep promises.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "map-pin",
+        "title": "Visits",
+        "area": "centres"
+      },
+      {
+        "icon": "file-text",
+        "title": "Quotes",
+        "area": "money"
+      },
+      {
+        "icon": "users",
+        "title": "Customers",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 57,
+    "key": "warehouse",
+    "title": "Warehouse",
+    "group": "store",
+    "app": "delivery",
+    "summary": "Pick, check, pack, load. The scanner knows the shelf, the batch and the van.",
+    "menus": [
+      {
+        "icon": "list-checks",
+        "title": "Pick",
+        "area": "store"
+      },
+      {
+        "icon": "package",
+        "title": "Pack",
+        "area": "centres"
+      },
+      {
+        "icon": "package-plus",
+        "title": "Receive",
+        "area": "money"
+      },
+      {
+        "icon": "calculator",
+        "title": "Count",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 58,
+    "key": "driver",
+    "title": "Driver",
+    "group": "store",
+    "app": "delivery",
+    "summary": "The route, the customer, the proof. Built for a phone in a van.",
+    "menus": [
+      {
+        "icon": "truck",
+        "title": "Route",
+        "area": "store"
+      },
+      {
+        "icon": "package",
+        "title": "Load",
+        "area": "centres"
+      },
+      {
+        "icon": "signature",
+        "title": "Deliver",
+        "area": "money"
+      },
+      {
+        "icon": "circle-user",
+        "title": "Me",
+        "area": "setup"
+      }
+    ]
+  },
+  {
+    "number": 59,
+    "key": "technician",
+    "title": "Technician",
+    "group": "store",
+    "app": "delivery",
+    "summary": "Sets up, repairs and proves that a machine is safe. Knows its whole history before arriving.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "wrench",
+        "title": "Jobs",
+        "area": "store"
+      },
+      {
+        "icon": "package",
+        "title": "Parts",
+        "area": "centres"
+      },
+      {
+        "icon": "badge-check",
+        "title": "Proof",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 60,
+    "key": "returns-officer",
+    "title": "Returns officer",
+    "group": "store",
+    "app": "delivery",
+    "summary": "Fair answers, fast. Collect, inspect, decide, and learn why things come back.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My day",
+        "area": "day"
+      },
+      {
+        "icon": "rotate-ccw",
+        "title": "Returns",
+        "area": "store"
+      },
+      {
+        "icon": "search",
+        "title": "Inspect",
+        "area": "centres"
+      },
+      {
+        "icon": "chart-line",
+        "title": "Why",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 61,
+    "key": "vendor-admin",
+    "title": "Vendor admin",
+    "group": "store",
+    "app": "web",
+    "summary": "Your shop on the platform. Keep the licence valid, the prices right and the customers happy.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My shop",
+        "area": "day"
+      },
+      {
+        "icon": "package",
+        "title": "Products",
+        "area": "store"
+      },
+      {
+        "icon": "wallet",
+        "title": "Payments",
+        "area": "money"
+      },
+      {
+        "icon": "badge-check",
+        "title": "Licence",
+        "area": "control"
+      },
+      {
+        "icon": "users",
+        "title": "Staff",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 62,
+    "key": "vendor-catalogue-and-order-staff",
+    "title": "Vendor catalogue and order staff",
+    "group": "store",
+    "app": "web",
+    "summary": "Daily shop work. New orders out on time, clear products, honest stock.",
+    "menus": [
+      {
+        "icon": "list-checks",
+        "title": "Orders",
+        "area": "day"
+      },
+      {
+        "icon": "package",
+        "title": "Products",
+        "area": "store"
+      },
+      {
+        "icon": "calculator",
+        "title": "Stock",
+        "area": "centres"
+      },
+      {
+        "icon": "message-circle",
+        "title": "Questions",
+        "area": "support"
+      }
+    ]
+  },
+  {
+    "number": 63,
+    "key": "pharmacy",
+    "title": "Pharmacy",
+    "group": "outside",
+    "app": "web",
+    "summary": "Checks that a prescription is real, sees only what is needed, gives the medicine and tells the doctor.",
+    "menus": [
+      {
+        "icon": "qr-code",
+        "title": "Scan",
+        "area": "day"
+      },
+      {
+        "icon": "pill",
+        "title": "Medicine",
+        "area": "centres"
+      },
+      {
+        "icon": "message-circle",
+        "title": "Ask",
+        "area": "support"
+      },
+      {
+        "icon": "list-checks",
+        "title": "Given",
+        "area": "money"
+      }
+    ]
+  },
+  {
+    "number": 64,
+    "key": "outside-doctor",
+    "title": "Outside doctor",
+    "group": "outside",
+    "app": "web",
+    "summary": "A safe page for a doctor who does not use the app. Opens with a code, closes by itself.",
+    "menus": [
+      {
+        "icon": "key-round",
+        "title": "Open",
+        "area": "day"
+      },
+      {
+        "icon": "file-text",
+        "title": "Records",
+        "area": "centres"
+      },
+      {
+        "icon": "message-circle",
+        "title": "Reply",
+        "area": "support"
+      },
+      {
+        "icon": "clock",
+        "title": "Access",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 65,
+    "key": "employer",
+    "title": "Employer",
+    "group": "outside",
+    "app": "web",
+    "summary": "Health services for staff, without seeing anyone's private health.",
+    "menus": [
+      {
+        "icon": "sun",
+        "title": "My company",
+        "area": "day"
+      },
+      {
+        "icon": "calendar-days",
+        "title": "Book",
+        "area": "centres"
+      },
+      {
+        "icon": "badge-check",
+        "title": "Fit for work",
+        "area": "money"
+      },
+      {
+        "icon": "receipt-text",
+        "title": "Invoices",
+        "area": "store"
+      }
+    ]
+  },
+  {
+    "number": 66,
+    "key": "medical-scheme-or-insurer",
+    "title": "Medical scheme or insurer",
+    "group": "outside",
+    "app": "web",
+    "summary": "The right proof for one claim, in one place, without fishing in a whole file.",
+    "menus": [
+      {
+        "icon": "inbox",
+        "title": "Claims",
+        "area": "day"
+      },
+      {
+        "icon": "folder-check",
+        "title": "Proof",
+        "area": "centres"
+      },
+      {
+        "icon": "message-circle",
+        "title": "Questions",
+        "area": "support"
+      },
+      {
+        "icon": "clock",
+        "title": "Hospital days",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 67,
+    "key": "ambulance-service",
+    "title": "Ambulance service",
+    "group": "outside",
+    "app": "web",
+    "summary": "The control room gets a clear request, sends the nearest team, and everyone sees the time.",
+    "menus": [
+      {
+        "icon": "siren",
+        "title": "Requests",
+        "area": "day"
+      },
+      {
+        "icon": "map",
+        "title": "Teams",
+        "area": "centres"
+      },
+      {
+        "icon": "hospital",
+        "title": "Hospitals",
+        "area": "money"
+      },
+      {
+        "icon": "file-text",
+        "title": "Trips",
+        "area": "control"
+      }
+    ]
+  },
+  {
+    "number": 68,
+    "key": "auditor-or-inspector",
+    "title": "Auditor or inspector",
+    "group": "outside",
+    "app": "web",
+    "summary": "See the proof you came for, for a fixed time, without reading patients' lives.",
+    "menus": [
+      {
+        "icon": "key-round",
+        "title": "Visit",
+        "area": "day"
+      },
+      {
+        "icon": "folder-check",
+        "title": "Proof",
+        "area": "centres"
+      },
+      {
+        "icon": "list-checks",
+        "title": "Log",
+        "area": "control"
+      },
+      {
+        "icon": "file-pen-line",
+        "title": "Findings",
+        "area": "support"
+      }
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/gabarito';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/* Area colours (--k, --k-light, --k-tint, --k-ink) come from packages/design, set in js/kit/theme.ts. */
+@theme inline {
+    --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-head: 'Gabarito Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-k: var(--k);
+    --color-k-light: var(--k-light);
+    --color-k-tint: var(--k-tint);
+    --color-k-ink: var(--k-ink);
+    --color-ink: var(--ink);
+    --color-mute: var(--mute);
+    --color-line: var(--line);
+    --color-good: var(--good);
+    --color-warn: var(--warn);
+    --color-bad: var(--bad);
+}
+
+@layer base {
+    html { font-size: 100%; }
+    html[data-text='large'] { font-size: 118.75%; }
+    body { @apply bg-white font-sans text-ink antialiased; line-height: 1.45; }
+    h1, h2, h3 { @apply font-head font-bold; line-height: 1.12; text-wrap: balance; }
+    button, a, input, select, textarea { font: inherit; touch-action: manipulation; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--k); outline-offset: 2px; border-radius: 10px; }
+    input, select, textarea { @apply min-h-12 w-full rounded-2xl border-[1.5px] border-[#8b94a8] bg-white px-3.5 py-2.5; }
+    label { @apply font-semibold; }
+}
+
+@utility num { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.05; }
+@utility hero { background: linear-gradient(115deg, var(--k-tint), var(--mix-a) 52%, var(--mix-b)); }
+@utility vivid { background: linear-gradient(140deg, var(--k-light), var(--k)); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .petal { transition: transform 0.25s ease; }
+    .petal-now { transform: scale(1.09); }
+}

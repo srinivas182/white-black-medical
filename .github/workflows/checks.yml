@@ -1,0 +1,70 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+    env:
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pgsql, pdo_pgsql, redis, intl", coverage: none }
+      - run: pnpm install --frozen-lockfile
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: apps/web
+      - name: Known security problems in packages
+        run: |
+          composer audit --working-dir=apps/web
+          pnpm audit --audit-level high
+      - name: Types, unit tests and build
+        run: pnpm typecheck && pnpm test && pnpm build
+      - name: Prepare the databases
+        working-directory: apps/web
+        run: |
+          for db in bwm bwm_separation; do
+            psql -h 127.0.0.1 -U postgres -v owner_password=ci-owner -v app_password=ci-app -v db=$db -f database/setup/roles.sql
+          done
+          cp .env.example .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-app/; s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=ci-owner/' .env
+          php artisan key:generate
+          php artisan migrate --database=pgsql_owner --force
+      - name: No centre can read another centre
+        working-directory: apps/web
+        run: php artisan separation:check
+      - name: Style, static checks and server tests
+        working-directory: apps/web
+        env: { SEPARATION_DB: bwm_separation }
+        run: |
+          vendor/bin/pint --test
+          vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+          php artisan test --fail-on-skipped
+      - name: Full journey in a real browser
+        working-directory: apps/web
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: browser-results, path: apps/web/test-results }
