@@ -67,7 +67,7 @@ export default function Doctor() {
                         { area: 'store', icon: Clock, value: '14 min', label: 'Usual visit', note: 'Same as last week', trend: [15, 14, 15, 13, 14] },
                         { area: 'support', icon: ClipboardList, value: '3', label: 'Results to read', note: 'Opens in the results sprint' },
                     ]} />
-                    <div className="mt-4 grid gap-4 min-[1400px]:grid-cols-[1.7fr_1fr]">
+                    <div className="mt-4 grid gap-4 min-[1400px]:grid-cols-[2.4fr_1fr]">
                         <Card title="My patients today">
                             <List rows={mine} id={(v) => v.id} caption="My patients today" empty="No visits today." columns={[
                                 { title: 'Name', cell: (v) => <b className="font-head text-lg">{patientOf(v.patientId).name}</b> },
