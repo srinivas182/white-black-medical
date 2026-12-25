@@ -138,7 +138,7 @@ final readonly class WayReport
         $proof = $mark?->proof;
 
         return [
-            ...$step, 'state' => $s['state'], 'locked' => $this->rules->isLocked($step['key']), 'proof' => $ready['proof'] ?? null, 'answers' => (object) ($ready['answers'] ?? []), 'wordsFor' => $ready['words'] ?? null,
+            ...$step, 'state' => $s['state'], 'locked' => $this->rules->isLocked($step['key']), 'proof' => $ready['proof'] ?? null, 'answers' => (object) ($ready['answers'] ?? []), 'wordsFor' => $ready['words'] ?? null, 'asks' => $ready['asks'] ?? null,
             'whoTitle' => $this->rules->whoTitle($step['who']), 'mine' => $this->rules->mayDo($me, $step['who']), 'maySkip' => $this->rules->mayDo($me, $step['who']) && ($care || ! $this->rules->isLocked($step['key'])),
             'mark' => $mark === null ? null : [
                 'by' => $mark->person->name, 'at' => $mark->created_at->copy()->setTimezone($country->timezone)->format('j M, H:i'), 'answer' => $mark->answer === null ? null : ($reads ? $ready['answers'][$mark->answer] ?? null : null), 'words' => $reads ? $mark->words : null,

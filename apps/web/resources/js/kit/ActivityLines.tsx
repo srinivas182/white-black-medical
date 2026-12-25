@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
+import { Footprints, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -104,6 +104,13 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'money.change_agreed': { icon: Landmark, area: 'support', say: (d) => `said yes to changing ${d.what}` },
     'money.change_stopped': { icon: Landmark, area: 'store', say: (d) => `stopped the change of ${d.what}` },
     'money.change_done': { icon: Landmark, area: 'money', say: (d) => `started the change of ${d.what}` },
+    'way.asked': { icon: Footprints, area: 'day', say: (d) => `asked the owner to use version ${d.number} of the steps "${d.way}"` },
+    'way.started': { icon: Footprints, area: 'money', say: (d) => `put version ${d.number} of the steps "${d.way}" to use` },
+    'way.refused': { icon: Footprints, area: 'control', say: (d) => `said not yet to the steps "${d.way}": ${d.why}` },
+    'way.stopped': { icon: Footprints, area: 'control', say: (d) => `stopped using the steps "${d.way}"` },
+    'way.skipped': { icon: Footprints, area: 'day', say: (d) => `left out "${d.step}" for ${d.person}` },
+    'way.safety_skipped': { icon: Siren, area: 'store', say: (d) => `left out the safety step "${d.step}" for ${d.person}` },
+    'way.back': { icon: Footprints, area: 'control', say: (d) => `opened "${d.step}" for ${d.person} again` },
     'package.bought': { icon: Package, area: 'money', say: (d) => `bought ${d.what}` },
     'package.stopped': { icon: Package, area: 'control', say: (d) => `stopped ${d.what}, open until ${d.until}` },
     'package.wished': { icon: Package, area: 'day', say: (d) => `asked for ${d.what}` },

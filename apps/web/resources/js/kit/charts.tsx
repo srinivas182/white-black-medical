@@ -173,9 +173,9 @@ export function BarList({ rows, max: full, format = String }: { /** What a full 
     return (
         <ul className="grid gap-3.5">
             {rows.map((r) => (
-                <li key={r.name}>
+                <li key={r.name} className="min-w-0">
                     <div className="mb-1 flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate">{r.name}{r.note && <span className="text-mute"> {r.note}</span>}</span>
+                        <span className="min-w-0 break-words">{r.name}{r.note && <span className="text-mute"> {r.note}</span>}</span>
                         <b className="num whitespace-nowrap text-lg">{format(r.value)}</b>
                     </div>
                     <svg width="100%" height="14" aria-hidden className="block">

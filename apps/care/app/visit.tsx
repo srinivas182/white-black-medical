@@ -1,7 +1,7 @@
 import { ApiError, type Message, type VisitStep } from '@bwm/api';
 import { healthQuestions, visitStates, visitSteps, type Health } from '@bwm/domain/visit';
 import { Button, Card, Field, Panel, Screen, T, useLoad, useSession, visitLooks } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, HeartPulse, IdCard, Package, ReceiptText, Video } from '@bwm/mobile/icons';
+import { Ban, CalendarClock, CalendarDays, HeartPulse, IdCard, ListOrdered, Package, ReceiptText, Video } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -55,6 +55,7 @@ function Open({ id, done }: { id: string; done?: string }) {
                             {!data.package.taken && <Button icon={Package} label="Take it from the package" busy={working} onPress={() => void send(async () => { await api.takeFromPackage(place.id, id); return api.visit(place.id, id); }, { kind: 'done', title: 'Taken from the package', text: 'This visit needs no bill.' })} />}
                         </Card>
                     )}
+                    {data.steps && <Card title={data.steps.next ? `Next: ${data.steps.next}` : 'All steps are done'} note={`${data.steps.who ? `${data.steps.who}. ` : ''}${data.steps.done} of ${data.steps.of} steps`}><Button quiet={!data.steps.next} icon={ListOrdered} label="Open the steps" onPress={() => router.push({ pathname: '/steps', params: { id: v.id } })} /></Card>}
                     {cancelling && (
                         <Card title="Cancel this visit?" note="The time becomes free for somebody else.">
                             <Field label="Reason" value={reason} onChangeText={setReason} autoComplete="off" />

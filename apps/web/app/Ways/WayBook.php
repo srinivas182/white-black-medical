@@ -110,6 +110,11 @@ final readonly class WayBook
             throw new Refusal('Write down what it is.');
         }
 
+        // Nobody signs for something that is not written down.
+        if (isset($ready['asks']) && $said['words'] === '') {
+            throw new Refusal('Write down what the person agrees to.');
+        }
+
         $years = Carbon::parse($way->visit->patient->birth_date)->diffInYears(Country::of($centre->country)->today());
         $this->needSignature($step, $said, $years);
         $this->needPhoto($step, $said, $years);
@@ -119,7 +124,7 @@ final readonly class WayBook
 
         if ($step['sign'] || $step['photo'] !== 'none' || ($step['place'] && $said['spot'] !== null)) {
             $proof = WayProof::create([
-                'way_mark_id' => $mark->id, 'signature' => $step['sign'] && $said['signature'] !== null ? [...$said['signature'], 'text' => trim("{$step['title']}. {$step['note']}")] : null,
+                'way_mark_id' => $mark->id, 'signature' => $step['sign'] && $said['signature'] !== null ? [...$said['signature'], 'text' => trim("{$step['title']}. ".(isset($ready['asks']) ? $said['words'] : $step['note']))] : null,
                 'photo' => $jpg !== null, 'witness' => $jpg === null && $step['photo'] === 'person' ? $said['witness'] : null, 'spot' => $step['place'] ? $said['spot'] : null,
             ]);
             $jpg === null || $this->disk()->put($proof->path(), $this->lock->encryptString($jpg)) || throw new RuntimeException('The photo could not be stored.');

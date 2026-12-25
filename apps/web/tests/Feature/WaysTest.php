@@ -202,15 +202,16 @@ it('takes a signature, a photo with a yes, and a place that is forgotten', funct
     ($this->arrives)();
     ($this->step)('identity', ['answer' => 'card']);
     ($this->step)('allergies', ['answer' => 'none']);
-    $sign = ['signer' => 'Sipho Khumalo', 'as' => 'patient', 'lines' => $this->lines];
-    ($this->step)('consent')->assertSessionHas('message.text', 'This step needs a signature.');
+    ($this->step)('consent')->assertSessionHas('message.text', 'Write down what the person agrees to.');
+    $sign = ['words' => 'Small cut to let the pus out', 'signer' => 'Sipho Khumalo', 'as' => 'patient', 'lines' => $this->lines];
+    ($this->step)('consent', ['words' => 'x'])->assertSessionHas('message.text', 'This step needs a signature.');
     ($this->step)('consent', [...$sign, 'lines' => '[[[1,1]]]'])->assertSessionHas('message.text', 'This is not a signature yet. Please sign again.');
     ($this->step)('consent', $sign)->assertSessionHas('message.kind', 'stopped');
     ($this->step)('consent', [...$sign, 'picture' => $photo(), 'lat' => -26.2, 'long' => 27.9])->assertSessionMissing('message');
     $response = ($this->go)('get', "/visits/{$this->visits[0]}/steps");
     expect($response->headers->get('Permissions-Policy'))->toContain('geolocation=(self)');
     $mark = array_column($response->viewData('page')['props']['way']['steps'], 'mark', 'id')['consent'];
-    expect($mark['signature'])->name->toBe('Sipho Khumalo')->text->toContain('Consent for a treatment')->and($mark['spot'])->toBeTrue();
+    expect($mark['signature'])->name->toBe('Sipho Khumalo')->text->toBe('Consent for a treatment. Small cut to let the pus out')->and($mark['spot'])->toBeTrue();
     ($this->go)('get', "/visits/{$this->visits[0]}/steps/photos/{$mark['photo']}")->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     ($this->go)('get', "/visits/{$this->visits[0]}/steps/photos/{$mark['photo']}", phone: WAY_DESK)->assertForbidden();
     $this->travel(91)->days();
@@ -224,7 +225,7 @@ it('lets no child sign, and takes no photo of one', function (): void {
     ($this->inside)(fn () => Visit::query()->findOrFail($this->visits[0])->patient->update(['birth_date' => '2020-01-01']));
     ($this->step)('identity', ['answer' => 'other']);
     ($this->step)('allergies', ['answer' => 'none']);
-    $sign = ['signer' => 'Nomsa Khumalo', 'lines' => $this->lines];
+    $sign = ['words' => 'Injection', 'signer' => 'Nomsa Khumalo', 'lines' => $this->lines];
     ($this->step)('consent', [...$sign, 'as' => 'patient', 'witness' => 'Anna'])->assertSessionHas('message.text', 'This patient is a child. A parent or guardian signs.');
     $file = tempnam(sys_get_temp_dir(), 'way').'.png';
     imagepng(imagecreatetruecolor(300, 200), $file);

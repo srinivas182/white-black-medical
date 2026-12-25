@@ -14,6 +14,7 @@ import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { Urgency } from '@bwm/domain/queue';
 import type { Health, VisitState } from '@bwm/domain/visit';
+import type { BoardRow, VisitWay, WayShort } from '@bwm/domain/way';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
 
@@ -37,6 +38,7 @@ export interface CentreHome {
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    /** Keys of new functions that this centre has now. */ new?: string[];
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -335,7 +337,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         diary: (centre: string, day?: string) => call<DiaryDay>('GET', `/centres/${centre}/diary${day ? `?day=${day}` : ''}`),
         visitForm: (centre: string, patient: string, wish: { service?: string; person?: string; day?: string; visit?: string }) => call<VisitForm>('GET', `/centres/${centre}/patients/${patient}/visit?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),
         bookVisit: (centre: string, patient: string, visit: NewVisit) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/patients/${patient}/visit`, visit),
-        visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
+        visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; steps?: WayShort | null; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
+        /** Who is here now, and whose turn it is. */
+        onTheWay: (centre: string) => call<{ rows: BoardRow[] }>('GET', `/centres/${centre}/steps`),
+        visitSteps: (centre: string, id: string) => call<{ way: VisitWay }>('GET', `/centres/${centre}/visits/${id}/steps`),
+        /** With a photo it takes longer on a slow line. */
+        doStep: (centre: string, id: string, step: string, form: FormData) => call<{ way: VisitWay }>('POST', `/centres/${centre}/visits/${id}/steps/${step}/done`, form, 90_000),
+        leaveStep: (centre: string, id: string, step: string, what: 'skip' | 'back', said: { key: string; why: string }) => call<{ way: VisitWay }>('POST', `/centres/${centre}/visits/${id}/steps/${step}/${what}`, said),
         /** The patient has paid ahead: no bill is needed. */
         takeFromPackage: (centre: string, id: string) => call<{ package: VisitPackage | null }>('POST', `/centres/${centre}/visits/${id}/package`, {}),
         /** 0 minutes: stop. */

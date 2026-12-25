@@ -1,13 +1,13 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { CalendarDays, Eye, HeartPulse, History, ListOrdered, MessageSquareText, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Store, Sun, TrendingUp, Users, Video, Wallet } from 'lucide-react';
+import { CalendarDays, Eye, Footprints, HeartPulse, History, ListOrdered, MessageSquareText, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Store, Sun, TrendingUp, Users, Video, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'home' | 'online' | 'queue' | 'diary' | 'patients' | 'scripts' | 'bills' | 'income' | 'prices' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'online' | 'queue' | 'diary' | 'steps' | 'patients' | 'scripts' | 'bills' | 'income' | 'prices' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', diary: '/centre/diary', steps: '/centre/steps', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -28,6 +28,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.queue ? [{ key: 'queue', label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
         ...(frame.can.online ? [{ key: 'online', label: 'Online', icon: Video, area: 'money', count: frame.online } as const] : []),
         ...(frame.can.diary ? [{ key: 'diary', label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
+        ...(frame.can.diary && frame.new.includes('own-steps') ? [{ key: 'steps', label: 'Steps', icon: Footprints, area: 'day' } as const] : []),
         ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
         ...(frame.can.scripts ? [{ key: 'scripts', label: 'Prescriptions', icon: PillIcon, area: 'money', count: frame.asks } as const] : []),
         ...(frame.can.bills ? [{ key: 'bills', label: 'Bills', icon: ReceiptText, area: 'day', count: frame.owed ?? 0 } as const] : []),

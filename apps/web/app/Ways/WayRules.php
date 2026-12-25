@@ -13,7 +13,7 @@ use App\Refusal;
  *
  * @phpstan-import-type Step from WayVersion
  *
- * @phpstan-type Ready array{key: string, title: string, note: string, parts: list<string>, who: string, locked?: bool, why?: string, follows?: list<string>, proof?: string, money?: bool, sign?: string, answers?: array<string, string>, words?: string}
+ * @phpstan-type Ready array{key: string, title: string, note: string, parts: list<string>, who: string, locked?: bool, why?: string, asks?: string, follows?: list<string>, proof?: string, money?: bool, sign?: string, answers?: array<string, string>, words?: string}
  */
 final readonly class WayRules
 {

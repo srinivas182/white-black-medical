@@ -19,7 +19,7 @@
     { "key": "pay", "title": "Pay first", "note": "Done by itself when a bill or a package is there. Urgent people never wait for it", "parts": ["before"], "who": "desk", "proof": "bill", "money": true },
     { "key": "form", "title": "Fill in the form", "note": "Medicines and illnesses, on paper or on the phone", "parts": ["before"], "who": "desk" },
     { "key": "vitals", "title": "Measure", "note": "Done by itself when blood pressure, pulse or other values are written down", "parts": ["before", "with"], "who": "care", "proof": "vitals" },
-    { "key": "consent", "title": "Consent for a treatment", "note": "For something bigger than a normal visit", "parts": ["before", "with"], "who": "care", "sign": "patient" },
+    { "key": "consent", "title": "Consent for a treatment", "note": "For something bigger than a normal visit", "parts": ["before", "with"], "who": "care", "sign": "patient", "asks": "What is done, and what can go wrong?" },
     { "key": "second", "title": "Somebody else is in the room", "note": "For a careful examination, if the patient wants it", "parts": ["with"], "who": "care", "answers": { "yes": "Yes, somebody was there", "no": "Offered, the patient said no" } },
     { "key": "medicine", "title": "Give and explain the medicine", "note": "What it is for, how often, how long", "parts": ["with", "after"], "who": "care" },
     { "key": "bill", "title": "Bill", "note": "Done by itself when a bill or a package is there", "parts": ["after"], "who": "desk", "proof": "bill", "money": true },

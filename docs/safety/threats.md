@@ -232,3 +232,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 226 | The certificate belongs to another machine | Serial number at packing and at setting up have to be the same | Built, tested |
 | 227 | Somebody takes the certificate for a radiation or calibration paper | It says on the paper that it is not. With radiation the technician must confirm the inspection | Built. Nobody reads the inspection paper |
 | 228 | A driver is robbed for the goods | The label does not say what is inside. "It was not safe there" is a reason like any other, and the help says: go away first | Partly |
+| 229 | A centre takes out a step that keeps people safe | Four steps are locked, on the screen and on the server | Built, tested |
+| 230 | A step holds up somebody who cannot wait | Urgent people pass every step, also payment | Built, tested. Only if somebody sets them to urgent |
+| 231 | People tap "done" without doing it | Note, values and bill cannot be tapped. Times are shown per step, never per person, so nobody has to hurry | Partly: nobody can force it |
+| 232 | A safety step is left out every day | Only care can do it, with a reason. Counted for the owner, and in the log | Built, tested |
+| 233 | A change in the middle of the day breaks running visits | They keep the version with which they began | Built, tested |
+| 234 | Somebody changes afterwards who did what | Lines are only added. The database refuses changes | Built, tested |
+| 235 | A signature for something that was never explained | For a treatment the words have to be written first, and they are kept with the signature | Partly: nobody can prove what was said |
+| 236 | A child signs | Under 12 refused. From 12 to 17 a hint about parents and operations | Partly: a lawyer has to check it |
+| 237 | Photos of faces or children | Never of anybody under 18. Of adults only with a yes, else a witness | Partly: nobody checks the photos |
+| 238 | The desk reads what somebody is allergic to | The desk sees that it was asked, not the answer | Built, tested |
+| 239 | The place shows where a patient lives | One point after a tap, deleted after 90 days. The page only says that it was written down | Built, tested |
+| 240 | An allergy stands in the steps and not in the note | The page asks to write it in the note too | **Open:** should go there by itself |

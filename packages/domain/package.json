@@ -16,6 +16,7 @@
     "./shop": "./src/shop.ts",
     "./order": "./src/order.ts",
     "./delivery": "./src/delivery.ts",
+    "./way": "./src/way.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",
     "./share": "./src/share.ts",
