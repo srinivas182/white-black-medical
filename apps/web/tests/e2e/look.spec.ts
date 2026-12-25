@@ -64,7 +64,8 @@ test('an owner sets logo, name, colour and own texts, and patients see them', as
     await page.getByRole('button', { name: 'Show the code to pay' }).click();
     const link = await page.getByTestId('pay-link').innerText();
     const patient = await someone(browser);
-    await patient.goto(link);
+    // Says if the server refused, or if the page was only slow.
+    expect((await patient.goto(link))?.status()).toBe(200);
     await expect(patient.getByText('Sunrise Family Care', { exact: true })).toBeVisible();
     await expect(patient.getByText(`Registered as ${centre}`)).toBeVisible();
     await looksRight(patient, 'look-pay');
