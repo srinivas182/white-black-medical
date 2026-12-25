@@ -14,7 +14,7 @@ const fresh = { name: '', strength: '', unit: 'pieces', schedule: '', book: fals
 export default function ShelfIn({ form: f, ...frame }: CentreFrame & { form: ShelfForm }) {
     const line = f.arrived.find((a) => a.id === new URLSearchParams(location.search).get('line'));
     const known = line && f.items.find((i) => i.store === line.product);
-    const form = useForm({ key: newKey(), line: line?.id ?? '', item: known?.id ?? (line || f.items.length === 0 ? 'new' : ''), place: f.places[0] ?? '', batch: line?.batch.includes(',') ? '' : (line?.batch ?? ''), ends: '', amount: line ? String(line.amount) : '', from: '', ...fresh, ...(line ? { name: line.name } : {}) });
+    const form = useForm({ key: newKey(), line: line?.id ?? '', item: known?.id ?? (line || f.items.length === 0 ? 'new' : ''), place: known?.place ?? '', batch: line?.batch.includes(',') ? '' : (line?.batch ?? ''), ends: '', amount: line ? String(line.amount) : '', from: '', ...fresh, ...(line ? { name: line.name } : {}) });
     const d = form.data;
     const errors = form.errors as Record<string, string | undefined>;
     const [code, setCode] = useState('');
@@ -28,7 +28,7 @@ export default function ShelfIn({ form: f, ...frame }: CentreFrame & { form: She
         const got = await ask<{ item: string | null; code: string | null; batch: string; ends: string | null }>('POST', '/centre/shelf/scan', { code });
         if (!got.ok) { setMessage(got.message); return; }
         const g = got.data;
-        form.setData((x) => ({ ...x, item: g.item ?? (g.code ? 'new' : x.item), code: g.code ?? x.code, batch: g.batch || x.batch, ends: g.ends ?? x.ends }));
+        form.setData((x) => ({ ...x, item: g.item ?? (g.code ? 'new' : x.item), place: x.place || (f.items.find((i) => i.id === g.item)?.place ?? ''), code: g.code ?? x.code, batch: g.batch || x.batch, ends: g.ends ?? x.ends }));
         setCode('');
         setMessage(g.item || !g.code ? null : { kind: 'stopped', title: 'This one is new here', text: 'Type the name once. Next time the scanner knows it.' });
     };
@@ -37,12 +37,12 @@ export default function ShelfIn({ form: f, ...frame }: CentreFrame & { form: She
             <Back />
             {f.arrived.length > 0 && !line && <Card area="money" title="Arrived from the store" note="Tap one, and most of it is filled in." className="mb-4"><ul className="grid gap-2.5">{f.arrived.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-2.5 rounded-2xl border-[1.5px] border-line p-3.5"><span className="min-w-40 flex-1"><b className="block break-words">{a.name}</b><span className="text-mute break-words">{a.amount} from {a.vendor}, order {a.order}</span></span><Button quiet icon={ArrowRight} className="max-sm:w-full" aria-label={`Put ${a.name} of order ${a.order} on the shelf`} onClick={() => location.assign(`/centre/shelf/in?line=${a.id}`)}>On the shelf</Button><Button quiet className="max-sm:w-full" aria-label={`Leave out ${a.name} of order ${a.order}`} onClick={() => router.post(`/centre/shelf/arrived/${a.id}/skip`)}>Not for the shelf</Button></li>)}</ul></Card>}
             <Notice message={message} />
-            <form noValidate className="grid max-w-3xl gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((x) => (x.item === 'new' ? { ...x, item: '' } : x)); form.post('/centre/shelf/in', { onSuccess: () => { form.setData({ ...d, key: newKey(), line: '', item: '', batch: '', ends: '', amount: '', ...fresh }); window.scrollTo(0, 0); } }); }}>
+            <form noValidate className="grid max-w-3xl gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((x) => (x.item === 'new' ? { ...x, item: '' } : x)); form.post('/centre/shelf/in', { onSuccess: () => { form.setData({ ...d, key: newKey(), line: '', item: '', place: '', batch: '', ends: '', amount: '', ...fresh }); window.scrollTo(0, 0); } }); }}>
                 {line && <p data-area="money" className="flex items-center gap-3 rounded-3xl bg-k-tint p-4"><Truck aria-hidden className="shrink-0" /><span className="break-words"><b>{line.amount} × {line.name}</b> from {line.vendor}, order {line.order}. Look at the box, not at the paper.</span></p>}
                 <Card area="centres" title="What came?">
                     <div className="grid gap-4">
                         <div className="grid items-end gap-2.5 sm:grid-cols-[1fr_auto]"><Field label="Scan the box" unit="or type the number" htmlFor="scan"><input id="scan" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void scan(); } }} /></Field><Button quiet icon={ScanBarcode} onClick={() => void scan()}>Read it</Button></div>
-                        <Field label="On your list" htmlFor="item" error={d.item === '' ? errors.name : undefined}><select id="item" value={d.item} onChange={(e) => set('item', e.target.value)}><option value="">Choose</option><option value="new">New, not on the list yet</option>{f.items.filter((i) => !i.off).map((i) => <option key={i.id} value={i.id}>{i.title}, {i.unit}</option>)}</select></Field>
+                        <Field label="On your list" htmlFor="item" error={d.item === '' ? errors.name : undefined}><select id="item" value={d.item} onChange={(e) => { const id = e.target.value; form.setData((x) => ({ ...x, item: id, place: x.place || (f.items.find((i) => i.id === id)?.place ?? '') })); form.clearErrors(); }}><option value="">Choose</option><option value="new">New, not on the list yet</option>{f.items.filter((i) => !i.off).map((i) => <option key={i.id} value={i.id}>{i.title}, {i.unit}</option>)}</select></Field>
                         {d.item === 'new' && <div className="grid gap-4 rounded-2xl bg-k-tint p-4 sm:grid-cols-2">
                             <Field label="Name" htmlFor="name" error={errors.name}><input id="name" autoComplete="off" maxLength={120} value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="As it stands on the box" /></Field>
                             <Field label="Strength or size" htmlFor="strength" error={errors.strength}><input id="strength" autoComplete="off" maxLength={60} value={d.strength} onChange={(e) => set('strength', e.target.value)} placeholder="10 mg" /></Field>

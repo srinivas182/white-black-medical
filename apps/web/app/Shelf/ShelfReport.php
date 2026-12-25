@@ -110,6 +110,7 @@ final readonly class ShelfReport
                 ->map(fn (Prescription $p): array => ['id' => $p->id, 'number' => $p->number, 'day' => $p->day, 'patient' => $p->patient->name(), 'what' => implode(', ', array_column($p->read()['items'], 'name')), 'by' => $p->person->name, 'state' => $p->state($today)])->all()),
             'gives' => $this->ready($centre, $me), 'licence' => Dispensary::licence($me, $centre) !== null,
             'today' => ShelfGive::query()->where('state', 'done')->where('checked_at', '>=', Country::of($centre->country)->today())->count(),
+            'low' => count(array_filter($this->items($centre), fn (array $i): bool => $i['schedule'] !== null && $i['low'] && ! $i['off'])),
         ];
     }
 
@@ -188,12 +189,13 @@ final readonly class ShelfReport
         $stock = ShelfStock::query()->with('item')->where('count', '>', 0)->when($only, fn ($q) => $q->where('item_id', $only))->get()->toBase();
         $pulled = Pulls::look($stock->pluck('item'));
         $stock = $stock->groupBy('item_id');
+        $places = ShelfStock::query()->with('place')->when($only, fn ($q) => $q->where('item_id', $only))->orderBy('updated_at')->orderBy('id')->get()->mapWithKeys(fn (ShelfStock $s): array => [$s->item_id => $s->place->name]);
 
-        return array_values(ShelfItem::query()->when($only, fn ($q) => $q->whereKey($only))->orderByRaw('lower(name)')->orderBy('strength')->limit($this->rules->number('mostRows') * 4)->get()->map(function (ShelfItem $i) use ($stock, $pulled, $today): array {
+        return array_values(ShelfItem::query()->when($only, fn ($q) => $q->whereKey($only))->orderByRaw('lower(name)')->orderBy('strength')->limit($this->rules->number('mostRows') * 4)->get()->map(function (ShelfItem $i) use ($stock, $pulled, $places, $today): array {
             $good = $stock->get($i->id, collect())->filter(fn (ShelfStock $s): bool => ($s->ends_on === null || $s->ends_on >= $today) && ! $pulled($i, $s->batch));
             $left = (int) $good->sum('count');
 
-            return ['id' => $i->id, 'name' => $i->name, 'strength' => $i->strength, 'title' => $i->title(), 'unit' => $i->unit, 'schedule' => $i->schedule, 'book' => $i->book, 'least' => $i->least, 'off' => $i->off, 'left' => $left, 'low' => $left < $i->least, 'ends' => $good->min('ends_on'), 'store' => $i->product_id];
+            return ['id' => $i->id, 'name' => $i->name, 'strength' => $i->strength, 'title' => $i->title(), 'unit' => $i->unit, 'schedule' => $i->schedule, 'book' => $i->book, 'least' => $i->least, 'off' => $i->off, 'left' => $left, 'low' => $left < $i->least, 'ends' => $good->min('ends_on'), 'place' => $places->get($i->id), 'store' => $i->product_id];
         })->all());
     }
 

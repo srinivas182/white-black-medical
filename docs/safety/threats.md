@@ -258,3 +258,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 252 | An interpreter records the call | A promise before, no name of the patient, only the voice: the service does not send pictures to an interpreter | Partly: nobody can prevent it |
 | 253 | Phone numbers of outsiders stay forever | Deleted after 90 days, each night | Built, tested |
 | 254 | One screen in a building uses up the tries of all others there | Each page counts for itself | Built, tested |
+| 255 | Somebody gets a batch that was pulled back | Closed for giving, using and goods in, and looked at again when it is handed out | Built, tested |
+| 256 | A patient who got the batch is forgotten | Found by batch, stays on the list until somebody has spoken with them | Built, tested. What was not written down is not found |
+| 257 | The message tells the family about an illness | It says only: please call us | Built, tested |
+| 258 | Somebody pulls back the wrong batch | A person sends the messages, not the computer. The batch stays closed | Partly: it cannot be opened again, the goods have to be bought anew |
+| 259 | Wrong medicine or strength is given | Strength, unit and schedule must fit. A second look at each point | Partly: nobody sees which box is in the hand |
+| 260 | Medicine is given twice, here and in a pharmacy | One line for both, one after the other | Built, tested |
+| 261 | Somebody without a licence gives out medicine | The own licence must stand under Safety and not have ended | Partly: nobody asks the authority if the number is true |
+| 262 | Controlled medicine is taken | Balance, two names, blind count, differences in the log | Built, tested. Two people together can still cheat |
+| 263 | Somebody changes the book afterwards | Lines are only added. The database refuses changes | Built, tested |
+| 264 | A doctor alone gives a controlled medicine without a second look | Only when nobody else works there, with a reason in the book | Built, tested |
+| 265 | The owner reads which patient got which medicine | Names only for people who give care or medicine | Built, tested |
+| 266 | The dispensing fee is too high | Not calculated. The page and the plan say so | **Open** |

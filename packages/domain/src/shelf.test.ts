@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endWords, findItems, signed, toOrder } from './shelf';
+import { amountOf, endWords, findItems, signed, toOrder } from './shelf';
 
 describe('shelf', () => {
     it('says how soon something ends', () => {
@@ -8,6 +8,9 @@ describe('shelf', () => {
     it('proposes twice the least amount, and never less than nothing', () => {
         expect(toOrder({ least: 50, left: 20 })).toBe(80);
         expect(toOrder({ least: 10, left: 90 })).toBe(0);
+    });
+    it('says one or many', () => {
+        expect([amountOf(1, 'pieces'), amountOf(1, 'patches'), amountOf(1, 'ml'), amountOf(0, 'tablets')]).toEqual(['1 piece', '1 patch', '1 ml', '0 tablets']);
     });
     it('finds words in any order', () => {
         expect(findItems([{ title: 'Exampril 10 mg' }, { title: 'Gauze' }], '10 exam')).toHaveLength(1);

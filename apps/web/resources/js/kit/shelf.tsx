@@ -43,12 +43,12 @@ export function SecondName({ m }: { m: ShelfMove }) {
 export function GiveCard({ g, licence }: { g: ShelfGive; licence: boolean }) {
     const form = useForm({ looked: false as boolean, alone: '' });
     const errors = form.errors;
-    const row = (k: string, v: string, strong = false) => <div className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 last:border-0"><dt className="text-mute">{k}</dt><dd className={`min-w-0 break-words ${strong ? 'font-bold' : ''}`}>{v}</dd></div>;
+    const row = (k: string, v: string, strong = false) => <div key={k + v} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 last:border-0"><dt className="text-mute">{k}</dt><dd className={`min-w-0 break-words ${strong ? 'font-bold' : ''}`}>{v}</dd></div>;
     return (
         <li className="rounded-3xl border-[1.5px] border-line p-4">
             <h3 className="text-xl break-words">{g.amount} {g.unit} of {g.item}</h3>
             {g.allergies && <p data-area="store" className="mt-2 rounded-2xl bg-k-tint p-3 break-words"><b>Allergies:</b> {g.allergies}</p>}
-            <dl className="mt-2">{row('For', `${g.patient}, born ${day(g.born)}`, true)}{g.wrote !== g.item && row('The doctor wrote', g.wrote, true)}{row('How', g.how)}{g.batches.map((b) => <div key={b.batch + b.place} className="contents">{row(`Batch ${b.batch}`, `${b.amount} from ${b.place}${b.ends ? `, ends ${day(b.ends)}` : ''}`)}</div>)}{row('Prepared by', `${g.by}, ${when(g.at)}`)}</dl>
+            <dl className="mt-2">{row('For', `${g.patient}, born ${day(g.born)}`, true)}{g.wrote !== g.item && row('The doctor wrote', g.wrote, true)}{row('How', g.how)}{g.batches.map((b) => row(`Batch ${b.batch}`, `${b.amount} from ${b.place}${b.ends ? `, ends ${day(b.ends)}` : ''}`))}{row('Prepared by', `${g.by}, ${when(g.at)}`)}</dl>
             {g.state === 'done' ? <p className="mt-3 flex flex-wrap items-center gap-3"><Pill area="money" icon={Check}>Handed out</Pill><span className="text-mute">{g.checked?.by}, {g.checked && when(g.checked.at)}</span></p>
                 : g.mustWait ? <p className="mt-3 rounded-2xl bg-k-tint p-3">Controlled medicine. Somebody else has to look at it and hand it out.</p>
                     : !licence ? <p className="mt-3 rounded-2xl bg-k-tint p-3">Only who has an own licence hands it out. Write yours under Safety, Registrations and licences.</p>

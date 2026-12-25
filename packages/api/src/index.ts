@@ -17,6 +17,7 @@ import type { Health, VisitState } from '@bwm/domain/visit';
 import type { TalkBoard, TalkFile, TalkForm } from '@bwm/domain/talk';
 import type { BoardRow, VisitWay, WayShort } from '@bwm/domain/way';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
+import type { PullFile, ShelfBoard } from '@bwm/domain/shelf';
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
 
 export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
@@ -41,6 +42,7 @@ export interface CentreHome {
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
+    /** What waits on the own shelf. */ shelf?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -344,6 +346,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; steps?: WayShort | null; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
         /** Who is here now, and whose turn it is. */
         onTheWay: (centre: string) => call<{ rows: BoardRow[] }>('GET', `/centres/${centre}/steps`),
+        /** The own shelf: a second look, a second name, and a batch that is pulled back. */
+        shelf: (centre: string) => call<{ board: ShelfBoard; licence: boolean }>('GET', `/centres/${centre}/shelf`),
+        shelfStep: (centre: string, path: string, said: Record<string, unknown>) => call<{ board: ShelfBoard; licence: boolean }>('POST', `/centres/${centre}/shelf/${path}`, said),
+        pull: (centre: string, id: string) => call<{ pull: PullFile }>('GET', `/centres/${centre}/shelf/pulls/${id}`),
+        pullStep: (centre: string, id: string, path: string, said: Record<string, unknown>) => call<{ pull: PullFile }>('POST', `/centres/${centre}/shelf/pulls/${id}/${path}`, said),
         /** Ask another doctor. */
         talks: (centre: string) => call<{ board: TalkBoard }>('GET', `/centres/${centre}/talks`),
         talkForm: (centre: string, patient: string) => call<{ form: TalkForm }>('GET', `/centres/${centre}/patients/${patient}/ask`),

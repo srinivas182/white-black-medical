@@ -7,7 +7,7 @@ export const shelfUnits = data.units;
 export const wasteWords = data.waste as Record<WasteKey, string>;
 export const moveWords = data.kinds as Record<MoveKind, string>;
 
-export interface ShelfItem { id: string; name: string; strength: string; title: string; unit: string; schedule: string | null; /** Stands in the book for controlled medicines. */ book: boolean; least: number; off: boolean; /** Only what is still good. */ left: number; low: boolean; ends: string | null; /** The same thing in the store. */ store: string | null }
+export interface ShelfItem { id: string; name: string; strength: string; title: string; unit: string; schedule: string | null; /** Stands in the book for controlled medicines. */ book: boolean; least: number; off: boolean; /** Only what is still good. */ left: number; low: boolean; ends: string | null; /** Where it was put last. */ place: string | null; /** The same thing in the store. */ store: string | null }
 export interface ShelfRow { id: string; itemId: string; name: string; unit: string; place: string; batch: string; ends: string | null; days: number | null; count: number; pulled: boolean }
 export interface ShelfMove { id: number; at: string; kind: MoveKind; name: string; unit: string; amount: number; balance: number; words: string | null; batch: string; by: string; book: boolean; second: string | null; patient: string | null }
 export interface ShelfGive {
@@ -24,10 +24,13 @@ export interface ShelfItemFile extends ShelfItem { productId: string | null; cod
 export interface ShelfForm { items: ShelfItem[]; places: string[]; arrived: Arrived[]; units: string[] }
 export interface CountList { places: string[]; place: string | null; rows: { id: string; name: string; unit: string; batch: string; ends: string | null; book: boolean }[] }
 export interface ToUse { id: string; name: string; batch: string; ends: string | null; left: number; unit: string }
-export interface DispenseList { scripts: { id: string; number: number; day: string; patient: string; what: string; by: string; state: 'open' | 'part' }[]; gives: ShelfGive[]; licence: boolean; today: number }
+export interface DispenseList { scripts: { id: string; number: number; day: string; patient: string; what: string; by: string; state: 'open' | 'part' }[]; gives: ShelfGive[]; licence: boolean; today: number; /** Medicines that run out. */ low: number }
 export interface DispenseFile { id: string; number: number; day: string; state: string; signed: string; allergies: string; told: string | null; patient: { id: string; name: string; age: string; born: string }; by: string; licence: boolean; items: { line: number; name: string; how: string; unit: string; schedule: string; most: number; fits: { id: string; name: string; same: boolean; left: number }[] }[]; gives: ShelfGive[] }
 export interface BookPage { items: { id: string; name: string }[]; month: string; months: string[]; item: { id: string; name: string; unit: string; schedule: string; now: number } | null; before: number; lines: (ShelfMove & { inWords: string; address: string | null; prescriber: string | null })[]; quarters: { day: string; balance: number }[] }
 
+const one: Record<string, string> = { patches: 'patch', suppositories: 'suppository' };
+/** "1 piece", "3 pieces", "1 ml" */
+export const amountOf = (n: number, unit: string): string => `${n} ${n !== 1 ? unit : (one[unit] ?? unit.replace(/s$/, ''))}`;
 /** How soon it ends, in words. */
 export const endWords = (days: number | null): string => (days === null ? 'No end date' : days < 0 ? 'Has ended' : days === 0 ? 'Ends today' : days < 60 ? `${days} ${days === 1 ? 'day' : 'days'} left` : `${Math.round(days / 30)} months left`);
 /** Enough for the least amount once more. */
