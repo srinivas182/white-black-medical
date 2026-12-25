@@ -15,6 +15,7 @@ use App\Patients\Patient;
 use App\Prices\Service;
 use App\Queue\QueueBook;
 use App\Refusal;
+use App\Ways\WayBook;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -32,7 +33,7 @@ final readonly class Diary
     /** Stands in the log when nobody of the team did it. */
     private const string PATIENT = 'A patient, online';
 
-    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles, private QueueBook $queue, private Looks $looks) {}
+    public function __construct(private FreeTimes $times, private ActivityLog $log, private Messenger $messenger, private RoleBook $roles, private QueueBook $queue, private Looks $looks, private WayBook $ways) {}
 
     /**
      * Everybody of the care team who works here.
@@ -139,6 +140,7 @@ final readonly class Diary
             throw new Refusal('The visit has not started yet. To take it out, use Cancel.');
         }
 
+        $this->ways->hold($visit, $to, $centre);
         $times = match ($to) {
             VisitState::Booked => ['arrived_at' => null],
             VisitState::Arrived => $visit->state === VisitState::Inside ? ['inside_at' => null] : ['arrived_at' => now()],
@@ -149,6 +151,7 @@ final readonly class Diary
         // Back from "missed": the time may have been given to somebody else by now.
         $this->save(fn (): bool => $visit->update(['state' => $to, ...$times]));
         $this->queue->follow($visit, Country::of($centre->country), $by === null);
+        $to === VisitState::Arrived && $this->ways->begin($visit, $centre);
         $this->log->centre($by, $to === VisitState::Booked ? 'visit.booked_again' : 'visit.'.$to->value, ['person' => Patient::query()->findOrFail($visit->patient_id)->name(), ...$this->when($visit, $centre)], self::PATIENT, $visit->patient_id);
     }
 

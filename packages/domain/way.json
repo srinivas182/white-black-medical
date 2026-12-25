@@ -1,0 +1,34 @@
+{
+  "rules": { "mostSteps": 25, "mostWays": 12, "leastMinutes": 2, "mostMinutes": 240, "adult": 18, "signAge": 12, "placeDays": 90, "boardDays": 2 },
+  "parts": [
+    { "key": "before", "title": "Before going in", "note": "From the arrival to the door of the room", "area": "day" },
+    { "key": "with", "title": "In the room", "note": "While the patient is with you", "area": "centres" },
+    { "key": "after", "title": "Before going home", "note": "When the visit is done", "area": "money" }
+  ],
+  "who": [
+    { "key": "desk", "title": "Reception", "roles": ["centre-owner", "practice-manager", "receptionist"] },
+    { "key": "care", "title": "Nurse or doctor", "roles": [] },
+    { "key": "doctor", "title": "Doctor", "roles": ["doctor-and-solo-gp", "clinical-associate"] },
+    { "key": "any", "title": "Anybody of the team", "roles": [] }
+  ],
+  "steps": [
+    { "key": "identity", "title": "Who is it?", "note": "Name, birth date and a card with a photo", "parts": ["before"], "who": "desk", "locked": true, "why": "Care for the wrong person can kill. The law wants to know whose file it is.", "answers": { "card": "Card with a photo seen", "known": "We know this person well", "other": "Somebody with them said it" } },
+    { "key": "allergies", "title": "Ask about allergies", "note": "Ask each time, also when the file says something", "parts": ["before", "with"], "who": "care", "locked": true, "follows": ["identity"], "why": "People find out about a new allergy between two visits.", "answers": { "none": "No allergies", "some": "Yes, there are" }, "words": "some" },
+    { "key": "explain", "title": "Explain and agree", "note": "What was found, what is done, what can go wrong, when to come back", "parts": ["with", "after"], "who": "care", "locked": true, "follows": ["allergies"], "why": "A patient has the right to know and to say no.", "answers": { "agreed": "Understood and agreed", "no": "Does not want it" } },
+    { "key": "note", "title": "Sign the note", "note": "Done by itself when a note of this visit is signed", "parts": ["with", "after"], "who": "care", "locked": true, "follows": ["allergies"], "proof": "note", "why": "What is not written down did not happen. The HPCSA asks for a record of each patient." },
+    { "key": "pay", "title": "Pay first", "note": "Done by itself when a bill or a package is there. Urgent people never wait for it", "parts": ["before"], "who": "desk", "proof": "bill", "money": true },
+    { "key": "form", "title": "Fill in the form", "note": "Medicines and illnesses, on paper or on the phone", "parts": ["before"], "who": "desk" },
+    { "key": "vitals", "title": "Measure", "note": "Done by itself when blood pressure, pulse or other values are written down", "parts": ["before", "with"], "who": "care", "proof": "vitals" },
+    { "key": "consent", "title": "Consent for a treatment", "note": "For something bigger than a normal visit", "parts": ["before", "with"], "who": "care", "sign": "patient", "asks": "What is done, and what can go wrong?" },
+    { "key": "second", "title": "Somebody else is in the room", "note": "For a careful examination, if the patient wants it", "parts": ["with"], "who": "care", "answers": { "yes": "Yes, somebody was there", "no": "Offered, the patient said no" } },
+    { "key": "medicine", "title": "Give and explain the medicine", "note": "What it is for, how often, how long", "parts": ["with", "after"], "who": "care" },
+    { "key": "bill", "title": "Bill", "note": "Done by itself when a bill or a package is there", "parts": ["after"], "who": "desk", "proof": "bill", "money": true },
+    { "key": "again", "title": "Next visit", "note": "Book it before the patient leaves", "parts": ["after"], "who": "desk" }
+  ],
+  "templates": [
+    { "key": "short", "title": "Only what has to be", "note": "The four locked steps. Add yours", "steps": [["identity", "before"], ["allergies", "before"], ["explain", "with"], ["note", "after"]] },
+    { "key": "visit", "title": "Doctor visit", "note": "Reception, nurse, doctor, bill", "steps": [["identity", "before"], ["form", "before"], ["allergies", "before"], ["vitals", "before", { "minutes": 20 }], ["explain", "with"], ["note", "after"], ["bill", "after"], ["again", "after", { "must": false }]] },
+    { "key": "treatment", "title": "Small treatment", "note": "With a signature before it begins", "steps": [["identity", "before"], ["allergies", "before"], ["vitals", "before"], ["consent", "with"], ["second", "with", { "must": false }], ["explain", "with", { "sign": "patient" }], ["note", "after"], ["bill", "after"]] },
+    { "key": "vaccine", "title": "Vaccination", "note": "The patient stays 15 minutes after it", "steps": [["identity", "before"], ["allergies", "before"], ["consent", "before"], ["explain", "with"], ["own", "with", { "title": "Wait 15 minutes", "note": "Look how the patient feels before going home", "who": "care", "minutes": 30 }], ["note", "after"], ["bill", "after"]] }
+  ]
+}

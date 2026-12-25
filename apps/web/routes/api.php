@@ -31,6 +31,7 @@ use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
+use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
@@ -162,6 +163,13 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::put('/visits/{visit}', [DiaryController::class, 'update'])->whereUuid('visit');
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
+            Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::whereUuid('visit')->where(['step' => '[a-z0-9-]{1,40}'])->prefix('/visits/{visit}/steps')->group(function (): void {
+                Route::get('/', [WaysController::class, 'visitInApp']);
+                Route::post('/{step}/done', [WaysController::class, 'finishInApp']);
+                Route::post('/{step}/skip', [WaysController::class, 'skipInApp']);
+                Route::post('/{step}/back', [WaysController::class, 'backInApp']);
+            });
             Route::get('/scripts', [ScriptsController::class, 'list']);
             Route::put('/scripts/me', [ScriptsController::class, 'register']);
             Route::get('/scripts/{script}', [ScriptsController::class, 'read'])->whereUuid('script');

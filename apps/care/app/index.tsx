@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
+import { ListChecks, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -33,6 +33,7 @@ export default function MyDay() {
                     ? { area: 'money', icon: Package, value: home.centre.package, label: 'Package' }
                     : { area: 'money', icon: CalendarDays, value: String(home.visitsToday), label: 'Visits today', note: 'In the diary' },
             ]} />
+            {home.can.diary && home.new?.includes('own-steps') && <Button quiet icon={ListChecks} label="Whose turn is it?" onPress={() => router.push('/on-the-way')} />}
             {home.can.online && (home.online ? <Card title={home.online === 1 ? 'One patient waits online' : `${home.online} patients wait online`}><Button icon={Video} label="Open online visits" onPress={() => router.push('/online')} /></Card> : <Button quiet icon={Video} label="Online visits" onPress={() => router.push('/online')} />)}
             {home.can.scripts && (home.asks ? <Card title={home.asks === 1 ? 'A pharmacy asks something' : `${home.asks} questions of pharmacies`}><Button icon={ScrollText} label="Open the questions" onPress={() => router.push('/scripts')} /></Card> : <Button quiet icon={ScrollText} label="Prescriptions" onPress={() => router.push('/scripts')} />)}
             {!!home.safety && <Card title={home.safety === 1 ? 'One thing waits under Safety' : `${home.safety} things wait under Safety`}><Button icon={ShieldAlert} label="Open Safety" onPress={() => router.push('/safety')} /></Card>}

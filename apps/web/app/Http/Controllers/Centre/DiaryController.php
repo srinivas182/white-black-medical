@@ -24,6 +24,7 @@ use App\Patients\Patient;
 use App\Prices\Service;
 use App\Updates\Updates;
 use App\VisitPackages\PackageReport;
+use App\Ways\WayReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -73,7 +74,13 @@ final class DiaryController extends CentreController
         $this->allow($request, Ability::SeeDiary);
         $found = Visit::query()->findOrFail($visit);
 
-        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'package' => $packages->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline), 'mayUndo' => $this->me($request)->may(Ability::CorrectBills), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
+        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'steps' => $this->steps($request, $found), 'package' => $packages->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline), 'mayUndo' => $this->me($request)->may(Ability::CorrectBills), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
+    }
+
+    /** @return ?array{next: ?string, who: ?string, done: int, of: int} */
+    private function steps(Request $request, Visit $visit): ?array
+    {
+        return app(WayReport::class)->short($visit, $this->centre($request));
     }
 
     public function edit(Request $request, string $visit, DiaryReport $report): Response

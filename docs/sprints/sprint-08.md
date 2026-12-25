@@ -9,7 +9,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 | 1 | My hours, available now, visits paid ahead (solo GP) | **Done** |
 | 2 | AI notes: speak, draft, check, sign. Templates by specialty. The clinical associate asks the doctor | **Done, with a test service only** |
 | 3 | Delivery app: pick and pack with scan, route and proof of delivery, set up and certificate | **Done, not yet tried on a real phone** |
-| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | Next |
+| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | **Done, not yet used by a real team** |
 
 **Finished when** doctors accept AI drafts with light changes in 8 of 10 notes. **From others:** a decision of the owner where AI may process health data, and developer accounts for both app stores.
 
@@ -204,3 +204,73 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 What none of these pages shows: the batch that ends first, a stop when a batch is called back, and a certificate for the machine, all in one app and next to the order of the centre.
 
 **Our score, own judgement, minimum 9:** proof at the door 9, right batch 9 by rule and test, called back 9, certificate 9, privacy of drivers 9, look 9. Work without internet **8, below our minimum**: tested in a browser, not on a phone. Scanning **6**: no real camera has read a real box, and product numbers are missing. Best route **3, far below our minimum**: sorted by hand. Cold chain **6**: typed, no sensor.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which way can be changed? | From the arrival to going home. Not online visits: they have their own steps already | Everything at once: nobody could test it |
+| Locked for all | Who is it, allergies, explain and agree, sign the note. They cannot be taken out, and not moved before what they follow. The page says why | Let each centre decide: the first busy Monday takes out the allergies |
+| Does a step stop the visit? | Yes, if it "has to be done". The patient cannot go in, or be done, before it | Only a reminder: then it is a list that nobody reads |
+| Somebody who cannot wait | No step holds up the visit, also not payment. The steps stay open, for later, in any order | Same rules for all: that can kill |
+| Leaving out | With a reason and a name. The locked ones only by a nurse or a doctor. It stands in the log | Never: then people tap "done" and it is a lie |
+| A wrong tap | A new line opens the step again. The old one stays | Delete it |
+| What can prove itself | Note, values, bill and package count by themselves. Nobody can tick them | Tick them too: two truths |
+| Who decides | The practice manager prepares and asks, the owner says from when | Everybody with the page |
+| A change in the middle of the day | Counts for who arrives after it. Running visits keep their version | For all at once: people would have done steps that are gone |
+| Going back | An old version becomes the draft again, then a new version | Overwrite |
+| Two ways for one service | Refused | The computer picks one |
+| Time limit | Shown in red on the page for all. No message | SMS: costs money, and the person stands ten metres away |
+| Who is slow? | **Not shown.** Times are per step, never per person | A list of names: then people tap too early |
+| Signature | Drawn with a finger, kept locked, together with the words that were read out. For a treatment the words have to be written first | A picture of a paper |
+| Children | Under 12 a parent or guardian signs. From 12 to 17 the page says what else is needed. No photo of anybody under 18 | |
+| Photo of a person | Only with a yes. Else the name of who has seen it | Always |
+| Place | One point, after a tap, for home visits. No place never stops the work. Deleted after 90 days | Follow the phone |
+| A rule like "if older than 60, then..." | **No.** That is close to a medical decision, and nobody has checked it | The leaders have it |
+| Moving steps | Buttons up and down: works with a thumb, a keyboard and a screen reader | Pull with the finger, as the leaders do |
+
+## Part 4
+**Owner and practice manager (website), Steps:** four templates to begin with, 12 ready steps and own ones, rules per step, "Try it" with an invented patient, versions.
+
+**Everybody at the desk and in care:** who is here, whose turn it is, how long, late in red. Open one: what is done, by whom, and the one step that comes now. On the page of the visit: "Next: ...".
+
+**Numbers (30 days):** on the way now, longer than planned, from door to done, left out (and how many of them for safety), where people wait, visits per day.
+
+**Care app:** whose turn is it, all steps with signature, photo and place.
+
+**Switch `own-steps`.** Off, or no way in use: visits go exactly as before, nothing is stopped.
+
+**Database, only added:** ways, way_versions, visit_ways, way_marks (nobody can change a line), way_proofs. **API v1, added:** `/steps`, `/visits/{visit}/steps...`; `steps` at a visit; `new` at home. **Scheduler:** `ways:forget`, each night.
+
+**Found and repaired while testing:** steps "if needed" showed their form too early, next to the real one; long names made a chart wider than a small phone; a signature for a treatment did not say for which treatment.
+
+**Limits:** no conditions and no ways that split. The care app needs internet for the steps. An allergy that is written down here does not go into the note or the medicine check by itself: the page asks to write it there too. A step that is open two days after the visit leaves the board, also "sign the note". Values that were taken out later still count as measured. No own templates for a group of centres. Photos of a step are shown on the website only. English only.
+
+**Not proven:** no team has worked with it. The care app was tried in a browser, so finger, camera and place on a real phone are **built but not tried**. We do not know yet if four locked steps are too many for a very small practice. The numbers in the previews are invented.
+
+**Demo:** `demo:centre … --steps`.
+
+## The law, for part 4
+Read on 25 December 2026. **A health lawyer has to check our reading, above all the locked steps, the words for consent and the age.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Who the patient is, contact details, and what was examined and done has to be in the record. There has to be a formal process for consent | [Norms and Standards, regulation 6](https://www.acts.co.za/national-health/n67_6__user_health_records_and) | "Who is it", "Explain and agree" and "Sign the note" are locked |
+| Records say who wrote them and when, with written proof of consent where it is needed | [HPCSA on booklet 9](https://www.hpcsa-blogs.co.za/?p=5329) | Name and time at each step. Lines are only added |
+| Over 12 a child may agree to a treatment if mature enough. For an operation a parent or guardian has to assist. Under 12 the parent decides | [Children's Act, section 129](https://www.acts.co.za/childrens/129_consent_to_medical_treatment_and_surgical_operation.php) | Under 12 the patient cannot sign. From 12 to 17 a hint. **The program cannot judge if somebody is mature, and does not ask for a second signature** |
+
+## Leaders, part 4
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| SafetyCulture | [Questions that must be answered, a photo as proof](https://help.safetyculture.com/005959), also without internet | Ahead: conditions, offline, thousands of templates. Not made for the visit of a patient |
+| Luma Health, USA | [Builder for messages and tasks around the visit](https://go.lumahealth.io/patient-success-platform/novel-workflows/) | Ahead: conditions and connections to many systems |
+| Mazecare | [Builder without code, with the way of the patient live on a board](https://mazecare-website.pages.dev/products/ai-modules/providers/ai-workflow-builder) | Closest to us. Ahead: conditions |
+| GoodX, South Africa | [Own states in the diary](https://goodx.co.za/?p=472) | A state says where somebody is, not what has to be done |
+
+What we did not find on these pages: steps for safety that nobody can take out, with the reason next to them, and a way that lets urgent people pass by itself.
+
+**Our score, own judgement, minimum 9:** building a way 9, locked steps 9 by rule and test, versions 9, board 9, privacy 9, look 9. Rules per step **8, below our minimum**: no conditions. Signature and consent **7**: no lawyer has read it, and no second signature for operations from 12 to 17. Without internet **2**: not possible yet.
+
+## Sprint 8 as a whole
+Four parts are built. **"Finished when" is not reached:** no real AI service is connected, so nobody has accepted or refused a draft. That waits for the decision where health data may be processed. All else in the plan of this sprint is there.

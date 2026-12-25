@@ -1,7 +1,8 @@
 import type { VisitPackage } from '@bwm/domain/package';
 import { visitSteps, type Health, type VisitState } from '@bwm/domain/visit';
+import type { WayShort } from '@bwm/domain/way';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Package, Phone, ReceiptText, Send, Undo2, Video } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Footprints, HeartPulse, IdCard, Package, Phone, ReceiptText, Send, Undo2, Video } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
@@ -17,7 +18,7 @@ interface Full extends VisitLine {
 }
 const order: VisitState[] = ['booked', 'arrived', 'inside', 'done'];
 
-export default function Visit({ visit: v, form: told, mayBook, package: ahead, mayTake, mayUndo, ...frame }: CentreFrame & { package: VisitPackage | null; mayTake: boolean; mayUndo: boolean; visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
+export default function Visit({ visit: v, form: told, mayBook, package: ahead, steps, mayTake, mayUndo, ...frame }: CentreFrame & { steps: WayShort | null; package: VisitPackage | null; mayTake: boolean; mayUndo: boolean; visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
     const [undoing, setUndoing] = useState(false);
     const undo = useForm({ why: '' });
     const [cancelling, setCancelling] = useState(false);
@@ -37,6 +38,7 @@ export default function Visit({ visit: v, form: told, mayBook, package: ahead, m
                 </div>
                 {order.includes(v.state) && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={order.indexOf(v.state)} /></div>}
             </section>
+            {steps && <section data-area="centres" aria-label="Steps of this visit" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl break-words">{steps.next ? `Next: ${steps.next}` : 'All steps are done'}</b><span className="block">{steps.who && `${steps.who}. `}{steps.done} of {steps.of} steps</span></span><Button quiet={!steps.next} icon={Footprints} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/visits/${v.id}/steps`)}>Open the steps</Button></section>}
             {v.video && frame.can.online && v.state !== 'cancelled' && <section data-area="money" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Online visit</b><span className="block">The patient is at home. Waiting room, call and chat are in the online room.</span></span><Button icon={Video} className="max-sm:w-full" onClick={() => router.visit(frame.can.notes ? `/centre/visits/${v.id}/online` : '/centre/online')}>{frame.can.notes ? 'Open the online room' : 'Online visits'}</Button></section>}
             {ahead && (ahead.taken || (ahead.may && mayTake)) && <section data-area="money" aria-label="Paid ahead" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">{ahead.taken ? 'Paid with a package' : 'This patient has paid ahead'}</b><span className="block break-words">{ahead.name}, {ahead.left} left{ahead.taken ? '. No bill is needed.' : '. Take this visit from it, then no bill is needed.'}</span></span>
                 {!ahead.taken && <Button icon={Package} className="min-h-14 max-sm:w-full" disabled={busy} onClick={() => router.post(`/centre/visits/${v.id}/package`, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>Take it from the package</Button>}
