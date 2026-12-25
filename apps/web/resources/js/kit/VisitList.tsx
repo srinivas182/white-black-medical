@@ -5,7 +5,7 @@ import { Ban, CalendarCheck, Check, DoorOpen, IdCard, Stethoscope, UserX, type L
 import { day } from './money';
 import { Pill } from './ui';
 
-export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null; /** Booked by the patient. */ online: boolean; /** Nobody at the desk has seen who it is. */ unchecked: boolean; /** Came without an appointment. */ walkIn: boolean }
+export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null; /** Booked by the patient. */ online: boolean; video: boolean; /** Nobody at the desk has seen who it is. */ unchecked: boolean; /** Came without an appointment. */ walkIn: boolean }
 
 export const visitLooks: Record<VisitState, [Area, LucideIcon]> = { booked: ['centres', CalendarCheck], arrived: ['day', DoorOpen], inside: ['support', Stethoscope], done: ['money', Check], missed: ['store', UserX], cancelled: ['control', Ban] };
 export function VisitPill({ state }: { state: VisitState }) {

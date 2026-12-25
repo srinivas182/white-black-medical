@@ -65,7 +65,7 @@ final readonly class DiaryReport
         return [
             'id' => $v->id, 'patient' => $v->patient->name(), 'patientId' => $v->patient_id, 'person' => $v->person->name, 'personId' => $v->staff_member_id,
             'service' => $v->service->name, 'room' => $v->room?->name, 'day' => $from->toDateString(), 'time' => $from->format('H:i'), 'until' => $v->ends_at->copy()->setTimezone($zone)->format('H:i'),
-            'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'online' => $v->link_id !== null, 'walkIn' => $v->walk_in, 'unchecked' => $v->patient->unchecked, 'since' => $v->state === VisitState::Arrived ? $v->arrived_at?->copy()->setTimezone($zone)->format('H:i') : null,
+            'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'online' => $v->link_id !== null, 'video' => $v->service->kind === 'video', 'walkIn' => $v->walk_in, 'unchecked' => $v->patient->unchecked, 'since' => $v->state === VisitState::Arrived ? $v->arrived_at?->copy()->setTimezone($zone)->format('H:i') : null,
         ];
     }
 

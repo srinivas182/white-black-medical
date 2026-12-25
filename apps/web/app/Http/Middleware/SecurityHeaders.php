@@ -20,8 +20,9 @@ final class SecurityHeaders
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        // Camera and microphone open again, for this site only, with video visits.
-        $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        // Camera and microphone only on the pages with a call, and only for this site.
+        $call = $request->attributes->get(CallPage::class) === true;
+        $headers->set('Permissions-Policy', $call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation=()');
 
         // The Vite dev server needs its own origin and inline code; every built version gets the strict rule.
         if (! Vite::isRunningHot()) {
@@ -33,6 +34,8 @@ final class SecurityHeaders
                 "base-uri 'none'",
                 "form-action 'self'",
                 "frame-ancestors 'none'",
+                // The own service of a centre can have any name, so we cannot list it. Pictures and sound are locked before they leave.
+                ...($call ? ["connect-src 'self' wss: https:".(app()->isProduction() ? '' : ' ws://localhost:* http://localhost:*'), "media-src 'self' blob:", "worker-src 'self' blob:"] : []),
             ]));
         }
 

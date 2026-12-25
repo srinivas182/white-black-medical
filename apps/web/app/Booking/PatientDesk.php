@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
+use App\Calls\CallRoom;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -36,7 +37,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -208,7 +209,7 @@ final readonly class PatientDesk
     /**
      * For the download of everything we keep, with the words the patient wrote before a visit.
      *
-     * @return list<array{person: string, centre: string, when: string, service: string, state: string, health: ?array<string, string>}>
+     * @return list<array{person: string, centre: string, when: string, service: string, state: string, health: ?array<string, string>, chat: ?list<string>}>
      */
     public function export(Account $account): array
     {
@@ -222,7 +223,7 @@ final readonly class PatientDesk
                 return array_values($visits->map(function (Visit $v) use ($centre, $link, $forms): array {
                     $line = $this->line($v, $centre, $link);
 
-                    return ['person' => $line['who'], 'centre' => $this->looks->of($centre)->name(), 'when' => "{$line['day']} {$line['time']}", 'service' => $line['service'], 'state' => $line['state'], 'health' => $forms->get($v->id)?->health];
+                    return ['chat' => $line['video'] ? array_map(fn (array $l): string => "{$l['time']} {$l['by']}: ".($l['words'] ?? '').($l['picture'] ? ' (photo)' : ''), $this->calls->lines($this->calls->find($v), false, Country::of($centre->country))) : null, 'person' => $line['who'], 'centre' => $this->looks->of($centre)->name(), 'when' => "{$line['day']} {$line['time']}", 'service' => $line['service'], 'state' => $line['state'], 'health' => $forms->get($v->id)?->health];
                 })->all());
             }) ?? []);
         }
@@ -309,7 +310,7 @@ final readonly class PatientDesk
         return [
             'id' => $v->id, 'link' => $link->id, 'centre' => $this->looks->of($centre)->name(), 'centreId' => $centre->id, 'who' => $link->person->first_name, 'whoId' => $link->person_id, 'staff' => $v->person->name, 'service' => $v->service->name,
             'day' => $here->toDateString(), 'time' => $here->format('H:i'), 'minutes' => (int) $v->starts_at->diffInMinutes($v->ends_at), 'state' => $v->state->value, 'at' => $v->starts_at->getTimestamp(),
-            'ahead' => in_array($v->state, [VisitState::Booked, VisitState::Arrived, VisitState::Inside], true) && $v->ends_at->gt(now()->subHours(2)),
+            'video' => $v->service->kind === 'video', 'ahead' => in_array($v->state, [VisitState::Booked, VisitState::Arrived, VisitState::Inside], true) && $v->ends_at->gt(now()->subHours(2)),
         ];
     }
 

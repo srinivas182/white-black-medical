@@ -17,6 +17,7 @@ use App\Bills\Payment;
 use App\Bills\PayWay;
 use App\Bills\SafeMove;
 use App\Booking\BookingPlanner;
+use App\Booking\CareLink;
 use App\Care\VitalSigns;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
@@ -47,7 +48,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--call= : An online visit that begins now, for a patient with this phone number}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -138,6 +139,18 @@ final class MakeDemoCentre extends Command
         }
 
         $this->option('history') && $this->history($country, $owner);
+        is_string($this->option('call')) && $this->onlineVisit($centre, $patients, $team, $owner, $this->option('call'));
+    }
+
+    /** An online visit that begins now, for an account with this phone number, and the test service for calls. With a doctor of its own, so no other visit is in the way. */
+    private function onlineVisit(Centre $centre, PatientBook $patients, Team $team, StaffMember $owner, string $phone): void
+    {
+        CentreConnection::create(['kind' => 'call', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);
+        $team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Dr Amina Khan', ['doctor-and-solo-gp'], $owner);
+        $patient = $patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
+        $person = Account::forPhone(Phone::from($phone))->people()->create(['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17', 'relation' => 'self']);
+        $link = CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $patient->id, 'checked_at' => now(), 'sees_all' => true]);
+        Visit::create(['patient_id' => $patient->id, 'staff_member_id' => StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Dr Amina Khan')->id, 'service_id' => Service::query()->where('kind', 'video')->firstOrFail()->id, 'starts_at' => now()->startOfMinute(), 'ends_at' => now()->startOfMinute()->addMinutes(20), 'state' => 'booked', 'key' => (string) str()->uuid(), 'booked_by' => $owner->id, 'link_id' => $link->id]);
     }
 
     /** A small package with two add-ons, and an invoice of last month that nobody paid. */
@@ -204,7 +217,7 @@ final class MakeDemoCentre extends Command
         app(BookingPlanner::class)->save([
             'open' => true, 'phone' => '011 555 0100', 'town' => 'Soweto', 'lead_hours' => 2, 'days_ahead' => 30, 'change_hours' => 4,
             'people' => array_values(StaffMember::query()->get()->filter(fn (StaffMember $m): bool => in_array('doctor-and-solo-gp', $m->roles, true))->pluck('id')->all()),
-            'services' => array_values(Service::query()->whereIn('name', ['Doctor visit', 'Follow-up visit', 'Injection'])->pluck('id')->all()),
+            'services' => array_values(Service::query()->whereIn('name', ['Doctor visit', 'Follow-up visit', 'Injection', 'Video visit'])->pluck('id')->all()),
         ], $centre, $owner);
     }
 

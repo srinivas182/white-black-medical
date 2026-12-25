@@ -31,6 +31,14 @@ final readonly class Connections
         return $this->context->currentCentreId() === null || ! $this->modules->open('online') ? null : CentreConnection::query()->where(['kind' => 'online', 'active' => true, 'test_ok' => true])->first();
     }
 
+    /** Calls go only through a service that has passed its test. */
+    public function forCalls(): ?Connection
+    {
+        $found = $this->ready('call');
+
+        return $found?->test_ok === true ? $found : null;
+    }
+
     /** @param  array<string, mixed>  $typed  An empty secret keeps the old one. */
     public function save(string $kind, string $service, array $typed): Connection
     {
@@ -90,8 +98,12 @@ final readonly class Connections
     public function test(Connection $connection, ?Letter $letter): bool
     {
         try {
-            // For payments only a question to the service. No money moves.
-            $letter === null ? $this->catalogue->payments($connection->service)->test($connection->keys) : $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+            // For payments and calls only a question to the service. No money moves, and nobody is called.
+            match (true) {
+                $connection->kind === 'call' => $this->catalogue->calls($connection->service)->test($connection->keys),
+                $letter === null => $this->catalogue->payments($connection->service)->test($connection->keys),
+                default => $this->catalogue->service($connection->service)->send($connection->keys, $letter),
+            };
             $connection->update(['tested_at' => now(), 'test_ok' => true, 'test_note' => null]);
 
             return true;

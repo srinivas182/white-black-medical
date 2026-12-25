@@ -8,3 +8,4 @@ export * from './passport';
 export * from './pick';
 export * from './session';
 export * from './sign-in';
+export * from './room';

@@ -185,6 +185,19 @@
         "web": "/centre/safety"
       },
       {
+        "question": "How do I see a patient online?",
+        "answer": "Open Online. Who waits stands at the top. Open the room, let the patient in, and start the call. The note and the chat are on the same page.",
+        "words": "video call telehealth remote virtual",
+        "web": "/centre/online",
+        "app": "/online"
+      },
+      {
+        "question": "How do we connect video calls?",
+        "answer": "The owner opens Settings and fills in the keys of the call service, then taps Test the keys. Until then waiting room and chat work, and you call by phone.",
+        "words": "livekit keys camera service set up",
+        "web": "/centre/settings"
+      },
+      {
         "question": "I lost my phone",
         "answer": "Ask the owner to tap Stop access next to your name. When you have a new phone with your number, they let you back in.",
         "words": "stolen second step code"
@@ -309,6 +322,18 @@
         "words": "stolen",
         "web": "/me/privacy",
         "app": "/privacy"
+      },
+      {
+        "question": "How does an online visit work?",
+        "answer": "Open the visit and go to the online waiting room, from half an hour before. Read the points, choose video, voice or only writing, and wait on the page. The doctor lets you in.",
+        "words": "video call telehealth home camera link waiting room",
+        "web": "/me/visits",
+        "app": "/visits"
+      },
+      {
+        "question": "My camera or microphone does not work",
+        "answer": "Tap the lock or camera sign next to the address and allow both. Close other apps that use them. You can always write instead, or the doctor calls your phone.",
+        "words": "sound hear see picture blocked video"
       },
       {
         "question": "Do I pay for this app?",

@@ -27,5 +27,6 @@
   { "key": "vendor_account", "title": "Bank account of a vendor changes", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: somebody asked to change the bank account that centres pay to. If you do not know this, open {link} and stop it." },
   { "key": "incident_serious", "title": "Serious incident", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a serious incident was reported. Please open it now: {link}" },
   { "key": "safety_notice", "title": "Safety notice", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a safety notice for you, number {number}. Please open it today: {link}" },
-  { "key": "paper_ends", "title": "Paper of a person or the centre ends", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence or certificate ends on {day}. See which one, and add the new one: {link}" }
+  { "key": "paper_ends", "title": "Paper of a person or the centre ends", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence or certificate ends on {day}. See which one, and add the new one: {link}" },
+  { "key": "online_ready", "own": true, "title": "Online visit begins soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your online visit is today at {time}. Open the waiting room here: {link}" }
 ]

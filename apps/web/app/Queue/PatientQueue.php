@@ -27,7 +27,7 @@ final readonly class PatientQueue
     {
         $zone = Country::of($centre->country)->timezone;
 
-        if ($visit->state !== VisitState::Booked || ! $this->book->isOpen() || ! $visit->starts_at->copy()->setTimezone($zone)->isSameDay(now($zone))) {
+        if ($visit->state !== VisitState::Booked || $visit->service->kind === 'video' || ! $this->book->isOpen() || ! $visit->starts_at->copy()->setTimezone($zone)->isSameDay(now($zone))) {
             return null;
         }
 

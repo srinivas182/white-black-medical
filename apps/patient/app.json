@@ -24,8 +24,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo of a paper for your health passport.",
-          "cameraPermission": "Take a photo of a paper for your health passport.",
+          "photosPermission": "Choose a photo for your health passport or for your doctor.",
+          "cameraPermission": "Take a photo for your health passport or for your doctor.",
           "microphonePermission": false
         }
       ]

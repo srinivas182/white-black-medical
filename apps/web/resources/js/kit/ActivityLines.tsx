@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ShieldCheck, ShoppingBasket, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -124,6 +124,10 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
 };
 
 const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'online.opened': { icon: Video, area: 'control', say: (d) => `opened the online visit of ${d.person}` },
+    'online.invited': { icon: Video, area: 'support', say: (d) => `sent the link for an online visit to ${d.person}` },
+    'online.admitted': { icon: Video, area: 'money', say: (d) => `let ${d.person} into the online visit` },
+    'online.ended': { icon: Video, area: 'money', say: (d) => `finished the online visit of ${d.person} (${String(d.way).toLowerCase()}): ${String(d.end).toLowerCase()}` },
     'incident.reported': { icon: ShieldCheck, area: 'day', say: (d) => `reported incident ${d.number}` },
     'incident.closed': { icon: ShieldCheck, area: 'money', say: (d) => `closed incident ${d.number}` },
     'incident.again': { icon: ShieldCheck, area: 'store', say: (d) => `opened incident ${d.number} again` },

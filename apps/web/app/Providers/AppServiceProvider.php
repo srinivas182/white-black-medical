@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Activity\ActivityLog;
 use App\Backup\Postgres;
 use App\Buying\OrderRules;
+use App\Calls\RoomRules;
 use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Connections\Catalogue;
@@ -59,6 +60,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
         $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
+        $this->app->singleton(RoomRules::class);
         $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
@@ -83,6 +85,9 @@ final class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('own-visits', fn (Request $request): Limit => Limit::perHour(30)->by('visits:'.$request->user()?->getAuthIdentifier()));
+        // The page asks every three seconds, and one account can have two pages open.
+        RateLimiter::for('room', fn (Request $request): Limit => Limit::perMinute(120)->by('room:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('call-notes', fn (Request $request): Limit => Limit::perMinute(200)->by('call:'.($request->user()?->getAuthIdentifier() ?? ($request->hasSession() ? $request->session()->getId() : $request->ip()))));
         RateLimiter::for('shop-photos', fn (Request $request): Limit => Limit::perHour(300)->by('shop-photos:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('share', fn (Request $request): Limit => Limit::perHour(30)->by('share:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('help', fn (Request $request): Limit => Limit::perHour(40)->by('help:'.$request->user()?->getAuthIdentifier()));

@@ -1,7 +1,7 @@
 import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, type Health, type OwnWords } from '@bwm/domain/visit';
 import { router, useForm, usePoll } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone, Video } from 'lucide-react';
 import { useState } from 'react';
 import { HealthLines } from '@/kit/Health';
 import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
@@ -67,6 +67,7 @@ export default function Visit({ visit: v }: { visit: Full }) {
                 </div>
                 {at >= 0 && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={at} /></div>}
             </section>
+            {v.video && v.state !== 'cancelled' && v.state !== 'missed' && <Card area="money" title="You stay at home" note="This visit is online: video, voice, or only writing. You choose." className="mt-4"><Button icon={Video} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/me/visits/${v.link}/${v.id}/online`)}>{v.state === 'done' ? 'Read what was written' : 'Go to the online waiting room'}</Button></Card>}
             {v.queue && <InQueue place={v.queue} />}
             {v.checkIn && <CheckIn visit={v} />}
             {cancelling && (
@@ -86,7 +87,7 @@ export default function Visit({ visit: v }: { visit: Full }) {
                 <Card title={v.centre} note={v.town}>
                     <div className="grid gap-3">
                         {v.phone && <a href={`tel:${v.phone}`} className="inline-flex min-h-12 items-center gap-2 text-lg font-semibold underline underline-offset-4"><Phone size={20} aria-hidden />{v.phone}</a>}
-                        {!v.checked && v.ahead && <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>Bring your ID.</b> The desk looks at it once. After that you can book more visits.</p>}
+                        {!v.checked && v.ahead && !v.video && <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>Bring your ID.</b> The desk looks at it once. After that you can book more visits.</p>}
                         {v.state === 'booked' && !v.mayChange && <p>To move or cancel, please call.</p>}
                         {v.mayChange && <p>{v.changeHours ? `You can move or cancel here until ${v.changeHours} hours before.` : 'You can move or cancel here until it starts.'}</p>}
                     </div>

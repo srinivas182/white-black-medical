@@ -9,7 +9,7 @@ import { Button, Card, Field } from './ui';
 const token = (): string => decodeURIComponent(/XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? '');
 
 /** Keeps what is typed on the server, a moment after the last key. A lost page or battery costs a second of work. */
-function useDraft(path: string, at: string | null) {
+export function useDraft(path: string, at: string | null) {
     const [state, setState] = useState(at ? `Kept as a draft, ${at.slice(8, 10)}/${at.slice(5, 7)} ${at.slice(11)}` : '');
     const waits = useRef<{ timer: number; body: NoteBody } | null>(null);
     const last = useRef<Promise<void>>(Promise.resolve());

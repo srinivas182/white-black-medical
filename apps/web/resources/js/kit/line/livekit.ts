@@ -1,0 +1,57 @@
+import { ConnectionQuality, ExternalE2EEKeyProvider, isE2EESupported, Room, RoomEvent, setLogLevel, Track, VideoPresets43, type RemoteTrackPublication } from 'livekit-client';
+import E2EEWorker from 'livekit-client/e2ee-worker?worker';
+import type { Connect } from './types';
+import { sampleMs } from './types';
+
+const rank = { [ConnectionQuality.Excellent]: 0, [ConnectionQuality.Good]: 0, [ConnectionQuality.Unknown]: 0, [ConnectionQuality.Poor]: 1, [ConnectionQuality.Lost]: 2 } as const;
+
+/** Through a service. Picture and sound are locked here with a key that the service never gets. */
+export const connect: Connect = async (ticket, voice, picture, on) => {
+    if (!isE2EESupported()) throw new Error('old');
+    // Room numbers and the like do not belong in the console of a patient.
+    setLogLevel('warn');
+    const keyProvider = new ExternalE2EEKeyProvider();
+    const worker = new E2EEWorker();
+    const room = new Room({ dynacast: true, stopLocalTrackOnUnpublish: false, encryption: { keyProvider, worker }, publishDefaults: { simulcast: true, videoSimulcastLayers: [VideoPresets43.h180], videoEncoding: { maxBitrate: 500_000, maxFramerate: 24 } } });
+    const theirs = new MediaStream();
+    let spare = false;
+    let again = false;
+    let sent: MediaStreamTrack | null = null;
+    const tell = () => on.theirs(theirs, theirs.getVideoTracks().some((t) => t.readyState === 'live'));
+    const clear = (kind: 'audio' | 'video') => theirs.getTracks().filter((t) => t.kind === kind).forEach((t) => theirs.removeTrack(t));
+    const pictures = () => [...room.remoteParticipants.values()].flatMap((p) => [...p.trackPublications.values()]).filter((p) => p.kind === Track.Kind.Video) as RemoteTrackPublication[];
+
+    room.on(RoomEvent.TrackSubscribed, (t) => { clear(t.kind as 'audio' | 'video'); theirs.addTrack(t.mediaStreamTrack); tell(); })
+        .on(RoomEvent.TrackUnsubscribed, (t) => { theirs.removeTrack(t.mediaStreamTrack); tell(); })
+        .on(RoomEvent.TrackPublished, (p) => { if (spare && p.kind === Track.Kind.Video) p.setSubscribed(false); })
+        .on(RoomEvent.ParticipantConnected, () => on.other(true))
+        .on(RoomEvent.ParticipantDisconnected, () => { clear('audio'); clear('video'); tell(); on.other(room.remoteParticipants.size > 0); })
+        .on(RoomEvent.Reconnecting, () => { again = true; on.state('again'); })
+        .on(RoomEvent.Reconnected, () => { again = false; on.state('on'); })
+        .on(RoomEvent.Disconnected, () => { window.clearInterval(timer); on.state('closed'); });
+    const timer = window.setInterval(() => { const q = rank[room.localParticipant.connectionQuality]; on.sample(again || q === 2 ? 'gone' : q === 1 ? 'weak' : 'good'); }, sampleMs);
+
+    try {
+        await keyProvider.setKey(ticket.key);
+        await room.setE2EEEnabled(true);
+        await room.connect(ticket.url, ticket.token);
+        await room.localParticipant.publishTrack(voice, { source: Track.Source.Microphone });
+        if (picture) { await room.localParticipant.publishTrack(picture, { source: Track.Source.Camera }); sent = picture; }
+    } catch (e) {
+        window.clearInterval(timer);
+        await room.disconnect();
+        worker.terminate();
+        throw e;
+    }
+    on.state('on');
+    on.other(room.remoteParticipants.size > 0);
+    return {
+        send: async (p) => {
+            if (sent) await room.localParticipant.unpublishTrack(sent, false);
+            sent = p;
+            if (p) await room.localParticipant.publishTrack(p, { source: Track.Source.Camera });
+        },
+        spare: (yes) => { spare = yes; pictures().forEach((p) => p.setSubscribed(!yes)); },
+        leave: () => { window.clearInterval(timer); void room.disconnect().finally(() => worker.terminate()); },
+    };
+};

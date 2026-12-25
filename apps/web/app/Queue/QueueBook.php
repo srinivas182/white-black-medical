@@ -28,7 +28,8 @@ final readonly class QueueBook
     /** Called by the diary at each step. Without the module nothing happens. */
     public function follow(Visit $visit, Country $country, bool $byPatient): void
     {
-        if (! $this->isOpen()) {
+        // Who is at home has no place in the waiting room and no number on its screen.
+        if (! $this->isOpen() || $visit->service->kind === 'video') {
             return;
         }
 

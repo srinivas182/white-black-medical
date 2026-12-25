@@ -3,7 +3,7 @@
   { "key": "diary", "title": "Diary", "what": "Book visits, rooms, waiting list and reminders.", "built": true, "always": false, "price": 14900 },
   { "key": "online", "title": "Online payment", "what": "A link and a code to pay. The money goes straight to your own account.", "built": true, "always": false, "price": 9900 },
   { "key": "queue", "title": "Check-in and queue", "what": "Queue numbers on the screen and on the phone, urgent people first.", "built": true, "always": false, "price": 9900 },
-  { "key": "video", "title": "Video visits", "what": "See patients who are far away.", "built": false, "always": false, "price": 0 },
+  { "key": "video", "title": "Online visits", "what": "Waiting room, video, voice and chat with photos.", "built": true, "always": false, "price": 14900 },
   { "key": "claims", "title": "Medical aid claims", "what": "Send claims and follow what is paid.", "built": false, "always": false, "price": 0 },
   { "key": "store", "title": "Equipment store", "what": "Buy equipment straight from vendors.", "built": false, "always": false, "price": 0 }
 ]

@@ -1,5 +1,6 @@
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
+import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
@@ -31,13 +32,14 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
     /** What waits for this person under Safety. */ safety?: number;
+    /** Patients in the online waiting room. */ online?: number;
     /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[];
     hasPrices: boolean;
     hasAddress: boolean;
@@ -83,7 +85,7 @@ export interface BillForm {
 }
 export interface NewBill { key: string; payer: Payer; doctor: string; lines: { service: string; quantity: number }[]; discount: string; reason: string; bill_to: string; /** The total on the screen, in cents. */ expected: number; /** The visit this bill is for. */ visit?: string }
 
-export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null; /** Booked by the patient. */ online?: boolean; /** Nobody at the desk has seen who it is. */ unchecked?: boolean }
+export interface VisitLine { id: string; patient: string; patientId: string; person: string; personId: string; service: string; room: string | null; day: string; time: string; until: string; minutes: number; state: VisitState; since: string | null; /** Booked by the patient. */ online?: boolean; /** The patient stays at home. */ video?: boolean; /** Nobody at the desk has seen who it is. */ unchecked?: boolean }
 export type VisitStep = Exclude<VisitState, 'cancelled'>;
 export interface VisitFile extends VisitLine { serviceId: string; roomId: string | null; reason: string | null; cancelledBecause: string | null; phone: string | null; arrivedAt: string | null; insideAt: string | null; doneAt: string | null; bill: string | null; next: VisitStep[] }
 export interface DiaryDay {
@@ -129,7 +131,7 @@ export interface WalkIn { key: string; service: string; person: string; urgency:
 export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | null; maybe: Double[] }
 
 /** A visit of the family, in the patient app. */
-export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean }
+export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean; /** Seen from home. */ video?: boolean }
 export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; /** From the passport, to start the form with. */ own?: { medicines: string; allergies: string } | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
 export interface NewRecord { who: string; kind: 'medicine' | 'allergy'; name: string; how?: string; since?: string; from?: string; what?: string }
@@ -239,6 +241,21 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         stopMedicine: (id: string, who: string, stopped: boolean) => call<PassportPage>('POST', `/me/passport/records/${id}/stop`, { who, stopped }),
         removeRecord: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/records/${id}`, { who }),
         /** The form holds who, kind, title, day and picture. A photo on a slow line needs more time. */
+        /** The online visit, on the side of the patient. */
+        myRoom: (link: string, id: string) => call<{ room: MyRoom }>('GET', `/me/visits/${link}/${id}/online/now`),
+        agreeOnline: (link: string, id: string, said: { version: number; agree: boolean; want: Want | ''; place: string; reach: string }) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/agree`, said),
+        sayMine: (link: string, id: string, form: FormData) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/lines`, form, 90_000),
+        photoMine: (link: string, id: string, line: string) => call<{ picture: string }>('GET', `/me/visits/${link}/${id}/online/lines/${line}`, undefined, 45_000),
+        /** A link for the browser of the phone. It works once, for two minutes. */
+        myCall: (link: string, id: string) => call<{ link: string }>('POST', `/me/visits/${link}/${id}/online/door`, {}),
+        onlineVisits: (centre: string) => call<OnlinePage & { mayHold: boolean }>('GET', `/centres/${centre}/online`),
+        room: (centre: string, visit: string) => call<{ room: CareRoom }>('GET', `/centres/${centre}/visits/${visit}/online/now`),
+        letIn: (centre: string, visit: string) => call<{ room: CareRoom }>('POST', `/centres/${centre}/visits/${visit}/online/admit`, {}),
+        sendOnlineLink: (centre: string, visit: string) => call<{ message: Message }>('POST', `/centres/${centre}/visits/${visit}/online/invite`, {}),
+        say: (centre: string, visit: string, form: FormData) => call<{ room: CareRoom }>('POST', `/centres/${centre}/visits/${visit}/online/lines`, form, 90_000),
+        roomPhoto: (centre: string, visit: string, line: string) => call<{ picture: string }>('GET', `/centres/${centre}/visits/${visit}/online/lines/${line}`, undefined, 45_000),
+        roomCall: (centre: string, visit: string) => call<{ link: string }>('POST', `/centres/${centre}/visits/${visit}/online/door`, {}),
+        endOnline: (centre: string, visit: string, end: { ended: EndsAs | ''; known: KnowsBy | null; used: UsedWay | null }) => call<{ room: CareRoom; message: Message }>('POST', `/centres/${centre}/visits/${visit}/online/finish`, end),
         addPaper: (form: FormData) => call<PassportPage>('POST', '/me/passport/papers', form, 90_000),
         paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),

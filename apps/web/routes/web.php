@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CallController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BuyingController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
+use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\SafetyController as CentreSafety;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
@@ -46,6 +48,7 @@ use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
+use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
@@ -60,6 +63,7 @@ use App\Http\Controllers\Vendor\ProductsController;
 use App\Http\Controllers\Vendor\RecallsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ShopController;
+use App\Http\Middleware\CallPage;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
@@ -67,6 +71,15 @@ use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
+
+// A call that a phone app opens in the browser of the phone. The link itself is the key, once.
+Route::get('/call/enter/{code}', [CallController::class, 'enter'])->where('code', '[0-9a-f]{48}')->middleware('throttle:30,1')->name('call.enter');
+Route::middleware('throttle:call-notes')->group(function (): void {
+    Route::get('/call', [CallController::class, 'show'])->middleware(CallPage::class)->name('call');
+    Route::post('/call/ticket', [CallController::class, 'ticket']);
+    Route::post('/call/dropped', [CallController::class, 'dropped']);
+    Route::post('/call/notes', [CallController::class, 'notes']);
+});
 
 Route::redirect('/', '/start');
 
@@ -121,6 +134,17 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/cancel', [VisitsController::class, 'cancel']);
             Route::put('/form', [VisitsController::class, 'fill']);
             Route::post('/arrive', [VisitsController::class, 'arrive'])->middleware('throttle:connect');
+            Route::get('/online', [PatientRoomPages::class, 'show'])->middleware(CallPage::class)->name('me.online');
+            Route::whereUuid('line')->prefix('/online')->middleware('throttle:room')->group(function (): void {
+                Route::get('/now', [PatientRoomPages::class, 'now']);
+                Route::post('/agree', [PatientRoomPages::class, 'agree']);
+                Route::post('/lines', [PatientRoomPages::class, 'say']);
+                Route::get('/lines/{line}', [PatientRoomPages::class, 'picture']);
+                Route::post('/ticket', [PatientRoomPages::class, 'ticket']);
+                Route::post('/dropped', [PatientRoomPages::class, 'dropped']);
+                Route::post('/notes', [PatientRoomPages::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
+                Route::post('/door', [PatientRoomPages::class, 'door']);
+            });
         });
         Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
         Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
@@ -238,6 +262,20 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::post('/visits/{visit}/offer/{waiting}', [DiaryController::class, 'offer'])->whereUuid(['visit', 'waiting']);
+            Route::get('/online', [CentreRooms::class, 'index'])->name('online');
+            Route::get('/visits/{visit}/online', [CentreRooms::class, 'show'])->whereUuid('visit')->middleware(CallPage::class)->name('room');
+            Route::whereUuid(['visit', 'line'])->prefix('/visits/{visit}/online')->middleware('throttle:room')->group(function (): void {
+                Route::get('/now', [CentreRooms::class, 'now']);
+                Route::post('/admit', [CentreRooms::class, 'admit']);
+                Route::post('/finish', [CentreRooms::class, 'finish']);
+                Route::post('/invite', [CentreRooms::class, 'invite']);
+                Route::post('/lines', [CentreRooms::class, 'say']);
+                Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/ticket', [CentreRooms::class, 'ticket']);
+                Route::post('/dropped', [CentreRooms::class, 'dropped']);
+                Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
+                Route::post('/door', [CentreRooms::class, 'door']);
+            });
             Route::get('/queue', [QueueController::class, 'index'])->name('queue');
             Route::post('/queue/screens', [QueueController::class, 'connect'])->middleware('throttle:20,1');
             Route::delete('/queue/screens/{screen}', [QueueController::class, 'endScreen'])->whereUuid('screen');

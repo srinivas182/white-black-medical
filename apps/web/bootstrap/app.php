@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (Refusal $refusal, Request $request) {
             $message = ['kind' => 'stopped', 'title' => 'Not done yet', 'text' => $refusal->getMessage()];
 
-            return $request->is('api/*') ? response()->json(['message' => $message], 409) : back()->with('message', $message);
+            return $request->is('api/*') || $request->wantsJson() ? response()->json(['message' => $message], 409) : back()->with('message', $message);
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

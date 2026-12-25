@@ -4,13 +4,33 @@
     "title": "SMS",
     "what": "Reaches every phone, also without internet. Used for sign-in codes, and when WhatsApp does not arrive.",
     "services": [
-      { "key": "bulksms", "title": "BulkSMS", "fields": [
-        { "key": "id", "label": "Token ID", "secret": false },
-        { "key": "secret", "label": "Token secret", "secret": true }
-      ] },
-      { "key": "clickatell", "title": "Clickatell", "fields": [
-        { "key": "api_key", "label": "API key", "secret": true }
-      ] }
+      {
+        "key": "bulksms",
+        "title": "BulkSMS",
+        "fields": [
+          {
+            "key": "id",
+            "label": "Token ID",
+            "secret": false
+          },
+          {
+            "key": "secret",
+            "label": "Token secret",
+            "secret": true
+          }
+        ]
+      },
+      {
+        "key": "clickatell",
+        "title": "Clickatell",
+        "fields": [
+          {
+            "key": "api_key",
+            "label": "API key",
+            "secret": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -18,11 +38,27 @@
     "title": "WhatsApp",
     "what": "Your own WhatsApp Business number. Meta must approve each text first.",
     "services": [
-      { "key": "whatsapp_cloud", "title": "WhatsApp from Meta", "fields": [
-        { "key": "phone_number_id", "label": "Phone number ID", "secret": false },
-        { "key": "token", "label": "Access token", "secret": true },
-        { "key": "app_secret", "label": "App secret", "secret": true }
-      ] }
+      {
+        "key": "whatsapp_cloud",
+        "title": "WhatsApp from Meta",
+        "fields": [
+          {
+            "key": "phone_number_id",
+            "label": "Phone number ID",
+            "secret": false
+          },
+          {
+            "key": "token",
+            "label": "Access token",
+            "secret": true
+          },
+          {
+            "key": "app_secret",
+            "label": "App secret",
+            "secret": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -30,13 +66,37 @@
     "title": "Email",
     "what": "Any mailbox that can send by SMTP.",
     "services": [
-      { "key": "smtp", "title": "Mailbox (SMTP)", "fields": [
-        { "key": "host", "label": "Server", "secret": false },
-        { "key": "port", "label": "Port, 465 or 587", "secret": false },
-        { "key": "user", "label": "User name", "secret": false },
-        { "key": "password", "label": "Password", "secret": true },
-        { "key": "from", "label": "Sender address", "secret": false }
-      ] }
+      {
+        "key": "smtp",
+        "title": "Mailbox (SMTP)",
+        "fields": [
+          {
+            "key": "host",
+            "label": "Server",
+            "secret": false
+          },
+          {
+            "key": "port",
+            "label": "Port, 465 or 587",
+            "secret": false
+          },
+          {
+            "key": "user",
+            "label": "User name",
+            "secret": false
+          },
+          {
+            "key": "password",
+            "label": "Password",
+            "secret": true
+          },
+          {
+            "key": "from",
+            "label": "Sender address",
+            "secret": false
+          }
+        ]
+      }
     ]
   },
   {
@@ -45,11 +105,56 @@
     "what": "Patients pay a bill on their phone. The money goes straight to your own account at the service. We never hold it and take nothing from it.",
     "centreOnly": true,
     "services": [
-      { "key": "paystack", "title": "Paystack", "fields": [
-        { "key": "secret_key", "label": "Secret key", "secret": true },
-        { "key": "email", "label": "Email of the centre for receipts", "secret": false },
-        { "key": "signing_secret", "label": "Signing secret for webhooks, if you have one", "secret": true, "optional": true }
-      ] }
+      {
+        "key": "paystack",
+        "title": "Paystack",
+        "fields": [
+          {
+            "key": "secret_key",
+            "label": "Secret key",
+            "secret": true
+          },
+          {
+            "key": "email",
+            "label": "Email of the centre for receipts",
+            "secret": false
+          },
+          {
+            "key": "signing_secret",
+            "label": "Signing secret for webhooks, if you have one",
+            "secret": true,
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "call",
+    "title": "Video and voice calls",
+    "what": "Carries the calls of online visits. Picture and sound are locked, so the service cannot see or hear them. Without it, waiting room and chat still work.",
+    "services": [
+      {
+        "key": "livekit",
+        "title": "LiveKit",
+        "fields": [
+          {
+            "key": "url",
+            "label": "Address, begins with wss://",
+            "secret": false
+          },
+          {
+            "key": "api_key",
+            "label": "API key",
+            "secret": false
+          },
+          {
+            "key": "api_secret",
+            "label": "API secret",
+            "secret": true
+          }
+        ]
+      }
     ]
   }
 ]
