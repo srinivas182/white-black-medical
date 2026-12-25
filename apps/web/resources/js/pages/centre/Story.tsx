@@ -1,7 +1,7 @@
 import { farNow, type StoryPage } from '@bwm/domain/note';
 import type { Entry } from '@bwm/domain/passport';
-import { router } from '@inertiajs/react';
-import { BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Info, NotebookPen, Pencil, ScrollText, ShieldAlert, Siren, Stethoscope, TriangleAlert } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { BadgeCheck, BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Hourglass, Info, NotebookPen, Pencil, ScrollText, ShieldAlert, Signature, Siren, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { HealthLines } from '@/kit/Health';
@@ -10,9 +10,31 @@ import { NoteForm } from '@/kit/NoteForm';
 import type { CentreFrame } from '@/kit/page';
 import { Parts, Story as Lines, Trends } from '@/kit/passport';
 import { Tiles } from '@/kit/Tiles';
-import { Button, Card, Pill } from '@/kit/ui';
+import { Button, Card, Field, Pill } from '@/kit/ui';
 
 const when = (at: string) => (at.length > 10 ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : day(at));
+
+/** The doctor reads it, and signs it too or sends it back. */
+function Second({ e, base }: { e: Entry; base: string }) {
+    const c = e.note!.check!;
+    const form = useForm({ agree: true, words: '' });
+    const answer = (agree: boolean) => { form.transform((d) => ({ ...d, agree })); form.post(`${base}/notes/${e.id}/check`, { preserveScroll: true, preserveState: 'errors' }); };
+    const look = { waits: ['day', Hourglass, 'Waits for a doctor'], agreed: ['money', BadgeCheck, `Signed by ${c.doctor} too`], change: ['store', Undo2, `${c.doctor} asks for a change`] } as const;
+    const [area, Icon, words] = look[c.state];
+    return (
+        <div data-area={area} className="grid gap-2 rounded-2xl bg-k-tint p-3.5">
+            <p className="flex items-start gap-2"><Icon size={20} aria-hidden className="mt-0.5 shrink-0 text-k-ink" /><span className="min-w-0 break-words"><b>{words}</b>{c.at && <span className="block text-mute">{when(c.at)}</span>}</span></p>
+            {c.question && <p className="break-words"><b>Question:</b> {c.question}</p>}
+            {c.answer && <p className="break-words"><b>Answer:</b> {c.answer}</p>}
+            {c.mayAnswer && (
+                <form noValidate className="grid gap-2.5" onSubmit={(ev) => { ev.preventDefault(); answer(true); }}>
+                    <Field label="Your words" unit="needed when you send it back" htmlFor={`check-${e.id}`} error={form.errors.words}><input id={`check-${e.id}`} autoComplete="off" maxLength={500} value={form.data.words} onChange={(ev) => { form.setData('words', ev.target.value); form.clearErrors(); }} /></Field>
+                    <div className="flex flex-wrap gap-2.5"><Button quiet icon={Undo2} disabled={form.processing} onClick={() => answer(false)}>Send it back</Button><Button type="submit" icon={Signature} className="flex-1 sm:flex-none" disabled={form.processing}>Sign it too</Button></div>
+                </form>
+            )}
+        </div>
+    );
+}
 
 /** Below a note: who reads it, the older versions, and what the writer can do. */
 function UnderNote({ e, base, onCorrect }: { e: Entry; base: string; onCorrect: (e: Entry) => void }) {
@@ -21,6 +43,7 @@ function UnderNote({ e, base, onCorrect }: { e: Entry; base: string; onCorrect: 
     if (!n || n.locked) return null;
     return (
         <div className="mt-3 grid gap-2.5">
+            {n.check && <Second e={e} base={base} />}
             <p className="flex flex-wrap gap-1.5">{n.closed && <Pill area="control" icon={EyeOff}>Only you</Pill>}{n.open && <Pill area="money" icon={Eye}>The patient can read it</Pill>}</p>
             {n.late && <p><b>Written later,</b> on {when(n.signed)}: {n.late}</p>}
             {n.older[0] && <p><b>Corrected</b> on {when(n.signed)}: {n.older[0].why}</p>}
@@ -35,10 +58,10 @@ function UnderNote({ e, base, onCorrect }: { e: Entry; base: string; onCorrect: 
 }
 
 /** Everything about the care of one patient, and the note next to it. */
-export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, ...frame }: CentreFrame & StoryPage) {
-    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared };
+export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, ...frame }: CentreFrame & StoryPage) {
+    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second };
     const base = `/centre/patients/${patient.id}`;
-    const [form, setForm] = useState<'none' | 'new' | Entry>(draft || visit?.state === 'inside' ? 'new' : 'none');
+    const [form, setForm] = useState<'none' | 'new' | Entry>(draft || help?.mine || new URLSearchParams(window.location.search).has('listen') || visit?.state === 'inside' ? 'new' : 'none');
     const far = farNow(entries, levels.on);
     const notes = entries.filter((e) => e.kind === 'note');
     const visits = entries.filter((e) => e.kind === 'visit');

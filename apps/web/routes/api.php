@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
@@ -166,6 +167,13 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/check', [PatientsController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [PatientsController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::whereUuid(['patient', 'help', 'note'])->prefix('/patients/{patient}')->group(function (): void {
+                Route::post('/note-help', [NoteHelpController::class, 'start'])->middleware('throttle:note-help');
+                Route::get('/note-help/{help}', [NoteHelpController::class, 'show']);
+                Route::post('/note-help/{help}/take', [NoteHelpController::class, 'take']);
+                Route::delete('/note-help/{help}', [NoteHelpController::class, 'destroy']);
+                Route::post('/notes/{note}/check', [NoteHelpController::class, 'answerInApp']);
+            });
             Route::put('/patients/{patient}/note/draft', [NotesController::class, 'draft'])->whereUuid('patient');
             Route::post('/patients/{patient}/notes', [NotesController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/notes/{note}/correct', [NotesController::class, 'correct'])->whereUuid(['patient', 'note']);

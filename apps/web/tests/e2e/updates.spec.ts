@@ -4,8 +4,8 @@ import { done, looksRight, menu, number, setUpSecondStep, signIn } from './peopl
 
 const artisan = (...words: string[]) => execFileSync('php', ['artisan', ...words]);
 const php = (code: string) => artisan('tinker', '--execute', code);
-/** Only this one: other tests may have other updates out at the same time. */
-const forget = () => php(`foreach (['updates' => 'key', 'update_counts' => 'update_key', 'update_errors' => 'update_key', 'update_voices' => 'update_key'] as $t => $key) { DB::table($t)->where($key, 'day-list')->delete(); }`);
+/** This test runs alone, after all others: only three updates may be out at the same time. */
+const forget = () => php(`foreach (['updates', 'update_counts', 'update_errors', 'update_voices'] as $t) { DB::table($t)->delete(); }`);
 /** An update counts for the whole program, so this runs once and looks at all sizes itself. */
 const sizes = { computer: { width: 1440, height: 900 }, phone: { width: 390, height: 844 }, small: { width: 340, height: 640 } };
 async function everySize(page: Page, name: string) {
@@ -18,7 +18,6 @@ async function everySize(page: Page, name: string) {
 const used = (on: number, errors: number, off: number) => php(`$u = App\\Updates\\Update::query()->where('key', 'day-list')->sole(); foreach ([[true, ${on}, ${errors}], [false, ${off}, 3]] as [$with, $pages, $bad]) { foreach ([0, 24, 48] as $h) { DB::table('update_counts')->upsert([['update_key' => $u->key, 'step' => $u->step, 'hour' => now()->subHours($h)->startOfHour(), 'with_it' => $with, 'pages' => intdiv($pages, 3), 'errors' => $h === 0 ? $bad : 0, 'slow' => 0]], ['update_key', 'step', 'hour', 'with_it']); } }`);
 
 test('a new function goes to one centre, on in a wave, and back by itself when it makes errors', async ({ page, browser }) => {
-    test.skip(test.info().project.name !== 'computer', 'One update for the whole program: it looks at all sizes itself.');
     test.setTimeout(300_000);
     forget();
     const [boss, owner] = [number(), number()];

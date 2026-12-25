@@ -12,6 +12,7 @@ use App\Calls\OnlineReport;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Look\Looks;
+use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
@@ -68,6 +69,8 @@ final readonly class CentreHome
             'patients' => Patient::query()->count(),
             'visitsToday' => $me->may(Ability::SeeDiary) ? $this->visitsToday() : null,
             'drafts' => $me->may(Ability::WriteNotes) ? $this->drafts($me) : [],
+            // Notes that a doctor has to sign, or that a doctor sent back.
+            'checks' => $me->may(Ability::WriteNotes) ? app(SecondSignature::class)->waiting($me) : [],
             'hasAddress' => BillSettings::current()->address !== null,
             'hasPrices' => ServicePrice::query()->exists(),
             'week' => $seesActivity ? $this->report->perDay(7) : null,

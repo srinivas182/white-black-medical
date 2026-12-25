@@ -76,7 +76,7 @@ final class VisitPackagesController extends CentreController
     }
 
     /** The same for the care app. */
-    public function takeInApp(Request $request, string $visit, PackageDesk $desk, PackageReport $report): JsonResponse
+    public function takeInApp(Request $request, string $centre, string $visit, PackageDesk $desk, PackageReport $report): JsonResponse
     {
         $this->taken($request, $visit, $desk);
 

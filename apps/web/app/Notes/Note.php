@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $late
  * @property ?string $corrects_id
  * @property ?string $why
+ * @property bool $helped A computer wrote the first draft
  * @property Carbon $created_at
  * @property StaffMember $person
  */
@@ -34,13 +35,13 @@ final class Note extends Model
 
     public const null UPDATED_AT = null;
 
-    protected $fillable = ['patient_id', 'visit_id', 'written_by', 'body', 'closed', 'about_day', 'late', 'corrects_id', 'why', 'key'];
+    protected $fillable = ['patient_id', 'visit_id', 'written_by', 'body', 'closed', 'about_day', 'late', 'corrects_id', 'why', 'key', 'helped'];
 
-    protected $attributes = ['visit_id' => null, 'late' => null, 'corrects_id' => null, 'why' => null];
+    protected $attributes = ['visit_id' => null, 'late' => null, 'corrects_id' => null, 'why' => null, 'helped' => false];
 
     protected function casts(): array
     {
-        return ['body' => LockedByCentre::class, 'late' => LockedByCentre::class, 'why' => LockedByCentre::class, 'closed' => 'boolean'];
+        return ['body' => LockedByCentre::class, 'late' => LockedByCentre::class, 'why' => LockedByCentre::class, 'closed' => 'boolean', 'helped' => 'boolean'];
     }
 
     /** @return BelongsTo<StaffMember, $this> */

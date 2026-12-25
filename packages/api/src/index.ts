@@ -1,3 +1,4 @@
+import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
@@ -43,7 +44,7 @@ export interface CentreHome {
     /** What waits for this person under Safety. */ safety?: number;
     /** Questions of pharmacies. */ asks?: number;
     /** Patients in the online waiting room. */ online?: number;
-    /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[];
+    /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[]; /** Notes that a doctor has to sign, or that a doctor sent back. */ checks?: WaitingCheck[];
     hasPrices: boolean;
     hasAddress: boolean;
     week: { labels: string[]; values: number[] } | null;
@@ -287,7 +288,12 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         /** The own story of a patient, with what is shared. For people who write notes. */
         story: (centre: string, patient: string) => call<StoryPage>('GET', `/centres/${centre}/patients/${patient}/story`),
         keepNote: (centre: string, patient: string, body: NoteBody) => call<{ ok: true }>('PUT', `/centres/${centre}/patients/${patient}/note/draft`, { body }),
-        signNote: (centre: string, patient: string, note: { key: string; body: NoteBody; closed: boolean; open: boolean }) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/notes`, note),
+        signNote: (centre: string, patient: string, note: { key: string; body: NoteBody; closed: boolean; open: boolean; /** The draft that went into it. */ help?: string; /** Who signs too, for a clinical associate. */ doctor?: string; question?: string; urgent?: boolean }) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/notes`, note),
+        startNoteHelp: (centre: string, patient: string, said: { way: HelpWay; yes: string; words: string; key: string }) => call<{ help: Help }>('POST', `/centres/${centre}/patients/${patient}/note-help`, said),
+        noteHelp: (centre: string, patient: string, id: string) => call<{ help: Help }>('GET', `/centres/${centre}/patients/${patient}/note-help/${id}`),
+        takeNoteHelp: (centre: string, patient: string, id: string, lines: number[]) => call<{ body: NoteBody }>('POST', `/centres/${centre}/patients/${patient}/note-help/${id}/take`, { lines }),
+        dropNoteHelp: (centre: string, patient: string, id: string) => call<{ ok: true }>('DELETE', `/centres/${centre}/patients/${patient}/note-help/${id}`),
+        checkNote: (centre: string, patient: string, note: string, agree: boolean, words: string) => call<{ agreed: boolean }>('POST', `/centres/${centre}/patients/${patient}/notes/${note}/check`, { agree, words }),
         openNote: (centre: string, patient: string, id: string, open: boolean) => call<{ open: boolean }>('PUT', `/centres/${centre}/patients/${patient}/notes/${id}/open`, { open }),
         sharedPassport: (centre: string, patient: string) => call<SharedPassport>('GET', `/centres/${centre}/patients/${patient}/passport`),
         askPassport: (centre: string, patient: string, reason: ShareReason) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/passport/ask`, { reason }),

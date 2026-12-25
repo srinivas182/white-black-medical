@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * Lines of a story in one shape: for the patient, for a doctor with a yes, and for the own care team. Runs inside the centre.
  *
- * @phpstan-type Entry array{id: string, kind: string, at: string, title: string, text: ?string, values: ?object, items: list<array{name: string, count: int, batch: string}>, by: ?string, centre: ?string, corrected: bool, visit: ?array{link: string, id: string}, ended: ?string, parts?: list<array{key: string, title: string, text: string}>, note?: array<string, mixed>, points?: object}
+ * @phpstan-type Entry array{id: string, kind: string, at: string, title: string, text: ?string, values: ?object, items: list<array{name: string, count: int, batch: string}>, by: ?string, centre: ?string, corrected: bool, visit: ?array{link: string, id: string}, ended: ?string, parts?: list<array{key: string, title: string, text: string}>, note?: array<string, mixed>, helped?: bool, points?: object}
  */
 final readonly class StoryLines
 {

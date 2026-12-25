@@ -217,5 +217,11 @@
         ]
       }
     ]
+  },
+  {
+    "kind": "notes",
+    "title": "Drafts of notes (AI)",
+    "what": "Turns speech into a draft of a note. It gets the sound, and no name or file number from us. First decide where it may process health data. No service is chosen yet.",
+    "services": []
   }
 ]

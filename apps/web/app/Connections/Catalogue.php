@@ -13,6 +13,7 @@ use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
 use App\Connections\Services\TestCalls;
 use App\Connections\Services\TestMedicines;
+use App\Connections\Services\TestNotes;
 use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestService;
 use App\Connections\Services\TestSignatures;
@@ -39,7 +40,8 @@ final class Catalogue
     {
         /** @var list<Kind> $kinds */
         $kinds = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        $this->kinds = array_map(fn (array $k): array => [...$k, 'services' => $demo ? [...$k['services'], self::TEST] : $k['services']], $kinds);
+        // A kind without any service has no card yet.
+        $this->kinds = array_values(array_filter(array_map(fn (array $k): array => [...$k, 'services' => $demo ? [...$k['services'], self::TEST] : $k['services']], $kinds), fn (array $k): bool => $k['services'] !== []));
     }
 
     /**
@@ -100,6 +102,12 @@ final class Catalogue
             $key === 'cds' => app(CdsHooks::class),
             default => throw new Refusal('This service cannot be connected.'),
         };
+    }
+
+    /** No real service is chosen: the owner decides first where health data may go. */
+    public function notes(string $key): NoteService
+    {
+        return $key === 'test' && $this->demo ? new TestNotes : throw new Refusal('This service cannot be connected.');
     }
 
     public function service(string $key): MessageService

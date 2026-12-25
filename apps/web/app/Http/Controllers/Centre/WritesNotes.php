@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Country\Country;
 use App\Http\Requests\NoteRequest;
+use App\NoteHelp\NoteHelper;
+use App\NoteHelp\SecondSignature;
 use App\Notes\NoteBook;
 use App\Patients\Patient;
 use Illuminate\Http\Request;
@@ -32,7 +34,19 @@ trait WritesNotes
         $this->must('body', $request->body() !== [], 'Write at least one part.');
         $this->must('day', $day <= $today && $day >= $found->birth_date, 'The day of care cannot be in the future.');
         $this->must('late', $day === $today || $late !== '', 'Say why you write it later. It stands next to the note.');
-        $book->sign($found, $request->body(), $request->boolean('closed'), $request->boolean('open'), $day, $late, $this->keyOf($request), $country, $this->me($request));
+        [$me, $second, $helper] = [$this->me($request), app(SecondSignature::class), app(NoteHelper::class)];
+        $needs = $second->needs($me, $this->centre($request));
+        $this->must('doctor', ! $needs || $request->filled('doctor'), 'Choose the doctor who signs it too. No such question here? Then sign on the website.');
+        $this->must('closed', ! $needs || ! $request->boolean('closed'), 'A doctor has to read this note, so it cannot be private.');
+        $help = $request->string('help')->toString() ?: null;
+        $note = $book->sign($found, $request->body(), $request->boolean('closed'), $request->boolean('open'), $day, $late, $this->keyOf($request), $country, $me, $helper->wasTaken($help, $found, $me));
+
+        if ($note === null) {
+            return;
+        }
+
+        $help === null || $helper->signed($help, $note, $found, $me);
+        $needs && $second->ask($note, $request->string('doctor')->toString(), $request->string('question')->squish()->toString(), $request->boolean('urgent'), $found, $this->centre($request), $me);
     }
 
     protected function correctNote(NoteRequest $request, string $patient, string $note, NoteBook $book): void
@@ -41,7 +55,9 @@ trait WritesNotes
         $why = $request->string('why')->squish()->toString();
         $this->must('body', $request->body() !== [], 'Write at least one part. A signed note cannot be emptied.');
         $this->must('why', $why !== '', 'Say what was wrong. It stands next to the old version.');
-        $book->correct($note, Patient::query()->findOrFail($patient), $request->body(), $why, $this->keyOf($request), $this->me($request));
+        $found = Patient::query()->findOrFail($patient);
+        $new = $book->correct($note, $found, $request->body(), $why, $this->keyOf($request), $this->me($request));
+        $new === null || app(SecondSignature::class)->again($note, $new, $found, $this->centre($request), $this->me($request));
     }
 
     protected function openNote(Request $request, string $patient, string $note, NoteBook $book): bool

@@ -8,7 +8,9 @@ use App\Care\CareBook;
 use App\Care\StoryLines;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\NoteHelp\SecondSignature;
 use App\Patients\Patient;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,14 +22,15 @@ final readonly class NoteReport
 {
     private const int MOST = 100;
 
-    public function __construct(private NoteRules $rules, private StoryLines $lines) {}
+    public function __construct(private NoteRules $rules, private StoryLines $lines, private SecondSignature $second) {}
 
     /** @return list<Entry> */
     public function forTeam(Patient $patient, Centre $centre, string $name, StaffMember $me): array
     {
         [$notes, $newest, $open] = $this->notes(CareBook::files($patient));
+        $checks = $this->second->of(array_values(array_map(strval(...), $notes->keys()->all())), $me, fn (Carbon $at): string => $this->lines->here($at, $centre));
 
-        return array_values($newest->map(function (Note $n) use ($notes, $open, $centre, $name, $me): array {
+        return array_values($newest->map(function (Note $n) use ($notes, $open, $centre, $name, $me, $checks): array {
             $reads = $n->isReadableBy($me);
             $older = [];
 
@@ -37,7 +40,7 @@ final readonly class NoteReport
 
             return [
                 ...$this->line($n, $notes, $centre, $name, $reads ? $this->rules->parts($n->body) : []),
-                'note' => ['mine' => $n->written_by === $me->id, 'closed' => $n->closed, 'locked' => ! $reads, 'open' => $open[$n->id] ?? false, 'late' => $reads ? $n->late : null, 'signed' => $this->lines->here($n->created_at, $centre), 'older' => $older],
+                'note' => ['mine' => $n->written_by === $me->id, 'closed' => $n->closed, 'locked' => ! $reads, 'open' => $open[$n->id] ?? false, 'late' => $reads ? $n->late : null, 'signed' => $this->lines->here($n->created_at, $centre), 'older' => $older, 'check' => $reads ? ($checks[$n->id] ?? null) : null],
             ];
         })->all());
     }
@@ -82,6 +85,6 @@ final readonly class NoteReport
         // Written later: it stands at the day of care, without a time that nobody knows.
         $at = $n->late === null ? $this->lines->here($first->created_at, $centre) : $n->about_day;
 
-        return [...$this->lines->entry($n->id, 'note', $at, 'Note', by: $n->person->name, centre: $name, corrected: $n->corrects_id !== null), 'parts' => $parts];
+        return [...$this->lines->entry($n->id, 'note', $at, 'Note', by: $n->person->name, centre: $name, corrected: $n->corrects_id !== null), 'parts' => $parts, 'helped' => $n->helped];
     }
 }

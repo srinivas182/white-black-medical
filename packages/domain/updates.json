@@ -22,6 +22,17 @@
       "words": "Patients pay for some visits at once, for example 5, at the normal price.",
       "back": "No new packages can be sold. What patients have bought can still be used, or given back.",
       "law": "A health lawyer has said in writing that a practice may sell its own visits ahead: Medical Schemes Act section 20, Consumer Protection Act sections 63 to 65, and the rules of the HPCSA on fees. The accountant has said when VAT is due."
+    },
+    {
+      "key": "note-tools", "title": "Note templates and the doctor's signature", "since": "2027.2", "care": true, "where": "/centre", "for": "notes",
+      "words": "Words to think of for each kind of visit. And a note of a clinical associate goes to a doctor, who signs it too or asks for a change.",
+      "back": "Notes are signed by one person again. Signatures that were given stay, and notes that wait can still be signed."
+    },
+    {
+      "key": "ai-notes", "title": "Speak, and get a draft of the note", "since": "2027.2", "care": true, "where": "/centre/note-help", "for": "notes",
+      "words": "A computer turns what you say into a draft. You check it line by line and sign.",
+      "back": "Notes are typed again. Signed notes stay. Drafts that nobody signed are deleted after a day.",
+      "law": "The owner has decided in writing where the AI service may process health data. SAHPRA or a lawyer has said in writing whether this is a medical device, because its paper MD08 names AI scribes as one. A doctor has tried it with this service."
     }
   ]
 }

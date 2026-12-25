@@ -55,6 +55,7 @@ export function StoryLine({ e, mine, paper, children }: { e: Entry; mine: boolea
             {!!wrong && <T look="strong" accessibilityRole="alert">{wrong}</T>}
             {e.kind === 'paper' && <Button quiet busy={opening} label={picture ? `Close ${e.title}` : `Open ${e.title}`} onPress={() => (picture ? setPicture(null) : void open())} />}
             {e.note?.locked ? <T>A private note. Only {e.by} can read it.</T> : (e.parts ?? []).map((p) => <View key={p.key} style={p.key === 'advice' ? { backgroundColor: areas.day.tint, borderRadius: 16, padding: 12 } : undefined}><T look="strong">{p.title}</T><T>{p.text}</T></View>)}
+            {e.helped && <T look="mute">{`A computer wrote the first draft. ${e.by} checked and signed it.`}</T>}
             {children}
         </View>
     );

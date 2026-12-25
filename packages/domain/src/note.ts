@@ -1,4 +1,5 @@
 import book from '../note.json';
+import type { HelpOffer, NoteTemplate } from './ai-note';
 import type { Entry, OwnAllergy, OwnMedicine } from './passport';
 import type { SharePart } from './share';
 import type { Health } from './visit';
@@ -12,6 +13,7 @@ export const longestPart = book.longest;
 export interface StoryPage {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean }; today: string;
     visit: { id: string; state: string } | null; next: { at: string; what: string; who: string } | null; told: Health | null; urgent: { urgency: 'soon' | 'now'; because: string | null } | null;
+    /** A computer can write a draft. Null: not here. */ help?: HelpOffer | null; templates?: NoteTemplate[]; /** A doctor has to sign too. */ second?: { doctors: { id: string; name: string }[] } | null;
     levels: { on: boolean; test: boolean; words: Record<string, string> }; draft: { body: NoteBody; at: string } | null; /** This role starts with a private note. */ closedFirst: boolean;
     entries: Entry[]; more: boolean; /** Only while the patient shares it. */ shared: { shows: SharePart[]; until: string | null; medicines: OwnMedicine[]; allergies: OwnAllergy[] } | null;
 }

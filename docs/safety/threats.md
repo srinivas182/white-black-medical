@@ -206,3 +206,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 200 | Somebody of the family sees visits of another person through a package | One named patient, and only with a file that is fully open | Built, tested |
 | 201 | A clerk writes down money given back and keeps it | Stands with name in the log and in the cash-up of the drawer | Partly: the patient is not told by itself |
 | 202 | More goes back than was paid | Never more than what is left at the price paid, to the cent, with VAT | Built, tested |
+| 203 | The microphone listens without a yes | It opens only after a tap on who said yes, on a page loaded for it. The browser shows it too | Built, tested. Whether the patient was really asked, only the people in the room know |
+| 204 | Sound of a visit is stolen | Never on the disk of the device, locked on our side for seconds, deleted after the first try, also when it fails. Leftovers after one hour | Built, tested |
+| 205 | The service learns who the patient is | No name or number from us. Typed names, ID and phone numbers are taken out | Partly: a voice, and a name that is spoken, stay in the sound |
+| 206 | The computer invents, and nobody notices | Each line needs a source. Without one, or with another number or "no", it is not ticked | Built, tested for English |
+| 207 | The computer leaves out an allergy | Said and not used stands in red above the draft | Partly: only for words we know |
+| 208 | A doctor signs without reading | Signing is a step of its own. Few changes are shown as a question, not as success | Partly: nobody can force reading |
+| 209 | The computer makes a diagnosis | Lines about "what I think" only from the words of the care team | Built, tested |
+| 210 | Health data goes abroad without a decision | No real service can be connected. The switch needs three written answers | Built, tested. The ticks cannot be checked |
+| 211 | A clinical associate treats without a doctor | No signing without a doctor. The doctor signs too or sends back | Built, tested. Before the signature the patient may be gone: "It cannot wait" and the phone |
+| 212 | Somebody signs the own note a second time | Refused, also with both roles | Built, tested |

@@ -22,7 +22,9 @@ final class SecurityHeaders
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // Camera and microphone only on the pages with a call, and only for this site.
         $call = $request->attributes->get(CallPage::class) === true;
-        $headers->set('Permissions-Policy', $call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation=()');
+        // Speaking a note: only the microphone, only on this page, and only when somebody tapped it.
+        $listen = $request->routeIs('story') && $request->boolean('listen');
+        $headers->set('Permissions-Policy', $listen ? 'camera=(), microphone=(self), geolocation=()' : ($call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation=()'));
 
         // The Vite dev server needs its own origin and inline code; every built version gets the strict rule.
         if (! Vite::isRunningHot()) {
