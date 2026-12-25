@@ -56,7 +56,7 @@ final class ReportsController extends CentreController
         $answer = $desk->answer($q, $centre, $me);
         $request->filled('measure') || $saved !== null ? $log->centre($me, 'report.opened', ['title' => $this->title($answer, $q)]) : null;
 
-        return Inertia::render('centre/Report', [
+        return Inertia::render('centre/ReportAnswer', [
             ...$this->frame($request), 'question' => $q->facts(), 'answer' => $answer, 'blocks' => $blocks, 'safe' => $rules->number('safe'), 'round' => $rules->number('round'),
             'roles' => array_map(fn (string $r): array => ['key' => $r, 'title' => $this->roles->title($r)], $rules->shareWith()),
             'saved' => $saved === null ? null : ['id' => $saved->id, 'name' => $saved->name, 'roles' => $saved->roles, 'every' => $saved->every, 'may' => $book->mayChange($saved, $me)],
