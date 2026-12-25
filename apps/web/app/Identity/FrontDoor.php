@@ -16,7 +16,7 @@ final readonly class FrontDoor
 {
     private const int TRIES = 5;
 
-    public function __construct(private AccountEvents $events) {}
+    public function __construct(private AccountEvents $events, private NewOwner $newOwner) {}
 
     /** Without people there is nothing to protect, and nothing to ask for. */
     public function hasLock(Account $account): bool
@@ -35,7 +35,7 @@ final readonly class FrontDoor
         $limit = "front-door:{$account->id}";
 
         if (RateLimiter::tooManyAttempts($limit, self::TRIES)) {
-            throw new Refusal('This was wrong too often. Try again tomorrow, or ask your centre for help.');
+            throw new Refusal('This was wrong too often. Try again tomorrow, or use a code from your centre.');
         }
 
         $people = $account->people()->get();
@@ -49,5 +49,6 @@ final readonly class FrontDoor
         }
 
         RateLimiter::clear($limit);
+        $this->newOwner->stop($account);
     }
 }

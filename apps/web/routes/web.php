@@ -7,6 +7,7 @@ use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\CareController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
+use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LookController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
+use App\Http\Controllers\Hq\HelpController as HqHelp;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
@@ -33,6 +35,7 @@ use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\Patient\DoorController;
+use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
@@ -41,6 +44,7 @@ use App\Http\Controllers\PayController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
+use App\Http\Controllers\Vendor\HelpController as VendorHelp;
 use App\Http\Controllers\Vendor\ProductsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ShopController;
@@ -85,6 +89,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/start', [StartController::class, 'show'])->name('start');
     Route::get('/me/door', [DoorController::class, 'show'])->name('me.door');
     Route::post('/me/door', [DoorController::class, 'open'])->middleware('throttle:sign-in');
+    Route::post('/me/door/code', [DoorController::class, 'code'])->middleware('throttle:connect');
+    Route::post('/me/door/new-owner', [DoorController::class, 'claim'])->middleware('throttle:sign-in');
+    Route::post('/me/door/start', [DoorController::class, 'fresh'])->middleware('throttle:sign-in');
 
     Route::middleware(KnowThePerson::class)->group(function (): void {
         Route::get('/me', [PeopleController::class, 'index'])->name('me');
@@ -108,6 +115,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
+        Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
+        Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
+        Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
+        Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/passport', [PassportController::class, 'index'])->name('me.passport');
         Route::post('/me/passport/records', [PassportController::class, 'store']);
         Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -130,6 +142,13 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/help', [CentreHelp::class, 'index'])->name('help');
+            Route::post('/help', [CentreHelp::class, 'store'])->middleware('throttle:help');
+            Route::get('/help/{help}', [CentreHelp::class, 'show'])->whereUuid('help')->name('help.show');
+            Route::post('/help/{help}', [CentreHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
+            Route::post('/help/{help}/done', [CentreHelp::class, 'finish'])->whereUuid('help');
+            Route::post('/help/looks/{look}/answer', [CentreHelp::class, 'answerLook'])->whereUuid('look');
+            Route::post('/help/looks/{look}/stop', [CentreHelp::class, 'stopLook'])->whereUuid('look');
             Route::get('/store', [CentreStore::class, 'index'])->name('store');
             Route::get('/store/{product}', [CentreStore::class, 'show'])->whereUuid('product');
             Route::get('/patients', [PatientsController::class, 'index'])->name('patients');
@@ -243,6 +262,11 @@ Route::middleware('auth')->group(function (): void {
 
         Route::middleware(EnterVendor::class)->prefix('vendor')->name('vendor.')->group(function (): void {
             Route::get('/', [ShopController::class, 'home'])->name('home');
+            Route::get('/help', [VendorHelp::class, 'index'])->name('help');
+            Route::post('/help', [VendorHelp::class, 'store'])->middleware('throttle:help');
+            Route::get('/help/{help}', [VendorHelp::class, 'show'])->whereUuid('help')->name('help.show');
+            Route::post('/help/{help}', [VendorHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
+            Route::post('/help/{help}/done', [VendorHelp::class, 'finish'])->whereUuid('help');
             Route::get('/company', [ShopController::class, 'company'])->name('company');
             Route::put('/company', [ShopController::class, 'saveCompany']);
             Route::get('/licences', [ShopController::class, 'licences'])->name('licences');
@@ -296,6 +320,12 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/levels/test', [LevelsController::class, 'test']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
             Route::post('/settings/launch/{check}', [HqSettings::class, 'launch'])->whereAlpha('check');
+            Route::get('/help', [HqHelp::class, 'index'])->name('help');
+            Route::get('/help/{help}', [HqHelp::class, 'show'])->whereUuid('help')->name('help.show');
+            Route::post('/help/{help}/answer', [HqHelp::class, 'answer'])->whereUuid('help');
+            Route::post('/help/{help}/look', [HqHelp::class, 'askLook'])->whereUuid('help');
+            Route::get('/help/looks/{look}/{area}', [HqHelp::class, 'look'])->whereUuid('look')->whereAlpha('area');
+            Route::post('/help/looks/{look}/leave', [HqHelp::class, 'leave'])->whereUuid('look');
             Route::get('/store', [HqStore::class, 'index'])->name('store');
             Route::get('/store/vendors/{vendor}', [HqStore::class, 'vendor'])->whereUuid('vendor')->name('vendor');
             Route::put('/store/vendors/{vendor}/checks', [HqStore::class, 'check'])->whereUuid('vendor');

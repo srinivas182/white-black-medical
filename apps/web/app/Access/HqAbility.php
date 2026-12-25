@@ -14,6 +14,7 @@ enum HqAbility
     case SetPackages;
     case HandleInvoices;
     case HandleStore;
+    case HandleHelp;
 
     public function allowed(string $role): bool
     {
@@ -22,6 +23,7 @@ enum HqAbility
             self::ManageSettings, self::SetWarningLevels => ['hq-super-admin'],
             self::SetPackages => ['hq-super-admin'],
             self::HandleInvoices => ['hq-super-admin', 'hq-finance'],
+            self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
             self::HandleStore => ['hq-super-admin', 'hq-vendor-manager'],
             self::HandleRequests => ['hq-super-admin', 'hq-onboarding-and-training', 'hq-country-manager', 'hq-sales'],
         }, true);

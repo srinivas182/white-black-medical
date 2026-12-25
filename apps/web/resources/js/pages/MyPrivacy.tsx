@@ -7,7 +7,7 @@ import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, IconBox, Notice, Pill } from '@/kit/ui';
-import { myMenu, myPaths, type MyKey } from '@/kit/MyShell';
+import { myHelp, myHelpAt, myMenu, myPaths, type MyKey } from '@/kit/MyShell';
 
 type Answer = 'yes' | 'no' | 'open';
 interface Question { key: string; title: string; text: string; no: string }
@@ -16,11 +16,6 @@ interface Props { questions: Question[]; people: Person[]; phones: { id: number;
 
 const look: Record<string, { icon: LucideIcon; area: Area }> = { reminders: { icon: Bell, area: 'centres' }, ai_notes: { icon: NotebookPen, area: 'control' }, reports: { icon: PieChart, area: 'setup' }, news: { icon: Megaphone, area: 'store' } };
 const shown = (key: string) => look[key] ?? { icon: ShieldCheck, area: 'money' as const };
-const help = [
-    { question: 'What happens when I say no?', answer: 'Your care stays the same. Each question tells you what is different.' },
-    { question: 'Can I change my mind?', answer: 'Yes, at any time. The new answer counts at once, and the old one stays in your history.' },
-    { question: 'Who sees my health records?', answer: 'Sharing records with another doctor is a separate question. It comes later, and nothing is shared before you say yes.' },
-];
 
 /** Yes and no are the same size, and nothing is chosen beforehand. */
 function Ask({ question, person, agreed }: { question: Question; person: Person; agreed: boolean }) {
@@ -51,7 +46,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
     const choose = (p: string) => { setId(p); setAgreed(false); };
 
     return (
-        <Shell menu={myMenu} at="privacy" go={go} person={people[0]?.name ?? 'You'} help={help} under="You decide" title="Privacy">
+        <Shell menu={myMenu} at="privacy" go={go} person={people[0]?.name ?? 'You'} help={myHelp} askAt={myHelpAt} under="You decide" title="Privacy">
             <Notice message={useMessage()} />
             {person ? (
                 <>

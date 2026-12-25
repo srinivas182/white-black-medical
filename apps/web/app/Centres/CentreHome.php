@@ -13,13 +13,15 @@ use App\Diary\Visit;
 use App\Look\Looks;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
+use App\Support\SupportLook;
+use App\Support\SupportLooks;
 
 /** The numbers of My day, for website and app. */
 final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -27,6 +29,7 @@ final readonly class CentreHome
         return [
             'look' => $look->front(),
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
+            'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
             'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'care' => $me->may(Ability::GiveCare), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'store' => $me->may(Ability::SeeStore)],
         ];

@@ -50,6 +50,10 @@ final class AccountEvents
             'paper_added' => "You added a paper for {$d['person']}",
             'paper_deleted' => 'You deleted a paper',
             'door_wrong' => 'Somebody typed a wrong birth date',
+            'door_code' => "A code from a centre opened the door for {$d['person']}",
+            'new_owner_asked' => 'Somebody said that this number is theirs now',
+            'new_owner_stopped' => 'It was stopped, because you used your pages',
+            'new_owner_started' => 'The number went to a new owner',
             default => $e->action,
         };
     }

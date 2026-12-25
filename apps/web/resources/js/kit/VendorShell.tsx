@@ -1,4 +1,5 @@
 import type { Area } from '@bwm/design';
+import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
 import { BadgeCheck, Building, Clock, EyeOff, Package, PencilLine, ScrollText, Store, Users, X, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -13,22 +14,15 @@ export interface ProductLine { id: string; number: number; name: string; brand: 
 
 type Key = 'home' | 'products' | 'licences' | 'team' | 'company';
 const paths: Record<Key, string> = { home: '/vendor', products: '/vendor/products', licences: '/vendor/licences', team: '/vendor/team', company: '/vendor/company' };
-const help = [
-    { question: 'Why do centres not see my product?', answer: 'Open Products. Under each one stands why: not sent yet, waiting for our yes, or a licence is missing or has ended.' },
-    { question: 'Can I change the price?', answer: 'Yes, at any time. Open the product and change price and stock. It counts at once.' },
-    { question: 'Can I change words and photos?', answer: 'Yes. Centres see the old ones until we say yes to the new ones.' },
-    { question: 'Who pays me?', answer: 'The centre pays you directly, into your own account. We take nothing of it.' },
-    { question: 'Which class is my product?', answer: 'It is on the papers of the maker. If you are not sure, ask the maker. Do not guess.' },
-];
 
 /** The frame of a vendor. */
-export function VendorShell({ at, title, frame, children }: { at: Key; title: string; frame: VendorFrame; children: ReactNode }) {
+export function VendorShell({ at, title, frame, children }: { at: Key | 'help'; title: string; frame: VendorFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [
         { key: 'home', label: 'My shop', icon: Store, area: 'store' }, { key: 'products', label: 'Products', icon: Package, area: 'centres' }, { key: 'licences', label: 'Licences', icon: ScrollText, area: 'money' },
         ...(frame.me.admin ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []), { key: 'company', label: 'Company', icon: Building, area: 'setup' },
     ];
     return (
-        <Shell brand={frame.shop.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={help} title={title} under={frame.me.role} place={frame.shop.name}>
+        <Shell brand={frame.shop.name} menu={menu} at={at as Key} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.vendor} askAt="/vendor/help" title={title} under={frame.me.role} place={frame.shop.name}>
             <Notice message={useMessage()} />
             {children}
         </Shell>

@@ -1,6 +1,6 @@
 import { ApiError, type Message } from '@bwm/api';
 import { ink } from '@bwm/design';
-import { Button, Door, useSession } from '@bwm/mobile';
+import { Button, Card, Door, Field, T, useSession } from '@bwm/mobile';
 import { ShieldCheck } from '@bwm/mobile/icons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator } from 'react-native';
@@ -13,12 +13,14 @@ export function BirthDate({ children }: { children: ReactNode }) {
     const [date, setDate] = useState({ d: '', m: '', y: '' });
     const [message, setMessage] = useState<Message | null>(null);
     const [error, setError] = useState('');
+    const [stuck, setStuck] = useState(false);
+    const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const step = useCallback(async (work: () => Promise<{ open: boolean; own: boolean }>) => {
         setBusy(true); setMessage(null); setError('');
         try { setDoor(await work()); } catch (e) {
             if (!(e instanceof ApiError)) throw e;
-            if (e.signedOut) await signOut(); else if (e.fields.birth_date) setError(e.fields.birth_date); else setMessage(e.shown);
+            if (e.signedOut) await signOut(); else if (e.fields.birth_date) setError(e.fields.birth_date); else setMessage(e.fields.code ? { kind: 'stopped', title: 'Not yet', text: e.fields.code } : e.shown);
         } finally { setBusy(false); }
     }, [signOut]);
     // Only at the start: a new sign-in shows a new gate.
@@ -30,6 +32,16 @@ export function BirthDate({ children }: { children: ReactNode }) {
         <Door icon={ShieldCheck} title="Is it really you?" text={door.own ? 'Type your birth date. A phone number can change hands, your health story must not.' : 'Type the birth date of one person in your family here.'} message={message}>
             <DateBoxes label={door.own ? 'Your birth date' : 'Birth date'} value={date} onChange={(c) => setDate((d) => ({ ...d, ...c }))} error={error} />
             <Button label="Open" busy={busy} onPress={() => void step(() => api.openDoor(iso(date)))} />
+            {!stuck && <Button quiet label="I cannot get in" onPress={() => setStuck(true)} />}
+            {stuck && (
+                <>
+                    <Card title="My date does not work" note="Go to the desk of your centre with your ID. They give you 8 numbers.">
+                        <Field label="Code from the desk" keyboardType="number-pad" maxLength={11} value={code} onChangeText={setCode} />
+                        <Button quiet label="Use this code" busy={busy} onPress={() => void step(() => api.doorCode(code))} />
+                    </Card>
+                    <Card title="This number is new to me"><T>Somebody else had it before you. Sign in on our website and tap I cannot get in. After 7 days you start with your own empty page.</T></Card>
+                </>
+            )}
             <Button quiet label="Sign out" onPress={() => void signOut()} />
         </Door>
     );

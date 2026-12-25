@@ -1,6 +1,7 @@
 export * from './charts';
 export * from './flower';
 export * from './frame';
+export * from './help';
 export * from './look';
 export * from './parts';
 export * from './pick';

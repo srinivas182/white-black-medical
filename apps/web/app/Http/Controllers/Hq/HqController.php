@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
 use App\Shop\StoreReport;
+use App\Support\HelpRequest;
 use Illuminate\Http\Request;
 use RuntimeException;
 
@@ -30,7 +31,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, openRequests: int, openStore: int} */
+    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openRequests: int, openStore: int} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -40,6 +41,7 @@ abstract class HqController extends Controller
         return [
             'me' => ['name' => $me->name, 'role' => $this->roles->title($me->role)],
             'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees, 'maySet' => $me->may(HqAbility::ManageSettings), 'maySeeInvoices' => $me->may(HqAbility::HandleInvoices),
+            'mayHelp' => $help = $me->may(HqAbility::HandleHelp), 'openHelp' => $help ? HelpRequest::query()->where('stage', 'open')->count() : 0,
             'mayStore' => $store, 'openStore' => $store ? app(StoreReport::class)->waiting() : 0,
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
         ];

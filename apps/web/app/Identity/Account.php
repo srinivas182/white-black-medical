@@ -24,15 +24,17 @@ use Laravel\Sanctum\HasApiTokens;
  * @property ?list<string> $recovery_codes
  * @property ?Carbon $verified_at
  * @property int $session_round
+ * @property ?Carbon $new_owner_asked_at
+ * @property ?Carbon $parked_at
  */
 final class Account extends Model implements AuthenticatableContract
 {
     /** @use HasApiTokens<AppToken> */
     use Authenticatable, HasApiTokens, HasUuids;
 
-    protected $fillable = ['phone_index', 'phone', 'verified_at'];
+    protected $fillable = ['phone_index', 'phone', 'verified_at', 'new_owner_asked_at'];
 
-    protected $attributes = ['session_round' => 1];
+    protected $attributes = ['session_round' => 1, 'new_owner_asked_at' => null, 'parked_at' => null];
 
     protected $hidden = ['phone_index', 'phone', 'authenticator_secret', 'recovery_codes', 'remember_token'];
 
@@ -44,6 +46,8 @@ final class Account extends Model implements AuthenticatableContract
             'authenticator_confirmed_at' => 'datetime',
             'recovery_codes' => 'encrypted:array',
             'verified_at' => 'datetime',
+            'new_owner_asked_at' => 'datetime',
+            'parked_at' => 'datetime',
         ];
     }
 
