@@ -15,11 +15,12 @@ use App\Diary\VisitState;
 use App\Patients\Patient;
 use App\Prices\Service;
 use App\Refusal;
+use App\Ways\WayBook;
 
 /** What the team does with the queue: add somebody without an appointment, call, say who cannot wait. */
 final readonly class WaitingRoom
 {
-    public function __construct(private QueueBook $book, private Diary $diary, private ActivityLog $log) {}
+    public function __construct(private QueueBook $book, private Diary $diary, private ActivityLog $log, private WayBook $ways) {}
 
     /** @param  ?string  $personId  Null: whoever is free first. */
     public function walkIn(string $patientId, string $serviceId, ?string $personId, Urgency $urgency, string $because, string $key, Centre $centre, StaffMember $by): Place
@@ -43,6 +44,7 @@ final readonly class WaitingRoom
             'state' => VisitState::Arrived, 'arrived_at' => now(), 'walk_in' => true, 'key' => $key, 'booked_by' => $by->id,
         ]);
         $place = $this->book->give($visit, $country, $personId === null, false);
+        $this->ways->begin($visit, $centre);
         $this->log->centre($by, 'queue.walk_in', ['person' => $patient->name(), 'number' => (string) $place->number], patientId: $patient->id);
         $urgency === Urgency::Normal || $this->urgent($place, $urgency, $because, $by);
 

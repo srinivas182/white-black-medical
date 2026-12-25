@@ -24,7 +24,7 @@ final class SecurityHeaders
         $call = $request->attributes->get(CallPage::class) === true;
         // Speaking a note: only the microphone, only on this page, and only when somebody tapped it.
         $listen = $request->routeIs('story') && $request->boolean('listen');
-        $headers->set('Permissions-Policy', $listen ? 'camera=(), microphone=(self), geolocation=()' : ($call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation=()'));
+        $headers->set('Permissions-Policy', $listen ? 'camera=(), microphone=(self), geolocation=()' : ($call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation='.($request->attributes->get(PlacePage::class) === true ? '(self)' : '()')));
 
         // The Vite dev server needs its own origin and inline code; every built version gets the strict rule.
         if (! Vite::isRunningHot()) {

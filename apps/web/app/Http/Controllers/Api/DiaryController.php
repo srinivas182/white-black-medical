@@ -15,6 +15,7 @@ use App\Http\Controllers\Centre\CentreController as InsideCentre;
 use App\Http\Requests\VisitRequest;
 use App\Patients\Patient;
 use App\VisitPackages\PackageReport;
+use App\Ways\WayReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -52,7 +53,7 @@ final class DiaryController extends InsideCentre
         $this->allow($request, Ability::SeeDiary);
         $found = Visit::query()->findOrFail($visit);
 
-        return response()->json(['visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'package' => app(PackageReport::class)->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline)]);
+        return response()->json(['visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'steps' => app(WayReport::class)->short($found, $this->centre($request)), 'package' => app(PackageReport::class)->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline)]);
     }
 
     public function update(VisitRequest $request, string $centre, string $visit, Diary $diary, DiaryReport $report): JsonResponse

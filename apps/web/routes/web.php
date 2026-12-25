@@ -32,6 +32,7 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
+use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
@@ -310,6 +311,25 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/visits/{visit}', [DiaryController::class, 'update'])->whereUuid('visit');
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
+            Route::whereUuid(['visit', 'mark'])->where(['step' => '[a-z0-9-]{1,40}'])->prefix('/visits/{visit}/steps')->group(function (): void {
+                Route::get('/', [WaysController::class, 'visit'])->name('visit.steps');
+                Route::post('/move', [WaysController::class, 'move']);
+                Route::get('/photos/{mark}', [WaysController::class, 'photo']);
+                Route::post('/{step}/done', [WaysController::class, 'finish']);
+                Route::post('/{step}/skip', [WaysController::class, 'skip']);
+                Route::post('/{step}/back', [WaysController::class, 'back']);
+            });
+            Route::get('/steps', [WaysController::class, 'board'])->name('steps');
+            Route::get('/steps/new', [WaysController::class, 'build']);
+            Route::post('/steps', [WaysController::class, 'save']);
+            Route::whereUuid(['way', 'version'])->prefix('/steps/{way}')->group(function (): void {
+                Route::get('/', [WaysController::class, 'build'])->name('steps.build');
+                Route::put('/', [WaysController::class, 'save']);
+                Route::post('/start', [WaysController::class, 'start']);
+                Route::post('/not-yet', [WaysController::class, 'refuse']);
+                Route::post('/stop', [WaysController::class, 'stop']);
+                Route::post('/versions/{version}', [WaysController::class, 'again']);
+            });
             Route::post('/visits/{visit}/offer/{waiting}', [DiaryController::class, 'offer'])->whereUuid(['visit', 'waiting']);
             Route::get('/scripts', [ScriptsController::class, 'index'])->name('scripts');
             Route::get('/scripts/{script}', [ScriptsController::class, 'show'])->whereUuid('script')->name('script');
