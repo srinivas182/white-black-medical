@@ -33,6 +33,12 @@ abstract class VendorController extends Controller
         abort_unless($this->me($request)->isAdmin(), 403);
     }
 
+    /** Not for people of one branch. */
+    protected function head(Request $request): void
+    {
+        abort_unless($this->me($request)->branch_id === null, 403);
+    }
+
     /** @return array<string, mixed> */
     protected function frame(Request $request): array
     {

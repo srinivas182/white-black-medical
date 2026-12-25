@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property list<string> $pay_ways
  * @property int $pay_days
  * @property int $answer_days Working days
+ * @property int $branch_hours Working hours
  * @property string $stage new, active, paused or refused
  * @property list<string> $checks
  * @property ?string $reason
@@ -39,19 +40,25 @@ final class Vendor extends Model
     /** What HQ checks before a yes. The words are on the screen. */
     public const array CHECKS = ['company', 'person', 'agreement'];
 
-    protected $fillable = ['country', 'name', 'company', 'company_number', 'vat_number', 'town', 'phone', 'about', 'return_days', 'pay_ways', 'pay_days', 'answer_days', 'stage', 'checks', 'reason', 'decided_at'];
+    protected $fillable = ['country', 'name', 'company', 'company_number', 'vat_number', 'town', 'phone', 'about', 'return_days', 'pay_ways', 'pay_days', 'answer_days', 'branch_hours', 'stage', 'checks', 'reason', 'decided_at'];
 
-    protected $attributes = ['stage' => 'new', 'checks' => '[]', 'about' => '', 'return_days' => 14, 'pay_ways' => '[]', 'pay_days' => 30, 'answer_days' => 2, 'reason' => null, 'decided_at' => null];
+    protected $attributes = ['stage' => 'new', 'checks' => '[]', 'about' => '', 'return_days' => 14, 'pay_ways' => '[]', 'pay_days' => 30, 'answer_days' => 2, 'branch_hours' => 4, 'reason' => null, 'decided_at' => null];
 
     protected function casts(): array
     {
-        return ['checks' => 'array', 'return_days' => 'integer', 'pay_ways' => 'array', 'pay_days' => 'integer', 'answer_days' => 'integer', 'decided_at' => 'datetime'];
+        return ['checks' => 'array', 'return_days' => 'integer', 'pay_ways' => 'array', 'pay_days' => 'integer', 'answer_days' => 'integer', 'branch_hours' => 'integer', 'decided_at' => 'datetime'];
     }
 
     /** @return HasMany<VendorMember, $this> */
     public function members(): HasMany
     {
         return $this->hasMany(VendorMember::class)->oldest()->orderBy('id');
+    }
+
+    /** @return HasMany<Branch, $this> */
+    public function branches(): HasMany
+    {
+        return $this->hasMany(Branch::class)->orderBy('name')->orderBy('id');
     }
 
     /** @return HasMany<Licence, $this> */

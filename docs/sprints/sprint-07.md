@@ -8,8 +8,8 @@ Started 25 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Online visits: waiting room, consent, video, voice, chat with photos | **Done** |
 | 2 | Prescriptions: signature, allergy and clash warnings, page for the pharmacy | **Done** |
-| 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | Planned |
-| 4 | Safe updates: a few centres first, automatic go-back, health checks | Planned |
+| 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | **Done** |
+| 4 | Safe updates: a few centres first, automatic go-back, health checks | Next |
 
 **Finished when** a call works on a slow line, by voice at least. **From others:** contract for the call service, accredited signature service, licensed medicine data.
 
@@ -130,8 +130,65 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | Leader | What they do | Compared with us |
 |---|---|---|
 | EMGuidance Script, South Africa | [Warnings in real time, usual doses filled in, accredited signature, ID check at Home Affairs, under 60 seconds](https://www.cliniko.com/connected-apps/emguidance-script/) | **Ahead: it works today with real data and a real signature.** We have the questions of the pharmacist, the reasons for a warning and the file in one |
-| Healthbridge with Dis-Chem, South Africa | [Straight to a Dis-Chem, free, Schedule 6 too](https://healthbridge.co.za/seamless-prescribing-with-healthbridge-dis-chem/) | Ahead: real signature, straight into the pharmacy. Ours goes to any pharmacy. It also [sells companies a place on top of the list](https://healthbridge.co.za/?p=13231): we never will |
+| Healthbridge with Dis-Chem, South Africa | [Straight to a Dis-Chem, free, Schedule 6 too](https://healthbridge.co.za/seamless-prescribing-with-healthbridge-dis-chem/) | Ahead: real signature, straight into the pharmacy. Ours goes to any pharmacy. It also [sells companies a place on top of the list](https://healthbridge.co.za/?p=13231): we recommend never to do that |
 | CGM ICANSCRIPT, South Africa | [Any schedule, medical aid lists, free delivery](https://www.cgm.com/zaf_en/products/i-can-script.html) | Ahead: prices, lists and delivery |
 | NHS England | [A paper with a barcode for any pharmacy](https://cpe.org.uk/digital-and-technology/eps/eps-tokens/). [Cannot be cancelled once a pharmacy has it](https://cpe.org.uk/digital-and-technology/eps/cancellation-of-electronic-prescriptions/) | Ahead: every pharmacy is connected. Ours can be stopped until the last tablet is given |
 
 **Our score, own judgement, minimum 9:** page for the pharmacy 9, repeats and "given twice" 9, stop and questions 9, code for the patient 9, paper with everything the law asks 9, look 9. **Below our minimum:** electronic signature **6** (built and tested, no real service), medicine warnings **5** (words only, no licensed data), speed of writing **7** (no list to choose from), prices and medical aid lists **0**, pharmacies connected **2** (a page, no account).
+
+## The law, for part 3
+Read on 25 December 2026. **A lawyer has to check our reading**, also whether these rules protect a centre that is a company.
+
+| Rule | Where |
+|---|---|
+| When goods do not come on the agreed day, the buyer may take them, agree on a new day, or cancel | Consumer Protection Act, section 19, as used by [the Goods and Services Ombud](https://www.saflii.org/za/cases/ZACGSO/2021/9.pdf) and [the Consumer Tribunal](https://www.saflii.org/za/cases/ZACONAF/2024/9.html) |
+| Nobody may take money for goods that he cannot expect to deliver. Another supplier with goods like it may be offered, and the buyer may say no | [Section 47](https://www.acts.co.za/consumer-protection/47_over_selling_and_over_booking) |
+| Batch and end date of medicines have to be followed through the supply chain: imported ones from 1 October 2027, local ones from 1 October 2029 | [SAHPRA, traceability](https://www.sahpra.org.za/wp-content/uploads/2025/10/HPA16-202526-Industry-Comms-for-Traceability-Guideline-publication.pdf) |
+| Who sells medical devices must be able to call a batch back | [SAHPRA, recalls](https://sahpra.org.za/wp-content/uploads/2025/01/8.04_Recalls_Vigilance_Medical_Devices_IVDs_Nov19_v3.pdf) |
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who moves an order inside one vendor | The computer. Price, account and promise stay the same, so nobody has to be asked | Somebody at head office each time: slow at night and on busy days |
+| Which branch gets it | It has all of it, then it delivers to a town in the address, then it is the least busy, then it has the most | The nearest on a map: we have no map yet |
+| How long has a branch | 1, 2, 4 or 9 working hours, the vendor chooses, 4 at the start. Then the next one, at the end head office | No limit |
+| The promise to the centre | Never gets longer by moving. The centre does not see the walk inside the vendor | A new time for each branch |
+| **Who moves an order to another vendor** | **Only the centre.** It is another contract, price and account. HQ finds and offers, the centre has two working days | HQ moves it by itself: then we would buy in the name of the centre |
+| **The late order is paid already** | **The first vendor owes the money to the centre, and the order shows it until it is back. The new vendor is paid by itself. The centre has to tick that it has read this.** We never hold or move money | HQ pays the difference: then we would be a bank |
+| Which vendor stands first for HQ | The lowest total. HQ earns nothing | Who pays us for it: never |
+| What HQ sees | Only late orders, without address and contact. Opening one is written down | All orders |
+| Which batch goes out | What ends first, but it must be good for 30 more days after delivery. Never one that is called back | The packer chooses |
+| The amount on the shelf is wrong | Count it and say why. The old line stays | Change the number |
+| Vendor with one place only | Nothing changes. Counting is free to choose for each product | Everybody has to count |
+
+## Part 3
+**Head office of a vendor:** new page "Branches": numbers, what each has to do, how often it answered in time, what lies where, how long it may think. In an order: which branch has it, who could not and why, give it to another one.
+
+**People of a branch** (role "Distributor or branch manager"): only "My branch" and "Orders". Goods came in, count, move to another branch, batches that end soon. Say yes, or pass it on with a reason. When sending, the page says which batches to take. They see no prices to change, no other branch, no company and no team. Saying no to a centre stays with head office.
+
+**HQ:** new page "Late orders" for the order and delivery manager and the super admin: no answer, or goods late. Call, write to both sides, give it to another branch, offer another vendor.
+
+**Centre (website and care app):** the offer stands on the late order: who, why, what, price against the old one, how to pay. Yes, or no with a reason. The late order is cancelled free in the same moment, and each order shows the other one.
+
+**Store:** "in stock" now follows the shelves for products that are counted.
+
+**Database:** vendor_branches, branch_stock (never below zero), stock_moves (only added to), order_picks, order_offers (one open per order).
+
+**API v1, added:** `/store/orders/{order}/offers/{offer}/yes` and `/no`; `offer` and `instead` in an order.
+
+**Scheduler:** `orders:move`, every 5 minutes. **Test systems:** `demo:shop … --branches=PHONE_OF_A_BRANCH_MANAGER`.
+
+**Limits:** no map, only names of towns. No order split over two branches. Public holidays are not known. No scanner for the box, batch and date are typed. No upload of a stock list and no connection to a stock program. The people of a branch have the website, not an app. HQ cannot give goods on the road to somebody else. "Something like it" for HQ means the same kind of product: a person has to look.
+
+**Not proven:** no vendor, no branch and no HQ person has used it. With many thousand orders at one time it has not been measured. The law has not been checked by a lawyer.
+
+## Leaders, part 3
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Shopify | [Sends an order to a place that has all of it, or to the closest one, and can split it](https://help.shopify.com/en/manual/fulfillment/setup/order-routing/understanding-order-routing). [The shop puts the rules in order](https://help.shopify.com/en/manual/fulfillment/setup/order-routing/setting-up-order-routing) | Ahead: real distance, splitting, own rules. Ours goes on by itself when a branch does not answer, and picks the batch |
+| Medline | [Sends an approved substitute by itself. Approving takes 5 to 7 days on average](https://sco.publications.medline.com/?p=338) | Ahead: a list made before it is needed. Ours comes from any vendor, but only after the order is late |
+| Amazon Business | [Explains orders for goods that are not there now](https://business.amazon.com/en/blog/backorder) | Far ahead in size and speed. We say plainly who owes which money |
+
+**Our score, own judgement, minimum 9:** moving inside a vendor 9, late orders for HQ 9, offer to the centre and money 9, book of the shelf 9, look 9. **Below our minimum:** choosing by distance **5** (town names only), entering goods **6** (typed, no scanner, no list), whole store **7** (was 6), many orders at one time **not measured**.

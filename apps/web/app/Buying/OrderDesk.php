@@ -8,20 +8,23 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Refusal;
 use App\Safety\NoticeDesk;
+use App\Shop\StockBook;
 use App\Shop\VendorMember;
 use Illuminate\Support\Carbon;
 
 /** The way of an order, step by step. The money goes from the centre to the vendor. We only write down what both say. */
 final readonly class OrderDesk
 {
-    public function __construct(private OrderRules $rules, private OrderTalk $talk) {}
+    public function __construct(private OrderRules $rules, private OrderTalk $talk, private StockBook $stock) {}
 
     // What the vendor does
 
     public function accept(Order $order, string $deliverBy, ?string $invoice, VendorMember $by): void
     {
         $order = $this->fresh($order, ['sent']);
-        $order->update(['stage' => 'accepted', 'accepted_at' => now(), 'deliver_by' => $deliverBy, 'invoice' => $invoice]);
+        $order->update(['stage' => 'accepted', 'accepted_at' => now(), 'deliver_by' => $deliverBy, 'invoice' => $invoice, 'branch_by' => null]);
+        $this->stock->take($order, $by->name);
+        OrderOffer::endFor($order->id);
         $later = $this->rules->laterThanStore($order, $this->country($order));
         $day = Carbon::parse($deliverBy)->format('j M Y');
         $this->talk->step($order, $by, 'accepted', "said yes. It arrives until {$day}", ['day' => $day]);
@@ -31,7 +34,8 @@ final readonly class OrderDesk
     public function refuse(Order $order, string $reason, VendorMember $by): void
     {
         $order = $this->fresh($order, ['sent']);
-        $order->update(['stage' => 'refused', 'reason' => $reason, 'ended_at' => now()]);
+        $order->update(['stage' => 'refused', 'reason' => $reason, 'ended_at' => now(), 'branch_by' => null]);
+        OrderOffer::endFor($order->id);
         $this->talk->step($order, $by, 'refused', "said no: {$reason}", ['why' => $reason]);
         $this->talk->newsToCentre($order, News::VendorSaidNo);
     }
@@ -44,6 +48,8 @@ final readonly class OrderDesk
         if ($order->pay_way === 'first' && $order->pay_state !== 'paid') {
             throw new Refusal('You asked for payment first. Say that the money is there, then send.');
         }
+
+        $batches = [...$batches, ...$this->stock->batches($order, $by->name)];
 
         foreach ($order->lines as $line) {
             if (NoticeDesk::calledBack($line->product_id, ($batches[$line->id] ?? '') ?: null)) {
@@ -62,7 +68,7 @@ final readonly class OrderDesk
     public function stop(Order $order, string $reason, VendorMember $by): void
     {
         $order = $this->fresh($order, ['accepted', 'on_way']);
-        $this->end($order, $reason);
+        $this->end($order, $reason, $by->name);
         $this->talk->step($order, $by, 'stopped', "cancelled the order: {$reason}", ['why' => $reason]);
         $this->talk->newsToCentre($order, News::VendorCancelled);
     }
@@ -94,8 +100,18 @@ final readonly class OrderDesk
             throw new Refusal('The vendor said yes and is in time. Call them if you want to stop it.');
         }
 
-        $this->end($order, $reason);
+        $this->end($order, $reason, $order->centre_name);
         $this->talk->step($order, $by, 'cancelled', "cancelled the order: {$reason}", ['why' => $reason]);
+        $this->talk->newsToVendor($order, News::CentreCancelled);
+    }
+
+    /** The centre chose the vendor that HQ found. The caller has looked that the order is late. */
+    public function endForOther(Order $order, StaffMember $by): void
+    {
+        $order = $this->fresh($order, ['sent', 'accepted']);
+        $why = 'It was late, another vendor delivers';
+        $this->end($order, $why, $order->centre_name);
+        $this->talk->step($order, $by, 'cancelled', 'cancelled the order. Another vendor delivers', ['why' => $why]);
         $this->talk->newsToVendor($order, News::CentreCancelled);
     }
 
@@ -128,8 +144,12 @@ final readonly class OrderDesk
     }
 
     /** Paid already? Then the vendor owes the money, and we keep that open until the centre has it. */
-    private function end(Order $order, string $reason): void
+    private function end(Order $order, string $reason, string $actor): void
     {
+        // What is on the road comes back later. A person counts it then.
+        $order->stage === 'accepted' && $this->stock->putBack($order, $actor);
+        OrderOffer::endFor($order->id);
+
         if ($order->pay_state !== 'open') {
             OrderReturn::create([
                 'order_id' => $order->id, 'reason' => 'cancelled', 'wants' => 'money', 'stage' => 'agreed', 'amount_cents' => $order->total_cents, 'due_at' => $this->rules->workdayEnd($this->rules->number('refereeAfter'), $this->country($order)),
@@ -137,13 +157,13 @@ final readonly class OrderDesk
             ]);
         }
 
-        $order->update(['stage' => 'cancelled', 'reason' => $reason, 'ended_at' => now()]);
+        $order->update(['stage' => 'cancelled', 'reason' => $reason, 'ended_at' => now(), 'branch_by' => null]);
     }
 
     /** @param  list<string>  $stages */
     private function fresh(Order $order, array $stages): Order
     {
-        $order = Order::query()->with(['vendor', 'lines'])->lockForUpdate()->findOrFail($order->id);
+        $order = Order::query()->with(['vendor', 'lines', 'branch'])->lockForUpdate()->findOrFail($order->id);
 
         return in_array($order->stage, $stages, true) ? $order : throw new Refusal('This order has moved on. Look at it again.');
     }

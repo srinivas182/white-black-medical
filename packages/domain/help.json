@@ -214,6 +214,13 @@
         "answer": "Only with an advanced electronic signature of an accredited service. The owner connects one in Settings. Without it, print the prescription and sign with your pen.",
         "words": "aes signature law pharmacy",
         "web": "/centre/settings"
+      },
+      {
+        "question": "The goods do not come",
+        "answer": "Open the order. When it is late you can cancel it free. HQ also looks for another branch or another vendor. You get a message and decide yourself.",
+        "words": "late delivery vendor order wait",
+        "web": "/centre/store/orders",
+        "app": "/orders"
       }
     ],
     "vendor": [
@@ -274,6 +281,18 @@
         "answer": "Open Products and tap Call back. Every centre that bought it here gets a message at once, and you see who has answered. An admin has to do it.",
         "words": "recall batch danger faulty withdraw",
         "web": "/vendor/recalls"
+      },
+      {
+        "question": "We send from more than one place",
+        "answer": "Add your branches and write down what lies there. Each order goes to the branch that delivers there and has all of it. If nobody answers in time, the next one gets it.",
+        "words": "branch warehouse distributor stock batch",
+        "web": "/vendor/branches"
+      },
+      {
+        "question": "A branch cannot send an order",
+        "answer": "Open the order and tap This branch cannot. A new order goes to the next branch. A promised one goes to head office, which chooses another branch.",
+        "words": "pass on hand over reassign",
+        "web": "/vendor/orders"
       }
     ],
     "me": [
@@ -411,6 +430,12 @@
         "question": "What is a cell?",
         "answer": "A cell holds about 1,000 centres on their own servers. A problem in one cell does not touch the others.",
         "words": "server"
+      },
+      {
+        "question": "How do I move a late order?",
+        "answer": "Open Late orders. Call the vendor first. Then give it to another branch of the same vendor, or offer the centre another vendor. Only the centre can say yes to another vendor.",
+        "words": "reassign delivery vendor branch",
+        "web": "/hq/late"
       }
     ]
   }

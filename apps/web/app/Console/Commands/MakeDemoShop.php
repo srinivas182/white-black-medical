@@ -7,17 +7,22 @@ namespace App\Console\Commands;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\Shop\Branches;
 use App\Shop\Licences;
 use App\Shop\Products;
+use App\Shop\StockBook;
 use App\Shop\Vendor;
+use App\Shop\VendorMember;
 use App\Shop\VendorMoney;
 use App\Shop\Vendors;
+use App\Shop\VendorTeam;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
-#[Signature('demo:shop {phone} {name=Ubuntu Medical Supplies} {--asking : HQ has not answered yet}')]
+#[Signature('demo:shop {phone} {name=Ubuntu Medical Supplies} {--asking : HQ has not answered yet} {--branches= : With three branches and goods in them. The phone of the manager of the first one}')]
 #[Description('Open a made-up vendor with products on a test system')]
 final class MakeDemoShop extends Command
 {
@@ -36,7 +41,7 @@ final class MakeDemoShop extends Command
         ['ultrasound', 'Ultrasound with one probe', 'Sono', 'pictures', 'b', 'each', 12_450_000, 'order', 35, 'echo pregnancy scan'],
     ];
 
-    public function handle(Vendors $vendors, Licences $licences, Products $products, VendorMoney $money): int
+    public function handle(Vendors $vendors, Licences $licences, Products $products, VendorMoney $money, Branches $branches, StockBook $book, VendorTeam $team): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -44,7 +49,7 @@ final class MakeDemoShop extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($vendors, $licences, $products, $money): void {
+        DB::transaction(function () use ($vendors, $licences, $products, $money, $branches, $book, $team): void {
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $name = (string) $this->argument('name');
@@ -78,10 +83,33 @@ final class MakeDemoShop extends Command
                 // Some interest, so the charts of the vendor are not empty.
                 $asking || DB::table('product_views')->insert(array_map(fn (int $ago): array => ['product_id' => $product->id, 'day' => $today->copy()->subDays($ago)->toDateString(), 'views' => 1 + ($ago * 7 + $i * 5) % 9], range(1, 13)));
             }
+
+            is_string($this->option('branches')) && $this->fillBranches($vendor->refresh(), $by, $this->option('branches'), $branches, $book, $team);
         });
         $this->components->info('The shop is ready. Sign in with the phone number.');
 
         return self::SUCCESS;
+    }
+
+    /** Soweto has little, Durban has most, Cape Town has a batch that ends soon. */
+    private function fillBranches(Vendor $vendor, VendorMember $by, string $phone, Branches $branches, StockBook $stock, VendorTeam $team): void
+    {
+        $day = fn (int $ahead): string => now('Africa/Johannesburg')->addDays($ahead)->toDateString();
+        $goods = $vendor->products()->with('vendor')->get()->keyBy('name');
+
+        foreach ([
+            ['Soweto branch', 'Soweto', '011 555 0141', ['Johannesburg', 'Lenasia', 'Roodepoort'], [['Nitrile gloves, powder free', 'GL-2207', 400, 14], ['Nitrile gloves, powder free', 'GL-2301', 640, 60], ['Syringe 5 ml with needle', 'SY-118', 200, 45], ['Stethoscope, two sides', '', null, 8], ['Digital thermometer, fast', 'TH-55', null, 30]]],
+            ['Durban warehouse', 'Durban', '031 555 0142', ['Pinetown', 'Umlazi', 'Pietermaritzburg'], [['Nitrile gloves, powder free', 'GL-2301', 640, 900], ['Syringe 5 ml with needle', 'SY-120', 700, 600], ['Stethoscope, two sides', '', null, 40], ['Blood pressure monitor, arm', 'BP-9', null, 25], ['Blood sugar meter with 50 strips', 'ST-31', 300, 80], ['Wheelchair, folds', '', null, 6]]],
+            ['Cape Town branch', 'Cape Town', '021 555 0143', ['Bellville', 'Khayelitsha', 'Stellenbosch'], [['Nitrile gloves, powder free', 'GL-2109', 40, 35], ['Blood sugar meter with 50 strips', 'ST-28', 50, 12], ['Digital thermometer, fast', 'TH-55', null, 20]]],
+        ] as $i => [$name, $town, $tel, $places, $shelf]) {
+            $branch = $branches->save($vendor, null, ['name' => $name, 'town' => $town, 'phone' => $tel, 'places' => $places], $by)->load('vendor');
+
+            foreach ($shelf as [$product, $batch, $ahead, $amount]) {
+                $stock->add($branch, $goods[$product] ?? throw new RuntimeException('No product.'), $batch, $ahead === null ? null : $day($ahead), $amount, 'First count', $by);
+            }
+
+            $i === 0 && $team->invite($vendor, Phone::from($phone), 'Bongani Sithole', VendorMember::BRANCH, $by, $branch);
+        }
     }
 
     private function picture(string $name): string

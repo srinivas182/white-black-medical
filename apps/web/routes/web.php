@@ -33,6 +33,7 @@ use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
 use App\Http\Controllers\Hq\InvoicesController;
+use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -59,6 +60,7 @@ use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
+use App\Http\Controllers\Vendor\BranchesController;
 use App\Http\Controllers\Vendor\HelpController as VendorHelp;
 use App\Http\Controllers\Vendor\MoneyController as VendorMoneyController;
 use App\Http\Controllers\Vendor\OrdersController as VendorOrders;
@@ -240,11 +242,13 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/withdraw', [BuyingController::class, 'withdraw']);
             });
             Route::get('/store/orders', [CentreOrders::class, 'index'])->name('orders');
-            Route::whereUuid(['order', 'return'])->prefix('/store/orders/{order}')->group(function (): void {
+            Route::whereUuid(['order', 'return', 'offer'])->prefix('/store/orders/{order}')->group(function (): void {
                 Route::get('/', [CentreOrders::class, 'show'])->name('order');
                 Route::post('/cancel', [CentreOrders::class, 'cancel']);
                 Route::post('/paid', [CentreOrders::class, 'paid']);
                 Route::post('/received', [CentreOrders::class, 'received']);
+                Route::post('/offers/{offer}/yes', [CentreOrders::class, 'takeOffer']);
+                Route::post('/offers/{offer}/no', [CentreOrders::class, 'refuseOffer']);
                 Route::post('/back', [CentreOrders::class, 'back']);
                 Route::post('/back/{return}/{step}', [CentreOrders::class, 'returnStep'])->whereIn('step', ['solved', 'keep', 'hq']);
             });
@@ -404,15 +408,25 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/team', [ShopController::class, 'invite'])->middleware('throttle:30,1');
             Route::post('/team/{member}/stop', [ShopController::class, 'stop'])->whereUuid('member');
             Route::get('/orders', [VendorOrders::class, 'index'])->name('orders');
-            Route::whereUuid(['order', 'return'])->prefix('/orders/{order}')->group(function (): void {
-                Route::get('/', [VendorOrders::class, 'show'])->name('order');
-
-                foreach (['accept', 'refuse', 'send', 'money', 'stop'] as $step) {
-                    Route::post("/{$step}", [VendorOrders::class, $step]);
+            Route::get('/orders/{order}', [VendorOrders::class, 'show'])->whereUuid('order')->name('order');
+            Route::whereUuid(['order', 'return'])->prefix('/orders/{order}')->name('order.')->group(function (): void {
+                foreach (['accept', 'refuse', 'send', 'money', 'stop', 'pass', 'hand'] as $step) {
+                    Route::post("/{$step}", [VendorOrders::class, $step])->name($step);
                 }
 
-                Route::post('/back/{return}/answer', [VendorOrders::class, 'answerReturn']);
-                Route::post('/back/{return}/settle', [VendorOrders::class, 'settle']);
+                Route::post('/back/{return}/answer', [VendorOrders::class, 'answerReturn'])->name('back');
+                Route::post('/back/{return}/settle', [VendorOrders::class, 'settle'])->name('settle');
+            });
+            Route::get('/branches', [BranchesController::class, 'index'])->name('branches');
+            Route::post('/branches', [BranchesController::class, 'store']);
+            Route::put('/branches/hours', [BranchesController::class, 'hours']);
+            Route::get('/branches/{branch}', [BranchesController::class, 'show'])->whereUuid('branch')->name('branch');
+            Route::whereUuid(['branch', 'stock'])->prefix('/branches/{branch}')->name('branch.')->group(function (): void {
+                Route::put('/', [BranchesController::class, 'update'])->name('update');
+                Route::post('/turn', [BranchesController::class, 'turn'])->name('turn');
+                Route::post('/stock', [BranchesController::class, 'add'])->name('add');
+                Route::post('/stock/{stock}/count', [BranchesController::class, 'count'])->name('count');
+                Route::post('/stock/{stock}/bring', [BranchesController::class, 'bring'])->name('bring');
             });
             Route::get('/recalls', [RecallsController::class, 'index'])->name('recalls');
             Route::post('/recalls', [RecallsController::class, 'store'])->middleware('throttle:10,1');
@@ -483,6 +497,13 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/safety', [HqSafety::class, 'index'])->name('safety');
             Route::post('/safety', [HqSafety::class, 'tell'])->middleware('throttle:10,1');
             Route::post('/safety/recall', [HqSafety::class, 'recall'])->middleware('throttle:10,1');
+            Route::get('/late', [LateOrdersController::class, 'index'])->name('late');
+            Route::whereUuid('order')->prefix('/late/{order}')->group(function (): void {
+                Route::get('/', [LateOrdersController::class, 'show'])->name('late.order');
+                Route::post('/note', [LateOrdersController::class, 'note']);
+                Route::post('/branch', [LateOrdersController::class, 'branch']);
+                Route::post('/offer', [LateOrdersController::class, 'offer'])->middleware('throttle:30,1');
+            });
             Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
             Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');

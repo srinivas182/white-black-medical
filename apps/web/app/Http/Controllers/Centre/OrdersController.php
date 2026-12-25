@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Buying\BuyReport;
+use App\Buying\LateDesk;
 use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
 use App\Buying\OrderReturn;
@@ -55,6 +56,20 @@ final class OrdersController extends CentreController
         $desk->receive($this->order($request, $order), $this->me($request));
 
         return $this->to($order, 'It arrived', 'Open it today. If something is broken or missing, say it here.');
+    }
+
+    public function takeOffer(Request $request, string $order, string $offer, LateDesk $desk): RedirectResponse
+    {
+        $new = $this->sayYesToOffer($request, $order, $offer, $desk);
+
+        return $this->to($new->id, 'The new order is out', 'The late one is cancelled. If you paid it already, that vendor has to give the money back.');
+    }
+
+    public function refuseOffer(Request $request, string $order, string $offer, LateDesk $desk): RedirectResponse
+    {
+        $this->sayNoToOffer($request, $order, $offer, $desk);
+
+        return $this->to($order, 'You stay with this vendor', 'We read why. You can still cancel free while it is late.');
     }
 
     public function back(Request $request, string $order, Returns $returns, OrderRules $rules): RedirectResponse

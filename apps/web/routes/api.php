@@ -185,6 +185,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/store/orders', [BuyingController::class, 'orders']);
             Route::get('/store/orders/{order}', [BuyingController::class, 'follow'])->whereUuid('order');
             Route::post('/store/orders/{order}/cancel', [BuyingController::class, 'cancel'])->whereUuid('order');
+            Route::post('/store/orders/{order}/offers/{offer}/yes', [BuyingController::class, 'takeOffer'])->whereUuid(['order', 'offer']);
+            Route::post('/store/orders/{order}/offers/{offer}/no', [BuyingController::class, 'refuseOffer'])->whereUuid(['order', 'offer']);
             Route::post('/store/orders/{order}/received', [BuyingController::class, 'received'])->whereUuid('order');
             Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);

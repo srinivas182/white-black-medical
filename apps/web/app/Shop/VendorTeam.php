@@ -17,7 +17,7 @@ final readonly class VendorTeam
     public function __construct(private VendorLog $log, private Messenger $messenger) {}
 
     /** Also for somebody who came too late, or who was stopped and comes back. */
-    public function invite(Vendor $vendor, Phone $phone, string $name, string $role, VendorMember $by): void
+    public function invite(Vendor $vendor, Phone $phone, string $name, string $role, VendorMember $by, ?Branch $branch = null): void
     {
         $account = Account::forPhone($phone);
         $known = $vendor->members()->where('account_id', $account->id)->first();
@@ -30,8 +30,8 @@ final readonly class VendorTeam
             throw new Refusal('A team has room for '.self::MOST.' people.');
         }
 
-        VendorMember::query()->updateOrCreate(['vendor_id' => $vendor->id, 'account_id' => $account->id], ['name' => $name, 'phone' => (string) $phone, 'role' => $role, 'status' => 'invited', 'invited_at' => now()]);
-        $this->log->add($vendor->id, $by, 'team.invited', ['person' => $name]);
+        VendorMember::query()->updateOrCreate(['vendor_id' => $vendor->id, 'account_id' => $account->id], ['name' => $name, 'phone' => (string) $phone, 'role' => $role, 'branch_id' => $branch?->id, 'status' => 'invited', 'invited_at' => now()]);
+        $this->log->add($vendor->id, $by, 'team.invited', ['person' => $name, ...($branch === null ? [] : ['branch' => $branch->name])]);
         $this->messenger->fromHq('staff_invited', ['name' => $name, 'centre' => $vendor->name, 'link' => route('sign-in')], (string) $phone, "vendor:{$vendor->id}");
     }
 

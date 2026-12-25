@@ -5,7 +5,7 @@ export interface VendorEvent { id: number; actor: string; action: string; detail
 export const orderWords = (d: Record<string, string>): Record<string, string> => ({
     'order.accepted': `said yes to order ${d.number}, until ${d.day}`, 'order.refused': `said no to order ${d.number}: ${d.why}`, 'order.on_way': `sent order ${d.number}`, 'order.stopped': `could not deliver order ${d.number}: ${d.why}`, 'order.paid': `has the money of order ${d.number}`, 'order.not_paid': `did not find the money of order ${d.number}`,
     'order.cancelled': `cancelled order ${d.number}: ${d.why}`, 'order.said_paid': `paid order ${d.number}`, 'order.received': `received order ${d.number}`, 'order.return_asked': `asked to send something of order ${d.number} back`, 'order.return_yes': `takes goods of order ${d.number} back`, 'order.return_no': `does not take goods of order ${d.number} back`,
-    'order.return_settled': `solved what came back from order ${d.number}`, 'order.return_closed': `says that order ${d.number} is solved`, 'order.return_withdrawn': `keeps the goods of order ${d.number}`, 'order.referee': `asked HQ to decide about order ${d.number}`, 'order.judged': `decided about order ${d.number}`,
+    'order.return_settled': `solved what came back from order ${d.number}`, 'order.return_closed': `says that order ${d.number} is solved`, 'order.return_withdrawn': `keeps the goods of order ${d.number}`, 'order.referee': `asked HQ to decide about order ${d.number}`, 'order.judged': `decided about order ${d.number}`, 'order.hq_note': `wrote about order ${d.number}: ${d.why}`, 'order.hq_branch': `moved order ${d.number} to another branch`, 'order.hq_offer': `looked for another vendor for order ${d.number}`, 'order.offer_no': `does not want another vendor for order ${d.number}`,
 });
 const checks: Record<string, string> = { company: 'the company number', person: 'the person', agreement: 'the agreement' };
 const words = ({ action, details: d }: VendorEvent): string => ({
@@ -15,6 +15,8 @@ const words = ({ action, details: d }: VendorEvent): string => ({
     'team.invited': `invited ${d.person}`, 'team.came': 'came in for the first time', 'team.stopped': `stopped the access of ${d.person}`,
     'recall.started': `called back ${d.product}, ${d.batch === 'all' ? 'all batches' : `batch ${d.batch}`}`,
     'money.first': 'saved the bank account', 'money.asked': 'asked to change the bank account', 'money.agreed': 'said yes to the new bank account', 'money.stopped': 'stopped the change of the bank account', 'money.ways': 'changed how centres can pay',
+    'order.passed': `${d.branch} passed on order ${d.number}: ${d.why}`, 'order.moved': `took order ${d.number} from ${d.branch}, because nobody answered`, 'order.handed': `gave order ${d.number} to ${d.branch}`,
+    'branch.added': `opened the branch ${d.branch}`, 'branch.changed': `changed the branch ${d.branch}`, 'branch.closed': `closed the branch ${d.branch}`, 'branch.opened': `opened the branch ${d.branch} again`, 'branch.hours': `gave branches ${d.hours} working hours to answer`, 'stock.counted': `counted ${d.product} in ${d.branch}: ${d.now} in place of ${d.before} (${d.why})`,
     'order.ordered': `ordered for ${d.total}, number ${d.number}`, ...orderWords(d),
 })[action] ?? action;
 

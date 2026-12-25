@@ -37,6 +37,11 @@ final readonly class EnterVendor
             $this->log->add($member->vendor_id, $member, 'team.came');
         }
 
+        // Closed unless it stands here: a new page of a vendor is not for a branch by itself.
+        if ($member->branch_id !== null && ! $request->routeIs('vendor.branch', 'vendor.branch.*', 'vendor.orders', 'vendor.order', 'vendor.order.*', 'vendor.help', 'vendor.help.*')) {
+            return $request->routeIs('vendor.home') ? to_route('vendor.branch', $member->branch_id) : abort(403);
+        }
+
         $request->attributes->set(VendorMember::class, $member);
 
         return $next($request);

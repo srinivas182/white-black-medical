@@ -1,10 +1,11 @@
 import { reasons, type OrderFile, type ReturnReason } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, ClipboardList, Copy, Gavel, PackageCheck, RotateCcw, Send, TriangleAlert } from 'lucide-react';
+import { Ban, Banknote, Check, ClipboardList, Copy, Gavel, PackageCheck, Repeat2, RotateCcw, Send, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day, money } from '@/kit/money';
 import { Amount, OrderEvents, OrderGoods, OrderHead, OrderPlace, ReturnCard, SayWhy } from '@/kit/order';
+import { OfferCard } from '@/kit/offer';
 import type { CentreFrame } from '@/kit/page';
 import { Button, Card, Choice, Field } from '@/kit/ui';
 
@@ -67,6 +68,8 @@ export default function Order({ order: o, ...frame }: CentreFrame & { order: Ord
                 {o.may.back && open !== 'back' && <Button quiet icon={RotateCcw} className="min-h-14" onClick={() => setOpen('back')}>Something is not right</Button>}
                 {o.may.cancel && open !== 'cancel' && <Button quiet icon={Ban} className="min-h-14" onClick={() => setOpen('cancel')}>Cancel free</Button>}
             </OrderHead>
+            {o.instead && <Button quiet icon={Repeat2} className="mt-4 max-sm:w-full" onClick={() => router.visit(`/centre/store/orders/${o.instead!.id}`)}>{o.instead.of === 'next' ? `Now order ${o.instead.number} brings it` : `In place of order ${o.instead.number}`}</Button>}
+            {o.offer && !o.instead && <OfferCard f={o.offer} path={`/centre/store/orders/${o.id}/offers`} late={{ vendor: o.vendor, total: o.total }} />}
             {open === 'cancel' && <div className="mt-4"><SayWhy label={`Why do you cancel? ${o.may.cancelWhy ?? ''}`} hint="The vendor can read it" button="Cancel the order" icon={Ban} busy={busy} error={error} onSend={(reason) => post('cancel', { reason })} onBack={() => setOpen('')} /></div>}
             {open === 'back' && <BackForm o={o} onBack={() => setOpen('')} />}
             {o.returns.map((r) => <ReturnCard key={r.id} r={r}>{(r.may.close || r.may.withdraw || r.may.referee) && (open === r.id

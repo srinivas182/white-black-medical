@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Requests\VendorRequest;
 use App\Identity\Phone;
+use App\Shop\Branch;
 use App\Shop\Licences;
 use App\Shop\StoreRules;
 use App\Shop\VendorMember;
@@ -70,13 +71,13 @@ final class ShopController extends VendorController
     {
         $this->admin($request);
 
-        return Inertia::render('vendor/Team', [...$this->frame($request), 'team' => $this->report->team($this->vendor($request))]);
+        return Inertia::render('vendor/Team', [...$this->frame($request), 'team' => $this->report->team($this->vendor($request)), 'branches' => $this->vendor($request)->branches()->get(['id', 'name', 'vendor_id'])->map(fn (Branch $b): array => ['id' => $b->id, 'name' => $b->name])->values()->all()]);
     }
 
     public function invite(Request $request, VendorTeam $team): RedirectResponse
     {
         $this->admin($request);
-        $data = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'phone' => ['required', 'string', 'max:30'], 'admin' => ['required', 'boolean']], ['name.*' => 'Type the name.', 'phone.*' => 'Type the phone number.']);
+        $data = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'phone' => ['required', 'string', 'max:30'], 'admin' => ['required', 'boolean'], 'branch' => ['nullable', 'uuid']], ['name.*' => 'Type the name.', 'phone.*' => 'Type the phone number.']);
 
         try {
             $phone = Phone::from($data['phone'], config()->string('platform.country'));
@@ -84,7 +85,10 @@ final class ShopController extends VendorController
             return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
         }
 
-        $team->invite($this->vendor($request), $phone, trim($data['name']), $data['admin'] ? VendorMember::ADMIN : VendorMember::STAFF, $this->me($request));
+        $branch = $data['admin'] || ! isset($data['branch']) ? null : $this->vendor($request)->branches()->findOrFail((string) $data['branch']);
+        $team->invite($this->vendor($request), $phone, trim($data['name']), match (true) {
+            (bool) $data['admin'] => VendorMember::ADMIN, $branch !== null => VendorMember::BRANCH, default => VendorMember::STAFF,
+        }, $this->me($request), $branch);
 
         return to_route('vendor.team')->with('message', $this->done('Invited', 'They have 7 days to sign in with this phone number.'));
     }

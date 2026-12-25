@@ -14,6 +14,8 @@ enum HqAbility
     case SetPackages;
     case HandleInvoices;
     case HandleStore;
+    /** Late orders only. */
+    case MoveOrders;
     case HandleHelp;
     case HandleSafety;
 
@@ -27,6 +29,7 @@ enum HqAbility
             self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
             self::HandleSafety => ['hq-super-admin', 'hq-compliance-and-privacy'],
             self::HandleStore => ['hq-super-admin', 'hq-vendor-manager'],
+            self::MoveOrders => ['hq-super-admin', 'hq-order-and-delivery-manager'],
             self::HandleRequests => ['hq-super-admin', 'hq-onboarding-and-training', 'hq-country-manager', 'hq-sales'],
         }, true);
     }

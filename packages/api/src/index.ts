@@ -346,6 +346,9 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         orders: (centre: string) => call<OrdersPage>('GET', `/centres/${centre}/store/orders`),
         order: (centre: string, id: string) => call<{ order: OrderFile }>('GET', `/centres/${centre}/store/orders/${id}`),
         cancelOrder: (centre: string, id: string, reason: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/cancel`, { reason }),
+        /** Another vendor for a late order. The answer to a yes is the new order. */
+        takeOffer: (centre: string, id: string, offer: string, yes: { total: number; way: PayWayKey | ''; understood: boolean }) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/offers/${offer}/yes`, yes),
+        refuseOffer: (centre: string, id: string, offer: string, reason: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/offers/${offer}/no`, { reason }),
         receiveOrder: (centre: string, id: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/received`, {}),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),

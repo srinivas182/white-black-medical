@@ -6,7 +6,9 @@ namespace App\Buying;
 
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Messages\Messenger;
+use App\Prices\Money;
 use App\Shop\VendorLog;
 use App\Shop\VendorMember;
 use App\Tenancy\CentreContext;
@@ -30,10 +32,31 @@ final readonly class OrderTalk
         $this->vendorLog->add($order->vendor_id, $by instanceof VendorMember ? $by : null, "order.{$action}", [...$details, 'centre' => $order->centre_name], $by instanceof StaffMember ? $order->centre_name : null);
     }
 
-    /** @param  array<string, string>  $values */
+    /**
+     * The branch that has the order, and head office. A branch does not hear of orders of another one.
+     *
+     * @param  array<string, string>  $values
+     */
     public function toVendor(Order $order, string $template, array $values): void
     {
-        foreach ($order->vendor->members()->where('status', 'active')->get() as $member) {
+        $this->send($order, $template, $values, $order->vendor->members()->where('status', 'active')->where(fn ($q) => $q->whereNull('branch_id')->when($order->branch_id, fn ($b, string $id) => $b->orWhere('branch_id', $id)))->get());
+    }
+
+    /** Only who has to act: the people of the branch. Without them, or without a branch, head office. */
+    public function toBranch(Order $order, News|string $news): void
+    {
+        $people = $order->branch_id === null ? collect() : $order->vendor->members()->where(['status' => 'active', 'branch_id' => $order->branch_id])->get();
+        $people->isEmpty() && $people = $order->vendor->members()->where('status', 'active')->whereNull('branch_id')->get();
+        $news instanceof News ? $this->send($order, 'order_news', ['news' => $news->value], $people) : $this->send($order, 'order_new', ['total' => Money::text($order->total_cents, Country::of($order->vendor->country)->sign), 'day' => $news], $people);
+    }
+
+    /**
+     * @param  array<string, string>  $values
+     * @param  iterable<VendorMember>  $people
+     */
+    private function send(Order $order, string $template, array $values, iterable $people): void
+    {
+        foreach ($people as $member) {
             $this->messenger->fromHq($template, ['centre' => $order->vendor->name, 'number' => (string) $order->number, 'link' => route('sign-in'), ...$values], $member->phone, "order:{$order->id}");
         }
     }

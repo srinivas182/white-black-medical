@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Buying\BranchDesk;
 use App\Buying\Order;
 use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
@@ -21,7 +22,7 @@ final class OrdersController extends VendorController
 {
     public function index(Request $request, OrderReport $orders): Response
     {
-        return Inertia::render('vendor/Orders', [...$this->frame($request), ...$orders->vendorPage($this->vendor($request), $request->boolean('all'))]);
+        return Inertia::render('vendor/Orders', [...$this->frame($request), ...$orders->vendorPage($this->me($request), $request->boolean('all'))]);
     }
 
     public function show(Request $request, string $order, OrderReport $orders): Response
@@ -37,8 +38,26 @@ final class OrdersController extends VendorController
         return $this->step($request, $order, 'You said yes', 'The centre gets a message now.', fn (Order $o, VendorMember $me) => $desk->accept($o, $data['deliver_by'], trim($data['invoice'] ?? '') ?: null, $me));
     }
 
+    /** This branch cannot. Somebody else of the vendor looks at it. */
+    public function pass(Request $request, string $order, BranchDesk $branches): RedirectResponse
+    {
+        $reason = trim($request->validate(['reason' => ['required', 'string', 'max:300', 'regex:/\p{L}/u']], ['reason.*' => 'Type why. Only your company reads it.'])['reason']);
+        $this->step($request, $order, '', '', fn (Order $o, VendorMember $me) => $branches->pass($o, $reason, $me));
+
+        return ($this->me($request)->branch_id === null ? to_route('vendor.order', $order) : to_route('vendor.orders'))->with('message', $this->done('Passed on', 'The next branch, or head office, gets a message.'));
+    }
+
+    public function hand(Request $request, string $order, BranchDesk $branches): RedirectResponse
+    {
+        $this->head($request);
+        $to = $this->vendor($request)->branches()->findOrFail((string) $request->validate(['branch' => ['required', 'uuid']], ['branch.*' => 'Choose a branch.'])['branch']);
+
+        return $this->step($request, $order, "{$to->name} has it now", 'Its people get a message.', fn (Order $o, VendorMember $me) => $branches->hand($o, $to, $me));
+    }
+
     public function refuse(Request $request, string $order, OrderDesk $desk): RedirectResponse
     {
+        $this->head($request);
         $reason = $this->reason($request);
 
         return $this->step($request, $order, 'You said no', 'The centre reads why.', fn (Order $o, VendorMember $me) => $desk->refuse($o, $reason, $me));
@@ -53,6 +72,8 @@ final class OrdersController extends VendorController
 
     public function money(Request $request, string $order, OrderDesk $desk): RedirectResponse
     {
+        // The account belongs to head office. A driver of the branch sees only what is paid at the door.
+        abort_unless($this->me($request)->branch_id === null || $this->order($request, $order)->pay_way === 'delivery', 403);
         $there = $request->validate(['there' => ['required', 'boolean']])['there'];
 
         return $this->step($request, $order, $there ? 'The money is there' : 'The centre looks again', $there ? 'The order is paid.' : 'We told them that you did not find it.', fn (Order $o, VendorMember $me) => $desk->money($o, (bool) $there, $me));
@@ -60,6 +81,7 @@ final class OrdersController extends VendorController
 
     public function stop(Request $request, string $order, OrderDesk $desk): RedirectResponse
     {
+        $this->head($request);
         $reason = $this->reason($request);
 
         return $this->step($request, $order, 'Cancelled', 'The centre reads why. If it paid already, give the money back now.', fn (Order $o, VendorMember $me) => $desk->stop($o, $reason, $me));
@@ -67,6 +89,7 @@ final class OrdersController extends VendorController
 
     public function answerReturn(Request $request, string $order, string $return, Returns $returns): RedirectResponse
     {
+        $this->head($request);
         $data = $request->validate(['yes' => ['required', 'boolean'], 'words' => ['required', 'string', 'max:300']], ['words.*' => $request->boolean('yes') ? 'Say how it comes back. For example: we collect it on Tuesday.' : 'Say why not. The centre can read it.']);
 
         return $this->step($request, $order, $data['yes'] ? 'You take it back' : 'You said no', $data['yes'] ? 'When the money or the new goods are out, say it here.' : 'The centre can ask us to decide.', fn (Order $o, VendorMember $me) => $returns->answer($o->returns()->findOrFail($return), (bool) $data['yes'], trim($data['words']), $me));
@@ -74,13 +97,15 @@ final class OrdersController extends VendorController
 
     public function settle(Request $request, string $order, string $return, Returns $returns): RedirectResponse
     {
+        $this->head($request);
+
         return $this->step($request, $order, 'Good', 'The centre checks it now.', fn (Order $o, VendorMember $me) => $returns->settle($o->returns()->findOrFail($return), $me));
     }
 
-    /** Only orders of this vendor exist here. */
+    /** Only orders of this vendor exist here, and for a branch only its own. */
     private function order(Request $request, string $id): Order
     {
-        return Order::ofVendor($this->vendor($request)->id)->with(['vendor', 'lines', 'returns'])->findOrFail($id);
+        return Order::ofVendor($this->vendor($request)->id)->when($this->me($request)->branch_id, fn ($q, string $branch) => $q->where('branch_id', $branch))->with(['vendor', 'lines', 'returns', 'branch'])->findOrFail($id);
     }
 
     /** @param  Closure(Order, VendorMember): void  $work */

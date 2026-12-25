@@ -6,14 +6,14 @@ import { List } from '@/kit/List';
 import { Button, Card, Choice, Field, Pill } from '@/kit/ui';
 import { VendorShell, type VendorFrame } from '@/kit/VendorShell';
 
-interface Person { id: string; name: string; phone: string; role: string; admin: boolean; status: 'invited' | 'late' | 'active' | 'stopped' }
+interface Person { id: string; name: string; phone: string; role: string; admin: boolean; branch: { id: string; name: string } | null; status: 'invited' | 'late' | 'active' | 'stopped' }
 const looks: Record<Person['status'], [Area, LucideIcon, string]> = { active: ['money', Check, 'Works here'], invited: ['day', Clock, 'Invited'], late: ['store', Clock, 'Came too late'], stopped: ['support', X, 'Stopped'] };
 
-export default function Team({ team, ...frame }: VendorFrame & { team: Person[] }) {
+export default function Team({ team, branches, ...frame }: VendorFrame & { team: Person[]; branches: { id: string; name: string }[] }) {
     const [adding, setAdding] = useState(false);
     const [sure, setSure] = useState('');
-    const form = useForm({ name: '', phone: '', admin: false });
-    const again = (p: Person) => { form.setData({ name: p.name, phone: p.phone, admin: p.admin }); form.clearErrors(); setAdding(true); window.scrollTo(0, 0); };
+    const form = useForm({ name: '', phone: '', admin: false, branch: '' });
+    const again = (p: Person) => { form.setData({ name: p.name, phone: p.phone, admin: p.admin, branch: p.branch?.id ?? '' }); form.clearErrors(); setAdding(true); window.scrollTo(0, 0); };
     return (
         <VendorShell at="team" title="Team" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
@@ -24,7 +24,7 @@ export default function Team({ team, ...frame }: VendorFrame & { team: Person[] 
                 <Card title="Invite" className="mt-4 max-w-4xl">
                     <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/vendor/team', { onSuccess: () => setAdding(false) }); }}>
                         <div className="grid gap-4 sm:grid-cols-2"><Field label="Name" htmlFor="name" error={form.errors.name}><input id="name" autoComplete="off" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} /></Field><Field label="Phone number" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" autoComplete="off" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} placeholder="082 123 4567" /></Field></div>
-                        <div role="group" aria-label="What may this person do?" className="grid gap-2.5 sm:grid-cols-2"><Choice on={!form.data.admin} onPick={() => form.setData('admin', false)} title="Products and stock" note="Adds products, prices and photos" /><Choice on={form.data.admin} onPick={() => form.setData('admin', true)} title="Admin" note="Also licences, company and team" /></div>
+                        <div role="group" aria-label="What may this person do?" className="grid gap-2.5 sm:grid-cols-2"><Choice on={!form.data.admin && !form.data.branch} onPick={() => form.setData((d) => ({ ...d, admin: false, branch: '' }))} title="Products and orders" note="Of all branches" /><Choice on={form.data.admin} onPick={() => form.setData((d) => ({ ...d, admin: true, branch: '' }))} title="Admin" note="Also licences, company and team" />{branches.map((b) => <Choice key={b.id} on={form.data.branch === b.id} onPick={() => form.setData((d) => ({ ...d, admin: false, branch: b.id }))} title={`Only ${b.name}`} note="Its orders and its shelf, nothing else" />)}</div>
                         <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="max-sm:w-full" disabled={form.processing}>Send the invitation</Button><Button quiet className="max-sm:w-full" onClick={() => setAdding(false)}>Back</Button></div>
                     </form>
                 </Card>
@@ -32,7 +32,7 @@ export default function Team({ team, ...frame }: VendorFrame & { team: Person[] 
             <Card title="People" className="mt-4">
                 <List rows={team} id={(p) => p.id} caption="People" empty="Nobody yet." columns={[
                     { title: 'Name', cell: (p) => <span><b className="font-head text-lg">{p.name}</b><span className="block text-mute">{p.phone}</span></span> },
-                    { title: 'Role', cell: (p) => p.role },
+                    { title: 'Role', cell: (p) => <span>{p.role}{p.branch && <span className="block text-mute">{p.branch.name}</span>}</span> },
                     { title: 'State', cell: (p) => { const [area, icon, words] = looks[p.status]; return <Pill area={area} icon={icon}>{words}</Pill>; } },
                     { title: '', right: true, cell: (p) => (p.id === frame.me.id ? <span className="text-mute">You</span> : p.status === 'late' || p.status === 'stopped' ? <Button quiet className="!min-h-11" aria-label={`Invite ${p.name} again`} onClick={() => again(p)}>Invite again</Button> : sure === p.id ? <Button className="!min-h-11" onClick={() => router.post(`/vendor/team/${p.id}/stop`, {}, { onFinish: () => setSure('') })}>Yes, stop</Button> : <Button quiet className="!min-h-11" aria-label={`Stop the access of ${p.name}`} onClick={() => setSure(p.id)}>Stop access</Button>) },
                 ]} />

@@ -30,6 +30,8 @@ final readonly class OrderWatch
         return $told;
     }
 
+    // Orders that a branch leaves lying: BranchDesk::moveLate().
+
     private function order(string $id, string $what): int
     {
         $order = Order::query()->with('vendor')->lockForUpdate()->findOrFail($id);

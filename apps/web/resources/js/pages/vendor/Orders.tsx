@@ -9,9 +9,9 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Pill } from '@/kit/ui';
 import { VendorShell, type VendorFrame } from '@/kit/VendorShell';
 
-interface Props extends VendorFrame { numbers: { answer: number; send: number; back: number; month: number }; orders: OrderRow[]; all: boolean; weeks: { labels: string[]; values: number[] }; most: { name: string; value: number }[] }
+interface Props extends VendorFrame { numbers: { answer: number; send: number; back: number; month: number }; orders: (OrderRow & { branch: string | null; branchBy: string | null })[]; branches: boolean; all: boolean; weeks: { labels: string[]; values: number[] }; most: { name: string; value: number }[] }
 
-export default function Orders({ numbers: n, orders, all, weeks, most, ...frame }: Props) {
+export default function Orders({ numbers: n, orders, branches, all, weeks, most, ...frame }: Props) {
     const todo = orders.filter((o) => o.todo);
     return (
         <VendorShell at="orders" title="Orders" frame={frame}>
@@ -25,6 +25,7 @@ export default function Orders({ numbers: n, orders, all, weeks, most, ...frame 
             ]} />
             <Card title="Orders" note={all ? 'The last 100' : 'What is open, and the last 30 days'} className="mt-4" action={<Button quiet className="!min-h-11" aria-pressed={all} onClick={() => router.get('/vendor/orders', all ? {} : { all: 1 }, { preserveScroll: true })}>{all ? 'Only new ones' : 'Show all'}</Button>}><List rows={orders} id={(o) => o.id} caption="Orders" empty="No orders yet." columns={[
                 { title: 'Order', cell: (o) => <span><b className="font-head text-lg">{o.centre}</b><span className="block text-mute">Number {o.number}, {o.at}</span></span> },
+                ...(branches && !frame.me.branch ? [{ title: 'Branch', cell: (o: Props['orders'][number]) => <span className="break-words">{o.branch ?? 'Head office'}{o.branchBy && <span className="block text-mute">until {o.branchBy}</span>}</span> }] : []),
                 { title: 'State', cell: (o) => <span className="flex flex-wrap gap-1.5"><OrderPill o={o} /><PayPill o={o} /></span> }, { title: 'For you', cell: (o) => (o.todo ? <Pill area="support">{o.todo}</Pill> : <span className="text-mute">Nothing</span>) },
                 { title: 'Total', right: true, cell: (o) => <b className="num">{money(o.total)}</b> }, { title: '', right: true, cell: (o) => <Button quiet className="!min-h-11" aria-label={`Open order ${o.number}`} onClick={() => router.visit(`/vendor/orders/${o.id}`)}>Open</Button> },
             ]} /></Card>
