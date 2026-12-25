@@ -18,6 +18,7 @@
     "./delivery": "./src/delivery.ts",
     "./way": "./src/way.ts",
     "./talk": "./src/talk.ts",
+    "./shelf": "./src/shelf.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",
     "./share": "./src/share.ts",

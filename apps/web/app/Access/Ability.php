@@ -49,6 +49,12 @@ enum Ability
     case ApproveBuying;
     case SetBuyLimit;
     case PayOrders;
+    /** What lies on the own shelves, without names of patients. */
+    case SeeShelf;
+    /** Goods in, moving, counting, throwing away, pulling back a batch. */
+    case KeepShelf;
+    /** Prepares medicine of a prescription, and writes in the book for controlled medicines. To hand it out, an own licence is needed too: see Dispensary. */
+    case Dispense;
     case LetHqIn;
     /** Everybody who works here. */
     case ReportIncident;
@@ -94,6 +100,9 @@ enum Ability
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
+            self::SeeShelf => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],
+            self::KeepShelf => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist'],
+            self::Dispense => ['doctor-and-solo-gp', 'nurse', 'stock-and-dispensary'],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

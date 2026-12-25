@@ -6,7 +6,6 @@ namespace App\Scripts;
 
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
-use App\Country\Country;
 use App\Look\Looks;
 use App\Refusal;
 use App\Tenancy\CentreContext;
@@ -57,29 +56,11 @@ final readonly class PharmacyDoor
     public function give(Request $request, array $data): void
     {
         $done = $this->inside($request, fn (Prescription $script, Centre $centre): array => DB::transaction(function () use ($script, $centre, $data): array {
-            // Two pharmacies at the same moment: the second one waits here and then reads what is left.
-            $script = Prescription::query()->with(['patient', 'given'])->lockForUpdate()->findOrFail($script->id);
-
             if (Dispensing::query()->where('key', $data['key'])->exists()) {
                 return [];
             }
 
-            $today = Country::of($centre->country)->today()->toDateString();
-            $item = $script->read()['items'][$data['item']] ?? abort(404);
-            $left = ScriptReport::left($item, $script->given->where('item', $data['item']));
-
-            match (true) {
-                $script->stopped_at !== null => throw new Refusal('The doctor has stopped this prescription. Give nothing.'),
-                $script->given->isEmpty() && $today > $script->present_until => throw new Refusal('It is older than 30 days and was never used. The law does not allow it any more.'),
-                $today > $item['until'] => throw new Refusal('This medicine may not be given any more. The patient needs a new prescription.'),
-                $left === 0 => throw new Refusal('All of this medicine has been given already.'),
-                $data['amount'] > min($left, $item['quantity']) => throw new Refusal('That is more than the doctor allows at one time: '.min($left, $item['quantity'])." {$item['unit']}."),
-                default => null,
-            };
-            Dispensing::create(['prescription_id' => $script->id, 'item' => $data['item'], 'key' => $data['key'], 'details' => ['amount' => (string) $data['amount'], 'pharmacy' => $data['pharmacy'], 'pharmacist' => $data['pharmacist'], 'registration' => $data['registration'], 'note' => $data['note']]]);
-            app(ActivityLog::class)->centre(null, 'script.given', ['number' => (string) $script->number], actor: "Pharmacy: {$data['pharmacy']}", patientId: $script->patient_id);
-            // The patient hears of it. A stolen code does not stay a secret.
-            app(ScriptDesk::class)->tell($script->patient, 'script_given', ['centre' => app(Looks::class)->of($centre)->name(), 'number' => (string) $script->number]);
+            app(Giving::class)->give($script->id, $data['item'], $data['amount'], ['pharmacy' => $data['pharmacy'], 'pharmacist' => $data['pharmacist'], 'registration' => $data['registration'], 'note' => $data['note']], $data['key'], $centre);
 
             return [];
         }));

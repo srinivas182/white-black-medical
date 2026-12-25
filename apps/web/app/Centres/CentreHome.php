@@ -18,6 +18,8 @@ use App\Patients\Patient;
 use App\Prices\ServicePrice;
 use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
+use App\Shelf\ShelfBook;
+use App\Shelf\ShelfReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
 use App\Talks\TalkDesk;
@@ -32,7 +34,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -53,6 +55,8 @@ final readonly class CentreHome
             'asks' => $me->may(Ability::Prescribe) ? $this->scripts->waiting() : 0,
             // Questions of colleagues, and advice that came back. Null: not here.
             'talks' => $me->may(Ability::ReadNotes) && $this->updates->has(TalkDesk::UPDATE, $centre) ? app(TalkReport::class)->waiting($me) : null,
+            // What waits on the shelf of the centre. Null: not here.
+            'shelf' => $me->may(Ability::SeeShelf) && $this->updates->has(ShelfBook::UPDATE, $centre) ? app(ShelfReport::class)->waiting($centre, $me) : null,
             // Patients in the online waiting room.
             'online' => $me->may(Ability::SeeOnline) ? $this->online->waiting() : 0,
         ];

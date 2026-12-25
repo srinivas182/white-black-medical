@@ -11,6 +11,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Look\Looks;
 use App\Messages\Messenger;
+use App\Shelf\Pulls;
 use App\Tenancy\CentreContext;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -34,6 +35,7 @@ final class TellCentre implements ShouldQueue
         $notice = SafetyNotice::query()->findOrFail($this->noticeId);
         $context->run($this->centreId, function () use ($notice, $looks, $log, $messenger): void {
             $name = $looks->of(Centre::query()->findOrFail($this->centreId))->name();
+            app(Pulls::class)->afterNotice($notice, Centre::query()->findOrFail($this->centreId));
             $asked = BuyRequest::query()->whereKey($this->requests)->pluck('asked_by')->all();
             $log->centre(null, 'notice.came', ['number' => (string) $notice->number, 'title' => $notice->title], $notice->sender);
 

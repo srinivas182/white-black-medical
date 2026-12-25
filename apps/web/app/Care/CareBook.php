@@ -12,12 +12,14 @@ use App\Diary\VisitState;
 use App\Patients\Patient;
 use App\Prices\Service;
 use App\Refusal;
+use App\Shelf\ShelfBook;
+use App\Shelf\ShelfStock;
 use Illuminate\Support\Carbon;
 
 /** Writes down what was measured and done. Nothing is ever changed or deleted here. */
 final readonly class CareBook
 {
-    public function __construct(private WarningLevels $levels, private ActivityLog $log) {}
+    public function __construct(private WarningLevels $levels, private ActivityLog $log, private ShelfBook $shelf) {}
 
     /** @param  array<string, int|float|string>  $values */
     public function measure(Patient $patient, array $values, string $note, Carbon $takenAt, string $key, Country $country, StaffMember $by): VitalSigns
@@ -61,9 +63,10 @@ final readonly class CareBook
 
     /**
      * @param  list<array{name: string, count: int, batch: string}>  $items
+     * @param  list<array{stock: string, count: int}>  $used  From the shelf of the centre
      * @return string What the person must know about the bill
      */
-    public function treat(Patient $patient, ?string $serviceId, string $what, array $items, string $key, Country $country, StaffMember $by): string
+    public function treat(Patient $patient, ?string $serviceId, string $what, array $items, string $key, Country $country, StaffMember $by, array $used = []): string
     {
         $visit = $this->visitNow($patient, $country);
         $words = match (true) {
@@ -78,10 +81,17 @@ final readonly class CareBook
         }
 
         $service = $serviceId === null ? null : Service::query()->where('offered', true)->findOrFail($serviceId);
-        Treatment::create([
+
+        foreach ($used as $take) {
+            $stock = ShelfStock::query()->with('item')->findOrFail($take['stock']);
+            $items[] = ['name' => $stock->item->title(), 'count' => $take['count'], 'batch' => $stock->batch];
+        }
+
+        $treatment = Treatment::create([
             'patient_id' => $patient->id, 'visit_id' => $visit?->id, 'service_id' => $service?->id,
             'what' => implode(': ', array_filter([$service?->name, $what])), 'items' => $items, 'done_by' => $by->id, 'key' => $key,
         ]);
+        $used === [] || $this->shelf->used($treatment, $used, $country, $by);
         $this->log->centre($by, 'care.treated', ['person' => $patient->name()], patientId: $patient->id);
 
         return $words;
@@ -95,7 +105,8 @@ final readonly class CareBook
             throw new Refusal('This was taken back already.');
         }
 
-        Treatment::create(['patient_id' => $patient->id, 'visit_id' => $old->visit_id, 'what' => $why, 'items' => [], 'undoes_id' => $old->id, 'done_by' => $by->id, 'key' => (string) str()->uuid()]);
+        $undo = Treatment::create(['patient_id' => $patient->id, 'visit_id' => $old->visit_id, 'what' => $why, 'items' => [], 'undoes_id' => $old->id, 'done_by' => $by->id, 'key' => (string) str()->uuid()]);
+        $this->shelf->undone($old, $undo, $by);
         $this->log->centre($by, 'care.undone', ['person' => $patient->name()], patientId: $patient->id);
     }
 

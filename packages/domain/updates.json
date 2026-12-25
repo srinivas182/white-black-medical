@@ -55,6 +55,12 @@
       "words": "Somebody who speaks the language joins the call with a link. The patient says yes first.",
       "back": "Nobody new can join. Online visits go on with two people.",
       "law": "A health lawyer has read the promise of the interpreter and the question to the patient."
+    },
+    {
+      "key": "shelf", "title": "Shelf and dispensary", "since": "2027.3", "care": true, "where": "/centre/shelf", "for": "shelf",
+      "words": "What you have, where it lies and when it ends. Give out medicine, keep the book for controlled medicines, and pull back a batch.",
+      "back": "The pages are closed. All lines stay saved, and pharmacies still see what was given.",
+      "law": "A pharmacist has read the pages for giving out medicine, the label and the book for controlled medicines. A lawyer has said which licence a centre needs, and if our book may take the place of the one on paper."
     }
   ]
 }

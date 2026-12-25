@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
+import { Boxes, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -46,6 +46,17 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'care.taken_out': { icon: Undo2, area: 'store', say: (d) => `took out a wrong measurement of ${d.person}` },
     'care.treated': { icon: HeartPulse, area: 'money', say: (d) => `wrote down a treatment of ${d.person}` },
     'care.undone': { icon: Undo2, area: 'store', say: (d) => `took back a treatment of ${d.person}` },
+    'shelf.listed': { icon: Boxes, area: 'centres', say: (d) => `put ${d.what} on the list of the shelf` },
+    'shelf.changed': { icon: Pencil, area: 'setup', say: (d) => `changed ${d.what} on the list of the shelf` },
+    'shelf.in': { icon: Boxes, area: 'money', say: (d) => `put ${d.what} on the shelf` },
+    'shelf.waste': { icon: Boxes, area: 'store', say: (d) => `threw away ${d.number} of ${d.what}` },
+    'shelf.counted': { icon: Boxes, area: 'day', say: (d) => `counted ${d.what}: ${d.now}, not ${d.before}` },
+    'shelf.book_differs': { icon: ShieldAlert, area: 'store', say: (d) => `counted a controlled medicine, ${d.what}: ${d.now}, not ${d.before}` },
+    'shelf.second': { icon: BadgeCheck, area: 'control', say: (d) => `put the second name to ${d.what}` },
+    'shelf.pulled': { icon: ShieldAlert, area: 'store', say: (d) => `pulled back ${d.what}, number ${d.number}` },
+    'shelf.pull_told': { icon: Send, area: 'support', say: (d) => `sent ${d.people} messages for pull-back ${d.number}` },
+    'shelf.pull_reached': { icon: BadgeCheck, area: 'money', say: (d) => `spoke with ${d.person} about something that was pulled back` },
+    'script.given_here': { icon: HeartPulse, area: 'money', say: (d) => `handed out medicine of prescription ${d.number} to ${d.person}` },
     'bill.sent': { icon: Send, area: 'support', say: (d) => `sent bill ${d.number} to ${d.person}` },
     'patient.stopped_messages': { icon: MessageSquareOff, area: 'control', say: () => 'wrote STOP and gets no more messages' },
     'visit.booked': { icon: CalendarPlus, area: 'control', say: (d) => `booked ${d.person} for ${d.day} at ${d.time}` },
