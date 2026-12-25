@@ -31,6 +31,8 @@ use App\Sharing\ShareRules;
 use App\Shop\StoreRules;
 use App\Support\HelpReport;
 use App\Tenancy\CentreContext;
+use App\Updates\UpdateRules;
+use App\Updates\Updates;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Connection;
@@ -52,6 +54,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CentreKeys::class);
         $this->app->scoped(Modules::class);
         $this->app->scoped(Looks::class);
+        $this->app->scoped(Updates::class);
+        $this->app->singleton(UpdateRules::class, fn (): UpdateRules => new UpdateRules(base_path('../../packages/domain/updates.json')));
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
         $this->app->bind(CodeSender::class, MessageCodeSender::class);

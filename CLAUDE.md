@@ -24,6 +24,8 @@ SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. So
 - Every table with centre data has `centre_id` and calls `CentreSeparation::protect()` in the same migration. Work inside `CentreContext::run()`.
 - Migrations run as `bwm_owner`, the app runs as `bwm_app`.
 - Website and API share their rules: put them in a service, then call it from both controllers. API v1 is only added to, never changed.
+- A change of the tables only adds: the program before this one must still work with it (CI runs its tests). Remove in a later release.
+- A new function that changes how people work goes into `packages/domain/updates.json` behind `Updates::has()`, with a test for "off". See `docs/updates.md`.
 - Icons of the phone apps only through `@bwm/mobile/icons`.
 - Colours only from `packages/design`. Roles only from `packages/domain/roles.json`.
 

@@ -68,6 +68,16 @@ jobs:
           vendor/bin/pint --test
           vendor/bin/phpstan analyse --memory-limit=1G --no-progress
           php artisan test --fail-on-skipped
+      - name: The program before this one works with the new tables
+        run: |
+          # Going back is only possible when this is true. Shallow copy: the branch we merge into, or on main the commit before.
+          git fetch --depth 2 origin main
+          if [ "${{ github.event_name }}" = pull_request ]; then old=$(git rev-parse FETCH_HEAD); else old=$(git rev-parse FETCH_HEAD~1); fi
+          git worktree add /tmp/old "$old"
+          cp apps/web/.env /tmp/old/apps/web/.env
+          cd /tmp/old/apps/web
+          composer install --no-interaction --prefer-dist --quiet
+          php artisan test
       - name: A real call server for the calls
         run: |
           docker run -d --name calls --network host livekit/livekit-server:v1.14.1 --dev

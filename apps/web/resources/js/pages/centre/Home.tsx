@@ -4,12 +4,14 @@ import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { Flower } from '@/kit/Flower';
+import { NewCard, type News } from '@/kit/news';
 import type { CentreFrame } from '@/kit/page';
 import { Welcome } from '@/kit/Shell';
 import { Tiles, type Tile } from '@/kit/Tiles';
 import { Button, Card, IconBox } from '@/kit/ui';
 
 interface Props extends CentreFrame {
+    news: News[];
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
@@ -21,7 +23,7 @@ interface Props extends CentreFrame {
     drafts: { patient: string; name: string; at: string }[];
 }
 
-export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, ...frame }: Props) {
+export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, news, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -56,6 +58,7 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
                 action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.diary && patients > 0 ? { label: 'Open the diary', icon: CalendarDays, run: () => router.visit('/centre/diary') } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
                 flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
+            {news.map((n) => <NewCard key={n.key} n={n} />)}
             {frame.safety > 0 && <Card area="support" title={frame.safety === 1 ? 'One thing waits under Safety' : `${frame.safety} things wait under Safety`} note="Notices, new incidents, or looks to ask about" className="mt-4"><Button icon={ShieldCheck} className="max-sm:w-full" onClick={() => router.visit('/centre/safety')}>Open Safety</Button></Card>}
             {drafts.length > 0 && (
                 <Card area="day" title={drafts.length === 1 ? 'One note is not signed' : `${drafts.length} notes are not signed`} note="Only you see them. They count when you sign." className="mt-4">

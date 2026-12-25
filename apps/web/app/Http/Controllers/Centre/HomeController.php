@@ -13,6 +13,6 @@ final class HomeController extends CentreController
 {
     public function __invoke(Request $request, CentreHome $home): Response
     {
-        return Inertia::render('centre/Home', [...$this->frame($request), ...$home->numbers($this->me($request))]);
+        return Inertia::render('centre/Home', [...$this->frame($request), ...$home->numbers($this->me($request), $this->centre($request))]);
     }
 }

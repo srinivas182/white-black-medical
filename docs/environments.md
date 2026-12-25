@@ -16,4 +16,4 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
 
-Steps of a release: checks green, backup, new tables as `bwm_owner`, `separation:check`, new version for a few centres, health check, all centres. If the health check fails, the old version comes back by itself. Table changes come in two steps (add first, remove in a later release), so going back is always possible.
+Steps of a release: see [updates.md](updates.md). Table changes come in two steps (add first, remove in a later release), so going back is always possible. `PLATFORM_VERSION` says which version runs.

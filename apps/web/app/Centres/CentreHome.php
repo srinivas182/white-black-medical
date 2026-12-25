@@ -19,13 +19,15 @@ use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
+use App\Updates\UpdateReport;
+use App\Updates\Updates;
 
 /** The numbers of My day, for website and app. */
 final readonly class CentreHome
 {
-    public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts) {}
+    public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, online: int} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, online: int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -36,6 +38,8 @@ final readonly class CentreHome
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
             'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'store' => $me->may(Ability::SeeStore)],
+            // New functions that this centre has now.
+            'new' => $this->updates->of($centre),
             // Notices, new incidents and looks that wait for this person.
             'safety' => $this->safety->waiting($me),
             // Questions of pharmacies.
@@ -46,13 +50,14 @@ final readonly class CentreHome
     }
 
     /** @return array<string, mixed> */
-    public function numbers(StaffMember $me): array
+    public function numbers(StaffMember $me, Centre $centre): array
     {
         $team = StaffMember::query()->get(['id', 'centre_id', 'roles', 'status']);
         $working = $team->where('status', 'active');
         $seesActivity = $me->may(Ability::SeeActivity);
 
         return [
+            'news' => $this->news->forStaff($centre, $me),
             'team' => ['active' => $working->count(), 'invited' => $team->where('status', 'invited')->count()],
             'roles' => $working->flatMap(fn (StaffMember $m): array => $m->roles)->countBy()
                 ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),

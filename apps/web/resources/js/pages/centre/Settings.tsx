@@ -4,12 +4,14 @@ import { CentreShell } from '@/kit/CentreShell';
 import { ConnectionCards, works, type ConnectionKind } from '@/kit/ConnectionCards';
 import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
 import type { CentreFrame } from '@/kit/page';
-import { Card, IconBox } from '@/kit/ui';
+import { Card, Choice, IconBox } from '@/kit/ui';
 
+type Pace = 'first' | 'normal' | 'last';
+const paces: [Pace, string, string][] = [['first', 'Early', 'You help us to find mistakes'], ['normal', 'With most others', 'After the first ones have tried them'], ['last', 'As one of the last', 'When all others have them']];
 type Row = [LucideIcon, string, string, string];
 const Links = ({ of }: { of: Row[] }) => <ul className="grid gap-2.5 lg:grid-cols-2">{of.map(([icon, title, note, to]) => <li key={title}><button type="button" onClick={() => router.visit(to)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={icon} size={36} /><span className="flex-1"><b className="font-head text-lg">{title}</b><span className="block text-mute">{note}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>;
 
-export default function Settings({ connections, ready, changes, ...frame }: CentreFrame & { connections: ConnectionKind[]; ready: { address: boolean; bank: boolean; vat: boolean }; changes: MoneyChange[] }) {
+export default function Settings({ connections, ready, changes, pace, ...frame }: CentreFrame & { pace: Pace; connections: ConnectionKind[]; ready: { address: boolean; bank: boolean; vat: boolean }; changes: MoneyChange[] }) {
     const count = connections.filter((c) => works(c) || (!c.connected && c.shared)).length;
     const more: Row[] = [
         [MapPin, 'Address and discount limit', ready.address ? 'Address is filled in' : 'Address is missing', '/centre/bills?settings=1'],
@@ -32,6 +34,9 @@ export default function Settings({ connections, ready, changes, ...frame }: Cent
             <h2 className="mt-6 mb-3 text-2xl">Connections</h2>
             <ConnectionCards connections={connections} base="/centre/settings" />
             <Card title="Your look and words" className="mt-4"><Links of={own} /></Card>
+            <Card title="New functions" note="We give them to a few centres first. When do you want them?" className="mt-4">
+                <div role="group" aria-label="When do you get new functions?" className="grid gap-2.5 lg:grid-cols-3">{paces.map(([key, title, note]) => <Choice key={key} on={pace === key} title={title} note={note} onPick={() => pace !== key && router.put('/centre/settings/news', { pace: key }, { preserveScroll: true })} />)}</div>
+            </Card>
             <Card title="Bills and money" className="mt-4">
                 <Links of={more} />
             </Card>

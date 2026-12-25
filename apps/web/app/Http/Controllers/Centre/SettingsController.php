@@ -21,6 +21,7 @@ use App\Safety\MoneyChange;
 use App\Safety\MoneyChanges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,6 +36,7 @@ final class SettingsController extends CentreController
 
         return Inertia::render('centre/Settings', [
             ...$this->frame($request), 'connections' => $connections->overview(), 'changes' => $changes->report($this->me($request), Country::of($this->centre($request)->country)),
+            'pace' => $this->centre($request)->news_pace,
             'ready' => ['address' => BillSettings::current()->address !== null, 'bank' => BillSettings::current()->bank_details !== null, 'vat' => VatSettings::current()->registered],
         ]);
     }
@@ -95,6 +97,19 @@ final class SettingsController extends CentreController
         $changes->stop(MoneyChange::query()->findOrFail($change), $this->me($request));
 
         return to_route('centre.bills')->with('message', $this->done('The change is stopped', 'The old account stays. Did nobody expect this? Look at your team, and call us.'));
+    }
+
+    /** When this centre gets new functions. */
+    public function news(Request $request, ActivityLog $log): RedirectResponse
+    {
+        $this->allow($request, Ability::ManageConnections);
+        $pace = $request->validate(['pace' => ['required', Rule::in(['first', 'normal', 'last'])]], ['pace.*' => 'Choose one of the three.'])['pace'];
+        $this->centre($request)->update(['news_pace' => $pace]);
+        $log->centre($this->me($request), 'news.pace', ['pace' => $pace]);
+
+        return to_route('centre.settings')->with('message', $this->done('Saved', match ($pace) {
+            'first' => 'You get new functions early. Tell us when something is wrong: then we take it back.', 'last' => 'You get new functions when all others have them.', default => 'You get new functions with most other centres.'
+        }));
     }
 
     public function messages(Request $request, MessageReport $report): Response

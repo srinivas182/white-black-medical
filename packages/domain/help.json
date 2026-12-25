@@ -221,6 +221,12 @@
         "words": "late delivery vendor order wait",
         "web": "/centre/store/orders",
         "app": "/orders"
+      },
+      {
+        "question": "When do we get new functions?",
+        "answer": "The owner chooses it under Settings: early, with most others, or as one of the last. A new function stands on My day. There you can say that something is wrong.",
+        "words": "update new version early last",
+        "web": "/centre/settings"
       }
     ],
     "vendor": [
@@ -436,6 +442,18 @@
         "answer": "Open Late orders. Call the vendor first. Then give it to another branch of the same vendor, or offer the centre another vendor. Only the centre can say yes to another vendor.",
         "words": "reassign delivery vendor branch",
         "web": "/hq/late"
+      },
+      {
+        "question": "How do I give a new function to centres?",
+        "answer": "Open Updates. Choose a few centres that get it first and call them. After a day, enough use and good numbers you can give it to more. If it makes errors, it goes back by itself.",
+        "words": "update release version wave rollout",
+        "web": "/hq/updates"
+      },
+      {
+        "question": "A new function makes trouble",
+        "answer": "Open Updates, open the function and tap Take it back. From the next page on no centre has it. Nothing that people typed is lost.",
+        "words": "back rollback stop update error",
+        "web": "/hq/updates"
       }
     ]
   }

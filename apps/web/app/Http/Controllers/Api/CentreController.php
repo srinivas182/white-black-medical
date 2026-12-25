@@ -21,7 +21,7 @@ final class CentreController extends InsideCentre
     /** Also used for "arrive": the door has then written the visit in the log. */
     public function home(Request $request, CentreHome $home): JsonResponse
     {
-        return response()->json([...$this->frame($request), ...$home->numbers($this->me($request))]);
+        return response()->json([...$this->frame($request), ...$home->numbers($this->me($request), $this->centre($request))]);
     }
 
     public function income(Request $request, IncomeReport $report): JsonResponse

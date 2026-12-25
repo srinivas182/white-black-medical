@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Activity\ActivityLog;
 use App\Booking\FormReader;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -18,8 +19,10 @@ use App\Diary\VisitState;
 use App\Diary\Waiting;
 use App\Diary\WorkHours;
 use App\Http\Requests\VisitRequest;
+use App\Look\Looks;
 use App\Patients\Patient;
 use App\Prices\Service;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -34,6 +37,18 @@ final class DiaryController extends CentreController
         $this->allow($request, Ability::SeeDiary);
 
         return Inertia::render('centre/Diary', [...$this->frame($request), ...$report->day($this->centre($request), $this->dayOf($request)), 'mayPlan' => $this->me($request)->may(Ability::PlanDiary)]);
+    }
+
+    /** One day on paper. For when the power or the internet is off. */
+    public function paper(Request $request, DiaryReport $report, Updates $updates, Looks $looks, ActivityLog $log): Response
+    {
+        $this->allow($request, Ability::SeeDiary);
+        abort_unless($updates->has('day-list', $this->centre($request)), 404);
+        $day = $this->dayOf($request);
+        $visits = $report->paper($this->centre($request), $day);
+        $log->centre($this->me($request), 'diary.paper', ['day' => $day]);
+
+        return Inertia::render('centre/DiaryPaper', ['day' => $day, 'today' => $this->country($request)->today()->toDateString(), 'made' => now($this->country($request)->timezone)->format('j M Y, H:i'), 'by' => $this->me($request)->name, 'centre' => $looks->of($this->centre($request))->name(), 'look' => $looks->of($this->centre($request))->front(), 'visits' => $visits]);
     }
 
     public function create(Request $request, string $patient, DiaryReport $report): Response

@@ -16,6 +16,11 @@ return [
     'cell' => env('PLATFORM_CELL', 'za-1'),
 
     /*
+     | The version of the program that runs here. The release sets it.
+     */
+    'version' => env('PLATFORM_VERSION', 'development'),
+
+    /*
      | Where photos of papers lie, locked. Many servers need a shared disk: s3.
      */
     'papers_disk' => env('PLATFORM_PAPERS_DISK', 'local'),

@@ -187,3 +187,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 181 | Two orders take the last box | The shelf is locked while it is taken, and the database allows nothing below zero | Built, tested one after the other, not under heavy load |
 | 182 | HQ learns where and to whom goods go | No address and no contact on its pages, and opening is written down | Built, tested |
 | 183 | The late vendor learns which rival got the order, and at what price | The offer stands only on the page of the centre and of HQ. History and log say "another vendor" | Built, tested. The centre can of course tell them |
+| 184 | A bad update reaches all centres at once | Functions go to 1 to 10 centres, then 10%, 50%, all. The program goes from cell to cell | Functions: built, tested. Program: the order is tested, never on real servers |
+| 185 | An update makes errors at night | Each minute the numbers are read. What makes errors goes back by itself, and HQ gets a message | Built, tested. The timer must run: the health check looks at it |
+| 186 | The old program does not work with the new tables | Changes that remove or rename are refused. CI runs the tests of the old program on the new tables | Built, tested |
+| 187 | Going back loses what people typed | Tables are never undone. Each update says what happens to its data | Partly: a person writes it, a person must read it |
+| 188 | The numbers are good, but the function is wrong | Centres can say so. Two of them stop it. Functions that change care need a doctor who tried it | Partly: the tick for this cannot be checked |
+| 189 | The counting tells something about patients | Only the name of the page, the hour and numbers. Never an address, a name or a person | Built, tested |
+| 190 | Somebody of HQ gives an update to all at once | There is no such button. Each step needs a day, 200 pages and good numbers | Built, tested |
+| 191 | A small centre is always the one that tries things | Only who said yes comes first. In the waves the order is another one for each update | Built, tested |
+| 192 | The list on paper lies open at the desk | It says so on the paper, and who printed it stands in the log | Partly: paper cannot be locked |
+| 193 | Counting makes every page slow | It happens after the answer, in memory. If it breaks, the page does not | Built, tested. Not measured with thousands of people |
