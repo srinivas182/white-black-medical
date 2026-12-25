@@ -285,3 +285,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 279 | A step from a phone without internet is sent twice | Each step has a key and counts once | Built, tested |
 | 280 | A service date is forgotten | 30 and 7 days before and on the day, and first on the page Machines | Built, tested. A machine that nobody wrote down is not known |
 | 281 | Vendors agree on prices with each other | Nobody hears who else was asked | Partly: they can talk outside |
+| 282 | Somebody finds one patient in a small group | No group under 10 patients is shown. Its size is counted in patients, not in visits | Built, tested |
+| 283 | The hidden group is worked out from the sum | One more group is hidden, until the hidden ones together are 10 patients | Built, tested with a thousand made-up tables |
+| 284 | Two answers, with and without a filter, show who is missing | Whom a filter leaves out is counted too. Under 10: hidden | Built, tested |
+| 285 | Two answers about nearly the same days | Only whole weeks and months, no free dates, people and money rounded | Built, tested. Many answers side by side can still narrow a number down: rounding makes it unsure, not impossible |
+| 286 | The name of a rare service says that somebody had it | Small groups without an order lose their name too | Built, tested |
+| 287 | A report opens money or colleagues to somebody who may not see them | Each block asks the ability of the person again, also for shared reports and files | Built, tested |
+| 288 | A file with numbers leaves the centre | It holds the same hidden and rounded numbers. Who took or printed it stands in the activity | Built, tested. What happens to the file later we do not see |
+| 289 | A name in the file starts a formula in Excel | A quote is put in front | Built, tested |
+| 290 | Somebody writes a query through the page | Only keys from a fixed list. The text of the query never comes from outside | Built, tested |
+| 291 | HQ looks into one centre through the trends | The owner has to say yes. At least 5 centres, none more than half, rounded to 10, and the numbers of the single centre are deleted | Built, tested. A yes and a no of a large centre can be guessed from the number of centres in a month |
+| 292 | A centre says no, and old months change by exactly its numbers | A month is written once. The database refuses changes | Built, tested |
+| 293 | A heavy question slows down the desk | Stops after 20 seconds, the answer is kept for 10 minutes | Built. Measured with 22 000 patients, not with many centres at once |
+| 294 | Wrong numbers lead to wrong decisions | One sentence under each number says what it counts. Tests count the same by hand | Built, tested |
+| 295 | A number about a colleague is used against that person | Only owner and practice manager see it. No list of best and worst | Partly: it can be misused |
+| 296 | Somebody types a patient into the name of a report | The field says never to. The name is locked, and never in a message | Built, tested. It can be typed |

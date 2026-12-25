@@ -59,6 +59,8 @@ enum Ability
     case SeeMachines;
     /** Adds machines, asks vendors for help, signs reports, and lets a machine work again. */
     case KeepMachines;
+    /** Counted groups, never names. What a report may count hangs on the other abilities too: see ReportDesk. */
+    case SeeReports;
     case LetHqIn;
     /** Everybody who works here. */
     case ReportIncident;
@@ -109,6 +111,7 @@ enum Ability
             self::Dispense => ['doctor-and-solo-gp', 'nurse', 'stock-and-dispensary'],
             self::SeeMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead', ...self::CARE],
             self::KeepMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead'],
+            self::SeeReports => ['centre-owner', 'practice-manager', 'centre-finance', 'quality-lead'],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

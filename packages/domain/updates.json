@@ -77,6 +77,12 @@
       "key": "after-sale", "title": "After the sale", "since": "2027.3", "care": false, "who": "vendor", "where": "/vendor/service", "for": "store",
       "words": "Repairs, service dates, loan machines, goods that come back, and prices for one centre. New roles for sales and returns.",
       "back": "New work and new prices are closed. What a technician has begun can still be finished. Reports stay."
+    },
+    {
+      "key": "reports", "title": "Reports", "since": "2027.3", "care": false, "where": "/centre/reports", "for": "reports",
+      "words": "Twelve ready reports, and own ones from safe blocks. Compare with the time before, share by role, print or save as a file. Groups under ten patients stay hidden.",
+      "back": "The pages are closed and no message goes out. Saved reports stay saved.",
+      "law": "A privacy lawyer has read how centres say yes to being counted by HQ, and agrees that the added up months are no personal information any more."
     }
   ]
 }

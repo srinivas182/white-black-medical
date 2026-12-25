@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property string $news_pace first, normal or last
  * @property string $locked_key
+ * @property ?Carbon $counted_since The owner agreed that HQ counts this centre in groups
+ * @property ?string $counted_by
  * @property ?Carbon $first_opened_at
  * @property Carbon $created_at
  */
@@ -32,6 +34,6 @@ final class Centre extends Model
 
     protected function casts(): array
     {
-        return ['first_opened_at' => 'datetime'];
+        return ['first_opened_at' => 'datetime', 'counted_since' => 'datetime'];
     }
 }
