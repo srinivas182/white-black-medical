@@ -12,7 +12,8 @@ echo "POSTGRES_PASSWORD=choose-one" > .env && docker compose up -d
 pnpm install
 cd apps/web && composer install && cp .env.example .env && php artisan key:generate
 psql -h 127.0.0.1 -U postgres -v owner_password=OWNER -v app_password=APP -v db=bwm -f database/setup/roles.sql
-# put both passwords in apps/web/.env, then:
+psql -h 127.0.0.1 -U postgres -v backup_password=BACKUP -v restore_password=RESTORE -f database/setup/backup-roles.sql
+# put the four passwords in apps/web/.env, then:
 php artisan migrate --database=pgsql_owner
 php artisan serve        # and in a second window, from the main folder: pnpm dev
 ```
@@ -24,6 +25,8 @@ Fill `PHONE_INDEX_KEY` in `apps/web/.env` with `openssl rand -hex 32` before the
 
 ## Tests
 The server tests need a second database, `bwm_test`: run `roles.sql` again with `-v db=bwm_test`, then `DB_DATABASE=bwm_test php artisan migrate --database=pgsql_owner`.
+
+The backup tests need `pg_dump` and `pg_restore` of the same version as the database, or a newer one. More in `docs/safety/backup.md`.
 
 ## Folders
 | Folder | What |

@@ -44,6 +44,10 @@ enum Ability
     case SetBuyLimit;
     case PayOrders;
     case LetHqIn;
+    /** Everybody who works here. */
+    case ReportIncident;
+    /** Incidents, unusual looks, papers that end. */
+    case HandleSafety;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -65,6 +69,10 @@ enum Ability
     /** @param  list<string>  $roles */
     public function allowed(array $roles): bool
     {
+        if ($this === self::ReportIncident) {
+            return $roles !== [];
+        }
+
         return array_intersect($roles, match ($this) {
             self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary, self::ApproveBuying => ['centre-owner', 'practice-manager'],
             self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage, self::SetBuyLimit => ['centre-owner'],
@@ -78,6 +86,7 @@ enum Ability
             self::ReadNotes, self::WriteNotes => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
+            self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

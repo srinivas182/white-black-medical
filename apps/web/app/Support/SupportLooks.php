@@ -87,6 +87,7 @@ final readonly class SupportLooks
         $look = $this->mine($look, $by);
         in_array($area, $look->areas, true) || abort(403);
         $centre = Centre::query()->findOrFail($look->for_centre_id);
+        $this->log->hq($by, 'look.opened', ['centre' => $centre->name, 'what' => SupportLook::AREAS[$area]]);
 
         return $this->context->run($centre->id, function () use ($centre, $area, $by): array {
             $this->log->centre(null, 'support.looked', ['what' => SupportLook::AREAS[$area]], "{$by->name}, HQ");

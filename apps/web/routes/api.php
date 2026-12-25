@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\PatientsController;
 use App\Http\Controllers\Api\PaymentHookController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\QueueController;
+use App\Http\Controllers\Api\SafetyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\SignInController;
@@ -131,6 +132,10 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/help/{help}', [CentreHelpController::class, 'show'])->whereUuid('help');
             Route::post('/help/{help}', [CentreHelpController::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
             Route::post('/help/{help}/done', [CentreHelpController::class, 'finish'])->whereUuid('help');
+            Route::get('/safety', [SafetyController::class, 'index']);
+            Route::post('/safety/report', [SafetyController::class, 'store'])->middleware('throttle:30,1');
+            Route::get('/safety/notices/{notice}', [SafetyController::class, 'notice'])->whereUuid('notice');
+            Route::post('/safety/notices/{notice}', [SafetyController::class, 'answer'])->whereUuid('notice');
             Route::get('/store', [StoreController::class, 'index']);
             Route::get('/store/{product}', [StoreController::class, 'show'])->whereUuid('product');
             Route::get('/store/basket', [BuyingController::class, 'basket']);

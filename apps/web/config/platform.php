@@ -32,4 +32,15 @@ return [
      | It can never change after the first real account.
      */
     'phone_index_key' => env('PHONE_INDEX_KEY'),
+
+    /*
+     | Backups. The public key locks them, the private key opens them and is never on this server.
+     | See docs/safety/backup.md
+     */
+    'backup' => [
+        'disk' => env('BACKUP_DISK', 'local'),
+        'public_key' => env('BACKUP_PUBLIC_KEY', ''),
+        'private_key_file' => env('BACKUP_PRIVATE_KEY_FILE', ''),
+        'programs' => env('BACKUP_PG_BIN', ''),
+    ],
 ];

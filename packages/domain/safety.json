@@ -1,0 +1,264 @@
+{
+ "remind": [
+  60,
+  30,
+  7
+ ],
+ "looks": {
+  "nightDays": 14,
+  "near": {
+   "before": 30,
+   "after": 14
+  },
+  "manyAtLeast": 40,
+  "manyTimes": 3,
+  "reasons": [
+   {
+    "key": "self",
+    "title": "Own file"
+   },
+   {
+    "key": "colleague",
+    "title": "File of a colleague"
+   },
+   {
+    "key": "family",
+    "title": "Same last name"
+   },
+   {
+    "key": "no_reason",
+    "title": "No visit near that day"
+   },
+   {
+    "key": "many",
+    "title": "Many files on one day"
+   }
+  ]
+ },
+ "kinds": [
+  {
+   "key": "care",
+   "title": "Care or medicine",
+   "note": "Wrong medicine, wrong dose, wrong patient, a fall",
+   "steps": "care"
+  },
+  {
+   "key": "privacy",
+   "title": "Privacy",
+   "note": "A paper, message or phone went to the wrong person, or somebody looked without a reason",
+   "steps": "privacy"
+  },
+  {
+   "key": "device",
+   "title": "Machine or product",
+   "note": "It broke, or gave a wrong result",
+   "steps": "device"
+  },
+  {
+   "key": "staff",
+   "title": "Somebody of the team",
+   "note": "A needle, a fall, or somebody was threatened",
+   "steps": "staff"
+  },
+  {
+   "key": "place",
+   "title": "Building or infection",
+   "note": "Electricity, water, fire, cleaning, an outbreak",
+   "steps": "place"
+  }
+ ],
+ "harm": [
+  {
+   "key": "almost",
+   "title": "It almost happened",
+   "level": 4
+  },
+  {
+   "key": "none",
+   "title": "It happened, nobody was harmed",
+   "level": 4
+  },
+  {
+   "key": "small",
+   "title": "A little harm",
+   "level": 3
+  },
+  {
+   "key": "some",
+   "title": "Harm that needed treatment",
+   "level": 2
+  },
+  {
+   "key": "serious",
+   "title": "Serious harm or death",
+   "level": 1
+  }
+ ],
+ "steps": {
+  "care": [
+   {
+    "key": "safe",
+    "title": "The patient is safe and gets care now",
+    "hours": 1
+   },
+   {
+    "key": "told",
+    "title": "The patient or family knows what happened, in honest words",
+    "hours": 24
+   },
+   {
+    "key": "why",
+    "title": "Find out why it could happen. Look at the system, not for somebody to blame",
+    "hours": 168
+   },
+   {
+    "key": "change",
+    "title": "Change something, so that it does not happen again",
+    "hours": 720
+   }
+  ],
+  "privacy": [
+   {
+    "key": "stop",
+    "title": "Stop it: get it back, close the access, change the password",
+    "hours": 1
+   },
+   {
+    "key": "what",
+    "title": "Write down what data, of how many people, and who has it now",
+    "hours": 24
+   },
+   {
+    "key": "regulator",
+    "title": "Report it on the eServices portal of the Information Regulator. Every breach, also a small one",
+    "hours": 24,
+    "link": "https://inforegulator.org.za"
+   },
+   {
+    "key": "people",
+    "title": "Tell the people in writing: what happened, what you do, what they can do",
+    "hours": 72
+   },
+   {
+    "key": "change",
+    "title": "Change something, so that it does not happen again",
+    "hours": 720
+   }
+  ],
+  "device": [
+   {
+    "key": "out",
+    "title": "Take it out of use and put a note on it",
+    "hours": 1
+   },
+   {
+    "key": "vendor",
+    "title": "Tell the vendor, with the batch or serial number",
+    "hours": 24
+   },
+   {
+    "key": "sahpra",
+    "title": "Ask if SAHPRA has to know",
+    "hours": 72,
+    "link": "https://sahpra.org.za/medical-devices"
+   },
+   {
+    "key": "change",
+    "title": "Change something, so that it does not happen again",
+    "hours": 720
+   }
+  ],
+  "staff": [
+   {
+    "key": "safe",
+    "title": "The person is safe and gets care now. After a needle: at once",
+    "hours": 1
+   },
+   {
+    "key": "paper",
+    "title": "Write the report for injuries at work, if it is one",
+    "hours": 168
+   },
+   {
+    "key": "change",
+    "title": "Change something, so that it does not happen again",
+    "hours": 720
+   }
+  ],
+  "place": [
+   {
+    "key": "safe",
+    "title": "The place is safe, or closed",
+    "hours": 1
+   },
+   {
+    "key": "change",
+    "title": "Change something, so that it does not happen again",
+    "hours": 720
+   }
+  ],
+  "serious": [
+   {
+    "key": "authority",
+    "title": "Tell the health authority of your district or province, if you report there. The guideline says within 24 hours",
+    "hours": 24
+   }
+  ]
+ },
+ "papers": {
+  "ZA": {
+   "person": [
+    {
+     "key": "hpcsa",
+     "title": "HPCSA registration"
+    },
+    {
+     "key": "sanc",
+     "title": "SANC annual practising certificate"
+    },
+    {
+     "key": "sapc",
+     "title": "SAPC registration"
+    },
+    {
+     "key": "cover",
+     "title": "Professional indemnity cover"
+    },
+    {
+     "key": "bls",
+     "title": "First aid or life support course"
+    },
+    {
+     "key": "other",
+     "title": "Another paper"
+    }
+   ],
+   "centre": [
+    {
+     "key": "dispensing",
+     "title": "Licence to dispense medicines"
+    },
+    {
+     "key": "radiation",
+     "title": "Licence for X-ray"
+    },
+    {
+     "key": "waste",
+     "title": "Contract for medical waste"
+    },
+    {
+     "key": "fire",
+     "title": "Fire certificate"
+    },
+    {
+     "key": "insurance",
+     "title": "Insurance"
+    },
+    {
+     "key": "other",
+     "title": "Another paper"
+    }
+   ]
+  }
+ }
+}

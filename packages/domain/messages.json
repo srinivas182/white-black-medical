@@ -24,5 +24,8 @@
   { "key": "order_asked", "title": "Somebody asks to buy", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: {name} asks to buy for {total} in the store. Say yes or no here: {link}" },
   { "key": "order_new", "title": "New order for a vendor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: order {number} for {total} waits for your yes until {day}. Open it here: {link}" },
   { "key": "order_news", "title": "News about an order", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is news about order {number}. {news} Open it here: {link}" },
-  { "key": "vendor_account", "title": "Bank account of a vendor changes", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: somebody asked to change the bank account that centres pay to. If you do not know this, open {link} and stop it." }
+  { "key": "vendor_account", "title": "Bank account of a vendor changes", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: somebody asked to change the bank account that centres pay to. If you do not know this, open {link} and stop it." },
+  { "key": "incident_serious", "title": "Serious incident", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a serious incident was reported. Please open it now: {link}" },
+  { "key": "safety_notice", "title": "Safety notice", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a safety notice for you, number {number}. Please open it today: {link}" },
+  { "key": "paper_ends", "title": "Paper of a person or the centre ends", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence or certificate ends on {day}. See which one, and add the new one: {link}" }
 ]

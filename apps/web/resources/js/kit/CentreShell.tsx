@@ -1,13 +1,13 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { CalendarDays, Eye, HeartPulse, History, ListOrdered, MessageSquareText, Package, ReceiptText, Settings, Store, Sun, TrendingUp, Users, Wallet } from 'lucide-react';
+import { CalendarDays, Eye, HeartPulse, History, ListOrdered, MessageSquareText, Package, ReceiptText, Settings, ShieldCheck, Store, Sun, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'home' | 'queue' | 'diary' | 'patients' | 'bills' | 'income' | 'prices' | 'store' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', store: '/centre/store', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'queue' | 'diary' | 'patients' | 'bills' | 'income' | 'prices' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', queue: '/centre/queue', diary: '/centre/diary', patients: '/centre/patients', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -32,6 +32,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.income ? [{ key: 'income', label: 'Income', icon: TrendingUp, area: 'centres' } as const] : []),
         { key: 'prices', label: 'Prices', icon: Wallet, area: 'money' },
         ...(frame.can.store ? [{ key: 'store', label: 'Store', icon: Store, area: 'store' } as const] : []),
+        { key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.safety },
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),
         ...(frame.can.messages ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const] : []),

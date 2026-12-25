@@ -1,6 +1,6 @@
 import { groupTitle, stockWords } from '@bwm/domain/shop';
 import { router } from '@inertiajs/react';
-import { BadgeCheck, Clock, Package, PencilLine, Plus, X } from 'lucide-react';
+import { BadgeCheck, Clock, Package, PackageX, PencilLine, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { List } from '@/kit/List';
 import { money } from '@/kit/money';
@@ -18,6 +18,7 @@ export default function Products({ products, ...frame }: VendorFrame & { product
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{products.length === 0 ? 'Add your first product' : 'Your products'}</h2><p className="mt-1 text-lg">Words and photos need our yes. Price and stock you change yourself.</p></div>
                 <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/vendor/products/new')}>Add a product</Button>
+                <Button quiet icon={PackageX} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/vendor/recalls')}>Call back</Button>
             </section>
             <Tiles tiles={[
                 { area: 'money', icon: BadgeCheck, value: count((p) => p.state === 'open'), label: 'In the store' }, { area: 'day', icon: Clock, value: count((p) => p.stage === 'waiting'), label: 'Being checked' },

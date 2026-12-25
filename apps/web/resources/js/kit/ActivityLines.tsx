@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ShoppingBasket, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { ShieldCheck, ShoppingBasket, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -124,6 +124,16 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
 };
 
 const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'incident.reported': { icon: ShieldCheck, area: 'day', say: (d) => `reported incident ${d.number}` },
+    'incident.closed': { icon: ShieldCheck, area: 'money', say: (d) => `closed incident ${d.number}` },
+    'incident.again': { icon: ShieldCheck, area: 'store', say: (d) => `opened incident ${d.number} again` },
+    'look.fine': { icon: Eye, area: 'money', say: (d) => `asked about a look by ${d.person}: there was a reason` },
+    'look.incident': { icon: Eye, area: 'store', say: (d) => `made an incident of a look by ${d.person}` },
+    'paper.added': { icon: ShieldCheck, area: 'money', say: (d) => `added ${d.what}${d.person ? ` of ${d.person}` : ''}` },
+    'paper.removed': { icon: ShieldCheck, area: 'control', say: (d) => `took ${d.what}${d.person ? ` of ${d.person}` : ''} off the list` },
+    'notice.came': { icon: ShieldCheck, area: 'support', say: (d) => `sent notice ${d.number}: ${d.title}` },
+    'notice.seen': { icon: ShieldCheck, area: 'centres', say: (d) => `read notice ${d.number}` },
+    'notice.done': { icon: ShieldCheck, area: 'money', say: (d) => `answered notice ${d.number}${d.found ? `, ${d.found} put aside` : ''}` },
     'buy.asked': { icon: ShoppingBasket, area: 'day', say: (d) => `asked to buy for ${d.total}${d.why ? `: ${d.why}` : ''}` },
     'buy.approved': { icon: ShoppingBasket, area: 'money', say: (d) => `said yes to buying for ${d.total}` },
     'buy.refused': { icon: ShoppingBasket, area: 'store', say: (d) => `said no to buying: ${d.why}` },
