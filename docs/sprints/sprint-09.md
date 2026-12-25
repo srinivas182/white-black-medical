@@ -46,7 +46,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 
 **Messages say nothing about health:** only that somebody asks, and a link.
 
-**Found and repaired while testing:** an interpreter who was sent out still saw "Connected"; the hint "tick the box" got lost because the page of a call always loads afresh; two questions about one patient had the same name for a screen reader.
+**Found and repaired while testing:** the television in a waiting room, which asks all the time, could have shut the call links of everybody in the same building, because all pages shared one counter per address; an interpreter who was sent out still saw "Connected"; the hint "tick the box" got lost because the page of a call always loads afresh; two questions about one patient had the same name for a screen reader.
 
 **Limits:** a third doctor cannot join a call, only an interpreter. The app asks only the own team, for a doctor elsewhere use the website. Photos on the website only. The words are checked in English, with a few in Afrikaans. **No rule finds every story that only one person in a town has: a person has to read it.** The number at the council is not checked by us. If two people share the phone, the code reaches both. An interpreter who comes to the centre in person is not written down here. Messages carry the name of the centre.
 

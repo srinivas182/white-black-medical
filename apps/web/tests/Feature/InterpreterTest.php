@@ -135,3 +135,17 @@ it('forgets the phone number after 90 days, and keeps who it was', function (): 
     $this->artisan('talks:forget')->assertSuccessful();
     ($this->in)(fn () => expect(Interpreter::query()->sole()->details)->toBe(['name' => 'Lindiwe Zulu', 'language' => 'isiZulu', 'phone' => '']));
 });
+
+it('is not shut out by the screen of the waiting room, which asks all the time from the same address', function (): void {
+    for ($i = 0; $i < 31; $i++) {
+        $this->getJson('/screen/state');
+    }
+
+    $this->get('/interpreter/'.str_repeat('a', 40))->assertRedirect('/call');
+
+    for ($i = 0; $i < 29; $i++) {
+        $this->get('/interpreter/'.str_repeat('b', 40));
+    }
+
+    $this->get('/interpreter/'.str_repeat('c', 40))->assertTooManyRequests();
+});
