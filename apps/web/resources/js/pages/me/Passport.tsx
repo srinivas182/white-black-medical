@@ -1,6 +1,6 @@
 import { missingWords, paperKinds, type OwnMedicine, type PaperKind, type PassportPage } from '@bwm/domain/passport';
 import { router, useForm } from '@inertiajs/react';
-import { Camera, Check, FileText, Info, KeyRound, Pill as PillIcon, Plus, Share2, ShieldAlert, Stethoscope } from 'lucide-react';
+import { Camera, Check, FileText, Info, KeyRound, ScrollText, Pill as PillIcon, Plus, Share2, ShieldAlert, Stethoscope } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { MyShell } from '@/kit/MyShell';
 import { day } from '@/kit/money';
@@ -93,6 +93,7 @@ export default function Passport(page: PassportPage) {
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words lg:text-4xl">{p.name}</h2><p className="mt-1.5 text-lg">{entries.length === 0 ? 'Nothing here yet. Start with your medicines.' : `${entries.length}${page.more ? ' newest' : ''} ${entries.length === 1 ? 'line' : 'lines'}${page.centres.length ? ` from you and ${page.centres.length} ${page.centres.length === 1 ? 'centre' : 'centres'}` : ', written by you'}.`}</p></div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:w-full"><Button quiet icon={Share2} className="min-h-14" onClick={() => router.visit('/me/share')}>Share with a doctor</Button><Button icon={Camera} className="min-h-14" onClick={() => setForm('paper')}>Add a paper</Button></div>
             </section>
+            <Button icon={ScrollText} area="money" className="mt-4 max-sm:w-full" onClick={() => router.visit('/me/scripts')}>My prescriptions</Button>
             {form === 'paper' && <PaperForm key={p.id} who={p.id} onDone={() => setForm('none')} />}
             <Tiles tiles={[
                 { area: 'money', icon: PillIcon, value: String(now.length), label: 'Medicines', note: now.length ? 'Taken now' : 'None written down' },

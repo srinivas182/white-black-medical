@@ -1,6 +1,6 @@
 import { ends, knows, wants, type EndsAs, type KnowsBy } from '@bwm/domain/room';
 import { Button, Card, Chips, Panel, RoomTalk, Screen, T, useRoomNow, useSession } from '@bwm/mobile';
-import { CheckCheck, DoorOpen, NotebookPen, PhoneCall, Send, Video } from '@bwm/mobile/icons';
+import { CheckCheck, DoorOpen, NotebookPen, PhoneCall, ScrollText, Send, Video } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
@@ -15,7 +15,7 @@ export default function OnlineRoom() {
 const titles = <K extends string>(of: Record<K, string | { title: string }>) => Object.fromEntries(Object.entries(of).map(([k, v]) => [k, typeof v === 'string' ? v : (v as { title: string }).title])) as Record<K, string>;
 
 function One({ id }: { id: string }) {
-    const { place } = useWork();
+    const { place, home } = useWork();
     const { api } = useSession();
     const router = useRouter();
     const { room, told, errors, working, step, fixed } = useRoomNow((a) => a.room(place.id, id), useRefused());
@@ -41,6 +41,7 @@ function One({ id }: { id: string }) {
                 {!!room.told?.allergies && <T look="strong">{`Allergies, says the patient: ${room.told.allergies}`}</T>}
                 {!!room.place && <T>{`Is now at ${room.place}`}</T>}
                 {!!reach && <Button quiet icon={PhoneCall} label={`Call ${reach}`} onPress={() => void Linking.openURL(`tel:${reach}`)} />}
+                {home.can.prescribe && <Button quiet icon={ScrollText} label="Write a prescription" onPress={() => router.push({ pathname: '/script', params: { patient: p.id } })} />}
                 <Button quiet icon={NotebookPen} label="Story and notes" onPress={() => router.push({ pathname: '/story', params: { patient: p.id } })} />
             </Card>
             <RoomTalk lines={room.lines} mayWrite={room.mayWrite} other={name} working={working} error={errors.words} photo={(line) => api.roomPhoto(place.id, id, line)} onSend={(words, key) => { const form = new FormData(); form.append('words', words); form.append('key', key); return step((a) => a.say(place.id, id, form)); }} />

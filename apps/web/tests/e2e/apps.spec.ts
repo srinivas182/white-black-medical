@@ -735,6 +735,62 @@ test('care app: report something that almost happened', async ({ page }) => {
     await shot(page, 'care-safety');
 });
 
+test('both apps: a prescription with a warning and a PIN, and the code on the phone of the patient', async ({ page, browser }) => {
+    test.setTimeout(150_000);
+    const [owner, patient] = [number(), number()];
+    const centre = `App script ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--scripts', `--call=${patient}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Open the questions');
+    await expect(page.getByText('Palesa Mokoena asks something')).toBeVisible();
+    await shot(page, 'care-scripts');
+    await press(page, 'Answer about prescription 12');
+    await page.getByLabel('Your answer').fill('Please order the 200 mg.');
+    await press(page, 'Send the answer');
+    await expect(page.getByText('Dr Naledi Mokoena: Please order the 200 mg.')).toBeVisible();
+    await press(page, 'All prescriptions');
+    await press(page, 'Open prescription 13');
+    await press(page, 'Story of the patient');
+    await press(page, 'Write a prescription');
+    await press(page, 'Exampril 10 mg');
+    await page.getByLabel('Allergies').fill('Exampril');
+    await expect(page.getByText('One warning needs your reason first.')).toBeVisible();
+    await shot(page, 'care-script-new');
+    await page.getByLabel('Why is it right for this patient?').fill('Only a cough, years ago');
+    await page.getByLabel(/^Your PIN/).fill('0000');
+    await press(page, 'Sign the prescription');
+    await expect(page.getByText('Nothing is signed', { exact: false })).toBeVisible();
+    await page.getByLabel(/^Your PIN/).fill('1234');
+    await press(page, 'Sign the prescription');
+    await expect(page.getByText('Not collected. Practice only.')).toBeVisible();
+    await shot(page, 'care-script');
+    await press(page, 'Stop it');
+    await page.getByRole('radio', { name: 'The patient asked' }).or(page.getByRole('button', { name: 'The patient asked' })).click();
+    await press(page, 'Yes, stop it');
+    await expect(page.getByText('Stopped: The patient asked')).toBeVisible();
+
+    const home = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+    await home.goto('http://localhost:8091');
+    await signIn(home, patient);
+    await home.getByLabel('Day').fill('17');
+    await home.getByLabel('Month').fill('4');
+    await home.getByLabel('Year').fill('1991');
+    await press(home, 'Open');
+    await home.getByRole('tab', { name: 'Passport' }).click();
+    await press(home, 'My prescriptions');
+    await expect(home.getByText('One prescription is open')).toBeVisible();
+    await press(home, 'Show the code');
+    await expect(home.getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/)).toBeVisible();
+    await expect(home.getByLabel('Code for the pharmacy')).toBeVisible();
+    await shot(home, 'patient-scripts');
+    await home.close();
+});
+
 test('both apps: an online visit with a yes, a message, a call in the browser of the phone, and the end', async ({ page, browser }) => {
     test.setTimeout(150_000);
     const [owner, patient] = [number(), number()];

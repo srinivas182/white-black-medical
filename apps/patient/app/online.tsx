@@ -49,7 +49,7 @@ function Room({ link, id }: { link: string; id: string }) {
         closed: ['This visit is closed', 'The time is over, or it was cancelled. Please call the centre.'],
     };
     return (
-        <Screen under={room.doctor} title="Online visit" message={told}>
+        <Screen under={[room.doctor, room.registered].filter(Boolean).join(', ')} title="Online visit" message={told}>
             {room.state !== 'over' && <Emergency numbers={room.emergency} />}
             <Panel area={room.state === 'open' ? 'money' : undefined}><T look="title">{head[room.state][0]}</T><T>{head[room.state][1]}</T>{talks && <Button icon={PhoneCall} area="money" label={room.want === 'video' ? 'Start the video' : 'Start talking'} busy={working} onPress={talk} />}</Panel>
             {asks && <>

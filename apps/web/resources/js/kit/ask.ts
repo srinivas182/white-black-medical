@@ -6,7 +6,7 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; message: Message; e
 const failed: Message = { kind: 'failed', title: 'No connection', text: 'Look at your internet. Nothing is lost, try it again.' };
 
 /** Asks our own server without leaving the page. For pages with a call: a new page would cut the line. */
-export async function ask<T>(method: 'GET' | 'POST', path: string, body?: Record<string, unknown> | FormData): Promise<Answer<T>> {
+export async function ask<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: Record<string, unknown> | FormData): Promise<Answer<T>> {
     try {
         const form = body instanceof FormData;
         const answer = await fetch(path, { method, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': token(), ...(body && !form ? { 'Content-Type': 'application/json' } : {}) }, body: form ? body : body && JSON.stringify(body) });

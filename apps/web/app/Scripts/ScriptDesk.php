@@ -58,7 +58,7 @@ final readonly class ScriptDesk
         // Another day only for a demo centre.
         $today = $day ?? $country->today();
         $this->mustBeRegistered($me, $today);
-        $address = BillSettings::current()->address ?? throw new Refusal('The address of the centre is missing. The owner fills it in under Prices.');
+        $address = BillSettings::current()->address ?? throw new Refusal('The address of the centre is missing. The owner fills it in under Settings.');
 
         $warnings = $this->warnings->look($data['items'], $data['allergies'], $data['takes']);
         $open = array_filter($warnings, fn (array $w): bool => $w['stops'] && mb_strlen(trim($data['reasons'][$w['id']] ?? '')) < 3);

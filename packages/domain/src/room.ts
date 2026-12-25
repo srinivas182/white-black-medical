@@ -10,7 +10,7 @@ export interface RoomLine { id: string; /** Written on this side. */ mine: boole
 /** early: not open yet. ask: consent first. waits: in the waiting room. open: the doctor is here. over: finished. */
 export type RoomState = 'early' | 'ask' | 'waits' | 'open' | 'over' | 'closed';
 interface Room { visit: string; state: RoomState; lines: RoomLine[]; /** A call service is connected and works. */ calls: boolean; want: Want | null; ended: EndsAs | null; opens: string }
-export interface MyRoom extends Room { doctor: string; there: boolean; phone: string; price: number | null; agreed: { at: string; version: number } | null; place: string; mayWrite: boolean; emergency: { title: string; number: string }[] }
+export interface MyRoom extends Room { doctor: string; /** Qualification and numbers. Empty: not filled in. */ registered?: string; there: boolean; phone: string; price: number | null; agreed: { at: string; version: number } | null; place: string; mayWrite: boolean; emergency: { title: string; number: string }[] }
 export interface CareRoom extends Room {
     patient: { id: string; name: string; age: number; birthDate: string; unchecked: boolean; phone: string | null; reach: string | null }; there: boolean; came: string | null; waited: number | null; place: string | null; known: KnowsBy | null;
     /** The patient can open it: there is a link to an account. */ linked: boolean; invited: string | null; used: UsedWay | null; doctor: string; mine: boolean; service: string; time: string; mayWrite: boolean; told: { medicines: string; allergies: string; more: string } | null;

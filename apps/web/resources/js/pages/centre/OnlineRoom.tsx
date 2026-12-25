@@ -1,7 +1,8 @@
+import type { PrescribePage } from '@bwm/domain/script';
 import { longestPart, noteParts, type NoteBody, type NotePart } from '@bwm/domain/note';
 import { ends, knows, wants, type CareRoom, type EndsAs, type KnowsBy, type UsedWay } from '@bwm/domain/room';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, CalendarPlus, CheckCheck, DoorOpen, HeartPulse, MapPin, NotebookPen, Phone, Send, ShieldAlert, Signature, UserCheck } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, CheckCheck, DoorOpen, HeartPulse, MapPin, NotebookPen, Phone, ScrollText, Send, ShieldAlert, Signature, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CallStage } from '@/kit/CallStage';
 import { CentreShell } from '@/kit/CentreShell';
@@ -10,7 +11,9 @@ import { day } from '@/kit/money';
 import { useDraft } from '@/kit/NoteForm';
 import type { CentreFrame } from '@/kit/page';
 import { RoomChat } from '@/kit/RoomChat';
-import { Button, Card, Choice, Field, Notice, Pill } from '@/kit/ui';
+import { Button, Card, Choice, Field, Notice, Pill, type Message } from '@/kit/ui';
+import { PrescribeForm } from '@/kit/PrescribeForm';
+import { ask } from '@/kit/ask';
 import { useRoom } from '@/kit/useRoom';
 
 /** The note next to the call. It is kept while typing and signed after the visit, on the page with the whole story. */
@@ -22,6 +25,20 @@ function NoteBeside({ patient, start }: { patient: string; start: NoteBody }) {
         <Card area="day" title="Your note" note="Kept while you type. You sign it after the visit.">
             <div className="grid gap-3">{noteParts.map((p) => <Field key={p.key} label={p.title} htmlFor={`note-${p.key}`}><textarea id={`note-${p.key}`} rows={p.key === 'reason' ? 1 : 2} maxLength={longestPart} value={body[p.key] ?? ''} placeholder={p.hint} className="field-sizing-content" onChange={(e) => type(p.key, e.target.value)} /></Field>)}</div>
             <p aria-live="polite" className="mt-2 text-mute empty:hidden">{draft.state}</p>
+        </Card>
+    );
+}
+
+/** A prescription next to the call: the page never changes, so the line stays open. */
+function ScriptBeside({ patient }: { patient: string }) {
+    const [page, setPage] = useState<PrescribePage | null>(null);
+    const [said, setSaid] = useState<{ message: Message; id: string | null } | null>(null);
+    const start = async () => { const got = await ask<{ form: PrescribePage }>('GET', `/centre/patients/${patient}/scripts/form`); if (got.ok) { setPage(got.data.form); setSaid(null); } else setSaid({ message: got.message, id: null }); };
+    if (page) return <PrescribeForm page={page} onBack={() => setPage(null)} onDone={(id, message) => { setPage(null); setSaid({ message, id }); }} />;
+    return (
+        <Card area="money" title="Prescription" note="The call goes on while you write.">
+            <Notice message={said?.message ?? null} />
+            <div className="flex flex-wrap gap-2.5 max-sm:*:w-full">{said?.id && <Button icon={ScrollText} onClick={() => window.open(`/centre/scripts/${said.id}`, '_blank', 'noopener')}>Open it in a new tab</Button>}<Button quiet icon={ScrollText} onClick={() => void start()}>{said?.id ? 'Write another one' : 'Write a prescription'}</Button></div>
         </Card>
     );
 }
@@ -86,6 +103,7 @@ export default function OnlineRoom({ room: first, draft, ...frame }: CentreFrame
                         <div className="mt-3 flex flex-wrap gap-2.5 max-sm:*:flex-auto"><Button quiet icon={NotebookPen} className="!min-h-11" onClick={() => window.open(`/centre/patients/${p.id}/story`, '_blank', 'noopener')}>Story in a new tab</Button><Button quiet icon={HeartPulse} className="!min-h-11" onClick={() => window.open(`/centre/patients/${p.id}/care`, '_blank', 'noopener')}>Vitals in a new tab</Button></div>
                     </Card>
                     {draft !== null && ['waits', 'open'].includes(room.state) && <NoteBeside patient={p.id} start={draft} />}
+                    {frame.can.prescribe && ['open', 'over'].includes(room.state) && <ScriptBeside patient={p.id} />}
                 </div>
             </div>
         </CentreShell>

@@ -3,7 +3,7 @@ import { areas, ink } from '@bwm/design';
 import { byMonth, entryKinds, missingWords, paperKinds, setsOf, type Entry, type EntryKind, type PaperKind, type PassportPage } from '@bwm/domain/passport';
 import { numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { Button, Card, Chips, AskedBar, Field, Panel, Screen, StoryLine, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
-import { Camera, Check, FileText, KeyRound, Pill, Plus, ShieldAlert, Stethoscope, Trash2 } from '@bwm/mobile/icons';
+import { Camera, Check, FileText, KeyRound, ScrollText, Pill, Plus, ShieldAlert, Stethoscope, Trash2 } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
@@ -146,6 +146,7 @@ function Story({ who, choose }: { who?: string; choose: (who: string) => void })
                 <T look="title">{p.name}</T>
                 <T style={{ fontSize: 18 }}>{entries.length === 0 ? 'Nothing here yet. Start with your medicines.' : `${entries.length} ${entries.length === 1 ? 'line' : 'lines'}, with who wrote each one.`}</T>
                 {form === 'none' && <Button icon={Camera} label="Add a paper" onPress={() => open('paper')} />}
+                {form === 'none' && <Button quiet icon={ScrollText} label="My prescriptions" onPress={() => router.push('/scripts')} />}
                 {form === 'none' && <Button quiet icon={KeyRound} label="Share with a doctor" onPress={() => router.push('/share')} />}
             </Panel>
             {form === 'paper' && <PaperForm who={p.id} send={send} busy={working} onBack={back} />}

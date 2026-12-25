@@ -28,6 +28,8 @@ export interface PrescribePage {
     before: { name: string; strength: string; form: FormKey; quantity: string; how: string; schedule: Schedule; repeats: string; day: string }[]; signer: { title: string; practice: boolean } | null; checker: string | null;
 }
 
+export interface ScriptsPage { scripts: ScriptLine[]; more: boolean; numbers: { month: number; open: number; collected: number | null; asks: number }; states: Partial<Record<ScriptState, number>>; weeks: { labels: string[]; written: number[] }; questions: (ScriptQuestion & { script: string; number: number; patient: string; by: string })[]; mayWrite: boolean }
+
 export const stateWords: Record<ScriptState, string> = { open: 'Not collected', part: 'Partly collected', given: 'All given', stopped: 'Stopped', ended: 'Too old' };
 export const signedWords: Record<ScriptLine['signed'], string> = { paper: 'Signed by hand', service: 'Signed electronically', practice: 'Practice only' };
 

@@ -9,3 +9,4 @@ export * from './pick';
 export * from './session';
 export * from './sign-in';
 export * from './room';
+export * from './script-code';

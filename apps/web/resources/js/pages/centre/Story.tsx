@@ -1,7 +1,7 @@
 import { farNow, type StoryPage } from '@bwm/domain/note';
 import type { Entry } from '@bwm/domain/passport';
 import { router } from '@inertiajs/react';
-import { BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Info, NotebookPen, Pencil, ShieldAlert, Siren, Stethoscope, TriangleAlert } from 'lucide-react';
+import { BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Info, NotebookPen, Pencil, ScrollText, ShieldAlert, Siren, Stethoscope, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { HealthLines } from '@/kit/Health';
@@ -49,7 +49,7 @@ export default function Story({ patient, today, visit, next, told, urgent, level
         <CentreShell at="patients" title="Story and notes" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{patient.name}</h2><p className="mt-1 text-lg">{patient.age} years old, born {day(patient.birthDate)}, file {patient.number}</p></div>
-                <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto"><Button quiet icon={HeartPulse} className="min-h-14" onClick={() => router.visit(`${base}/care`)}>Vitals and treatment</Button>{form === 'none' && <Button icon={NotebookPen} className="min-h-14" onClick={() => write('new')}>Write a note</Button>}</div>
+                <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto"><Button quiet icon={HeartPulse} className="min-h-14" onClick={() => router.visit(`${base}/care`)}>Vitals and treatment</Button>{frame.can.prescribe && <Button quiet icon={ScrollText} className="min-h-14" onClick={() => router.visit(`${base}/scripts/new`)}>Prescription</Button>}{form === 'none' && <Button icon={NotebookPen} className="min-h-14" onClick={() => write('new')}>Write a note</Button>}</div>
             </section>
             {patient.unchecked && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>Check who this is.</b> Ask for the name and birth date before you go on.</p>}
             {urgent && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><Siren size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'}</b> {urgent.because}</span></p>}
@@ -72,7 +72,7 @@ export default function Story({ patient, today, visit, next, told, urgent, level
                 </div>
             </div>
             <Trends entries={entries} from={shared?.shows.includes('vitals') ? 'from all centres' : 'measured here'} note="Judge each value yourself." />
-            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => <UnderNote e={e} base={base} onCorrect={write} />} />
+            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => e.kind === 'script' && e.centre === frame.centre.name ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the prescription of ${when(e.at)}`} onClick={() => router.visit(`/centre/scripts/${e.id}`)}>Open the prescription</Button> : <UnderNote e={e} base={base} onCorrect={write} />} />
             <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#e8ecff] p-4"><Info aria-hidden className="mt-0.5 shrink-0" /><span>Everybody who opens this page is written down. The desk does not see notes.</span></p>
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit(base)}>File of the patient</Button>
         </CentreShell>

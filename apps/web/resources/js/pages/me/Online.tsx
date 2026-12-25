@@ -47,7 +47,7 @@ function Agree({ room, who, step, errors, busy, fixed }: { room: MyRoom; who: st
     const [t, setT] = useState<{ want: Want | ''; place: string; reach: string; agree: boolean }>({ want: room.want ?? '', place: room.place, reach: '', agree: false });
     return (
         <form noValidate className="mt-4 grid items-start gap-4 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void step('agree', { ...t, version: consentVersion }).then((ok) => ok && window.scrollTo(0, 0)); }}>
-            <Card area="control" title="Before you begin" note={`For ${who}, with ${room.doctor}`}>
+            <Card area="control" title="Before you begin" note={`For ${who}, with ${room.doctor}${room.registered ? ` (${room.registered})` : ''}`}>
                 <ul className="grid gap-3">{consentPoints.map((p) => <li key={p.title} className="flex items-start gap-3"><Check aria-hidden className="mt-0.5 shrink-0 text-k" /><span><b>{p.title}.</b> {p.text}</span></li>)}</ul>
                 {room.price !== null && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">Price today: <b>{money(room.price)}</b>. You pay the centre, not us.</p>}
                 <label className="mt-3 flex min-h-11 items-start gap-3 font-normal"><input type="checkbox" checked={t.agree} onChange={(e) => { setT({ ...t, agree: e.target.checked }); fixed('agree'); }} className="mt-1 !size-5 shrink-0" /><b>I have read this and I agree to an online visit</b></label>

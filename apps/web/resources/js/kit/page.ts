@@ -11,7 +11,8 @@ export interface CentreFrame {
     /** HQ asks to look inside, or looks now. */
     support: { id: string; who: string; state: 'asked' | 'open'; areas: string[]; until: string | null; mayStop: boolean } | null;
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; scripts: boolean; prescribe: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean };
     /** What waits for this person under Safety. */ safety: number;
+    /** Questions of pharmacies. */ asks: number;
     /** Patients in the online waiting room. */ online: number;
 }

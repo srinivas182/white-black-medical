@@ -163,3 +163,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 157 | A page of ours is misused to open camera or microphone | Both are shut on all pages, except the three with a call | Built, tested |
 | 158 | Photos of a body come into wrong hands | Drawn again without place and time, locked, on the disk of papers, only for the care team and this patient | Built, tested |
 | 159 | The doctor says "online was enough" too fast | Each end is counted, and the owner sees how many had to come in | Partly: numbers do not say who was right |
+| 160 | A false prescription | The pharmacist opens the code and sees what the doctor really wrote. A changed paper does not fit the page | Built, tested. A pharmacist who does not look is not stopped |
+| 161 | One prescription is used in many pharmacies | Every time is counted at one place, two at the same moment wait for each other | Built, tested. A pharmacy that takes only the paper and writes nothing down is not counted |
+| 162 | Somebody finds or steals the code | It needs the birth date too, five tries an hour. The patient gets a message each time it is used | Built, tested. Family members know both |
+| 163 | Somebody tries codes until one fits | 800 million million codes, a limit for each address and each code, the same answer for all mistakes | Built, tested |
+| 164 | A signed prescription is changed | The database refuses it. With an electronic signature we check each letter again whenever somebody looks | Built, tested |
+| 165 | Somebody signs in the name of the doctor | The key is at the signature service, the doctor types the PIN each time, we never keep it. On paper: the pen | Built, tested with a test service. No real service has been tried |
+| 166 | A doctor trusts "no warning" too much | The page says each time that we only compare words. When the licensed service is silent, this is a red warning | Built, tested. The words need a look by doctors |
+| 167 | A warning is tapped away | A reason has to be written, and the pharmacist reads it | Built, tested. Anybody can type "ok" |
+| 168 | The medicine service learns who takes what | It gets no name, birth date or number, and a new number for the patient each time | Built, tested |
+| 169 | A test signature reaches a real pharmacy | Red on top: practice only, give nothing. The test service does not exist on the live server | Built, tested |
+| 170 | A wrong prescription goes on being used | The doctor stops it, and the next pharmacy sees it at once, also with the page open | Built, tested. A pharmacist with only the paper does not see it |
+| 171 | A false pharmacist writes "given", so the patient gets nothing | Name and number are asked and stand in the log, the patient gets a message | Partly: we do not check the number at the Pharmacy Council. Accounts for pharmacies come later |
+| 172 | A centre types an address that leads into our own network | Only locked lines to a public address, and the line is held to the address we looked at | Built, tested for signature and medicine service. The call service has no such check yet |
+| 173 | The doctor is not registered | Without a number nothing can be signed, and not after the date under Safety | Partly: the number is typed by the doctor, we do not ask the HPCSA |

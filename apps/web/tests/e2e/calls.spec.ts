@@ -76,6 +76,15 @@ test('an online visit: yes, waiting room, video, weak line, chat with a photo, n
     await moves(desk, /^Picture of Zanele Dube/);
     await hears(page);
     await hears(desk);
+    // A prescription next to the call. The line stays open.
+    await desk.getByRole('button', { name: 'Write a prescription' }).click();
+    await desk.getByLabel('Qualification').fill('MBChB');
+    await desk.getByLabel('Number at the HPCSA').fill('MP 0123456');
+    await desk.getByRole('button', { name: 'Save my numbers' }).click();
+    await expect(desk.getByLabel('Name on the box')).toBeVisible();
+    await looksRight(desk, 'call-script');
+    await moves(desk, /^Picture of Zanele Dube/);
+    await desk.getByRole('button', { name: 'Back', exact: true }).click();
 
     await page.getByLabel('Your message').fill('My arm itches since Monday.');
     await page.getByLabel('Choose a photo').setInputFiles('resources/demo/sunrise.png');
