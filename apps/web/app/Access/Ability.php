@@ -36,6 +36,7 @@ enum Ability
     case BuyPackage;
     case AskForPackage;
     case SeeStore;
+    case LetHqIn;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -58,7 +59,7 @@ enum Ability
     public function allowed(array $roles): bool
     {
         return array_intersect($roles, match ($this) {
-            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
+            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
             self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage => ['centre-owner'],
             self::SeeAllDrawers, self::SeeIncome, self::KeepSafe => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],

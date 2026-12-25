@@ -3,7 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Baby, CalendarCheck, CalendarDays, CalendarPlus, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Flower } from '@/kit/Flower';
-import { myHelp, myMenu, myPaths, shortDay, type MyKey, type MyVisit } from '@/kit/MyShell';
+import { myHelp, myHelpAt, myMenu, myPaths, shortDay, type MyKey, type MyVisit } from '@/kit/MyShell';
 import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
 import { Tiles } from '@/kit/Tiles';
@@ -51,7 +51,7 @@ export default function Me({ people, visits, records }: { people: Person[]; visi
     const me = people.find((p) => p.relation === 'self');
     const children = people.filter((p) => p.age < 18).length;
     return (
-        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? 'You'} help={myHelp} under={at === 'home' ? 'Your care' : 'Takes less than a minute'} title={at === 'home' ? (me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello') : person ? `Correct ${person.first_name}` : me ? 'Add a person' : 'Tell us who you are'}>
+        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? 'You'} help={myHelp} askAt={myHelpAt} under={at === 'home' ? 'Your care' : 'Takes less than a minute'} title={at === 'home' ? (me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello') : person ? `Correct ${person.first_name}` : me ? 'Add a person' : 'Tell us who you are'}>
             <Notice message={useMessage()} />
             {at === 'add' && <PersonForm key={person?.id ?? people.length} person={person} first={!me} onSaved={() => go('home')} />}
             {at === 'home' && (

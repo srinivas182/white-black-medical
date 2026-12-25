@@ -96,7 +96,7 @@ it('stops guessing the birth date after five times', function (): void {
         $this->actingAs($account)->withSession(['door_open' => null])->post('/me/door', ['birth_date' => "1975-04-0{$day}"]);
     }
 
-    $this->actingAs($account)->post('/me/door', ['birth_date' => '1975-03-30'])->assertSessionHas('message.text', 'This was wrong too often. Try again tomorrow, or ask your centre for help.');
+    $this->actingAs($account)->post('/me/door', ['birth_date' => '1975-03-30'])->assertSessionHas('message.text', 'This was wrong too often. Try again tomorrow, or use a code from your centre.');
     $this->travel(25)->hours();
     $this->actingAs($account)->post('/me/door', ['birth_date' => '1975-03-30'])->assertRedirect();
     $this->actingAs($account)->get('/me')->assertOk();

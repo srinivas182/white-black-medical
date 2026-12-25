@@ -156,3 +156,42 @@ The rule for licences: [SAHPRA, medical devices](https://sahpra.org.za/medical-d
 **Late payment.** An invoice is due after 14 days. The morning after, the owners get a warning with a date, 14 days later. Three days before that date they hear it again. On that date the add-ons close and the owners get a message. Payment written down: open again at once. HQ can give up to 60 days more. No warning, no closing: if the scheduler stood still, the centre only gets more time. Closed add-ons are not billed. Command: `invoices:remind`, each morning.
 
 **Know this:** the packages Medical centre, Laboratory and Hospital have all modules inside, so nothing closes there. They get the warnings, and somebody has to call. The standard prices are our proposal, not checked with the market.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where do people ask | In the product, next to fixed answers. The answer stays there, the SMS only says that it is there | E-mail or WhatsApp: copies outside, and a stranger with the phone reads along |
+| Ask me | Fixed answers written by people, a search, a link to the page. Words about health bring the emergency numbers first | An AI service: a contract, costs, and it can invent. It can come later through Integrations |
+| HQ looks into a centre | Only after a yes, one person of HQ, chosen parts, 1, 4 or 24 hours, only for reading, a bar on every page with Stop | Signing in as the owner, like others do: HQ would see everything, and the log would show the wrong name |
+| What HQ can never ask for | Patient files, visits, bills, income, phone numbers, keys. They are not in the list, so no yes can open them | Leave it to the centre: people under stress say yes to everything |
+| Who says yes | Owner or practice manager. They can open less than was asked | |
+| Wrong birth date | A code of the desk, after they saw the ID. It works only when the name fits and the date is nearly right | HQ by phone: a voice proves nothing |
+| New owner of a number | Seven days. Whoever still uses the pages stops it. Then an empty page. The old family is kept, but closed | Delete the old page: cannot be undone. Never: the new owner is stuck |
+
+## Part 4
+**Everybody (website, patient app, care app):** Ask me with search. Ask a person: topic, question, "we cannot work". The conversation, a red number when an answer is new, "it is solved". An ID number is sent back.
+
+**HQ, new menu Help** (super admin, support, onboarding): who waits and how long, who cannot work comes first, the middle time to a first answer, topics, questions per day, answer, ask to look inside.
+
+**Centre:** yes or no to a look, choose parts, the bar with Stop, a list of all looks. Each opened page is a line in Activity with the name of the person at HQ.
+
+**Door of the patient:** "I cannot get in".
+
+**Database:** help_requests, help_messages (only added to), support_looks. Words, names and phone numbers are locked.
+
+**API v1, added:** `/me/help`, `/centres/{centre}/help`, `/me/door/code`.
+
+**Limits:** no photo with a question. No opening hours and no promise of an answer time. Questions are not handed to one person of HQ. A yes to a look only on the website. The start for a new owner only on the website. HQ has no screen to give an old page back. The answers of Ask me are only in English.
+
+**Not proven:** nobody has asked a real question. The seven days are our own choice: a lawyer has to look at it.
+
+## Leaders, part 4
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Zendesk | [Off by default. An admin opens the account for a day up to a year, or without an end](https://support.zendesk.com/hc/en-us/articles/4408824477082-Granting-Zendesk-temporary-access-to-assume-your-account). [All admins get an e-mail](https://support.zendesk.com/hc/en-us/articles/4408830808474/comments/6169129589914) | Their help desk itself is far ahead: hand-over, answer times, many languages. Our look inside is narrower: parts, hours, one person |
+| MediRecords, Australia | [A tick box lets support in for as long as it is ticked. Screen sharing too](https://support.medirecords.com/hc/en-us/articles/360000418295) | Ours ends by itself. They have a phone line and screen sharing, we do not |
+| GoodX, South Africa | [Free click-and-learn courses for each role](https://courses.goodx.co.za/) | Better than ours: we have answers, no lessons |
+
+**Our score, own judgement, minimum 9:** look inside with a yes 9, asking and reading an answer 9, door 9. Ask me **7, below our minimum**: short list, one language, it does not understand sentences. Help desk of HQ **7**: no hand-over and no promised time. Training **2**: no lessons yet.

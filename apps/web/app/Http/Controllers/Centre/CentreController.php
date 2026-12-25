@@ -46,7 +46,7 @@ abstract class CentreController extends Controller
     /**
      * What the frame of every centre page needs.
      *
-     * @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, me: array<string, mixed>, can: array<string, bool>}
+     * @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array<string, mixed>, can: array<string, bool>}
      */
     protected function frame(Request $request): array
     {

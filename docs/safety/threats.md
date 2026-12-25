@@ -106,3 +106,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 100 | A vendor learns what centres look for | Only a number per day | Built, tested |
 | 101 | Late payment closes something that a patient needs | Only add-ons close, never the package, files or bills. Always after a warning with a date | Built, tested |
 | 102 | Test levels are used for real patients | Work only on test systems. In production the yes of a tester counts for nothing | Built, tested |
+| 103 | Someone at HQ looks into a centre out of curiosity | Only after a yes, for hours, chosen parts, read only. Each page is a line in the log of the centre, with the name | Built, tested |
+| 104 | A yes opens patient files | They are not in the list. What HQ sees is written line by line in one file, without patients, phone numbers and keys | Built, tested |
+| 105 | A yes is used by somebody else at HQ, or later | It belongs to one person and ends by itself. Stop works at once | Built, tested |
+| 106 | A question to HQ holds health data | ID numbers are sent back, a note on the form, words are locked. Names in free text are not found | Partly |
+| 107 | Ask me gives bad advice about health | Fixed texts only. Words about health bring emergency numbers. It judges nothing | Built, tested. No list knows every word, and it is only English |
+| 108 | The new owner of a number reads the old family | Never: an empty page after 7 days, the old one stays closed | Built, tested |
+| 109 | A thief of a SIM card closes the page of somebody | 7 days, stopped by any use of the pages or the right birth date. Not possible for a number that works at a centre, a shop or HQ. Nothing is deleted | Partly: who does not look for a week needs HQ |
+| 110 | A code of the desk opens the page of somebody with the same name | The birth date must be nearly right too | Built, tested |

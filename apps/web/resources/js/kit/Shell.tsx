@@ -1,13 +1,14 @@
 import { ownColours, type Area } from '@bwm/design';
+import type { HelpAnswer } from '@bwm/domain/help';
 import { Head, Link, router } from '@inertiajs/react';
-import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, MessageCircleQuestionMark, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
+import { AskMe } from './AskMe';
 import { OwnLogo, type OwnLook } from './look';
 import { Button } from './ui';
 
 export interface MenuItem<K extends string> { key: K; label: string; icon: LucideIcon; area: Area; count?: number }
-export interface Help { question: string; answer: string }
 
 function remembered(key: string): boolean {
     try { return localStorage.getItem(key) === '1'; } catch { return false; }
@@ -26,34 +27,10 @@ export function Logo({ size = 40 }: { size?: number }) {
 
 export const signOut = (): void => router.post('/sign-out');
 
-/** Fixed answers for now. The real assistant comes later and is chosen in HQ, Integrations. */
-function AskMe({ help }: { help: Help[] }) {
-    const box = useRef<HTMLDialogElement>(null);
-    const [open, setOpen] = useState<number | null>(null);
-    return (
-        <>
-            <button type="button" onClick={() => box.current?.showModal()} className="fixed right-4 bottom-24 z-20 flex size-14 items-center justify-center gap-2 rounded-full bg-ink font-head text-lg font-bold text-white shadow-xl lg:right-6 lg:bottom-6 lg:w-auto lg:px-5">
-                <MessageCircleQuestionMark size={26} aria-hidden /><span className="max-lg:sr-only">Ask me</span>
-            </button>
-            <dialog ref={box} aria-label="Ask me" className="mx-auto mt-auto w-full max-w-lg rounded-t-3xl p-5 backdrop:bg-[#16203a80] lg:mr-6 lg:mb-6 lg:w-[26rem] lg:rounded-3xl">
-                <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">How can I help?</h2><button type="button" aria-label="Close" onClick={() => box.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
-                <ul className="grid gap-2">
-                    {help.map((h, i) => (
-                        <li key={h.question} className="rounded-2xl border-[1.5px] border-line">
-                            <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} className="min-h-12 w-full px-4 py-2 text-left font-semibold">{h.question}</button>
-                            {open === i && <p className="px-4 pb-3">{h.answer}</p>}
-                        </li>
-                    ))}
-                </ul>
-            </dialog>
-        </>
-    );
-}
-
-interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: Help[]; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
+interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, brand = 'Black and White Medicals', look, demo = false, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, askAt, brand = 'Black and White Medicals', look, demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
@@ -121,7 +98,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                     </button>
                 )}
             </nav>
-            <AskMe help={help} />
+            <AskMe help={help} askAt={askAt} />
         </div>
     );
 }

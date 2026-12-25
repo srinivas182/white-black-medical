@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Booking\DoorCode;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Requests\OwnRecordRequest;
@@ -14,6 +15,7 @@ use App\Passport\Papers;
 use App\Passport\Passport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** The health passport for the patient app. Each step answers with the whole page of the person. */
 final class PassportController extends Controller
@@ -31,6 +33,15 @@ final class PassportController extends Controller
     {
         $date = $request->validate(['birth_date' => ['required', 'date_format:Y-m-d']], ['birth_date.*' => 'Type the day, month and year.'])['birth_date'];
         $door->open($this->account($request), $date);
+        KnowThePerson::markOpen($request, $this->account($request));
+
+        return response()->json(['open' => true, 'own' => true]);
+    }
+
+    public function code(Request $request, DoorCode $door): JsonResponse
+    {
+        $code = $request->validate(['code' => ['required', 'string', 'max:20']], ['code.*' => 'Type the 8 numbers from the desk.'])['code'];
+        DB::transaction(fn () => $door->open($this->account($request), $code));
         KnowThePerson::markOpen($request, $this->account($request));
 
         return response()->json(['open' => true, 'own' => true]);

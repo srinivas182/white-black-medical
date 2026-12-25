@@ -81,4 +81,7 @@ export { default as Activity } from 'lucide-react-native/icons/activity';
 export { default as Syringe } from 'lucide-react-native/icons/syringe';
 export { default as Thermometer } from 'lucide-react-native/icons/thermometer';
 export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-exclamation-point';
+export { default as CheckCheck } from 'lucide-react-native/icons/check-check';
+export { default as CircleQuestionMark } from 'lucide-react-native/icons/circle-question-mark';
+export { default as Send } from 'lucide-react-native/icons/send';
 export { default as Wind } from 'lucide-react-native/icons/wind';

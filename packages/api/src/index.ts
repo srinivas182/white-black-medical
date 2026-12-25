@@ -1,4 +1,5 @@
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
+import type { HelpPage } from '@bwm/domain/help';
 import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
@@ -165,6 +166,8 @@ const failed = (title: string, text: string): Message => ({ kind: 'failed', titl
 
 export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch }
 
+const helpAt = (centre?: string): string => (centre ? `/centres/${centre}/help` : '/me/help');
+
 export function createApi({ address, token, patience = 15_000, send = fetch }: ApiOptions) {
     async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object, wait = patience): Promise<T> {
         const key = token();
@@ -223,6 +226,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         tellBefore: (link: string, id: string, health: Health) => call<{ visit: MyVisitFile }>('PUT', `/me/visits/${link}/${id}/form`, health),
         door: () => call<{ open: boolean; /** Asks for the own birth date, else for one of the family. */ own: boolean }>('GET', '/me/door'),
         openDoor: (birthDate: string) => call<{ open: boolean; own: boolean }>('POST', '/me/door', { birth_date: birthDate }),
+        /** The 8 numbers of the desk, when the birth date was typed wrong. */
+        doorCode: (code: string) => call<{ open: boolean; own: boolean }>('POST', '/me/door/code', { code }),
         passport: (who?: string) => call<PassportPage>('GET', `/me/passport${who ? `?who=${who}` : ''}`),
         addRecord: (record: NewRecord) => call<PassportPage>('POST', '/me/passport/records', record),
         stopMedicine: (id: string, who: string, stopped: boolean) => call<PassportPage>('POST', `/me/passport/records/${id}/stop`, { who, stopped }),
@@ -232,6 +237,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
+        /** With a centre: the questions of this centre. Without: the own ones of a patient. */
+        help: (centre?: string, id?: string) => call<HelpPage>('GET', `${helpAt(centre)}${id ? `/${id}` : ''}`),
+        askHelp: (centre: string | undefined, topic: string, words: string, urgent: boolean) => call<HelpPage>('POST', helpAt(centre), { topic, words, urgent }),
+        replyHelp: (centre: string | undefined, id: string, words: string) => call<HelpPage>('POST', `${helpAt(centre)}/${id}`, { words }),
+        finishHelp: (centre: string | undefined, id: string) => call<HelpPage>('POST', `${helpAt(centre)}/${id}/done`, {}),
         places: () => call<{ places: Place[]; /** Centres where the invitation has ended. */ ended: string[] }>('GET', '/places'),
         secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
         setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),

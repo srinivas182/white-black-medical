@@ -1,0 +1,275 @@
+{
+  "topics": {
+    "centre": {
+      "start": "Getting started",
+      "diary": "Diary, queue and patients",
+      "money": "Bills, prices and cash",
+      "messages": "Messages to patients",
+      "connect": "Settings and connections",
+      "package": "Package and invoices",
+      "broken": "Something does not work",
+      "idea": "An idea",
+      "other": "Something else"
+    },
+    "vendor": {
+      "licence": "Licences",
+      "product": "Products and photos",
+      "company": "My company or package",
+      "broken": "Something does not work",
+      "idea": "An idea",
+      "other": "Something else"
+    },
+    "me": {
+      "sign": "Signing in or my phone",
+      "family": "My family here",
+      "visit": "Booking a visit",
+      "passport": "My passport",
+      "privacy": "Privacy and my data",
+      "broken": "Something does not work",
+      "other": "Something else"
+    }
+  },
+  "answers": {
+    "centre": [
+      {
+        "question": "A menu is missing",
+        "answer": "It may not be in your package, or not for your role. The owner can add modules: Settings, Package and invoices.",
+        "words": "module closed package access"
+      },
+      {
+        "question": "Somebody cannot wait",
+        "answer": "Open Queue and tap Urgent next to the person. Say in a few words why. They go first.",
+        "words": "urgent emergency very sick first",
+        "web": "/centre/queue",
+        "app": "/queue"
+      },
+      {
+        "question": "No free times show",
+        "answer": "The owner or practice manager sets the working hours: Diary, Hours and rooms.",
+        "words": "slots calendar doctor hours holiday",
+        "web": "/centre/diary/plan"
+      },
+      {
+        "question": "There is a mistake on a bill",
+        "answer": "A finished bill never changes. The owner or practice manager opens it and taps Cancel this bill. Then make a new one.",
+        "words": "wrong invoice correct credit",
+        "web": "/centre/bills",
+        "app": "/bills"
+      },
+      {
+        "question": "The cash does not match",
+        "answer": "Count again and save the second count. If it still differs, write the reason. The owner or practice manager answers it.",
+        "words": "drawer short till money missing",
+        "web": "/centre/cash",
+        "app": "/cash"
+      },
+      {
+        "question": "The patient has no ID with them",
+        "answer": "Choose \"No ID now\". Name and birth date are enough. Add the number at the next visit.",
+        "words": "passport register new"
+      },
+      {
+        "question": "A patient cannot get into the app",
+        "answer": "Look at the ID, open the file and tap Show in the app of the patient. The code of 8 numbers also opens the door when the birth date was typed wrong.",
+        "words": "code birth date locked phone",
+        "web": "/centre/patients",
+        "app": "/patients"
+      },
+      {
+        "question": "Patients do not get our messages",
+        "answer": "Open Messages. Next to each one stands why it was not sent. Often the service has no credit, or the phone number is wrong.",
+        "words": "sms whatsapp reminder failed",
+        "web": "/centre/messages"
+      },
+      {
+        "question": "How do I add someone?",
+        "answer": "Open Team, tap Invite, type the name and phone number, and choose the role.",
+        "words": "staff doctor nurse colleague invite",
+        "web": "/centre/team"
+      },
+      {
+        "question": "Someone left. What now?",
+        "answer": "Open Team and tap Stop access. It ends at once on every device. The log stays.",
+        "words": "fired remove resign staff",
+        "web": "/centre/team"
+      },
+      {
+        "question": "How do I change a price?",
+        "answer": "Open Prices, then the service, and choose the day from which the new price counts. Finished bills stay as they are.",
+        "words": "tariff fee raise",
+        "web": "/centre/prices",
+        "app": "/prices"
+      },
+      {
+        "question": "Where do I put my bank details and logo?",
+        "answer": "Bank details: Bills, How you get paid. Logo and colour: Settings, Your own look.",
+        "words": "eft account branding address",
+        "web": "/centre/bills"
+      },
+      {
+        "question": "Who sells in the store?",
+        "answer": "Outside companies. We checked each one and its licences. You will pay them directly, not us.",
+        "words": "equipment vendor supplier",
+        "web": "/centre/store",
+        "app": "/store"
+      },
+      {
+        "question": "Can HQ see our records?",
+        "answer": "No. HQ sees the name and package of your centre. If you need help, the owner can open a few settings for some hours. Patient files are never part of it.",
+        "words": "privacy support access inside"
+      },
+      {
+        "question": "I lost my phone",
+        "answer": "Ask the owner to tap Stop access next to your name. When you have a new phone with your number, they let you back in.",
+        "words": "stolen second step code"
+      }
+    ],
+    "vendor": [
+      {
+        "question": "Why do centres not see my product?",
+        "answer": "Open Products. Under each one stands why: not sent yet, waiting for our yes, or a licence is missing or has ended.",
+        "words": "hidden store invisible",
+        "web": "/vendor/products"
+      },
+      {
+        "question": "Can I change the price?",
+        "answer": "Yes, at any time. Open the product and change price and stock. It counts at once.",
+        "words": "stock cost",
+        "web": "/vendor/products"
+      },
+      {
+        "question": "Can I change words and photos?",
+        "answer": "Yes. Centres see the old ones until we say yes to the new ones.",
+        "words": "picture text edit",
+        "web": "/vendor/products"
+      },
+      {
+        "question": "My licence ends soon",
+        "answer": "Open Licences and add the new one with a clear photo. The old one counts until its last day.",
+        "words": "sahpra expired renew",
+        "web": "/vendor/licences"
+      },
+      {
+        "question": "Who pays me?",
+        "answer": "The centre pays you directly, into your own account. We take nothing of it.",
+        "words": "money commission fee"
+      },
+      {
+        "question": "Which class is my product?",
+        "answer": "It is on the papers of the maker. If you are not sure, ask the maker. Do not guess.",
+        "words": "risk class a b c d sahpra"
+      },
+      {
+        "question": "How do I add a colleague?",
+        "answer": "The admin of your shop opens Team and invites them with name and phone number.",
+        "words": "staff invite",
+        "web": "/vendor/team"
+      }
+    ],
+    "me": [
+      {
+        "question": "How do I book for my child?",
+        "answer": "Add your child under Add. Then book a visit and choose the child under \"Who is it for?\".",
+        "words": "baby son daughter family",
+        "web": "/me/book",
+        "app": "/places"
+      },
+      {
+        "question": "I cannot move my visit",
+        "answer": "It is too close to the visit, or the desk booked it. Call the centre. The number stands on the page of the visit.",
+        "words": "change cancel appointment time",
+        "web": "/me/visits",
+        "app": "/visits"
+      },
+      {
+        "question": "An old visit is missing",
+        "answer": "Ask the desk of your centre for a code and type it under Visits, \"I have a code\". They look at your ID first.",
+        "words": "file history record",
+        "web": "/me/visits",
+        "app": "/visits"
+      },
+      {
+        "question": "Who can see this?",
+        "answer": "You see your visits. The centre sees its own visits only. What you write before a visit is for the doctor and nurse. Your passport is only for you.",
+        "words": "privacy secret share",
+        "web": "/me/privacy",
+        "app": "/privacy"
+      },
+      {
+        "question": "Something from my centre is missing",
+        "answer": "Ask the desk for a code and type it under Visits. For a child of 12 years or older, and for other adults, it stays private.",
+        "words": "result weight blood pressure"
+      },
+      {
+        "question": "What is the passport?",
+        "answer": "A place for your medicines, allergies and papers. You write it yourself, and only you see it.",
+        "words": "medicine allergy paper photo",
+        "web": "/me/passport",
+        "app": "/passport"
+      },
+      {
+        "question": "I have a new phone number",
+        "answer": "Tell your centre at the desk. For your page here, sign in with the new number and add your family again. The centre gives you a code for your file.",
+        "words": "sim change phone lost"
+      },
+      {
+        "question": "I lost my phone",
+        "answer": "Sign in on another phone, open Privacy and tap Sign out everywhere else.",
+        "words": "stolen",
+        "web": "/me/privacy",
+        "app": "/privacy"
+      },
+      {
+        "question": "Do I pay for this app?",
+        "answer": "No. The app is free for you. You pay your centre for your care, as before.",
+        "words": "cost price money"
+      }
+    ],
+    "hq": [
+      {
+        "question": "What do I check before a yes?",
+        "answer": "The practice number in the official register, the person by phone on a number you found yourself, and the signed agreement.",
+        "words": "approve centre request",
+        "web": "/hq/requests"
+      },
+      {
+        "question": "The owner came too late",
+        "answer": "An invitation works for 7 days. Open Centres and tap Invite again.",
+        "words": "expired invitation",
+        "web": "/hq"
+      },
+      {
+        "question": "Can I look inside a centre?",
+        "answer": "Only after a yes of the owner or practice manager. You ask from their question, choose the parts and the hours, and can only read. Patient files are never part of it.",
+        "words": "support access settings",
+        "web": "/hq/help"
+      },
+      {
+        "question": "Somebody asks a question about their health",
+        "answer": "We give no medical advice. Answer that a doctor or nurse must help, and give the numbers for an emergency.",
+        "words": "sick symptom doctor patient"
+      },
+      {
+        "question": "A patient lost their number to somebody else",
+        "answer": "The old page is kept, but nobody can open it. Do not give it back by phone. A lawyer and the owner of the platform must agree on the check first.",
+        "words": "new owner sim recycled"
+      },
+      {
+        "question": "Do we earn from patients?",
+        "answer": "No. We sell packages and add-ons. What a centre earns goes straight to the centre.",
+        "words": "commission split"
+      },
+      {
+        "question": "A vendor sells something unsafe",
+        "answer": "Open Store, then the vendor, and tap Close for now. All its products are gone at once.",
+        "words": "danger recall",
+        "web": "/hq/store"
+      },
+      {
+        "question": "What is a cell?",
+        "answer": "A cell holds about 1,000 centres on their own servers. A problem in one cell does not touch the others.",
+        "words": "server"
+      }
+    ]
+  }
+}

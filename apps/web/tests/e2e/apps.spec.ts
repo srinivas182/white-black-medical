@@ -526,3 +526,41 @@ test('care app: look through the store', async ({ page }) => {
     await expect(page.getByText('number 00012345MD', { exact: false })).toBeVisible();
     await shot(page, 'care-product');
 });
+
+test('patient app: Ask me, a person, and a door that does not open', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const code = await codeOf(browser, `App door ${number().slice(4)}`, 'Sipho Khumalo');
+    const phone = number();
+    await page.goto('http://localhost:8091');
+    await signIn(page, phone);
+    await press(page, 'Start');
+    for (const [label, value] of [['First name', 'Sipho'], ['Last name', 'Khumalo'], ['Day', '30'], ['Month', '3'], ['Year', '1957']] as const) await page.getByLabel(label).fill(value);
+    await press(page, 'Save this person');
+    await expect(page.getByText('Sipho is added')).toBeVisible();
+    await press(page, 'Help');
+    await page.getByLabel('Type your question').fill('lost phone');
+    await press(page, 'I lost my phone');
+    await expect(page.getByText('Sign out everywhere else', { exact: false })).toBeVisible();
+    await shot(page, 'patient-help');
+    await press(page, 'Ask a person');
+    await press(page, 'Send');
+    await expect(page.getByText('Choose what it is about.')).toBeVisible();
+    await press(page, 'Booking a visit');
+    await page.getByLabel('Your question').fill('I cannot find my centre in the list.');
+    await shot(page, 'patient-ask');
+    await press(page, 'Send');
+    await expect(page.getByText('Your question is sent')).toBeVisible();
+    await shot(page, 'patient-question');
+    await press(page, 'It is solved');
+    await expect(page.getByText('Good to hear')).toBeVisible();
+
+    // The preview forgets the sign-in on reload, like a new phone.
+    await page.reload();
+    await signIn(page, phone);
+    await press(page, 'I cannot get in');
+    await shot(page, 'patient-stuck');
+    await page.getByLabel('Code from the desk').fill(code);
+    await press(page, 'Use this code');
+    await page.getByRole('tab', { name: 'Home' }).click();
+    await expect(page.getByText('Hello, Sipho')).toBeVisible();
+});

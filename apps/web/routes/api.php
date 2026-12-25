@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
+use App\Http\Controllers\Api\CentreHelpController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
+use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PassportController;
 use App\Http\Controllers\Api\PatientsController;
@@ -37,6 +39,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::delete('/session', [SignInController::class, 'signOut']);
         Route::get('/me/door', [PassportController::class, 'door']);
         Route::post('/me/door', [PassportController::class, 'open'])->middleware('throttle:sign-in');
+        Route::post('/me/door/code', [PassportController::class, 'code'])->middleware('throttle:connect');
 
         Route::middleware(KnowThePerson::class)->group(function (): void {
             Route::get('/me/people', [MeController::class, 'people']);
@@ -58,6 +61,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
             Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+            Route::get('/me/help', [HelpController::class, 'index']);
+            Route::post('/me/help', [HelpController::class, 'store'])->middleware('throttle:help');
+            Route::get('/me/help/{help}', [HelpController::class, 'show'])->whereUuid('help');
+            Route::post('/me/help/{help}', [HelpController::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
+            Route::post('/me/help/{help}/done', [HelpController::class, 'finish'])->whereUuid('help');
             Route::get('/me/passport', [PassportController::class, 'index']);
             Route::post('/me/passport/records', [PassportController::class, 'store']);
             Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -96,6 +104,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);
             Route::post('/patients/{patient}/treatments', [CareController::class, 'treat'])->whereUuid('patient');
             Route::put('/patients/{patient}/urgency', [CareController::class, 'urgency'])->whereUuid('patient');
+            Route::get('/help', [CentreHelpController::class, 'index']);
+            Route::post('/help', [CentreHelpController::class, 'store'])->middleware('throttle:help');
+            Route::get('/help/{help}', [CentreHelpController::class, 'show'])->whereUuid('help');
+            Route::post('/help/{help}', [CentreHelpController::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
+            Route::post('/help/{help}/done', [CentreHelpController::class, 'finish'])->whereUuid('help');
             Route::get('/store', [StoreController::class, 'index']);
             Route::get('/store/{product}', [StoreController::class, 'show'])->whereUuid('product');
             Route::get('/income', [CentreController::class, 'income']);

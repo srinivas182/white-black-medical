@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Identity\Account;
 use App\Identity\AppToken;
 use App\Identity\FrontDoor;
+use App\Identity\NewOwner;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,9 @@ final readonly class KnowThePerson
             // Whoever adds the first person here has just typed the birth date.
             self::markOpen($request, $account);
         }
+
+        // Whoever still uses the pages is not gone.
+        $account->new_owner_asked_at === null || app(NewOwner::class)->stop($account);
 
         return $next($request);
     }

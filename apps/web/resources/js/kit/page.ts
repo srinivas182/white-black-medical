@@ -8,6 +8,8 @@ export const useMessage = (): Message | null => (usePage().props.message as Mess
 export interface CentreFrame {
     centre: { name: string; package: string };
     look: OwnLook;
+    /** HQ asks to look inside, or looks now. */
+    support: { id: string; who: string; state: 'asked' | 'open'; areas: string[]; until: string | null; mayStop: boolean } | null;
     me: { id: string; name: string; roles: string[] };
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; care: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean };
 }
