@@ -15,17 +15,25 @@ final class LiveKit implements CallService
     /** Only for coming in. Who is inside stays inside. */
     private const int TICKET_SECONDS = 300;
 
+    /** Shorter: who was sent out must not come back with an old ticket. */
+    private const int INTERPRETER_SECONDS = 30;
+
     public function ticket(array $keys, string $room, string $side): array
     {
         $this->address($keys);
 
         // The side is the name. A second page of the same side takes the place of the first.
-        return ['kind' => 'livekit', 'url' => $keys['url'], 'token' => $this->token($keys, ['roomJoin' => true, 'room' => $room, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => false, 'canPublishSources' => ['camera', 'microphone']], $side)];
+        return ['kind' => 'livekit', 'url' => $keys['url'], 'token' => $this->token($keys, ['roomJoin' => true, 'room' => $room, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => false, 'canPublishSources' => $side === 'interpreter' ? ['microphone'] : ['camera', 'microphone']], $side, $side === 'interpreter' ? self::INTERPRETER_SECONDS : self::TICKET_SECONDS)];
     }
 
     public function close(array $keys, string $room): void
     {
         $this->ask($keys, 'DeleteRoom', ['room' => $room], ['roomCreate' => true], [404]);
+    }
+
+    public function out(array $keys, string $room, string $side): void
+    {
+        $this->ask($keys, 'RemoveParticipant', ['room' => $room, 'identity' => $side], ['roomAdmin' => true, 'room' => $room], [404]);
     }
 
     public function test(array $keys): void
@@ -72,10 +80,10 @@ final class LiveKit implements CallService
      * @param  array<string, string>  $keys
      * @param  array<string, mixed>  $may
      */
-    private function token(array $keys, array $may, string $who): string
+    private function token(array $keys, array $may, string $who, int $seconds = self::TICKET_SECONDS): string
     {
         $part = fn (array $data): string => rtrim(strtr(base64_encode(json_encode($data, JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
-        $words = $part(['alg' => 'HS256', 'typ' => 'JWT']).'.'.$part(['iss' => $keys['api_key'], 'sub' => $who, 'nbf' => now()->getTimestamp() - 10, 'exp' => now()->getTimestamp() + self::TICKET_SECONDS, 'video' => $may]);
+        $words = $part(['alg' => 'HS256', 'typ' => 'JWT']).'.'.$part(['iss' => $keys['api_key'], 'sub' => $who, 'nbf' => now()->getTimestamp() - 10, 'exp' => now()->getTimestamp() + $seconds, 'video' => $may]);
 
         return $words.'.'.rtrim(strtr(base64_encode(hash_hmac('sha256', $words, $keys['api_secret'], true)), '+/', '-_'), '=');
     }

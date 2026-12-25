@@ -19,6 +19,9 @@ final class CallPage
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->isMethod('GET') && $request->hasHeader('X-Inertia')) {
+            // The words for the person come with the fresh page, not with this answer.
+            $request->hasSession() && $request->session()->reflash();
+
             return Inertia::location($request->fullUrl());
         }
 

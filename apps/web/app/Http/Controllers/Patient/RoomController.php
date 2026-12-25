@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Patient;
 
 use App\Booking\PatientDesk;
 use App\Calls\CallDoor;
+use App\Calls\Interpreters;
 use App\Calls\PatientRoom;
 use App\Calls\RoomRules;
 use App\Connections\Services\TestCalls;
@@ -60,6 +61,20 @@ final class RoomController extends Controller
         return $this->photo($request, $this->rooms()->picture($this->account($request), $link, $id, $line));
     }
 
+    public function interpreter(Request $request, string $link, string $id): JsonResponse
+    {
+        $this->rooms()->interpreter($this->account($request), $link, $id, (bool) $request->validate(['yes' => ['required', 'boolean']])['yes']);
+
+        return $this->room($request, $link, $id);
+    }
+
+    public function endInterpreter(Request $request, string $link, string $id): JsonResponse
+    {
+        $gone = $this->rooms()->endInterpreter($this->account($request), $link, $id);
+
+        return $this->room($request, $link, $id, $gone ? null : Interpreters::STILL_THERE);
+    }
+
     public function ticket(Request $request, string $link, string $id): JsonResponse
     {
         return response()->json($this->rooms()->ticket($this->account($request), $link, $id))->header('Cache-Control', 'no-store, private');
@@ -88,9 +103,10 @@ final class RoomController extends Controller
         return response()->json(['link' => $door->link($at['centre'], $at['call'], 'patient')])->header('Cache-Control', 'no-store, private');
     }
 
-    private function room(Request $request, string $link, string $id): JsonResponse
+    /** @param  ?array{kind: string, title: string, text: string}  $message */
+    private function room(Request $request, string $link, string $id, ?array $message = null): JsonResponse
     {
-        return response()->json(['room' => $this->rooms()->page($this->account($request), $link, $id)]);
+        return response()->json(['room' => $this->rooms()->page($this->account($request), $link, $id), ...($message === null ? [] : ['message' => $message])]);
     }
 
     /** Fresh for each request: a controller can live longer than the open centre. */

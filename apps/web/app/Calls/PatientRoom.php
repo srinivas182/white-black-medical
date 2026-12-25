@@ -27,7 +27,7 @@ use App\VisitPackages\PackageDesk;
 /** The online visit on the side of the patient, for website and app. */
 final readonly class PatientRoom
 {
-    public function __construct(private LinkedFiles $files, private RoomRules $rules, private CallRoom $room, private Diary $diary, private Modules $modules, private AccountEvents $events, private Looks $looks, private Updates $updates) {}
+    public function __construct(private LinkedFiles $files, private RoomRules $rules, private CallRoom $room, private Diary $diary, private Modules $modules, private AccountEvents $events, private Looks $looks, private Updates $updates, private Interpreters $interpreters) {}
 
     /**
      * @param  bool  $here  The page is open on a screen now, so the doctor sees that somebody is there
@@ -56,7 +56,7 @@ final readonly class PatientRoom
                 'paidAhead' => app(PackageDesk::class)->fits($visit)?->name,
                 'price' => PriceList::load()->on($country->today()->toDateString(), $visit->service_id, $payer, $visit->staff_member_id),
                 'agreed' => $call?->agreed_at === null ? null : ['at' => $call->agreed_at->copy()->setTimezone($country->timezone)->format('j M Y, H:i'), 'version' => (int) $call->agreed_version],
-                'place' => (string) $call?->place, 'emergency' => $country->emergency,
+                'interpreter' => $this->interpreters->shown($call), 'place' => (string) $call?->place, 'emergency' => $country->emergency,
             ];
         });
     }
@@ -125,6 +125,17 @@ final readonly class PatientRoom
     public function dropped(Account $account, string $linkId, string $visitId): void
     {
         $this->inside($account, $linkId, $visitId, fn (Visit $visit) => $this->room->dropped($this->room->of($visit)));
+    }
+
+    /** The patient lets the interpreter in, or not. */
+    public function interpreter(Account $account, string $linkId, string $visitId, bool $yes): void
+    {
+        $this->inside($account, $linkId, $visitId, fn (Visit $visit, Centre $centre) => $this->interpreters->answer($this->room->find($visit) ?? abort(404), $yes, $centre));
+    }
+
+    public function endInterpreter(Account $account, string $linkId, string $visitId): bool
+    {
+        return $this->inside($account, $linkId, $visitId, fn (Visit $visit): bool => $this->interpreters->end($this->room->find($visit) ?? abort(404), null));
     }
 
     /** @return array{centre: string, call: string} For the link that opens the call out of the app */

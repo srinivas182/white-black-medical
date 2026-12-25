@@ -8,6 +8,7 @@ use App\Centres\Centre;
 use App\Tenancy\CentreContext;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Brings a call from a phone app into the browser of the phone. The link works once, for two minutes,
@@ -45,10 +46,30 @@ final readonly class CallDoor
         return true;
     }
 
+    /** An interpreter comes in with an own link, for as long as the visit runs. */
+    public function interpreter(Request $request, string $code): void
+    {
+        $found = DB::table('interpreter_links')->where('fingerprint', Interpreters::fingerprint($code))->where('ends_at', '>', now())->first();
+        $request->session()->forget('call_door');
+
+        if ($found === null) {
+            return;
+        }
+
+        $call = $this->context->run((string) $found->for_centre_id, fn (): ?string => Interpreter::query()->find((string) $found->interpreter_id)?->call_id);
+        $call === null || $request->session()->put('call_door', ['centre' => (string) $found->for_centre_id, 'call' => $call, 'side' => 'interpreter', 'interpreter' => (string) $found->interpreter_id, 'until' => now()->addHours(self::OPEN_HOURS)->getTimestamp()]);
+    }
+
+    /** Which interpreter sits at this page. */
+    public function mine(Request $request): string
+    {
+        return (string) ($request->session()->get('call_door')['interpreter'] ?? '');
+    }
+
     /**
      * @template T
      *
-     * @param  callable(Call, 'patient'|'staff', Centre): T  $work
+     * @param  callable(Call, 'patient'|'staff'|'interpreter', Centre): T  $work
      * @return ?T Null: the door is closed
      */
     public function inside(Request $request, callable $work): mixed
@@ -64,7 +85,14 @@ final readonly class CallDoor
         return $centre === null ? null : $this->context->run($centre->id, function () use ($door, $centre, $work): mixed {
             $call = Call::query()->with(['visit.person', 'visit.patient'])->lockForUpdate()->find((string) $door['call']);
 
-            return $call === null ? null : $work($call, $door['side'] === 'staff' ? 'staff' : 'patient', $centre);
+            // Looked up each time: when the patient or the doctor says stop, the open page is closed too.
+            if ($call === null || ($door['side'] === 'interpreter' && ! Interpreter::isWelcome((string) ($door['interpreter'] ?? ''), $call))) {
+                return null;
+            }
+
+            return $work($call, match ($door['side']) {
+                'staff' => 'staff', 'interpreter' => 'interpreter', default => 'patient',
+            }, $centre);
         });
     }
 

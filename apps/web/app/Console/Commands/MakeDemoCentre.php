@@ -29,6 +29,7 @@ use App\Demo\DemoAhead;
 use App\Demo\DemoNotes;
 use App\Demo\DemoScripts;
 use App\Demo\DemoSteps;
+use App\Demo\DemoTalks;
 use App\Diary\Room;
 use App\Diary\Visit;
 use App\Diary\WorkHours;
@@ -52,7 +53,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--talks : With questions between doctors} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -147,6 +148,7 @@ final class MakeDemoCentre extends Command
         $this->option('ahead') && app(DemoAhead::class)->fill($centre, $owner, $country);
         $this->option('helped') && app(DemoNotes::class)->fill($centre, $team, $owner, $country);
         $this->option('steps') && app(DemoSteps::class)->fill($owner, $centre, $country);
+        $this->option('talks') && app(DemoTalks::class)->fill($owner, $centre);
         $this->option('scripts') && app(DemoScripts::class)->fill($centre, $owner, $country);
     }
 

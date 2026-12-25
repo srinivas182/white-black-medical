@@ -182,7 +182,8 @@ it('stops one doctor at once, ends after some days, and a new link ends the old 
     $this->withSession($far);
     expect(($this->page)()['page'])->toBeNull();
     // Somebody else can be asked now, also the same one again.
-    ($this->go)('post', "/talks/{$talk->id}/doctors", $this->far)->assertSessionHas('message.kind', 'done');
+    ($this->go)('post', "/talks/{$talk->id}/doctors", $this->far)->assertSessionHasErrors('agreed');
+    ($this->go)('post', "/talks/{$talk->id}/doctors", [...$this->far, 'agreed' => true])->assertSessionHas('message.kind', 'done');
 });
 
 it('asks without the name, and finds what tells the name', function (): void {

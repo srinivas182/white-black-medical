@@ -14,6 +14,13 @@ export const connect: Connect = async (ticket, voice, picture, on) => {
     const worker = new E2EEWorker();
     const room = new Room({ dynacast: true, stopLocalTrackOnUnpublish: false, encryption: { keyProvider, worker }, publishDefaults: { simulcast: true, videoSimulcastLayers: [VideoPresets43.h180], videoEncoding: { maxBitrate: 500_000, maxFramerate: 24 } } });
     const theirs = new MediaStream();
+    // The doctor hears two people. Each voice has its own place, so none takes the place of the other.
+    const third = new MediaStream();
+    const isThird = (who: { identity: string }) => who.identity === 'interpreter';
+    const main = () => [...room.remoteParticipants.values()].filter((p) => !isThird(p) || ticket.side === 'interpreter').length > 0;
+    const voices = () => on.third(third.getTracks().length > 0 ? third : null);
+    // The interpreter hears the doctor in the first place and the patient in the second.
+    const second = (who: { identity: string }) => (ticket.side === 'interpreter' ? who.identity === 'patient' : isThird(who));
     let spare = false;
     let again = false;
     let sent: MediaStreamTrack | null = null;
@@ -21,11 +28,11 @@ export const connect: Connect = async (ticket, voice, picture, on) => {
     const clear = (kind: 'audio' | 'video') => theirs.getTracks().filter((t) => t.kind === kind).forEach((t) => theirs.removeTrack(t));
     const pictures = () => [...room.remoteParticipants.values()].flatMap((p) => [...p.trackPublications.values()]).filter((p) => p.kind === Track.Kind.Video) as RemoteTrackPublication[];
 
-    room.on(RoomEvent.TrackSubscribed, (t) => { clear(t.kind as 'audio' | 'video'); theirs.addTrack(t.mediaStreamTrack); tell(); })
-        .on(RoomEvent.TrackUnsubscribed, (t) => { theirs.removeTrack(t.mediaStreamTrack); tell(); })
+    room.on(RoomEvent.TrackSubscribed, (t, _, who) => { if (second(who)) { third.getTracks().forEach((x) => third.removeTrack(x)); if (t.kind === Track.Kind.Audio) third.addTrack(t.mediaStreamTrack); voices(); return; } clear(t.kind as 'audio' | 'video'); theirs.addTrack(t.mediaStreamTrack); tell(); })
+        .on(RoomEvent.TrackUnsubscribed, (t, _, who) => { if (second(who)) { third.removeTrack(t.mediaStreamTrack); voices(); return; } theirs.removeTrack(t.mediaStreamTrack); tell(); })
         .on(RoomEvent.TrackPublished, (p) => { if (spare && p.kind === Track.Kind.Video) p.setSubscribed(false); })
-        .on(RoomEvent.ParticipantConnected, () => on.other(true))
-        .on(RoomEvent.ParticipantDisconnected, () => { clear('audio'); clear('video'); tell(); on.other(room.remoteParticipants.size > 0); })
+        .on(RoomEvent.ParticipantConnected, () => on.other(main()))
+        .on(RoomEvent.ParticipantDisconnected, (who) => { on.other(main()); if (second(who)) { third.getTracks().forEach((x) => third.removeTrack(x)); voices(); return; } clear('audio'); clear('video'); tell(); })
         .on(RoomEvent.Reconnecting, () => { again = true; on.state('again'); })
         .on(RoomEvent.Reconnected, () => { again = false; on.state('on'); })
         .on(RoomEvent.Disconnected, () => { window.clearInterval(timer); on.state('closed'); });
@@ -44,7 +51,7 @@ export const connect: Connect = async (ticket, voice, picture, on) => {
         throw e;
     }
     on.state('on');
-    on.other(room.remoteParticipants.size > 0);
+    on.other(main());
     return {
         send: async (p) => {
             if (sent) await room.localParticipant.unpublishTrack(sent, false);

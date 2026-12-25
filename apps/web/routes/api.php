@@ -86,6 +86,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                     Route::post('/agree', [PatientRoomAnswers::class, 'agree']);
                     Route::post('/lines', [PatientRoomAnswers::class, 'say']);
                     Route::get('/lines/{line}', [PatientRoomAnswers::class, 'picture']);
+                    Route::post('/interpreter', [PatientRoomAnswers::class, 'interpreter']);
+                    Route::post('/interpreter/end', [PatientRoomAnswers::class, 'endInterpreter']);
                     Route::post('/ticket', [PatientRoomAnswers::class, 'ticket']);
                     Route::post('/dropped', [PatientRoomAnswers::class, 'dropped']);
                     Route::post('/notes', [PatientRoomAnswers::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
@@ -201,6 +203,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                 Route::post('/invite', [CentreRooms::class, 'invite']);
                 Route::post('/lines', [CentreRooms::class, 'say']);
                 Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/interpreter', [CentreRooms::class, 'interpreter']);
+                Route::post('/interpreter/end', [CentreRooms::class, 'endInterpreter']);
                 Route::post('/ticket', [CentreRooms::class, 'ticket']);
                 Route::post('/dropped', [CentreRooms::class, 'dropped']);
                 Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');

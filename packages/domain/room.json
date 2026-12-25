@@ -21,6 +21,17 @@
     "known": "I know this person",
     "asked": "I asked for name, birth date and address, and it fits"
   },
+  "interpreters": {
+    "trained": { "title": "An interpreter", "note": "Learned it. The best choice" },
+    "team": { "title": "A colleague", "note": "Speaks the language" },
+    "family": { "title": "Family or friend", "note": "Only a grown-up, and only if nobody else is there" }
+  },
+  "promises": [
+    { "title": "I am 18 or older", "text": "A child must never translate for the own family." },
+    { "title": "I say everything", "text": "All that is said, nothing more and nothing less. Also when it is hard to say." },
+    { "title": "I tell nobody", "text": "What I hear stays here, also after the call." },
+    { "title": "I record nothing", "text": "No sound, no picture, no notes that I keep." }
+  ],
   "ways": { "video": "Video", "voice": "Voice", "chat": "Chat", "phone": "Phone" },
   "ends": {
     "enough": { "title": "Online was enough", "note": "The visit is done" },

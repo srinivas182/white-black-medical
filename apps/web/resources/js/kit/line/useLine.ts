@@ -26,6 +26,7 @@ export function useLine(base: string, wantsPicture: boolean) {
     const [other, setOther] = useState(false);
     const [mine, setMine] = useState<MediaStream | null>(null);
     const [theirs, setTheirs] = useState<{ stream: MediaStream; picture: boolean } | null>(null);
+    const [third, setThird] = useState<MediaStream | null>(null);
     const [mic, setMic] = useState(true);
     const [memory, setMemory] = useState<LineMemory>(freshLine(wantsPicture));
     const [message, setMessage] = useState<Message | null>(null);
@@ -42,7 +43,7 @@ export function useLine(base: string, wantsPicture: boolean) {
     const end = useCallback((as: Phase) => {
         line.current?.leave(); line.current = null;
         media.current?.getTracks().forEach((t) => t.stop()); media.current = null;
-        setMine(null); setTheirs(null); setOther(false); setSince(null); setPhase(as);
+        setMine(null); setTheirs(null); setThird(null); setOther(false); setSince(null); setPhase(as);
     }, []);
 
     const sample = useCallback((s: 'good' | 'weak' | 'gone') => {
@@ -77,8 +78,10 @@ export function useLine(base: string, wantsPicture: boolean) {
             line.current = await way.connect(ticket, voice, picture, {
                 other: (here) => { setOther(here); if (here) setSince((s) => s ?? Date.now()); },
                 theirs: (stream, shows) => { comes.current = shows; setTheirs({ stream, picture: shows }); },
+                third: (stream) => setThird(stream && new MediaStream(stream.getTracks())),
                 sample, state: (s) => { if (s === 'closed') end('closed'); else setPhase(s); },
-            }, async (note: Note | null, after) => { const r = await ask<{ at: number; notes: Note[] }>('POST', `${base}/notes`, { after, ...(note ? { note } : {}) }); return r.ok ? r.data : null; });
+            }, async (note: Note | null, after) => { const r = await ask<{ at: number; notes: Note[] }>('POST', `${base}/notes`, { after, ...(note ? { note } : {}) }); // The door is shut, for example because somebody sent us out.
+                return r.ok ? r.data : r.gone ? { at: after, notes: [{ kind: 'closed' }] } : null; });
             setPractice(ticket.kind === 'test');
         } catch (e) {
             end('off');
@@ -106,7 +109,7 @@ export function useLine(base: string, wantsPicture: boolean) {
     }, []);
 
     return {
-        phase, other, mine, theirs, mic, memory, message, since, practice, start, setPicture, setVoice, leave: () => end('off'),
+        phase, other, mine, theirs, third, mic, memory, message, since, practice, start, setPicture, setVoice, leave: () => end('off'),
         mayShowAgain: mayShowAgain(memory), /** For teaching: plays a weak line. */ playWeak: (on: boolean) => { weak.current = on; },
     };
 }

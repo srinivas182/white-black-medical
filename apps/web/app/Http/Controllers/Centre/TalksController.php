@@ -79,7 +79,10 @@ final class TalksController extends CentreController
 
     public function invite(TalkRequest $request): RedirectResponse
     {
-        app(TalkDesk::class)->invite($this->talk($request, Ability::WriteNotes), $request->said()['person'], $request->outside(), $this->centre($request), $this->me($request));
+        $talk = $this->talk($request, Ability::WriteNotes);
+        // The yes was for one doctor. Another one needs another yes.
+        $talk->kind === 'named' && $request->validate(['agreed' => ['accepted']], ['agreed.*' => 'Ask the patient again, and tick it.']);
+        app(TalkDesk::class)->invite($talk, $request->said()['person'], $request->outside(), $this->centre($request), $this->me($request));
 
         return $this->back($request, 'One more doctor is asked', 'Who answers first helps you.');
     }

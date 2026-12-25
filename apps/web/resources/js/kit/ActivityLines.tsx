@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Footprints, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
+import { Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -144,6 +144,19 @@ const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<str
     'script.answered': { icon: ScrollText, area: 'day', say: (d) => `answered a pharmacy about prescription ${d.number}` },
     'script.given': { icon: ScrollText, area: 'money', say: (d) => `gave medicine for prescription ${d.number}` },
     'script.asked': { icon: ScrollText, area: 'day', say: (d) => `asked about prescription ${d.number}` },
+    'online.interpreter_asked': { icon: Languages, area: 'support', say: (d) => `asked if ${d.name} may translate ${d.language} for ${d.person}` },
+    'online.interpreter_yes': { icon: Languages, area: 'money', say: (d) => `said yes: ${d.name} may translate for ${d.person}` },
+    'online.interpreter_no': { icon: Languages, area: 'control', say: (d) => `said no: ${d.name} does not translate for ${d.person}` },
+    'online.interpreter_ended': { icon: Languages, area: 'control', say: (d) => `sent out ${d.name}, who translated for ${d.person}` },
+    'talk.asked': { icon: MessagesSquare, area: 'support', say: (d) => `asked ${d.doctor} for advice about ${d.person}` },
+    'talk.asked_nameless': { icon: MessagesSquare, area: 'support', say: (d) => `asked ${d.doctor} for advice about ${d.person}, without the name` },
+    'talk.again': { icon: MessagesSquare, area: 'day', say: (d) => `sent ${d.doctor} a new link about ${d.person}` },
+    'talk.stopped': { icon: MessagesSquare, area: 'control', say: (d) => `stopped ${d.doctor} from reading about ${d.person}` },
+    'talk.opened': { icon: MessagesSquare, area: 'control', say: (d) => `opened the question about ${d.person}` },
+    'talk.read': { icon: MessagesSquare, area: 'control', say: (d) => `read a question about ${d.person}` },
+    'talk.advised': { icon: MessagesSquare, area: 'money', say: (d) => `signed an advice about ${d.person}` },
+    'talk.declined': { icon: MessagesSquare, area: 'day', say: (d) => `cannot help with ${d.person}` },
+    'talk.ended': { icon: MessagesSquare, area: 'money', say: (d) => `finished a question about ${d.person}: ${String(d.end).toLowerCase()}` },
     'online.opened': { icon: Video, area: 'control', say: (d) => `opened the online visit of ${d.person}` },
     'online.hours': { icon: Clock, area: 'control', say: (d) => `set the online hours of ${d.person}` },
     'online.ways': { icon: Video, area: 'setup', say: (d) => `offers ${d.service} with: ${d.ways}` },

@@ -89,9 +89,11 @@ use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
 // A call that a phone app opens in the browser of the phone. The link itself is the key, once.
+Route::get('/interpreter/{code}', [CallController::class, 'interpreter'])->where('code', '[0-9a-f]{40}')->middleware('throttle:30,1')->name('interpreter');
 Route::get('/call/enter/{code}', [CallController::class, 'enter'])->where('code', '[0-9a-f]{48}')->middleware('throttle:30,1')->name('call.enter');
 Route::middleware('throttle:call-notes')->group(function (): void {
     Route::get('/call', [CallController::class, 'show'])->middleware(CallPage::class)->name('call');
+    Route::post('/call/promise', [CallController::class, 'promise']);
     Route::post('/call/ticket', [CallController::class, 'ticket']);
     Route::post('/call/dropped', [CallController::class, 'dropped']);
     Route::post('/call/notes', [CallController::class, 'notes']);
@@ -172,6 +174,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/agree', [PatientRoomPages::class, 'agree']);
                 Route::post('/lines', [PatientRoomPages::class, 'say']);
                 Route::get('/lines/{line}', [PatientRoomPages::class, 'picture']);
+                Route::post('/interpreter', [PatientRoomPages::class, 'interpreter']);
+                Route::post('/interpreter/end', [PatientRoomPages::class, 'endInterpreter']);
                 Route::post('/ticket', [PatientRoomPages::class, 'ticket']);
                 Route::post('/dropped', [PatientRoomPages::class, 'dropped']);
                 Route::post('/notes', [PatientRoomPages::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
@@ -373,6 +377,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/invite', [CentreRooms::class, 'invite']);
                 Route::post('/lines', [CentreRooms::class, 'say']);
                 Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/interpreter', [CentreRooms::class, 'interpreter']);
+                Route::post('/interpreter/end', [CentreRooms::class, 'endInterpreter']);
                 Route::post('/ticket', [CentreRooms::class, 'ticket']);
                 Route::post('/dropped', [CentreRooms::class, 'dropped']);
                 Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');

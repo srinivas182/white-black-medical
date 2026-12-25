@@ -6,7 +6,7 @@ import { farNow, findInStory, longestPart, noteParts, valuesInWords, type NoteBo
 import { byMonth, entryKinds, setsOf, type Entry, type EntryKind } from '@bwm/domain/passport';
 import { numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { Button, Card, Chips, Field, Panel, Screen, StoryLine, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
-import { BookHeart, CalendarDays, HeartPulse, NotebookPen, ScrollText, Square, SquareCheckBig, Stethoscope } from '@bwm/mobile/icons';
+import { BookHeart, CalendarDays, HeartPulse, MessageCircle, NotebookPen, ScrollText, Square, SquareCheckBig, Stethoscope } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -135,6 +135,7 @@ function Open({ patient }: { patient: string }) {
     return (
         <Screen under={place.name} title="Story and notes" message={told ?? message} busy={busy} again={again}>
             <Panel><T look="title">{p.name}</T><T>{p.age} years old, born {day(p.birthDate)}, file {p.number}</T>{!writing && <Button icon={NotebookPen} label={page.draft ? 'Go on with your note' : 'Write a note'} onPress={() => { setTold(null); setWriting(true); }} />}</Panel>
+            {!writing && home.talks != null && <Button quiet icon={MessageCircle} label="Ask a colleague" onPress={() => router.push({ pathname: '/ask', params: { patient } })} />}
             {!writing && home.can.prescribe && <Button quiet icon={ScrollText} label="Write a prescription" onPress={() => router.push({ pathname: '/script', params: { patient } })} />}
             {page.urgent && <Red>{page.urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'} {page.urgent.because}</Red>}
             {allergies.length > 0 && <Red>Allergies: {allergies.join('; ')}</Red>}

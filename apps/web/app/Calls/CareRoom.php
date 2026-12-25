@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
 /** The online visit on the side of the doctor or nurse, for website and app. */
 final readonly class CareRoom
 {
-    public function __construct(private RoomRules $rules, private CallRoom $room, private Diary $diary, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private IdentityCheck $check, private PatientBook $patients) {}
+    public function __construct(private RoomRules $rules, private CallRoom $room, private Diary $diary, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private IdentityCheck $check, private PatientBook $patients, private Interpreters $interpreters) {}
 
     public function visit(string $id): Visit
     {
@@ -53,6 +53,7 @@ final readonly class CareRoom
             'patient' => ['id' => $visit->patient_id, 'name' => $visit->patient->name(), 'age' => (int) Carbon::parse($visit->patient->birth_date)->diffInYears($country->today()), 'birthDate' => $visit->patient->birth_date, 'unchecked' => $visit->patient->unchecked, 'phone' => $visit->patient->phone, 'reach' => $call?->reach],
             'there' => Call::there($call?->patient_seen_at), 'came' => $time($call?->came_at), 'waited' => $call?->came_at === null ? null : (int) $call->came_at->diffInMinutes($call->admitted_at ?? now()),
             'place' => $call?->place, 'known' => $call?->known, 'linked' => $this->link($visit) !== null, 'invited' => $time($call?->invited_at), 'used' => $call?->used, 'doctor' => $this->room->host($visit, $call), 'mine' => $visit->staff_member_id === $me->id,
+            'interpreter' => $this->interpreters->shown($call), 'mayInterpret' => $this->interpreters->on($centre) && $this->room->canCall() && $call !== null && $call->want !== 'chat' && in_array($state, ['waits', 'open'], true),
             'service' => $visit->service->name, 'time' => (string) $time($visit->starts_at), 'mayWrite' => in_array($state, ['waits', 'open'], true), 'told' => VisitForm::query()->where('visit_id', $visit->id)->first()?->health,
         ];
     }

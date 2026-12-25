@@ -1,4 +1,4 @@
-import type { Connect, Note } from './types';
+import type { Connect, Line, LineEvents, Note, Pass } from './types';
 import { sampleMs } from './types';
 
 /** Our server trims what it gets, but the last line of a call description must end with a new line. */
@@ -14,13 +14,11 @@ const ready = (pc: RTCPeerConnection) => new Promise<void>((done) => {
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { window.clearTimeout(timer); done(); } });
 });
 
-/**
- * The test service: straight from browser to browser. Good enough on one network, to try and to teach.
- * The staff side calls, the patient side answers. Each page has its own number, so an old note is never taken for a new one.
- */
-export const connect: Connect = async (ticket, voice, picture, on, pass) => {
+type Two = Line & { read: (n: Note) => Promise<void>; look: () => Promise<void>; hello: () => Promise<void>; connected: () => boolean; /** Cut now. Another one may come later. */ drop: () => void };
+
+/** Two browsers that talk straight to each other. One calls, the other answers. Each page has its own number, so an old note is never taken for a new one. */
+function two(calls: boolean, pair: string | undefined, voice: MediaStreamTrack, picture: MediaStreamTrack | null, on: LineEvents, send: (n: Note) => Promise<void>): Two {
     const me = crypto.randomUUID().slice(0, 8);
-    const calls = ticket.side === 'staff';
     let pc: RTCPeerConnection | null = null;
     let them = '';
     let mine = picture;
@@ -33,8 +31,7 @@ export const connect: Connect = async (ticket, voice, picture, on, pass) => {
     let was = { lost: 0, got: 0 };
     let theirs = new MediaStream();
     const tell = () => on.theirs(theirs, theirsOn && !spares && theirs.getVideoTracks().length > 0);
-    let at = (await pass(null, -1))?.at ?? 0;
-    const write = async (kind: string, text?: string) => { await pass({ kind, text: text ?? null, from: me }, at); };
+    const write = (kind: string, text?: string) => send({ kind, text: text ?? null, from: me, ...(pair ? { pair } : {}) });
     const show = () => pc?.getTransceivers().find((t) => t.receiver.track.kind === 'video')?.sender.replaceTrack(held ? null : mine);
 
     const fresh = () => {
@@ -75,7 +72,6 @@ export const connect: Connect = async (ticket, voice, picture, on, pass) => {
         if (now === pc) await write('answer', `${number} ${now.localDescription?.sdp}`);
     };
     const read = async (n: Note) => {
-        if (n.kind === 'closed') { leave(); on.state('closed'); return; }
         const from = n.from ?? '';
         if (n.kind === 'hello' || n.kind === 'here') {
             them = from;
@@ -89,13 +85,6 @@ export const connect: Connect = async (ticket, voice, picture, on, pass) => {
         if (n.kind === 'spare') { held = n.text === 'on'; await show(); }
         if (n.kind === 'bye') { on.other(false); theirs = new MediaStream(); theirsOn = false; tell(); }
     };
-    const listen = async () => {
-        while (!left) {
-            const got = await pass(null, at);
-            if (got) { at = got.at; for (const n of got.notes) await read(n).catch(() => undefined); }
-            await new Promise((r) => window.setTimeout(r, pc?.connectionState === 'connected' ? 2000 : 700));
-        }
-    };
     const look = async () => {
         if (!pc || pc.connectionState === 'new') return;
         if (pc.connectionState !== 'connected') { on.sample('gone'); return; }
@@ -108,15 +97,49 @@ export const connect: Connect = async (ticket, voice, picture, on, pass) => {
         was = { lost, got };
         on.sample(l / Math.max(1, l + g) > 0.08 || trip > 0.7 ? 'weak' : 'good');
     };
-    const timer = window.setInterval(() => void look(), sampleMs);
-    const leave = () => { if (left) return; left = true; window.clearInterval(timer); void write('bye'); pc?.close(); };
-
-    on.state('on');
-    await write('hello');
-    void listen();
     return {
+        read, look, hello: () => write('hello'), connected: () => pc?.connectionState === 'connected',
         send: async (p) => { mine = p; await show(); await write('picture', p ? 'on' : 'off'); },
         spare: (yes) => { spares = yes; tell(); void write('spare', yes ? 'on' : 'off'); },
-        leave,
+        drop: () => { pc?.close(); pc = null; them = ''; asked = ''; round++; theirs = new MediaStream(); on.other(false); },
+        leave: () => { if (left) return; left = true; void write('bye'); pc?.close(); },
     };
+}
+
+/**
+ * The test service: straight from browser to browser. Good enough on one network, to try and to teach.
+ * The doctor calls the patient. With an interpreter there are two more pairs, only with the voice.
+ */
+export const connect: Connect = async (ticket, voice, picture, on, pass: Pass) => {
+    let at = (await pass(null, -1))?.at ?? 0;
+    let left = false;
+    const write = async (n: Note) => { await pass(n, at); };
+    const quiet = (theirs: LineEvents['theirs'], other: LineEvents['other']): LineEvents => ({ other, theirs, third: () => undefined, sample: () => undefined, state: () => undefined });
+    const extra = quiet((s) => on.third(s.getAudioTracks().length > 0 ? s : null), (here) => { if (!here) on.third(null); });
+    const translates = ticket.side === 'interpreter';
+    // The first pair is the one in the large picture. For an interpreter that is the doctor.
+    const first = translates ? two(false, 'si', voice, null, on, write) : two(ticket.side === 'staff', undefined, voice, picture, on, write);
+    const other = two(!translates, translates || ticket.side === 'patient' ? 'pi' : 'si', voice, null, extra, write);
+    const pairOf = new Map<string, Two>([[translates ? 'si' : '', first], [translates || ticket.side === 'patient' ? 'pi' : 'si', other]]);
+    const read = async (n: Note) => {
+        if (n.kind === 'closed' || (n.kind === 'out' && n.text === ticket.side)) { leave(); on.state('closed'); return; }
+        // Somebody sent the interpreter out: we cut our side too, and do not wait for that page.
+        if (n.kind === 'out') { if (n.text === 'interpreter') other.drop(); return; }
+        await pairOf.get(n.pair ?? '')?.read(n);
+    };
+    const listen = async () => {
+        while (!left) {
+            const got = await pass(null, at);
+            if (got) { at = got.at; for (const n of got.notes) await read(n).catch(() => undefined); }
+            await new Promise((r) => window.setTimeout(r, first.connected() ? 2000 : 700));
+        }
+    };
+    const timer = window.setInterval(() => void first.look(), sampleMs);
+    const leave = () => { if (left) return; left = true; window.clearInterval(timer); first.leave(); other.leave(); };
+
+    on.state('on');
+    await first.hello();
+    await other.hello();
+    void listen();
+    return { send: first.send, spare: first.spare, leave };
 };

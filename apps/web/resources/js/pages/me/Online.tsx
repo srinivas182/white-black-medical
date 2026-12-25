@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { Camera, Check, Clock, HeartHandshake, MapPin, MessageCircle, Mic, Phone, Video } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CallStage } from '@/kit/CallStage';
+import { MeetInterpreter } from '@/kit/interpreter';
 import { openMedia } from '@/kit/line/useLine';
 import { money } from '@/kit/money';
 import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
@@ -92,10 +93,11 @@ export default function Online({ visit: v, room: first }: { visit: MyVisit; room
             </section>
             {away && <p role="alert" className="mt-4 rounded-3xl bg-[#fff1cf] p-4"><b>No internet at the moment.</b> We try again by ourselves.</p>}
             <div className="mt-4"><Notice message={message} /></div>
+            {['waits', 'open'].includes(room.state) && room.interpreter && <div className="mb-4"><MeetInterpreter now={room.interpreter} doctor={room.doctor} step={step} busy={busy} /></div>}
             {(room.state === 'ask' || changing) && <Agree room={room} who={v.who} step={async (p, b) => { const ok = await step(p, b); if (ok) setChanging(false); return ok; }} errors={errors} busy={busy} fixed={fixed} />}
             {!changing && ['waits', 'open', 'over'].includes(room.state) && (
                 <div className={`grid items-start gap-4 ${talks ? 'lg:grid-cols-[1.4fr_1fr]' : 'lg:max-w-4xl'}`}>
-                    {talks && room.want && <CallStage key={room.want} base={base} want={room.want} other={room.doctor} phone={room.phone} startLabel={room.want === 'video' ? 'Start the video' : 'Start talking'} note="Nobody sees or hears you before you tap." />}
+                    {talks && room.want && <CallStage key={room.want} base={base} want={room.want} other={room.doctor} third={room.interpreter ? `${room.interpreter.name}, interpreter,` : undefined} phone={room.phone} startLabel={room.want === 'video' ? 'Start the video' : 'Start talking'} note="Nobody sees or hears you before you tap." />}
                     <Card area="store" title="Write and send photos" note={room.state === 'over' ? 'Kept in your file at the centre' : 'Only your care team reads this'}>
                         <RoomChat base={base} lines={room.lines} mayWrite={room.mayWrite} other={room.doctor} error={errors.words ?? errors.picture} onSend={(b) => step('lines', b)} />
                     </Card>

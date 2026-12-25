@@ -48,6 +48,11 @@
       "key": "talks", "title": "Ask another doctor", "since": "2027.3", "care": true, "where": "/centre/talks", "for": "notes",
       "words": "Ask a colleague, a doctor elsewhere, or ask without the name. The advice stands in the file, signed.",
       "back": "New questions are closed. What was asked and advised stays in the file."
+    },
+    {
+      "key": "interpreter", "title": "An interpreter in the online visit", "since": "2027.3", "care": true, "where": "/centre/online", "for": "online",
+      "words": "Somebody who speaks the language joins the call with a link. The patient says yes first.",
+      "back": "Nobody new can join. Online visits go on with two people."
     }
   ]
 }

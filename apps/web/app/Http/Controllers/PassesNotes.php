@@ -16,7 +16,7 @@ trait PassesNotes
     /** @return array{?array<string, mixed>, int} A note for the other browser, and the last number that this one has read */
     private function note(Request $request): array
     {
-        $data = $request->validate(['note' => ['nullable', 'array:kind,text,from'], 'note.kind' => ['string', 'max:20'], 'note.text' => ['nullable', 'string', 'max:60000'], 'note.from' => ['string', 'max:40'], 'after' => ['required', 'integer', 'min:-1']]);
+        $data = $request->validate(['note' => ['nullable', 'array:kind,text,from,pair'], 'note.kind' => ['string', 'max:20'], 'note.text' => ['nullable', 'string', 'max:60000'], 'note.from' => ['string', 'max:40'], 'note.pair' => ['string', 'max:10'], 'after' => ['required', 'integer', 'min:-1']]);
 
         return [$data['note'] ?? null, (int) $data['after']];
     }

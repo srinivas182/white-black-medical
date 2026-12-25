@@ -8,8 +8,8 @@ test.use({ launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefin
 const php = (code: string) => execFileSync('php', ['artisan', 'tinker', '--execute', code]);
 const moves = (page: Page, name: RegExp) => expect.poll(() => page.getByLabel(name).evaluate((v) => (v as HTMLVideoElement).videoWidth > 0 && (v as HTMLVideoElement).currentTime > 0).catch(() => false), { timeout: 25_000 }).toBe(true);
 /** The sound really arrives: it is loud, not only connected. */
-const hears = (page: Page) => expect.poll(() => page.evaluate(async () => {
-    const stream = document.querySelector('audio')?.srcObject as MediaStream | null;
+const hears = (page: Page, who = 0) => expect.poll(() => page.evaluate(async (n) => {
+    const stream = document.querySelectorAll('audio')[n]?.srcObject as MediaStream | null;
     if (!stream?.getAudioTracks().length) return 0;
     const ears = new AudioContext();
     await ears.resume();
@@ -20,11 +20,11 @@ const hears = (page: Page) => expect.poll(() => page.evaluate(async () => {
     for (let i = 0; i < 24; i++) { await new Promise((r) => setTimeout(r, 100)); meter.getByteTimeDomainData(data); most = Math.max(most, ...data.map((x) => Math.abs(x - 128))); }
     await ears.close();
     return most;
-}), { timeout: 25_000 }).toBeGreaterThan(3);
+}, who), { timeout: 25_000 }).toBeGreaterThan(3);
 
-async function bothSides(page: Page, browser: Parameters<typeof someone>[0], phones: [string, string], centre: string) {
+async function bothSides(page: Page, browser: Parameters<typeof someone>[0], phones: [string, string], centre: string, ...more: string[]) {
     const [owner, patient] = phones;
-    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--call=${patient}`]);
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--call=${patient}`, ...more]);
     await signIn(page, patient);
     // The account knows this person already, so the door asks for the birth date.
     await page.getByLabel('Your birth date').fill('1991-04-17');
@@ -47,6 +47,37 @@ async function agree(page: Page, want: RegExp) {
     await page.getByRole('checkbox', { name: /^I have read this/ }).check();
     await page.getByRole('button', { name: 'Go to the waiting room' }).click();
     await expect(page.getByRole('heading', { name: 'You are in the waiting room' })).toBeVisible();
+}
+
+/** The words of a message as the person gets them. */
+const link = (centre: string, template: string) => execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::where('name', '${centre}')->sole(); echo app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => App\\Messages\\CentreMessage::where('template', '${template}')->latest()->first()->values['link']);`]).toString().match(/http\S+/)![0];
+/** The doctor asks, the patient says yes, and somebody translates from another place. */
+async function interpreter(desk: Page, page: Page, browser: Parameters<typeof someone>[0], centre: string) {
+    await desk.getByRole('button', { name: 'Ask an interpreter' }).click();
+    await desk.getByRole('button', { name: /^An interpreter/ }).click();
+    await desk.getByLabel('Name of the interpreter').fill('Lindiwe Zulu');
+    await desk.getByLabel('Language').fill('isiZulu');
+    await desk.getByLabel('Mobile phone').fill(number());
+    await desk.getByRole('button', { name: 'Ask the patient first' }).click();
+    await expect(desk.getByText('Tick that this person is 18 or older', { exact: false }).first()).toBeVisible();
+    await desk.getByRole('checkbox', { name: 'This person is 18 or older' }).check();
+    await desk.getByRole('button', { name: 'Ask the patient first' }).click();
+    await expect(page.getByRole('heading', { name: 'May Lindiwe Zulu translate for you?' })).toBeVisible({ timeout: 15_000 });
+    await looksRight(page, 'interpreter-yes');
+    await page.getByRole('button', { name: 'Yes, that is fine' }).click();
+    await expect(page.getByText('Will be here soon.', { exact: false })).toBeVisible();
+    const third = await someone(browser);
+    await third.goto(link(centre, 'interpreter_asked'));
+    await expect(third).toHaveURL(/\/call$/);
+    await third.getByRole('button', { name: 'Go on' }).click();
+    await expect(third.getByText('Read the four points and tick the box.')).toBeVisible();
+    await looksRight(third, 'interpreter-promise');
+    await third.getByRole('checkbox', { name: 'I promise all four' }).check();
+    await third.getByRole('button', { name: 'Go on' }).click();
+    await third.getByRole('button', { name: 'Start talking' }).click();
+    // Each of the three hears both others.
+    for (const p of [desk, page, third]) { await expect(p.getByTestId('third')).toBeVisible({ timeout: 25_000 }); await hears(p, 0); await hears(p, 1); }
+    return third;
 }
 
 test('an online visit: yes, waiting room, video, weak line, chat with a photo, note, and the end', async ({ page, browser }, info) => {
@@ -143,12 +174,36 @@ test('an online visit only in writing', async ({ page, browser }) => {
     await expect(desk.getByText('Is this tablet safe', { exact: false })).toBeVisible({ timeout: 15_000 });
 });
 
+test('an interpreter joins, only with a yes and a promise, and goes out again', async ({ page, browser }, info) => {
+    test.skip(['laptop', 'small-phone'].includes(info.project.name), 'Three calls at once are heavy work for the test computer');
+    test.setTimeout(240_000);
+    const owner = number();
+    const centre = `Tolk ${owner.slice(4)}`;
+    const desk = await bothSides(page, browser, [owner, number()], centre, '--talks');
+    await agree(page, /^Voice/);
+    await menu(desk, 'Online');
+    await desk.getByRole('button', { name: 'Open the room', exact: true }).click();
+    await desk.getByRole('button', { name: 'Let Zanele in' }).click();
+    await desk.getByRole('button', { name: 'Start talking' }).click();
+    await page.getByRole('button', { name: 'Start talking' }).click({ timeout: 20_000 });
+    await hears(page);
+    const third = await interpreter(desk, page, browser, centre);
+    await looksRight(third, 'interpreter-talks');
+    await looksRight(desk, 'interpreter-room');
+    await page.getByRole('button', { name: 'Send out' }).click();
+    await expect(third.getByText('The call has ended.')).toBeVisible({ timeout: 15_000 });
+    await expect(desk.getByTestId('third')).toHaveCount(0, { timeout: 15_000 });
+    await hears(page);
+    await third.reload();
+    await expect(third.getByRole('heading', { name: 'This call is not open' })).toBeVisible();
+});
+
 test('the same call through a real LiveKit server, locked from end to end', async ({ page, browser }, info) => {
     test.skip(!process.env.LIVEKIT_URL || info.project.name !== 'computer', 'Only where a LiveKit server runs, as in our checks on GitHub');
     test.setTimeout(180_000);
     const owner = number();
     const centre = `LiveKit ${owner.slice(4)}`;
-    const desk = await bothSides(page, browser, [owner, number()], centre);
+    const desk = await bothSides(page, browser, [owner, number()], centre, '--talks');
     php(`$c = App\\Centres\\Centre::where('name', '${centre}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, function () { $k = App\\Connections\\CentreConnection::where('kind', 'call')->sole(); $k->update(['service' => 'livekit', 'keys' => ['url' => '${process.env.LIVEKIT_URL}', 'api_key' => 'devkey', 'api_secret' => 'secret'], 'test_ok' => null]); app(App\\Connections\\Connections::class)->test($k, null) || throw new Exception($k->test_note); });`);
     await agree(page, /^Video/);
     await menu(desk, 'Online');
@@ -159,6 +214,11 @@ test('the same call through a real LiveKit server, locked from end to end', asyn
     await moves(page, /^Picture of Dr Naledi Mokoena/);
     await moves(desk, /^Picture of Zanele Dube/);
     await hears(page);
+    await hears(desk);
+    const third = await interpreter(desk, page, browser, centre);
+    await moves(desk, /^Picture of Zanele Dube/);
+    await desk.getByRole('button', { name: 'Interpreter goes out' }).click();
+    await expect(third.getByText('The call has ended.')).toBeVisible({ timeout: 15_000 });
     await hears(desk);
     await page.getByRole('button', { name: 'Turn my picture off' }).click();
     await expect(desk.getByLabel(/^Picture of/)).toHaveCount(0, { timeout: 15_000 });
