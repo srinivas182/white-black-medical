@@ -20,6 +20,7 @@ use App\Prices\Payer;
 use App\Prices\PriceList;
 use App\Privacy\AccountEvents;
 use App\Refusal;
+use App\Scripts\Prescriber;
 
 /** The online visit on the side of the patient, for website and app. */
 final readonly class PatientRoom
@@ -48,12 +49,20 @@ final readonly class PatientRoom
             return [
                 'visit' => $visit->id, 'state' => $state, 'lines' => $reads ? $this->room->lines($call, false, $country) : [], 'calls' => $this->room->canCall(), 'want' => $call?->want, 'ended' => $call?->ended,
                 'opens' => $visit->starts_at->copy()->subMinutes($this->rules->number('opensMinutes'))->setTimezone($country->timezone)->format('H:i'),
-                'doctor' => $this->room->host($visit, $call), 'there' => Call::there($call?->staff_seen_at), 'phone' => BookingSettings::current()->phone, 'mayWrite' => in_array($state, ['waits', 'open'], true),
+                'doctor' => $this->room->host($visit, $call), 'registered' => $this->registered($visit, $call), 'there' => Call::there($call?->staff_seen_at), 'phone' => BookingSettings::current()->phone, 'mayWrite' => in_array($state, ['waits', 'open'], true),
                 'price' => PriceList::load()->on($country->today()->toDateString(), $visit->service_id, $payer, $visit->staff_member_id),
                 'agreed' => $call?->agreed_at === null ? null : ['at' => $call->agreed_at->copy()->setTimezone($country->timezone)->format('j M Y, H:i'), 'version' => (int) $call->agreed_version],
                 'place' => (string) $call?->place, 'emergency' => $country->emergency,
             ];
         });
+    }
+
+    /** Booklet 10 of the HPCSA: the patient can read who the doctor is, before the yes. Empty when it was never filled in. */
+    private function registered(Visit $visit, ?Call $call): string
+    {
+        $details = Prescriber::of($call->admitted_by ?? $visit->staff_member_id)?->details;
+
+        return $details === null ? '' : implode(', ', array_filter([$details['qualification'], "HPCSA {$details['registration']}", $details['practice'] === '' ? '' : "practice {$details['practice']}"]));
     }
 
     /** @param  array{version: int, want: string, place: string, reach: string}  $said */

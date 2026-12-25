@@ -26,7 +26,9 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
+use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
+use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\KnowThePerson;
@@ -88,6 +90,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/me/help/{help}', [HelpController::class, 'show'])->whereUuid('help');
             Route::post('/me/help/{help}', [HelpController::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
             Route::post('/me/help/{help}/done', [HelpController::class, 'finish'])->whereUuid('help');
+            Route::get('/me/scripts', [MyScriptsController::class, 'list']);
             Route::get('/me/passport', [PassportController::class, 'index']);
             Route::post('/me/passport/records', [PassportController::class, 'store']);
             Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -120,6 +123,16 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::put('/visits/{visit}', [DiaryController::class, 'update'])->whereUuid('visit');
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
+            Route::get('/scripts', [ScriptsController::class, 'list']);
+            Route::put('/scripts/me', [ScriptsController::class, 'register']);
+            Route::get('/scripts/{script}', [ScriptsController::class, 'read'])->whereUuid('script');
+            Route::post('/scripts/{script}/stop', [ScriptsController::class, 'stop'])->whereUuid('script');
+            Route::post('/scripts/questions/{question}', [ScriptsController::class, 'answer'])->whereUuid('question');
+            Route::whereUuid('patient')->prefix('/patients/{patient}/scripts')->group(function (): void {
+                Route::get('/form', [ScriptsController::class, 'form']);
+                Route::post('/check', [ScriptsController::class, 'check'])->middleware('throttle:60,1')->name('scripts.check');
+                Route::post('/', [ScriptsController::class, 'store'])->middleware('throttle:20,1');
+            });
             Route::get('/online', [CentreRooms::class, 'list']);
             Route::whereUuid(['visit', 'line'])->prefix('/visits/{visit}/online')->middleware('throttle:room')->group(function (): void {
                 Route::get('/now', [CentreRooms::class, 'now']);

@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Check, CircleAlert, Globe, Mail, MessageCircle, MessageSquareText, Pencil, Plug, PlugZap, Power, Video, type LucideIcon } from 'lucide-react';
+import { Check, CircleAlert, Globe, Mail, MessageCircle, MessageSquareText, Pencil, Pill as PillIcon, Plug, PlugZap, Power, Signature, Video, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Choice, Field, IconBox, Pill } from './ui';
 
@@ -10,7 +10,7 @@ export interface ConnectionKind {
     connected: { service: string; title: string; active: boolean; shares: boolean; values: Record<string, string>; testedAt: string | null; testOk: boolean | null; testNote: string | null; practice: boolean; hook: { address: string; word: string | null } | null } | null;
 }
 
-const looks: Record<string, [LucideIcon, Area]> = { sms: [MessageSquareText, 'support'], whatsapp: [MessageCircle, 'money'], email: [Mail, 'centres'], online: [Globe, 'day'], call: [Video, 'money'] };
+const looks: Record<string, [LucideIcon, Area]> = { sms: [MessageSquareText, 'support'], whatsapp: [MessageCircle, 'money'], email: [Mail, 'centres'], online: [Globe, 'day'], call: [Video, 'money'], sign: [Signature, 'centres'], medicines: [PillIcon, 'store'] };
 export const works = (c: ConnectionKind) => !!c.connected?.active && c.connected.testOk === true;
 
 function State({ c }: { c: ConnectionKind }) {
@@ -61,7 +61,7 @@ export function ConnectionCards({ connections, base, canShare = false }: { conne
                         {c.closed ? <Button quiet className="mt-4 w-full" onClick={() => router.visit('/centre/package')}>Not in your package. Look at add-ons</Button> : open === c.kind ? <Connect c={c} base={base} onDone={() => setOpen(null)} /> : (
                             <div className="mt-4 grid gap-2.5">
                                 {on && on.active && c.kind === 'email' && <Field label="Send the test to" htmlFor="test-email"><input id="test-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.co.za" /></Field>}
-                                {on?.active && <Button icon={PlugZap} disabled={busy === c.kind} onClick={() => send(c.kind, 'test', c.kind === 'email' ? { email } : {})} aria-label={`Test ${c.title}`}>{busy === c.kind ? 'One moment' : c.kind === 'online' || c.kind === 'call' ? 'Test the keys' : 'Send a test to me'}</Button>}
+                                {on?.active && <Button icon={PlugZap} disabled={busy === c.kind} onClick={() => send(c.kind, 'test', c.kind === 'email' ? { email } : {})} aria-label={`Test ${c.title}`}>{busy === c.kind ? 'One moment' : ['online', 'call', 'sign', 'medicines'].includes(c.kind) ? 'Test the keys' : 'Send a test to me'}</Button>}
                                 <div className="flex flex-wrap gap-2.5">
                                     <Button quiet={!!on} icon={on ? Pencil : Plug} className="flex-1" onClick={() => setOpen(c.kind)} aria-label={`${on ? 'Change' : 'Connect'} ${c.title}`}>{on ? 'Change' : 'Connect'}</Button>
                                     {on && <Button quiet icon={Power} className="flex-1" onClick={() => send(c.kind, 'turn', { active: !on.active })} aria-label={`Turn ${c.title} ${on.active ? 'off' : 'on'}`}>{on.active ? 'Turn off' : 'Turn on'}</Button>}

@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Connections;
 
 use App\Connections\Services\BulkSms;
+use App\Connections\Services\CdsHooks;
 use App\Connections\Services\Clickatell;
+use App\Connections\Services\CloudSignatures;
 use App\Connections\Services\LiveKit;
 use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
 use App\Connections\Services\TestCalls;
+use App\Connections\Services\TestMedicines;
 use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestService;
+use App\Connections\Services\TestSignatures;
 use App\Connections\Services\WhatsAppCloud;
 use App\Refusal;
 
@@ -76,6 +80,24 @@ final class Catalogue
         return match (true) {
             $key === 'test' && $this->demo => app(TestCalls::class),
             $key === 'livekit' => app(LiveKit::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    public function signatures(string $key): SignatureService
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => app(TestSignatures::class),
+            $key === 'csc' => app(CloudSignatures::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    public function checks(string $key): MedicineCheck
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => new TestMedicines,
+            $key === 'cds' => app(CdsHooks::class),
             default => throw new Refusal('This service cannot be connected.'),
         };
     }

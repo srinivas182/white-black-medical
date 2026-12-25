@@ -16,6 +16,7 @@ use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
 use App\Notes\NoteReport;
+use App\Scripts\ScriptReport;
 use App\Sharing\Share;
 
 /**
@@ -28,7 +29,7 @@ final readonly class Passport
 {
     private const int MOST = 200;
 
-    public function __construct(private LinkedFiles $files, private Looks $looks, private StoryLines $lines, private NoteReport $notes) {}
+    public function __construct(private LinkedFiles $files, private Looks $looks, private StoryLines $lines, private NoteReport $notes, private ScriptReport $scripts) {}
 
     /** @return array<string, mixed> */
     public function page(Account $account, ?string $personId): array
@@ -61,8 +62,8 @@ final readonly class Passport
      */
     public function shared(Person $person, array $shows, array $hides): array
     {
-        $kinds = ['basics' => 'medicine', 'visits' => 'visit', 'vitals' => 'vitals', 'treatments' => 'treatment', 'notes' => 'note', 'papers' => 'paper'];
-        $wanted = array_values(array_intersect_key($kinds, array_flip($shows)));
+        $kinds = ['basics' => ['medicine', 'script'], 'visits' => ['visit'], 'vitals' => ['vitals'], 'treatments' => ['treatment'], 'notes' => ['note'], 'papers' => ['paper']];
+        $wanted = array_merge(...array_values(array_intersect_key($kinds, array_flip($shows))));
         $entries = array_values(array_map(fn (array $e): array => [...$e, 'visit' => null], array_filter($this->story($person, $hides)['entries'], fn (array $e): bool => in_array($e['kind'], $wanted, true))));
         $basics = in_array('basics', $shows, true) ? $this->basics($person) : ['medicines' => [], 'allergies' => []];
 
@@ -129,7 +130,7 @@ final readonly class Passport
     {
         $files = CareBook::filesOf($link->patient_id);
 
-        return [...$this->lines->care($files, $centre, $name, self::MOST), ...$this->notes->forPatient($files, $centre, $name)];
+        return [...$this->lines->care($files, $centre, $name, self::MOST), ...$this->notes->forPatient($files, $centre, $name), ...$this->scripts->entries($files, $centre, $name)];
     }
 
     /** Visits that are over. What comes next stands under Visits.

@@ -1,0 +1,99 @@
+{
+  "presentDays": 30,
+  "mostItems": 8,
+  "mostRepeats": 5,
+  "openMinutes": 30,
+  "schedules": {
+    "0": {
+      "title": "Schedule 0",
+      "note": "Also without a prescription",
+      "repeats": 5,
+      "days": 183
+    },
+    "1": {
+      "title": "Schedule 1",
+      "note": "",
+      "repeats": 5,
+      "days": 183
+    },
+    "2": {
+      "title": "Schedule 2",
+      "note": "",
+      "repeats": 5,
+      "days": 183
+    },
+    "3": {
+      "title": "Schedule 3",
+      "note": "",
+      "repeats": 5,
+      "days": 183
+    },
+    "4": {
+      "title": "Schedule 4",
+      "note": "",
+      "repeats": 5,
+      "days": 183
+    },
+    "5": {
+      "title": "Schedule 5",
+      "note": "Not longer than six months",
+      "repeats": 5,
+      "days": 183
+    },
+    "6": {
+      "title": "Schedule 6",
+      "note": "No repeat, 30 days of treatment at most",
+      "repeats": 0,
+      "days": 30
+    }
+  },
+  "forms": {
+    "tablet": {
+      "title": "Tablet",
+      "unit": "tablets"
+    },
+    "capsule": {
+      "title": "Capsule",
+      "unit": "capsules"
+    },
+    "syrup": {
+      "title": "Syrup or liquid",
+      "unit": "ml"
+    },
+    "cream": {
+      "title": "Cream or ointment",
+      "unit": "g"
+    },
+    "drops": {
+      "title": "Drops",
+      "unit": "ml"
+    },
+    "inhaler": {
+      "title": "Inhaler",
+      "unit": "inhalers"
+    },
+    "injection": {
+      "title": "Injection",
+      "unit": "injections"
+    },
+    "patch": {
+      "title": "Patch",
+      "unit": "patches"
+    },
+    "suppository": {
+      "title": "Suppository",
+      "unit": "suppositories"
+    },
+    "other": {
+      "title": "Other",
+      "unit": "pieces"
+    }
+  },
+  "stops": {
+    "wrong": "There is a mistake in it",
+    "change": "The treatment changes",
+    "patient": "The patient asked",
+    "lost": "The paper or code is lost",
+    "other": "Another reason"
+  }
+}

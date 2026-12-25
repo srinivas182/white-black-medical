@@ -23,6 +23,7 @@ use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\SafetyController as CentreSafety;
+use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TeamController;
@@ -49,9 +50,11 @@ use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
+use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
+use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
@@ -90,6 +93,16 @@ Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:joi
 Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(function (): void {
     Route::get('/pay/{word}', [PayController::class, 'show'])->name('pay');
     Route::post('/pay/{word}', [PayController::class, 'start']);
+});
+
+// No sign-in: a pharmacist types the code and the birth date. See App\Scripts\PharmacyDoor.
+Route::middleware('throttle:pharmacy')->group(function (): void {
+    Route::get('/rx', [PharmacyController::class, 'show'])->name('rx');
+    Route::get('/rx/{code}', [PharmacyController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('rx.scan');
+    Route::post('/rx/open', [PharmacyController::class, 'open']);
+    Route::post('/rx/give', [PharmacyController::class, 'give']);
+    Route::post('/rx/ask', [PharmacyController::class, 'ask']);
+    Route::post('/rx/close', [PharmacyController::class, 'close']);
 });
 
 // A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
@@ -160,6 +173,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
+        Route::get('/me/scripts', [MyScriptsController::class, 'index'])->name('me.scripts');
         Route::get('/me/passport', [PassportController::class, 'index'])->name('me.passport');
         Route::post('/me/passport/records', [PassportController::class, 'store']);
         Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -262,6 +276,17 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::post('/visits/{visit}/offer/{waiting}', [DiaryController::class, 'offer'])->whereUuid(['visit', 'waiting']);
+            Route::get('/scripts', [ScriptsController::class, 'index'])->name('scripts');
+            Route::get('/scripts/{script}', [ScriptsController::class, 'show'])->whereUuid('script')->name('script');
+            Route::post('/scripts/{script}/stop', [ScriptsController::class, 'stop'])->whereUuid('script');
+            Route::post('/scripts/questions/{question}', [ScriptsController::class, 'answer'])->whereUuid('question');
+            Route::put('/scripts/me', [ScriptsController::class, 'register']);
+            Route::whereUuid('patient')->prefix('/patients/{patient}/scripts')->group(function (): void {
+                Route::get('/new', [ScriptsController::class, 'write'])->name('prescribe');
+                Route::get('/form', [ScriptsController::class, 'form']);
+                Route::post('/check', [ScriptsController::class, 'check'])->middleware('throttle:60,1')->name('scripts.check');
+                Route::post('/', [ScriptsController::class, 'store'])->middleware('throttle:20,1');
+            });
             Route::get('/online', [CentreRooms::class, 'index'])->name('online');
             Route::get('/visits/{visit}/online', [CentreRooms::class, 'show'])->whereUuid('visit')->middleware(CallPage::class)->name('room');
             Route::whereUuid(['visit', 'line'])->prefix('/visits/{visit}/online')->middleware('throttle:room')->group(function (): void {

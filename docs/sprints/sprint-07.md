@@ -7,7 +7,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Online visits: waiting room, consent, video, voice, chat with photos | **Done** |
-| 2 | Prescriptions: signature, allergy and clash warnings, page for the pharmacy | Next |
+| 2 | Prescriptions: signature, allergy and clash warnings, page for the pharmacy | In work |
 | 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | Planned |
 | 4 | Safe updates: a few centres first, automatic go-back, health checks | Planned |
 
@@ -67,3 +67,32 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 Rules read: [HPCSA booklet 10, December 2021](https://foh.fra1.digitaloceanspaces.com/activity/14666/article/RnMy1UigBepNcPjogLRmHxE8VCYh47hOUueRcZq9.pdf): a yes to the visit and to the technology, who both sides are, everything written goes into the file, and nobody works only from far away.
 
 **Our score, own judgement, minimum 9:** waiting room and yes 9, chat with photos 9, privacy of the call 9, weak line 9 by rule and test, note next to the call 9, look 9. Calls in the phone apps **7, below our minimum**: they open in the browser. The call as a whole **8, below our minimum**, until it has worked on real phones and a real slow line. More than two people **0**.
+
+## The law, for part 2
+Read on 25 December 2026. **A health lawyer has to check our reading.**
+
+| Rule | Where |
+|---|---|
+| An electronic prescription must be signed with an advanced electronic signature. A paper one by hand | [Regulation 33(1) and (2), General Regulations 2017](https://www.acts.co.za/medicines-/n859_33__particulars_which_mus) |
+| It must show name, qualification, registration number and address of the prescriber; name, ID number, address, age and gender of the patient; date; medicine, form, strength, quantity; how often it may be repeated. Schedule 6: the quantity in figures and in words | Regulation 33(3) |
+| The pharmacist must check that it is real | Regulation 33(4) |
+| Not presented within 30 days: it may not be given | [Section 22A of the Medicines Act](https://www.acts.co.za/medicines-/22a__control_of_medicines_and_scheduled_substances) |
+| Schedule 5 not repeated for longer than six months. Schedule 6 for 30 days of treatment at most | [Pharmacy Council, on section 22A(6)](https://www.pharmcouncil.co.za/Media/Default/Documents/Stakeholder%20Communication/SAPC%20eNote_DISPENSING%20FULL%20MEDICINE%20PACK.pdf) |
+| Schedule 2, 3 and 4 repeated for six months at most | [Section 22A(6)(f)](https://lawlibrary.org.za/akn/za/act/gn/2020/r481/eng@2020-04-30) |
+| A picture of a signature, or a photo sent by WhatsApp, does not count | [South African Pharmaceutical Journal](https://ojs.sabinet.co.za/index.php/sapj/article/download/321/167/1974) |
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| No contract for a signature yet | Print and sign by hand: legal from the first day. The code on the paper still proves to the pharmacy that it is real, and counts the repeats | Wait for the contract |
+| Which signature service | Any service that speaks the open standard of the Cloud Signature Consortium. The accreditation number must be filled in. **Contract: the owner decides. Whether the South African ones speak it, we have to ask** | A connection made for one company only |
+| Who holds the key of the doctor | The service. The doctor types the PIN each time, we pass it on and never keep it | We sign for the doctor: then it is not a signature |
+| Medicine data | None in our code. The doctor types name, strength and schedule from the box | Copy a list from a website: not allowed |
+| Warnings | We compare words only: the same name as an allergy, the same medicine twice. The page says that this is not a medical check. A real check comes through the open standard CDS Hooks, from a service with a licence | Say nothing: worse. Own rules about medicines: not our job and not licensed |
+| A warning appears | The doctor changes it, or writes why it is right. The reason stands for the pharmacist too | Forbid it: a doctor can have a good reason |
+| Allergies | The doctor has to confirm them each time: what the patient wrote is filled in, or "asked, none known" | Trust an old list |
+| Dose | The computer never suggests one | |
+| Which pharmacy | The patient takes the code to any one, also another one for a repeat | The doctor chooses: the patient is not free, and we would earn trust from nobody |
+| What opens it at the pharmacy | The code and the birth date. Then the name of the pharmacy and pharmacist, with registration number | Only the code: a lost paper opens everything |
+| Given twice | Each time is counted at one place. The next pharmacy sees it | A photo works in ten pharmacies |
+| Who may prescribe | Doctors. Nurses with a permit, dentists and others later: each has own limits in the law | Everybody who gives care |

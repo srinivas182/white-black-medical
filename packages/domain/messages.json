@@ -28,5 +28,7 @@
   { "key": "incident_serious", "title": "Serious incident", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a serious incident was reported. Please open it now: {link}" },
   { "key": "safety_notice", "title": "Safety notice", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a safety notice for you, number {number}. Please open it today: {link}" },
   { "key": "paper_ends", "title": "Paper of a person or the centre ends", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence or certificate ends on {day}. See which one, and add the new one: {link}" },
-  { "key": "online_ready", "own": true, "title": "Online visit begins soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your online visit is today at {time}. Open the waiting room here: {link}" }
+  { "key": "online_ready", "own": true, "title": "Online visit begins soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your online visit is today at {time}. Open the waiting room here: {link}" },
+  { "key": "script_ready", "title": "Something new from a visit", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a new code for you from your visit. Sign in to see it: {link}" },
+  { "key": "script_given", "title": "A pharmacy used the code", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a pharmacy used your code {number} today. If this was not you, please call us." }
 ]
