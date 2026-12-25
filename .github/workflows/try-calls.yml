@@ -61,7 +61,7 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           sudo ip addr | grep inet || true
-          mkdir -p ../patient/dist-web ../care/dist-web
+          mkdir -p ../patient/dist-web ../care/dist-web; echo ok | tee ../patient/dist-web/index.html > ../care/dist-web/index.html
           DEBUG_CALLS=1 pnpm exec playwright test tests/e2e/calls.spec.ts --project=computer --reporter=list -g LiveKit || true
           docker logs calls 2>&1 | tail -80
       - uses: actions/upload-artifact@v4
