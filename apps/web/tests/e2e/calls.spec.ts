@@ -141,12 +141,14 @@ test('the same call through a real LiveKit server, locked from end to end', asyn
     const centre = `LiveKit ${owner.slice(4)}`;
     const desk = await bothSides(page, browser, [owner, number()], centre);
     php(`$c = App\\Centres\\Centre::where('name', '${centre}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, function () { $k = App\\Connections\\CentreConnection::where('kind', 'call')->sole(); $k->update(['service' => 'livekit', 'keys' => ['url' => '${process.env.LIVEKIT_URL}', 'api_key' => 'devkey', 'api_secret' => 'secret'], 'test_ok' => null]); app(App\\Connections\\Connections::class)->test($k, null) || throw new Exception($k->test_note); });`);
+    for (const [n, p] of [['patient', page], ['desk', desk]] as const) { p.on('console', (m) => console.log(n, m.type(), m.text().slice(0, 500))); p.on('pageerror', (e) => console.log(n, 'ERR', e.message)); }
     await agree(page, /^Video/);
     await menu(desk, 'Online');
     await desk.getByRole('button', { name: 'Open the room', exact: true }).click();
     await desk.getByRole('button', { name: 'Let Zanele in' }).click();
     await desk.getByRole('button', { name: 'Start the video' }).click();
     await page.getByRole('button', { name: 'Start the video' }).click({ timeout: 20_000 });
+    await page.waitForTimeout(15_000); for (const [n, p] of [['patient', page], ['desk', desk]] as const) { console.log(n, await p.getByRole('region', { name: 'Call' }).innerText()); }
     await moves(page, /^Picture of Dr Naledi Mokoena/);
     await moves(desk, /^Picture of Zanele Dube/);
     await hears(page);

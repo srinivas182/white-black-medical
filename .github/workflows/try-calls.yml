@@ -1,0 +1,69 @@
+name: Try calls
+on:
+  push:
+    branches: [try-calls]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+    env:
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pgsql, pdo_pgsql, redis, intl", coverage: none }
+      - run: pnpm install --frozen-lockfile
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: apps/web
+      - name: Types, unit tests, website, and the iPhone and Android bundles
+        env: { CI: "1", EXPO_NO_TELEMETRY: "1" }
+        run: pnpm --filter @bwm/web build
+      - name: Programs that make and restore a backup, of the same version as the database
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+      - name: Prepare the databases
+        working-directory: apps/web
+        run: |
+          for db in bwm bwm_test; do
+            psql -h 127.0.0.1 -U postgres -v owner_password=ci-owner -v app_password=ci-app -v db=$db -f database/setup/roles.sql
+          done
+          psql -h 127.0.0.1 -U postgres -v backup_password=ci-backup -v restore_password=ci-restore -f database/setup/backup-roles.sql
+          cp .env.example .env
+          sed -i 's/^DB_BACKUP_PASSWORD=.*/DB_BACKUP_PASSWORD=ci-backup/; s/^DB_RESTORE_PASSWORD=.*/DB_RESTORE_PASSWORD=ci-restore/; s#^BACKUP_PG_BIN=.*#BACKUP_PG_BIN=/usr/lib/postgresql/18/bin#' .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-app/; s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=ci-owner/' .env
+          php artisan key:generate
+          sed -i "s/^PHONE_INDEX_KEY=.*/PHONE_INDEX_KEY=$(openssl rand -hex 32)/" .env
+          php artisan migrate --database=pgsql_owner --force
+          DB_DATABASE=bwm_test php artisan migrate --database=pgsql_owner --force
+      - name: A real call server for the calls
+        run: |
+          docker run -d --name calls --network host livekit/livekit-server:latest --dev
+          for i in $(seq 30); do curl -sf http://localhost:7880 && break; sleep 1; done; docker logs calls 2>&1 | tail -5
+      - name: Full journey in a real browser
+        working-directory: apps/web
+        env: { LIVEKIT_URL: "ws://localhost:7880" }
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo ip addr | grep inet || true
+          mkdir -p ../patient/dist-web ../care/dist-web
+          DEBUG_CALLS=1 pnpm exec playwright test tests/e2e/calls.spec.ts --project=computer --reporter=list -g LiveKit || true
+          docker logs calls 2>&1 | tail -80
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: browser-results, path: apps/web/test-results }
