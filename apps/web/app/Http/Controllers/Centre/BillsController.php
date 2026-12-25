@@ -115,6 +115,15 @@ final class BillsController extends CentreController
         return to_route('centre.bill', $bill)->with('message', $refund->state === 'waiting' ? $this->done('Sent for a yes', 'The money goes back when the owner or practice manager agrees.') : $this->done('The money goes back', 'It can take some days until the patient sees it.'));
     }
 
+    /** The centre gave money back in cash, by card or by bank transfer. We only write it down. */
+    public function handBack(PaymentRequest $request, string $bill, CashDesk $desk): RedirectResponse
+    {
+        $this->allow($request, Ability::CorrectBills);
+        $desk->handBack(Bill::query()->findOrFail($bill), $request->way(), $request->cents(), 'Given back', $request->string('key')->toString(), $this->country($request), $this->me($request));
+
+        return to_route('centre.bill', $bill)->with('message', $this->done('Written down', 'The bill shows what went back.'));
+    }
+
     public function answerRefund(Request $request, string $refund, Refunds $refunds): RedirectResponse
     {
         $this->allow($request, Ability::GiveMoneyBack);

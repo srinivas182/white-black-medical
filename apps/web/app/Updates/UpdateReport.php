@@ -88,7 +88,7 @@ final readonly class UpdateReport
         $of = Centre::query()->where('status', 'active')->count();
 
         return [
-            ...array_diff_key($about, ['where' => 0, 'for' => 0]), 'state' => $row->state ?? 'ready', 'percent' => $row->percent ?? 0, 'why' => $row?->why, 'since_step' => $row === null ? null : $this->time((string) $row->step_at),
+            'law' => null, ...array_diff_key($about, ['where' => 0, 'for' => 0]), 'state' => $row->state ?? 'ready', 'percent' => $row->percent ?? 0, 'why' => $row?->why, 'since_step' => $row === null ? null : $this->time((string) $row->step_at),
             'has' => $row === null || $row->state === 'back' ? 0 : $this->has($row), 'of' => $of, 'next' => $row === null ? null : $this->rules->after($row->percent), 'waves' => $this->rules->waves,
             'stops' => $row?->state === 'running' ? $this->desk->stops($row, $health) : null,
             'health' => $health === null ? null : ['verdict' => $health->verdict, 'words' => $health->words, 'with' => $health->with, 'without' => $health->without, 'wrong' => $health->wrong, 'good' => $health->good, 'enough' => $this->rules->number('enoughPages')],

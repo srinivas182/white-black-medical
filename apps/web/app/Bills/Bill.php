@@ -76,7 +76,8 @@ final class Bill extends Model
 
         return match (true) {
             $open < 0 => 'give_back',
-            $this->creditNote !== null => 'cancelled',
+            // Only a part was taken back: the rest of a package.
+            $this->creditNote !== null && $this->creditNote->total_cents === -$this->total_cents => 'cancelled',
             $open === 0 => 'paid',
             $open < $this->total_cents => 'part',
             default => 'open',

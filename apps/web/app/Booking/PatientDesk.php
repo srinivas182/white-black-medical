@@ -8,6 +8,7 @@ use App\Calls\CallRoom;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Diary\AvailableNow;
 use App\Diary\BookingWish;
 use App\Diary\Diary;
 use App\Diary\FreeTimes;
@@ -37,7 +38,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls, private AvailableNow $now) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -73,7 +74,7 @@ final readonly class PatientDesk
                     break;
                 }
 
-                $free = $this->free($d->toDateString(), $ids, $service->minutes, $settings, $country, $visitId);
+                $free = $this->free($d->toDateString(), $ids, $service, $settings, $country, $visitId);
                 $times[$d->toDateString()] = $free;
                 $days[] = ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j M'), 'free' => count($free)];
             }
@@ -84,6 +85,7 @@ final readonly class PatientDesk
                 'services' => array_values($services->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name, 'minutes' => $s->minutes])->all()),
                 'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
                 'service' => $service?->id, 'staff' => $staff?->id, 'days' => $days, 'times' => $times, 'last' => $last,
+                'now' => $visitId === null ? array_values(array_filter($this->now->who($centre), fn (array $w): bool => in_array($w['id'], $settings->people, true))) : [],
                 'medicalAids' => $country->medicalAids, 'emergency' => $country->emergency, 'changeHours' => $settings->change_hours,
             ];
         });
@@ -93,12 +95,12 @@ final readonly class PatientDesk
      * @param  ?PatientDetails  $details  Needed the first time at this centre.
      * @return array{link: string, id: string}
      */
-    public function book(Account $account, string $centreId, string $personId, BookingWish $wish, ?PatientDetails $details, string $key): array
+    public function book(Account $account, string $centreId, string $personId, BookingWish $wish, ?PatientDetails $details, string $key, bool $atOnce = false): array
     {
         $centre = $this->places->open($centreId);
         $person = $account->people()->findOrFail($personId);
 
-        return $this->context->run($centre->id, function () use ($account, $centre, $person, $wish, $details, $key): array {
+        return $this->context->run($centre->id, function () use ($account, $centre, $person, $wish, $details, $key, $atOnce): array {
             // Two taps, or two phones of one family, come after each other.
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["booking:{$centre->id}:{$person->id}"]);
             $link = CareLink::query()->where(['person_id' => $person->id, 'for_centre_id' => $centre->id])->first();
@@ -121,8 +123,14 @@ final readonly class PatientDesk
                 throw new Refusal($link->checked_at === null ? "{$person->first_name} has a visit here already. After the first visit you can book more." : "{$person->first_name} has {$ahead} visits here already. Please call the centre for more.");
             }
 
-            $this->check($wish, $centre, null);
-            $this->diary->book($wish, $link->patient_id, $key, $centre, null, $link->id);
+            if ($atOnce) {
+                in_array($wish->person, BookingSettings::current()->people, true) || throw new Refusal('This person cannot be booked online. Choose another one.');
+                $this->now->take($wish->person, $link->patient_id, $wish->reason, $key, $centre, $link->id);
+            } else {
+                $this->check($wish, $centre, null);
+                $this->diary->book($wish, $link->patient_id, $key, $centre, null, $link->id);
+            }
+
             $this->events->add($account, 'visit_booked', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
             return $this->address($link, $key);
@@ -329,7 +337,7 @@ final readonly class PatientDesk
             throw new Refusal('This person cannot be booked online. Choose another one.');
         }
 
-        if ($wish->day > $country->today()->addDays($settings->days_ahead)->toDateString() || ! in_array($wish->time, array_column($this->free($wish->day, [$wish->person], $service->minutes, $settings, $country, $moving), 'time'), true)) {
+        if ($wish->day > $country->today()->addDays($settings->days_ahead)->toDateString() || ! in_array($wish->time, array_column($this->free($wish->day, [$wish->person], $service, $settings, $country, $moving), 'time'), true)) {
             throw new Refusal('This time is not free any more. Choose another one.');
         }
     }
@@ -344,12 +352,12 @@ final readonly class PatientDesk
      * @param  list<string>  $people
      * @return list<array{time: string, people: list<string>}>
      */
-    private function free(string $day, array $people, int $minutes, BookingSettings $settings, Country $country, ?string $moving): array
+    private function free(string $day, array $people, Service $service, BookingSettings $settings, Country $country, ?string $moving): array
     {
         $earliest = now()->addHours($settings->lead_hours);
         $found = [];
 
-        foreach ($this->times->on($day, $people, $minutes, $country->timezone, $moving) as $person => $times) {
+        foreach ($this->times->on($day, $people, $service->minutes, $country->timezone, $moving, $service->kind === 'video') as $person => $times) {
             foreach ($times as $time) {
                 Carbon::parse("{$day} {$time}", $country->timezone)->gte($earliest) && $found[$time][] = (string) $person;
             }

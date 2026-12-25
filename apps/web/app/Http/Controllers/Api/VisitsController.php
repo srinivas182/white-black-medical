@@ -34,7 +34,7 @@ final class VisitsController extends Controller
 
     public function store(OwnVisitRequest $request, string $centre, PatientDesk $desk): JsonResponse
     {
-        return response()->json($desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString()), 201);
+        return response()->json($desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString(), $request->boolean('now')), 201);
     }
 
     public function show(Request $request, string $link, string $id, PatientDesk $desk): JsonResponse

@@ -41,7 +41,7 @@ final class Visit extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['patient_id', 'staff_member_id', 'service_id', 'room_id', 'starts_at', 'ends_at', 'state', 'reason', 'cancelled_because', 'arrived_at', 'inside_at', 'done_at', 'reminded_at', 'bill_id', 'key', 'booked_by', 'link_id', 'walk_in'];
+    protected $fillable = ['patient_id', 'staff_member_id', 'service_id', 'room_id', 'starts_at', 'ends_at', 'state', 'reason', 'cancelled_because', 'arrived_at', 'inside_at', 'done_at', 'reminded_at', 'bill_id', 'key', 'booked_by', 'link_id', 'at_once', 'walk_in'];
 
     protected $attributes = ['state' => 'booked', 'reason' => null, 'room_id' => null, 'cancelled_because' => null, 'arrived_at' => null, 'inside_at' => null, 'done_at' => null, 'reminded_at' => null, 'bill_id' => null, 'link_id' => null, 'walk_in' => false];
 

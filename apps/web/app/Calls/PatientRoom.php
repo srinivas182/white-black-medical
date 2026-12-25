@@ -21,11 +21,12 @@ use App\Prices\PriceList;
 use App\Privacy\AccountEvents;
 use App\Refusal;
 use App\Scripts\Prescriber;
+use App\Updates\Updates;
 
 /** The online visit on the side of the patient, for website and app. */
 final readonly class PatientRoom
 {
-    public function __construct(private LinkedFiles $files, private RoomRules $rules, private CallRoom $room, private Diary $diary, private Modules $modules, private AccountEvents $events, private Looks $looks) {}
+    public function __construct(private LinkedFiles $files, private RoomRules $rules, private CallRoom $room, private Diary $diary, private Modules $modules, private AccountEvents $events, private Looks $looks, private Updates $updates) {}
 
     /**
      * @param  bool  $here  The page is open on a screen now, so the doctor sees that somebody is there
@@ -50,11 +51,18 @@ final readonly class PatientRoom
                 'visit' => $visit->id, 'state' => $state, 'lines' => $reads ? $this->room->lines($call, false, $country) : [], 'calls' => $this->room->canCall(), 'want' => $call?->want, 'ended' => $call?->ended,
                 'opens' => $visit->starts_at->copy()->subMinutes($this->rules->number('opensMinutes'))->setTimezone($country->timezone)->format('H:i'),
                 'doctor' => $this->room->host($visit, $call), 'registered' => $this->registered($visit, $call), 'there' => Call::there($call?->staff_seen_at), 'phone' => BookingSettings::current()->phone, 'mayWrite' => in_array($state, ['waits', 'open'], true),
+                'ways' => $this->ways($visit, $centre),
                 'price' => PriceList::load()->on($country->today()->toDateString(), $visit->service_id, $payer, $visit->staff_member_id),
                 'agreed' => $call?->agreed_at === null ? null : ['at' => $call->agreed_at->copy()->setTimezone($country->timezone)->format('j M Y, H:i'), 'version' => (int) $call->agreed_version],
                 'place' => (string) $call?->place, 'emergency' => $country->emergency,
             ];
         });
+    }
+
+    /** @return list<string> How this service lets people talk. The cheaper one can be only writing. */
+    private function ways(Visit $visit, Centre $centre): array
+    {
+        return ($this->updates->has('my-hours', $centre) ? $visit->service->ways : null) ?? $this->rules->keys('wants');
     }
 
     /** Booklet 10 of the HPCSA: the patient can read who the doctor is, before the yes. Empty when it was never filled in. */
@@ -78,6 +86,10 @@ final readonly class PatientRoom
 
             if ($said['version'] !== $this->rules->number('version')) {
                 throw new Refusal('These words have changed. Load the page again and read them once more.');
+            }
+
+            if (! in_array($said['want'], $this->ways($visit, $centre), true)) {
+                throw new Refusal('This visit does not offer that. Choose another way to talk.');
             }
 
             $new = $call->agreed_at === null;

@@ -56,6 +56,29 @@ final readonly class CashDesk
         return Payment::query()->where('key', $key)->first() ?? $this->write($bill, PayWay::Online, -$cents, null, $reason, $key, null, $country, null);
     }
 
+    /** Money that the centre gave back by hand, for a bill that is less than what was paid. Never more than that. */
+    public function handBack(Bill $bill, PayWay $way, int $cents, string $reason, string $key, Country $country, StaffMember $by): Payment
+    {
+        $this->drawers->oneAtATime();
+        $known = Payment::query()->where('key', $key)->first();
+
+        if ($known !== null) {
+            return $known;
+        }
+
+        $owed = -$bill->refresh()->open();
+
+        if ($owed <= 0 || $way === PayWay::Online || $way === PayWay::MedicalAid) {
+            throw new Refusal($owed <= 0 ? 'There is nothing to give back on this bill.' : 'Choose cash, card or bank transfer.');
+        }
+
+        if ($cents < 1 || $cents > $owed) {
+            throw new Refusal('Type an amount up to '.Money::text($owed, $country->sign).'.');
+        }
+
+        return $this->write($bill, $way, -$cents, null, $reason, $key, $this->drawers->forMoney($way, $by), $country, $by);
+    }
+
     /** A typing mistake, or money given back. The first line stays. */
     public function undo(Payment $payment, string $reason, Country $country, StaffMember $by): Payment
     {
@@ -80,7 +103,7 @@ final readonly class CashDesk
         ]);
         $this->log->centre($by, match (true) {
             $way === PayWay::Online => $cents > 0 ? 'payment.online' : 'payment.online_back',
-            $undoes === null => 'payment.received',
+            $undoes === null => $cents > 0 ? 'payment.received' : 'payment.handed_back',
             default => 'payment.undone',
         }, ['amount' => Money::text(abs($cents), $country->sign), 'way' => mb_strtolower($way->label()), 'number' => (string) $bill->number], 'Payment service', $bill->patient_id);
 

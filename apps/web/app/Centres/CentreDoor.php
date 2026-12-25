@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Centres;
 
 use App\Activity\ActivityLog;
+use App\Diary\AvailableNow;
 use App\Http\Middleware\StepFailed;
 use App\Tenancy\CentreContext;
 use Closure;
@@ -46,6 +47,7 @@ final readonly class CentreDoor
                     $this->log->centre($member, 'centre.entered');
                 }
 
+                app(AvailableNow::class)->seen($member, $centre);
                 $request->attributes->set(Centre::class, $centre);
                 $request->attributes->set(StaffMember::class, $member);
                 $response = $next($request);

@@ -39,6 +39,10 @@ final readonly class UpdateDesk
             throw new Refusal('This one changes how care is given. Check first if SAHPRA has to be told, and tick it.');
         }
 
+        if (isset($news['law']) && ! $lawChecked) {
+            throw new Refusal('This one waits for a lawyer. Tick it only when you have the answer in writing.');
+        }
+
         $found = Centre::query()->whereKey($centres)->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->where('news_pace', '<>', 'last')->get();
         $count = $found->count();
 
@@ -49,7 +53,7 @@ final readonly class UpdateDesk
         $row = Update::query()->updateOrCreate(['key' => $key], ['state' => 'running', 'percent' => 0, 'first' => array_values($found->pluck('id')->all()), 'step' => ($row->step ?? 0) + 1, 'why' => null, 'started_at' => now(), 'step_at' => now()]);
         // A new start is judged by new numbers.
         DB::table('update_voices')->where('update_key', $key)->delete();
-        $this->write($row, $by, $count === 1 ? 'gave it to 1 centre first' : "gave it to {$count} centres first");
+        $this->write($row, $by, ($count === 1 ? 'gave it to 1 centre first' : "gave it to {$count} centres first").(isset($news['law']) ? ', and says that the lawyer has said yes' : ''));
 
         return $row;
     }

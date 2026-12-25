@@ -7,7 +7,7 @@ namespace App\Updates;
 /**
  * The new functions that this program holds, and the numbers for the waves. In packages/domain/updates.json.
  *
- * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string}
+ * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, law?: string}
  */
 final readonly class UpdateRules
 {
