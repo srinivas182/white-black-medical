@@ -272,6 +272,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/centres/{centre}/invite-again', [CentresController::class, 'inviteAgain'])->whereUuid('centre');
             Route::get('/centres/{centre}', [InvoicesController::class, 'centre'])->whereUuid('centre')->name('centre');
             Route::put('/centres/{centre}/terms', [InvoicesController::class, 'terms'])->whereUuid('centre');
+            Route::put('/centres/{centre}/more-time', [InvoicesController::class, 'moreTime'])->whereUuid('centre');
             Route::put('/centres/{centre}/package', [InvoicesController::class, 'package'])->whereUuid('centre');
             Route::get('/packages', [PackagesController::class, 'index'])->name('packages');
             Route::post('/packages/prices', [PackagesController::class, 'price']);
@@ -292,6 +293,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/connections/{kind}/share', [HqSettings::class, 'share'])->whereAlpha('kind');
             Route::get('/settings/levels', [LevelsController::class, 'index'])->name('levels');
             Route::post('/settings/levels', [LevelsController::class, 'approve']);
+            Route::post('/settings/levels/test', [LevelsController::class, 'test']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
             Route::post('/settings/launch/{check}', [HqSettings::class, 'launch'])->whereAlpha('check');
             Route::get('/store', [HqStore::class, 'index'])->name('store');

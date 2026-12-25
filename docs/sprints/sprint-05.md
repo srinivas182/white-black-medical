@@ -9,7 +9,7 @@ Started 24 December 2026. Four parts, each its own pull request.
 | 1 | Nurse: vitals with trends, how urgent, treatment and items used, warning levels that stay off until a doctor approves them | **Done** |
 | 2 | Health passport: one timeline with the source of each record, own medicines and allergies, papers by photo, birth date at the door | **Done** |
 | 3 | Store: vendors, licences with their last day, products that HQ approves, a catalogue for centres | **Done** |
-| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | Next, after the answers of the owner on prices, late payment and test levels |
+| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | Next |
 
 **Finished when** the warning levels are approved by the doctor adviser. **This needs a doctor. We cannot do it ourselves.**
 
@@ -144,3 +144,15 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 The rule for licences: [SAHPRA, medical devices](https://sahpra.org.za/medical-devices), read on 25 December 2026.
 
 **Our score, own judgement, minimum 9:** look and search 9, vendor start 9, checks and licences 9, clear answers to a vendor 9. Whole store **4, below our minimum**: nobody can buy yet. Many products at once **3**: one by one only.
+
+## Answers of the owner, 25 December 2026
+| Question | Answer | What was built |
+|---|---|---|
+| Prices of packages and add-ons | Start with standard prices, HQ can change them | The prices in `packages/domain` count on invoices now. HQ changes each one under Packages. When a centre pays already, a new price needs 30 days of notice |
+| Company details | In the settings | HQ: Settings, Our company. Centre: Settings, Company on our invoices to you. Vendor: Company |
+| A centre pays late | A warning, then only add-ons close. Never patient files | See below |
+| Doctor adviser | For now Thabo helps with tests | "Only try them out" on test systems: levels can be on without a doctor, and every page says so. In production this yes counts for nothing. **For real patients a registered doctor is still needed** |
+
+**Late payment.** An invoice is due after 14 days. The morning after, the owners get a warning with a date, 14 days later. Three days before that date they hear it again. On that date the add-ons close and the owners get a message. Payment written down: open again at once. HQ can give up to 60 days more. No warning, no closing: if the scheduler stood still, the centre only gets more time. Closed add-ons are not billed. Command: `invoices:remind`, each morning.
+
+**Know this:** the packages Medical centre, Laboratory and Hospital have all modules inside, so nothing closes there. They get the warnings, and somebody has to call. The standard prices are our proposal, not checked with the market.

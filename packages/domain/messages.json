@@ -14,5 +14,7 @@
   {"key": "time_free", "own": true, "title": "Earlier time free", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a time is free on {day} at {time}. Call us if you want it. The first to call gets it."},
   {"key": "test", "title": "Test", "kind": "asked", "ways": [], "text": "This is a test from {centre}. Your connection works."},
   {"key": "vendor_answer", "title": "Answer to a vendor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Hello {name}. We have answered about {centre} on Black and White Medicals. Sign in with this phone number to read it: {link}"},
-  {"key": "licence_ends", "title": "Licence ends soon", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence ends on {day}. After that your products that need it are hidden. Add the new one: {link}"}
+  {"key": "licence_ends", "title": "Licence ends soon", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence ends on {day}. After that your products that need it are hidden. Add the new one: {link}"},
+  {"key": "invoice_late", "title": "Invoice is late", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: invoice {number} is late, {open} is open. Pay before {day}, or your add-ons close. Patient files stay open. {link}"},
+  {"key": "addons_closed", "title": "Add-ons are closed", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your add-ons are closed until invoice {number} is paid, {open} is open. Patient files stay open. {link}"}
 ]

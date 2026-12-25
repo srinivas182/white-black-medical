@@ -31,6 +31,7 @@ use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Look\Looks;
+use App\Packages\Invoice;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
@@ -46,7 +47,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -64,6 +65,7 @@ final class MakeDemoCentre extends Command
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
             $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk, $drawers));
+            $this->option('late') && $this->late($centre);
         });
         $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
 
@@ -136,6 +138,25 @@ final class MakeDemoCentre extends Command
         }
 
         $this->option('history') && $this->history($country, $owner);
+    }
+
+    /** A small package with two add-ons, and an invoice of last month that nobody paid. */
+    private function late(Centre $centre): void
+    {
+        $today = Country::of($centre->country)->today();
+        $month = $today->copy()->startOfMonth()->subMonths(2)->toDateString();
+        $centre->update(['package' => 'solo-gp']);
+
+        foreach (['online', 'queue'] as $module) {
+            DB::table('centre_addons')->insert(['id' => (string) str()->uuid7(), 'for_centre_id' => $centre->id, 'module' => $module, 'from_day' => $month, 'bought_by' => 'Dr Naledi Mokoena', 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        DB::select("select pg_advisory_xact_lock(hashtext('hq-invoices'))");
+        $invoice = Invoice::create([
+            'number' => (int) Invoice::query()->max('number') + 1, 'for_centre_id' => $centre->id, 'month' => $month, 'day' => $month, 'due_day' => $today->copy()->subDays(20)->toDateString(), 'total_cents' => 69_700, 'vat_cents' => 9_091,
+            'details' => ['from' => ['name' => 'Demo company', 'address' => 'Pretoria', 'vat' => null, 'bank' => 'Demo bank'], 'to' => ['name' => $centre->name, 'address' => null, 'vat' => null], 'lines' => [['title' => 'Solo GP', 'units' => 1, 'unit' => 'doctor', 'price' => 49_900, 'amount' => 49_900], ['title' => 'Online payment', 'units' => 1, 'unit' => 'centre', 'price' => 9_900, 'amount' => 9_900], ['title' => 'Check-in and queue', 'units' => 1, 'unit' => 'centre', 'price' => 9_900, 'amount' => 9_900]], 'vatRate' => 1500],
+        ]);
+        DB::table('hq_invoice_warnings')->insert(['invoice_id' => $invoice->id, 'for_centre_id' => $centre->id, 'warned_on' => $today->copy()->subDays(15)->toDateString(), 'closes_on' => $today->copy()->subDay()->toDateString(), 'told' => 'closed', 'created_at' => now(), 'updated_at' => now()]);
     }
 
     /** Bills and payments of the last two months, always the same ones. Written straight to the tables: nobody can make a bill in the past. */

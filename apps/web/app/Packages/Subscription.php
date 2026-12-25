@@ -22,12 +22,16 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Subscription
 {
-    public function __construct(private PriceBook $prices, private Modules $modules, private RoleBook $book, private ActivityLog $log, private CentreContext $context) {}
+    public function __construct(private Overdue $overdue, private PriceBook $prices, private Modules $modules, private RoleBook $book, private ActivityLog $log, private CentreContext $context) {}
 
     public function buy(string $module, Centre $centre, StaffMember $by): void
     {
         $this->lock($centre);
         $this->prices->checkModule($module);
+
+        if ($this->overdue->isClosed($centre)) {
+            throw new Refusal('An invoice is late. Add-ons open again when it is paid.');
+        }
 
         if (in_array($module, $this->prices->modulesOf($centre->package), true)) {
             throw new Refusal('Your package has this already.');

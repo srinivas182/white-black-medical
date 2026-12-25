@@ -19,7 +19,7 @@ final class LevelsController extends HqController
     {
         $this->allow($request, HqAbility::SetWarningLevels);
 
-        return Inertia::render('hq/Levels', [...$this->frame($request), 'levels' => $levels->levels, 'approval' => $levels->approval(), 'measures' => array_values($measures->all), 'awake' => $measures->awake]);
+        return Inertia::render('hq/Levels', [...$this->frame($request), 'levels' => $levels->levels, 'approval' => $levels->approval(), 'measures' => array_values($measures->all), 'awake' => $measures->awake, 'mayTest' => WarningLevels::isTestSystem()]);
     }
 
     public function approve(Request $request, WarningLevels $levels): RedirectResponse
@@ -32,6 +32,17 @@ final class LevelsController extends HqController
         $levels->approve(trim((string) $data['doctor']), strtoupper(str_replace(' ', '', (string) $data['registration'])), trim((string) $data['note']), $this->me($request));
 
         return to_route('hq.levels')->with('message', $this->done('The levels are on', 'All centres see the signs on new measurements.'));
+    }
+
+    /** With made-up patients only: somebody who is not a doctor tries the levels out. */
+    public function test(Request $request, WarningLevels $levels): RedirectResponse
+    {
+        $this->allow($request, HqAbility::SetWarningLevels);
+        abort_unless(WarningLevels::isTestSystem(), 404);
+        $name = $request->validate(['tester' => ['required', 'string', 'min:3', 'max:120']], ['tester.*' => 'Type who tests.'])['tester'];
+        $levels->approve(trim((string) $name), WarningLevels::TEST, 'Test with made-up patients. A doctor has not approved it.', $this->me($request));
+
+        return to_route('hq.levels')->with('message', $this->done('The levels are on for a test', 'Each centre reads that no doctor has approved them.'));
     }
 
     public function stop(Request $request, WarningLevels $levels): RedirectResponse

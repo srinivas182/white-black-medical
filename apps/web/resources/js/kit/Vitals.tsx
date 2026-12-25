@@ -4,7 +4,7 @@ import { useForm } from '@inertiajs/react';
 import { Check, TriangleAlert } from 'lucide-react';
 import { Button, Card, Field } from './ui';
 
-export interface LevelsNow { on: boolean; words: Record<string, string>; fromAge: number; source: string }
+export interface LevelsNow { on: boolean; test: boolean; words: Record<string, string>; fromAge: number; source: string }
 
 /** A sign has a picture and words, never only a colour. */
 export function Sign({ points, words }: { points: number; words: LevelsNow['words'] }) {

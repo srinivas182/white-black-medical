@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Check, ChevronRight, Landmark, MapPin, Package, MessageSquareText, Palette, Percent, PlugZap, type LucideIcon } from 'lucide-react';
+import { Building2, Check, ChevronRight, Landmark, MapPin, Package, MessageSquareText, Palette, Percent, PlugZap, type LucideIcon } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ConnectionCards, works, type ConnectionKind } from '@/kit/ConnectionCards';
 import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
@@ -18,6 +18,7 @@ export default function Settings({ connections, ready, changes, ...frame }: Cent
         [Percent, 'VAT', ready.vat ? 'Registered' : 'Not registered', '/centre/prices'],
     ];
     const own: typeof more = [
+        [Building2, 'Company on our invoices to you', 'Legal name, address and VAT number', '/centre/package'],
         [Palette, 'Logo, name and colour', frame.look.logo ? 'Your logo is there' : 'No logo yet', '/centre/settings/look'],
         [MessageSquareText, 'Own message texts', 'Your words for SMS to patients', '/centre/settings/texts'],
     ];

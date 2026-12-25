@@ -89,3 +89,36 @@ test('a new account for the money waits, and can be stopped', async ({ page }) =
     await expect(page.getByText('stopped the change of the account for online payment').first()).toBeVisible();
     await fits(page);
 });
+
+test('a late invoice closes only the add-ons, and more time opens them', async ({ page, browser }) => {
+    test.setTimeout(150_000);
+    const [phone, hqPhone] = [number(), number()];
+    const centre = `Late ${phone.slice(-6)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--late']);
+    execFileSync('php', ['artisan', 'hq:add', hqPhone, 'Lindiwe Maseko', 'hq-finance']);
+    await signIn(page, phone);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await menu(page, 'Settings');
+    await page.getByRole('button', { name: /^Package and invoices/ }).click();
+    await expect(page.getByText('The add-ons are closed until the invoice is paid')).toBeVisible();
+    await expect(page.getByText('Closed until the invoice is paid', { exact: true })).toHaveCount(2);
+    await looksRight(page, 'package-late');
+    await menu(page, 'Patients');
+    await expect(page.getByRole('button', { name: 'Open the file of Sipho Khumalo' }).filter({ visible: true })).toBeVisible();
+
+    const hq = await someone(browser);
+    await signIn(hq, hqPhone);
+    await hq.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(hq);
+    await hq.getByRole('button', { name: /^HQ/ }).click();
+    await hq.getByRole('button', { name: `Open ${centre}` }).filter({ visible: true }).click();
+    await hq.getByLabel('Until').fill(new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10));
+    await looksRight(hq, 'hq-late');
+    await hq.getByRole('button', { name: 'Give more time' }).click();
+    await expect(done(hq)).toContainText('They have more time');
+    await page.reload();
+    await menu(page, 'Queue');
+    await expect(page.getByRole('heading', { level: 1, name: /Queue$/ })).toBeVisible();
+});
