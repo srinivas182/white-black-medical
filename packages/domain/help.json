@@ -145,6 +145,26 @@
         "words": "privacy support access inside"
       },
       {
+        "question": "How do I buy something?",
+        "answer": "Open Store, open a product and tap Put in the basket. Then open the basket and go on. If you may not buy yourself, the owner gets a message and says yes or no. You pay the vendor, not us.",
+        "words": "order equipment supplies basket shop purchase",
+        "web": "/centre/store",
+        "app": "/store"
+      },
+      {
+        "question": "Can I cancel an order?",
+        "answer": "Yes, free, until the vendor says yes. After that only when the vendor is late or gave a later day than the store said. Open Store, Orders, and the order.",
+        "words": "stop take back wrong order late vendor",
+        "web": "/centre/store/orders",
+        "app": "/orders"
+      },
+      {
+        "question": "What we bought is broken or wrong",
+        "answer": "Open Store, Orders, the order, and tap Something is not right. The vendor has 3 working days to answer. After that you can ask us to decide. We cannot give money back, only the vendor can.",
+        "words": "return refund damaged faulty missing goods",
+        "web": "/centre/store/orders"
+      },
+      {
         "question": "I lost my phone",
         "answer": "Ask the owner to tap Stop access next to your name. When you have a new phone with your number, they let you back in.",
         "words": "stolen second step code"
@@ -190,6 +210,18 @@
         "answer": "The admin of your shop opens Team and invites them with name and phone number.",
         "words": "staff invite",
         "web": "/vendor/team"
+      },
+      {
+        "question": "How do I get paid?",
+        "answer": "Centres pay you directly, into your own bank account or when the goods arrive. Open Getting paid to choose. We never hold your money and take no commission.",
+        "words": "money bank account payment commission",
+        "web": "/vendor/money"
+      },
+      {
+        "question": "What do I do with a new order?",
+        "answer": "Open Orders and say yes with a day, or no with a reason. Answer in the time that you promised. After that the centre can cancel free.",
+        "words": "accept deliver send late",
+        "web": "/vendor/orders"
       }
     ],
     "me": [
@@ -296,6 +328,12 @@
         "question": "A vendor sells something unsafe",
         "answer": "Open Store, then the vendor, and tap Close for now. All its products are gone at once.",
         "words": "danger recall",
+        "web": "/hq/store"
+      },
+      {
+        "question": "A centre and a vendor do not agree",
+        "answer": "Open Store. Orders where a centre asked us stand at the top. Read both sides and decide with a reason. We cannot move money. If the vendor does not follow, close its shop.",
+        "words": "dispute refund referee return",
         "web": "/hq/store"
       },
       {

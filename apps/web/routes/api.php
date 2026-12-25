@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\BillsController;
+use App\Http\Controllers\Api\BuyingController;
 use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\CentreHelpController;
@@ -132,6 +133,16 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/help/{help}/done', [CentreHelpController::class, 'finish'])->whereUuid('help');
             Route::get('/store', [StoreController::class, 'index']);
             Route::get('/store/{product}', [StoreController::class, 'show'])->whereUuid('product');
+            Route::get('/store/basket', [BuyingController::class, 'basket']);
+            Route::put('/store/basket', [BuyingController::class, 'put']);
+            Route::post('/store/basket', [BuyingController::class, 'ask'])->middleware('throttle:30,1');
+            Route::get('/store/requests/{buy}', [BuyingController::class, 'show'])->whereUuid('buy');
+            Route::post('/store/requests/{buy}/yes', [BuyingController::class, 'yes'])->whereUuid('buy');
+            Route::post('/store/requests/{buy}/no', [BuyingController::class, 'no'])->whereUuid('buy');
+            Route::get('/store/orders', [BuyingController::class, 'orders']);
+            Route::get('/store/orders/{order}', [BuyingController::class, 'follow'])->whereUuid('order');
+            Route::post('/store/orders/{order}/cancel', [BuyingController::class, 'cancel'])->whereUuid('order');
+            Route::post('/store/orders/{order}/received', [BuyingController::class, 'received'])->whereUuid('order');
             Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);
             Route::post('/cash', [DrawersController::class, 'start']);

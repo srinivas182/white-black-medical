@@ -8,7 +8,7 @@ export async function fits(page: Page) {
         if (document.documentElement.scrollWidth > width) out.push(`page is ${document.documentElement.scrollWidth}px wide`);
         for (const el of document.querySelectorAll<HTMLElement>('main button, main a, main input, main select, nav button, nav a')) {
             // A tick box is as big as its label: a tap anywhere on the row counts.
-            const r = ((el as HTMLInputElement).type === 'checkbox' ? (el.closest('label') ?? el) : el).getBoundingClientRect();
+            const r = (['checkbox', 'radio'].includes((el as HTMLInputElement).type) ? (el.closest('label') ?? el) : el).getBoundingClientRect();
             if (r.width === 0) continue;
             const name = (el.getAttribute('aria-label') ?? el.innerText).slice(0, 40);
             if (r.height < 43.5 || r.width < 43.5) out.push(`${name}: ${Math.round(r.width)}x${Math.round(r.height)}`);

@@ -1,7 +1,7 @@
 import { areas, ink, type Area } from '@bwm/design';
 import { groupTitle, shopSorts, stockWords, type ShopLine, type ShopSort } from '@bwm/domain/shop';
 import { Button, Chips, Field, Panel, Screen, T, Tiles, useLoad, useSession } from '@bwm/mobile';
-import { Package, PackageCheck, Search, Sparkles, Store as StoreIcon } from '@bwm/mobile/icons';
+import { ClipboardList, Package, PackageCheck, Search, Sparkles, Store as StoreIcon, Truck } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
@@ -35,10 +35,12 @@ export default function Store() {
         <Screen under={place.name} title="Store" message={message} busy={busy} again={again}>
             <Panel>
                 <T look="title">What do you need?</T>
-                <T>Every vendor and product was checked by us. You can look now. Buying comes soon.</T>
+                <T>Every vendor and product was checked by us. You pay the vendor.</T>
                 <Field label="Name, brand or use" value={typed} onChangeText={setTyped} onSubmitEditing={() => change({ find: typed.trim() })} returnKeyType="search" autoCorrect={false} autoComplete="off" placeholder="For example: gloves" />
                 <Button icon={Search} label="Find" busy={busy} onPress={() => change({ find: typed.trim() })} />
             </Panel>
+            <Button quiet icon={ClipboardList} label="Basket" onPress={() => router.push('/basket')} />
+            <Button quiet icon={Truck} label="Orders" onPress={() => router.push('/orders')} />
             {n && !ask.find && !ask.group && <Tiles tiles={[
                 { area: 'store', icon: Package, value: String(n.products), label: 'Products' }, { area: 'centres', icon: StoreIcon, value: String(n.vendors), label: 'Vendors', note: 'Checked' },
                 { area: 'money', icon: PackageCheck, value: String(n.here), label: 'In stock' }, { area: 'control', icon: Sparkles, value: String(n.newest), label: 'New', note: 'Last 30 days' },

@@ -12,3 +12,6 @@ Draft. A lawyer must check rules 5 to 8 against consumer and medical device law.
 8. The refund goes from the vendor to the clinic, by the way it was paid.
 9. No answer from the vendor in 3 working days: HQ steps in as referee. HQ can pause the vendor, but cannot take or refund money.
 10. Recall: the batch number finds every buyer, and each gets a message at once.
+
+## What the app does today (25 December 2026)
+Rules 1 to 4, 8 and 9 are built. Rule 5 uses the days that stood in the store on the day of the order. Rule 6: broken, wrong and missing within 30 days (broken like a fault), a fault during the guarantee and at least 6 months. Rule 7 is only said, a person has to check it. Rule 10 is not built: the batch is stored. **For the lawyer:** the days for faults, late delivery, opened sterile goods, and what it means when HQ decides.

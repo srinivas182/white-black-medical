@@ -1,12 +1,20 @@
 import { money } from './money';
 
 export interface VendorEvent { id: number; actor: string; action: string; details: Record<string, string>; at: string }
+/** The steps of an order, in the log of a vendor and of a centre. */
+export const orderWords = (d: Record<string, string>): Record<string, string> => ({
+    'order.accepted': `said yes to order ${d.number}, until ${d.day}`, 'order.refused': `said no to order ${d.number}: ${d.why}`, 'order.on_way': `sent order ${d.number}`, 'order.stopped': `could not deliver order ${d.number}: ${d.why}`, 'order.paid': `has the money of order ${d.number}`, 'order.not_paid': `did not find the money of order ${d.number}`,
+    'order.cancelled': `cancelled order ${d.number}: ${d.why}`, 'order.said_paid': `paid order ${d.number}`, 'order.received': `received order ${d.number}`, 'order.return_asked': `asked to send something of order ${d.number} back`, 'order.return_yes': `takes goods of order ${d.number} back`, 'order.return_no': `does not take goods of order ${d.number} back`,
+    'order.return_settled': `solved what came back from order ${d.number}`, 'order.return_closed': `says that order ${d.number} is solved`, 'order.return_withdrawn': `keeps the goods of order ${d.number}`, 'order.referee': `asked HQ to decide about order ${d.number}`, 'order.judged': `decided about order ${d.number}`,
+});
 const checks: Record<string, string> = { company: 'the company number', person: 'the person', agreement: 'the agreement' };
 const words = ({ action, details: d }: VendorEvent): string => ({
     'vendor.asked': 'asked to open the shop', 'vendor.changed': 'changed the company', 'vendor.checked': `checked ${checks[d.check ?? ''] ?? ''}`, 'vendor.unchecked': `took back: ${checks[d.check ?? ''] ?? ''}`, 'vendor.approve': 'opened the shop', 'vendor.refuse': 'said no to the shop', 'vendor.pause': 'closed the shop for now', 'vendor.open': 'opened the shop again',
     'licence.added': `added licence ${d.number}`, 'licence.approved': `said yes to licence ${d.number}`, 'licence.refused': `said no to licence ${d.number}`,
     'product.added': `added ${d.product}`, 'product.changed': `changed ${d.product}`, 'product.price': `changed the price of ${d.product} from ${money(Number(d.before))} to ${money(Number(d.now))}`, 'product.sent': `sent ${d.product} to be checked`, 'product.approved': `said yes to ${d.product}`, 'product.refused': `said no to ${d.product}`, 'product.off': `took ${d.product} out of the store`, 'product.on': `put ${d.product} back in the store`,
     'team.invited': `invited ${d.person}`, 'team.came': 'came in for the first time', 'team.stopped': `stopped the access of ${d.person}`,
+    'money.first': 'saved the bank account', 'money.asked': 'asked to change the bank account', 'money.agreed': 'said yes to the new bank account', 'money.stopped': 'stopped the change of the bank account', 'money.ways': 'changed how centres can pay',
+    'order.ordered': `ordered for ${d.total}, number ${d.number}`, ...orderWords(d),
 })[action] ?? action;
 
 export const VendorLines = ({ log }: { log: VendorEvent[] }) => (

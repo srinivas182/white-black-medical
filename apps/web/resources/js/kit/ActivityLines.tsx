@@ -1,6 +1,7 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { ShoppingBasket, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
+import { orderWords } from './VendorLines';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
 
@@ -122,13 +123,23 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'price.service_returned': { icon: Undo2, area: 'money', say: (d) => `offers ${d.service} again` },
 };
 
+const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'buy.asked': { icon: ShoppingBasket, area: 'day', say: (d) => `asked to buy for ${d.total}${d.why ? `: ${d.why}` : ''}` },
+    'buy.approved': { icon: ShoppingBasket, area: 'money', say: (d) => `said yes to buying for ${d.total}` },
+    'buy.refused': { icon: ShoppingBasket, area: 'store', say: (d) => `said no to buying: ${d.why}` },
+    'buy.withdrawn': { icon: ShoppingBasket, area: 'control', say: () => 'took back a request to buy' },
+    'buy.limit': { icon: Settings, area: 'setup', say: (d) => `changed what the practice manager can buy alone from ${d.before} to ${d.now}` },
+    'order.ordered': { icon: ShoppingBasket, area: 'money', say: (d) => `ordered for ${d.total} from ${d.vendor}, number ${d.number}` },
+};
+const words = (l: Line): { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string } => look[l.action] ?? bought[l.action] ?? { icon: l.action.startsWith('order.') ? ShoppingBasket : UserCog, area: l.action.startsWith('order.') ? 'store' : 'setup', say: (d) => orderWords(d)[l.action] ?? l.action };
+
 /** The log in plain sentences. */
 export function ActivityLines({ lines }: { lines: Line[] }) {
     if (!lines.length) return <p>Nothing yet. Every step shows here.</p>;
     return (
         <ul className="grid gap-3.5">
             {lines.map((l) => {
-                const l1 = look[l.action] ?? { icon: UserCog, area: 'setup' as const, say: () => l.action };
+                const l1 = words(l);
                 return <li key={l.id} className="flex items-start gap-3"><IconBox icon={l1.icon} area={l1.area} size={36} /><span className="min-w-0"><b>{l.actor}</b> {l1.say(l.details)}<span className="block text-mute">{l.at}</span></span></li>;
             })}
         </ul>

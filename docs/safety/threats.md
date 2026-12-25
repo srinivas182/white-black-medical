@@ -133,3 +133,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 127 | We use a list of diagnosis codes without the right to | Not in the code. Licence first | Waits for an answer of WHO |
 | 128 | An unattended desk stays open, because the queue page loads itself every eight seconds and counted as work | A page that loads itself does not count. After 30 quiet minutes the second step is asked again | Built, tested. The fault was in the code since the queue was built |
 | 129 | A page that loads itself swallows the message "done" or "stopped", so a person does the work twice | Such a reload keeps nothing in the session | Built, tested |
+| 130 | A centre reads what another one buys, or a vendor the orders of another one | Orders are read only through their two sides. Tried from outside in tests | Built, tested |
+| 131 | Somebody changes the bank account of a vendor and centres pay a thief | A second admin and 24 hours, alone 72. A message to all admins. A warning at each payment for 30 days, with the phone number that HQ checked | Built, tested. Two dishonest admins together can still do it |
+| 132 | Staff buy without the owner, or for more than allowed | Only the owner, or the practice manager up to the limit. Checked again at the yes | Built, tested. Many small orders under the limit are possible: the owner sees them all |
+| 133 | A price goes up between asking and the yes | The yes counts for the total on the screen, or not at all | Built, tested |
+| 134 | Two taps order twice | The second finds an answered request or an empty basket | Built, tested |
+| 135 | A patient is named in an order or a return | The field says never to do it. Nothing of a patient file is offered | Partly: a person can still type it |
+| 136 | A vendor says "sent" and never sends | Late: the centre cancels free, HQ decides, HQ closes the shop. We cannot give money back | Partly |
+| 137 | HQ helps a vendor it knows | Nobody decides about a company they work for. Opening an order is written down | Built, tested. A friendship is not seen |
+| 138 | A dangerous batch is called back and nobody finds the buyers | The batch is stored with each delivery | **Not built yet:** the search and the message |

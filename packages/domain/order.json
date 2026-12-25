@@ -1,0 +1,33 @@
+{
+  "mostOfOne": 999,
+  "mostInBasket": 40,
+  "refereeAfter": 3,
+  "faultMonths": 6,
+  "warnDays": 30,
+  "payWays": [
+    { "key": "first", "title": "Bank transfer before sending", "note": "The vendor sends when the money is there", "account": true },
+    { "key": "delivery", "title": "When it arrives", "note": "Card or cash to the driver of the vendor", "account": false },
+    { "key": "later", "title": "Bank transfer later", "note": "After delivery, within the days of the vendor", "account": true }
+  ],
+  "reasons": [
+    { "key": "broken", "title": "It is broken", "vendorPays": true },
+    { "key": "wrong", "title": "It is the wrong product", "vendorPays": true },
+    { "key": "missing", "title": "Something is missing", "vendorPays": true },
+    { "key": "fault", "title": "It stopped working", "vendorPays": true },
+    { "key": "unopened", "title": "We do not need it, it is not opened", "vendorPays": false }
+  ],
+  "needs": [
+    { "key": "room", "title": "A new consulting room", "area": "centres", "items": [
+      { "title": "Examination bed", "find": ["bed", "couch"], "group": "furniture" }, { "title": "Blood pressure monitor", "find": ["blood pressure"], "group": "checks" }, { "title": "Stethoscope", "find": ["stethoscope"], "group": "checks" }, { "title": "Thermometer", "find": ["thermometer"], "group": "checks" }, { "title": "Gloves", "find": ["glove"], "group": "gloves" }
+    ] },
+    { "key": "sugar", "title": "Checks for diabetes", "area": "control", "items": [
+      { "title": "Blood sugar meter and strips", "find": ["blood sugar", "glucose"], "group": "tests" }, { "title": "Blood pressure monitor", "find": ["blood pressure"], "group": "checks" }, { "title": "Scale", "find": ["scale"], "group": "checks" }, { "title": "Gloves", "find": ["glove"], "group": "gloves" }
+    ] },
+    { "key": "vaccines", "title": "Giving vaccines", "area": "support", "items": [
+      { "title": "Vaccine fridge", "find": ["vaccine fridge"], "group": "cold" }, { "title": "Syringes and needles", "find": ["syringe"], "group": "needles" }, { "title": "Thermometer", "find": ["thermometer"], "group": null }, { "title": "Gloves", "find": ["glove"], "group": "gloves" }
+    ] },
+    { "key": "clean", "title": "Clean instruments", "area": "money", "items": [
+      { "title": "Steriliser", "find": ["steriliser", "autoclave"], "group": "clean" }, { "title": "Gloves", "find": ["glove"], "group": "gloves" }, { "title": "Instruments", "find": ["instrument", "forceps", "scissors"], "group": "tools" }
+    ] }
+  ]
+}

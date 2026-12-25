@@ -8,8 +8,8 @@ Started 25 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Share the passport with consent: a request, a code, what and how long, who looked, stop | **Done** |
 | 2 | Doctor's page and note: the story on one page, note, sign and correct | **Done** |
-| 3 | Buy equipment: compare, the owner approves, the vendor is paid directly | Next |
-| 4 | Safety centre: who opened what, incidents, backup and restore test | |
+| 3 | Buy equipment: compare, the owner approves, the vendor is paid directly | **Done** |
+| 4 | Safety centre: who opened what, incidents, backup and restore test | Next |
 
 **Finished when** nothing opens without consent, and the restore test works. **A health lawyer has to confirm the rule for the photo and for emergencies.**
 
@@ -102,3 +102,55 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 Rules read on 25 December 2026: [HPCSA on patient records](https://www.hpcsa-blogs.co.za/patient-records-hpcsa-ethical-principles-and-professional-conduct/), [draft of booklet 9 from 2022](https://www.hpcsa-blogs.co.za/wp-content/uploads/2022/11/Booklet-9-Keeping-of-Patient-Records_Review-Draft_-FINAL_Sept-2022.pdf), [WHO on licences](https://webarchive.library.unt.edu/web/20161225013120/http://www.who.int/about/copyright/en).
 
 **Our score, own judgement, minimum 9:** story on one page 9, sign and correct 9, privacy of notes 9, look 9. Speed of writing **6, below our minimum**: no speech and no templates. Results **2**: no laboratory yet. Diagnosis codes **0**: licence.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who may buy | Everybody who sees the store can fill a basket and ask. The owner says yes. The practice manager may say yes up to a limit that the owner sets, at first R0 | Only the owner orders: then the owner does the shopping |
+| One basket, three vendors | One request, and after the yes one order per vendor, each with its own payment | One order: nobody could pay it, because we never hold money |
+| The price changes while a request waits | The page shows the new price next to the old one, and the yes counts only for the total on the screen | Buy at the old price: the vendor never agreed to it |
+| Paying | The vendor chooses what it takes: bank transfer before sending, on delivery, or later within a number of days. Straight into its account. The centre says "paid", the vendor says "the money is here" | A payment service for vendors: later, the same way as for centres |
+| The account of a vendor changes | Another admin says yes and 24 hours pass, alone 72 hours. For 30 days the order warns: call before you pay | At once: the most common fraud with invoices |
+| The vendor does not answer | Each vendor promises 1, 2 or 3 working days. Until the vendor says yes, the centre can cancel free at any time | Wait |
+| The vendor is late, or gives a later day than the store said | The centre can cancel free | |
+| Sending back | Unopened within the days that stood in the store at the order. Broken, wrong, missing: the vendor pays the way. Faulty: during the guarantee, at least 6 months. **A lawyer must check this** | |
+| No agreement | After 3 working days, or after a no, the centre can ask HQ. HQ reads both sides and decides with a reason. HQ cannot take or refund money, it can close the shop | HQ refunds: then we would be a bank |
+| What the vendor learns | Nothing before the yes. Then the name of the centre, the address, one contact, the goods. Never who asked or why | |
+| What HQ learns | Numbers. One order only when a centre asks for help with it | HQ reads all orders |
+| "Search by need" | Short lists such as "A new consulting room", with the best match for each line. Marked as a start, not as a medical list | A computer that decides what a clinic needs |
+| Compare | Up to three products next to each other, with the price of one piece when a box is sold | |
+
+## Part 3
+**Centre (website and care app):** lists for a job, compare up to three, basket, ask or buy, yes or no with a reason, orders with what waits, what is to pay and what was bought per month. Only on the website: paying, sending back, the limit of the practice manager.
+
+**Vendor (website):** orders with what is to do, yes with a day or no with a reason, batch and driver, "the money is there", goods that come back. New menu "Getting paid": account, ways to pay, days to answer. Without a way to pay nobody can buy from this vendor.
+
+**HQ:** how many orders, which vendors are slow, and the orders where a centre asked for a decision. Opening one is written down. HQ does not get the address or the contact of the centre. Nobody decides about a company they work for.
+
+**How it stays separate.** Basket, request, reason and limit are tables of the centre, protected like all others. An order has two sides, so row security of a centre cannot guard it: it carries `for_centre_id` and is only read through `Order::ofCentre()` or `Order::ofVendor()`. Tests try it from a foreign centre, a foreign vendor and HQ.
+
+**Database:** basket_lines, buy_requests, buy_settings (per centre, protected). orders, order_lines, order_returns, order_events (only added to), vendor_accounts.
+
+**API v1, added:** `/store/basket`, `/store/requests/{id}` with `/yes` and `/no`, `/store/orders`, `/store/orders/{id}` with `/received` and `/cancel`.
+
+**Scheduler:** `orders:watch`, each hour from 8 to 18. Late answer, late delivery, late solution: each is told once.
+
+**Messages:** what a message about an order can say is a fixed list (`App\Buying\News`). No free words go out.
+
+**Also repaired:** a message of HQ that was written while a centre was open (a centre asks for the health passport, since part 1) would have waited for ever once a real service is connected. It never happened to a person: no service is connected yet.
+
+**Limits:** no online payment to a vendor, only bank transfer or payment on delivery. The centre writes down that it paid, we do not see the bank. We make no invoice for the vendor, it can only write its number. Public holidays are not known, so a promise can end on one. No photos when something is broken. No own prices for one centre, no standing orders, no quotes, no parts of an order. Goods do not go into a stock list by themselves (sprint 9). **Calling back a batch (rule 10) is not built:** the batch is stored for it. Lists for a job were written by us, not by a clinic. HQ makes no invoice for a vendor package yet.
+
+**Not proven:** no centre has bought and no vendor has sold anything here. A lawyer has not read rules 5 to 8, the days for faults, and what it means that HQ decides.
+
+## Leaders, part 3
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Amazon Business | [Rules for who approves, by amount or kind](https://business.amazon.com/en/solutions/compliance-management/approvals), [up to six levels](https://business.amazon.com/en/blog/creating-purchasing-approval-workflows). [After a yes the purchase has to be made within 7 days, and prices can change](https://business.amazon.ca/en/discover-more/events/training-videos/approving-requests) | Far ahead in rules and products. Ours has one level and one limit, but the yes is the order, for exactly the total on the screen |
+| McKesson SupplyManager, USA | [Carts that need a yes, saved carts, planned orders, returns online](https://mms.mckesson.com/content/our-services-solutions/inventory-management/mckesson-supplymanager/) | Ahead: planned orders and stock. They are one seller, ours are many |
+| ModMed Procure, USA | [Compare prices and stock of several suppliers inside the system of the practice](https://modmed.com/procure) | The same idea. They have own prices per practice, we do not. We show licences next to the price |
+| eBay | [A seller can cancel when it is not paid after 4 days or sold out](https://www.ebay.co.uk/help/policies/member-behaviour-policies/order-cancellation-policy?id=5298) | Ours gives the buyer the free way out when the vendor is late |
+
+**Our score, own judgement, minimum 9:** asking and the yes 9, following an order 9, protection of the bank account 9, compare 9, look 9. Whole store **6, below our minimum** (it was 4): no online payment, no own prices, no standing orders. Sending back **7**: no photos, and no lawyer has read it. Calling back a batch **1**.

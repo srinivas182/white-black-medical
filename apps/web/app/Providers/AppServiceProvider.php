@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Access\RoleBook;
 use App\Activity\ActivityLog;
+use App\Buying\OrderRules;
 use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Connections\Catalogue;
@@ -59,6 +60,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
+        $this->app->singleton(OrderRules::class, fn (): OrderRules => new OrderRules(base_path('../../packages/domain/order.json')));
         $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.

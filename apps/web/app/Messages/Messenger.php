@@ -97,7 +97,7 @@ final readonly class Messenger
 
         while ($ways !== []) {
             $way = array_shift($ways);
-            $connection = $this->connections->ready($way);
+            $connection = $this->connections->ready($way, $message instanceof HqMessage);
 
             if ($connection === null) {
                 continue;
@@ -119,7 +119,7 @@ final readonly class Messenger
         $message->update(['state' => $again ? 'waiting' : 'failed', 'ways' => $again ? $later : [], 'reason' => $words, 'tries' => $message->tries + 1]);
 
         if ($again) {
-            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->delay(now()->addSeconds(30 * 2 ** $message->tries))->afterCommit();
+            SendMessage::dispatch($this->place($message), $message->id)->delay(now()->addSeconds(30 * 2 ** $message->tries))->afterCommit();
         }
     }
 
@@ -139,7 +139,7 @@ final readonly class Messenger
         $message->update(['state' => $message->ways === [] ? 'failed' : 'waiting', 'reason' => 'It did not arrive by '.($message->way === 'whatsapp' ? 'WhatsApp' : $message->way).'.']);
 
         if ($message->ways !== []) {
-            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->afterCommit();
+            SendMessage::dispatch($this->place($message), $message->id)->afterCommit();
         }
     }
 
@@ -160,12 +160,20 @@ final readonly class Messenger
         };
     }
 
+    /** A message of HQ stays one, also when a centre is open while it is written. */
+    private function place(Message $message): ?string
+    {
+        return $message instanceof HqMessage ? null : $this->context->currentCentreId();
+    }
+
     /** @param  array<string, string>  $values */
     private function put(Message $message, string $template, array $values, string $phone): Message
     {
         $info = $this->templates->get($template);
         $this->templates->letter($template, $values, $phone, own: $message->ownText());
-        $connected = array_filter($info['ways'], fn (string $way): bool => $this->connections->ready($way) !== null) !== [];
+        // HQ can write to somebody while a centre is open. It stays a message of HQ, with the connection of HQ.
+        $ofHq = $message instanceof HqMessage;
+        $connected = array_filter($info['ways'], fn (string $way): bool => $this->connections->ready($way, $ofHq) !== null) !== [];
         $after = self::after($info['kind'], now(), Country::of(config()->string('platform.country')));
         $message->fill([
             'template' => $template, 'phone' => $phone, 'values' => $values, 'ways' => $info['ways'], 'send_after' => $after,
@@ -174,7 +182,7 @@ final readonly class Messenger
         ])->save();
 
         if ($connected) {
-            SendMessage::dispatch($this->context->currentCentreId(), $message->id)->delay($after)->afterCommit();
+            SendMessage::dispatch($this->place($message), $message->id)->delay($after)->afterCommit();
         }
 
         return $message;

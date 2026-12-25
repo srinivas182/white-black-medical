@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BillsController;
+use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
+use App\Http\Controllers\Centre\OrdersController as CentreOrders;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
+use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LevelsController;
@@ -49,6 +52,8 @@ use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
 use App\Http\Controllers\Vendor\HelpController as VendorHelp;
+use App\Http\Controllers\Vendor\MoneyController as VendorMoneyController;
+use App\Http\Controllers\Vendor\OrdersController as VendorOrders;
 use App\Http\Controllers\Vendor\ProductsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ShopController;
@@ -164,6 +169,27 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/help/looks/{look}/stop', [CentreHelp::class, 'stopLook'])->whereUuid('look');
             Route::get('/store', [CentreStore::class, 'index'])->name('store');
             Route::get('/store/{product}', [CentreStore::class, 'show'])->whereUuid('product');
+            Route::get('/store/compare', [CentreStore::class, 'compare']);
+            Route::get('/store/needs/{need}', [CentreStore::class, 'need'])->whereAlpha('need');
+            Route::get('/store/basket', [BuyingController::class, 'basket'])->name('basket');
+            Route::put('/store/basket', [BuyingController::class, 'put']);
+            Route::post('/store/basket', [BuyingController::class, 'ask'])->middleware('throttle:30,1');
+            Route::put('/store/limit', [BuyingController::class, 'limit']);
+            Route::whereUuid('buy')->prefix('/store/requests/{buy}')->group(function (): void {
+                Route::get('/', [BuyingController::class, 'show'])->name('buy');
+                Route::post('/yes', [BuyingController::class, 'yes']);
+                Route::post('/no', [BuyingController::class, 'no']);
+                Route::post('/withdraw', [BuyingController::class, 'withdraw']);
+            });
+            Route::get('/store/orders', [CentreOrders::class, 'index'])->name('orders');
+            Route::whereUuid(['order', 'return'])->prefix('/store/orders/{order}')->group(function (): void {
+                Route::get('/', [CentreOrders::class, 'show'])->name('order');
+                Route::post('/cancel', [CentreOrders::class, 'cancel']);
+                Route::post('/paid', [CentreOrders::class, 'paid']);
+                Route::post('/received', [CentreOrders::class, 'received']);
+                Route::post('/back', [CentreOrders::class, 'back']);
+                Route::post('/back/{return}/{step}', [CentreOrders::class, 'returnStep'])->whereIn('step', ['solved', 'keep', 'hq']);
+            });
             Route::get('/patients', [PatientsController::class, 'index'])->name('patients');
             Route::post('/patients', [PatientsController::class, 'store']);
             Route::post('/patients/find', [PatientsController::class, 'find']);
@@ -294,6 +320,22 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/team', [ShopController::class, 'team'])->name('team');
             Route::post('/team', [ShopController::class, 'invite'])->middleware('throttle:30,1');
             Route::post('/team/{member}/stop', [ShopController::class, 'stop'])->whereUuid('member');
+            Route::get('/orders', [VendorOrders::class, 'index'])->name('orders');
+            Route::whereUuid(['order', 'return'])->prefix('/orders/{order}')->group(function (): void {
+                Route::get('/', [VendorOrders::class, 'show'])->name('order');
+
+                foreach (['accept', 'refuse', 'send', 'money', 'stop'] as $step) {
+                    Route::post("/{$step}", [VendorOrders::class, $step]);
+                }
+
+                Route::post('/back/{return}/answer', [VendorOrders::class, 'answerReturn']);
+                Route::post('/back/{return}/settle', [VendorOrders::class, 'settle']);
+            });
+            Route::get('/money', [VendorMoneyController::class, 'show'])->name('money');
+            Route::put('/money', [VendorMoneyController::class, 'ways']);
+            Route::post('/money/account', [VendorMoneyController::class, 'newAccount'])->middleware('throttle:10,1');
+            Route::post('/money/account/{account}/yes', [VendorMoneyController::class, 'agree'])->whereUuid('account');
+            Route::post('/money/account/{account}/stop', [VendorMoneyController::class, 'stop'])->whereUuid('account');
             Route::get('/products', [ProductsController::class, 'index'])->name('products');
             Route::get('/products/new', [ProductsController::class, 'create']);
             Route::post('/products', [ProductsController::class, 'store'])->middleware('throttle:shop-photos');
@@ -353,6 +395,8 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/store/licences/{licence}/answer', [HqStore::class, 'licence'])->whereUuid('licence');
             Route::get('/store/products/{product}', [HqStore::class, 'product'])->whereUuid('product')->name('product');
             Route::post('/store/products/{product}/answer', [HqStore::class, 'decideProduct'])->whereUuid('product');
+            Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
+            Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
             Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');
             Route::put('/requests/{join}/checks', [RequestsController::class, 'check'])->whereUuid('join');

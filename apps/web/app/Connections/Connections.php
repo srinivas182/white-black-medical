@@ -15,9 +15,9 @@ final readonly class Connections
     public function __construct(private Catalogue $catalogue, private CentreContext $context, private Modules $modules) {}
 
     /** The own connection of the centre comes first. After that the one HQ shares. */
-    public function ready(string $kind): ?Connection
+    public function ready(string $kind, bool $ofHq = false): ?Connection
     {
-        if ($this->context->currentCentreId() === null) {
+        if ($ofHq || $this->context->currentCentreId() === null) {
             return HqConnection::query()->where(['kind' => $kind, 'active' => true])->first();
         }
 

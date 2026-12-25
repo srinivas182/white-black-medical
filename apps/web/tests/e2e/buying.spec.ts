@@ -1,0 +1,143 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test, type Page } from '@playwright/test';
+import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+
+const enter = async (page: Page, phone: string, name: string) => {
+    await signIn(page, phone);
+    await page.getByRole('button', { name: new RegExp(name) }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(name) }).click();
+};
+
+test('a centre compares and buys, the vendor delivers and is paid, and HQ is only the referee', async ({ page, browser }) => {
+    test.setTimeout(420_000);
+    const [owner, seller] = [number(), number()];
+    const [centre, shop] = [`Buying ${owner.slice(4)}`, `Ubuntu ${seller.slice(3)}`];
+    execFileSync('php', ['artisan', 'demo:shop', seller, shop]);
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre]);
+    await enter(page, owner, centre);
+    await menu(page, 'Store');
+    await page.getByRole('button', { name: 'A new consulting room' }).click();
+    await expect(page.getByRole('heading', { name: 'A new consulting room' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Stethoscope' })).toBeVisible();
+    await looksRight(page, 'buy-need');
+
+    // Two products of this vendor next to each other.
+    await page.getByRole('button', { name: 'Back to the store' }).click();
+    await page.getByLabel('Name, brand or use').fill(shop.slice(-7));
+    await page.getByRole('button', { name: 'Find', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: /^11 products/ })).toBeVisible();
+    for (const name of ['Compare Blood pressure monitor, arm', 'Compare Digital thermometer, fast', 'Compare Stethoscope, two sides']) await page.getByRole('button', { name }).click();
+    await page.getByRole('button', { name: 'Compare 3' }).click();
+    await expect(page.getByRole('heading', { name: 'Next to each other' })).toBeVisible();
+    await looksRight(page, 'buy-compare');
+    await page.getByRole('button', { name: /^Put Stethoscope, two sides/ }).click();
+    await expect(done(page)).toContainText('It is in your basket');
+
+    await page.getByRole('button', { name: 'Back to the store' }).click();
+    await page.getByLabel('Name, brand or use').fill(`gloves ${shop.slice(-7)}`);
+    await page.getByRole('button', { name: 'Find', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: /^1 product/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Nitrile gloves, powder free, R/ }).click();
+    await page.getByRole('button', { name: 'One more of Nitrile gloves, powder free' }).click();
+    await looksRight(page, 'buy-product');
+    await page.getByRole('button', { name: 'Put in the basket' }).click();
+    await expect(done(page)).toContainText('It is in your basket');
+    await page.getByRole('button', { name: 'Basket (2)' }).click();
+    await expect(page.getByRole('heading', { name: 'R875', exact: true })).toBeVisible();
+    await page.getByLabel('Where does it go?').fill('12 Vilakazi Street, Soweto');
+    await page.getByLabel(/^Note for the driver/).fill('Gate at the back');
+    await looksRight(page, 'buy-basket');
+    await page.getByRole('button', { name: 'Go on to pay' }).click();
+    await expect(page.getByRole('heading', { name: 'Check and buy' })).toBeVisible();
+    await page.getByRole('button', { name: 'Yes, order for R875' }).click();
+    await expect(page.getByText(`Choose how you pay ${shop}.`)).toBeVisible();
+    await page.getByRole('radio', { name: /^Bank transfer before sending/ }).check();
+    await looksRight(page, 'buy-request');
+    await page.getByRole('button', { name: 'Yes, order for R875' }).click();
+    await expect(done(page)).toContainText('The order is out');
+    await page.getByRole('button', { name: /^Order \d+/ }).click();
+    await expect(page.getByRole('heading', { name: 'The vendor reads it now' })).toBeVisible();
+
+    const vendor = await someone(browser);
+    await enter(vendor, seller, shop);
+    await vendor.getByRole('button', { name: 'Open the orders' }).click();
+    await expect(vendor.getByRole('heading', { name: '1 order waits for you' })).toBeVisible();
+    await looksRight(vendor, 'buy-vendor-orders');
+    await vendor.getByRole('button', { name: 'Open the first one' }).click();
+    await expect(vendor.getByRole('heading', { name: `${centre} orders for R875` })).toBeVisible();
+    await looksRight(vendor, 'buy-vendor-order');
+    await vendor.getByLabel(/^Number of your invoice/).fill('INV-204');
+    await vendor.getByRole('button', { name: 'Yes, we deliver' }).click();
+    await expect(done(vendor)).toContainText('You said yes');
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Now pay the vendor' })).toBeVisible();
+    await expect(page.getByText('0000 111 222', { exact: false })).toBeVisible();
+    await looksRight(page, 'buy-pay');
+    await page.getByRole('button', { name: 'We have paid' }).click();
+    await expect(done(page)).toContainText('Written down');
+    await vendor.reload();
+    await vendor.getByRole('button', { name: 'The money is there' }).click();
+    await expect(done(vendor)).toContainText('The money is there');
+    await vendor.getByLabel(/^Batch of Nitrile gloves/).fill('LOT-7');
+    await vendor.getByLabel(/^Who brings it/).fill('Own driver');
+    await vendor.getByRole('button', { name: 'It is on the way' }).click();
+    await expect(done(vendor)).toContainText('It is on the way');
+
+    await page.reload();
+    await page.getByRole('button', { name: 'It is here' }).click();
+    await expect(done(page)).toContainText('It arrived');
+    await page.getByRole('button', { name: 'Something is not right' }).click();
+    await page.getByRole('button', { name: /^It is broken/ }).click();
+    await page.getByRole('button', { name: 'One more of Nitrile gloves, powder free' }).click();
+    await page.getByLabel('What do you see?').fill('One box is torn');
+    await looksRight(page, 'buy-back');
+    await page.getByRole('button', { name: 'Tell the vendor' }).click();
+    await expect(done(page)).toContainText('The vendor knows it now');
+    await vendor.reload();
+    await vendor.getByRole('button', { name: 'We say no' }).click();
+    await vendor.getByLabel('Why not?').fill('It was fine when it left');
+    await vendor.getByRole('button', { name: 'Say no' }).click();
+    await expect(done(vendor)).toContainText('You said no');
+    await page.reload();
+    await page.getByRole('button', { name: 'Ask HQ to decide' }).click();
+    await page.getByLabel('What happened?').fill('The box was torn when the driver gave it to us');
+    await page.getByRole('button', { name: 'Ask HQ to decide' }).click();
+    await expect(done(page)).toContainText('We look at it');
+
+    const hq = await someone(browser);
+    const hqPhone = number();
+    execFileSync('php', ['artisan', 'hq:add', hqPhone, 'Lindiwe Maseko', 'hq-vendor-manager']);
+    await enter(hq, hqPhone, '^HQ');
+    await menu(hq, 'Store');
+    const row = hq.getByRole('row').or(hq.getByRole('listitem')).filter({ hasText: centre }).filter({ visible: true });
+    await row.getByRole('button', { name: /^Decide about order/ }).click();
+    await hq.getByRole('button', { name: /^The centre, / }).click();
+    await hq.getByLabel('Why?').fill('It was broken on the way. The vendor pays for that.');
+    await looksRight(hq, 'buy-dispute');
+    await hq.getByRole('button', { name: 'Tell both sides' }).click();
+    await expect(done(hq)).toContainText('Decided');
+
+    await vendor.reload();
+    await vendor.getByRole('button', { name: 'We sent the money back' }).click();
+    await expect(done(vendor)).toContainText('Good');
+    await page.reload();
+    await page.getByRole('button', { name: 'It is solved' }).click();
+    await expect(done(page)).toContainText('Solved');
+    await looksRight(page, 'buy-order');
+    await page.getByRole('button', { name: 'All orders' }).click();
+    await expect(page.getByRole('heading', { name: 'Nothing waits for you' })).toBeVisible();
+    await page.getByLabel(/^Up to/).fill('500');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(done(page)).toContainText('Saved');
+    await looksRight(page, 'buy-orders');
+    await menu(page, 'Activity');
+    await expect(page.getByText(`received order`, { exact: false }).first()).toBeVisible();
+
+    await menu(vendor, 'Getting paid');
+    await vendor.getByLabel('New account').fill('Other bank\nNumber 123456');
+    await vendor.getByRole('button', { name: 'Ask to change it' }).click();
+    await expect(done(vendor)).toContainText('The change is on its way');
+    await looksRight(vendor, 'buy-vendor-money');
+});
