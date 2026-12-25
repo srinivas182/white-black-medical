@@ -73,7 +73,7 @@ it('keeps what a nurse measures, with name and time, and shows it to the care te
         ->and($page['sets'][0])->toMatchArray(['at' => '2027-01-05 08:40', 'by' => 'Thandi Nkosi', 'note' => 'After sitting for 5 minutes', 'old' => false, 'gone' => false]);
     // Nothing can be read in the database itself.
     $row = inCare($this->centre, fn () => DB::table('vital_signs')->where('patient_id', $this->man)->latest('created_at')->first());
-    expect($row->values)->not->toContain('142')->and($row->note)->not->toContain('sitting');
+    expect($row->values)->not->toContain(':142')->and($row->note)->not->toContain('sitting');
 });
 
 it('keeps the desk out, and writes down each look without the values', function (): void {

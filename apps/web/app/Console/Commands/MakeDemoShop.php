@@ -10,6 +10,7 @@ use App\Identity\Phone;
 use App\Shop\Licences;
 use App\Shop\Products;
 use App\Shop\Vendor;
+use App\Shop\VendorMoney;
 use App\Shop\Vendors;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -35,7 +36,7 @@ final class MakeDemoShop extends Command
         ['ultrasound', 'Ultrasound with one probe', 'Sono', 'pictures', 'b', 'each', 12_450_000, 'order', 35, 'echo pregnancy scan'],
     ];
 
-    public function handle(Vendors $vendors, Licences $licences, Products $products): int
+    public function handle(Vendors $vendors, Licences $licences, Products $products, VendorMoney $money): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -43,7 +44,7 @@ final class MakeDemoShop extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($vendors, $licences, $products): void {
+        DB::transaction(function () use ($vendors, $licences, $products, $money): void {
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $name = (string) $this->argument('name');
@@ -56,6 +57,8 @@ final class MakeDemoShop extends Command
             if (! $asking) {
                 $vendors->check($vendor, Vendor::CHECKS, $hq);
                 $vendors->decide($vendor, 'approve', null, $hq);
+                $money->ask($vendor, "Test bank\nAccount: {$vendor->company}\nNumber: 0000 111 222", $by);
+                $money->saveWays($vendor, ['first', 'delivery', 'later'], 30, 2, $by);
             }
 
             foreach ($asking ? [['device', 400]] : [['device', 45], ['radiation', 900]] as [$kind, $days]) {

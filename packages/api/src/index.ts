@@ -1,3 +1,4 @@
+import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
@@ -299,6 +300,17 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         setUrgentHere: (centre: string, patient: string, urgency: Urgency, because: string) => call<CarePage>('PUT', `/centres/${centre}/patients/${patient}/urgency`, { urgency, because }),
         store: (centre: string, ask: { find?: string; group?: string; here?: boolean; sort?: ShopSort; page?: number }) => call<ShopPage>('GET', `/centres/${centre}/store?${Object.entries({ ...ask, here: ask.here ? 1 : '' }).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`),
         product: (centre: string, id: string) => call<{ product: ShopProduct }>('GET', `/centres/${centre}/store/${id}`),
+        basket: (centre: string) => call<{ basket: BasketPage }>('GET', `/centres/${centre}/store/basket`),
+        /** Zero takes it out. */
+        putInBasket: (centre: string, product: string, amount: number) => call<{ basket: BasketPage }>('PUT', `/centres/${centre}/store/basket`, { product, amount }),
+        askToBuy: (centre: string, ask: Delivery & { why: string }) => call<{ request: RequestFile }>('POST', `/centres/${centre}/store/basket`, ask),
+        buyRequest: (centre: string, id: string) => call<{ request: RequestFile }>('GET', `/centres/${centre}/store/requests/${id}`),
+        approveBuying: (centre: string, id: string, yes: { /** What is on the screen, in cents. */ total: number; ways: Record<string, PayWayKey>; amounts: Record<string, number> }) => call<{ request: RequestFile }>('POST', `/centres/${centre}/store/requests/${id}/yes`, yes),
+        refuseBuying: (centre: string, id: string, reason: string) => call<{ request: RequestFile }>('POST', `/centres/${centre}/store/requests/${id}/no`, { reason }),
+        orders: (centre: string) => call<OrdersPage>('GET', `/centres/${centre}/store/orders`),
+        order: (centre: string, id: string) => call<{ order: OrderFile }>('GET', `/centres/${centre}/store/orders/${id}`),
+        cancelOrder: (centre: string, id: string, reason: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/cancel`, { reason }),
+        receiveOrder: (centre: string, id: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/received`, {}),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),
         startDrawer: (centre: string, amount: string) => call<{ drawer: DrawerFile }>('POST', `/centres/${centre}/cash`, { amount }),

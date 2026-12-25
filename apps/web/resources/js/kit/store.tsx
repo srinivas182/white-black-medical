@@ -25,7 +25,7 @@ export function ProductCard({ p, go }: { p: ShopLine; go: () => void }) {
                 <span className="font-head text-lg leading-tight font-bold break-words">{p.name}</span>
                 <span className="text-mute break-words">{[p.brand, p.vendor.name].filter(Boolean).join(', ')}</span>
                 <span className="mt-auto pt-1.5"><b className="num text-xl">{money(p.price)}</b> <span className="text-mute">{p.unit}</span></span>
-                <span className="mt-1 -ml-0.5"><StockPill p={p} /></span>
+                <span className="mt-1 -ml-0.5 [&>span]:whitespace-normal"><StockPill p={p} /></span>
             </span>
         </button>
     );

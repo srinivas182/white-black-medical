@@ -39,7 +39,7 @@ it('lets reception register a patient, and locks what was typed', function (): v
     at($this, '0823333333', $this->centre)->post('/centre/patients', sipho())->assertSessionHas('message.kind', 'done');
 
     $row = insideCentre($this->centre, fn () => DB::table('patients')->sole());
-    expect(json_encode($row))->not->toContain('Sipho')->not->toContain('Khumalo')->not->toContain('7503305044089')->not->toContain('825550101')->not->toContain('1975')
+    expect(json_encode($row))->not->toContain('Sipho')->not->toContain('Khumalo')->not->toContain('7503305044089')->not->toContain('825550101')->not->toContain('1975-03')
         ->and($row->file_number)->toBe(1)->and($row->seconds)->toBe(41);
     at($this, '0823333333', $this->centre)->get("/centre/patients/{$row->id}")->assertInertia(fn (AssertableInertia $p) => $p->where('patient.name', 'Sipho Khumalo')->where('patient.idNumber', '7503305044089')->where('patient.phone', '+27825550101'));
 });

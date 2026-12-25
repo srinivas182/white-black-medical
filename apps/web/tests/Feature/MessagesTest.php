@@ -237,6 +237,7 @@ it('never lets a mailbox lead into our own network', function (string $host): vo
 it('names no illness, service or person of a patient in any text', function (): void {
     foreach (json_decode((string) file_get_contents(base_path('../../packages/domain/messages.json')), true) as $t) {
         preg_match_all('/\{(\w+)\}/', $t['text'], $blanks);
-        expect(array_diff($blanks[1], ['code', 'name', 'centre', 'link', 'number', 'total', 'open', 'day', 'time']))->toBe([])->and(mb_strlen($t['text']))->toBeLessThan(200);
+        // News is a fixed sentence of App\Buying\News.
+        expect(array_diff($blanks[1], ['code', 'name', 'centre', 'link', 'number', 'total', 'open', 'day', 'time', 'news']))->toBe([])->and(mb_strlen($t['text']))->toBeLessThan(200);
     }
 });

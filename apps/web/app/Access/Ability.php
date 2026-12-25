@@ -39,6 +39,10 @@ enum Ability
     case BuyPackage;
     case AskForPackage;
     case SeeStore;
+    /** Say yes to buying. A practice manager only up to the limit of the owner: see BuyDesk. */
+    case ApproveBuying;
+    case SetBuyLimit;
+    case PayOrders;
     case LetHqIn;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
@@ -62,9 +66,9 @@ enum Ability
     public function allowed(array $roles): bool
     {
         return array_intersect($roles, match ($this) {
-            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary => ['centre-owner', 'practice-manager'],
-            self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage => ['centre-owner'],
-            self::SeeAllDrawers, self::SeeIncome, self::KeepSafe => ['centre-owner', 'practice-manager', 'centre-finance'],
+            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary, self::ApproveBuying => ['centre-owner', 'practice-manager'],
+            self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage, self::SetBuyLimit => ['centre-owner'],
+            self::SeeAllDrawers, self::SeeIncome, self::KeepSafe, self::PayOrders => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
             self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
@@ -72,7 +76,8 @@ enum Ability
             self::ReadVisitForms, self::GiveCare => self::CARE,
             // A community health worker sees vitals and treatment, not what a doctor or counsellor thinks.
             self::ReadNotes, self::WriteNotes => array_values(array_diff(self::CARE, ['community-health-worker'])),
-            self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],
+            // Finance pays the orders.
+            self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Buying\OrderReport;
 use App\Http\Controllers\Vendor\ShopController;
 use App\Shop\Licence;
 use App\Shop\Licences;
@@ -24,11 +25,11 @@ use Inertia\Response;
 /** Vendors, licences and products that wait for an answer. */
 final class StoreController extends HqController
 {
-    public function index(Request $request, StoreReport $report): Response
+    public function index(Request $request, StoreReport $report, OrderReport $orders): Response
     {
         $this->allow($request, HqAbility::HandleStore);
 
-        return Inertia::render('hq/Store', [...$this->frame($request), ...$report->overview(mb_substr($request->string('find')->squish()->toString(), 0, 80))]);
+        return Inertia::render('hq/Store', [...$this->frame($request), ...$report->overview(mb_substr($request->string('find')->squish()->toString(), 0, 80)), 'buying' => $orders->forHq()]);
     }
 
     public function vendor(Request $request, string $vendor, StoreReport $report): Response

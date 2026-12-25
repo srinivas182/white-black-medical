@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop;
 
 use App\Access\RoleBook;
+use App\Buying\Order;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,7 @@ final readonly class VendorReport
 {
     private const int DAYS = 14;
 
-    public function __construct(private Catalogue $catalogue, private Products $products, private StoreRules $rules, private VendorLog $log, private RoleBook $roles) {}
+    public function __construct(private Catalogue $catalogue, private Products $products, private StoreRules $rules, private VendorLog $log, private RoleBook $roles, private VendorMoney $money) {}
 
     /** @return array<string, mixed> */
     public function frame(VendorMember $me): array
@@ -42,6 +43,7 @@ final readonly class VendorReport
             'steps' => ['company' => true, 'licence' => $v->licences()->where('stage', '<>', 'refused')->exists(), 'product' => $lines !== [], 'sent' => count(array_filter($lines, fn (array $l): bool => $l['stage'] !== 'draft')) > 0, 'answer' => $v->stage === 'active'],
             'days' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $dates), 'values' => array_map(fn (Carbon $d): int => (int) ($days[$d->toDateString()] ?? 0), $dates)],
             'most' => $month->take(6)->map(fn (object $m): array => ['name' => (string) ($names[$m->product_id] ?? ''), 'value' => (int) $m->n])->values()->all(),
+            'canBuy' => $this->money->ways($v) !== [], 'orders' => ['answer' => Order::ofVendor($v->id)->where('stage', 'sent')->count(), 'send' => Order::ofVendor($v->id)->where('stage', 'accepted')->count()],
             'todo' => array_values(array_filter($lines, fn (array $l): bool => $l['stage'] === 'refused' || $l['state'] === 'licence')),
             'licences' => array_values(array_filter($this->licences($v), fn (array $l): bool => $l['state'] === 'soon' || $l['state'] === 'ended')),
             'log' => $this->log->latest($v->id, 8),

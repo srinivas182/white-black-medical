@@ -57,6 +57,35 @@ final readonly class Catalogue
         ];
     }
 
+    /**
+     * Up to three products next to each other, in the order that was asked for.
+     *
+     * @param  list<string>  $ids
+     * @return list<array<string, mixed>>
+     */
+    public function compare(array $ids): array
+    {
+        $found = $this->open()->with('vendor')->whereKey(array_slice($ids, 0, 3))->get()->keyBy('id');
+
+        return array_values(array_map(fn (string $id): array => $this->full($found[$id], $found[$id]->shown ?? []), array_filter($ids, fn (string $id): bool => $found->has($id))));
+    }
+
+    /**
+     * For each thing on a list: the best three that somebody can buy. In stock comes first, then the price.
+     *
+     * @param  list<array{title: string, find: list<string>, group: ?string}>  $items
+     * @return list<array{title: string, products: list<array<string, mixed>>}>
+     */
+    public function forNeed(array $items): array
+    {
+        return array_map(fn (array $item): array => ['title' => $item['title'], 'products' => array_values($this->open()->with('vendor')->when($item['group'], fn ($q, string $g) => $q->where('group', $g))
+            ->where(function ($any) use ($item): void {
+                foreach ($item['find'] as $words) {
+                    $any->orWhere(fn ($q) => $this->words($q, $words, "name || ' ' || coalesce(shown->>'words', '')"));
+                }
+            })->orderByRaw("stock = 'here' desc")->orderBy('price_cents')->orderBy('id')->limit(3)->get()->map($this->line(...))->all())], $items);
+    }
+
     /** @return array<string, mixed> */
     public function product(string $id): array
     {
@@ -112,12 +141,13 @@ final readonly class Catalogue
      * Every typed word has to start a word of the product: "glov nit" finds nitrile gloves.
      *
      * @param  Builder<Product>  $q
+     * @param  literal-string  $in  The whole search text knows the group too, so "blood pressure" finds a thermometer. A list for a job looks only at the product.
      * @return Builder<Product>
      */
-    private function words(Builder $q, string $find): Builder
+    private function words(Builder $q, string $find, string $in = 'search'): Builder
     {
         preg_match_all('/[\p{L}\p{N}]+/u', mb_strtolower(mb_substr($find, 0, 80)), $words);
 
-        return $words[0] === [] ? $q : $q->whereRaw("to_tsvector('simple', search) @@ to_tsquery('simple', ?)", [implode(' & ', array_map(fn (string $w): string => "{$w}:*", $words[0]))]);
+        return $words[0] === [] ? $q : $q->whereRaw("to_tsvector('simple', {$in}) @@ to_tsquery('simple', ?)", [implode(' & ', array_map(fn (string $w): string => "{$w}:*", $words[0]))]);
     }
 }

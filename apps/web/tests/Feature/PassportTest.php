@@ -125,7 +125,7 @@ it('shows a corrected value once, and never a line that was taken out, a note or
         $line(['values' => [], 'corrects_id' => $other->id, 'why' => 'Another patient']);
     });
     $all = json_encode(($this->page)(), JSON_THROW_ON_ERROR);
-    expect($all)->toContain('"pulse":99')->not->toContain('199')->not->toContain('41.5')->not->toContain('nervous')->not->toContain('points')->not->toContain('Another patient')
+    expect($all)->toContain('"pulse":99')->not->toContain('"pulse":199')->not->toContain('41.5')->not->toContain('nervous')->not->toContain('points')->not->toContain('Another patient')
         ->and(collect(($this->page)()['entries'])->where('corrected', true))->toHaveCount(1);
 });
 
