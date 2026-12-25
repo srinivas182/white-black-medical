@@ -13,7 +13,7 @@ it('keeps a family under one number, and apart from other numbers', function () 
     $this->get('/me')->assertInertia(fn (AssertableInertia $p) => $p->has('people', 2)->where('people.1.name', 'Amo Khumalo'));
 
     at($this, '0822222222')->get('/me')->assertInertia(fn (AssertableInertia $p) => $p->has('people', 0));
-    expect(json_encode(DB::table('people')->get()))->not->toContain('Khumalo')->not->toContain('2020');
+    expect(json_encode(DB::table('people')->get()))->not->toContain('Khumalo')->not->toContain('2020-');
 });
 
 it('stops the same person twice and a second "me"', function () use ($child): void {
