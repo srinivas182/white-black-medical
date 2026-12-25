@@ -14,6 +14,7 @@ use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LookController;
+use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\OrdersController as CentreOrders;
@@ -338,6 +339,14 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/queue/{place}/urgency', [QueueController::class, 'urgency'])->whereUuid('place');
             Route::get('/patients/{patient}/walk-in', [QueueController::class, 'create'])->whereUuid('patient');
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
+            Route::get('/note-help', [NoteHelpController::class, 'index'])->name('note-help');
+            Route::whereUuid(['patient', 'help', 'note'])->prefix('/patients/{patient}')->group(function (): void {
+                Route::post('/note-help', [NoteHelpController::class, 'start'])->middleware('throttle:note-help');
+                Route::get('/note-help/{help}', [NoteHelpController::class, 'show']);
+                Route::post('/note-help/{help}/take', [NoteHelpController::class, 'take']);
+                Route::delete('/note-help/{help}', [NoteHelpController::class, 'destroy']);
+                Route::post('/notes/{note}/check', [NoteHelpController::class, 'answer']);
+            });
             Route::put('/patients/{patient}/note/draft', [NotesController::class, 'draft'])->whereUuid('patient');
             Route::post('/patients/{patient}/notes', [NotesController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/notes/{note}/correct', [NotesController::class, 'correct'])->whereUuid(['patient', 'note']);

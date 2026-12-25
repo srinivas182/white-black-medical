@@ -26,6 +26,7 @@ use App\Centres\Team;
 use App\Connections\CentreConnection;
 use App\Country\Country;
 use App\Demo\DemoAhead;
+use App\Demo\DemoNotes;
 use App\Demo\DemoScripts;
 use App\Diary\Room;
 use App\Diary\Visit;
@@ -50,7 +51,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -143,6 +144,7 @@ final class MakeDemoCentre extends Command
         $this->option('history') && $this->history($country, $owner);
         is_string($this->option('call')) && $this->onlineVisit($centre, $patients, $team, $owner, $this->option('call'));
         $this->option('ahead') && app(DemoAhead::class)->fill($centre, $owner, $country);
+        $this->option('helped') && app(DemoNotes::class)->fill($centre, $team, $owner, $country);
         $this->option('scripts') && app(DemoScripts::class)->fill($centre, $owner, $country);
     }
 

@@ -109,6 +109,7 @@ final readonly class Connections
                 $connection->kind === 'call' => $this->catalogue->calls($connection->service)->test($connection->keys),
                 $connection->kind === 'sign' => $this->catalogue->signatures($connection->service)->test($connection->keys),
                 $connection->kind === 'medicines' => $this->catalogue->checks($connection->service)->test($connection->keys),
+                $connection->kind === 'notes' => $this->catalogue->notes($connection->service)->test($connection->keys),
                 $letter === null => $this->catalogue->payments($connection->service)->test($connection->keys),
                 default => $this->catalogue->service($connection->service)->send($connection->keys, $letter),
             };

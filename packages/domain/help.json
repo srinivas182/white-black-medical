@@ -247,6 +247,21 @@
         "question": "A patient wants the rest of a package back",
         "answer": "Open Bills, then Paid ahead, and tap Give back. The bill says how much. Give the money, then write it down on the bill.",
         "words": "refund package money back"
+      },
+      {
+        "question": "How do I get a draft of my note?",
+        "answer": "Open the story of the patient and tap \"Speak, and get a draft\". Ask the patient first. Then look at each line: a yellow line has a question mark, tick it only when it is right. You sign, not the computer.",
+        "words": "ai dictate speech scribe computer write"
+      },
+      {
+        "question": "Is the sound of a visit kept?",
+        "answer": "No. It is deleted as soon as the draft is there, also when it did not work. After you sign, only the note stays. A draft that nobody signs is gone after a day.",
+        "words": "recording record audio ai privacy"
+      },
+      {
+        "question": "Who signs the note of a clinical associate?",
+        "answer": "A doctor of your centre signs it too. The note stands on the first page of the doctor, who signs or sends it back with a few words.",
+        "words": "supervise countersign second signature associate"
       }
     ],
     "vendor": [
@@ -416,6 +431,11 @@
         "question": "What does Free now mean?",
         "answer": "A doctor can see you online this minute. You see the price before. If nobody comes in 15 minutes, it ends and costs nothing.",
         "words": "now at once online doctor"
+      },
+      {
+        "question": "Does a computer listen to my visit?",
+        "answer": "Only when you say yes, each time. It helps to write the note. The doctor checks every word and signs. The sound is not kept. You can say no, and your care is the same.",
+        "words": "ai record listen privacy"
       }
     ],
     "hq": [

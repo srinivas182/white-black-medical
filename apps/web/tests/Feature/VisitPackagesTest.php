@@ -110,6 +110,17 @@ it('counts only visits that took place and are paid for', function (): void {
     expect(($this->left)($p))->toBe(0);
 });
 
+it('takes a visit from the package in the care app too', function (): void {
+    $p = ($this->sell)();
+    ($this->pay)($p);
+    $v = ($this->visit)();
+    $t = Account::forPhone(Phone::from(SOLO_DOCTOR))->createToken('phone');
+    $t->accessToken->forceFill(['second_step_at' => now(), 'door_open' => true])->save();
+    app('auth')->forgetGuards();
+    app()->forgetScopedInstances();
+    $this->withToken($t->plainTextToken)->postJson("/api/v1/centres/{$this->centre->id}/visits/{$v->id}/package")->assertOk()->assertJsonPath('package.left', 4);
+});
+
 it('puts a visit back after a mistake, and keeps the line', function (): void {
     $p = ($this->sell)();
     ($this->pay)($p);

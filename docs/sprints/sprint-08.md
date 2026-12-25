@@ -7,11 +7,11 @@ Started 25 December 2026. Four parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | My hours, available now, visits paid ahead (solo GP) | **Done** |
-| 2 | AI notes: speak, draft, check, sign | Next |
-| 3 | Delivery app: jobs, map, code, photo, cash | Waiting |
-| 4 | Workflow builder: ready steps, switch on, change | Waiting |
+| 2 | AI notes: speak, draft, check, sign. Templates by specialty. The clinical associate asks the doctor | **Done, with a test service only** |
+| 3 | Delivery app: pick and pack with scan, route and proof of delivery, set up and certificate | Next |
+| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | Waiting |
 
-**Finished when** a doctor signs an AI note in under a minute. **From others:** an AI service with a contract, and a decision of the owner where it may work on health data.
+**Finished when** doctors accept AI drafts with light changes in 8 of 10 notes. **From others:** a decision of the owner where AI may process health data, and developer accounts for both app stores.
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -48,7 +48,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 
 **API v1, added:** `/me/packages…`, `/centres/{centre}/online/now`, `/centres/{centre}/visits/{visit}/package`; `now` in booking, `ways` and `paidAhead` in the room, `ahead` in my visits.
 
-**Found and repaired while testing:** a refused time wiped everything typed in the hours; a key of the frame had the same name as a list on the page; a patient who had paid ahead still read a price before the online visit.
+**Found and repaired while testing:** a refused time wiped everything typed in the hours; a key of the frame had the same name as a list on the page; a patient who had paid ahead still read a price before the online visit. **Found after the merge, repaired in part 2:** "Take it from the package" did not work in the care app.
 
 **Limits:** the doctor learns by SMS and on the screen that somebody came in, no push message yet (sprint 11). Without a message service only the screen says it. A package holds one kind of visit. Medical aid cannot pay for one. Nobody is told by itself after three years, the page shows it. If a centre closes, HQ has to see to the refunds by hand: a list for that is missing. Cash refunds are written down by the centre, we cannot check them. No waiting line behind the first patient.
 
@@ -77,3 +77,68 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | Udok, South Africa | [Express queue](https://www.itweb.co.za/office/udok/content/P3gQ2MGAl2xvnRD1) | Ahead: a queue over many doctors |
 
 **Our score, own judgement, minimum 9:** own hours 9, available now 9 by rule and test, ways and prices 9, paying ahead for the patient 9, giving back 9, look 9. Paying ahead as a whole **7, below our minimum**, until lawyer and accountant have said yes. A free doctor at any time **3**: that needs many doctors, not a program.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which AI service | **None yet.** Built with a test service that always gives the same invented visit. A real one cannot be connected before the owner decides where health data may go | Connect a foreign one now: against the plan, and maybe against the law |
+| May it be switched on | **Closed for all**, until HQ ticks three things in writing: where data may go, the answer about medical devices, and that a doctor has tried it | Open, with a warning |
+| Yes of the patient | Each time, before the microphone opens. Four short points to say, and who said yes: the patient, or a parent or carer. It stands in the log. Saying no changes nothing in the care | One yes for ever |
+| The sound | In the memory of the page, then locked on our side for the seconds that the service needs, then deleted. Also when it fails | Keep it as proof: more risk, and nobody asked the patient for that |
+| What was said, as text | Gone when the note is signed, or after 24 hours. **A lawyer has to say if it belongs to the file** | Keep it with the note |
+| Who it is | We send no name, birth date or file number. In typed words we take out name, ID and phone number. Names that are spoken cannot be taken out: the page asks people not to say them | |
+| Mistakes of the computer | We check each draft ourselves and trust no service. Each line has to stand on a sentence that was said, and one tap shows it. Lines with a question mark are not ticked | Show a nice text and hope that somebody reads it |
+| "What I think it is" | Only when the person who gives care said it. Never from the patient, never from the computer | The computer suggests: then it is a medical device of a higher class |
+| How it goes into the note | Below what was typed. Nothing typed is ever replaced. Signing stays a step of its own | Sign with one tap |
+| Can others see it | Everybody who reads the note, also the patient: "A computer wrote the first draft. Dr X checked and signed it" | Say nothing |
+| Is it good enough | Counted: words changed before signing. Up to 20% is light. Goal: 8 of 10 notes | Believe the seller |
+| Templates | Words to think of, for ten kinds of visit, each for its own roles. Never a finding that is filled in before: "normal" would be signed without looking | Ready sentences: quick, and wrong in time |
+| Clinical associate | A doctor of the centre signs each note too, or sends it back with words. Any doctor can, when the asked one is away. A new version waits again | Only for the first two years: we cannot know the years for sure |
+| Private note of a clinical associate | Not possible: the doctor has to read it | |
+| Message to the doctor | Only when "It cannot wait" is ticked, because it costs money. Else on the first page | Always |
+| Microphone | The browser opens it only on a page that was loaded for it, after a tap. All other pages stay shut | Open everywhere |
+
+## Part 2
+**Doctor and care team (website):** in the note, "Speak, and get a draft": listen during the visit, speak after it, or type short words. Then "Check the draft": lines per part, what is not in the draft, "Where from?" for each line. Put the good ones into the note, correct, sign.
+
+**Our own check of a draft** (`DraftCheck`, tested): nobody said this; this number was not said; "no" or "not" differs; somebody changed their mind right after; said but left out (allergies, pain, medicines, numbers and the like); an opinion that is not from the care team.
+
+**Clinical associate:** chooses the doctor, writes a question if there is one. **Doctor:** "Notes that wait for your signature" on the first page. Sign too, or send back.
+
+**Numbers** (`/centre/note-help`): of 10 notes how many needed light changes, words changed, lines with a warning, waiting time, per week. The owner sees all, everybody else the own. No patient, no words.
+
+**Care app:** short words to a draft, the check, templates, and the second signature. Speaking is on the website, also in the browser of a phone.
+
+**Two switches:** `note-tools` (templates and second signature) and `ai-notes`. Off: everything as before, and signatures that wait can still be given.
+
+**Database, only added:** note_helps, note_checks; notes.helped. **API v1, added:** `/patients/{patient}/note-help…`, `/patients/{patient}/notes/{note}/check`; `help`, `templates`, `second` in the story, `checks` at home. **Scheduler:** `notes:clean`, every 15 minutes.
+
+**Found and repaired while testing:** a long label made the page wider than a phone, and the menu could not be tapped.
+
+**Limits:** the checks for "no", "changed" and "left out" know English words only; in other languages only sources and numbers are checked. No own templates of a centre. A sick note or letter from the draft: not yet. The help does not work during an online call on the same page; speak after it. When a clinical associate is new (less than two years) the law wants a doctor in the same place all the time: we cannot see that. The first real service will bring costs per minute: who pays, HQ or the centre, is open.
+
+**Not proven:** no real speech was ever turned into a note here. So the goal "8 of 10 with light changes" is **not reached and not measured**. No doctor has read the templates. No African language was tried. The numbers in the previews are invented.
+
+**Demo:** `demo:centre … --helped`.
+
+## The law, for part 2
+Read on 25 December 2026. **A health lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| **AI scribes are named as an example of medical devices with AI.** Such a device needs an authorisation, a risk class, a quality system (ISO 13485) and proof that it works | [SAHPRA, MD08-2025/2026](https://www.sahpra.org.za/wp-content/uploads/2025/09/MD08-20252026_-SAHPRA-Communication-to-Industry-AI-Medical-devices_Acknowledgements.pdf) | Closed. **This decides if we buy a service that has this already, or not. We recommend to buy** |
+| AI supports and never replaces. The practitioner decides and stays responsible. Who says no may not be treated worse. Leaving out the name is not enough. Only proven tools | [HPCSA booklet 20, as explained by Bowmans](https://bowmanslaw.com/insights/south-africa-updates-to-the-health-professions-council-ethical-guidelines/). We have not read the booklet itself | Yes each time, check by line, own signature, mark on the note |
+| Health data may leave the country only under conditions, and may need a yes of the Information Regulator before | [CDH on POPIA section 72](https://www.cliffedekkerhofmeyr.com/en/news/publications/2021/Healthcare/Healthcare-Pharmaceuticals-Alert-The-digitisation-of-healthcare-Privacy-and-data-protection-considerations-.html), [Bowmans on the rules of March 2026](https://bowmanslaw.com/insights/south-africa-popia-health-information-regulations-cross-the-finish-line/) | Nothing leaves. The owner decides |
+| A clinical associate works under a doctor who can be reached at all times. In the first two years the doctor approves and signs every plan | [Regulations of 2016, number 3](https://www.acts.co.za/health_professions_/n1390_3__conditions_of_practic) | Second signature for each note |
+
+## Leaders, part 2
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Heidi, Australia | [More than 15,000 clinicians in South Africa, about 1.5 million visits a month](https://tech.africa/?p=87263), own templates of users | Far ahead: it works, and it is used. We have no real service |
+| Healthbridge with Nora, South Africa | [Speech to notes, trained for South African accents](https://healthbridge.co.za/ai-powered-speech-to-clinical-notes/), inside the file | Far ahead: real speech. Their page advises to ask the patient and write it down. Ours does not open the microphone without it |
+
+What studies found: [errors in 31 of 44 drafts of two products, most often something left out](https://www.jmir.org/2025/1/e64993). [In 7,545 real notes doctors changed 9% of the words in the middle, and 5.3% of 356 checked notes had a risk of serious harm](https://medinform.jmir.org/2026/1/e86474). [A test of three products found a new kind of mistake: a treatment that was taken back, written down as given](https://huggingface.co/papers/2608.31017). So our check looks for exactly these.
+
+**Our score, own judgement, minimum 9:** yes of the patient and privacy 9, checking a draft 9 by rule and test, second signature 9, measuring 9, look 9. Templates **7, below our minimum**: no own ones, no doctor has read them. Speech to note as a whole **3, far below our minimum**: there is no real service behind it.

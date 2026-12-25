@@ -1,5 +1,6 @@
 import { ApiError, type Message } from '@bwm/api';
 import { ink, status } from '@bwm/design';
+import { addPrompt, putInto } from '@bwm/domain/ai-note';
 import { newKey } from '@bwm/domain/bill';
 import { farNow, findInStory, longestPart, noteParts, valuesInWords, type NoteBody, type StoryPage } from '@bwm/domain/note';
 import { byMonth, entryKinds, setsOf, type Entry, type EntryKind } from '@bwm/domain/passport';
@@ -9,6 +10,7 @@ import { BookHeart, CalendarDays, HeartPulse, NotebookPen, ScrollText, Square, S
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { QuickDraft, SecondDoctor } from '../note-help';
 import { day } from '../patient-words';
 import { useRefused, useWork } from '../work';
 
@@ -29,6 +31,10 @@ function Write({ page, onDone, onBack }: { page: StoryPage; onDone: () => Promis
     const { place } = useWork();
     const { api, signOut } = useSession();
     const [body, setBody] = useState<NoteBody>(page.draft?.body ?? {});
+    const [help, setHelp] = useState(page.help?.mine?.id);
+    const [template, setTemplate] = useState('');
+    const prompts = page.templates?.find((t) => t.key === template)?.prompts;
+    const [second, setSecond] = useState({ doctor: page.second?.doctors.length === 1 ? page.second.doctors[0]!.id : '', question: '', urgent: false });
     const [who, setWho] = useState({ closed: page.closedFirst, open: false });
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [said, setSaid] = useState(page.draft ? `Kept as a draft, ${when(page.draft.at)}` : '');
@@ -54,7 +60,7 @@ function Write({ page, onDone, onBack }: { page: StoryPage; onDone: () => Promis
         if (waits.current) clearTimeout(waits.current);
         typed.current = null;
         await last.current;
-        try { await api.signNote(place.id, page.patient.id, { key, body, ...who }); await onDone(); } catch (e) {
+        try { await api.signNote(place.id, page.patient.id, { key, body, ...who, ...(help && { help }), ...(page.second && second) }); await onDone(); } catch (e) {
             if (!(e instanceof ApiError)) throw e;
             typed.current = body; flush();
             if (e.signedOut) await signOut(); else setErrors(Object.keys(e.fields).length ? e.fields : { body: e.shown.text });
@@ -62,9 +68,17 @@ function Write({ page, onDone, onBack }: { page: StoryPage; onDone: () => Promis
     };
     return (
         <Card title="Note" note="Fill in only what you need. Nobody else sees it before you sign.">
-            {noteParts.map((p) => <View key={p.key} style={{ gap: 8 }}><Field label={p.title} multiline maxLength={longestPart} value={body[p.key] ?? ''} placeholder={p.hint} onChangeText={(t) => type(p.key, t)} error={errors[`body.${p.key}`]} />{p.key === 'found' && !!today && !body.found?.includes(today) && <Button quiet icon={HeartPulse} label="Add the values of today" onPress={() => type('found', [body.found, today].filter(Boolean).join('\n'))} />}</View>)}
+            {page.help && <QuickDraft patient={page.patient.id} offer={page.help} onTake={(taken, id) => { const next = putInto(body, taken); setBody(next); setHelp(id); typed.current = next; flush(); }} />}
+            {!!page.templates?.length && <Chips name="Words to think of" options={Object.fromEntries(page.templates.map((t) => [t.key, t.title]))} value={template} onChange={(k) => setTemplate(k === template ? '' : k)} />}
+            {noteParts.map((p) => <View key={p.key} style={{ gap: 8 }}><Field label={p.title} multiline maxLength={longestPart} value={body[p.key] ?? ''} placeholder={p.hint} onChangeText={(t) => type(p.key, t)} error={errors[`body.${p.key}`]} />{!!prompts?.[p.key]?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{prompts[p.key]!.filter((x) => !body[p.key]?.includes(`${x}:`)).map((x) => <Pressable key={x} accessibilityRole="button" accessibilityLabel={`Add ${x}`} onPress={() => type(p.key, addPrompt(body[p.key] ?? '', x))} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: ink.mute, paddingHorizontal: 14 }}><T>{`+ ${x}`}</T></Pressable>)}</View>}{p.key === 'found' && !!today && !body.found?.includes(today) && <Button quiet icon={HeartPulse} label="Add the values of today" onPress={() => type('found', [body.found, today].filter(Boolean).join('\n'))} />}</View>)}
             <Tick on={who.open && !who.closed} title="The patient can read all of it" note="Without this, only the part for the patient." onPress={() => setWho((w) => ({ closed: false, open: !w.open }))} />
             <Tick on={who.closed} title="Private: only I can read it" note="Colleagues see that it exists. Do not hide what they need for safe care." onPress={() => setWho((w) => ({ closed: !w.closed, open: false }))} />
+            {page.second && <>
+                <T look="strong">A doctor signs this too</T>
+                {page.second.doctors.length === 0 ? <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>No doctor works here now. Ask the owner.</T> : <Chips name="Which doctor works with you today?" options={Object.fromEntries(page.second.doctors.map((d) => [d.id, d.name]))} value={second.doctor} error={errors.doctor} onChange={(doctor) => { setSecond((s) => ({ ...s, doctor })); setErrors({}); }} />}
+                <Field label="Your question, if you have one" value={second.question} onChangeText={(question) => setSecond((s) => ({ ...s, question }))} maxLength={500} autoComplete="off" />
+                <Tick on={second.urgent} title="It cannot wait" note="The doctor gets a message now." onPress={() => setSecond((s) => ({ ...s, urgent: !s.urgent }))} />
+            </>}
             {!!errors.body && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{errors.body}</T>}
             <Button icon={NotebookPen} label="Sign the note" busy={busy} onPress={() => void sign()} />
             {!!said && <T look="mute" accessibilityLiveRegion="polite">{said}</T>}
@@ -139,7 +153,7 @@ function Open({ patient }: { patient: string }) {
             <Field label="Find in the story" value={typed} onChangeText={setTyped} maxLength={60} placeholder="A word, a name or a centre" autoComplete="off" />
             {kinds.length > 1 && <Chips name="Show" options={{ all: 'All', ...Object.fromEntries(kinds.map((k) => [k, entryKinds[k]])) }} value={only} onChange={(k) => setOnly(k as EntryKind | 'all')} />}
             {lines.length === 0 && <T>{typed ? 'Nothing found. Try a shorter word.' : 'Nothing yet.'}</T>}
-            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}>{e.kind === 'script' && e.centre === home.centre.name && <Button quiet label="Open the prescription" onPress={() => router.push({ pathname: '/script', params: { id: e.id, patient } })} />}<Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
+            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}>{e.kind === 'script' && e.centre === home.centre.name && <Button quiet label="Open the prescription" onPress={() => router.push({ pathname: '/script', params: { id: e.id, patient } })} />}<SecondDoctor e={e} patient={patient} onDone={(m) => { setTold(m); void again(); }} /><Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
             <T look="mute">Laboratory results do not come in here yet. To correct a signed note, use the website. Everybody who opens this page is written down.</T>
             {file}
         </Screen>

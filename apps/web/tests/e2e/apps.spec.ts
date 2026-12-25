@@ -256,6 +256,8 @@ test('care app: book a visit, move it and cancel it', async ({ page }) => {
     await expect(page.getByText(/^Booked for/)).toBeVisible();
     await shot(page, 'care-visit');
     await press(page, 'Move');
+    // Late in the day nothing is free today.
+    await press(page, 'Week after');
     await time.nth(1).click();
     await page.getByLabel('Why is it moved?').fill('Patient asked');
     await press(page, 'Move the visit');
@@ -954,4 +956,44 @@ test('both apps: a doctor is available now, a patient goes in, and buys visits a
     await press(page, 'Go in now');
     await expect(page.getByText(/^You have paid ahead/)).toBeVisible();
     await expect(desk.getByText('Zanele Dube', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+});
+
+test('care app: short words become a draft, and a doctor signs the note of a clinical associate too', async ({ page }) => {
+    test.setTimeout(180_000);
+    const owner = number();
+    const centre = `Draft ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--helped']);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await expect(page.getByText('One note waits for your signature')).toBeVisible();
+    await press(page, /^Nomsa Dlamini, Lebo Nkosi/);
+    await expect(page.getByText('Question: May I start before the result is there?')).toBeVisible();
+    await press(page, 'Send it back');
+    await expect(page.getByText('Say what has to change.').first()).toBeVisible();
+    await press(page, 'Sign it too');
+    await expect(page.getByText('Signed by you too')).toBeVisible();
+    await shot(page, 'care-second');
+
+    await press(page, 'Write a note');
+    await pick(page, 'Wound');
+    await press(page, 'Add How it happened');
+    await expect(page.getByLabel('What the person tells')).toHaveValue('How it happened: ');
+    await press(page, 'Short words, and get a draft');
+    await page.getByLabel('What happened? Short words, no names').fill('Cut on the left hand since yesterday. Skin is red around it. Clean and dress it. Come back in 2 days.');
+    await press(page, 'Write the draft');
+    await expect(page.getByText('Ask the patient first, and tap who said yes.')).toBeVisible();
+    await pick(page, 'The patient');
+    await shot(page, 'care-draft-words');
+    await press(page, 'Write the draft');
+    await expect(page.getByText('Check the draft')).toBeVisible({ timeout: 20_000 });
+    await shot(page, 'care-draft-check');
+    await press(page, /^Put 4 lines into my note/);
+    await expect(page.getByLabel('Why the person came')).toHaveValue('Cut on the left hand since yesterday.');
+    await press(page, 'Sign the note');
+    await expect(page.getByText('Signed', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/^A computer wrote the first draft/)).toBeVisible();
 });

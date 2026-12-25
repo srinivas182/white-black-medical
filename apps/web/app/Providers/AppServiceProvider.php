@@ -19,6 +19,7 @@ use App\Identity\MessageCodeSender;
 use App\Look\Looks;
 use App\Messages\PrivateWords;
 use App\Messages\Templates;
+use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
@@ -65,6 +66,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->singleton(RoomRules::class);
+        $this->app->bind(HelpRules::class, fn (): HelpRules => new HelpRules(base_path('../../packages/domain')));
         $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
@@ -97,6 +99,7 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('pharmacy', fn (Request $request): Limit => Limit::perMinute(app()->isProduction() ? 30 : 1000)->by('pharmacy:'.$request->ip()));
         RateLimiter::for('share', fn (Request $request): Limit => Limit::perHour(30)->by('share:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('help', fn (Request $request): Limit => Limit::perHour(40)->by('help:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('note-help', fn (Request $request): Limit => Limit::perHour(60)->by('note-help:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.
         RateLimiter::for('connect', fn (Request $request): Limit => Limit::perHour(10)->by('connect:'.$request->user()?->getAuthIdentifier()));

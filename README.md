@@ -29,7 +29,7 @@ The server tests need a second database, `bwm_test`: run `roles.sql` again with 
 The backup tests need `pg_dump` and `pg_restore` of the same version as the database, or a newer one. More in `docs/safety/backup.md`.
 
 ## Calls
-Test systems have a "Test service" for calls: straight from browser to browser, on one network. For a real one run `docker run --rm --network host livekit/livekit-server --dev` and connect it under Settings with `ws://localhost:7880`, `devkey` and `secret`. `php artisan demo:centre 0821234567 "My centre" --call=0834567890` makes an online visit that begins now. With `--ahead` it is a solo doctor with evening hours and visits paid ahead. With `--scripts` it has prescriptions, and test services for signature and medicine check (PIN 0000 is wrong, any other works). `php artisan demo:shop 0841234567 "Ubuntu" --branches=0851234567` makes a vendor with three branches, and a manager for the first one.
+Test systems have a "Test service" for calls: straight from browser to browser, on one network. For a real one run `docker run --rm --network host livekit/livekit-server --dev` and connect it under Settings with `ws://localhost:7880`, `devkey` and `secret`. `php artisan demo:centre 0821234567 "My centre" --call=0834567890` makes an online visit that begins now. With `--helped` it has drafts by a test service and a clinical associate. With `--ahead` it is a solo doctor with evening hours and visits paid ahead. With `--scripts` it has prescriptions, and test services for signature and medicine check (PIN 0000 is wrong, any other works). `php artisan demo:shop 0841234567 "Ubuntu" --branches=0851234567` makes a vendor with three branches, and a manager for the first one.
 
 ## Folders
 | Folder | What |

@@ -1,9 +1,12 @@
+import { addPrompt, putInto } from '@bwm/domain/ai-note';
 import { newKey } from '@bwm/domain/bill';
 import { longestPart, noteParts, valuesInWords, type NoteBody, type NotePart, type StoryPage } from '@bwm/domain/note';
 import type { Entry } from '@bwm/domain/passport';
 import { useForm } from '@inertiajs/react';
 import { Check, HeartPulse, Lock, Signature } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { NoteHelper } from './NoteHelp';
+import { chip } from './passport';
 import { Button, Card, Field } from './ui';
 
 const token = (): string => decodeURIComponent(/XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? '');
@@ -34,7 +37,9 @@ export function useDraft(path: string, at: string | null) {
 export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; onBack: () => void }) {
     const base = `/centre/patients/${page.patient.id}`;
     const draft = useDraft(`${base}/note/draft`, old ? null : (page.draft?.at ?? null));
-    const form = useForm({ body: (old ? Object.fromEntries((old.parts ?? []).map((p) => [p.key, p.text])) : (page.draft?.body ?? {})) as Record<string, string>, closed: page.closedFirst, open: false, day: page.today, late: '', why: '', key: newKey() });
+    const form = useForm({ body: (old ? Object.fromEntries((old.parts ?? []).map((p) => [p.key, p.text])) : (page.draft?.body ?? {})) as Record<string, string>, closed: page.closedFirst, open: false, day: page.today, late: '', why: '', key: newKey(), help: page.help?.mine?.id ?? '', doctor: page.second?.doctors.length === 1 ? page.second.doctors[0]!.id : '', question: '', urgent: false });
+    const [template, setTemplate] = useState('');
+    const prompts = page.templates?.find((t) => t.key === template)?.prompts;
     const errors = form.errors as Record<string, string | undefined>;
     const [busy, setBusy] = useState(false);
     const today = valuesInWords(page.entries, page.today);
@@ -46,10 +51,13 @@ export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; 
     };
     return (
         <Card area="day" title={old ? 'Correct a signed note' : 'Note'} note={old ? 'The old version stays and can be read.' : 'Fill in only what you need. Nobody else sees it before you sign.'}>
+            {!old && page.help && <NoteHelper base={base} offer={page.help} template={template} onTake={(taken, id) => { const body = putInto(form.data.body, taken); form.setData((d) => ({ ...d, body: body as Record<string, string>, help: id })); draft.keep(body); }} />}
+            {!old && !!page.templates?.length && <div role="group" aria-label="Kind of visit" className="my-4 flex flex-wrap gap-2">{page.templates.map((t) => <button key={t.key} type="button" aria-pressed={template === t.key} onClick={() => setTemplate(template === t.key ? '' : t.key)} className={chip(template === t.key)}>{t.title}</button>)}</div>}
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void sign(); }}>
                 {noteParts.map((p) => (
                     <div key={p.key} className={p.key === 'advice' ? 'rounded-3xl bg-k-tint p-3.5' : ''}>
                         <Field label={p.title} htmlFor={`note-${p.key}`} error={errors[`body.${p.key}`]}><textarea id={`note-${p.key}`} rows={p.key === 'reason' ? 1 : 2} maxLength={longestPart} value={form.data.body[p.key] ?? ''} placeholder={p.hint} className="field-sizing-content" onChange={(e) => type(p.key, e.target.value)} /></Field>
+                        {!!prompts?.[p.key]?.length && <div role="group" aria-label={`Think of: ${p.title}`} className="mt-2 flex flex-wrap gap-2">{prompts[p.key]!.filter((x) => !form.data.body[p.key]?.includes(`${x}:`)).map((x) => <button key={x} type="button" aria-label={`Add ${x}`} onClick={() => { type(p.key, addPrompt(form.data.body[p.key] ?? '', x)); document.getElementById(`note-${p.key}`)?.focus(); }} className="min-h-11 rounded-full border-[1.5px] border-dashed border-k px-3.5 text-k-ink">+ {x}</button>)}</div>}
                         {p.key === 'found' && today && !form.data.body.found?.includes(today) && <Button quiet icon={HeartPulse} className="mt-2 !min-h-11 !px-3.5 !text-base" onClick={() => type('found', [form.data.body.found, today].filter(Boolean).join('\n'))}>Add the values of today</Button>}
                     </div>
                 ))}
@@ -63,6 +71,14 @@ export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; 
                     </details>
                 )}
                 {!old && form.data.day !== page.today && <Field label="Why do you write it later?" htmlFor="note-late" error={errors.late}><input id="note-late" autoComplete="off" maxLength={300} value={form.data.late} onChange={(e) => { form.setData('late', e.target.value); form.clearErrors(); }} placeholder="For example: no electricity" /></Field>}
+                {!old && page.second && (
+                    <fieldset data-area="support" className="grid gap-3 rounded-3xl bg-k-tint p-3.5"><legend className="sr-only">The doctor signs too</legend>
+                        <p><b className="font-head text-lg">A doctor signs this too</b><span className="block">It stands on the first page of the doctor. Need an answer now? Call.</span></p>
+                        {page.second.doctors.length === 0 ? <p role="alert" className="font-semibold text-bad">No doctor works here now. Ask the owner.</p> : <Field label="Which doctor works with you today?" htmlFor="note-doctor" error={errors.doctor}><select id="note-doctor" value={form.data.doctor} onChange={(e) => { form.setData('doctor', e.target.value); form.clearErrors(); }}><option value="">Choose</option>{page.second.doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>}
+                        <Field label="Your question" unit="if you have one" htmlFor="note-question" error={errors.question}><input id="note-question" autoComplete="off" maxLength={500} value={form.data.question} onChange={(e) => form.setData('question', e.target.value)} /></Field>
+                        <label className="flex min-h-11 items-center gap-3 font-normal"><input type="checkbox" checked={form.data.urgent} onChange={(e) => form.setData('urgent', e.target.checked)} className="!size-6 shrink-0" /><span><b>It cannot wait.</b> Send the doctor a message now</span></label>
+                    </fieldset>
+                )}
                 {old && <Field label="What was wrong?" htmlFor="note-why" error={errors.why}><input id="note-why" autoComplete="off" maxLength={300} value={form.data.why} onChange={(e) => { form.setData('why', e.target.value); form.clearErrors(); }} /></Field>}
                 {errors.body && <p role="alert" className="font-semibold text-bad">{errors.body}</p>}
                 <div className="flex flex-wrap items-center gap-2.5"><Button type="submit" icon={old ? Check : Signature} className="min-h-14 flex-1 max-sm:w-full" disabled={busy || form.processing}>{old ? 'Sign the new version' : 'Sign the note'}</Button><Button quiet className="min-h-14 max-sm:w-full" onClick={onBack}>{old ? 'Back' : 'Close'}</Button></div>

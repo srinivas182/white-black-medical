@@ -12,7 +12,7 @@ test('an owner connects a service, tests it, and sends a bill', async ({ page })
     await setUpSecondStep(page);
     await page.getByRole('button', { name: /Sunrise/ }).click();
     await menu(page, 'Settings');
-    await expect(page.getByRole('heading', { name: '0 of 7 connections work' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '0 of 8 connections work' })).toBeVisible();
     await page.getByRole('button', { name: 'Connect SMS' }).click();
     await page.getByRole('button', { name: 'BulkSMS' }).click();
     await page.getByLabel('Token ID').fill('my-id');
@@ -30,7 +30,7 @@ test('an owner connects a service, tests it, and sends a bill', async ({ page })
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: 'Test SMS' }).click();
     await expect(done(page)).toContainText('The test is sent');
-    await expect(page.getByRole('heading', { name: '1 of 7 connections work' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '1 of 8 connections work' })).toBeVisible();
     await looksRight(page, 'settings');
 
     await menu(page, 'Bills');

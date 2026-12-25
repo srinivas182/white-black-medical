@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mostMinutes": 20,
+  "mostLetters": 8000,
+  "keepHours": 24,
+  "lightPercent": 20,
+  "goalOfTen": 8,
+  "ways": {
+    "listen": { "title": "Listen during the visit", "note": "Both of you are heard" },
+    "speak": { "title": "Speak after the visit", "note": "Only you. Say what happened" },
+    "typed": { "title": "Type it quickly", "note": "Short words. No sound at all" }
+  },
+  "points": [
+    { "title": "A computer helps to write", "text": "It turns what we say into a draft for my note." },
+    { "title": "I check every word", "text": "The computer does not decide anything about your care. I sign, not the computer." },
+    { "title": "The sound is not kept", "text": "It is deleted as soon as the draft is there. After I sign, only the note stays." },
+    { "title": "You can say no", "text": "Then I write by hand. Your care is the same. You can also stop it at any time." }
+  ],
+  "flags": {
+    "new": "Nobody said this. Look where it comes from.",
+    "number": "This number was not said.",
+    "not": "Check yes or no. The word \"no\" or \"not\" differs from what was said.",
+    "changed": "Somebody changed their mind right after this."
+  },
+  "left": {
+    "important": "Said, but not in the draft",
+    "opinion": "Only you write what you think it is"
+  }
+}

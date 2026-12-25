@@ -23,40 +23,50 @@ final readonly class NoteBook
         $body === [] ? NoteDraft::query()->where($mine)->delete() : NoteDraft::query()->updateOrCreate($mine, ['body' => $body]);
     }
 
-    /** @param  array<string, string>  $body */
-    public function sign(Patient $patient, array $body, bool $closed, bool $open, string $day, string $late, string $key, Country $country, StaffMember $by): void
+    /**
+     * @param  array<string, string>  $body
+     * @return ?Note Null: it was signed already
+     */
+    public function sign(Patient $patient, array $body, bool $closed, bool $open, string $day, string $late, string $key, Country $country, StaffMember $by, bool $helped = false): ?Note
     {
         // Tapped twice on a slow line: the first one counts.
         if (Note::query()->where('key', $key)->exists()) {
-            return;
+            return null;
         }
 
         $patient->unchecked && throw new Refusal('First check who this is.');
         $today = $country->today()->toDateString();
         $note = Note::create([
             'patient_id' => $patient->id, 'visit_id' => $day === $today ? $this->care->visitNow($patient, $country)?->id : null, 'written_by' => $by->id, 'body' => $body, 'closed' => $closed,
-            'about_day' => $day, 'late' => $day === $today ? null : $late, 'key' => $key,
+            'about_day' => $day, 'late' => $day === $today ? null : $late, 'key' => $key, 'helped' => $helped,
         ]);
         $open && ! $closed && $this->say($note, true, $by);
         $this->keep($patient, [], $by);
         $this->log->centre($by, 'note.signed', ['person' => $patient->name()], patientId: $patient->id);
+
+        return $note;
     }
 
-    /** @param  array<string, string>  $body */
-    public function correct(string $id, Patient $patient, array $body, string $why, string $key, StaffMember $by): void
+    /**
+     * @param  array<string, string>  $body
+     * @return ?Note Null: it was corrected already
+     */
+    public function correct(string $id, Patient $patient, array $body, string $why, string $key, StaffMember $by): ?Note
     {
         if (Note::query()->where('key', $key)->exists()) {
-            return;
+            return null;
         }
 
         $old = $this->newest($id, $patient, $by);
         $new = Note::create([
             'patient_id' => $patient->id, 'visit_id' => $old->visit_id, 'written_by' => $by->id, 'body' => $body, 'closed' => $old->closed, 'about_day' => $old->about_day, 'late' => $old->late,
-            'corrects_id' => $old->id, 'why' => $why, 'key' => $key,
+            'corrects_id' => $old->id, 'why' => $why, 'key' => $key, 'helped' => $old->helped,
         ]);
         // What the patient could read stays readable, now with the right words.
         (NoteOpening::of([$old->id])[$old->id] ?? false) && $this->say($new, true, $by);
         $this->log->centre($by, 'note.corrected', ['person' => $patient->name()], patientId: $patient->id);
+
+        return $new;
     }
 
     public function open(string $id, Patient $patient, bool $open, StaffMember $by): void

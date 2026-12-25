@@ -16,6 +16,8 @@ final class NoteRequest extends FormRequest
         return [
             'body' => ['present', 'array:'.implode(',', array_keys($rules->titles))], 'body.*' => ['nullable', 'string', "max:{$rules->longest}"],
             'closed' => ['boolean'], 'open' => ['boolean'], 'day' => ['nullable', 'date_format:Y-m-d'], 'late' => ['nullable', 'string', 'max:300'], 'why' => ['nullable', 'string', 'max:300'], 'key' => ['nullable', 'uuid'],
+            // A draft of the computer that went into it, and the doctor who has to sign too.
+            'help' => ['nullable', 'uuid'], 'doctor' => ['nullable', 'uuid'], 'question' => ['nullable', 'string', 'max:500'], 'urgent' => ['boolean'],
         ];
     }
 

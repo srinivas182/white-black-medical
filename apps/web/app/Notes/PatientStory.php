@@ -14,6 +14,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Diary\VisitState;
+use App\NoteHelp\HelpReport;
 use App\Patients\Patient;
 use App\Queue\Place;
 use App\Scripts\ScriptReport;
@@ -28,7 +29,7 @@ final readonly class PatientStory
 {
     public const int MOST = 200;
 
-    public function __construct(private StoryLines $lines, private NoteReport $notes, private CareBook $care, private FormReader $forms, private WarningLevels $levels, private ActivityLog $log, private ScriptReport $scripts) {}
+    public function __construct(private StoryLines $lines, private NoteReport $notes, private CareBook $care, private FormReader $forms, private WarningLevels $levels, private ActivityLog $log, private ScriptReport $scripts, private HelpReport $help) {}
 
     /** @return array<string, mixed> */
     public function page(Patient $patient, Centre $centre, string $name, StaffMember $me): array
@@ -50,6 +51,7 @@ final readonly class PatientStory
             'levels' => ['on' => ($yes = $this->levels->approval()) !== null, 'test' => $yes['test'] ?? false, 'words' => $this->levels->levels['words']],
             'draft' => $draft === null ? null : ['body' => (object) $draft->body, 'at' => $this->lines->here($draft->updated_at, $centre)],
             'closedFirst' => in_array('counsellor-psychologist-or-social-worker', $me->roles, true),
+            ...$this->help->onStory($patient, $centre, $me),
             'entries' => $this->entries($patient, $centre, $name, $me),
         ];
     }

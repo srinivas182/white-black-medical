@@ -35,7 +35,7 @@ function Line({ e, who, paperAt, actions }: { e: Entry; who?: string; paperAt: s
     if (e.kind === 'vitals' && e.values) more = <><dl className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">{values.map((v) => <div key={v.key} className="flex justify-between gap-3 border-b border-line pb-1"><dt className="text-mute">{v.title}</dt><dd className="font-semibold tabular-nums">{v.text}</dd></div>)}</dl>{all.length > 3 && <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-expanded={open} aria-label={`${open ? 'Fewer' : 'All'} values of ${when(e.at)}`} onClick={() => setOpen(!open)}>{open ? 'Show fewer' : `Show all ${all.length} values`}</Button>}</>;
     if (e.kind === 'treatment' && e.items.length) more = <p className="mt-1">Used: {e.items.map((i) => `${i.count} × ${i.name}${i.batch ? `, batch ${i.batch}` : ''}`).join('; ')}</p>;
     if (e.kind === 'visit' && e.text) more = <p className="mt-1">{who ? 'You' : 'The patient'} told the doctor: {e.text}</p>;
-    if (e.kind === 'note') more = e.note?.locked ? <p className="mt-1">A private note. Only {e.by} can read it.</p> : <Parts parts={e.parts ?? []} />;
+    if (e.kind === 'note') more = e.note?.locked ? <p className="mt-1">A private note. Only {e.by} can read it.</p> : <><Parts parts={e.parts ?? []} />{e.helped && <p className="mt-1.5 text-mute">A computer wrote the first draft. {e.by} checked and signed it.</p>}</>;
     if (e.kind === 'medicine') more = <p className="mt-1">{[e.text, e.ended ? `Stopped on ${day(e.ended)}` : who ? 'You take it now' : 'Taken now'].filter(Boolean).join('. ')}</p>;
     if (e.kind === 'script') more = <p className="mt-1 break-words">{e.text}.{e.ended && ` Stopped on ${day(e.ended)}.`}</p>;
     return (

@@ -29,6 +29,7 @@
   { "key": "update_news", "title": "News about an update", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Black and White Medicals: there is news about an update. {news} Open it here: {link}" },
   { "key": "online_now", "title": "A patient waits online now", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: you are available now, and a patient has come in. Please open the room: {link}" },
   { "key": "now_missed", "title": "Nobody came to the online visit", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we are sorry, nobody could come to your online visit. You pay nothing for it. Book another time here, or call us: {link}" },
+  { "key": "note_asked", "title": "A note waits for the signature of a doctor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague needs you for a patient now. Please open it: {link}" },
   { "key": "safety_notice", "title": "Safety notice", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a safety notice for you, number {number}. Please open it today: {link}" },
   { "key": "paper_ends", "title": "Paper of a person or the centre ends", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a licence or certificate ends on {day}. See which one, and add the new one: {link}" },
   { "key": "online_ready", "own": true, "title": "Online visit begins soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your online visit is today at {time}. Open the waiting room here: {link}" },
