@@ -1,6 +1,6 @@
 import { visitSteps, type Health, type VisitState } from '@bwm/domain/visit';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Phone, ReceiptText, Send } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Phone, ReceiptText, Send, Video } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
@@ -34,6 +34,7 @@ export default function Visit({ visit: v, form: told, mayBook, ...frame }: Centr
                 </div>
                 {order.includes(v.state) && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={order.indexOf(v.state)} /></div>}
             </section>
+            {v.video && frame.can.online && v.state !== 'cancelled' && <section data-area="money" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Online visit</b><span className="block">The patient is at home. Waiting room, call and chat are in the online room.</span></span><Button icon={Video} className="max-sm:w-full" onClick={() => router.visit(frame.can.notes ? `/centre/visits/${v.id}/online` : '/centre/online')}>{frame.can.notes ? 'Open the online room' : 'Online visits'}</Button></section>}
             {v.unchecked && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Check who this is</b><span className="block">{v.patient} booked online. Nobody has looked at an ID yet.</span></span><Button icon={IdCard} className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${v.patientId}`)}>Check now</Button></section>}
             {told.filled && <Card title="Written by the patient" note={told.health ? 'Before the visit. Ask again before you rely on it.' : undefined} className="mt-4">{told.health ? <HealthLines health={told.health} /> : <p>The form is filled in. The doctor or nurse can read it.</p>}</Card>}
             {v.couldTake.length > 0 && (

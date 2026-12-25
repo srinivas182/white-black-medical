@@ -1,6 +1,6 @@
 [
   { "key": "solo-gp", "title": "Solo GP", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary"], "price": 49900 },
-  { "key": "centre", "title": "Medical centre", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary", "online", "queue"], "price": 69900 },
+  { "key": "centre", "title": "Medical centre", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary", "online", "queue", "video"], "price": 69900 },
   { "key": "diagnostics", "title": "Laboratory and imaging", "groups": ["centre", "laboratory"], "per": "site", "modules": ["diary", "online", "queue"], "price": 299900 },
-  { "key": "hospital", "title": "Hospital", "groups": ["centre", "care-team", "laboratory", "hospital"], "per": "bed", "modules": ["diary", "online", "queue"], "price": 24900 }
+  { "key": "hospital", "title": "Hospital", "groups": ["centre", "care-team", "laboratory", "hospital"], "per": "bed", "modules": ["diary", "online", "queue", "video"], "price": 24900 }
 ]

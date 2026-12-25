@@ -30,6 +30,9 @@ enum Ability
     /** The story of a patient with the notes. */
     case ReadNotes;
     case WriteNotes;
+    case SeeOnline;
+    /** Opens the room of an online visit: chat, photos and call. */
+    case HoldOnline;
     case SeeQueue;
     case ConnectScreens;
     case SeeMessages;
@@ -62,6 +65,7 @@ enum Ability
         return match ($this) {
             self::SeeDiary, self::BookVisits, self::PlanDiary, self::ReadVisitForms => 'diary',
             self::SeeQueue, self::ConnectScreens => 'queue',
+            self::SeeOnline, self::HoldOnline => 'video',
             default => null,
         };
     }
@@ -79,11 +83,11 @@ enum Ability
             self::SeeAllDrawers, self::SeeIncome, self::KeepSafe, self::PayOrders => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
-            self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
+            self::SeeDiary, self::BookVisits, self::SeeQueue, self::SeeOnline => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
             self::ReadVisitForms, self::GiveCare => self::CARE,
             // A community health worker sees vitals and treatment, not what a doctor or counsellor thinks.
-            self::ReadNotes, self::WriteNotes => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::ReadNotes, self::WriteNotes, self::HoldOnline => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],

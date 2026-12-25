@@ -1,0 +1,31 @@
+{
+  "opensMinutes": 30,
+  "closesHours": 2,
+  "mostPictures": 10,
+  "mostLines": 200,
+  "version": 1,
+  "points": [
+    { "title": "You are not in the same room", "text": "The doctor cannot touch or examine you. If that is needed, you come in." },
+    { "title": "You can say no", "text": "You can stop at any time and come to the centre instead. Nobody is cross." },
+    { "title": "Nothing is recorded", "text": "We keep no video and no sound. What you write and the photos you send stay in your file." },
+    { "title": "Only your care team", "text": "The company that carries the call cannot see or hear it. Look who is near you before you talk." },
+    { "title": "The internet can fail", "text": "Then the picture goes off first. If nothing works, the doctor calls your phone." }
+  ],
+  "wants": {
+    "video": { "title": "Video", "note": "See each other. Needs the most data, best on Wi-Fi" },
+    "voice": { "title": "Voice", "note": "Like a phone call. Needs little data" },
+    "chat": { "title": "Only write", "note": "Messages and photos. Needs the least data" }
+  },
+  "knows": {
+    "id": "I saw the ID, and the photo is this person",
+    "known": "I know this person",
+    "asked": "I asked for name, birth date and address, and it fits"
+  },
+  "ways": { "video": "Video", "voice": "Voice", "chat": "Chat", "phone": "Phone" },
+  "ends": {
+    "enough": { "title": "Online was enough", "note": "The visit is done" },
+    "come": { "title": "Has to come in", "note": "Cannot be judged from far away" },
+    "help": { "title": "Sent to emergency", "note": "Help is on the way, or the person goes now" },
+    "broken": { "title": "The line did not work", "note": "Nothing was decided" }
+  }
+}

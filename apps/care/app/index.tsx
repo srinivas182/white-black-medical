@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, Package, ReceiptText, ShieldAlert, ShieldCheck, Store, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
+import { ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -33,6 +33,7 @@ export default function MyDay() {
                     ? { area: 'money', icon: Package, value: home.centre.package, label: 'Package' }
                     : { area: 'money', icon: CalendarDays, value: String(home.visitsToday), label: 'Visits today', note: 'In the diary' },
             ]} />
+            {home.can.online && (home.online ? <Card title={home.online === 1 ? 'One patient waits online' : `${home.online} patients wait online`}><Button icon={Video} label="Open online visits" onPress={() => router.push('/online')} /></Card> : <Button quiet icon={Video} label="Online visits" onPress={() => router.push('/online')} />)}
             {!!home.safety && <Card title={home.safety === 1 ? 'One thing waits under Safety' : `${home.safety} things wait under Safety`}><Button icon={ShieldAlert} label="Open Safety" onPress={() => router.push('/safety')} /></Card>}
             {!!home.drafts?.length && <Card title={home.drafts.length === 1 ? 'One note is not signed' : `${home.drafts.length} notes are not signed`} note="Only you see them.">{home.drafts.map((d) => <Button key={d.patient} quiet icon={NotebookPen} label={`${d.name}, ${d.at}`} onPress={() => router.push({ pathname: '/story', params: { patient: d.patient } })} />)}</Card>}
             {home.week && <Card title="Steps per day" note="Sign-ins and changes, last 7 days"><Columns labels={home.week.labels} values={home.week.values} name="steps" /></Card>}

@@ -153,3 +153,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 147 | The backup is empty or broken and nobody knows | The rows are counted when it is made and again after the restore. HQ sees red without a good test in 31 days | Built, tested, also with a spoiled backup |
 | 148 | The account that makes the backup reads all centres | It can only read, and its password is not given to the website process on the live server | Partly: this has to be done with the hosting |
 | 149 | A doctor works with a registration that has ended | Reminders 60, 30 and 7 days before, then red | Built, tested. The date is typed by a person, we do not ask the HPCSA |
+| 150 | A stranger comes into a call | Nobody gets in before the doctor opens the room, and only the account of the patient and the care team can ask for a ticket. It works for 5 minutes, for one side of one room | Built, tested |
+| 151 | The company that carries the call listens or records | Picture and sound are locked on the phone and opened on the other side. The service gets a number, never a name | Built. Tested with a real server in our checks. It is as safe as the browsers of both sides |
+| 152 | A child or a partner hears the visit | The page says: look who is near you. After the visit the chat of somebody with own secrets is closed on the phone | Partly: nobody can see who is in the room |
+| 153 | Somebody else sits in front of the camera | The doctor has to say how the person was known, or the visit cannot be finished | Built, tested. The doctor can tap the wrong one |
+| 154 | An emergency, and nobody knows where the person is | The place is asked before each visit and stands next to the picture. The emergency numbers are always on top | Built, tested. The person can type a wrong place |
+| 155 | The line breaks in the middle of something important | Pictures go off first, then the chat and the phone are offered. The number stands there from the start | Built, tested with a weak line that we played |
+| 156 | The link from the app is copied | It works once, for two minutes, and opens this one call only: no file and no chat | Built, tested |
+| 157 | A page of ours is misused to open camera or microphone | Both are shut on all pages, except the three with a call | Built, tested |
+| 158 | Photos of a body come into wrong hands | Drawn again without place and time, locked, on the disk of papers, only for the care team and this patient | Built, tested |
+| 159 | The doctor says "online was enough" too fast | Each end is counted, and the owner sees how many had to come in | Partly: numbers do not say who was right |

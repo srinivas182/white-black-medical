@@ -29,7 +29,7 @@ trait HandlesConnections
     {
         $connection = $connections->own($kind) ?? abort(404);
 
-        if ($kind === 'online') {
+        if (in_array($kind, ['online', 'call'], true)) {
             return [$connection, $connections->test($connection, null)];
         }
 

@@ -3,7 +3,7 @@ import { ink } from '@bwm/design';
 import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, visitStates, type Health } from '@bwm/domain/visit';
 import { Button, Card, Field, Panel, Screen, shortDay, T, useLoad, useSession } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, DoorOpen, Pencil } from '@bwm/mobile/icons';
+import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, DoorOpen, Pencil, Video } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -67,6 +67,7 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
                         {v.mayChange && !cancelling && <Button quiet icon={Ban} label="Cancel" onPress={() => setCancelling(true)} />}
                         {!v.ahead && <Button icon={CalendarPlus} label="Book again" onPress={() => router.push({ pathname: '/book', params: { centre: v.centreId } })} />}
                     </Panel>
+                    {v.video && v.state !== 'cancelled' && v.state !== 'missed' && <Card title="You stay at home" note="This visit is online: video, voice, or only writing. You choose."><Button icon={Video} label={v.state === 'done' ? 'Read what was written' : 'Go to the online waiting room'} onPress={() => router.push({ pathname: '/online', params: { link, id } })} /></Card>}
                     {v.queue && <InQueue place={v.queue} look={again} />}
                     {v.checkIn && v.checkIn !== 'now' && <Card title={checkInWords[v.checkIn]}>{null}</Card>}
                     {v.checkIn === 'now' && (
@@ -82,7 +83,7 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
                             <Button quiet label="Keep it" onPress={() => setCancelling(false)} />
                         </Card>
                     )}
-                    {!v.checked && v.ahead && <Card title="Bring your ID" note="The desk looks at it once. After that you can book more visits." >{null}</Card>}
+                    {!v.checked && v.ahead && !v.video && <Card title="Bring your ID" note="The desk looks at it once. After that you can book more visits." >{null}</Card>}
                     {(v.mayFill || v.health) && (
                         <Card title="Before the visit" note="Only the doctor and nurse read this, not the desk.">
                             {writing ? (

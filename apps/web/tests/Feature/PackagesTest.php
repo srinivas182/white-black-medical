@@ -71,7 +71,7 @@ it('lets the owner buy and stop, and the practice manager only ask', function ()
     $this->travelTo(new DateTimeImmutable('2027-02-01 09:00', new DateTimeZone('Africa/Johannesburg')));
     ($this->owner)()->get('/centre/package')->assertInertia(fn (AssertableInertia $p) => $p->where('modules.2.state', 'closed'));
     // What is not built yet, or is there already, cannot be bought.
-    ($this->owner)()->post('/centre/package/video/buy')->assertSessionHas('message.text', 'This module cannot be sold yet.');
+    ($this->owner)()->post('/centre/package/claims/buy')->assertSessionHas('message.text', 'This module cannot be sold yet.');
     ($this->owner)()->post('/centre/package/diary/buy')->assertSessionHas('message.text', 'Your package has this already.');
 });
 
@@ -188,7 +188,7 @@ it('gives thirty days of notice before a new price', function (): void {
     ($this->price)('package:solo-gp', '700', '2027-02-01')->assertSessionHas('message.text', 'Choose 9 Feb 2027 or later, so centres hear of it in time.');
     ($this->price)('package:solo-gp', '700', '2027-03-01')->assertSessionHas('message.kind', 'done');
     ($this->hq)()->get('/hq/packages')->assertInertia(fn (AssertableInertia $p) => $p->where('packages.0.price.cents', 60000)->where('packages.0.price.next.cents', 70000));
-    ($this->price)('module:video', '10', '2027-03-01')->assertSessionHas('message.kind', 'stopped');
+    ($this->price)('module:claims', '10', '2027-03-01')->assertSessionHas('message.kind', 'stopped');
     ($this->price)('package:solo-gp', 'abc', '2027-03-01')->assertSessionHasErrors('price');
 });
 

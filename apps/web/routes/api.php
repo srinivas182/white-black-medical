@@ -25,6 +25,8 @@ use App\Http\Controllers\Api\SignInController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
+use App\Http\Controllers\Centre\RoomController as CentreRooms;
+use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\KnowThePerson;
@@ -62,6 +64,16 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                 Route::post('/cancel', [VisitsController::class, 'cancel']);
                 Route::put('/form', [VisitsController::class, 'fill']);
                 Route::post('/arrive', [VisitsController::class, 'arrive'])->middleware('throttle:connect');
+                Route::whereUuid('line')->prefix('/online')->middleware('throttle:room')->group(function (): void {
+                    Route::get('/now', [PatientRoomAnswers::class, 'now']);
+                    Route::post('/agree', [PatientRoomAnswers::class, 'agree']);
+                    Route::post('/lines', [PatientRoomAnswers::class, 'say']);
+                    Route::get('/lines/{line}', [PatientRoomAnswers::class, 'picture']);
+                    Route::post('/ticket', [PatientRoomAnswers::class, 'ticket']);
+                    Route::post('/dropped', [PatientRoomAnswers::class, 'dropped']);
+                    Route::post('/notes', [PatientRoomAnswers::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
+                    Route::post('/door', [PatientRoomAnswers::class, 'door']);
+                });
             });
             Route::get('/me/privacy', [PrivacyController::class, 'index']);
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
@@ -108,6 +120,19 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::put('/visits/{visit}', [DiaryController::class, 'update'])->whereUuid('visit');
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
+            Route::get('/online', [CentreRooms::class, 'list']);
+            Route::whereUuid(['visit', 'line'])->prefix('/visits/{visit}/online')->middleware('throttle:room')->group(function (): void {
+                Route::get('/now', [CentreRooms::class, 'now']);
+                Route::post('/admit', [CentreRooms::class, 'admit']);
+                Route::post('/finish', [CentreRooms::class, 'finish']);
+                Route::post('/invite', [CentreRooms::class, 'invite']);
+                Route::post('/lines', [CentreRooms::class, 'say']);
+                Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/ticket', [CentreRooms::class, 'ticket']);
+                Route::post('/dropped', [CentreRooms::class, 'dropped']);
+                Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
+                Route::post('/door', [CentreRooms::class, 'door']);
+            });
             Route::get('/queue', [QueueController::class, 'index']);
             Route::post('/queue/{place}/call', [QueueController::class, 'call'])->whereUuid('place');
             Route::post('/queue/{place}/again', [QueueController::class, 'again'])->whereUuid('place');

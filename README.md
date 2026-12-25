@@ -28,6 +28,9 @@ The server tests need a second database, `bwm_test`: run `roles.sql` again with 
 
 The backup tests need `pg_dump` and `pg_restore` of the same version as the database, or a newer one. More in `docs/safety/backup.md`.
 
+## Calls
+Test systems have a "Test service" for calls: straight from browser to browser, on one network. For a real one run `docker run --rm --network host livekit/livekit-server --dev` and connect it under Settings with `ws://localhost:7880`, `devkey` and `secret`. `php artisan demo:centre 0821234567 "My centre" --call=0834567890` makes an online visit that begins now.
+
 ## Folders
 | Folder | What |
 |---|---|

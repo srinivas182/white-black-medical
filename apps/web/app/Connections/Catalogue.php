@@ -6,8 +6,10 @@ namespace App\Connections;
 
 use App\Connections\Services\BulkSms;
 use App\Connections\Services\Clickatell;
+use App\Connections\Services\LiveKit;
 use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
+use App\Connections\Services\TestCalls;
 use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestService;
 use App\Connections\Services\WhatsAppCloud;
@@ -65,6 +67,15 @@ final class Catalogue
         return match (true) {
             $key === 'test' && $this->demo => app(TestPayments::class),
             $key === 'paystack' => app(Paystack::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    public function calls(string $key): CallService
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => app(TestCalls::class),
+            $key === 'livekit' => app(LiveKit::class),
             default => throw new Refusal('This service cannot be connected.'),
         };
     }
