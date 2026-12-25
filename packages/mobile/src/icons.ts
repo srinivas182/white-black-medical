@@ -8,6 +8,7 @@ export { default as Baby } from 'lucide-react-native/icons/baby';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Building2 } from 'lucide-react-native/icons/building-complex';
 export { default as Ban } from 'lucide-react-native/icons/ban';
+export { default as CircleOff } from 'lucide-react-native/icons/circle-off';
 export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-check';
 export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock';
 export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';

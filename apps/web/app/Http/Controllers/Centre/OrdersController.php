@@ -11,6 +11,7 @@ use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
 use App\Buying\OrderReturn;
 use App\Buying\OrderRules;
+use App\Buying\ReturnDesk;
 use App\Buying\Returns;
 use App\Delivery\Delivery;
 use App\Delivery\DeliveryReport;
@@ -81,6 +82,14 @@ final class OrdersController extends CentreController
     public function certificate(Request $request, string $order, string $job, DeliveryReport $report): Response
     {
         return Inertia::render('Certificate', ['c' => $report->certificate($this->machine($request, $order, $job)), 'side' => 'centre']);
+    }
+
+    /** The state in which the goods left the centre. */
+    public function goodsPhoto(Request $request, string $order, string $return, Proofs $proofs): File
+    {
+        $back = $this->order($request, $order)->returns()->where('taken_photo', true)->findOrFail($return);
+
+        return DeliveriesController::picture($proofs->readAt(ReturnDesk::photo($back)));
     }
 
     public function machinePhoto(Request $request, string $order, string $job, Proofs $proofs): File

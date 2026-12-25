@@ -18,6 +18,8 @@
     "./delivery": "./src/delivery.ts",
     "./way": "./src/way.ts",
     "./talk": "./src/talk.ts",
+    "./machines": "./src/machines.ts",
+    "./quotes": "./src/quotes.ts",
     "./shelf": "./src/shelf.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

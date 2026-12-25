@@ -270,3 +270,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 264 | A doctor alone gives a controlled medicine without a second look | Only when nobody else works there, with a reason in the book | Built, tested |
 | 265 | The owner reads which patient got which medicine | Names only for people who give care or medicine | Built, tested |
 | 266 | The dispensing fee is too high | Not calculated. The page and the plan say so | **Open** |
+| 267 | A broken machine is used, because only the manager may close it | Everybody who gives care stops it at once, on the phone too | Built, tested. Who does not look at the list can still use it. A note on the machine is needed |
+| 268 | A centre opens a machine again that a technician called unsafe | Closed until a new visit is written down. Also after the work was planned again or cancelled | Built, tested. A false visit can be typed, with the name of the person beside it |
+| 269 | X-ray machine is used without a test | A word is not enough, a visit has to be written down. Never lent or carried away in the app | Partly: we do not see the paper of the inspection body |
+| 270 | Patient data leaves with a machine | A repair away, a loan going back and a sale stop until somebody saw that it was deleted | Built, tested. We cannot look into the machine |
+| 271 | Blood on a machine that goes to a workshop | It has to be clean, asked before it is taken | Built, tested. A word, not a proof |
+| 272 | The wrong machine is repaired or lent | The number on the plate has to fit. Without internet it goes on with a mark for the office | Built, tested |
+| 273 | Two sides argue who broke a loan machine | State, photo, name and code, out and back. Terms and value as on the day of the yes | Built, tested. A lawyer has to read the terms |
+| 274 | A price rises after the yes | The yes counts for one version and one total | Built, tested |
+| 275 | A sales agent sells too cheap, or reads orders and accounts | Limit per product, head office says yes. Closed pages by role on the server | Built, tested |
+| 276 | The person who asked inside the centre is known to the vendor | Never sent. In quotes the name and phone at the door only after the order | Built, tested. In a repair the vendor needs the person at the door |
+| 277 | The returns officer says that money went back, and it did not | Only the person with the bank says it. The centre checks, HQ decides | Built, tested. In a company of one nobody checks inside |
+| 278 | Opened or warm goods are sold again | Never back on the shelf by the program | Built, tested. A person can still count them in by hand |
+| 279 | A step from a phone without internet is sent twice | Each step has a key and counts once | Built, tested |
+| 280 | A service date is forgotten | 30 and 7 days before and on the day, and first on the page Machines | Built, tested. A machine that nobody wrote down is not known |
+| 281 | Vendors agree on prices with each other | Nobody hears who else was asked | Partly: they can talk outside |

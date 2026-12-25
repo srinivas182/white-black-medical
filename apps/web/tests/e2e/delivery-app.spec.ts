@@ -127,7 +127,7 @@ test('delivery app: pick with a scan, load, hand over with and without internet,
 
     // The machine
     await page.getByRole('tab', { name: 'Machines' }).click();
-    await page.getByRole('button', { name: /^Steriliser 18 litres/ }).click();
+    await page.getByRole('button', { name: /^Set up: Steriliser 18 litres/ }).click();
     const sent = (await page.getByText(/^We sent number/).innerText()).replace('We sent number ', '');
     await page.getByLabel('Serial number on the machine').fill(sent);
     await press(page, 'It is safe and works');
@@ -156,4 +156,54 @@ test('delivery app: closed for somebody without work there', async ({ page }) =>
     await signIn(page, number());
     await expect(page.getByText('No work here yet')).toBeVisible();
     await shot(page, 'nobody');
+});
+
+/** A photo from the phone. The browser asks for a file instead. */
+async function photo(page: Page, label: string) {
+    const choosing = page.waitForEvent('filechooser');
+    await press(page, label);
+    await (await choosing).setFiles('resources/demo/shop/autoclave.jpg');
+    await expect(page.getByLabel('Your photo')).toBeVisible();
+}
+
+const pick = (page: Page, name: string) => page.getByRole('radio', { name, exact: true }).or(page.getByRole('button', { name, exact: true })).click();
+
+test('delivery app: bring a loan machine, take the broken one to the workshop', async ({ page }) => {
+    test.setTimeout(240_000);
+    const [owner, seller, manager, crew] = [number(), number(), number(), number()];
+    artisan('demo:centre', owner, 'Loan Clinic');
+    artisan('demo:shop', seller, 'Loan Supplies', `--branches=${manager}`, `--crew=${crew}`, `--centre=${owner}`, '--after');
+    const code = (what: 'Loan' | 'ServiceJob', key: string) => php(`$c = App\\Delivery\\CrewMember::query()->where('account_id', App\\Identity\\Account::forPhone(App\\Identity\\Phone::from('${crew}'))->id)->sole(); echo App\\Service\\${what}::query()->where('${key}', $c->id)->whereNotNull('code')->sole()->code;`);
+    await signIn(page, crew);
+    await page.getByRole('tab', { name: 'Fetch' }).click();
+    await expect(page.getByText('1 way to go')).toBeVisible();
+    await shot(page, 'errands');
+    await page.getByRole('button', { name: /^Bring a loan machine: Steriliser 12 litres/ }).click();
+    await page.getByLabel('Serial number on the machine').fill('LN-999');
+    await press(page, 'It stays here');
+    await expect(page.getByText('It has to be LN-201.', { exact: false })).toBeVisible();
+    await page.getByLabel('Serial number on the machine').fill('ln 201');
+    await pick(page, 'Clean and whole');
+    await press(page, 'It stays here');
+    await expect(page.getByText('Take a photo first')).toBeVisible();
+    await photo(page, 'Take a photo');
+    await page.getByLabel('Name of the person').fill('Nomsa Dlamini');
+    await page.getByLabel('Code of the centre').fill(code('Loan', 'crew_id'));
+    await shot(page, 'errand');
+    await press(page, 'It stays here');
+    await expect(page.getByText('Nothing to fetch')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Machines' }).click();
+    await page.getByRole('button', { name: /^Repair: Steriliser 23 litres/ }).click();
+    await page.getByLabel('Serial number on the machine').fill('VS-5530');
+    await pick(page, 'It goes to the workshop');
+    await page.getByLabel('What did you find?').fill('The board is dead');
+    await pick(page, 'Yes, it is clean');
+    await photo(page, 'Take a photo of the machine');
+    await page.getByLabel('Who gave it to you?').fill('Nomsa Dlamini');
+    await page.getByLabel('Code of the centre').fill(code('ServiceJob', 'technician_id'));
+    await shot(page, 'workshop');
+    await press(page, 'I take it with me');
+    await expect(page.getByRole('button', { name: /^Repair: Steriliser 23 litres/ })).toHaveCount(0);
+    expect(php(`echo App\\Service\\ServiceJob::query()->where('stage', 'away')->where('centre_name', 'Loan Clinic')->latest('number')->first()->proof;`)).toBe('code');
 });

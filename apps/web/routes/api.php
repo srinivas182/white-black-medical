@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
@@ -142,7 +143,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::middleware(EnterCrew::class.':technician')->group(function (): void {
                 Route::get('/jobs', [CrewController::class, 'jobs'])->name('jobs');
                 Route::post('/jobs/{job}/done', [CrewController::class, 'finish'])->name('job');
+                Route::post('/service/{job}/done', [CrewController::class, 'finishService'])->name('service');
             });
+            // Goods and loan machines, for drivers and technicians.
+            Route::get('/errands', [CrewController::class, 'errands'])->middleware(EnterCrew::class)->name('errands');
+            Route::post('/errands/{job}/done', [CrewController::class, 'finishErrand'])->middleware(EnterCrew::class)->name('errand');
         });
         Route::get('/places', [MeController::class, 'places']);
         Route::get('/second-step', [SecondStepController::class, 'show']);
@@ -168,6 +173,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::get('/machines', [MachinesController::class, 'list']);
+            Route::post('/machines/{machine}/out', [MachinesController::class, 'stopInApp'])->whereUuid('machine');
             Route::whereUuid(['give', 'pull', 'person'])->whereNumber('move')->prefix('/shelf')->group(function (): void {
                 Route::get('/', [ShelfController::class, 'boardInApp']);
                 Route::post('/book/{move}/second', [ShelfController::class, 'secondInApp']);

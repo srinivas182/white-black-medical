@@ -12,6 +12,8 @@ use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Prices\Money;
+use App\Quotes\Quote;
+use App\Quotes\QuoteLine;
 use App\Refusal;
 use App\Shop\Catalogue;
 use App\Shop\Product;
@@ -141,6 +143,28 @@ final readonly class BuyDesk
         return $this->order($request, $lines, $products, $way, $centre, $by, $late->id);
     }
 
+    /** A price that the vendor wrote for this centre. The limits count, and exactly the total on the screen. */
+    public function fromQuote(Quote $quote, string $way, int $expected, Centre $centre, StaffMember $by): Order
+    {
+        $said = $quote->current();
+        $products = $this->products(array_values($said->map(fn (QuoteLine $l): string => $l->product_id)->all()));
+        $lines = array_values($said->map(fn (QuoteLine $l): array => ['product' => $l->product_id, 'name' => $l->name, 'amount' => $l->amount, 'price' => $l->price_cents])->all());
+
+        if ($quote->total_cents !== $expected) {
+            throw new Refusal('The price has changed. Look at it again before you say yes.');
+        }
+
+        if (! $this->mayApprove($by, $expected)) {
+            throw new Refusal('This is above your limit. The owner has to say yes.');
+        }
+
+        $request = BuyRequest::create(['asked_by' => $quote->asked_by, 'why' => "Price {$quote->number}: {$quote->need}", 'delivery' => $quote->delivery, 'lines' => $lines]);
+        $request->update(['state' => 'approved', 'answered_by' => $by->id, 'answered_at' => now()]);
+        $this->log->centre($by, 'buy.approved', ['total' => Money::text($expected)]);
+
+        return $this->order($request, $lines, $products, $way, $centre, $by, null, $quote);
+    }
+
     public function refuse(BuyRequest $request, string $reason, StaffMember $by): void
     {
         $request = $this->waiting($request);
@@ -183,8 +207,10 @@ final readonly class BuyDesk
      * @param  list<array{product: string, name: string, amount: int, price: int}>  $lines
      * @param  Collection<string, Product>  $products
      */
-    private function order(BuyRequest $request, array $lines, Collection $products, string $way, Centre $centre, StaffMember $by, ?string $replaces = null): Order
+    private function order(BuyRequest $request, array $lines, Collection $products, string $way, Centre $centre, StaffMember $by, ?string $replaces = null, ?Quote $quote = null): Order
     {
+        // In the store the price of now counts. In a quote it is the one that the vendor promised.
+        $price = fn (array $l): int => $quote === null ? $products[$l['product']]->price_cents : $l['price'];
         $goods = collect($lines)->map(fn (array $l): Product => $products[$l['product']]);
         $vendor = $goods->firstOrFail()->vendor;
 
@@ -193,17 +219,17 @@ final readonly class BuyDesk
         }
 
         $country = Country::of($vendor->country);
-        $total = array_sum(array_map(fn (array $l): int => $l['amount'] * $products[$l['product']]->price_cents, $lines));
+        $total = array_sum(array_map(fn (array $l): int => $l['amount'] * $price($l), $lines));
         $order = Order::create([
             'for_centre_id' => $centre->id, 'vendor_id' => $vendor->id, 'request_id' => $request->id, 'centre_name' => $this->looks->of($centre)->name(), 'delivery' => $request->delivery, 'total_cents' => $total,
             'vat_cents' => $vendor->vat_number === null ? null : Money::vatInside($total, $country->vatRateOn($country->today()->toDateString())), 'pay_way' => $way, 'return_days' => $vendor->return_days, 'pay_days' => $vendor->pay_days,
-            'replaces_id' => $replaces, 'store_days' => (int) $goods->max('days'), 'answer_by' => $this->rules->workdayEnd($vendor->answer_days, $country),
+            'replaces_id' => $replaces, 'store_days' => $quote->days ?? (int) $goods->max('days'), 'answer_by' => $this->rules->workdayEnd($vendor->answer_days, $country),
         ])->refresh();
 
         foreach ($lines as $l) {
             $p = $products[$l['product']];
             $face = $p->shown ?? $p->wanted;
-            OrderLine::create(['order_id' => $order->id, 'product_id' => $p->id, 'name' => $face['name'], 'unit' => $face['unit'], 'code' => $face['code'], 'price_cents' => $p->price_cents, 'amount' => $l['amount'], 'sterile' => $face['sterile'], 'warranty' => $face['warranty']]);
+            OrderLine::create(['order_id' => $order->id, 'product_id' => $p->id, 'name' => $face['name'], 'unit' => $face['unit'], 'code' => $face['code'], 'price_cents' => $price($l), 'amount' => $l['amount'], 'sterile' => $face['sterile'], 'warranty' => $face['warranty']]);
         }
 
         $this->talk->step($order, $by, 'ordered', 'ordered', ['total' => Money::text($total, $country->sign)]);

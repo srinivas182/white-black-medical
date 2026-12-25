@@ -35,6 +35,15 @@ final class VendorMember extends Model
     /** Sees one branch and nothing else of the vendor. */
     public const string BRANCH = 'distributor-or-branch-manager';
 
+    /** Writes quotes. Sees no orders, no money and no work of others. */
+    public const string SALES = 'sales-agent';
+
+    /** Goods that come back, repairs and loans. No bank account, no prices of the store. */
+    public const string RETURNS = 'returns-officer';
+
+    /** These hear of orders. */
+    public const array ORDERS = [self::ADMIN, self::STAFF, self::BRANCH];
+
     public const int INVITATION_DAYS = 7;
 
     protected $fillable = ['vendor_id', 'account_id', 'name', 'phone', 'role', 'status', 'invited_at', 'branch_id'];

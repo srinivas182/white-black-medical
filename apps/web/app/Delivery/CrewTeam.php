@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Delivery;
 
+use App\Buying\OrderReturn;
 use App\Identity\Account;
 use App\Identity\Phone;
 use App\Messages\Messenger;
 use App\Refusal;
+use App\Service\Loan;
+use App\Service\ServiceJob;
 use App\Shop\Branch;
 use App\Shop\Vendor;
 use App\Shop\VendorLog;
@@ -50,6 +53,9 @@ final readonly class CrewTeam
         Delivery::query()->where('driver_id', $crew->id)->whereIn('stage', ['pick', 'packed', 'loaded', 'back'])->update(['driver_id' => null, 'stage' => DB::raw("case stage when 'loaded' then 'packed' else stage end")]);
         Delivery::query()->where(['driver_id' => $crew->id, 'stage' => 'on_way'])->update(['problem' => 'The access of the driver was stopped on the way']);
         SetupJob::query()->where('technician_id', $crew->id)->whereIn('stage', ['planned', 'unsafe'])->update(['technician_id' => null]);
+        ServiceJob::query()->where(['technician_id' => $crew->id, 'stage' => 'planned'])->update(['technician_id' => null, 'day' => null, 'code' => null]);
+        Loan::query()->where('crew_id', $crew->id)->update(['crew_id' => null, 'day' => null, 'code' => null]);
+        OrderReturn::query()->where('collector_id', $crew->id)->whereNull('taken_at')->update(['collector_id' => null, 'day' => null, 'code' => null]);
         $this->log->add($crew->vendor_id, $by, 'team.stopped', ['person' => $crew->name]);
     }
 }

@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Ban, Banknote, Check, ClipboardList, CornerUpRight, Search, Send, Truck, Warehouse, X } from 'lucide-react';
 import { useState } from 'react';
 import { MachineCards, TripCard } from '@/kit/delivery';
+import { Settle } from '@/kit/goods';
 import { day, money } from '@/kit/money';
 import { OrderEvents, OrderGoods, OrderHead, OrderPlace, ReturnCard, SayWhy } from '@/kit/order';
 import { Button, Card, Field } from '@/kit/ui';
@@ -70,9 +71,10 @@ export default function Order({ order: o, ...frame }: VendorFrame & { order: Fil
     const [title, text] = words(o);
     const back = (r: ReturnFile) => (open === `yes-${r.id}` ? <SayWhy label="How does it come back?" hint="For example: we collect it on Tuesday" button="We take it back" icon={Check} busy={busy} error={error} onSend={(w) => post(`back/${r.id}/answer`, { yes: true, words: w })} onBack={() => setOpen('')} />
         : open === `no-${r.id}` ? <SayWhy label="Why not?" hint="The centre can ask us to decide" button="Say no" icon={X} busy={busy} error={error} onSend={(w) => post(`back/${r.id}/answer`, { yes: false, words: w })} onBack={() => setOpen('')} />
+            : open === `out-${r.id}` ? <Settle path={`/vendor/orders/${o.id}/back/${r.id}/settle`} money={r.wants === 'money'} words={r.off ? 'We took it off the invoice' : r.wants === 'new' ? 'New goods are out' : 'We sent the money back'} onBack={() => setOpen('')} />
             : (r.may.answer || r.may.settle || r.may.noMoney) && <div className="flex flex-wrap gap-2.5 max-sm:*:w-full">
                 {r.may.answer && <Button icon={Check} onClick={() => setOpen(`yes-${r.id}`)}>We take it back</Button>}
-                {r.may.settle && <Button icon={Check} disabled={busy} onClick={() => post(`back/${r.id}/settle`)}>{r.off ? 'We took it off the invoice' : r.wants === 'new' ? 'New goods are out' : 'We sent the money back'}</Button>}
+                {r.may.settle && <Button icon={Check} disabled={busy} onClick={() => (r.wants === 'money' ? setOpen(`out-${r.id}`) : post(`back/${r.id}/settle`))}>{r.off ? 'We took it off the invoice' : r.wants === 'new' ? 'New goods are out' : 'We sent the money back'}</Button>}
                 {(r.may.answer || r.may.noMoney) && <Button quiet icon={X} onClick={() => setOpen(`no-${r.id}`)}>{r.may.noMoney ? 'No money came' : 'We say no'}</Button>}
             </div>);
     return (
@@ -83,7 +85,7 @@ export default function Order({ order: o, ...frame }: VendorFrame & { order: Fil
             {open === 'pass' && <div className="mt-4"><SayWhy label="Why can this branch not?" hint="Only your company reads it" button="Pass it on" icon={CornerUpRight} busy={busy} error={error} onSend={(reason) => post('pass', { reason })} onBack={() => setOpen('')} /></div>}
             {o.may.accept && open !== 'pass' && (open === 'no' ? <div className="mt-4"><SayWhy label="Why can you not deliver?" hint="For example: sold out until May" button="Say no" icon={X} busy={busy} error={error} onSend={(reason) => post('refuse', { reason })} onBack={() => setOpen('')} /></div> : <Accept o={o} onNo={() => setOpen(head ? 'no' : 'pass')} />)}
             <Where o={o} busy={busy} head={head} onPass={() => { setError(undefined); setOpen('pass'); window.scrollTo(0, 0); }} onHand={(branch) => post('hand', { branch })} />
-            {o.returns.map((r) => <ReturnCard key={r.id} r={r}>{back(r)}</ReturnCard>)}
+            {o.returns.map((r) => <ReturnCard key={r.id} r={r} photo={head ? `/vendor/returns/${r.id}/photo` : ''}>{back(r)}</ReturnCard>)}
             {o.may.money && <Card area="money" title={o.pay === 'said' ? 'The centre says it has paid' : `${money(o.toPay)} to come`} note={o.way === 'delivery' ? payTitle(o.way) : `Look at your bank for BW${o.number}, ${money(o.toPay)}. Do not trust a photo of a payment.`} className="mt-4"><div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button icon={Banknote} quiet={o.pay !== 'said'} disabled={busy} onClick={() => post('money', { there: true })}>The money is there</Button>{o.pay === 'said' && <Button quiet icon={Search} disabled={busy} onClick={() => post('money', { there: false })}>We do not find it</Button>}</div></Card>}
             <TripCard o={o} side="vendor" />
             <MachineCards o={o} side="vendor" />

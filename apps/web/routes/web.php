@@ -15,6 +15,7 @@ use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LookController;
+use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
+use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\SafetyController as CentreSafety;
 use App\Http\Controllers\Centre\ScriptsController;
@@ -76,8 +78,11 @@ use App\Http\Controllers\Vendor\HelpController as VendorHelp;
 use App\Http\Controllers\Vendor\MoneyController as VendorMoneyController;
 use App\Http\Controllers\Vendor\OrdersController as VendorOrders;
 use App\Http\Controllers\Vendor\ProductsController;
+use App\Http\Controllers\Vendor\QuotesController as VendorQuotes;
 use App\Http\Controllers\Vendor\RecallsController;
+use App\Http\Controllers\Vendor\ReturnsController;
 use App\Http\Controllers\Vendor\SellController;
+use App\Http\Controllers\Vendor\ServiceController;
 use App\Http\Controllers\Vendor\ShopController;
 use App\Http\Middleware\CallPage;
 use App\Http\Middleware\CountForUpdates;
@@ -272,6 +277,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/store/orders', [CentreOrders::class, 'index'])->name('orders');
             Route::whereUuid(['order', 'return', 'offer'])->prefix('/store/orders/{order}')->group(function (): void {
                 Route::post('/not-here', [CentreOrders::class, 'notHere']);
+                Route::get('/back/{return}/photo', [CentreOrders::class, 'goodsPhoto']);
                 Route::get('/proof', [CentreOrders::class, 'proof']);
                 Route::get('/machines/{job}', [CentreOrders::class, 'certificate'])->whereUuid('job');
                 Route::get('/machines/{job}/photo', [CentreOrders::class, 'machinePhoto'])->whereUuid('job');
@@ -331,6 +337,40 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{step}/done', [WaysController::class, 'finish']);
                 Route::post('/{step}/skip', [WaysController::class, 'skip']);
                 Route::post('/{step}/back', [WaysController::class, 'back']);
+            });
+            Route::whereUuid(['machine', 'job', 'loan'])->whereIn('way', ['out', 'back'])->prefix('/machines')->group(function (): void {
+                Route::get('/', [MachinesController::class, 'index'])->name('machines');
+                Route::get('/new', [MachinesController::class, 'create']);
+                Route::post('/', [MachinesController::class, 'store']);
+                Route::post('/take-over', [MachinesController::class, 'takeOver']);
+                Route::get('/work/{job}', [MachinesController::class, 'paper'])->name('machine.paper');
+                Route::get('/work/{job}/photo', [MachinesController::class, 'photo']);
+
+                foreach (['yes', 'no', 'cancel', 'sign'] as $step) {
+                    Route::post("/work/{job}/{$step}", [MachinesController::class, $step]);
+                }
+
+                Route::post('/loans/{loan}/yes', [MachinesController::class, 'takeLoan']);
+                Route::post('/loans/{loan}/no', [MachinesController::class, 'noLoan']);
+                Route::post('/loans/{loan}/sign', [MachinesController::class, 'signLoan']);
+                Route::get('/loans/{loan}/{way}/photo', [MachinesController::class, 'loanPhoto']);
+                Route::get('/{machine}', [MachinesController::class, 'show'])->name('machine');
+                Route::get('/{machine}/edit', [MachinesController::class, 'edit']);
+                Route::put('/{machine}', [MachinesController::class, 'update']);
+                Route::post('/{machine}/out', [MachinesController::class, 'stop']);
+                Route::post('/{machine}/use', [MachinesController::class, 'work']);
+                Route::post('/{machine}/visit', [MachinesController::class, 'visited']);
+                Route::post('/{machine}/gone', [MachinesController::class, 'gone']);
+                Route::post('/{machine}/ask', [MachinesController::class, 'ask'])->middleware('throttle:30,1');
+            });
+            Route::whereUuid(['ask', 'quote'])->prefix('/quotes')->group(function (): void {
+                Route::get('/', [CentreQuotes::class, 'index'])->name('quotes');
+                Route::get('/new', [CentreQuotes::class, 'create']);
+                Route::post('/', [CentreQuotes::class, 'store'])->middleware('throttle:20,1');
+                Route::get('/{ask}', [CentreQuotes::class, 'show'])->name('quote');
+                Route::post('/one/{quote}/yes', [CentreQuotes::class, 'yes']);
+                Route::post('/one/{quote}/no', [CentreQuotes::class, 'no']);
+                Route::post('/one/{quote}/ask', [CentreQuotes::class, 'askForYes'])->middleware('throttle:20,1');
             });
             Route::whereUuid(['item', 'line', 'stock', 'script', 'give', 'pull', 'person'])->whereNumber('move')->prefix('/shelf')->group(function (): void {
                 Route::get('/', [ShelfController::class, 'index'])->name('shelf');
@@ -546,6 +586,39 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/machines/{job}/plan', [DeliveriesController::class, 'planJob'])->name('machine');
                 Route::get('/machines/{job}', [DeliveriesController::class, 'certificate'])->name('certificate');
                 Route::get('/machines/{job}/photo', [DeliveriesController::class, 'machinePhoto'])->name('machine.photo');
+            });
+            Route::get('/service', [ServiceController::class, 'index'])->name('service');
+            Route::whereUuid(['job', 'loan', 'own'])->whereIn('way', ['out', 'back'])->prefix('/service')->name('service.')->group(function (): void {
+                Route::post('/own', [ServiceController::class, 'addMachine'])->name('own');
+                Route::put('/own/{own}', [ServiceController::class, 'changeMachine'])->name('own.change');
+                Route::post('/loans/{loan}/plan', [ServiceController::class, 'planLoan'])->name('loan.plan');
+                Route::post('/loans/{loan}/longer', [ServiceController::class, 'longer'])->name('loan.longer');
+                Route::post('/loans/{loan}/end', [ServiceController::class, 'endLoan'])->name('loan.end');
+                Route::post('/loans/{loan}/lost', [ServiceController::class, 'lost'])->name('loan.lost');
+                Route::get('/loans/{loan}/{way}/photo', [ServiceController::class, 'loanPhoto'])->name('loan.photo');
+                Route::get('/{job}', [ServiceController::class, 'paper'])->name('paper');
+                Route::get('/{job}/photo', [ServiceController::class, 'photo'])->name('photo');
+
+                foreach (['price', 'refuse', 'plan', 'solved', 'offer'] as $step) {
+                    Route::post("/{job}/{$step}", [ServiceController::class, $step])->name($step);
+                }
+            });
+            Route::get('/returns', [ReturnsController::class, 'index'])->name('back');
+            Route::whereUuid('return')->prefix('/returns/{return}')->name('back.')->group(function (): void {
+                Route::get('/photo', [ReturnsController::class, 'photo'])->name('photo');
+
+                foreach (['answer', 'plan', 'here', 'look', 'settle'] as $step) {
+                    Route::post("/{$step}", [ReturnsController::class, $step])->name($step);
+                }
+            });
+            Route::get('/quotes', [VendorQuotes::class, 'index'])->name('quotes');
+            Route::put('/quotes/discount', [VendorQuotes::class, 'discount'])->name('quotes.discount');
+            Route::whereUuid('quote')->prefix('/quotes/{quote}')->name('quotes.')->group(function (): void {
+                Route::get('/', [VendorQuotes::class, 'show'])->name('show');
+
+                foreach (['answer', 'release', 'decline', 'give'] as $step) {
+                    Route::post("/{$step}", [VendorQuotes::class, $step])->name($step);
+                }
             });
             Route::get('/branches', [BranchesController::class, 'index'])->name('branches');
             Route::post('/branches', [BranchesController::class, 'store']);

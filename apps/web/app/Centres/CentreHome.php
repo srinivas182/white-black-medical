@@ -12,6 +12,8 @@ use App\Calls\OnlineReport;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Look\Looks;
+use App\Machines\MachineBook;
+use App\Machines\MachineReport;
 use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
 use App\Patients\Patient;
@@ -34,7 +36,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -44,7 +46,7 @@ final readonly class CentreHome
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'store' => $me->may(Ability::SeeStore)],
+            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore)],
             // Patients who want the rest of a package back. Null: no packages here.
             'owed' => $me->may(Ability::SeeBills) && $this->packages->known($centre) ? PatientPackage::query()->whereNotNull('asked_back_at')->whereNull('ended_at')->count() : null,
             // New functions that this centre has now.
@@ -57,6 +59,8 @@ final readonly class CentreHome
             'talks' => $me->may(Ability::ReadNotes) && $this->updates->has(TalkDesk::UPDATE, $centre) ? app(TalkReport::class)->waiting($me) : null,
             // What waits on the shelf of the centre. Null: not here.
             'shelf' => $me->may(Ability::SeeShelf) && $this->updates->has(ShelfBook::UPDATE, $centre) ? app(ShelfReport::class)->waiting($centre, $me) : null,
+            // Machines that need somebody. Null: not here.
+            'machines' => $me->may(Ability::SeeMachines) && $this->updates->has(MachineBook::UPDATE, $centre) ? app(MachineReport::class)->waiting($centre, $me) : null,
             // Patients in the online waiting room.
             'online' => $me->may(Ability::SeeOnline) ? $this->online->waiting() : 0,
         ];

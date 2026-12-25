@@ -1,5 +1,5 @@
 import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
-import { CircleUser, ListChecks, Sun, Truck, Wrench } from '@bwm/mobile/icons';
+import { CircleUser, ListChecks, Sun, Truck, Undo2, Wrench } from '@bwm/mobile/icons';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ function Inside() {
         ...(does('warehouse') && home.new ? [{ path: '/picks', also: ['/pick'], label: 'Pick', icon: ListChecks, area: 'store' } as const] : []),
         ...(does('driver') ? [{ path: '/route', also: ['/stop', '/load'], label: 'Route', icon: Truck, area: 'centres' } as const] : []),
         ...(does('technician') ? [{ path: '/jobs', also: ['/job'], label: 'Machines', icon: Wrench, area: 'money' } as const] : []),
+        ...(home.numbers.errands || (home.new && does('driver')) ? [{ path: '/errands', also: ['/errand'], label: 'Fetch', icon: Undo2, area: 'support' } as const] : []),
         { path: '/me', also: ['/help'], label: 'Me', icon: CircleUser, area: 'support' },
     ];
     return <Frame menu={menu}><Slot /></Frame>;

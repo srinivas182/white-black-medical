@@ -121,6 +121,8 @@ test('a centre compares and buys, the vendor delivers and is paid, and HQ is onl
 
     await vendor.reload();
     await vendor.getByRole('button', { name: 'We sent the money back' }).click();
+    await vendor.getByLabel(/^Number of your credit note/).fill('CN-12');
+    await vendor.getByRole('button', { name: 'We sent the money back' }).click();
     await expect(done(vendor)).toContainText('Good');
     await page.reload();
     await page.getByRole('button', { name: 'It is solved' }).click();

@@ -136,6 +136,22 @@ final readonly class StockBook
         }
     }
 
+    /** Goods that came back closed and fine. Only when we know which batch it was. False: count them in by hand. */
+    public function cameBack(Order $order, string $lineId, int $amount, string $actor): bool
+    {
+        $picks = OrderPick::query()->with('stock.product')->where(['order_id' => $order->id, 'order_line_id' => $lineId])->where('amount', '>', 0)->get();
+        $pick = $picks->first();
+
+        if ($picks->count() !== 1 || $pick === null || $pick->amount < $amount || ! $pick->stock->isGoodOn(Country::of($order->vendor->country)->today()->toDateString())) {
+            return false;
+        }
+
+        $this->move($this->locked($pick->stock), 'back', $amount, "Order {$order->number} came back", $actor, $order->id);
+        $this->tell($pick->stock->product);
+
+        return true;
+    }
+
     /**
      * Just before sending: a batch can be called back or end while an order waits. Then we take another one.
      *

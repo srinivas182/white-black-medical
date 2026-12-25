@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Delivery\DeliveryReport;
+use App\Service\ServiceReport;
 use App\Shop\Branch;
 use App\Shop\Catalogue;
 use App\Shop\Product;
@@ -41,7 +42,7 @@ final readonly class OrderReport
     /** @return array<string, mixed> */
     public function file(Order $o, StaffMember|VendorMember|null $me): array
     {
-        $o->loadMissing(['vendor', 'lines', 'returns', 'branch', 'offers.vendor']);
+        $o->loadMissing(['vendor', 'lines', 'returns.collector', 'branch', 'offers.vendor']);
         $country = Country::of($o->vendor->country);
         $side = $me instanceof StaffMember ? 'centre' : ($me instanceof VendorMember ? 'vendor' : 'hq');
         $photos = Product::query()->with('vendor')->whereKey($o->lines->pluck('product_id'))->get()->mapWithKeys(fn (Product $p): array => [$p->id => $this->catalogue->line($p)['photo']]);
@@ -131,7 +132,7 @@ final readonly class OrderReport
     {
         return [
             'id' => $r->id, 'reason' => $r->reason, 'words' => $r->words, 'wants' => $r->wants, 'lines' => array_map(fn (array $l): array => ['name' => $l['name'], 'amount' => $l['amount']], $r->lines), 'amount' => $r->amount_cents, 'stage' => $r->stage, 'answer' => $r->answer, 'how' => $r->how, 'asked' => $r->referee_words, 'judge' => $r->judge,
-            'due' => $r->due_at?->copy()->setTimezone($country->timezone)->toDateString(), 'off' => $r->off, 'at' => $this->time($r->created_at),
+            'due' => $r->due_at?->copy()->setTimezone($country->timezone)->toDateString(), 'off' => $r->off, 'at' => $this->time($r->created_at), ...app(ServiceReport::class)->way($r, $side === 'branch' ? 'vendor' : $side, $country),
             'may' => [
                 'answer' => $side === 'vendor' && $r->stage === 'asked', 'noMoney' => $side === 'vendor' && $r->stage === 'agreed' && $r->reason === 'cancelled', 'settle' => $side === 'vendor' && $r->stage === 'agreed', 'close' => $side === 'centre' && in_array($r->stage, ['settled', 'agreed'], true),
                 'withdraw' => $side === 'centre' && $r->reason !== 'cancelled' && in_array($r->stage, ['asked', 'no'], true), 'referee' => $side === 'centre' && $this->returns->mayAskReferee($r),

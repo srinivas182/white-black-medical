@@ -1,7 +1,8 @@
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
-import type { CrewHome, CrewPlace, DrivingDay, MachineJob, PickFile, PickRow } from '@bwm/domain/delivery';
+import type { CrewHome, CrewPlace, DrivingDay, Errand, MachineJob, PickFile, PickRow, WorkJob } from '@bwm/domain/delivery';
+import type { MachineBoard } from '@bwm/domain/machines';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
@@ -43,6 +44,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -346,6 +348,9 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; steps?: WayShort | null; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
         /** Who is here now, and whose turn it is. */
         onTheWay: (centre: string) => call<{ rows: BoardRow[] }>('GET', `/centres/${centre}/steps`),
+        /** The machines of the centre. Everybody can stop one. */
+        machines: (centre: string) => call<{ board: MachineBoard }>('GET', `/centres/${centre}/machines`),
+        stopMachine: (centre: string, id: string, why: string, words: string) => call<{ board: MachineBoard }>('POST', `/centres/${centre}/machines/${id}/out`, { why, words }),
         /** The own shelf: a second look, a second name, and a batch that is pulled back. */
         shelf: (centre: string) => call<{ board: ShelfBoard; licence: boolean }>('GET', `/centres/${centre}/shelf`),
         shelfStep: (centre: string, path: string, said: Record<string, unknown>) => call<{ board: ShelfBoard; licence: boolean }>('POST', `/centres/${centre}/shelf/${path}`, said),
@@ -405,9 +410,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         sortStops: (crew: string, stops: string[]) => call<{ route: DrivingDay }>('PUT', `/crew/${crew}/route`, { stops }),
         /** Each centre gets its code now. */
         leaveNow: (crew: string) => call<{ left: number; stay: string[]; route: DrivingDay }>('POST', `/crew/${crew}/route/leave`, {}),
-        machineJobs: (crew: string) => call<{ jobs: MachineJob[] }>('GET', `/crew/${crew}/jobs`),
+        machineJobs: (crew: string) => call<{ jobs: MachineJob[]; work?: WorkJob[] }>('GET', `/crew/${crew}/jobs`),
+        errands: (crew: string) => call<{ errands: Errand[] }>('GET', `/crew/${crew}/errands`),
         /** A step at the door or at a machine. It has a key, so it can be sent again. A photo on a slow line needs more time. */
-        crewStep: (crew: string, path: string, form: FormData) => call<{ route?: DrivingDay; jobs?: MachineJob[] }>('POST', `/crew/${crew}/${path}`, form, 45_000),
+        crewStep: (crew: string, path: string, form: FormData) => call<{ route?: DrivingDay; jobs?: MachineJob[]; work?: WorkJob[]; errands?: Errand[] }>('POST', `/crew/${crew}/${path}`, form, 45_000),
         receiveOrder: (centre: string, id: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/received`, {}),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),

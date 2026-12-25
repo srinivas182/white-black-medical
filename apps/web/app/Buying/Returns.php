@@ -68,13 +68,13 @@ final readonly class Returns
     }
 
     /** The vendor has sent the money or the new goods. */
-    public function settle(OrderReturn $return, VendorMember $by): void
+    public function settle(OrderReturn $return, VendorMember $by, ?string $creditNote = null): void
     {
         [$return, $order] = $this->fresh($return, ['agreed']);
-        $return->update(['stage' => 'settled', 'due_at' => $this->due($this->country($order))]);
+        $return->update(['stage' => 'settled', 'credit_note' => $creditNote, 'due_at' => $this->due($this->country($order))]);
         $this->talk->step($order, $by, 'return_settled', match (true) {
             $return->off => 'took it off what is to pay', $return->wants === 'new' => 'sent new goods', default => 'gave the money back',
-        });
+        }.($creditNote === null ? '' : ", credit note {$creditNote}"));
         $this->talk->newsToCentre($order, News::SolvedPleaseCheck);
     }
 

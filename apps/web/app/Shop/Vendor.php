@@ -41,7 +41,7 @@ final class Vendor extends Model
     /** What HQ checks before a yes. The words are on the screen. */
     public const array CHECKS = ['company', 'person', 'agreement'];
 
-    protected $fillable = ['country', 'name', 'company', 'company_number', 'vat_number', 'town', 'phone', 'about', 'return_days', 'pay_ways', 'pay_days', 'answer_days', 'branch_hours', 'news_pace', 'stage', 'checks', 'reason', 'decided_at'];
+    protected $fillable = ['country', 'name', 'company', 'company_number', 'vat_number', 'town', 'phone', 'about', 'return_days', 'pay_ways', 'pay_days', 'answer_days', 'branch_hours', 'news_pace', 'sales_discount', 'stage', 'checks', 'reason', 'decided_at'];
 
     protected $attributes = ['stage' => 'new', 'checks' => '[]', 'about' => '', 'return_days' => 14, 'pay_ways' => '[]', 'pay_days' => 30, 'answer_days' => 2, 'branch_hours' => 4, 'news_pace' => 'normal', 'reason' => null, 'decided_at' => null];
 

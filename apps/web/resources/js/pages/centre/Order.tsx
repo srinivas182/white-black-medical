@@ -75,7 +75,7 @@ export default function Order({ order: o, ...frame }: CentreFrame & { order: Ord
             {o.offer && !o.instead && <OfferCard f={o.offer} path={`/centre/store/orders/${o.id}/offers`} late={{ vendor: o.vendor, total: o.total }} />}
             {open === 'cancel' && <div className="mt-4"><SayWhy label={`Why do you cancel? ${o.may.cancelWhy ?? ''}`} hint="The vendor can read it" button="Cancel the order" icon={Ban} busy={busy} error={error} onSend={(reason) => post('cancel', { reason })} onBack={() => setOpen('')} /></div>}
             {open === 'back' && <BackForm o={o} onBack={() => setOpen('')} />}
-            {o.returns.map((r) => <ReturnCard key={r.id} r={r}>{(r.may.close || r.may.withdraw || r.may.referee) && (open === r.id
+            {o.returns.map((r) => <ReturnCard key={r.id} r={r} photo={`/centre/store/orders/${o.id}/back/${r.id}/photo`}>{(r.may.close || r.may.withdraw || r.may.referee) && (open === r.id
                 ? <SayWhy label="What happened?" hint="We read the whole order and both sides" button="Ask HQ to decide" icon={Gavel} busy={busy} error={error} onSend={(reason) => post(`back/${r.id}/hq`, { reason })} onBack={() => setOpen('')} />
                 : <div className="flex flex-wrap gap-2.5 max-sm:*:w-full">{r.may.close && <Button icon={Check} disabled={busy} onClick={() => post(`back/${r.id}/solved`)}>It is solved</Button>}{r.may.withdraw && <Button quiet disabled={busy} onClick={() => post(`back/${r.id}/keep`)}>We keep it</Button>}{r.may.referee && <Button quiet icon={Gavel} onClick={() => setOpen(r.id)}>Ask HQ to decide</Button>}</div>)}</ReturnCard>)}
             <PayCard o={o} busy={busy} onPaid={() => post('paid')} />

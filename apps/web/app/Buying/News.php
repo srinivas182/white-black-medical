@@ -42,4 +42,6 @@ enum News: string
     case DeliveryNeedsYou = 'Something about the delivery needs you.';
     case NotReallyThere = 'The centre says that it is not there. Call them now.';
     case YourGoodsAreLate = 'It should have arrived. The centre can cancel it free now.';
+    case GoodsAreFetched = 'Somebody comes for the goods that go back. The day and your code are in the order.';
+    case GoodsWereFetched = 'The goods that go back were fetched. The state and the photo are in the order.';
 }

@@ -98,8 +98,9 @@ final class OrdersController extends VendorController
     public function settle(Request $request, string $order, string $return, Returns $returns): RedirectResponse
     {
         $this->head($request);
+        $note = trim($request->validate(['note' => ['nullable', 'string', 'max:40']], ['note.*' => 'Use at most 40 letters.'])['note'] ?? '');
 
-        return $this->step($request, $order, 'Good', 'The centre checks it now.', fn (Order $o, VendorMember $me) => $returns->settle($o->returns()->findOrFail($return), $me));
+        return $this->step($request, $order, 'Good', 'The centre checks it now.', fn (Order $o, VendorMember $me) => $returns->settle($o->returns()->findOrFail($return), $me, $note ?: null));
     }
 
     /** Only orders of this vendor exist here, and for a branch only its own. */

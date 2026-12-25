@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Delivery;
 
+use App\Buying\OrderReturn;
+use App\Service\Loan;
+use App\Service\ServiceJob;
 use Illuminate\Support\Facades\DB;
 
 /** Six numbers that only the centre sees. Who says them has the goods in the hand. */
@@ -19,7 +22,7 @@ final readonly class DoorCode
     /**
      * Runs before the work itself and stays written, so a wrong try counts also when the rest is refused.
      */
-    public function isRight(Delivery|SetupJob $of, string $typed): bool
+    public function isRight(Delivery|SetupJob|ServiceJob|Loan|OrderReturn $of, string $typed): bool
     {
         return DB::transaction(function () use ($of, $typed): bool {
             $of = $of->newQuery()->lockForUpdate()->findOrFail($of->id);
@@ -34,7 +37,7 @@ final readonly class DoorCode
         });
     }
 
-    public function words(Delivery|SetupJob $of): string
+    public function words(Delivery|SetupJob|ServiceJob|Loan|OrderReturn $of): string
     {
         return $of->refresh()->code_tries >= $this->rules->number('codeTries') ? 'Too many tries. Go on without the code, and take a photo. The centre says yes later.' : 'This is not the code. Ask again, or go on without it.';
     }
