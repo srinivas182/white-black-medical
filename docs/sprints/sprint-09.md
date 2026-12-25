@@ -138,7 +138,7 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 
 | Leader | What they do | Compared with us |
 |---|---|---|
-| GoodX, South Africa | [Stock, suppliers and bills in one program](https://goodx.co.za/?p=472) | **Ahead: price, supplier accounts and bill come by themselves**, and many years of practice |
+| GoodX, South Africa | [Stock, suppliers and bills in one program](https://goodx.co.za/?p=472) | **Ahead: stock is tied to supplier accounts and money**, and many years of practice |
 | Pabau | [Takes stock off when a treatment is done, warns when it runs low](https://pabau.com/blog/healthcare-inventory-management/) | Ahead: cost per treatment |
 | GHX, hospitals in the United Kingdom | [Batches, recalls, an app for the shelf](https://www.ghx.com/en/inventory-management-nhs/) | Ahead: scanning by phone, many buildings |
 
