@@ -106,12 +106,12 @@ final readonly class OrderDesk
     }
 
     /** The centre chose the vendor that HQ found. The caller has looked that the order is late. */
-    public function endForOther(Order $order, StaffMember $by, string $other): void
+    public function endForOther(Order $order, StaffMember $by): void
     {
         $order = $this->fresh($order, ['sent', 'accepted']);
         $why = 'It was late, another vendor delivers';
         $this->end($order, $why, $order->centre_name);
-        $this->talk->step($order, $by, 'cancelled', "cancelled the order and buys from {$other}", ['why' => $why]);
+        $this->talk->step($order, $by, 'cancelled', 'cancelled the order. Another vendor delivers', ['why' => $why]);
         $this->talk->newsToVendor($order, News::CentreCancelled);
     }
 

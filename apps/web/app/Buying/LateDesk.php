@@ -99,7 +99,7 @@ final readonly class LateDesk
 
         // First the new one: when a price or a limit is in the way, the old order stays as it is.
         $new = $this->buying->instead($order, $offer, $way, $expected, $centre, $by);
-        $this->desk->endForOther($order, $by, $new->vendor->name);
+        $this->desk->endForOther($order, $by);
         $offer->update(['stage' => 'taken']);
 
         return $new;

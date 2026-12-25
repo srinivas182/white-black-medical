@@ -309,9 +309,8 @@ describe('another vendor', function (): void {
         $seen = ($this->props)(($this->as)()->get("/centre/store/orders/{$order->id}"))['order']['offer'];
         expect($seen)->toMatchArray(['vendor' => 'Khanya Supplies', 'stage' => 'open', 'total' => 115_000, 'paid' => false, 'may' => true]);
         // The late vendor does not learn who gets the order.
-        $theirs = ($this->props)(($this->sells)()->get("/vendor/orders/{$order->id}"))['order'];
-        expect($theirs['offer'])->toBeNull()->and(json_encode($theirs))->not->toContain('Khanya')
-            ->and(json_encode(DB::table('vendor_activities')->where('vendor_id', $this->vendor->id)->get()))->not->toContain('Khanya');
+        $theirs = fn (): string => json_encode([($this->props)(($this->sells)()->get("/vendor/orders/{$order->id}"))['order'], DB::table('vendor_activities')->where('vendor_id', $this->vendor->id)->get()]);
+        expect($theirs())->not->toContain('Khanya');
         ($this->answer)($order, ['total' => 1, 'way' => 'later'])->assertSessionHas('message.text', fn (string $t): bool => str_contains($t, 'price has changed'));
         ($this->answer)($order, ['total' => 115_000, 'way' => ''])->assertSessionHasErrors('way');
         ($this->answer)($order, ['total' => 115_000, 'way' => 'later'])->assertSessionHas('message.title', 'The new order is out');
@@ -319,7 +318,7 @@ describe('another vendor', function (): void {
         expect($order->refresh()->stage)->toBe('cancelled')->and($new)->stage->toBe('sent')->replaces_id->toBe($order->id)->total_cents->toBe(115_000)->and($new->delivery['address'])->toBe(SOWETO_DOOR);
         expect(($this->props)(($this->as)()->get("/centre/store/orders/{$order->id}"))['order']['instead'])->toBe(['id' => $new->id, 'number' => $new->number, 'of' => 'next']);
         ($this->answer)($order, ['total' => 115_000, 'way' => 'later'])->assertSessionHas('message.kind', 'stopped');
-        expect(Order::query()->count())->toBe(2);
+        expect(Order::query()->count())->toBe(2)->and($theirs())->toContain('Another vendor delivers')->not->toContain('Khanya');
     });
 
     it('keeps a paid order honest: the first vendor owes the money, the second one is paid by itself', function (): void {
