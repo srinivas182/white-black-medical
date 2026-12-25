@@ -7,11 +7,11 @@ Started 25 December 2026. Four parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | My hours, available now, visits paid ahead (solo GP) | **Done** |
-| 2 | AI notes: speak, draft, check, sign | Next |
-| 3 | Delivery app: jobs, map, code, photo, cash | Waiting |
-| 4 | Workflow builder: ready steps, switch on, change | Waiting |
+| 2 | AI notes: speak, draft, check, sign. Templates by specialty. The clinical associate asks the doctor | Next |
+| 3 | Delivery app: pick and pack with scan, route and proof of delivery, set up and certificate | Waiting |
+| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | Waiting |
 
-**Finished when** a doctor signs an AI note in under a minute. **From others:** an AI service with a contract, and a decision of the owner where it may work on health data.
+**Finished when** doctors accept AI drafts with light changes in 8 of 10 notes. **From others:** a decision of the owner where AI may process health data, and developer accounts for both app stores.
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
