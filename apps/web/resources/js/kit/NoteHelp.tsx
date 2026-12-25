@@ -105,7 +105,7 @@ export function NoteHelper({ base, offer, template, onTake }: { base: string; of
     if (!open) return <Button quiet icon={Sparkles} className="min-h-14 w-full" onClick={() => setOpen(true)}>Speak, and get a draft</Button>;
     return (
         <section aria-label="Draft by the computer" data-area="control" className="mb-5 grid gap-4 rounded-3xl bg-k-tint p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-xl"><Sparkles aria-hidden className="text-k" />{help?.state === 'ready' ? 'Check the draft' : 'A draft by the computer'}</h3>{offer.practice && <Pill area="day">Practice, nothing here is real</Pill>}</div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-xl"><Sparkles aria-hidden className="text-k" />{help?.state === 'ready' ? 'Check the draft' : 'A draft by the computer'}</h3>{offer.practice && <Pill area="day">Practice, not real</Pill>}</div>
             <Notice message={message} />
             {recorder.on ? (
                 <div className="grid gap-3 text-center" aria-live="off">
