@@ -309,7 +309,9 @@ describe('another vendor', function (): void {
         $seen = ($this->props)(($this->as)()->get("/centre/store/orders/{$order->id}"))['order']['offer'];
         expect($seen)->toMatchArray(['vendor' => 'Khanya Supplies', 'stage' => 'open', 'total' => 115_000, 'paid' => false, 'may' => true]);
         // The late vendor does not learn who gets the order.
-        expect(json_encode(($this->props)(($this->sells)()->get("/vendor/orders/{$order->id}"))['order']['offer']))->toBe('null');
+        $theirs = ($this->props)(($this->sells)()->get("/vendor/orders/{$order->id}"))['order'];
+        expect($theirs['offer'])->toBeNull()->and(json_encode($theirs))->not->toContain('Khanya')
+            ->and(json_encode(DB::table('vendor_activities')->where('vendor_id', $this->vendor->id)->get()))->not->toContain('Khanya');
         ($this->answer)($order, ['total' => 1, 'way' => 'later'])->assertSessionHas('message.text', fn (string $t): bool => str_contains($t, 'price has changed'));
         ($this->answer)($order, ['total' => 115_000, 'way' => ''])->assertSessionHasErrors('way');
         ($this->answer)($order, ['total' => 115_000, 'way' => 'later'])->assertSessionHas('message.title', 'The new order is out');

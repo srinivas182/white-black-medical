@@ -81,7 +81,8 @@ final readonly class LateDesk
         }
 
         $offer = OrderOffer::create(['order_id' => $order->id, 'vendor_id' => $vendor->id, 'lines' => $lines, 'why' => $why, 'ends_at' => $this->rules->workdayEnd($this->rules->number('offerDays'), Country::of($order->vendor->country))]);
-        $this->talk->step($order, 'Black and White Medicals', 'hq_offer', "found {$vendor->name} for it. The centre decides", ['other' => $vendor->name]);
+        // Both sides read this line. Who the other vendor is stands only on the offer, for the centre.
+        $this->talk->step($order, 'Black and White Medicals', 'hq_offer', 'found another vendor for it. The centre decides');
         $this->talk->newsToCentre($order, News::AnotherVendor);
 
         return $offer;

@@ -186,3 +186,4 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 180 | Somebody steals from the shelf | Each piece has a line with name, time and reason, that nobody can change | Partly: a wrong reason can be typed |
 | 181 | Two orders take the last box | The shelf is locked while it is taken, and the database allows nothing below zero | Built, tested one after the other, not under heavy load |
 | 182 | HQ learns where and to whom goods go | No address and no contact on its pages, and opening is written down | Built, tested |
+| 183 | The late vendor learns which rival got the order, and at what price | The offer stands only on the page of the centre and of HQ. History and log say "another vendor" | Built, tested. The centre can of course tell them |
