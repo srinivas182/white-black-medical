@@ -30,7 +30,7 @@ final class WayStepRequest extends FormRequest
     public function said(): array
     {
         $file = $this->file('picture');
-        $lines = $this->lines();
+        $lines = Strokes::read($this->string('lines')->toString());
 
         return [
             'key' => $this->string('key')->toString(), 'answer' => $this->string('answer')->toString() ?: null, 'words' => $this->string('words')->trim()->toString(), 'witness' => $this->string('witness')->trim()->toString(),
@@ -38,24 +38,5 @@ final class WayStepRequest extends FormRequest
             'picture' => $file instanceof UploadedFile ? (string) $file->get() : null,
             'spot' => $this->filled(['lat', 'long']) ? ['lat' => round($this->float('lat'), 5), 'long' => round($this->float('long'), 5), 'within' => $this->integer('within')] : null,
         ];
-    }
-
-    /** @return list<list<array{0: int, 1: int}>> Points on a paper of 600 by 200. Anything else is left out */
-    private function lines(): array
-    {
-        $raw = json_decode($this->string('lines')->toString() ?: '[]', true);
-        $lines = [];
-
-        foreach (array_slice(is_array($raw) ? $raw : [], 0, 60) as $line) {
-            $points = [];
-
-            foreach (array_slice(is_array($line) ? $line : [], 0, 600) as $p) {
-                is_array($p) && is_numeric($p[0] ?? null) && is_numeric($p[1] ?? null) && $points[] = [max(0, min(600, (int) $p[0])), max(0, min(200, (int) $p[1]))];
-            }
-
-            $points === [] || $lines[] = $points;
-        }
-
-        return $lines;
     }
 }

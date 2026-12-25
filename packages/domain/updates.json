@@ -43,6 +43,11 @@
       "key": "own-steps", "title": "Own steps for a visit", "since": "2027.2", "care": true, "where": "/centre/steps", "for": "diary",
       "words": "Build the way of a patient from the door to going home. Everybody sees whose turn it is. The steps for safety are locked.",
       "back": "Visits go on without steps, as before. Your steps and what was signed stay saved."
+    },
+    {
+      "key": "talks", "title": "Ask another doctor", "since": "2027.3", "care": true, "where": "/centre/talks", "for": "notes",
+      "words": "Ask a colleague, a doctor elsewhere, or ask without the name. The advice stands in the file, signed.",
+      "back": "New questions are closed. What was asked and advised stays in the file."
     }
   ]
 }
