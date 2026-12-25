@@ -1,7 +1,7 @@
 import type { Area } from '@bwm/design';
 import { groupTitle, shopSorts, type ShopPage } from '@bwm/domain/shop';
 import { router } from '@inertiajs/react';
-import { ListChecks, Package, PackageCheck, Search, Sparkles, Store as StoreIcon, X } from 'lucide-react';
+import { BadgePercent, ListChecks, Package, PackageCheck, Search, Sparkles, Store as StoreIcon, X } from 'lucide-react';
 import { useState } from 'react';
 import { BuyBar, CompareBar, CompareToggle, useCompare } from '@/kit/buy';
 import { CentreShell } from '@/kit/CentreShell';
@@ -22,7 +22,7 @@ export default function Store({ basket, needs, groups, products, found, page, pa
     const narrowed = !!(f.find || f.group || f.vendor || f.here);
     return (
         <CentreShell at="store" title="Store" frame={frame}>
-            <BuyBar count={basket} />
+            <BuyBar count={basket}>{frame.new.includes('quotes') && <Button quiet icon={BadgePercent} onClick={() => router.visit('/centre/quotes')}>Your own price</Button>}</BuyBar>
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <h2 className="text-3xl">{vendor ? vendor.name : 'What do you need?'}</h2>
                 <p className="mt-1 text-lg">Every vendor and every product here was checked by us. You pay the vendor, and we take nothing.</p>

@@ -38,17 +38,18 @@ final readonly class OrderTalk
      * The branch that has the order, and head office. A branch does not hear of orders of another one.
      *
      * @param  array<string, string>  $values
+     * @param  list<string>  $roles
      */
-    public function toVendor(Order $order, string $template, array $values): void
+    public function toVendor(Order $order, string $template, array $values, array $roles = VendorMember::ORDERS): void
     {
-        $this->send($order, $template, $values, $order->vendor->members()->where('status', 'active')->where(fn ($q) => $q->whereNull('branch_id')->when($order->branch_id, fn ($b, string $id) => $b->orWhere('branch_id', $id)))->get());
+        $this->send($order, $template, $values, $order->vendor->members()->where('status', 'active')->whereIn('role', $roles)->where(fn ($q) => $q->whereNull('branch_id')->when($order->branch_id, fn ($b, string $id) => $b->orWhere('branch_id', $id)))->get());
     }
 
     /** Only who has to act: the people of the branch. Without them, or without a branch, head office. */
     public function toBranch(Order $order, News|string $news): void
     {
         $people = $order->branch_id === null ? collect() : $order->vendor->members()->where(['status' => 'active', 'branch_id' => $order->branch_id])->get();
-        $people->isEmpty() && $people = $order->vendor->members()->where('status', 'active')->whereNull('branch_id')->get();
+        $people->isEmpty() && $people = $order->vendor->members()->where('status', 'active')->whereIn('role', VendorMember::ORDERS)->whereNull('branch_id')->get();
         $news instanceof News ? $this->send($order, 'order_news', ['news' => $news->value], $people) : $this->send($order, 'order_new', ['total' => Money::text($order->total_cents, Country::of($order->vendor->country)->sign), 'day' => $news], $people);
     }
 
@@ -65,7 +66,8 @@ final readonly class OrderTalk
 
     public function newsToVendor(Order $order, News $news): void
     {
-        $this->toVendor($order, 'order_news', ['news' => $news->value]);
+        // What comes back is also the work of a returns officer.
+        $this->toVendor($order, 'order_news', ['news' => $news->value], in_array($news, [News::SomethingComesBack, News::AskedReferee, News::Decided], true) ? [...VendorMember::ORDERS, VendorMember::RETURNS] : VendorMember::ORDERS);
     }
 
     /** @return list<string> Phones of whoever asked and whoever said yes */

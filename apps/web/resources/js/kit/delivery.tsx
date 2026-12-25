@@ -17,7 +17,7 @@ function Facts({ rows }: { rows: [LucideIcon, Area, string, ReactNode][] }) {
 }
 
 /** The big code. The person at the door reads it to the driver. */
-const Code = ({ code, words, when }: { code: string; words: string; when: string }) => (
+export const Code = ({ code, words, when }: { code: string; words: string; when: string }) => (
     <div className="hero rounded-3xl p-5 text-center"><p className="text-lg">{words}</p><p className="num my-1 text-5xl font-bold tracking-wide" data-testid="door-code" aria-label={`Code ${code.split('').join(' ')}`}>{codeWords(code)}</p><p className="mx-auto max-w-xl">Say it only {when}. Never by phone or in a message.</p></div>
 );
 

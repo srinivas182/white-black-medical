@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Requests\VendorRequest;
 use App\Identity\Phone;
+use App\Service\ServiceDesk;
 use App\Shop\Branch;
 use App\Shop\Licences;
 use App\Shop\StoreRules;
 use App\Shop\VendorMember;
 use App\Shop\Vendors;
 use App\Shop\VendorTeam;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Plain;
@@ -86,7 +88,7 @@ final class ShopController extends VendorController
     public function invite(Request $request, VendorTeam $team): RedirectResponse
     {
         $this->admin($request);
-        $data = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'phone' => ['required', 'string', 'max:30'], 'admin' => ['required', 'boolean'], 'branch' => ['nullable', 'uuid']], ['name.*' => 'Type the name.', 'phone.*' => 'Type the phone number.']);
+        $data = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'phone' => ['required', 'string', 'max:30'], 'role' => ['nullable', Rule::in([VendorMember::ADMIN, VendorMember::STAFF, VendorMember::SALES, VendorMember::RETURNS])], 'admin' => ['required_without:role', 'boolean'], 'branch' => ['nullable', 'uuid']], ['name.*' => 'Type the name.', 'phone.*' => 'Type the phone number.']);
 
         try {
             $phone = Phone::from($data['phone'], config()->string('platform.country'));
@@ -94,10 +96,11 @@ final class ShopController extends VendorController
             return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
         }
 
-        $branch = $data['admin'] || ! isset($data['branch']) ? null : $this->vendor($request)->branches()->findOrFail((string) $data['branch']);
-        $team->invite($this->vendor($request), $phone, trim($data['name']), match (true) {
-            (bool) $data['admin'] => VendorMember::ADMIN, $branch !== null => VendorMember::BRANCH, default => VendorMember::STAFF,
-        }, $this->me($request), $branch);
+        // A page that was open before this release sends only "admin".
+        $role = $data['role'] ?? (($data['admin'] ?? false) ? VendorMember::ADMIN : VendorMember::STAFF);
+        in_array($role, [VendorMember::SALES, VendorMember::RETURNS], true) && abort_unless(app(Updates::class)->has(ServiceDesk::UPDATE, $this->vendor($request)), 404);
+        $branch = $role !== VendorMember::STAFF || ! isset($data['branch']) ? null : $this->vendor($request)->branches()->findOrFail((string) $data['branch']);
+        $team->invite($this->vendor($request), $phone, trim($data['name']), $branch !== null ? VendorMember::BRANCH : $role, $this->me($request), $branch);
 
         return to_route('vendor.team')->with('message', $this->done('Invited', 'They have 7 days to sign in with this phone number.'));
     }

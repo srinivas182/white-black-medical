@@ -2,6 +2,7 @@ import type { Area } from '@bwm/design';
 import { orderStep, orderSteps, payStateTitle, payTitle, reasonTitle, returnTitle, stageTitle, type OrderFile, type OrderRow, type OrderStage, type ReturnFile, type ReturnStage } from '@bwm/domain/order';
 import { BadgeCheck, Ban, Check, Clock, Gavel, Hourglass, MapPin, Minus, PackageCheck, Phone, Plus, RotateCcw, Truck, X, type LucideIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
+import { WayCard } from './goods';
 import { day, money } from './money';
 import { Photo } from './store';
 import { Button, Card, Field, IconBox, Pill, Steps } from './ui';
@@ -41,13 +42,14 @@ const returnLook: Record<ReturnStage, [Area, LucideIcon]> = { asked: ['day', Hou
 const wantWords = (r: ReturnFile): string => (r.wants === 'new' ? 'New goods' : r.off ? `${money(r.amount)} comes off what is to pay` : `${money(r.amount)} back`);
 
 /** Goods that go back, with what each side said. */
-export function ReturnCard({ r, children }: { r: ReturnFile; children?: ReactNode }) {
+export function ReturnCard({ r, photo, children }: { r: ReturnFile; /** Where the photo of the goods is. */ photo?: string; children?: ReactNode }) {
     const [area, icon] = returnLook[r.stage];
     const said: [string, string | null][] = [['Centre', r.words || null], ['Vendor', r.how ?? r.answer], ['Centre to HQ', r.asked], ['Decision of HQ', r.judge]];
     return (
         <Card area={area} title={reasonTitle(r.reason)} note={`${r.lines.map((l) => `${l.amount} × ${l.name}`).join(', ')}. ${r.at}`} action={<Pill area={area} icon={icon}>{returnTitle(r.stage)}</Pill>} className="mt-4">
             <p><b>{wantWords(r)}</b>{r.due && ['asked', 'agreed'].includes(r.stage) && <span className="text-mute">. The vendor has time until {day(r.due)}.</span>}</p>
             <dl className="mt-2.5 grid gap-2">{said.filter(([, text]) => text).map(([who, text]) => <div key={who} className="rounded-2xl bg-k-tint px-3.5 py-2.5"><dt className="text-mute">{who}</dt><dd className="break-words">{text}</dd></div>)}</dl>
+            {photo !== undefined && <WayCard w={r.way} photo={photo} />}
             {children && <div className="mt-3.5 grid gap-2.5">{children}</div>}
         </Card>
     );

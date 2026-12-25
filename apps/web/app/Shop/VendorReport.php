@@ -22,7 +22,7 @@ final readonly class VendorReport
     {
         $v = $me->vendor;
 
-        return ['new' => $this->updates->of($v), 'shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
+        return ['new' => $this->updates->of($v), 'shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'key' => $me->role, 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
     }
 
     /** @return array<string, mixed> */
@@ -121,7 +121,7 @@ final readonly class VendorReport
     public function team(Vendor $v): array
     {
         return array_values($v->members()->with('branch')->get()->map(fn (VendorMember $m): array => [
-            'id' => $m->id, 'name' => $m->name, 'phone' => $m->phone, 'role' => $this->roles->title($m->role), 'admin' => $m->isAdmin(), 'branch' => $m->branch === null ? null : ['id' => $m->branch->id, 'name' => $m->branch->name], 'status' => $m->status === 'invited' && ! $m->mayEnter() ? 'late' : $m->status,
+            'id' => $m->id, 'name' => $m->name, 'phone' => $m->phone, 'role' => $this->roles->title($m->role), 'key' => $m->role, 'admin' => $m->isAdmin(), 'branch' => $m->branch === null ? null : ['id' => $m->branch->id, 'name' => $m->branch->name], 'status' => $m->status === 'invited' && ! $m->mayEnter() ? 'late' : $m->status,
         ])->all());
     }
 }

@@ -14,6 +14,12 @@ use Symfony\Component\HttpFoundation\Response;
 /** Opens the shop that the person chose after sign-in. The team list is read each time, so stopped access ends at once. */
 final readonly class EnterVendor
 {
+    /** First page, and all pages, of a role that is not for everything. */
+    private const array OWN = [
+        VendorMember::SALES => ['vendor.quotes', ['vendor.quotes', 'vendor.quotes.*', 'vendor.help', 'vendor.help.*']],
+        VendorMember::RETURNS => ['vendor.service', ['vendor.service', 'vendor.service.*', 'vendor.back', 'vendor.back.*', 'vendor.help', 'vendor.help.*']],
+    ];
+
     public function __construct(private VendorLog $log) {}
 
     public static function choose(Request $request, string $vendorId): void
@@ -39,8 +45,15 @@ final readonly class EnterVendor
         }
 
         // Closed unless it stands here: a new page of a vendor is not for a branch by itself.
-        if ($member->branch_id !== null && ! $request->routeIs('vendor.branch', 'vendor.branch.*', 'vendor.orders', 'vendor.order', 'vendor.order.*', 'vendor.deliveries', 'vendor.deliveries.*', 'vendor.help', 'vendor.help.*')) {
+        if ($member->branch_id !== null && ! $request->routeIs('vendor.branch', 'vendor.branch.*', 'vendor.orders', 'vendor.order', 'vendor.order.*', 'vendor.deliveries', 'vendor.deliveries.*', 'vendor.service', 'vendor.service.*', 'vendor.help', 'vendor.help.*')) {
             return $request->routeIs('vendor.home') ? to_route('vendor.branch', $member->branch_id) : abort(403);
+        }
+
+        // The same for people with one kind of work.
+        $own = self::OWN[$member->role] ?? null;
+
+        if ($own !== null && ! $request->routeIs(...$own[1])) {
+            return $request->routeIs('vendor.home') ? to_route($own[0]) : abort(403);
         }
 
         $request->attributes->set(VendorMember::class, $member);

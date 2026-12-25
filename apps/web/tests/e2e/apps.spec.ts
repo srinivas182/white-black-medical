@@ -1103,3 +1103,28 @@ test('care app: a second look, a second name, and a batch that was pulled back',
     await press(page, 'Write it down');
     await expect(page.getByText('Brings it back today', { exact: false })).toBeVisible();
 });
+
+test('care app: a nurse stops a machine at the bed', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, seller, manager, crew] = [number(), number(), number(), number()];
+    const centre = `Stop ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre]);
+    execFileSync('php', ['artisan', 'demo:shop', seller, 'Stop Supplies', `--branches=${manager}`, `--crew=${crew}`, `--centre=${owner}`, '--after']);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, /^Machines, \d+ need/);
+    await expect(page.getByText('1 out of use')).toBeVisible();
+    await page.getByLabel('Name, number or room').fill('scale');
+    await press(page, 'Stop Baby scale');
+    await press(page, 'Nobody may use it');
+    await expect(page.getByText('Choose why.')).toBeVisible();
+    await pick(page, 'It fell or got wet');
+    await shot(page, 'care-machines');
+    await press(page, 'Nobody may use it');
+    await expect(page.getByText('Do not use it. It fell or got wet')).toBeVisible();
+    await expect(page.getByText('2 out of use')).toBeVisible();
+});

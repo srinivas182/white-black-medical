@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Buying\Order;
+use App\Buying\OrderReturn;
+use App\Buying\ReturnDesk;
 use App\Delivery\CrewMember;
 use App\Delivery\CrewReport;
 use App\Delivery\Delivery;
@@ -16,7 +18,12 @@ use App\Delivery\Route;
 use App\Delivery\SetupDesk;
 use App\Delivery\SetupJob;
 use App\Http\Controllers\Controller;
+use App\Machines\MachineRules;
 use App\Refusal;
+use App\Service\Loan;
+use App\Service\LoanDesk;
+use App\Service\ServiceDesk;
+use App\Service\ServiceJob;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -187,7 +194,7 @@ final class CrewController extends Controller
 
     public function jobs(Request $request, CrewReport $report): JsonResponse
     {
-        return response()->json(['jobs' => $report->jobs($this->me($request))]);
+        return response()->json(['jobs' => $report->jobs($this->me($request)), 'work' => $report->work($this->me($request))]);
     }
 
     public function finish(Request $request, SetupDesk $desk, DoorCode $code, Proofs $proofs, CrewReport $report): JsonResponse
@@ -206,6 +213,46 @@ final class CrewController extends Controller
         return $this->jobs($request, $report);
     }
 
+    /** A repair or a service: safe, not safe, or it goes to the workshop. */
+    public function finishService(Request $request, ServiceDesk $desk, DoorCode $code, Proofs $proofs, CrewReport $report): JsonResponse
+    {
+        $data = $request->validate([
+            ...$this->step(), 'serial' => ['required', 'string', 'max:60'], 'checks' => ['array', 'max:20'], 'checks.*' => [Rule::in(['ok', 'no', 'not'])], 'reading' => ['nullable', 'string', 'max:200'], 'words' => ['required', 'string', 'max:500'],
+            'next_on' => ['nullable', 'date_format:Y-m-d', 'after:today'], 'name' => ['nullable', 'string', 'max:120'], 'code' => ['nullable', 'digits:6'], 'away' => ['nullable', 'boolean'], 'erased' => ['nullable', 'boolean'], 'clean' => ['nullable', 'boolean'],
+        ], ['serial.*' => 'Type the serial number that stands on the machine.', 'checks.*' => 'Answer each check.', 'next_on.*' => 'The next service is a day in the future.', 'code.*' => 'The code has 6 numbers.', 'words.*' => 'Say what you found and what you did, in at most 500 letters.', 'reading.*' => 'Use at most 200 letters.', 'picture.*' => 'Take the photo again, at most 12 MB.']);
+        $job = ServiceJob::query()->where('technician_id', $this->me($request)->id)->findOrFail($this->part($request, 'job'));
+        $jpg = $this->picture($request, $proofs);
+        $right = $this->code($request, $job, $data['code'] ?? '', $code);
+        DB::transaction(fn () => $desk->finish($job, [
+            ...$this->when($request, $data), 'serial' => $data['serial'], 'checks' => $data['checks'] ?? [], 'reading' => trim($data['reading'] ?? ''), 'words' => trim($data['words']), 'next_on' => $data['next_on'] ?? null, 'name' => trim($data['name'] ?? ''), 'code' => $data['code'] ?? '', 'away' => $request->boolean('away'), 'erased' => $request->boolean('erased'), 'clean' => $request->boolean('clean'),
+        ], $right, $jpg, $this->me($request)));
+
+        return $this->jobs($request, $report);
+    }
+
+    // Goods that go back, and loan machines
+
+    public function errands(Request $request, CrewReport $report): JsonResponse
+    {
+        return response()->json(['errands' => $report->errands($this->me($request))]);
+    }
+
+    public function finishErrand(Request $request, LoanDesk $loans, ReturnDesk $goods, DoorCode $code, Proofs $proofs, CrewReport $report, MachineRules $rules): JsonResponse
+    {
+        $data = $request->validate([
+            ...$this->step(), 'kind' => ['required', Rule::in(['return', 'loan_out', 'loan_back'])], 'state' => ['required', Rule::in($rules->keys('states'))], 'serial' => ['nullable', 'string', 'max:60'], 'words' => ['nullable', 'string', 'max:300'], 'name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'code' => ['nullable', 'digits:6'], 'erased' => ['nullable', 'boolean'], 'clean' => ['nullable', 'boolean'],
+        ], ['state.*' => 'Say in which state it is.', 'serial.*' => 'Type the serial number that stands on the machine.', 'words.*' => 'Use at most 300 letters.', 'name.*' => 'Type the name of the person at the centre.', 'code.*' => 'The code has 6 numbers.', 'picture.*' => 'Take the photo again, at most 12 MB.']);
+        $me = $this->me($request);
+        $id = $this->part($request, 'job');
+        $about = $data['kind'] === 'return' ? OrderReturn::query()->where('collector_id', $me->id)->findOrFail($id) : Loan::query()->where('vendor_id', $me->vendor_id)->findOrFail($id);
+        $jpg = $this->picture($request, $proofs);
+        $right = $this->code($request, $about, $data['code'] ?? '', $code);
+        $said = [...$this->when($request, $data), 'state' => $data['state'], 'serial' => $data['serial'] ?? '', 'words' => trim($data['words'] ?? ''), 'name' => trim($data['name']), 'erased' => $request->boolean('erased'), 'clean' => $request->boolean('clean')];
+        DB::transaction(fn () => $about instanceof Loan ? $loans->carry($about, $data['kind'] === 'loan_out' ? 'out' : 'back', $said, $right, $jpg, $me) : $goods->take($about, $said, $right, $jpg, $me));
+
+        return $this->errands($request, $report);
+    }
+
     /** @param  callable(Delivery): mixed  $work */
     private function packed(Request $request, Packing $packing, CrewReport $report, callable $work): JsonResponse
     {
@@ -216,7 +263,7 @@ final class CrewController extends Controller
     }
 
     /** With internet a wrong code stops here. A step that comes later has happened, so it goes on without the code. */
-    private function code(Request $request, Delivery|SetupJob $of, string $typed, DoorCode $code): bool
+    private function code(Request $request, Delivery|SetupJob|ServiceJob|Loan|OrderReturn $of, string $typed, DoorCode $code): bool
     {
         // Sent twice: the first one has used the code already.
         if ($typed === '' || $of->code === null || $code->isRight($of, $typed)) {

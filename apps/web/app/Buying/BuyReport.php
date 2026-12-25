@@ -106,7 +106,7 @@ final readonly class BuyReport
      *
      * @return array{address: string, person: string, phone: string, note: string}
      */
-    private function delivery(StaffMember $me): array
+    public function delivery(StaffMember $me): array
     {
         $last = Order::ofCentre($this->context->requireCentreId())->latest()->first()?->delivery;
 

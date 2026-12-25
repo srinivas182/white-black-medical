@@ -40,6 +40,24 @@ final readonly class Proofs
         $of->update(['photo' => false]);
     }
 
+    /** Photos of work, loans and goods that go back. */
+    public function keepAt(string $path, string $jpg): void
+    {
+        $this->disk()->put($path, $this->lock->encryptString($jpg)) || throw new RuntimeException('The photo could not be stored.');
+    }
+
+    public function forgetAt(string $path): void
+    {
+        $this->disk()->delete($path);
+    }
+
+    public function readAt(string $path): ?string
+    {
+        $file = $this->disk()->get($path);
+
+        return $file === null ? null : $this->lock->decryptString($file);
+    }
+
     private static function path(Delivery|SetupJob $of): string
     {
         return ($of instanceof Delivery ? 'deliveries' : 'machines')."/{$of->id}";

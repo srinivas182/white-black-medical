@@ -17,6 +17,14 @@ abstract class Controller
         return $account instanceof Account ? $account : throw new RuntimeException('Nobody is signed in.');
     }
 
+    /** A part of the address, by its name. */
+    protected function named(Request $request, string $name): string
+    {
+        $part = $request->route($name);
+
+        return is_string($part) ? $part : abort(404);
+    }
+
     /** @return array{kind: string, title: string, text: string} */
     protected function done(string $title, string $text): array
     {

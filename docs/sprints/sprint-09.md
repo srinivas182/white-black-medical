@@ -8,8 +8,8 @@ Started 25 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Ask another doctor: own team, elsewhere, or without the name. Advice in the record. An interpreter joins an online visit (roles 20, 64) | **Done, not yet used by real doctors** |
 | 2 | Stock and dispensary: batches and end dates, controlled medicines, pull back a batch (role 18) | **Done. Closed until a pharmacist and a lawyer have answered** |
-| 3 | Returns and loan machines, service dates, quotes and vendor staff (roles 56, 60, 62) | Next |
-| 4 | Reports: ready ones, build your own, no names in grouped data (roles 1, 10) | Open |
+| 3 | Returns and loan machines, service dates, quotes and vendor staff (roles 56, 60, 62) | **Done, not yet used by a real vendor** |
+| 4 | Reports: ready ones, build your own, no names in grouped data (roles 1, 10) | Next |
 
 **Finished when** reports never show a group smaller than the safe number. **From others:** the rules for dispensing, confirmed by a pharmacist.
 
@@ -145,3 +145,68 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 What we did not find on these pages: patients who are told after a recall and stay on a list until somebody has spoken with them, and a pharmacy outside that sees at once what the practice gave.
 
 **Our score, own judgement, minimum 9:** batches and end dates 9, pull back a batch 9, one list with pharmacies 9, counting 9, look 9. **Below our minimum:** book for controlled medicines **8** (no pharmacist has read it), giving out medicine **8** (no machine checks the box in the hand), goods in by phone **4**, price, fee and bill **2**.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who can stop a machine | Everybody who gives care, at once, with two taps | Only the manager: then a broken machine is used until Monday |
+| Who lets it work again | Owner, manager, stock or quality lead, with a reason. After a technician said "not safe", or with X-rays, only a new visit that is written down | A tick for everybody |
+| The list of machines | Belongs to the centre alone. A certificate of our technician puts a machine on it by itself | The vendor keeps the list: then a centre loses it when it changes the vendor |
+| Same serial number twice | Stopped. Another number than expected stops the technician too | A warning that nobody reads |
+| Who pays for the repair | The vendor says free or a price with VAT. The centre says yes to exactly that price, with the same limit as for buying. We show the warranty, and if the same vendor repaired it in the last 3 months | A bill after the work |
+| Higher price found in the workshop | A new yes. After a no the machine still has to come home | |
+| Who owns a loan machine | The vendor. Normal wear is paid by the vendor, wrong use, loss and theft by the centre, never more than the value written there. The terms of that day are saved | A contract on paper for each loan |
+| State of a loan machine | Looked at together, state, name, code and always a photo, out and back | Only a signature |
+| Patient data and dirt | A machine leaves only when somebody saw that data was deleted and that it is clean. If data cannot be deleted, it stays | |
+| X-ray machines | Never lent and never carried away in the app: a moved unit needs forms and a new test | |
+| A technician outside our store | The centre writes down who, when and the result | Only our vendors: not honest, most machines come from elsewhere |
+| Goods that come back | Agree, fetch with code and state, look, then solve. "Not as the centre said" becomes a no, and the centre can ask HQ | The vendor decides alone |
+| Back on the shelf | Only never opened, never cold, and only when we know the batch | |
+| Who says that money went back | The person with the bank, never the returns officer | One person does both. In a company of one, the admin does all |
+| Quotes | Up to three vendors, nobody hears who else was asked. Never above the store price. Each change is a new version | An auction: pushes prices down and quality too |
+| Discount of a sales agent | The admin sets the percent, 10 at first. One product counts, not the sum | |
+| A yes to a quote | Makes the order at once, because the vendor promised it already. If no branch has the goods it waits for a yes | |
+| What a sales agent sees | Own quotes and free ones. No orders, accounts, repairs or the name of the person who asked | |
+| Best and worst technician or agent | No list | |
+
+## Part 3
+**Centre:** Machines (what waits, next 12 months, life of each machine, stop, ask, loan, report), Your own price (ask, compare, yes). **Care app:** find a machine and stop it.
+**Vendor:** Service (answer, plan, days of the technicians, services that are due, loan machines), Returns, Prices, two new roles in Team. **Delivery app:** repairs and services with the same list of checks, to the workshop, fetch and bring. All of it can be sent later without internet.
+**Each morning** `machines:watch` reminds 30 and 7 days before and on the day, one message for many machines. Loans 3 days before and when late, questions without an answer, prices that end.
+
+**Switches:** `machines` and `quotes` for centres, `after-sale` for vendors. Off: new work is closed, what a technician has begun can be finished.
+**Database, only added:** centre_machines, machine_lines (nobody can change a line), service_jobs, loan_machines, loans, quotes, quote_lines (nobody can change a line), more columns in order_returns, sales_discount. **API v1, added:** `machines`, `crew/.../service`, `crew/.../errands`, `work` beside `jobs`. **Messages, added:** `work_news`, `machine_due`.
+
+**Limits:** no map and no best route, only the same town one after the other. A quote holds only products of the store, so training or transport has to be inside a price. No service contracts and no spare parts. The vendor sends its credit note itself, we keep only the number. No QR sticker on a machine yet. A paper of a technician outside cannot be attached. The vendor cannot ask for a service date by itself, it calls. A recall does not close a machine by its serial number by itself.
+
+**Not proven:** no vendor, technician or centre has used it. The numbers in the previews are invented.
+
+**Demo:** `demo:shop … --branches=… --crew=… --centre=… --after`.
+
+## The law, for part 3
+Read on 26 December 2026. **A lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Unsafe or faulty goods within six months: repair, new one or money, as the consumer says | [Consumer Protection Act, section 56](https://www.saflii.org/za/cases/ZACGSO/2021/1.pdf) | At least 6 months for a fault, the longer guarantee counts |
+| Same fault, or a new one, within three months after the repair: new one or money | [Article on section 56](https://webiis08.mondaq.com/southafrica/dodd-frank-consumer-protection-act/1722828/the-blame-game-who-pays-when-products-fail) | Both sides see it. Nobody is forced by the program |
+| New parts from a repair: three months | [Ombud, section 57](https://www.saflii.org/za/cases/ZACGSO/2016/14.html) | Not counted for each part |
+| The Act does not count for a company with assets or turnover of R2 million or more. Harm by goods is an exception | [SAICA](https://saica.org.za/resources/legislation-and-governance/consumer-protection-act), [Webber Wentzel](https://www.webberwentzel.com/About-us/How-we-make-a-difference/Investing-in-South-Africa/Documents/CHAPTER%2015%20-%20CONSUMER%20PROTECTION.pdf) | **Many centres are above it.** We offer the same rules to all as a promise of the store. A lawyer has to put that into the terms of the vendors |
+| An X-ray unit that moves needs new acceptance tests before use | [Department of Health, licence holders](https://www.sahpra.org.za/wp-content/uploads/2019/09/Organisational-requirements-licence-holders-resp-person.pdf) | Not lent, not carried away |
+| Tests by an approved inspection body | [Quality tests](https://www.sahpra.org.za/wp-content/uploads/2020/01/DIAGNOSTIC-QC-modified-April-2015-Version-9-2.pdf) | A word of the centre does not open an X-ray machine |
+| Goods that come back need a credit note when a tax invoice was given | [SARS, note 56](https://www.sars.gov.za/lapd-intr-in-2012-56-recipient-created-tax-invoices-credit-debit-notes) | Number is asked. The paper comes from the vendor |
+| Who holds personal information guards it | [POPIA, section 19](https://cms.law/en/zaf/publication/data-breaches-prevention-is-better-than-cure) | Data is deleted before a machine leaves |
+
+## Leaders, part 3
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| OxMaint | [Holds a device when a test fails, and plans the repair](https://oxmaint.com/industries/healthcare/medical-equipment-calibration-management-software). [Own rules for loaned devices](https://oxmaint.com/industries/healthcare/medical-equipment-maintenance-hospital-equipment-repair) | Ahead: large hospitals, paper as a must, who used the device before |
+| TMA, Asset Panda, IBM | [Work orders and device history for own technicians](https://www.tmasystems.com/blog/medical-equipment-maintenance-software-biomed), [photos and signatures](https://www.assetpanda.com/solutions/healthcare/biomedical/) | **Ahead: spare parts, costs, years of practice** |
+| Medikabazaar, India | [Over 1,5 million products, prices compared](https://www.medikabazaar.com/about-us) | **Far ahead in goods** |
+| MediDepot, United States | [Written prices within 4 working hours](https://www.einpresswire.com/article/897501169/medidepot-launches-request-a-quote-system-to-simplify-medical-equipment-procurement) | Ahead: speed. We allow 2 working days |
+
+What we did not find on these pages: the centre, the vendor and the technician in one line, from "it is broken" to a report signed with a code, with a loan machine in between.
+
+**Our score, own judgement, minimum 9:** stopping an unsafe machine 9, repair from question to signed report 9, loan machine 9, comparing prices 9, who sees what 9, look 9. **Below our minimum:** returns **8** (no real vendor), service dates **8** (no contracts, no QR sticker), day of a technician **5** (no map), spare parts and cost of a machine **0**.

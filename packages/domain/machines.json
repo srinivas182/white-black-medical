@@ -1,0 +1,43 @@
+{
+  "remind": [30, 7, 0],
+  "answerDays": 2,
+  "priceDays": 14,
+  "quoteDays": 14,
+  "mostVendors": 3,
+  "mostLines": 20,
+  "mostLoanDays": 180,
+  "outWhys": [
+    { "key": "broken", "title": "It does not work" },
+    { "key": "wrong", "title": "It shows wrong numbers" },
+    { "key": "hurt", "title": "Somebody was hurt, or nearly", "note": "Write an incident under Safety too" },
+    { "key": "fell", "title": "It fell or got wet" },
+    { "key": "called", "title": "The maker or vendor called it back" },
+    { "key": "late", "title": "The service or test is too late" },
+    { "key": "other", "title": "Something else" }
+  ],
+  "kinds": [
+    { "key": "repair", "title": "Repair", "note": "It is broken" },
+    { "key": "service", "title": "Service", "note": "The regular care that the maker asks for" },
+    { "key": "check", "title": "Test if it measures right", "note": "Calibration with a tested device" }
+  ],
+  "states": [
+    { "key": "good", "title": "Clean and whole" },
+    { "key": "used", "title": "Used, works" },
+    { "key": "broken", "title": "Broken" },
+    { "key": "parts", "title": "Parts are missing" }
+  ],
+  "looks": [
+    { "key": "as_said", "title": "It is as the centre said" },
+    { "key": "fine", "title": "It works and is unused", "note": "Only for goods that were not needed" },
+    { "key": "not_as_said", "title": "It is not as the centre said", "note": "You say no. The centre can ask us to decide" }
+  ],
+  "goesTo": [
+    { "key": "shelf", "title": "Back on the shelf", "note": "Only when it was never opened" },
+    { "key": "maker", "title": "To the maker" },
+    { "key": "repair", "title": "To the workshop" },
+    { "key": "destroy", "title": "Destroy it" }
+  ],
+  "loanTerms": "The machine belongs to the vendor. The centre keeps it safe, uses it as the manual says, and lets nobody else open it. Normal wear, and a fault that nobody caused, is paid by the vendor. Damage by wrong use, loss and theft are paid by the centre, up to the value written here and never more. The centre cleans it, and deletes data of patients, before it goes back. No rent is paid.",
+  "warrantyMonths": 6,
+  "repairMonths": 3
+}

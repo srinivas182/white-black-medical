@@ -15,3 +15,11 @@ Draft. A lawyer must check rules 5 to 8 against consumer and medical device law.
 
 ## What the app does today (25 December 2026)
 Rules 1 to 4, 8 and 9 are built. Rule 5 uses the days that stood in the store on the day of the order. Rule 6: broken, wrong and missing within 30 days (broken like a fault), a fault during the guarantee and at least 6 months. Rule 7 is only said, a person has to check it. Rule 10 is built (sprint 6, part 4): the vendor, or HQ when the vendor does not do it, calls back one batch or all. An order without a batch counts as "maybe". **For the lawyer:** the days for faults, late delivery, opened sterile goods, and what it means when HQ decides.
+
+## After the sale (26 December 2026)
+11. Goods that come back are fetched with a code, looked at, and then solved. Money is never held until the vendor has looked: the vendor may be faster.
+12. A returned thing goes back on the shelf only when it was never opened, never cold, and we know its batch.
+13. A loan machine stays the property of the vendor. Normal wear: the vendor. Wrong use, loss, theft: the centre, up to the value that it agreed to. No rent. **A lawyer must read these words** (`packages/domain/machines.json`).
+14. A machine leaves a centre clean and without data of patients. X-ray machines do not leave this way.
+15. A quote is never above the store price. A yes makes the order. HQ takes nothing.
+

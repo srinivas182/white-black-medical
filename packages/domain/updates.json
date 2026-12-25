@@ -61,6 +61,22 @@
       "words": "What you have, where it lies and when it ends. Give out medicine, keep the book for controlled medicines, and pull back a batch.",
       "back": "The pages are closed. All lines stay saved, and pharmacies still see what was given.",
       "law": "A pharmacist has read the pages for giving out medicine, the label and the book for controlled medicines. A lawyer has said which licence a centre needs, and if our book may take the place of the one on paper."
+    },
+    {
+      "key": "machines", "title": "Your machines", "since": "2027.3", "care": true, "where": "/centre/machines", "for": "machines",
+      "words": "All machines with their next service and test. Take one out of use with one tap, ask the vendor for help, and keep the signed reports.",
+      "back": "The pages are closed. The list, reports and loans stay saved. What a technician has begun can still be finished.",
+      "law": "Somebody who knows medical devices has read the list of checks and the words for a machine that is not safe. A lawyer has read what counts for a loan machine."
+    },
+    {
+      "key": "quotes", "title": "Ask for a price", "since": "2027.3", "care": false, "where": "/centre/quotes", "for": "store",
+      "words": "Ask up to three vendors at once, and compare what they write side by side. Your yes makes the order.",
+      "back": "New questions are closed. Orders that came from a price go on."
+    },
+    {
+      "key": "after-sale", "title": "After the sale", "since": "2027.3", "care": false, "who": "vendor", "where": "/vendor/service", "for": "store",
+      "words": "Repairs, service dates, loan machines, goods that come back, and prices for one centre. New roles for sales and returns.",
+      "back": "New work and new prices are closed. What a technician has begun can still be finished. Reports stay."
     }
   ]
 }

@@ -6,16 +6,18 @@ namespace App\Delivery;
 
 use App\Buying\News;
 use App\Buying\OrderTalk;
+use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Machines\MachineBook;
 use App\Refusal;
-use App\Safety\NoticeDesk;
 use App\Shop\VendorMember;
+use App\Tenancy\CentreContext;
 use Illuminate\Support\Carbon;
 
 /** A machine is set up, proved to be safe, and signed for by the centre. Not safe: nobody may use it, and it stays open. */
 final readonly class SetupDesk
 {
-    public function __construct(private DeliveryRules $rules, private OrderTalk $talk, private CrewSteps $steps, private Proofs $proofs) {}
+    public function __construct(private SafetyList $list, private OrderTalk $talk, private CrewSteps $steps, private Proofs $proofs, private MachineBook $machines, private CentreContext $context) {}
 
     public function plan(SetupJob $job, CrewMember $to, string $day, VendorMember $by): void
     {
@@ -45,45 +47,7 @@ final readonly class SetupDesk
         }
 
         in_array($job->stage, ['planned', 'unsafe'], true) || throw new Refusal('This machine is finished already.');
-        $list = $this->rules->checks($job->radiation);
-        $checks = [];
-
-        foreach ($list as $check) {
-            $answer = $said['checks'][$check['key']] ?? throw new Refusal("Answer this one too: {$check['title']}.");
-
-            if ($answer === 'not' && $check['must']) {
-                throw new Refusal("This one is always needed: {$check['title']}.");
-            }
-
-            $checks[$check['key']] = $answer;
-        }
-
-        $serial = trim($said['serial']);
-
-        if ($serial === '') {
-            throw new Refusal('Type the serial number that stands on the machine.');
-        }
-
-        if (($checks['measures'] ?? '') === 'ok' && $said['reading'] === '') {
-            throw new Refusal('Write both numbers down: of the machine, and of the tested device.');
-        }
-
-        $unsafe = in_array('no', $checks, true);
-        $problems = [];
-
-        if ($job->sent_serial !== null && NoticeDesk::plain($serial) !== NoticeDesk::plain($job->sent_serial)) {
-            $said['late'] || throw new Refusal("The warehouse sent number {$job->sent_serial}. Look at the plate again. If it really is another machine, stop and call your manager.");
-            $problems[] = "The machine has number {$serial}, but {$job->sent_serial} was sent";
-        }
-
-        if ($unsafe && $said['words'] === '') {
-            throw new Refusal('Say what is wrong, so the next person knows.');
-        }
-
-        if (! $unsafe && $said['name'] === '') {
-            throw new Refusal('Type who you showed it to.');
-        }
-
+        ['serial' => $serial, 'checks' => $checks, 'unsafe' => $unsafe, 'problems' => $problems] = $this->list->read($job->radiation, $job->sent_serial, $said);
         $said['code'] !== '' && ! $rightCode && $problems[] = 'The code was wrong. The centre has to sign';
         $job->update([
             'stage' => $unsafe ? 'unsafe' : 'done', 'serial' => $serial, 'checks' => $checks, 'reading' => $said['reading'] ?: null, 'words' => $said['words'] ?: null, 'next_on' => $unsafe ? null : $said['next_on'], 'worker' => $me->name, 'ended_at' => $at, 'photo' => $jpg !== null,
@@ -92,6 +56,7 @@ final readonly class SetupDesk
         $this->talk->step($job->order, $me, $unsafe ? 'setup_unsafe' : 'setup_done', $unsafe ? "says {$job->product} is not safe yet. Do not use it" : "set up {$job->product}, certificate {$job->number}", ['product' => $job->product, 'certificate' => (string) $job->number]);
         $unsafe ? $this->talk->newsToCentre($job->order, News::MachineNotSafe) : ($rightCode || $this->talk->newsToCentre($job->order, News::MachineToSign));
         ($unsafe || $problems !== []) && $this->talk->toBranch($job->order, News::DeliveryNeedsYou);
+        $unsafe || $this->context->run($job->order->for_centre_id, fn () => $this->machines->fromCertificate($job, Centre::query()->findOrFail($job->order->for_centre_id)));
         $jpg === null || $this->proofs->keep($job, $jpg);
     }
 

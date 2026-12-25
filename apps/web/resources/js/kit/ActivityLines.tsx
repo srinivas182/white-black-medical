@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Boxes, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
+import { Boxes, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -46,6 +46,12 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'care.taken_out': { icon: Undo2, area: 'store', say: (d) => `took out a wrong measurement of ${d.person}` },
     'care.treated': { icon: HeartPulse, area: 'money', say: (d) => `wrote down a treatment of ${d.person}` },
     'care.undone': { icon: Undo2, area: 'store', say: (d) => `took back a treatment of ${d.person}` },
+    'machine.added': { icon: Wrench, area: 'money', say: (d) => `put ${d.machine} on the list of machines` },
+    'machine.changed': { icon: Pencil, area: 'setup', say: (d) => `changed the facts of ${d.machine}` },
+    'machine.out': { icon: CircleOff, area: 'store', say: (d) => `took ${d.machine} out of use: ${d.why}` },
+    'machine.use': { icon: BadgeCheck, area: 'money', say: (d) => `let ${d.machine} work again: ${d.why}` },
+    'machine.visit': { icon: Wrench, area: 'support', say: (d) => `wrote down that ${d.who} looked after ${d.machine}` },
+    'machine.gone': { icon: Wrench, area: 'control', say: (d) => `took ${d.machine} off the list: ${d.why}` },
     'shelf.listed': { icon: Boxes, area: 'centres', say: (d) => `put ${d.what} on the list of the shelf` },
     'shelf.changed': { icon: Pencil, area: 'setup', say: (d) => `changed ${d.what} on the list of the shelf` },
     'shelf.in': { icon: Boxes, area: 'money', say: (d) => `put ${d.what} on the shelf` },
@@ -203,7 +209,7 @@ const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<str
     'buy.limit': { icon: Settings, area: 'setup', say: (d) => `changed what the practice manager can buy alone from ${d.before} to ${d.now}` },
     'order.ordered': { icon: ShoppingBasket, area: 'money', say: (d) => `ordered for ${d.total} from ${d.vendor}, number ${d.number}` },
 };
-const words = (l: Line): { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string } => look[l.action] ?? bought[l.action] ?? { icon: l.action.startsWith('order.') ? ShoppingBasket : UserCog, area: l.action.startsWith('order.') ? 'store' : 'setup', say: (d) => orderWords(d)[l.action] ?? l.action };
+const words = (l: Line): { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string } => look[l.action] ?? bought[l.action] ?? { icon: l.action.startsWith('order.') || l.action.startsWith('quote.') ? ShoppingBasket : /^(work|loan)\./.test(l.action) ? Wrench : UserCog, area: /^(order|quote)\./.test(l.action) ? 'store' : /^(work|loan)\./.test(l.action) ? 'money' : 'setup', say: (d) => orderWords(d)[l.action] ?? l.action };
 
 /** The log in plain sentences. */
 export function ActivityLines({ lines }: { lines: Line[] }) {

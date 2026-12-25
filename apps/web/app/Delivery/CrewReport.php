@@ -6,9 +6,12 @@ namespace App\Delivery;
 
 use App\Buying\Order;
 use App\Buying\OrderDesk;
+use App\Buying\OrderReturn;
 use App\Country\Country;
 use App\Identity\Account;
 use App\Safety\NoticeDesk;
+use App\Service\Loan;
+use App\Service\ServiceJob;
 use App\Shop\Catalogue;
 use App\Shop\Product;
 use App\Updates\Updates;
@@ -37,7 +40,7 @@ final readonly class CrewReport
     /** Taken back by HQ: what is on the road can still be finished. */
     public function isOpenFor(CrewMember $me): bool
     {
-        return $this->updates->has(self::UPDATE, $me->vendor) || $this->stops($me)->where('stage', 'on_way')->exists() || $this->jobsOf($me)->exists();
+        return $this->updates->has(self::UPDATE, $me->vendor) || $this->stops($me)->where('stage', 'on_way')->exists() || $this->jobsOf($me)->exists() || $this->serviceOf($me)->exists() || $this->loansOf($me)->exists() || $this->goodsOf($me)->exists();
     }
 
     public function isNew(CrewMember $me): bool
@@ -62,7 +65,8 @@ final readonly class CrewReport
             'me' => $me->firstName(), 'vendor' => $me->vendor->name, 'branch' => $me->branch->name, 'office' => $me->branch->phone, 'duties' => $me->duties, 'new' => $this->isNew($me),
             'numbers' => [
                 'pick' => $me->does(CrewMember::WAREHOUSE) && $this->isNew($me) ? $this->toPick($me)->count() : null, 'load' => $me->does(CrewMember::DRIVER) && $this->isNew($me) ? Route::toLoad($me)->count() : null,
-                'stops' => $me->does(CrewMember::DRIVER) ? $this->stops($me)->count() : null, 'jobs' => $me->does(CrewMember::TECHNICIAN) ? $this->jobsOf($me)->count() : null,
+                'stops' => $me->does(CrewMember::DRIVER) ? $this->stops($me)->count() : null, 'jobs' => $me->does(CrewMember::TECHNICIAN) ? $this->jobsOf($me)->count() : null, 'work' => $me->does(CrewMember::TECHNICIAN) ? $this->serviceOf($me)->count() : null,
+                'errands' => $me->does(CrewMember::DRIVER) || $me->does(CrewMember::TECHNICIAN) ? $this->loansOf($me)->count() + $this->goodsOf($me)->count() : null,
             ],
             'week' => ['labels' => array_map(fn (Carbon $d): string => $d->format('D'), $days), 'values' => array_map(fn (Carbon $d): int => $ends->filter(fn (?Carbon $e): bool => $e?->copy()->setTimezone($country->timezone)->toDateString() === $d->toDateString())->count(), $days)],
         ];
@@ -110,11 +114,28 @@ final readonly class CrewReport
     /** @return list<array<string, mixed>> */
     public function jobs(CrewMember $me): array
     {
-        return array_values($this->jobsOf($me)->with('order')->orderBy('day')->orderBy('number')->limit(60)->get()->map(function (SetupJob $j): array {
+        $setup = $this->jobsOf($me)->with('order')->orderBy('day')->orderBy('number')->limit(60)->get()->toBase()->map(function (SetupJob $j): array {
             $door = $j->order->delivery;
 
             return ['id' => $j->id, 'number' => $j->number, 'order' => $j->order->number, 'product' => $j->product, 'centre' => $j->order->centre_name, 'address' => $door['address'], 'person' => $door['person'], 'phone' => $door['phone'], 'note' => $door['note'], 'day' => $j->day, 'unsafe' => $j->stage === 'unsafe', 'words' => $j->words, 'sent' => $j->sent_serial, 'radiation' => $j->radiation, 'before' => (object) $j->checks];
-        })->all());
+        });
+
+        return array_values($setup->all());
+    }
+
+    /** @return list<array<string, mixed>> Repairs and services. An own list: an app from before this release does not know them */
+    public function work(CrewMember $me): array
+    {
+        return array_values($this->serviceOf($me)->orderBy('day')->orderBy('number')->limit(60)->get()->toBase()->map(fn (ServiceJob $j): array => ['id' => $j->id, 'number' => $j->number, 'order' => $j->number, 'product' => $j->product, 'centre' => $j->centre_name, 'address' => $j->door['address'], 'person' => $j->door['person'], 'phone' => $j->door['phone'], 'note' => $j->door['note'], 'day' => $j->day, 'unsafe' => in_array('no', $j->checks, true), 'words' => $j->words, 'sent' => $j->sent_serial, 'radiation' => $j->radiation, 'before' => (object) $j->checks, 'kind' => $j->kind, 'asked' => $j->asked_words, 'data' => $j->keeps_data, 'away' => $j->away_at !== null])->all());
+    }
+
+    /** @return list<array<string, mixed>> Goods to fetch, and loan machines to bring or to fetch. No price stands there */
+    public function errands(CrewMember $me): array
+    {
+        $loans = $this->loansOf($me)->with(['machine', 'job'])->get()->toBase()->map(fn (Loan $l): array => ['id' => $l->id, 'kind' => $l->stage === 'agreed' ? 'loan_out' : 'loan_back', 'number' => $l->number, 'title' => $l->machine->name, 'serial' => $l->machine->serial, 'items' => [], 'why' => null, 'centre' => $l->job->centre_name, ...$l->job->door, 'day' => $l->day, 'data' => $l->machine->keeps_data && $l->stage === 'out', 'before' => $l->stage === 'out' ? $l->out_state : null]);
+        $goods = $this->goodsOf($me)->with('order')->get()->toBase()->map(fn (OrderReturn $r): array => ['id' => $r->id, 'kind' => 'return', 'number' => $r->order->number, 'title' => implode(', ', array_map(fn (array $i): string => "{$i['amount']} × {$i['name']}", $r->lines)), 'serial' => null, 'items' => array_map(fn (array $i): array => ['name' => $i['name'], 'amount' => $i['amount']], $r->lines), 'why' => $r->reason, 'centre' => $r->order->centre_name, ...$r->order->delivery, 'day' => $r->day, 'data' => false, 'before' => null]);
+
+        return array_values($loans->concat($goods)->sortBy(fn (array $e): string => $e['day'].$e['address'])->all());
     }
 
     /** @return array<string, mixed> */
@@ -154,5 +175,23 @@ final readonly class CrewReport
     private function jobsOf(CrewMember $me): Builder
     {
         return SetupJob::query()->where('technician_id', $me->id)->whereIn('stage', ['planned', 'unsafe']);
+    }
+
+    /** @return Builder<ServiceJob> */
+    private function serviceOf(CrewMember $me): Builder
+    {
+        return ServiceJob::query()->where(['technician_id' => $me->id, 'stage' => 'planned']);
+    }
+
+    /** @return Builder<Loan> */
+    private function loansOf(CrewMember $me): Builder
+    {
+        return Loan::query()->where('crew_id', $me->id)->whereIn('stage', ['agreed', 'out'])->whereNotNull('day');
+    }
+
+    /** @return Builder<OrderReturn> */
+    private function goodsOf(CrewMember $me): Builder
+    {
+        return OrderReturn::query()->where(['collector_id' => $me->id, 'stage' => 'agreed'])->whereNull('taken_at');
     }
 }
