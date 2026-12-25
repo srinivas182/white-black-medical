@@ -45,7 +45,7 @@ test('a new function goes to one centre, on in a wave, and back by itself when i
     await menu(page, 'Updates');
     await page.getByRole('button', { name: 'Check', exact: true }).click();
     await expect(page.getByText('No centre can read another one')).toBeVisible();
-    await page.getByRole('button', { name: 'Open The day on paper', exact: true }).click();
+    await page.getByRole('button', { name: 'Open The day on paper, details' }).click();
     await page.getByLabel('Find a centre').fill(centre);
     await page.getByLabel(new RegExp(`^${centre}, wants to be first`)).check();
     await everySize(page, 'update-start');

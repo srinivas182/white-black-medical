@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Bills\Bill;
+use App\Bills\Payment;
 use App\Booking\CareLink;
 use App\Calls\Call;
 use App\Centres\Centre;
@@ -140,6 +141,10 @@ it('gives back exactly what is left, also years later', function (): void {
     $back('560')->assertSessionHas('message.kind', 'done');
     $back('1')->assertSessionHas('message.kind', 'stopped');
     expect(($this->open)($p))->toBe(0)->and(($this->props)(($this->as)()->get("/centre/bills/{$p->bill_id}"))['bill']['state'])->toBe('paid');
+    // The same money cannot go back a second time by undoing the payment.
+    $first = ($this->inside)(fn (): string => Payment::query()->where('bill_id', $p->bill_id)->where('amount_cents', '>', 0)->sole()->id);
+    ($this->as)()->post("/centre/bills/{$p->bill_id}/payments/{$first}/undo", ['reason' => 'Again'])->assertSessionHas('message.kind', 'stopped');
+    expect(($this->open)($p))->toBe(0);
     ($this->take)(($this->visit)())->assertSessionHas('message.kind', 'stopped');
     ($this->as)()->post("/centre/visit-packages/{$p->id}/end", ['why' => 'Again'])->assertSessionHas('message.kind', 'stopped');
 });

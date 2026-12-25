@@ -92,6 +92,11 @@ final readonly class CashDesk
             throw new Refusal('This payment is undone already.');
         }
 
+        // Else the same money would go back twice.
+        if ($payment->amount_cents > 0 && Payment::query()->where('bill_id', $payment->bill_id)->where('amount_cents', '<', 0)->whereNull('undoes_id')->where('way', '<>', PayWay::Online)->whereNotIn('id', Payment::query()->where('bill_id', $payment->bill_id)->whereNotNull('undoes_id')->select('undoes_id'))->exists()) {
+            throw new Refusal('Money was given back for this bill already. Undo that line first.');
+        }
+
         return $this->write(Bill::query()->findOrFail($payment->bill_id), $payment->way, -$payment->amount_cents, $payment->id, $reason, (string) str()->uuid(), $this->drawers->forUndoing($payment, $by), $country, $by);
     }
 

@@ -46,7 +46,7 @@ function PayOnline({ bill, link }: { bill: BillFile; link: { address: string; pi
 function HandBack({ bill }: { bill: BillFile }) {
     const form = useForm({ key: newKey(), way: '' as PayWay | '', amount: plain(-bill.open) });
     return (
-        <Card area="store" title={`Give ${money(-bill.open)} back`} note="First give the money, then write it down.">
+        <Card area="store" title="How did you give it back?" note="First give the money, then write it down.">
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/hand-back`, { preserveState: true }); }}>
                 <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How do you give it back?">{handWays.filter((w) => w !== 'medical_aid').map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
                 {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
