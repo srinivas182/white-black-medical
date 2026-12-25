@@ -105,6 +105,8 @@ test('patient app: book, tell the doctor, move and cancel', async ({ page }) => 
     await expect(page.getByText('The doctor can read it now')).toBeVisible();
     await shot(page, 'patient-visit');
     await press(page, 'Move');
+    // Another day: online cancelling closes four hours before, so "today" works only early in the morning.
+    await page.getByRole('button', { name: /, \d+ free$/ }).nth(3).click();
     await press(page, '11:45');
     await press(page, 'Move my visit');
     await expect(page.getByText('Your visit is moved')).toBeVisible();
