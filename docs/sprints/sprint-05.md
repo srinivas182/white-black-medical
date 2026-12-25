@@ -9,7 +9,7 @@ Started 24 December 2026. Four parts, each its own pull request.
 | 1 | Nurse: vitals with trends, how urgent, treatment and items used, warning levels that stay off until a doctor approves them | **Done** |
 | 2 | Health passport: one timeline with the source of each record, own medicines and allergies, papers by photo, birth date at the door | **Done** |
 | 3 | Store: vendors, licences with their last day, products that HQ approves, a catalogue for centres | **Done** |
-| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | Next |
+| 4 | Support: requests from centres, timed access with a yes from the centre, first Ask me | **Done** |
 
 **Finished when** the warning levels are approved by the doctor adviser. **This needs a doctor. We cannot do it ourselves.**
 
