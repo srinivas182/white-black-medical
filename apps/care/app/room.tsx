@@ -46,6 +46,7 @@ function One({ id }: { id: string }) {
             </Card>
             <RoomTalk lines={room.lines} mayWrite={room.mayWrite} other={name} working={working} error={errors.words} photo={(line) => api.roomPhoto(place.id, id, line)} onSend={(words, key) => { const form = new FormData(); form.append('words', words); form.append('key', key); return step((a) => a.say(place.id, id, form)); }} />
             {room.state === 'open' && !ending && <Button icon={CheckCheck} label="Finish the visit" onPress={() => setEnding(true)} />}
+            {['waits', 'open'].includes(room.state) && room.interpreter && <Card title={`Interpreter: ${room.interpreter.name}`} note={room.interpreter.language}><T>{{ asked: 'The patient has to say yes first.', no: 'The patient said no.', coming: 'The link is on its way.', here: 'Is ready to translate.' }[room.interpreter.state]}</T></Card>}
             {ending && room.state === 'open' && (
                 <Card title="Finish the visit" note="Both sides go out of the call.">
                     <Chips name="How does it end?" options={titles(ends)} value={end.ended} error={errors.ended} onChange={(k) => { setEnd({ ...end, ended: k }); fixed('ended'); }} />

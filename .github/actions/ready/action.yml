@@ -1,0 +1,30 @@
+name: Ready
+description: Programs, packages and databases, the same for every job
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v5
+      with: { node-version: 22, cache: pnpm }
+    - uses: shivammathur/setup-php@v2
+      with: { php-version: "8.4", extensions: "pgsql, pdo_pgsql, redis, intl", coverage: none }
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: composer install --no-interaction --prefer-dist
+      shell: bash
+      working-directory: apps/web
+    - name: Prepare the databases
+      shell: bash
+      working-directory: apps/web
+      run: |
+        for db in bwm bwm_test; do
+          psql -h 127.0.0.1 -U postgres -v owner_password=ci-owner -v app_password=ci-app -v db=$db -f database/setup/roles.sql
+        done
+        psql -h 127.0.0.1 -U postgres -v backup_password=ci-backup -v restore_password=ci-restore -f database/setup/backup-roles.sql
+        cp .env.example .env
+        sed -i 's/^DB_BACKUP_PASSWORD=.*/DB_BACKUP_PASSWORD=ci-backup/; s/^DB_RESTORE_PASSWORD=.*/DB_RESTORE_PASSWORD=ci-restore/; s#^BACKUP_PG_BIN=.*#BACKUP_PG_BIN=/usr/lib/postgresql/18/bin#' .env
+        sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-app/; s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=ci-owner/' .env
+        php artisan key:generate
+        sed -i "s/^PHONE_INDEX_KEY=.*/PHONE_INDEX_KEY=$(openssl rand -hex 32)/" .env
+        php artisan migrate --database=pgsql_owner --force
+        DB_DATABASE=bwm_test php artisan migrate --database=pgsql_owner --force

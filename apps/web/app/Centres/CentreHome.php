@@ -20,6 +20,8 @@ use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
+use App\Talks\TalkDesk;
+use App\Talks\TalkReport;
 use App\Updates\UpdateReport;
 use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
@@ -30,7 +32,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -49,6 +51,8 @@ final readonly class CentreHome
             'safety' => $this->safety->waiting($me),
             // Questions of pharmacies.
             'asks' => $me->may(Ability::Prescribe) ? $this->scripts->waiting() : 0,
+            // Questions of colleagues, and advice that came back. Null: not here.
+            'talks' => $me->may(Ability::ReadNotes) && $this->updates->has(TalkDesk::UPDATE, $centre) ? app(TalkReport::class)->waiting($me) : null,
             // Patients in the online waiting room.
             'online' => $me->may(Ability::SeeOnline) ? $this->online->waiting() : 0,
         ];

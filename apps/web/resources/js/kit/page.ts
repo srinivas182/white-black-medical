@@ -15,6 +15,7 @@ export interface CentreFrame {
     /** Keys of new functions that this centre has now. */ new: string[];
     /** What waits for this person under Safety. */ safety: number;
     /** Questions of pharmacies. */ asks: number;
+    /** Questions of colleagues, and answers to mine. Null: not here. */ talks: number | null;
     /** Patients in the online waiting room. */ online: number;
     /** Patients who want the rest of a package back. Null: no packages here. */ owed: number | null;
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\OwnLimit;
 use App\Http\Middleware\QuietReload;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionStillOpen;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->alias(['throttle' => OwnLimit::class]);
         $middleware->redirectGuestsTo('/sign-in');
         $middleware->redirectUsersTo('/start');
         $middleware->web(append: [QuietReload::class, SessionStillOpen::class, HandleInertiaRequests::class]);

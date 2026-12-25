@@ -30,6 +30,7 @@ use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
+use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
@@ -85,6 +86,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                     Route::post('/agree', [PatientRoomAnswers::class, 'agree']);
                     Route::post('/lines', [PatientRoomAnswers::class, 'say']);
                     Route::get('/lines/{line}', [PatientRoomAnswers::class, 'picture']);
+                    Route::post('/interpreter', [PatientRoomAnswers::class, 'interpreter']);
+                    Route::post('/interpreter/end', [PatientRoomAnswers::class, 'endInterpreter']);
                     Route::post('/ticket', [PatientRoomAnswers::class, 'ticket']);
                     Route::post('/dropped', [PatientRoomAnswers::class, 'dropped']);
                     Route::post('/notes', [PatientRoomAnswers::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
@@ -164,6 +167,16 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::get('/talks', [TalksController::class, 'boardInApp']);
+            Route::get('/patients/{patient}/ask', [TalksController::class, 'formInApp'])->whereUuid('patient');
+            Route::post('/patients/{patient}/ask', [TalksController::class, 'storeInApp'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::whereUuid('talk')->prefix('/talks/{talk}')->group(function (): void {
+                Route::get('/', [TalksController::class, 'showInApp']);
+                Route::post('/lines', [TalksController::class, 'sayInApp']);
+                Route::post('/advice', [TalksController::class, 'adviseInApp']);
+                Route::post('/decline', [TalksController::class, 'declineInApp']);
+                Route::post('/finish', [TalksController::class, 'finishInApp']);
+            });
             Route::whereUuid('visit')->where(['step' => '[a-z0-9-]{1,40}'])->prefix('/visits/{visit}/steps')->group(function (): void {
                 Route::get('/', [WaysController::class, 'visitInApp']);
                 Route::post('/{step}/done', [WaysController::class, 'finishInApp']);
@@ -190,6 +203,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                 Route::post('/invite', [CentreRooms::class, 'invite']);
                 Route::post('/lines', [CentreRooms::class, 'say']);
                 Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/interpreter', [CentreRooms::class, 'interpreter']);
+                Route::post('/interpreter/end', [CentreRooms::class, 'endInterpreter']);
                 Route::post('/ticket', [CentreRooms::class, 'ticket']);
                 Route::post('/dropped', [CentreRooms::class, 'dropped']);
                 Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');

@@ -1,0 +1,31 @@
+{
+  "rules": { "openDays": 7, "doorMinutes": 30, "urgentHours": 1, "normalHours": 48, "mostLines": 100, "mostPictures": 6, "mostGuests": 4, "signAge": 12, "oldAge": 90, "phoneDays": 90 },
+  "kinds": {
+    "team": { "title": "My own team", "note": "Somebody who works here. Opens the file as always", "area": "centres" },
+    "named": { "title": "A doctor elsewhere", "note": "With the name. The patient has to say yes first", "area": "store" },
+    "nameless": { "title": "Without the name", "note": "A doctor elsewhere, who does not know who it is", "area": "control" }
+  },
+  "shows": {
+    "allergies": "Allergies, as the patient told us",
+    "medicines": "Medicines, as the patient told us",
+    "vitals": "The last measured values"
+  },
+  "known": {
+    "register": "I looked up the number at the council today, and it fits",
+    "person": "I know this doctor and the number"
+  },
+  "yesBy": { "patient": "The patient", "parent": "A parent or guardian", "carer": "Somebody who may decide" },
+  "yesHow": { "signed": "Signs here on the screen", "said": "Said yes, I write it down" },
+  "ends": {
+    "yes": { "title": "I do what was advised", "area": "money" },
+    "part": { "title": "I do a part of it", "area": "day" },
+    "other": { "title": "I do something else", "area": "control" },
+    "none": { "title": "It is settled without advice", "area": "setup" }
+  },
+  "promises": [
+    { "title": "You give advice", "text": "The doctor who asks sees the patient, decides, and stays responsible for the treatment." },
+    { "title": "You see only what was chosen", "text": "If something is missing, ask. Do not guess." },
+    { "title": "It stays secret", "text": "You are bound as with your own patients. Every time you open it is written down." },
+    { "title": "Not for an emergency", "text": "If this person is in danger now, call the doctor who asks. Do not write." }
+  ]
+}

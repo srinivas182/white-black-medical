@@ -14,6 +14,7 @@ import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { Urgency } from '@bwm/domain/queue';
 import type { Health, VisitState } from '@bwm/domain/visit';
+import type { TalkBoard, TalkFile, TalkForm } from '@bwm/domain/talk';
 import type { BoardRow, VisitWay, WayShort } from '@bwm/domain/way';
 /** Talks to /api/v1. Used by all phone apps, no React in here. */
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
@@ -39,6 +40,7 @@ export interface CentreHome {
     me: { id: string; name: string; roles: string[] };
     can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
+    /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -266,6 +268,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         answerPharmacy: (centre: string, question: string, words: string) => call<{ message: Message }>('POST', `/centres/${centre}/scripts/questions/${question}`, { words }),
         /** The online visit, on the side of the patient. */
         myRoom: (link: string, id: string) => call<{ room: MyRoom }>('GET', `/me/visits/${link}/${id}/online/now`),
+        letInterpreterIn: (link: string, id: string, yes: boolean) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/interpreter`, { yes }),
+        endMyInterpreter: (link: string, id: string) => call<{ room: MyRoom; message?: Message }>('POST', `/me/visits/${link}/${id}/online/interpreter/end`, {}),
         agreeOnline: (link: string, id: string, said: { version: number; agree: boolean; want: Want | ''; place: string; reach: string }) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/agree`, said),
         sayMine: (link: string, id: string, form: FormData) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/lines`, form, 90_000),
         photoMine: (link: string, id: string, line: string) => call<{ picture: string }>('GET', `/me/visits/${link}/${id}/online/lines/${line}`, undefined, 45_000),
@@ -340,6 +344,12 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; steps?: WayShort | null; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
         /** Who is here now, and whose turn it is. */
         onTheWay: (centre: string) => call<{ rows: BoardRow[] }>('GET', `/centres/${centre}/steps`),
+        /** Ask another doctor. */
+        talks: (centre: string) => call<{ board: TalkBoard }>('GET', `/centres/${centre}/talks`),
+        talkForm: (centre: string, patient: string) => call<{ form: TalkForm }>('GET', `/centres/${centre}/patients/${patient}/ask`),
+        askTalk: (centre: string, patient: string, said: { key: string; kind: 'team'; person: string; question: string; urgent: boolean }) => call<{ talk: string }>('POST', `/centres/${centre}/patients/${patient}/ask`, said),
+        talk: (centre: string, id: string) => call<{ talk: TalkFile }>('GET', `/centres/${centre}/talks/${id}`),
+        talkStep: (centre: string, id: string, what: 'lines' | 'advice' | 'decline' | 'finish', said: Record<string, unknown>) => call<{ talk: TalkFile }>('POST', `/centres/${centre}/talks/${id}/${what}`, said),
         visitSteps: (centre: string, id: string) => call<{ way: VisitWay }>('GET', `/centres/${centre}/visits/${id}/steps`),
         /** With a photo it takes longer on a slow line. */
         doStep: (centre: string, id: string, step: string, form: FormData) => call<{ way: VisitWay }>('POST', `/centres/${centre}/visits/${id}/steps/${step}/done`, form, 90_000),

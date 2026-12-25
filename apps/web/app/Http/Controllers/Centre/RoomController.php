@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Calls\CallDoor;
 use App\Calls\CallRoom;
 use App\Calls\CareRoom;
+use App\Calls\Interpreters;
 use App\Calls\OnlineReport;
 use App\Calls\RoomRules;
 use App\Connections\Services\TestCalls;
@@ -15,6 +16,7 @@ use App\Diary\AvailableNow;
 use App\Diary\OnlineTimes;
 use App\Diary\Visit;
 use App\Http\Controllers\PassesNotes;
+use App\Http\Requests\PhoneNumber;
 use App\Http\Requests\RoomLineRequest;
 use App\Notes\NoteDraft;
 use App\Prices\Service;
@@ -91,6 +93,24 @@ final class RoomController extends CentreController
     public function picture(Request $request): Answer
     {
         return $this->photo($request, $this->rooms()->picture($this->rooms()->find($this->visit($request)) ?? abort(404), $this->part($request, 'line')));
+    }
+
+    public function interpreter(Request $request, RoomRules $rules): JsonResponse
+    {
+        $visit = $this->visit($request);
+        abort_unless(app(Interpreters::class)->on($this->centre($request)), 404);
+        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:80'], 'language' => ['required', 'string', 'min:2', 'max:40'], 'phone' => ['required', new PhoneNumber], 'kind' => ['required', Rule::in($rules->keys('interpreters'))], 'adult' => ['accepted']],
+            ['name.*' => 'Type the name.', 'language.*' => 'Type the language.', 'phone.required' => 'Type the mobile phone. The link goes there.', 'kind.*' => 'Choose who this is.', 'adult.*' => 'A child must never translate. Tick that this person is 18 or older.']);
+        app(Interpreters::class)->ask($this->rooms()->of($visit), ['name' => trim($data['name']), 'language' => trim($data['language']), 'phone' => trim($data['phone']), 'kind' => $data['kind']], $this->me($request));
+
+        return $this->room($request);
+    }
+
+    public function endInterpreter(Request $request): JsonResponse
+    {
+        $gone = app(Interpreters::class)->end($this->rooms()->of($this->visit($request)), $this->me($request));
+
+        return $this->room($request, $gone ? null : Interpreters::STILL_THERE);
     }
 
     public function ticket(Request $request): JsonResponse

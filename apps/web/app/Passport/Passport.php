@@ -18,6 +18,7 @@ use App\Look\Looks;
 use App\Notes\NoteReport;
 use App\Scripts\ScriptReport;
 use App\Sharing\Share;
+use App\Talks\TalkReport;
 
 /**
  * One story over all centres, with who wrote each line. It is put together while the patient looks:
@@ -130,7 +131,7 @@ final readonly class Passport
     {
         $files = CareBook::filesOf($link->patient_id);
 
-        return [...$this->lines->care($files, $centre, $name, self::MOST), ...$this->notes->forPatient($files, $centre, $name), ...$this->scripts->entries($files, $centre, $name)];
+        return [...$this->lines->care($files, $centre, $name, self::MOST), ...$this->notes->forPatient($files, $centre, $name), ...$this->scripts->entries($files, $centre, $name), ...app(TalkReport::class)->forPatient($files, $centre, $name)];
     }
 
     /** Visits that are over. What comes next stands under Visits.

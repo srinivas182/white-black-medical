@@ -30,6 +30,11 @@ final readonly class TestCalls implements CallService
         $this->pass($room, 'server', ['kind' => 'closed']);
     }
 
+    public function out(array $keys, string $room, string $side): void
+    {
+        $this->pass($room, 'server', ['kind' => 'out', 'text' => $side]);
+    }
+
     public function test(array $keys): void
     {
         $keys['word'] === 'wrong' && throw new SendFailed('The service does not accept the keys. Check them.');

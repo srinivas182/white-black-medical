@@ -126,9 +126,25 @@ final readonly class CallRoom
         }
 
         // Kept as soon as somebody goes in. If it was only the phone in the end, the doctor says so.
-        $call->used === null && $call->update(['used' => $call->want]);
+        $call->used === null && $side !== 'interpreter' && $call->update(['used' => $call->want]);
 
-        return [...$ticket, 'key' => base64_encode(hash_hmac('sha256', "call-key:{$call->id}", config()->string('app.key'), true)), 'side' => $side, 'video' => $call->want === 'video'];
+        return [...$ticket, 'key' => base64_encode(hash_hmac('sha256', "call-key:{$call->id}", config()->string('app.key'), true)), 'side' => $side, 'video' => $call->want === 'video' && $side !== 'interpreter'];
+    }
+
+    /** Only this side goes out, the visit goes on. False: the service did not answer, so this person may still hear. */
+    public function out(Call $call, string $side): bool
+    {
+        $service = $this->connections->forCalls();
+
+        try {
+            $service === null || $this->catalogue->calls($service->service)->out($service->keys, $this->room($call), $side);
+        } catch (SendFailed $failed) {
+            report($failed);
+
+            return false;
+        }
+
+        return true;
     }
 
     public function dropped(Call $call): void

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BillsController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\Centre\SafetyController as CentreSafety;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
+use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
@@ -87,9 +89,11 @@ use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
 // A call that a phone app opens in the browser of the phone. The link itself is the key, once.
+Route::get('/interpreter/{code}', [CallController::class, 'interpreter'])->where('code', '[0-9a-f]{40}')->middleware('throttle:30,1')->name('interpreter');
 Route::get('/call/enter/{code}', [CallController::class, 'enter'])->where('code', '[0-9a-f]{48}')->middleware('throttle:30,1')->name('call.enter');
 Route::middleware('throttle:call-notes')->group(function (): void {
     Route::get('/call', [CallController::class, 'show'])->middleware(CallPage::class)->name('call');
+    Route::post('/call/promise', [CallController::class, 'promise']);
     Route::post('/call/ticket', [CallController::class, 'ticket']);
     Route::post('/call/dropped', [CallController::class, 'dropped']);
     Route::post('/call/notes', [CallController::class, 'notes']);
@@ -108,6 +112,12 @@ Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(
 
 // No sign-in: a pharmacist types the code and the birth date. See App\Scripts\PharmacyDoor.
 Route::middleware('throttle:pharmacy')->group(function (): void {
+    Route::get('/advice', [AdviceController::class, 'show'])->name('advice');
+    Route::get('/advice/{code}', [AdviceController::class, 'enter'])->where('code', '[0-9a-f]{40}')->name('advice.enter');
+    Route::get('/advice/photos/{line}', [AdviceController::class, 'photo'])->whereUuid('line');
+    foreach (['number', 'code', 'say', 'advise', 'decline', 'close'] as $step) {
+        Route::post("/advice/{$step}", [AdviceController::class, $step]);
+    }
     Route::get('/rx', [PharmacyController::class, 'show'])->name('rx');
     Route::get('/rx/{code}', [PharmacyController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('rx.scan');
     Route::post('/rx/open', [PharmacyController::class, 'open']);
@@ -164,6 +174,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/agree', [PatientRoomPages::class, 'agree']);
                 Route::post('/lines', [PatientRoomPages::class, 'say']);
                 Route::get('/lines/{line}', [PatientRoomPages::class, 'picture']);
+                Route::post('/interpreter', [PatientRoomPages::class, 'interpreter']);
+                Route::post('/interpreter/end', [PatientRoomPages::class, 'endInterpreter']);
                 Route::post('/ticket', [PatientRoomPages::class, 'ticket']);
                 Route::post('/dropped', [PatientRoomPages::class, 'dropped']);
                 Route::post('/notes', [PatientRoomPages::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
@@ -319,6 +331,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{step}/skip', [WaysController::class, 'skip']);
                 Route::post('/{step}/back', [WaysController::class, 'back']);
             });
+            Route::get('/talks', [TalksController::class, 'index'])->name('talks');
+            Route::get('/patients/{patient}/ask', [TalksController::class, 'create'])->whereUuid('patient');
+            Route::post('/patients/{patient}/ask', [TalksController::class, 'store'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::whereUuid(['talk', 'guest', 'line'])->prefix('/talks/{talk}')->group(function (): void {
+                Route::get('/', [TalksController::class, 'show'])->name('talk');
+                Route::get('/photos/{line}', [TalksController::class, 'photo']);
+                Route::post('/lines', [TalksController::class, 'say']);
+                Route::post('/advice', [TalksController::class, 'advise']);
+                Route::post('/decline', [TalksController::class, 'decline']);
+                Route::post('/finish', [TalksController::class, 'finish']);
+                Route::post('/doctors', [TalksController::class, 'invite'])->middleware('throttle:10,1');
+                Route::post('/doctors/{guest}/again', [TalksController::class, 'again'])->middleware('throttle:10,1');
+                Route::post('/doctors/{guest}/stop', [TalksController::class, 'stop']);
+            });
             Route::get('/steps', [WaysController::class, 'board'])->name('steps');
             Route::get('/steps/new', [WaysController::class, 'build']);
             Route::post('/steps', [WaysController::class, 'save']);
@@ -351,6 +377,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/invite', [CentreRooms::class, 'invite']);
                 Route::post('/lines', [CentreRooms::class, 'say']);
                 Route::get('/lines/{line}', [CentreRooms::class, 'picture']);
+                Route::post('/interpreter', [CentreRooms::class, 'interpreter']);
+                Route::post('/interpreter/end', [CentreRooms::class, 'endInterpreter']);
                 Route::post('/ticket', [CentreRooms::class, 'ticket']);
                 Route::post('/dropped', [CentreRooms::class, 'dropped']);
                 Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');

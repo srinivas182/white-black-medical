@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { CallStage } from '@/kit/CallStage';
 import { CentreShell } from '@/kit/CentreShell';
 import { HealthLines } from '@/kit/Health';
+import { AskInterpreter } from '@/kit/interpreter';
 import { day } from '@/kit/money';
 import { useDraft } from '@/kit/NoteForm';
 import type { CentreFrame } from '@/kit/page';
@@ -88,12 +89,13 @@ export default function OnlineRoom({ room: first, draft, ...frame }: CentreFrame
             )}
             <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
                 <div className="grid min-w-0 gap-4">
-                    {talks && room.want && <CallStage key={room.want} base={base} want={room.want} other={p.name} phone={reach} startLabel={room.want === 'video' ? 'Start the video' : 'Start talking'} note={room.there ? `${name} can hear you after you tap.` : `${name} has closed the page. You can go in and wait.`} />}
+                    {talks && room.want && <CallStage key={room.want} base={base} want={room.want} other={p.name} third={room.interpreter ? `${room.interpreter.name}, interpreter,` : undefined} phone={reach} startLabel={room.want === 'video' ? 'Start the video' : 'Start talking'} note={room.there ? `${name} can hear you after you tap.` : `${name} has closed the page. You can go in and wait.`} />}
                     <Card area="store" title="Chat and photos" note="Part of the file. Nobody can change it.">
                         <RoomChat base={base} lines={room.lines} mayWrite={room.mayWrite} other={name} error={errors.words ?? errors.picture} onSend={(b) => step('lines', b)} />
                     </Card>
                 </div>
                 <div className="grid min-w-0 gap-4">
+                    {['waits', 'open'].includes(room.state) && <AskInterpreter now={room.interpreter ?? null} may={!!room.mayInterpret} step={step} busy={busy} errors={errors} fixed={fixed} />}
                     <Card title={p.name} note={`${p.age} years old, born ${day(p.birthDate)}`} action={p.unchecked ? <Pill area="day" icon={UserCheck}>New, look at the ID</Pill> : undefined}>
                         <ul className="grid gap-2.5">
                             {room.place && <li className="flex items-start gap-3"><MapPin aria-hidden className="mt-0.5 shrink-0" /><span className="break-words">Is now at <b>{room.place}</b></span></li>}

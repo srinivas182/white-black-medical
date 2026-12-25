@@ -200,7 +200,7 @@ it('counts what is given at one place, so nobody gets it twice', function (): vo
     ($this->give)();
     expect(($this->open)()['file']['state'])->toBe('given');
     ($this->give)()->assertSessionHas('message.text', 'All of this medicine has been given already.');
-    ($this->in)(fn () => expect(CentreMessage::query()->where('template', 'script_given')->count())->toBe(4)->and(Activity::query()->where('action', 'script.given')->first()->actor)->toBe('Pharmacy: Corner Pharmacy, Soweto'));
+    ($this->in)(fn () => expect(CentreMessage::query()->where('template', 'script_given')->count())->toBe(4)->and(Activity::query()->where('action', 'script.given')->pluck('actor')->all())->toContain('Pharmacy: Corner Pharmacy, Soweto', 'Pharmacy: Other Pharmacy, Durban'));
     ($this->in)(fn () => DB::table('dispensings')->delete());
 })->throws(QueryException::class);
 

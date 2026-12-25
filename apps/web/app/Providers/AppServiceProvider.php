@@ -32,6 +32,7 @@ use App\Security\KeyVault;
 use App\Sharing\ShareRules;
 use App\Shop\StoreRules;
 use App\Support\HelpReport;
+use App\Talks\TalkRules;
 use App\Tenancy\CentreContext;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
@@ -74,6 +75,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
+        $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(WayRules::class, fn (): WayRules => new WayRules(base_path('../../packages/domain/way.json')));
         $this->app->singleton(DeliveryRules::class, fn (): DeliveryRules => new DeliveryRules(base_path('../../packages/domain/delivery.json')));
         $this->app->singleton(OrderRules::class, fn (): OrderRules => new OrderRules(base_path('../../packages/domain/order.json')));
