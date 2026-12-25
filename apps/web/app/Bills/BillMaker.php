@@ -18,6 +18,7 @@ use App\Prices\Service;
 use App\Prices\VatSettings;
 use App\Refusal;
 use App\Tenancy\CentreContext;
+use App\VisitPackages\PatientPackage;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -75,6 +76,10 @@ final readonly class BillMaker
             throw new Refusal('This bill is cancelled already.');
         }
 
+        if (PatientPackage::query()->where('bill_id', $bill->id)->exists()) {
+            throw new Refusal('This bill is for visits paid ahead. Open the package and give the rest back there.');
+        }
+
         $note = DB::transaction(function () use ($bill, $reason, $centre, $by): Bill {
             $note = Bill::create([
                 ...$bill->only(['patient_id', 'staff_member_id', 'payer']),
@@ -95,6 +100,36 @@ final readonly class BillMaker
         $this->log->centre($by, 'bill.cancelled', ['number' => (string) $bill->number, 'note' => (string) $note->number, 'person' => (string) $bill->details['patient']], patientId: $bill->patient_id);
 
         return $note;
+    }
+
+    /** Takes the visits off a package bill that were not used. The used ones stay on it. */
+    public function creditRest(Bill $bill, int $quantity, string $reason, Centre $centre, StaffMember $by): Bill
+    {
+        $this->oneAtATime();
+
+        if ($bill->corrects_id !== null || $bill->creditNote()->exists()) {
+            throw new Refusal('This bill is corrected already.');
+        }
+
+        $line = $bill->lines()->sole();
+
+        if ($quantity < 1 || $quantity > $line->quantity) {
+            throw new InvalidArgumentException('More than there was.');
+        }
+
+        $amount = $line->price_cents * $quantity;
+        // The last cent of the VAT goes the same way as on the bill.
+        $vat = $quantity === $line->quantity ? $line->vat_cents : Money::vatInside($amount, $line->vat_rate);
+
+        return DB::transaction(function () use ($bill, $line, $quantity, $amount, $vat, $reason, $centre, $by): Bill {
+            $note = Bill::create([
+                ...$bill->only(['patient_id', 'staff_member_id', 'payer']), 'number' => $this->nextNumber(), 'corrects_id' => $bill->id, 'day' => Country::of($centre->country)->today()->toDateString(),
+                'total_cents' => -$amount, 'vat_cents' => -$vat, 'discount_cents' => 0, 'details' => [...$bill->details, 'reason' => $reason, 'corrects' => $bill->number], 'key' => (string) str()->uuid(), 'made_by' => $by->id,
+            ]);
+            BillLine::create([...$line->only(['service_id', 'name', 'price_cents', 'vat_kind', 'vat_rate']), 'bill_id' => $note->id, 'quantity' => -$quantity, 'discount_cents' => 0, 'amount_cents' => -$amount, 'vat_cents' => -$vat]);
+
+            return $note;
+        });
     }
 
     /** @return array{patient: Patient, doctor: ?StaffMember, lines: list<array<string, mixed>>, before: int, discount: int, total: int, vat: int, day: string, sign: string, vatNumber: ?string} */
@@ -173,7 +208,7 @@ final readonly class BillMaker
                 'details' => [
                     'centre' => $centre->name, 'address' => $settings->address, 'vatNumber' => $sum['vatNumber'], 'bank' => $settings->bank_details,
                     'patient' => $sum['patient']->name(), 'file' => $sum['patient']->file_number, 'billTo' => $draft->billTo, 'medicalAid' => $aid,
-                    'doctor' => $sum['doctor']?->name, 'discountReason' => $draft->reason, 'madeBy' => $by->name, 'approvedBy' => $approver?->name,
+                    'doctor' => $sum['doctor']?->name, 'discountReason' => $draft->reason, 'madeBy' => $draft->madeBy ?? $by->name, 'approvedBy' => $approver?->name,
                 ],
             ]);
 
@@ -186,7 +221,7 @@ final readonly class BillMaker
 
             return $bill;
         });
-        $this->log->centre($by, 'bill.made', ['number' => (string) $bill->number, 'amount' => Money::text($bill->total_cents, $sum['sign']), 'person' => $sum['patient']->name()], patientId: $draft->patient);
+        $this->log->centre($draft->madeBy === null ? $by : null, 'bill.made', ['number' => (string) $bill->number, 'amount' => Money::text($bill->total_cents, $sum['sign']), 'person' => $sum['patient']->name()], $draft->madeBy ?? '', $draft->patient);
 
         return $bill;
     }

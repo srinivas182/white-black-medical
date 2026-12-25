@@ -30,7 +30,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.diary ? [{ key: 'diary', label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
         ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
         ...(frame.can.scripts ? [{ key: 'scripts', label: 'Prescriptions', icon: PillIcon, area: 'money', count: frame.asks } as const] : []),
-        ...(frame.can.bills ? [{ key: 'bills', label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
+        ...(frame.can.bills ? [{ key: 'bills', label: 'Bills', icon: ReceiptText, area: 'day', count: frame.owed ?? 0 } as const] : []),
         ...(frame.can.income ? [{ key: 'income', label: 'Income', icon: TrendingUp, area: 'centres' } as const] : []),
         { key: 'prices', label: 'Prices', icon: Wallet, area: 'money' },
         ...(frame.can.store ? [{ key: 'store', label: 'Store', icon: Store, area: 'store' } as const] : []),

@@ -8,16 +8,20 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /** Works out which times are still free: working hours, without days away, without visits, never in the past. */
-final class FreeTimes
+final readonly class FreeTimes
 {
+    public function __construct(private OnlineTimes $online) {}
+
     /**
      * @param  list<string>  $people
+     * @param  bool  $online  For an online visit: a doctor can have other hours for these
      * @return array<string, list<string>> Per person the starting times, such as 09:15.
      */
-    public function on(string $day, array $people, int $minutes, string $zone, ?string $exceptVisit = null): array
+    public function on(string $day, array $people, int $minutes, string $zone, ?string $exceptVisit = null, bool $online = false): array
     {
         $date = Carbon::parse($day, $zone)->startOfDay();
-        $hours = $this->hours($date, $people);
+        $hours = array_map(fn (Collection $c): array => array_values($c->map(fn (WorkHours $h): array => [$h->starts, $h->ends])->all()), $this->hours($date, $people)->all());
+        $hours = $online ? $this->online->instead($hours, $people, $date) : $hours;
         $busy = Visit::query()->whereIn('staff_member_id', $people)->whereNotIn('state', ['cancelled', 'missed'])->where('walk_in', false)
             ->where('starts_at', '<', $date->copy()->addDay())->where('ends_at', '>', $date)
             ->when($exceptVisit !== null, fn ($q) => $q->whereKeyNot($exceptVisit))
@@ -26,7 +30,7 @@ final class FreeTimes
 
         foreach ($people as $person) {
             $taken = array_values(($busy->get($person) ?? collect())->map(fn (Visit $v): array => [$v->starts_at->getTimestamp(), $v->ends_at->getTimestamp()])->all());
-            $free[$person] = self::cut($date, array_values(($hours->get($person) ?? collect())->map(fn (WorkHours $h): array => [$h->starts, $h->ends])->all()), $taken, $minutes, now()->getTimestamp());
+            $free[$person] = self::cut($date, $hours[$person] ?? [], $taken, $minutes, now()->getTimestamp());
         }
 
         return $free;

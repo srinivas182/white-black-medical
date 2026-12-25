@@ -21,6 +21,7 @@
     "./note": "./src/note.ts",
     "./room": "./src/room.ts",
     "./script": "./src/script.ts",
+    "./package": "./src/package.ts",
     "./store.json": "./store.json"
   },
   "scripts": {

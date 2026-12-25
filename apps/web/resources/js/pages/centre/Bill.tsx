@@ -1,6 +1,6 @@
 import { handWays, newKey, payWays, refundStates, type PayWay } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
+import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Package, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Area } from '@bwm/design';
 import type { BillFile } from '@/kit/bill';
@@ -38,6 +38,21 @@ function PayOnline({ bill, link }: { bill: BillFile; link: { address: string; pi
             <img src={link.picture} alt="Code to scan with a phone" className="mx-auto w-full max-w-64" />
             <p className="mt-3 rounded-2xl bg-k-tint p-3 break-all" data-testid="pay-link">{link.address}</p>
             <Button quiet icon={copied ? Check : Copy} className="mt-3 w-full" onClick={() => void navigator.clipboard.writeText(link.address).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy the link'}</Button>
+        </Card>
+    );
+}
+
+/** The bill was made smaller after it was paid. The money goes back by hand, and stands here. */
+function HandBack({ bill }: { bill: BillFile }) {
+    const form = useForm({ key: newKey(), way: '' as PayWay | '', amount: plain(-bill.open) });
+    return (
+        <Card area="store" title="How did you give it back?" note="First give the money, then write it down.">
+            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/hand-back`, { preserveState: true }); }}>
+                <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How do you give it back?">{handWays.filter((w) => w !== 'medical_aid').map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
+                {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
+                <Field label="Amount" unit="rand" htmlFor="hand-back" error={form.errors.amount}><input id="hand-back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Button type="submit" icon={Check} disabled={form.processing}>I have given it back</Button>
+            </form>
         </Card>
     );
 }
@@ -81,7 +96,7 @@ export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCor
         const timer = setInterval(() => router.reload({ only: ['bill'] }), 6000);
         return () => clearInterval(timer);
     }, [watching]);
-    const headline = b.corrects ? `Takes back bill ${b.corrects.number}` : b.open > 0 ? `${money(b.open)} to pay` : b.open < 0 ? `Give ${money(-b.open)} back` : b.creditNote ? 'Cancelled' : 'Paid in full';
+    const headline = b.corrects ? `Takes back bill ${b.corrects.number}` : b.open > 0 ? `${money(b.open)} to pay` : b.open < 0 ? `Give ${money(-b.open)} back` : b.creditNote?.whole ? 'Cancelled' : b.creditNote ? 'Settled' : 'Paid in full';
     return (
         <CentreShell at="bills" title={`${b.corrects ? 'Credit note' : 'Bill'} ${b.number}`} frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
@@ -98,6 +113,7 @@ export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCor
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
                     {mayReceive && !b.corrects && b.open > 0 && <Pay key={b.open} bill={b} />}
+                    {mayReceive && !b.corrects && b.open < 0 && Object.values(b.online.back).every((o) => o.left === 0) && <HandBack key={b.open} bill={b} />}
                     {mayReceive && b.online.possible && <PayOnline bill={b} link={shown} />}
                     <Card title="Payments">
                         {b.payments.length === 0 ? <p>None yet.</p> : (
@@ -122,10 +138,11 @@ export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCor
                     {b.discount !== 0 && <p className="mt-3 flex justify-between gap-3"><span>Discount<span className="block text-mute">{b.details.discountReason}{b.details.approvedBy && `, agreed by ${b.details.approvedBy}`}</span></span><span>{money(-b.discount)}</span></p>}
                     <p className="mt-3 flex items-baseline justify-between"><b className="text-lg">Total</b><b className="num text-2xl">{money(b.total)}</b></p>
                     {b.vat !== 0 && <p className="flex justify-between text-mute"><span>VAT inside</span><span>{money(b.vat)}</span></p>}
-                    {b.creditNote && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">Cancelled by credit note {b.creditNote.number}: {b.creditNote.reason}</p>}
+                    {b.creditNote && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">{b.creditNote.whole ? 'Cancelled by' : `${money(b.creditNote.amount)} taken off by`} credit note {b.creditNote.number}: {b.creditNote.reason}</p>}
                     {b.creditNote && <Button quiet className="mt-3 w-full" onClick={() => router.visit(`/centre/bills/${b.creditNote!.id}`)}>Open the credit note</Button>}
                     {b.corrects && <Button quiet className="mt-3 w-full" onClick={() => router.visit(`/centre/bills/${b.corrects!.id}`)}>Open bill {b.corrects.number}</Button>}
-                    {mayCorrect && !b.corrects && !b.creditNote && asking !== 'bill' && <Button quiet icon={Ban} className="mt-4 w-full" onClick={() => { setAsking('bill'); window.scrollTo(0, 0); }}>Cancel this bill</Button>}
+                    {b.package && !b.corrects && <Button quiet icon={Package} className="mt-4 w-full" onClick={() => router.visit('/centre/visit-packages')}>Visits paid ahead</Button>}
+                    {mayCorrect && !b.package && !b.corrects && !b.creditNote && asking !== 'bill' && <Button quiet icon={Ban} className="mt-4 w-full" onClick={() => { setAsking('bill'); window.scrollTo(0, 0); }}>Cancel this bill</Button>}
                 </Card>
             </div>
         </CentreShell>

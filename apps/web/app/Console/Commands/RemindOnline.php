@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Calls\Call;
 use App\Calls\CareRoom;
 use App\Centres\Centre;
+use App\Diary\AvailableNow;
 use App\Diary\Visit;
 use App\Packages\Modules;
 use App\Refusal;
@@ -26,7 +27,11 @@ final class RemindOnline extends Command
 
         foreach (Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->lazyById(200) as $centre) {
             try {
-                $sent += $context->run($centre->id, fn (): int => $modules->open('video') ? $this->centre($centre, $care) : 0);
+                $sent += $context->run($centre->id, function () use ($modules, $centre, $care): int {
+                    app(AvailableNow::class)->clear($centre);
+
+                    return $modules->open('video') ? $this->centre($centre, $care) : 0;
+                });
             } catch (Throwable $e) {
                 // One centre with a problem must not stop the others.
                 report($e);

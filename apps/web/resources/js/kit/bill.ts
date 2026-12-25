@@ -6,6 +6,7 @@ export interface BillFile {
     lines: { id: number; name: string; quantity: number; price: number; discount: number; amount: number; vatKind: string; vatRate: number; vat: number }[];
     payments: { id: string; number: number; way: PayWay; amount: number; day: string; by: string; note: string | null; undone: boolean; undoes: boolean }[];
     online: { possible: boolean; waits: boolean; back: Record<string, { id: string; left: number }>; refunds: { id: string; amount: number; reason: string; state: RefundState; note: string | null }[] };
-    creditNote: { id: string; number: number; reason: string } | null;
+    creditNote: { id: string; number: number; reason: string; amount: number; /** Takes the whole bill back. */ whole: boolean } | null;
+    /** Visits paid ahead with this bill. */ package: string | null;
     corrects: { id: string; number: number } | null;
 }

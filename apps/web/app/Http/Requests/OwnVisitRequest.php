@@ -20,9 +20,11 @@ final class OwnVisitRequest extends FormRequest
     public function rules(): array
     {
         $new = $this->isMethod('post') ? 'required' : 'nullable';
+        // The doctor is available now: no day and no time.
+        $when = $this->isMethod('post') && $this->boolean('now') ? 'nullable' : 'required';
 
         return [
-            'key' => [$new, 'uuid'], 'who' => [$new, 'uuid'], 'service' => [$new, 'uuid'], 'staff' => ['required', 'uuid'], 'day' => ['required', 'date_format:Y-m-d'], 'time' => ['required', 'date_format:H:i'],
+            'key' => [$new, 'uuid'], 'who' => [$new, 'uuid'], 'service' => [$new, 'uuid'], 'staff' => ['required', 'uuid'], 'day' => [$when, 'date_format:Y-m-d'], 'time' => [$when, 'date_format:H:i'], 'now' => ['nullable', 'boolean'],
             'reason' => ['nullable', 'string', 'max:300'],
             // Only the first time at a centre.
             'sex' => ['nullable', 'required_with:payer,id_kind', Rule::in(['female', 'male', 'other'])],

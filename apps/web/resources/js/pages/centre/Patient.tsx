@@ -1,3 +1,4 @@
+import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
 import { ArrowLeft, BookHeart, CalendarPlus, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone } from 'lucide-react';
 import { useState } from 'react';
@@ -5,12 +6,13 @@ import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
+import { PatientPackages } from '@/kit/packages';
 import type { CentreFrame } from '@/kit/page';
 import { AppCode, WhoIsThis, type Check } from '@/kit/WhoIsThis';
 import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/PatientForm';
 import { Button, Card, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, bills, visits, check, code, ...frame }: CentreFrame & { check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, ...frame }: CentreFrame & { packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
@@ -48,6 +50,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                     {check && <WhoIsThis patient={p} check={check} />}
                     {code && <AppCode code={code} name={p.name} />}
                     {visits && <Card title="Visits" className="mt-4"><VisitList visits={visits} show="day" empty="No visits yet." /></Card>}
+                    {packages && <PatientPackages patient={p.id} name={p.name} {...packages} maySell={frame.can.makeBills} />}
                     {bills && <Card title="Bills" className="mt-4"><BillList bills={bills} withPatient={false} empty="No bills yet." /></Card>}
                     <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                         <Card title="Details">

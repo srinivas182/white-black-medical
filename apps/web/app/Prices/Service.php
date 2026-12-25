@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $vat_kind standard, zero or exempt
  * @property bool $offered
  * @property bool $online Patients may book it themselves
+ * @property ?list<string> $ways Of an online visit: video, voice, chat. Null: all
  */
 final class Service extends Model
 {
@@ -27,12 +28,12 @@ final class Service extends Model
 
     public const array VAT_KINDS = ['standard', 'zero', 'exempt'];
 
-    protected $fillable = ['name', 'kind', 'minutes', 'vat_kind', 'offered', 'online'];
+    protected $fillable = ['name', 'kind', 'minutes', 'vat_kind', 'offered', 'online', 'ways'];
 
-    protected $attributes = ['offered' => true, 'online' => false];
+    protected $attributes = ['offered' => true, 'online' => false, 'ways' => null];
 
     protected function casts(): array
     {
-        return ['offered' => 'boolean', 'online' => 'boolean', 'minutes' => 'integer'];
+        return ['offered' => 'boolean', 'online' => 'boolean', 'minutes' => 'integer', 'ways' => 'array'];
     }
 }

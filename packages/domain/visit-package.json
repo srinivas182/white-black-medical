@@ -1,0 +1,14 @@
+{
+  "least": 2,
+  "most": 12,
+  "perPatient": 3,
+  "lookAfterYears": 3,
+  "points": [
+    { "title": "The normal price", "text": "Each visit costs what it costs today. If the price goes up, yours stays." },
+    { "title": "It does not run out", "text": "There is no last day." },
+    { "title": "Your money stays yours", "text": "Until you use a visit. Ask for the rest at any time, without a reason." },
+    { "title": "Only for one person", "text": "The visits are for the person whose name is on it." },
+    { "title": "A visit that fails is not counted", "text": "Not when it is cancelled, when the line breaks, or when nobody comes." },
+    { "title": "No medical aid and no insurance", "text": "It is a number of visits here, paid ahead. Do not send the same visits to a medical aid." }
+  ]
+}

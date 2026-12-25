@@ -1,3 +1,4 @@
+import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
@@ -71,7 +72,7 @@ export interface BillFile extends BillLine {
     lines: { id: number; name: string; quantity: number; price: number; amount: number }[];
     payments: { id: string; number: number; way: PayWay; amount: number; day: string; by: string; undoes: boolean }[];
     online: { possible: boolean; /** Somebody has opened the page to pay. */ waits: boolean; refunds: { id: string; amount: number; reason: string; state: RefundState; note: string | null }[] };
-    creditNote: { id: string; number: number; reason: string } | null;
+    creditNote: { id: string; number: number; reason: string; amount?: number; whole?: boolean } | null; /** Visits paid ahead with this bill. */ package?: string | null;
 }
 export interface BillsToday {
     bills: BillLine[]; mayApprove: boolean;
@@ -135,7 +136,7 @@ export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | nul
 /** A visit of the family, in the patient app. */
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean; /** Seen from home. */ video?: boolean }
 export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; /** From the passport, to start the form with. */ own?: { medicines: string; allergies: string } | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
-export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[] }
+export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[]; /** Visits paid ahead, or to buy. */ ahead?: boolean }
 export interface NewRecord { who: string; kind: 'medicine' | 'allergy'; name: string; how?: string; since?: string; from?: string; what?: string }
 export interface CarePage {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean; asksPregnancy: boolean };
@@ -145,13 +146,13 @@ export interface CarePage {
 /** Values as they were typed: 36,8 and 36.8 both work. */
 export type NewVitals = Partial<Record<MeasureKey | 'awake' | 'pregnant' | 'note' | 'time' | 'why', string>> & { key: string; sure?: boolean; taken_out?: boolean };
 export interface NewTreatment { key: string; service?: string; what: string; items: { name: string; count: string; batch: string }[] }
-export interface BookingPlace { id: string; name: string; town: string; logo?: string | null }
+export interface BookingPlace { id: string; name: string; town: string; logo?: string | null; /** A doctor takes patients this minute. */ now?: boolean }
 export interface MyBooking {
     centre: BookingPlace & { phone: string; look?: OwnLook }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
-    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number;
+    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; /** Doctors who take a patient this minute. */ now?: FreeNow[];
 }
-export interface MyWish { staff: string; day: string; time: string; service?: string; key?: string; who?: string; reason?: string; sex?: string; id_kind?: string; id_number?: string; payer?: string; scheme?: string; member?: string; dependant?: string; /** May the centre send reminders? */ messages?: string }
+export interface MyWish { staff: string; /** Left out for a visit that starts now. */ day?: string; time?: string; now?: boolean; service?: string; key?: string; who?: string; reason?: string; sex?: string; id_kind?: string; id_number?: string; payer?: string; scheme?: string; member?: string; dependant?: string; /** May the centre send reminders? */ messages?: string }
 
 /** Something the server or the network said no to, already in words for the screen. */
 export class ApiError extends Error {
@@ -244,6 +245,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         removeRecord: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/records/${id}`, { who }),
         /** The form holds who, kind, title, day and picture. A photo on a slow line needs more time. */
         /** Prescriptions, with the code for the pharmacy. */
+        myPackages: () => call<{ mine: MyPackage[]; offers: MyOffer[] }>('GET', '/me/packages'),
+        /** page: where to pay. Null: at the desk. */
+        buyPackage: (link: string, offer: string, said: { expected: number; key: string; agree: boolean }) => call<{ page: string | null }>('POST', `/me/packages/${link}/buy/${offer}`, said),
+        payPackage: (link: string, id: string) => call<{ page: string | null }>('POST', `/me/packages/${link}/${id}/pay`, {}),
+        packageBack: (link: string, id: string) => call<{ mine: MyPackage[]; offers: MyOffer[] }>('POST', `/me/packages/${link}/${id}/back`, {}),
         myScripts: () => call<{ scripts: MyScript[] }>('GET', '/me/scripts'),
         scripts: (centre: string) => call<ScriptsPage>('GET', `/centres/${centre}/scripts`),
         script: (centre: string, id: string) => call<{ file: ScriptFile; mayWrite: boolean }>('GET', `/centres/${centre}/scripts/${id}`),
@@ -322,7 +328,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         diary: (centre: string, day?: string) => call<DiaryDay>('GET', `/centres/${centre}/diary${day ? `?day=${day}` : ''}`),
         visitForm: (centre: string, patient: string, wish: { service?: string; person?: string; day?: string; visit?: string }) => call<VisitForm>('GET', `/centres/${centre}/patients/${patient}/visit?${Object.entries(wish).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')}`),
         bookVisit: (centre: string, patient: string, visit: NewVisit) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/patients/${patient}/visit`, visit),
-        visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null } }>('GET', `/centres/${centre}/visits/${id}`),
+        visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
+        /** The patient has paid ahead: no bill is needed. */
+        takeFromPackage: (centre: string, id: string) => call<{ package: VisitPackage | null }>('POST', `/centres/${centre}/visits/${id}/package`, {}),
+        /** 0 minutes: stop. */
+        availableNow: (centre: string, minutes: number, service: string) => call<{ now: MyNow | null }>('POST', `/centres/${centre}/online/now`, { minutes, service: service || null }),
         moveVisit: (centre: string, id: string, visit: NewVisit) => call<{ visit: VisitFile }>('PUT', `/centres/${centre}/visits/${id}`, visit),
         stepVisit: (centre: string, id: string, to: VisitStep) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/step`, { to }),
         cancelVisit: (centre: string, id: string, reason: string) => call<{ visit: VisitFile }>('POST', `/centres/${centre}/visits/${id}/cancel`, { reason }),

@@ -25,8 +25,11 @@ use App\Http\Controllers\Api\SignInController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
+use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
+use App\Http\Controllers\Centre\VisitPackagesController;
+use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\SharedPassportController;
@@ -56,6 +59,12 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/me/people', [MeController::class, 'people']);
             Route::post('/me/people', [MeController::class, 'add']);
             Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
+            Route::get('/me/packages', [MyPackagesController::class, 'list']);
+            Route::whereUuid(['link', 'offer', 'package'])->prefix('/me/packages/{link}')->group(function (): void {
+                Route::post('/buy/{offer}', [MyPackagesController::class, 'buyInApp']);
+                Route::post('/{package}/pay', [MyPackagesController::class, 'payInApp']);
+                Route::post('/{package}/back', [MyPackagesController::class, 'backInApp']);
+            });
             Route::get('/me/visits', [VisitsController::class, 'index']);
             Route::get('/me/book', [VisitsController::class, 'places']);
             Route::get('/me/book/{centre}', [VisitsController::class, 'form'])->whereUuid('centre');
@@ -135,6 +144,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
                 Route::post('/', [ScriptsController::class, 'store'])->middleware('throttle:20,1');
             });
             Route::get('/online', [CentreRooms::class, 'list']);
+            Route::post('/online/now', [HoursController::class, 'nowInApp'])->middleware('throttle:30,1');
+            Route::post('/visits/{visit}/package', [VisitPackagesController::class, 'takeInApp'])->whereUuid('visit');
             Route::whereUuid(['visit', 'line'])->prefix('/visits/{visit}/online')->middleware('throttle:room')->group(function (): void {
                 Route::get('/now', [CentreRooms::class, 'now']);
                 Route::post('/admit', [CentreRooms::class, 'admit']);

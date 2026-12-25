@@ -9,6 +9,7 @@ use App\Booking\PatientDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OwnVisitRequest;
 use App\Http\Requests\VisitFormRequest;
+use App\VisitPackages\MyPackages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,9 +18,9 @@ use Inertia\Response;
 /** Visits of the family, on the website. */
 final class VisitsController extends Controller
 {
-    public function index(Request $request, PatientDesk $desk): Response
+    public function index(Request $request, PatientDesk $desk, MyPackages $packages): Response
     {
-        return Inertia::render('me/Visits', [...$desk->visits($this->account($request)), 'family' => $this->names($request)]);
+        return Inertia::render('me/Visits', [...$desk->visits($this->account($request)), 'family' => $this->names($request), 'ahead' => $packages->any($this->account($request))]);
     }
 
     public function places(Request $request, BookingPlaces $places, PatientDesk $desk): Response
@@ -36,7 +37,11 @@ final class VisitsController extends Controller
 
     public function store(OwnVisitRequest $request, string $centre, PatientDesk $desk): RedirectResponse
     {
-        $made = $desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString());
+        $made = $desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString(), $request->boolean('now'));
+
+        if ($request->boolean('now')) {
+            return to_route('me.online', $made)->with('message', $this->done('The doctor is told', 'Read the short points, then wait here. If nobody comes in 15 minutes, you pay nothing.'));
+        }
 
         return to_route('me.visit', $made)->with('message', $this->done('Your visit is booked', 'Tell the doctor about medicines and allergies below. It saves time.'));
     }

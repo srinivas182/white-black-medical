@@ -96,3 +96,5 @@ export { default as Mic } from 'lucide-react-native/icons/mic';
 export { default as ImagePlus } from 'lucide-react-native/icons/image-plus';
 export { default as Image } from 'lucide-react-native/icons/image';
 export { default as ScrollText } from 'lucide-react-native/icons/scroll-text';
+export { default as Radio } from 'lucide-react-native/icons/radio';
+export { default as Undo2 } from 'lucide-react-native/icons/undo-2';

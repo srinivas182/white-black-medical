@@ -41,6 +41,7 @@ final class AccountEvents
             'download' => 'You downloaded your data',
             'phone_ended' => "You signed out {$d['phone']}",
             'all_ended' => 'You signed out everywhere else',
+            'package_bought' => "You bought visits ahead for {$d['person']} at {$d['centre']}",
             'visit_booked' => "You booked a visit for {$d['person']} at {$d['centre']}",
             'online_agreed' => "You said yes to an online visit for {$d['person']} at {$d['centre']}",
             'visit_moved' => "You moved a visit of {$d['person']} at {$d['centre']}",

@@ -69,6 +69,23 @@ final readonly class Diary
         return $visit;
     }
 
+    /**
+     * The doctor is available now, and a patient at home goes in. It starts this minute, so no working hours are asked.
+     * The doctor has said yes before, and may be busy again a second later: then the database says no.
+     */
+    public function atOnce(Service $service, string $person, string $patientId, string $reason, string $key, Centre $centre, string $link): Visit
+    {
+        $patient = Patient::query()->findOrFail($patientId);
+        $starts = now()->startOfMinute();
+        $visit = $this->save(fn (): Visit => Visit::create([
+            'patient_id' => $patient->id, 'staff_member_id' => $person, 'service_id' => $service->id, 'room_id' => null, 'reminded_at' => now(), 'at_once' => true,
+            'starts_at' => $starts, 'ends_at' => $starts->copy()->addMinutes($service->minutes), 'reason' => $reason === '' ? null : $reason, 'key' => $key, 'booked_by' => null, 'link_id' => $link,
+        ]));
+        $this->log->centre(null, 'visit.at_once', ['person' => $patient->name(), ...$this->when($visit, $centre)], self::PATIENT, $patient->id);
+
+        return $visit;
+    }
+
     public function move(Visit $visit, BookingWish $wish, string $why, Centre $centre, ?StaffMember $by): void
     {
         if (! $visit->state->isAhead()) {
@@ -201,7 +218,7 @@ final readonly class Diary
             throw new Refusal('Choose a day within one year.');
         }
 
-        if (! in_array($wish->time, $this->times->on($wish->day, [$wish->person], $service->minutes, $country->timezone, $moving)[$wish->person], true)) {
+        if (! in_array($wish->time, $this->times->on($wish->day, [$wish->person], $service->minutes, $country->timezone, $moving, $service->kind === 'video')[$wish->person], true)) {
             throw new Refusal('This time is not free any more. Choose another one.');
         }
 

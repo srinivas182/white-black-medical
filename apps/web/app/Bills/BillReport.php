@@ -16,6 +16,7 @@ use App\Prices\Payer;
 use App\Prices\PriceList;
 use App\Prices\Service;
 use App\Prices\VatSettings;
+use App\VisitPackages\PatientPackage;
 use Illuminate\Support\Facades\DB;
 
 /** Bills in the shape that screens need, for website and app. */
@@ -86,8 +87,8 @@ final readonly class BillReport
                 'id' => $p->id, 'number' => $p->number, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day, 'by' => $p->received_by === null ? 'Payment service' : $names[$p->received_by] ?? '', 'note' => $p->note,
                 'undone' => in_array($p->id, $undone, true), 'undoes' => $p->undoes_id !== null,
             ])->all(),
-            'online' => $this->online->ofBill($b),
-            'creditNote' => $b->creditNote === null ? null : ['id' => $b->creditNote->id, 'number' => $b->creditNote->number, 'reason' => $b->creditNote->details['reason']],
+            'online' => $this->online->ofBill($b), 'package' => PatientPackage::query()->where('bill_id', $b->corrects_id ?? $b->id)->first()?->id,
+            'creditNote' => $b->creditNote === null ? null : ['id' => $b->creditNote->id, 'number' => $b->creditNote->number, 'reason' => $b->creditNote->details['reason'], 'amount' => -$b->creditNote->total_cents, 'whole' => $b->creditNote->total_cents === -$b->total_cents],
             'corrects' => $corrected === null ? null : ['id' => $corrected->id, 'number' => $corrected->number],
         ];
     }

@@ -894,3 +894,64 @@ test('care app: an order is late, HQ found another vendor, and the centre says y
     await press(page, /^In place of order/);
     await expect(page.getByText('Cancelled', { exact: true }).first()).toBeVisible();
 });
+
+/** Small choices are radio buttons in one app and buttons in the other. */
+const pick = (page: Page, name: string) => page.getByRole('radio', { name }).or(page.getByRole('button', { name, exact: true })).click();
+
+test('both apps: a doctor is available now, a patient goes in, and buys visits ahead', async ({ page, browser }) => {
+    test.setTimeout(240_000);
+    const [owner, phone] = [number(), number()];
+    const centre = `Now ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--online', '--ahead', `--call=${phone}`]);
+    const desk = await (await browser.newContext({ ...test.info().project.use })).newPage();
+    await desk.goto('http://localhost:8092');
+    await signIn(desk, owner);
+    await press(desk, new RegExp(centre));
+    await desk.getByLabel('Code from the app').fill(appCode(await desk.getByTestId('secret').innerText()));
+    await press(desk, 'Turn on the second step');
+    await press(desk, 'I have written them down');
+    await press(desk, 'Online visits');
+    await pick(desk, 'Video visit');
+    await shot(desk, 'care-now');
+    await press(desk, 'I am available now');
+    await expect(desk.getByText('You are available now', { exact: true })).toBeVisible();
+    await expect(desk.getByText(/^You are available until/)).toBeVisible();
+
+    await page.goto('http://localhost:8091');
+    await signIn(page, phone);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await page.getByRole('tab', { name: 'Visits' }).click();
+    await press(page, /^Visits paid ahead/);
+    await expect(page.getByText('No visits paid ahead')).toBeVisible();
+    await press(page, 'Look at 3 times Video visit');
+    await press(page, 'Buy it');
+    await expect(page.getByRole('alert').filter({ hasText: 'Read the points and tap that you agree.' }).first()).toBeVisible();
+    await pick(page, 'Yes, I have read it');
+    await shot(page, 'patient-ahead-buy');
+    const opens = page.context().waitForEvent('page');
+    await press(page, 'Buy it');
+    const pay = await opens;
+    await expect(pay.getByRole('heading', { name: 'R1 260 to pay' })).toBeVisible();
+    await pay.getByRole('button', { name: 'Pay R1 260' }).click();
+    await pay.getByRole('button', { name: 'Play: it is paid' }).click();
+    await expect(pay.getByRole('heading', { name: 'Paid. Thank you' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Home' }).click();
+    await page.getByRole('tab', { name: 'Visits' }).click();
+    await press(page, /^Visits paid ahead/);
+    await expect(page.getByText('3 visits are paid')).toBeVisible();
+    await shot(page, 'patient-ahead');
+
+    await page.getByRole('tab', { name: 'Visits' }).click();
+    await press(page, 'Book a visit');
+    await page.getByLabel('Name or town').fill(centre);
+    await press(page, 'Find');
+    await press(page, new RegExp(`^${centre}`));
+    await press(page, /^Dr Naledi Mokoena/);
+    await shot(page, 'patient-now');
+    await press(page, 'Go in now');
+    await expect(page.getByText(/^You have paid ahead/)).toBeVisible();
+    await expect(desk.getByText('Zanele Dube', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+});

@@ -141,7 +141,7 @@ final readonly class DiaryReport
 
             for ($i = 0; $i < 7; $i++) {
                 $d = Carbon::parse($day)->addDays($i);
-                $free = $this->times->on($d->toDateString(), $ids, $service->minutes, $country->timezone, $moving?->id);
+                $free = $this->times->on($d->toDateString(), $ids, $service->minutes, $country->timezone, $moving?->id, $service->kind === 'video');
                 $days[] = ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j M'), 'free' => array_sum(array_map(count(...), $free))];
                 $times[$d->toDateString()] = $this->merge($free);
             }

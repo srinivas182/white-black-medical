@@ -19,6 +19,8 @@ final readonly class BillDraft
         public int $expected,
         public string $key,
         public ?string $visit = null,
+        /** Filled when nobody of the team made it: a patient bought online. */
+        public ?string $madeBy = null,
     ) {}
 
     /** @return array<string, mixed> */

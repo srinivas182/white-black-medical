@@ -9,15 +9,16 @@ use App\Booking\PatientDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OwnVisitRequest;
 use App\Http\Requests\VisitFormRequest;
+use App\VisitPackages\MyPackages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /** Visits of the family, for the patient app. */
 final class VisitsController extends Controller
 {
-    public function index(Request $request, PatientDesk $desk): JsonResponse
+    public function index(Request $request, PatientDesk $desk, MyPackages $packages): JsonResponse
     {
-        return response()->json($desk->visits($this->account($request)));
+        return response()->json([...$desk->visits($this->account($request)), 'ahead' => $packages->any($this->account($request))]);
     }
 
     public function places(Request $request, BookingPlaces $places, PatientDesk $desk): JsonResponse
@@ -34,7 +35,7 @@ final class VisitsController extends Controller
 
     public function store(OwnVisitRequest $request, string $centre, PatientDesk $desk): JsonResponse
     {
-        return response()->json($desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString()), 201);
+        return response()->json($desk->book($this->account($request), $centre, $request->string('who')->toString(), $request->wish(), $request->details(), $request->string('key')->toString(), $request->boolean('now')), 201);
     }
 
     public function show(Request $request, string $link, string $id, PatientDesk $desk): JsonResponse

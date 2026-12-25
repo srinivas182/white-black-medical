@@ -3,7 +3,7 @@
 Why it works like this: [decision 0004](decisions/0004-safe-updates.md).
 
 ## A new function
-1. Add it to `packages/domain/updates.json`: key, title, words for the centre, `back` (what happens when it goes away), `care` (does it change how care is given).
+1. Add it to `packages/domain/updates.json`: key, title, words for the centre, `back` (what happens when it goes away), `care` (does it change how care is given), `law` (what a lawyer or accountant has to say yes to first; HQ has to tick it).
 2. In the code: `app(Updates::class)->has('key', $centre)`, on a page `frame.new.includes('key')`. Write a test for "off" too.
 3. Bring the program to all cells. Nobody notices anything.
 4. HQ, page Updates: choose the first centres, call them, start.

@@ -11,10 +11,13 @@ use App\Calls\CareRoom;
 use App\Calls\OnlineReport;
 use App\Calls\RoomRules;
 use App\Connections\Services\TestCalls;
+use App\Diary\AvailableNow;
+use App\Diary\OnlineTimes;
 use App\Diary\Visit;
 use App\Http\Controllers\PassesNotes;
 use App\Http\Requests\RoomLineRequest;
 use App\Notes\NoteDraft;
+use App\Prices\Service;
 use App\Refusal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,14 +36,22 @@ final class RoomController extends CentreController
     {
         $this->allow($request, Ability::SeeOnline);
 
-        return Inertia::render('centre/Online', [...$this->frame($request), ...$report->page($this->centre($request)), 'mayHold' => $this->me($request)->may(Ability::HoldOnline), 'mayConnect' => $this->me($request)->may(Ability::ManageConnections)]);
+        return Inertia::render('centre/Online', [...$this->frame($request), ...$report->page($this->centre($request)), 'mayHold' => $this->me($request)->may(Ability::HoldOnline), ...$this->nowPart($request), 'mayConnect' => $this->me($request)->may(Ability::ManageConnections)]);
     }
 
     public function list(Request $request, OnlineReport $report): JsonResponse
     {
         $this->allow($request, Ability::SeeOnline);
 
-        return response()->json([...$report->page($this->centre($request)), 'mayHold' => $this->me($request)->may(Ability::HoldOnline)]);
+        return response()->json([...$report->page($this->centre($request)), 'mayHold' => $this->me($request)->may(Ability::HoldOnline), ...$this->nowPart($request)]);
+    }
+
+    /** @return array{now: ?array<string, mixed>, services: list<array{id: string, name: string}>} "Available now" of this person */
+    private function nowPart(Request $request): array
+    {
+        $on = $this->me($request)->may(Ability::HoldOnline) && app(OnlineTimes::class)->on();
+
+        return ['now' => $on ? app(AvailableNow::class)->mine($this->me($request), $this->centre($request)) : null, 'services' => $on ? array_values(Service::query()->where(['offered' => true, 'kind' => 'video'])->orderBy('name')->get()->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name])->all()) : []];
     }
 
     public function show(Request $request): Response
