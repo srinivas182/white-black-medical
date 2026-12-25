@@ -229,5 +229,6 @@ it('has a page behind every answer of Ask me', function (): void {
     $book = json_decode((string) file_get_contents(base_path('../../packages/domain/help.json')), true);
     $pages = collect(app('router')->getRoutes()->getRoutes())->filter(fn ($r): bool => in_array('GET', $r->methods(), true))->map(fn ($r): string => '/'.ltrim($r->uri(), '/'))->all();
     $links = array_filter(array_merge(...array_map(fn (array $list): array => array_column($list, 'web'), array_values($book['answers']))));
+    $links = array_map(fn (string $l): string => explode('?', $l)[0], $links);
     expect(array_diff($links, $pages))->toBe([]);
 });

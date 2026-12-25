@@ -7,6 +7,7 @@ namespace App\Buying;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Refusal;
+use App\Safety\NoticeDesk;
 use App\Shop\VendorMember;
 use Illuminate\Support\Carbon;
 
@@ -45,6 +46,10 @@ final readonly class OrderDesk
         }
 
         foreach ($order->lines as $line) {
+            if (NoticeDesk::calledBack($line->product_id, ($batches[$line->id] ?? '') ?: null)) {
+                throw new Refusal("{$line->name} of this batch was called back. You cannot send it.");
+            }
+
             $line->update(['batch' => ($batches[$line->id] ?? '') ?: null]);
         }
 

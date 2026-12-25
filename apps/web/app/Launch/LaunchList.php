@@ -7,6 +7,7 @@ namespace App\Launch;
 use App\Activity\ActivityLog;
 use App\Connections\HqConnection;
 use App\Identity\HqMember;
+use App\Safety\NoticeReport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +35,8 @@ final readonly class LaunchList
             ['key' => 'whatsapp', 'title' => 'WhatsApp works', 'note' => 'Meta approves each text first.', 'auto' => true, 'done' => $works('whatsapp'), 'by' => null],
             ['key' => 'vault', 'title' => 'Keys of centres are locked outside our server', 'note' => 'Comes with the hosting account.', 'auto' => true, 'done' => false, 'by' => null],
         ];
+
+        $list[] = ['key' => 'backup', 'title' => 'A backup was put back and compared', 'note' => 'Within the last 31 days, and a backup each night. See Safety.', 'auto' => true, 'done' => NoticeReport::backupIsFresh() && NoticeReport::restoreIsProven(), 'by' => null];
 
         foreach (self::BY_HAND as $key => [$title, $note]) {
             $tick = $ticks->get($key);

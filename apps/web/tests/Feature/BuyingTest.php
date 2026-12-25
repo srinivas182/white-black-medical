@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 
 const SHOPPER = '0821234567';
 const WARD_NURSE = '0821234568';
-const DEPUTY = '0821234569';
+const STAND_IN = '0821234569';
 const TRADER = '0831234567';
 const OTHER_TRADER = '0831234568';
 const REFEREE = '0820000009';
@@ -37,7 +37,7 @@ beforeEach(function (): void {
     at($this, SHOPPER, $this->centre)->withSession(['centre_is_new' => true])->get('/centre');
     $this->inside = fn (Closure $work) => app(CentreContext::class)->run($this->centre->id, $work);
 
-    foreach ([[WARD_NURSE, 'nurse'], [DEPUTY, 'practice-manager']] as [$phone, $role]) {
+    foreach ([[WARD_NURSE, 'nurse'], [STAND_IN, 'practice-manager']] as [$phone, $role]) {
         ($this->inside)(function () use ($phone, $role): void {
             $account = Account::forPhone(Phone::from($phone));
             StaffMember::create(['account_id' => $account->id, 'name' => $role === 'nurse' ? 'Thandi Radebe' : 'Pieter Botha', 'phone' => $account->phone, 'roles' => [$role], 'status' => 'active']);
@@ -90,7 +90,7 @@ it('lets a nurse ask and only the owner say yes, and gives each vendor its own o
 
     ($this->as)(WARD_NURSE)->post("/centre/store/requests/{$request->id}/yes", ['total' => 99_000, 'ways' => ['x' => 'later']])->assertForbidden();
     // The practice manager has no limit yet.
-    ($this->yes)($request, phone: DEPUTY)->assertSessionHas('message.text', 'This is above your limit. The owner has to say yes.');
+    ($this->yes)($request, phone: STAND_IN)->assertSessionHas('message.text', 'This is above your limit. The owner has to say yes.');
     ($this->yes)($request)->assertSessionHas('message.title', '2 orders are out');
     ($this->yes)($request)->assertSessionHas('message.kind', 'stopped');
 
@@ -124,12 +124,12 @@ it('keeps an order between its two sides', function (): void {
 });
 
 it('lets the practice manager buy up to the limit of the owner', function (): void {
-    ($this->as)(DEPUTY)->put('/centre/store/limit', ['limit' => '500'])->assertForbidden();
+    ($this->as)(STAND_IN)->put('/centre/store/limit', ['limit' => '500'])->assertForbidden();
     ($this->as)(SHOPPER)->put('/centre/store/limit', ['limit' => 'much'])->assertSessionHasErrors('limit');
     $this->put('/centre/store/limit', ['limit' => '230'])->assertSessionHas('message.kind', 'done');
     $gloves = ($this->product)('gloves')->id;
-    ($this->yes)(($this->fill)(DEPUTY, [$gloves => 2]), phone: DEPUTY)->assertSessionHas('message.kind', 'done');
-    ($this->yes)(($this->fill)(DEPUTY, [$gloves => 3]), phone: DEPUTY)->assertSessionHas('message.kind', 'stopped');
+    ($this->yes)(($this->fill)(STAND_IN, [$gloves => 2]), phone: STAND_IN)->assertSessionHas('message.kind', 'done');
+    ($this->yes)(($this->fill)(STAND_IN, [$gloves => 3]), phone: STAND_IN)->assertSessionHas('message.kind', 'stopped');
 });
 
 it('buys only for the total that was on the screen', function (): void {

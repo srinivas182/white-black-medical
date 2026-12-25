@@ -1,0 +1,31 @@
+# Backup and restore
+
+A backup counts only after it was put back once. HQ, page Safety, is red when there is no backup of the last 26 hours, or no good restore test of the last 31 days.
+
+## How it works
+| Step | What | Where |
+|---|---|---|
+| `backup:make`, each night at 01:30 | Reads the whole database at one moment, counts the rows of every table at that same moment, locks the file and stores it | Live server |
+| `backup:test` | Opens the newest backup, restores it into a new empty database, checks five things, writes the result down, removes the database | A closed server, never the live one |
+
+The five checks: the file is the one that was made, it opens and restores, every table has as many rows, no centre can read another centre, and a locked name can be read with the key of its centre.
+
+## Keys
+`php artisan backup:key /safe/place/backup.key` makes a pair. The public one goes into `BACKUP_PUBLIC_KEY` of the live server: with it a backup can be locked, not opened. The private file goes to two people of HQ, each with one copy in a safe place, and to the closed server. **If all copies are lost, no backup can ever be opened.** The `APP_KEY` of the live server is needed too, to read locked words. It is kept with the private key, not in the backup.
+
+## Database accounts
+`bwm_backup` can only read, but reads every centre: without that a backup would be silently empty. `bwm_restore` can make databases, and belongs only on the closed server. Both come from `database/setup/backup-roles.sql`.
+
+## When it is really needed
+1. Stop the website, so nobody writes. Tell HQ.
+2. Find out what happened first. A criminal can still be inside: then use a new server and new passwords.
+3. `backup:test` on the closed server with the backup you want to use. Only go on when all five are good.
+4. Restore into the new database as `bwm_owner`, run `migrate`, then `separation:check`.
+5. Two people look at three centres. Then open the website.
+6. If data of patients was lost or stolen it is a breach: HQ, Safety, Tell centres.
+
+## Not there yet
+- Up to 24 hours of work can be lost. The hosting must keep the log of the database, so we can go back to any minute. Aim: 5 minutes. Comes with the hosting account.
+- Papers of patients are not in this file. The backup checks that each of them is on the disk. The copies have to be made by the storage of the hosting.
+- Storage that nobody can delete from: a setting of the hosting.
+- The time was measured with made-up data of 327,002 rows: 4 seconds. A full cell of 1,000 centres is measured in sprint 12.

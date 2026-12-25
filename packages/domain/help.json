@@ -165,6 +165,26 @@
         "web": "/centre/store/orders"
       },
       {
+        "question": "Somebody was harmed, or almost",
+        "answer": "Help the patient first. Then open Safety and tap Report something. Also when it almost happened. You can do it without your name.",
+        "words": "incident accident near miss harm medicine fell report",
+        "web": "/centre/safety/report",
+        "app": "/report"
+      },
+      {
+        "question": "A paper or message reached a stranger",
+        "answer": "That is a privacy breach. Open Safety, report it as Privacy and follow the steps. Every breach has to be reported to the Information Regulator, also a small one. Ask your lawyer.",
+        "words": "popia privacy data leak lost phone stolen laptop",
+        "web": "/centre/safety/report?kind=privacy",
+        "app": "/report"
+      },
+      {
+        "question": "When does a registration end?",
+        "answer": "Open Safety and add the registration of each doctor and nurse, and the licences of the centre. We remind you 60, 30 and 7 days before.",
+        "words": "hpcsa sanc licence certificate expire renew",
+        "web": "/centre/safety"
+      },
+      {
         "question": "I lost my phone",
         "answer": "Ask the owner to tap Stop access next to your name. When you have a new phone with your number, they let you back in.",
         "words": "stolen second step code"
@@ -222,6 +242,12 @@
         "answer": "Open Orders and say yes with a day, or no with a reason. Answer in the time that you promised. After that the centre can cancel free.",
         "words": "accept deliver send late",
         "web": "/vendor/orders"
+      },
+      {
+        "question": "A product is not safe",
+        "answer": "Open Products and tap Call back. Every centre that bought it here gets a message at once, and you see who has answered. An admin has to do it.",
+        "words": "recall batch danger faulty withdraw",
+        "web": "/vendor/recalls"
       }
     ],
     "me": [

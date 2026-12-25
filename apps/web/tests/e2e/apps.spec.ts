@@ -105,6 +105,8 @@ test('patient app: book, tell the doctor, move and cancel', async ({ page }) => 
     await expect(page.getByText('The doctor can read it now')).toBeVisible();
     await shot(page, 'patient-visit');
     await press(page, 'Move');
+    // Another day: online cancelling closes four hours before, so "today" works only early in the morning.
+    await page.getByRole('button', { name: /, \d+ free$/ }).nth(3).click();
     await press(page, '11:45');
     await press(page, 'Move my visit');
     await expect(page.getByText('Your visit is moved')).toBeVisible();
@@ -704,4 +706,31 @@ test('care app: put something in the basket, order it, and cancel it free', asyn
     await press(page, 'All orders');
     await expect(page.getByText('Nothing waits for you')).toBeVisible();
     await shot(page, 'care-orders');
+});
+
+test('care app: report something that almost happened', async ({ page }) => {
+    test.setTimeout(120_000);
+    const phone = number();
+    const centre = `App safe ${phone.slice(-5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Safety');
+    await press(page, 'Report something');
+    await press(page, 'Send the report');
+    await expect(page.getByRole('alert').filter({ hasText: /^Choose what it was about\.$/ })).toBeVisible();
+    await page.getByRole('radio', { name: 'Care or medicine' }).or(page.getByRole('button', { name: 'Care or medicine' })).click();
+    await page.getByRole('radio', { name: 'It almost happened' }).or(page.getByRole('button', { name: 'It almost happened' })).click();
+    await page.getByLabel('What happened today?').fill('Two patients have the same name. We noticed it in time.');
+    await shot(page, 'care-report');
+    await press(page, 'Send the report');
+    await expect(page.getByText('It has number 1.', { exact: false })).toBeVisible();
+    await press(page, 'Back to Safety');
+    await expect(page.getByText('Two patients have the same name.', { exact: false })).toBeVisible();
+    await shot(page, 'care-safety');
 });

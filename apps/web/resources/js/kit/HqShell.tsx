@@ -1,14 +1,14 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Building2, Inbox, LifeBuoy, MessageSquareText, Package, Plus, ReceiptText, Settings, Store } from 'lucide-react';
+import { Building2, Inbox, LifeBuoy, MessageSquareText, Package, Plus, ReceiptText, Settings, ShieldCheck, Store } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-export interface HqFrame { me: { name: string; role: string }; mayOpen: boolean; maySeeRequests: boolean; maySet: boolean; maySeeInvoices: boolean; mayStore: boolean; mayHelp: boolean; openHelp: number; openRequests: number; openStore: number }
-type Key = 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'messages' | 'settings';
-const paths: Record<Key, string> = { help: '/hq/help', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', messages: '/hq/messages', settings: '/hq/settings' };
+export interface HqFrame { me: { name: string; role: string }; mayOpen: boolean; maySeeRequests: boolean; maySet: boolean; maySeeInvoices: boolean; mayStore: boolean; mayHelp: boolean; openHelp: number; openRequests: number; openStore: number; maySafety: boolean; openSafety: number }
+type Key = 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'safety' | 'messages' | 'settings';
+const paths: Record<Key, string> = { help: '/hq/help', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', safety: '/hq/safety', messages: '/hq/messages', settings: '/hq/settings' };
 
 /** The frame of HQ. A page can handle a menu step itself with go. */
 export function HqShell({ at, title, frame, go, children }: { at: Key; title: string; frame: HqFrame; go?: (key: Key) => boolean; children: ReactNode }) {
@@ -19,6 +19,7 @@ export function HqShell({ at, title, frame, go, children }: { at: Key; title: st
         ...(frame.maySeeInvoices ? [{ key: 'invoices', label: 'Invoices', icon: ReceiptText, area: 'money' } as const, { key: 'packages', label: 'Packages', icon: Package, area: 'day' } as const] : []),
         ...(frame.mayHelp ? [{ key: 'help', label: 'Help', icon: LifeBuoy, area: 'support', count: frame.openHelp } as const] : []),
         ...(frame.mayStore ? [{ key: 'store', label: 'Store', icon: Store, area: 'store', count: frame.openStore } as const] : []),
+        ...(frame.maySafety ? [{ key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.openSafety } as const] : []),
         ...(frame.maySet ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const, { key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
     return (

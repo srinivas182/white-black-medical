@@ -208,7 +208,7 @@ it('keeps the list before going live, with names', function (): void {
     at($this, HEAD)->post('/hq/settings/launch/accountant', ['done' => true, 'note' => ''])->assertSessionHasErrors('note');
     at($this, HEAD)->post('/hq/settings/launch/accountant', ['done' => true, 'note' => 'Mr Botha, 5 January'])->assertSessionHas('message.kind', 'done');
     at($this, HEAD)->post('/hq/settings/launch/sms', ['done' => true, 'note' => 'I say so'])->assertNotFound();
-    at($this, HEAD)->get('/hq/settings')->assertInertia(fn (AssertableInertia $p) => $p->where('launch.0.done', false)->where('launch.3.done', true)->where('launch.3.note', 'Mr Botha, 5 January'));
+    at($this, HEAD)->get('/hq/settings')->assertInertia(fn (AssertableInertia $p) => $p->where('launch.0.done', false)->where('launch.4.done', true)->where('launch.4.note', 'Mr Botha, 5 January'));
 });
 
 it('sends no reminder without a yes', function (): void {

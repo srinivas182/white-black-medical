@@ -13,6 +13,7 @@ const words = ({ action, details: d }: VendorEvent): string => ({
     'licence.added': `added licence ${d.number}`, 'licence.approved': `said yes to licence ${d.number}`, 'licence.refused': `said no to licence ${d.number}`,
     'product.added': `added ${d.product}`, 'product.changed': `changed ${d.product}`, 'product.price': `changed the price of ${d.product} from ${money(Number(d.before))} to ${money(Number(d.now))}`, 'product.sent': `sent ${d.product} to be checked`, 'product.approved': `said yes to ${d.product}`, 'product.refused': `said no to ${d.product}`, 'product.off': `took ${d.product} out of the store`, 'product.on': `put ${d.product} back in the store`,
     'team.invited': `invited ${d.person}`, 'team.came': 'came in for the first time', 'team.stopped': `stopped the access of ${d.person}`,
+    'recall.started': `called back ${d.product}, ${d.batch === 'all' ? 'all batches' : `batch ${d.batch}`}`,
     'money.first': 'saved the bank account', 'money.asked': 'asked to change the bank account', 'money.agreed': 'said yes to the new bank account', 'money.stopped': 'stopped the change of the bank account', 'money.ways': 'changed how centres can pay',
     'order.ordered': `ordered for ${d.total}, number ${d.number}`, ...orderWords(d),
 })[action] ?? action;

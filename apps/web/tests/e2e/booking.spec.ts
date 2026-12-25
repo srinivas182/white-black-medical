@@ -41,6 +41,9 @@ test('a patient books, tells about allergies, moves; the desk checks who it is',
     await page.getByRole('button', { name: 'Give this to the doctor' }).click();
     await expect(done(page)).toContainText('The doctor can read it now');
     await page.getByRole('button', { name: 'Move', exact: true }).click();
+    // Not today or tomorrow: Nomsa has a visit there already, and the free times of today slide with the clock.
+    await page.getByRole('button', { name: /, \d+ free$/ }).nth(3).click();
+    await expect(page.getByRole('button', { name: /, \d+ free$/ }).nth(3)).toHaveAttribute('aria-pressed', 'true');
     await pickTime(page, 6);
     await page.getByRole('button', { name: 'Move my visit' }).click();
     await expect(done(page)).toContainText('Your visit is moved');

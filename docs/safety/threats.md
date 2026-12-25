@@ -19,7 +19,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 13 | Dangerous file upload | Only pictures, drawn again by us, so nothing hidden stays. Private and locked. PDF is refused until there is a virus scan | Built, tested. Logos: see 73 |
 | 14 | Prescription copied or changed | Accredited signature, code used once | Sprint 7 |
 | 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
-| 16 | Data lost or locked by criminals | Backups that cannot be deleted, restore practised | Sprints 6 and 12 |
+| 16 | Data lost or locked by criminals | Locked backup each night that the server itself cannot open, and a restore that is really practised (`docs/safety/backup.md`) | Built, tested. Storage that cannot be deleted needs the hosting account |
 | 17 | Power or internet failure | Reception keeps working, sync without doubles | Sprint 10 |
 | 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations end after 7 days | Built |
 | 20 | Guessing codes | 5 tries per code, 5 codes per hour per number, limit per address | Built |
@@ -141,4 +141,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 135 | A patient is named in an order or a return | The field says never to do it. Nothing of a patient file is offered | Partly: a person can still type it |
 | 136 | A vendor says "sent" and never sends | Late: the centre cancels free, HQ decides, HQ closes the shop. We cannot give money back | Partly |
 | 137 | HQ helps a vendor it knows | Nobody decides about a company they work for. Opening an order is written down | Built, tested. A friendship is not seen |
-| 138 | A dangerous batch is called back and nobody finds the buyers | The batch is stored with each delivery | **Not built yet:** the search and the message |
+| 138 | A dangerous batch is called back and nobody finds the buyers | Vendor or HQ calls it back. Every buyer gets a message and must answer how many it put aside. Nobody can send that batch any more. The centre sees its patients who got it | Built, tested. A batch that nobody wrote down can only be a "maybe" |
+| 139 | A colleague reads the file of a neighbour, a relative or another colleague | Each night the log is read and unusual looks are put before the lead, who asks first. Nobody checks the own look | Built, tested. It finds the same last name, not a neighbour |
+| 140 | A wrong suspicion hurts somebody | It is a question, not a verdict. The answer is kept with a name. Nobody is locked out by the computer | Built. The words need a look by a real team |
+| 141 | People do not report, because they fear the boss | A report without a name keeps nothing about the person, also not in the log | Built, tested. The words of a report can still tell who it was |
+| 142 | A breach is kept quiet, or told too late | All steps with dates, late ones in red, the portal of the Regulator one tap away | Built, tested. A lawyer has not read the steps |
+| 143 | HQ has a breach and does not tell the centres | A notice to all, and a list of who has not answered | Built, tested. HQ still has to press the button |
+| 144 | A vendor does not call back a dangerous product | HQ can do it | Built, tested |
+| 145 | A vendor or HQ learns which patients got a product | Only the centre sees them. The others get numbers | Built, tested |
+| 146 | A backup is stolen | Locked with a public key. The private key is never on the live server | Built, tested. Where the private key is kept has to be decided with the hosting |
+| 147 | The backup is empty or broken and nobody knows | The rows are counted when it is made and again after the restore. HQ sees red without a good test in 31 days | Built, tested, also with a spoiled backup |
+| 148 | The account that makes the backup reads all centres | It can only read, and its password is not given to the website process on the live server | Partly: this has to be done with the hosting |
+| 149 | A doctor works with a registration that has ended | Reminders 60, 30 and 7 days before, then red | Built, tested. The date is typed by a person, we do not ask the HPCSA |

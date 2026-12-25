@@ -15,6 +15,7 @@
     "./passport": "./src/passport.ts",
     "./shop": "./src/shop.ts",
     "./order": "./src/order.ts",
+    "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",
     "./share": "./src/share.ts",
     "./note": "./src/note.ts",

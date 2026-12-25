@@ -1,4 +1,5 @@
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
+import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
@@ -36,6 +37,7 @@ export interface CentreHome {
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
+    /** What waits for this person under Safety. */ safety?: number;
     /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[];
     hasPrices: boolean;
     hasAddress: boolean;
@@ -300,6 +302,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         setUrgentHere: (centre: string, patient: string, urgency: Urgency, because: string) => call<CarePage>('PUT', `/centres/${centre}/patients/${patient}/urgency`, { urgency, because }),
         store: (centre: string, ask: { find?: string; group?: string; here?: boolean; sort?: ShopSort; page?: number }) => call<ShopPage>('GET', `/centres/${centre}/store?${Object.entries({ ...ask, here: ask.here ? 1 : '' }).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`),
         product: (centre: string, id: string) => call<{ product: ShopProduct }>('GET', `/centres/${centre}/store/${id}`),
+        safety: (centre: string) => call<{ notices: NoticeRow[]; mine: IncidentRow[]; waiting: number }>('GET', `/centres/${centre}/safety`),
+        reportIncident: (centre: string, report: { kind: IncidentKind | ''; harm: HarmKey | ''; words: string; place: string; day: string; patient: string | null; named: boolean }) => call<{ number: number }>('POST', `/centres/${centre}/safety/report`, report),
+        notice: (centre: string, id: string) => call<{ notice: NoticeFile }>('GET', `/centres/${centre}/safety/notices/${id}`),
+        answerNotice: (centre: string, id: string, found: number | null) => call<{ notice: NoticeFile }>('POST', `/centres/${centre}/safety/notices/${id}`, { found }),
         basket: (centre: string) => call<{ basket: BasketPage }>('GET', `/centres/${centre}/store/basket`),
         /** Zero takes it out. */
         putInBasket: (centre: string, product: string, amount: number) => call<{ basket: BasketPage }>('PUT', `/centres/${centre}/store/basket`, { product, amount }),

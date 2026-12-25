@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Access\RoleBook;
 use App\Activity\ActivityLog;
+use App\Backup\Postgres;
 use App\Buying\OrderRules;
 use App\Care\Measures;
 use App\Care\WarningLevels;
@@ -21,6 +22,7 @@ use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
+use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
 use App\Security\KeyVault;
@@ -60,6 +62,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
+        $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
+        $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(OrderRules::class, fn (): OrderRules => new OrderRules(base_path('../../packages/domain/order.json')));
         $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {

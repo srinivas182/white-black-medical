@@ -41,13 +41,19 @@ jobs:
       - name: Types, unit tests, website, and the iPhone and Android bundles
         env: { CI: "1", EXPO_NO_TELEMETRY: "1" }
         run: pnpm typecheck && pnpm test && pnpm build
+      - name: Programs that make and restore a backup, of the same version as the database
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
       - name: Prepare the databases
         working-directory: apps/web
         run: |
           for db in bwm bwm_test; do
             psql -h 127.0.0.1 -U postgres -v owner_password=ci-owner -v app_password=ci-app -v db=$db -f database/setup/roles.sql
           done
+          psql -h 127.0.0.1 -U postgres -v backup_password=ci-backup -v restore_password=ci-restore -f database/setup/backup-roles.sql
           cp .env.example .env
+          sed -i 's/^DB_BACKUP_PASSWORD=.*/DB_BACKUP_PASSWORD=ci-backup/; s/^DB_RESTORE_PASSWORD=.*/DB_RESTORE_PASSWORD=ci-restore/; s#^BACKUP_PG_BIN=.*#BACKUP_PG_BIN=/usr/lib/postgresql/18/bin#' .env
           sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-app/; s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=ci-owner/' .env
           php artisan key:generate
           sed -i "s/^PHONE_INDEX_KEY=.*/PHONE_INDEX_KEY=$(openssl rand -hex 32)/" .env

@@ -9,7 +9,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 | 1 | Share the passport with consent: a request, a code, what and how long, who looked, stop | **Done** |
 | 2 | Doctor's page and note: the story on one page, note, sign and correct | **Done** |
 | 3 | Buy equipment: compare, the owner approves, the vendor is paid directly | **Done** |
-| 4 | Safety centre: who opened what, incidents, backup and restore test | Next |
+| 4 | Safety centre: who opened what, incidents, licences, call back a batch, backup and restore test | Done |
 
 **Finished when** nothing opens without consent, and the restore test works. **A health lawyer has to confirm the rule for the photo and for emergencies.**
 
@@ -154,3 +154,53 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | eBay | [A seller can cancel when it is not paid after 4 days or sold out](https://www.ebay.co.uk/help/policies/member-behaviour-policies/order-cancellation-policy?id=5298) | Ours gives the buyer the free way out when the vendor is late |
 
 **Our score, own judgement, minimum 9:** asking and the yes 9, following an order 9, protection of the bank account 9, compare 9, look 9. Whole store **6, below our minimum** (it was 4): no online payment, no own prices, no standing orders. Sending back **7**: no photos, and no lawyer has read it. Calling back a batch **1**.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Unusual looks | Each night the log is read: a file of a colleague or the own file, the same last name, no visit or other reason near that day, many files on one day. It is a question, not an accusation: the page says "ask first" | A computer that locks somebody out: then care stops for a wrong guess |
+| Who checks a look | Owner, practice manager, quality lead. Not the own one, when somebody else can do it | Everybody sees it: a public pillory |
+| Reporting an incident | Everybody who works there, also without a name. Then nothing about the person is kept, and nobody can ask back | Only with a name: small things are never told |
+| How bad | Five simple answers, turned into the four levels (SAC) of the national guideline. The lead can correct it | The reporter has to know the codes |
+| A privacy breach | Always all steps, also when it looks small: the Information Regulator says every one has to be reported, through its portal. We do not send anything to the Regulator or to patients, a person does. **A lawyer must check the steps** | Ask "is it serious enough?" That question does not exist in this law |
+| HQ has a breach | HQ is the operator and must tell each centre at once. It can do that here, and the centre gets the steps | An email that nobody reads |
+| Licences of people and of the centre | Reminders 60, 30 and 7 days before, and a red line after. **Nobody is locked out:** a person decides | Close the account of a doctor on the day: dangerous for patients |
+| Calling back a batch | The vendor or HQ starts it. Every centre that bought it gets a message and must answer how many it put aside. An order without a batch number counts as "maybe". Nobody can send that batch any more | |
+| Who got the batch | The centre sees its patients whose treatment names this batch. The vendor and HQ never see them | |
+| Backup | Each night, the whole database, locked with a public key. The server cannot open its own backups. No delete button: the storage keeps them | The key next to the backup: a thief gets both |
+| Restore test | It really restores into an empty database, compares every table with the count at the time of the backup, checks the rule between centres, and opens a locked name | "The backup file is there": this proves nothing |
+
+## Part 4
+**Everybody in a centre (website and care app):** the menu "Safety" with one big button "Report something". What was it about, how bad, what happened. With or without a name. Notices from vendors and HQ, and what happened with the own reports.
+
+**Owner, practice manager, quality lead (website):** incidents with the worst first, steps with a last day, "what was done" that can only be added to, closing only when all steps are done and with one sentence about what changed. Looks to ask about. Registrations and licences. Charts: per month without and with harm, and what it was about. After a privacy breach also a letter to the people, to copy. We do not send it.
+
+**Vendor (website):** Products, "Call back": one batch or all. It sees how many centres have read and answered, never a name of a patient.
+
+**HQ (website):** page Safety: does the backup work, when was it put back, notices with the centres that must be called, and who of HQ opened what. HQ can call back a product when the vendor does not.
+
+**How the looks are found.** `safety:watch` reads the log of yesterday, each morning. It asks about: a colleague or the own file, the same last name, no visit, bill, booking or other reason near that day, very many files on one day. Each is a question and never a verdict. The rules stand in `App\Safety\LookRules` with tests.
+
+**Database:** look_flags, incidents, incident_steps, incident_lines, work_papers (per centre, protected). safety_notices, notice_centres (two sides, `for_centre_id`), backups, restore_tests.
+
+**API v1, added:** `/centres/{centre}/safety`, `/safety/report`, `/safety/notices/{notice}`.
+
+**Scheduler:** `backup:make` at 01:30, `safety:watch` at 08:30.
+
+**Found and repaired while testing:** the list of HQ to choose centres stopped at 1,500, now it searches all. Telling very many centres would have kept the page waiting, now the messages go out in the background. The own report of an owner was not shown in the app.
+
+**Limits:** no photo with a report. A report in the app is about today and not about one patient, the website can do both. The answers of a centre are not checked. The dates of registrations are typed, nobody asks the HPCSA. A neighbour with another last name is not found. HQ does not see incidents of centres, only that an answer to a notice is missing. A patient cannot report something yet. Backup: see `docs/safety/backup.md`.
+
+**Not proven:** no real team has used it. A lawyer has not read the steps after a breach and the letter. The times for steps are our choice, only the 24 hours and 60 working days for the worst level come from the national guideline. The restore was measured with made-up data.
+
+## Leaders, part 4
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Imprivata Patient Privacy Intelligence (was FairWarning), with Epic | [Watches files of colleagues, family, well-known people and neighbours](https://www.med.unc.edu/patientprivacy/wp-content/uploads/sites/524/2018/09/EPIC_Access_Monitoring.pdf). [The manager gets a message](https://health.uconn.edu/healthcare-compliance-privacy/wp-content/uploads/sites/253/2020/10/FairWarning-FAQ-for-Managers.pdf) | Ahead: it also knows neighbours and well-known people. It is an extra product for hospitals. Ours is in the package, for a practice of three people too, and tells the lead to ask first |
+| RLDatix | [Incidents, near misses and unsafe conditions in one place, anonymous too, with an app and automatic forwarding](https://rldatix.com/en-mea/solution/event-reporting/) | Ahead: speaking a report, and years of use. Ours is shorter: three questions, and the steps come by themselves |
+| National guideline of South Africa | [Four levels, the worst reported within 24 hours and closed within 60 working days](https://www.idealhealthfacility.org.za/App/Document/Download/260) | We use its levels and these two times |
+| Information Regulator | [Every breach is reported, on its portal](https://inforegulator.org.za/wp-content/uploads/2025/08/Fact-Sheet-on-security-compromises-2.pdf) | The steps after a breach follow its fact sheet of August 2025 |
+
+**Our score, own judgement, minimum 9:** reporting 9, steps after an incident 9, call back a batch 9 (it was 1), licences 9, look 9, restore test 9. Unusual looks **8, below our minimum**: no neighbours, no well-known people, and nobody has tried it with a real team. Backup as a whole **7, below our minimum**: up to 24 hours can be lost, and storage that cannot be deleted needs the hosting account.

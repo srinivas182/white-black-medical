@@ -18,5 +18,7 @@ export function useStep() {
             return null;
         } finally { setWorking(false); }
     };
-    return { told, working, errors, step };
+    /** Repaired by the person: the red words go away at once. */
+    const fixed = (field: string) => setErrors(({ [field]: _, ...rest }) => rest);
+    return { told, working, errors, step, fixed };
 }
