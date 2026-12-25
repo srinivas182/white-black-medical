@@ -1,13 +1,13 @@
 import { shareHours, shareRules, spoken, type NewShare, type ShareLine, type SharePage, type SharePart } from '@bwm/domain/share';
 import { router, useForm } from '@inertiajs/react';
-import { Check, Eye, FileText, Hand, HeartPulse, Hourglass, KeyRound, LockKeyhole, Pill, ShieldCheck, Stethoscope, Syringe, X, type LucideIcon } from 'lucide-react';
+import { Check, Eye, FileText, Hand, HeartPulse, Hourglass, KeyRound, LockKeyhole, NotebookPen, Pill, ShieldCheck, Stethoscope, Syringe, X, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { MyShell } from '@/kit/MyShell';
 import { chip } from '@/kit/passport';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Pill as Mark } from '@/kit/ui';
 
-const icons: Record<SharePart, LucideIcon> = { basics: Pill, visits: Stethoscope, vitals: HeartPulse, treatments: Syringe, papers: FileText };
+const icons: Record<SharePart, LucideIcon> = { basics: Pill, visits: Stethoscope, vitals: HeartPulse, treatments: Syringe, notes: NotebookPen, papers: FileText };
 
 function Tick({ on, onTurn, children }: { on: boolean; onTurn: () => void; children: ReactNode }) {
     return <button type="button" role="checkbox" aria-checked={on} onClick={onTurn} className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 p-3 text-left font-semibold ${on ? 'border-k bg-k-tint' : 'border-line'}`}><span className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-k bg-k text-white' : 'border-[#8b94a8]'}`}>{on && <Check size={18} aria-hidden />}</span>{children}</button>;

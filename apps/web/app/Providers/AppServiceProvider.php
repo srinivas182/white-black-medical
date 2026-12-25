@@ -16,6 +16,7 @@ use App\Identity\MessageCodeSender;
 use App\Look\Looks;
 use App\Messages\PrivateWords;
 use App\Messages\Templates;
+use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
@@ -55,6 +56,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
         $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
+        $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));

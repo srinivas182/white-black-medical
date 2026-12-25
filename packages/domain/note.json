@@ -1,0 +1,11 @@
+{
+  "longest": 4000,
+  "sections": {
+    "reason": { "title": "Why the person came", "hint": "In their own words" },
+    "story": { "title": "What the person tells", "hint": "Since when, what helps, what makes it worse, earlier illness" },
+    "found": { "title": "What I found", "hint": "What you saw, heard, felt and measured" },
+    "think": { "title": "What I think it is", "hint": "Also what it could be, and what you ruled out" },
+    "plan": { "title": "What we do", "hint": "Medicine, tests, referral, and when to come again" },
+    "advice": { "title": "For the patient, in simple words", "hint": "The patient can read this. For example: drink a lot, come back if you get a fever" }
+  }
+}

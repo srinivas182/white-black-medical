@@ -9,6 +9,7 @@ use App\Centres\Centre;
 use App\Centres\CentreDoor;
 use App\Centres\CentreHome;
 use App\Centres\StaffMember;
+use App\Notes\PatientStory;
 use App\Passport\Paper;
 use App\Passport\Papers;
 use App\Passport\Passport;
@@ -25,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class SharedPassport
 {
-    public function __construct(private CentreDoor $door, private SharedDoor $shared, private Passport $passport, private Papers $papers, private CentreHome $home) {}
+    public function __construct(private CentreDoor $door, private SharedDoor $shared, private Passport $passport, private Papers $papers, private CentreHome $home, private PatientStory $story) {}
 
     /** @return array<string, mixed>|Response|null Null: no access to this centre. */
     public function page(Request $request, ?string $centreId, string $patientId): array|Response|null
@@ -42,8 +43,48 @@ final readonly class SharedPassport
         [$share, $facts] = $found;
 
         return [...$facts, 'share' => $share === null ? null : [
-            'id' => $share->id, 'shows' => $share->shows, 'by' => $share->opened_by, 'until' => $share->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), ...$this->passport->shared($share->person, $share->shows, $share->hides),
+            'id' => $share->id, 'shows' => $share->shows, 'by' => $share->opened_by, 'until' => $this->until($share), ...$this->passport->shared($share->person, $share->shows, $share->hides),
         ]];
+    }
+
+    /**
+     * The page of the doctor: the own story, and the shared passport next to it, only while it is open.
+     *
+     * @return array<string, mixed>|Response|null
+     */
+    public function story(Request $request, ?string $centreId, string $patientId): array|Response|null
+    {
+        $found = $this->enter($request, $centreId, $patientId, fn (Centre $centre, StaffMember $me, Patient $patient): array => [
+            'frame' => $frame = $this->home->frame($centre, $me), 'here' => $centre->id, ...$this->story->page($patient, $centre, $frame['centre']['name'], $me),
+        ], Ability::ReadNotes);
+
+        if (! is_array($found)) {
+            return $found;
+        }
+
+        [$share, $page] = $found;
+        /** @var list<array{at: string}> $entries */
+        $entries = $page['entries'];
+        // What this centre wrote stands there already.
+        $shared = null;
+
+        if ($share !== null) {
+            $other = $this->passport->shared($share->person, $share->shows, [...$share->hides, $page['here']]);
+            array_push($entries, ...$other['entries']);
+            $shared = ['shows' => $share->shows, 'until' => $this->until($share), 'medicines' => $other['medicines'], 'allergies' => $other['allergies']];
+        }
+
+        usort($entries, fn (array $a, array $b): int => strcmp($b['at'], $a['at']));
+
+        return [
+            ...array_diff_key($page, ['here' => 0]), 'entries' => array_slice($entries, 0, PatientStory::MOST), 'more' => count($entries) > PatientStory::MOST,
+            'shared' => $shared,
+        ];
+    }
+
+    private function until(Share $share): ?string
+    {
+        return $share->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i');
     }
 
     /** @return string|Response|null The JPG */
@@ -65,17 +106,17 @@ final readonly class SharedPassport
      * @param  callable(Centre, StaffMember, Patient, ?Share): array<string, mixed>  $facts
      * @return array{?Share, array<string, mixed>}|Response|null
      */
-    private function enter(Request $request, ?string $centreId, string $patientId, callable $facts): array|Response|null
+    private function enter(Request $request, ?string $centreId, string $patientId, callable $facts, Ability $needs = Ability::GiveCare): array|Response|null
     {
         $found = null;
-        $response = $this->door->enter($request, $centreId, false, function (Request $request) use ($patientId, $facts, &$found): Response {
+        $response = $this->door->enter($request, $centreId, false, function (Request $request) use ($patientId, $facts, $needs, &$found): Response {
             [$centre, $me] = [$request->attributes->get(Centre::class), $request->attributes->get(StaffMember::class)];
 
             if (! $centre instanceof Centre || ! $me instanceof StaffMember) {
                 throw new RuntimeException('No centre is open.');
             }
 
-            $me->may(Ability::GiveCare) || abort(403);
+            $me->may($needs) || abort(403);
             $patient = Patient::query()->findOrFail($patientId);
             $share = $this->shared->current($patient, $centre);
             $share === null || $this->shared->looked($share, $patient, $me);

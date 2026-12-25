@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PassportController;
 use App\Http\Controllers\Api\PatientsController;
 use App\Http\Controllers\Api\PaymentHookController;
@@ -88,6 +89,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::post('/second-step/set-up', [SecondStepController::class, 'setUp']);
 
         // Outside the centre on purpose: see SharedPassportController.
+        Route::get('/centres/{centre}/patients/{patient}/story', [SharedPassportController::class, 'storyInApp'])->whereUuid(['centre', 'patient'])->middleware(RequireSecondStepOnPhone::class);
         Route::middleware(RequireSecondStepOnPhone::class)->prefix('centres/{centre}/patients/{patient}/passport')->whereUuid(['centre', 'patient', 'paper'])->group(function (): void {
             Route::get('/', [SharedPassportController::class, 'showInApp']);
             Route::get('/papers/{paper}', [SharedPassportController::class, 'paperInApp']);
@@ -112,6 +114,10 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/check', [PatientsController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [PatientsController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::put('/patients/{patient}/note/draft', [NotesController::class, 'draft'])->whereUuid('patient');
+            Route::post('/patients/{patient}/notes', [NotesController::class, 'store'])->whereUuid('patient');
+            Route::post('/patients/{patient}/notes/{note}/correct', [NotesController::class, 'correct'])->whereUuid(['patient', 'note']);
+            Route::put('/patients/{patient}/notes/{note}/open', [NotesController::class, 'open'])->whereUuid(['patient', 'note']);
             Route::post('/patients/{patient}/passport/ask', [CentrePassportController::class, 'ask'])->whereUuid('patient')->middleware('throttle:share');
             Route::post('/patients/{patient}/passport/open', [CentrePassportController::class, 'open'])->whereUuid('patient')->middleware('throttle:share');
             Route::get('/patients/{patient}/care', [CareController::class, 'index'])->whereUuid('patient');

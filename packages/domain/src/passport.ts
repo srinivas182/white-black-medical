@@ -1,16 +1,20 @@
+import type { NotePart } from './note';
 import type { Values, VitalSet } from './vitals';
 
 /** Photos of papers. The words are for the patient. */
 export const paperKinds = { result: 'Test result', letter: 'Letter', prescription: 'Prescription', card: 'Vaccination card', other: 'Something else' } as const;
 export type PaperKind = keyof typeof paperKinds;
 
-export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', medicine: 'Medicines', paper: 'Papers' } as const;
+export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', paper: 'Papers' } as const;
 export type EntryKind = keyof typeof entryKinds;
 
 /** One line of the story. `at` is a day, or a day with a time. */
 export interface Entry {
     id: string; kind: EntryKind; at: string; title: string; text: string | null; values: Values | null; items: { name: string; count: number; batch: string }[];
     /** Null: written by the patient. */ centre: string | null; by: string | null; corrected: boolean; visit: { link: string; id: string } | null; ended: string | null;
+    /** The parts of a note that this person may read. */ parts?: { key: NotePart; title: string; text: string }[];
+    /** Only for the care team of the centre. */ note?: { mine: boolean; closed: boolean; /** Private, and not from this person. */ locked: boolean; /** The patient may read all of it. */ open: boolean; late: string | null; signed: string; older: { id: string; at: string; why: string | null; parts: { key: NotePart; title: string; text: string }[] }[] };
+    points?: VitalSet['points'];
 }
 export interface OwnMedicine { id: string; name: string; how: string; since: string; from: string; ended: string | null }
 export interface OwnAllergy { id: string; name: string; what: string }

@@ -3,7 +3,7 @@ import type { Urgency } from '@bwm/domain/queue';
 import type { Health } from '@bwm/domain/visit';
 import { farOutside, newest, numberText, trendFrom, trendOf, trends, type MeasureKey, type TreatmentLine, type VitalSet } from '@bwm/domain/vitals';
 import { router, useForm } from '@inertiajs/react';
-import { Activity, Check, HeartPulse, Info, Pencil, Plus, ShieldAlert, Syringe, Thermometer, TriangleAlert, Undo2, Wind } from 'lucide-react';
+import { Activity, Check, HeartPulse, Info, NotebookPen, Pencil, Plus, ShieldAlert, Syringe, Thermometer, TriangleAlert, Undo2, Wind } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, LineChart } from '@/kit/charts';
@@ -148,7 +148,7 @@ export default function Care({ patient: p, visit, told, place, sets, treatments,
                     </ul>
                 </Card>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2.5">{visit && <Button quiet className="max-sm:w-full" onClick={() => router.visit(`/centre/visits/${visit.id}`)}>Visit of today</Button>}<Button quiet className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${p.id}`)}>File of the patient</Button></div>
+            <div className="mt-4 flex flex-wrap gap-2.5">{frame.can.notes && <Button icon={NotebookPen} className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${p.id}/story`)}>Story and notes</Button>}{visit && <Button quiet className="max-sm:w-full" onClick={() => router.visit(`/centre/visits/${visit.id}`)}>Visit of today</Button>}<Button quiet className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${p.id}`)}>File of the patient</Button></div>
         </CentreShell>
     );
 }

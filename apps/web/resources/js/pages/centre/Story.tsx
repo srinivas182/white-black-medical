@@ -1,0 +1,80 @@
+import { farNow, type StoryPage } from '@bwm/domain/note';
+import type { Entry } from '@bwm/domain/passport';
+import { router } from '@inertiajs/react';
+import { BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Info, NotebookPen, Pencil, ShieldAlert, Siren, Stethoscope, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
+import { CentreShell } from '@/kit/CentreShell';
+import { HealthLines } from '@/kit/Health';
+import { day } from '@/kit/money';
+import { NoteForm } from '@/kit/NoteForm';
+import type { CentreFrame } from '@/kit/page';
+import { Parts, Story as Lines, Trends } from '@/kit/passport';
+import { Tiles } from '@/kit/Tiles';
+import { Button, Card, Pill } from '@/kit/ui';
+
+const when = (at: string) => (at.length > 10 ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : day(at));
+
+/** Below a note: who reads it, the older versions, and what the writer can do. */
+function UnderNote({ e, base, onCorrect }: { e: Entry; base: string; onCorrect: (e: Entry) => void }) {
+    const [old, setOld] = useState(false);
+    const n = e.note;
+    if (!n || n.locked) return null;
+    return (
+        <div className="mt-3 grid gap-2.5">
+            <p className="flex flex-wrap gap-1.5">{n.closed && <Pill area="control" icon={EyeOff}>Only you</Pill>}{n.open && <Pill area="money" icon={Eye}>The patient can read it</Pill>}</p>
+            {n.late && <p><b>Written later,</b> on {when(n.signed)}: {n.late}</p>}
+            {n.older[0] && <p><b>Corrected</b> on {when(n.signed)}: {n.older[0].why}</p>}
+            {old && n.older.map((o) => <div key={o.id} className="rounded-2xl bg-[#f1f4fa] p-3.5"><p className="text-mute">Older version, signed {when(o.at)}</p><Parts parts={o.parts} crossed /></div>)}
+            <div className="flex flex-wrap gap-2">
+                {n.older.length > 0 && <Button quiet className="!min-h-11 !px-3.5 !text-base" aria-expanded={old} onClick={() => setOld(!old)}>{old ? 'Hide the old version' : 'Show the old version'}</Button>}
+                {n.mine && <Button quiet icon={Pencil} className="!min-h-11 !px-3.5 !text-base" aria-label={`Correct the note of ${when(e.at)}`} onClick={() => onCorrect(e)}>Correct</Button>}
+                {n.mine && !n.closed && <Button quiet icon={n.open ? EyeOff : Eye} className="!min-h-11 !px-3.5 !text-base" aria-label={`${n.open ? 'Close' : 'Open'} the note of ${when(e.at)} for the patient`} onClick={() => router.put(`${base}/notes/${e.id}/open`, { open: !n.open }, { preserveScroll: true })}>{n.open ? 'Close for the patient' : 'Let the patient read it'}</Button>}
+            </div>
+        </div>
+    );
+}
+
+/** Everything about the care of one patient, and the note next to it. */
+export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, ...frame }: CentreFrame & StoryPage) {
+    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared };
+    const base = `/centre/patients/${patient.id}`;
+    const [form, setForm] = useState<'none' | 'new' | Entry>(draft || visit?.state === 'inside' ? 'new' : 'none');
+    const far = farNow(entries, levels.on);
+    const notes = entries.filter((e) => e.kind === 'note');
+    const visits = entries.filter((e) => e.kind === 'visit');
+    const allergies = [...(told?.allergies ? [`${told.allergies} (written before the visit)`] : []), ...(shared?.allergies.map((a) => [a.name, a.what].filter(Boolean).join(', ')) ?? [])];
+    const now = shared?.medicines.filter((m) => !m.ended) ?? [];
+    const write = (f: 'new' | Entry) => { setForm(f); window.scrollTo(0, 0); };
+    return (
+        <CentreShell at="patients" title="Story and notes" frame={frame}>
+            <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
+                <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{patient.name}</h2><p className="mt-1 text-lg">{patient.age} years old, born {day(patient.birthDate)}, file {patient.number}</p></div>
+                <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto"><Button quiet icon={HeartPulse} className="min-h-14" onClick={() => router.visit(`${base}/care`)}>Vitals and treatment</Button>{form === 'none' && <Button icon={NotebookPen} className="min-h-14" onClick={() => write('new')}>Write a note</Button>}</div>
+            </section>
+            {patient.unchecked && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>Check who this is.</b> Ask for the name and birth date before you go on.</p>}
+            {urgent && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><Siren size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'}</b> {urgent.because}</span></p>}
+            {allergies.length > 0 && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><ShieldAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>Allergies:</b> {allergies.join('; ')}</span></p>}
+            {allergies.length === 0 && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 text-lg"><ShieldAlert size={28} aria-hidden className="shrink-0" /><span><b>Allergies are not known here.</b> Ask before you give anything.</span></p>}
+            {far.length > 0 && <p role="alert" className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><TriangleAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{far.join(', ')}.</b> {levels.words['3']}.{levels.test && ' Test levels, no doctor has approved them.'}</span></p>}
+            <Tiles tiles={[
+                { area: 'day', icon: NotebookPen, value: String(notes.length), label: 'Notes', note: notes[0] ? `Last ${when(notes[0].at)}` : 'None yet' },
+                { area: 'centres', icon: Stethoscope, value: String(visits.length), label: 'Visits', note: visits[0] ? `Last ${when(visits[0].at)}` : 'None yet' },
+                { area: 'control', icon: CalendarDays, value: next ? day(next.at.slice(0, 10)) : 'None', label: 'Next visit', note: next ? `${next.at.slice(11)}, ${next.what}` : 'Nothing booked' },
+                { area: 'store', icon: BookHeart, value: shared ? 'Open' : 'Closed', label: 'Health passport', note: shared ? `Until ${shared.until}` : 'Only the patient opens it' },
+            ]} />
+            <div className={`mt-4 grid items-start gap-4 ${form === 'none' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.25fr_1fr]'}`}>
+                {form !== 'none' && <NoteForm key={typeof form === 'string' ? 'new' : form.id} page={page} old={typeof form === 'string' ? undefined : form} onBack={() => setForm('none')} />}
+                <div className={`grid min-w-0 gap-4 ${form === 'none' ? 'lg:col-span-2 lg:grid-cols-2' : ''}`}>
+                    {told && <Card area="store" title="Written by the patient" note="Before the visit. Ask again before you rely on it."><HealthLines health={told} /></Card>}
+                    {shared?.shows.includes('basics') && <Card area="money" title="Medicines" note="Shared by the patient, not checked">{now.length === 0 ? <p>Nothing written down.</p> : <ul className="grid gap-2.5">{now.map((m) => <li key={m.id} className="rounded-2xl border-[1.5px] border-line p-3"><b className="font-head text-lg break-words">{m.name}</b><span className="block break-words">{[m.how, m.from && `from ${m.from}`].filter(Boolean).join(', ')}</span></li>)}</ul>}</Card>}
+                    <Card area="support" title="Results" note="What waits and what is urgent"><p className="flex items-start gap-3"><FlaskConical aria-hidden className="mt-0.5 shrink-0 text-k" /><span>Laboratory results do not come in here yet. Look for them where you look today.</span></p></Card>
+                    <Card area="centres" title="From other doctors" note={shared ? 'Marked with the name of the other centre. This may not be all.' : 'Only when the patient shares it'}><Button quiet icon={BookHeart} className="w-full" onClick={() => router.visit(`${base}/passport`)}>{shared ? 'Open the health passport' : 'Ask for the health passport'}</Button></Card>
+                </div>
+            </div>
+            <Trends entries={entries} from={shared?.shows.includes('vitals') ? 'from all centres' : 'measured here'} note="Judge each value yourself." />
+            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => <UnderNote e={e} base={base} onCorrect={write} />} />
+            <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#e8ecff] p-4"><Info aria-hidden className="mt-0.5 shrink-0" /><span>Everybody who opens this page is written down. The desk does not see notes.</span></p>
+            <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit(base)}>File of the patient</Button>
+        </CentreShell>
+    );
+}

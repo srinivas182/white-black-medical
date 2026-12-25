@@ -1,5 +1,5 @@
 import { Button, Card, Panel, Screen, T, useLoad } from '@bwm/mobile';
-import { BookHeart, CalendarPlus, HeartPulse, ListPlus, Pencil, ReceiptText } from '@bwm/mobile/icons';
+import { BookHeart, NotebookPen, CalendarPlus, HeartPulse, ListPlus, Pencil, ReceiptText } from '@bwm/mobile/icons';
 import type { Message } from '@bwm/api';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
@@ -32,6 +32,7 @@ function File({ id, done }: { id: string; done?: string }) {
                     {data?.check && <WhoIsThis patient={p} check={data.check} />}
                     <Card title="Details">{rows.map(([k, v]) => <View key={k} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 14 }}><T look="mute">{k}</T><T look="strong">{v}</T></View>)}</Card>
                     <T look="mute">Each person who opens this file is written down.</T>
+                    {home.can.notes && <Button icon={NotebookPen} label="Story and notes" onPress={() => router.push({ pathname: '/story', params: { patient: p.id } })} />}
                     {home.can.care && <Button quiet icon={HeartPulse} label="Vitals and treatment" onPress={() => router.push({ pathname: '/care', params: { patient: p.id } })} />}
                     {home.can.care && !data?.check && <Button quiet icon={BookHeart} label="Health passport" onPress={() => router.push({ pathname: '/passport', params: { patient: p.id } })} />}
                     {home.can.queue && <Button quiet={!!data?.check} icon={ListPlus} label="Is here now" onPress={() => router.push({ pathname: '/walk-in', params: { patient: p.id, name: p.name } })} />}

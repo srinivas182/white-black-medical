@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { CalendarDays, Check, ChevronRight, HeartPulse, History, MailOpen, Package, ReceiptText, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, HeartPulse, History, MailOpen, NotebookPen, Package, ReceiptText, ShieldCheck, UserPlus, Users, Wallet } from 'lucide-react';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -18,9 +18,10 @@ interface Props extends CentreFrame {
     hasAddress: boolean;
     week: { labels: string[]; values: number[] } | null;
     latest: Line[];
+    drafts: { patient: string; name: string; at: string }[];
 }
 
-export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, ...frame }: Props) {
+export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -55,6 +56,11 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
                 action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.diary && patients > 0 ? { label: 'Open the diary', icon: CalendarDays, run: () => router.visit('/centre/diary') } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
                 flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
+            {drafts.length > 0 && (
+                <Card area="day" title={drafts.length === 1 ? 'One note is not signed' : `${drafts.length} notes are not signed`} note="Only you see them. They count when you sign." className="mt-4">
+                    <ul className="grid gap-2.5 lg:grid-cols-2">{drafts.map((d) => <li key={d.patient}><button type="button" onClick={() => router.visit(`/centre/patients/${d.patient}/story`)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={NotebookPen} size={36} /><span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{d.name}</b><span className="text-mute">{d.at}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>
+                </Card>
+            )}
             {frame.can.team && next && (
                 <Card title="Set up your centre" note="In any order. This list goes away when all is done." className="mt-4">
                     <ul className="grid gap-2.5 lg:grid-cols-2">

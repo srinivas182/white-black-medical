@@ -27,6 +27,9 @@ enum Ability
     case PlanDiary;
     case ReadVisitForms;
     case GiveCare;
+    /** The story of a patient with the notes. */
+    case ReadNotes;
+    case WriteNotes;
     case SeeQueue;
     case ConnectScreens;
     case SeeMessages;
@@ -67,6 +70,8 @@ enum Ability
             self::SeeDiary, self::BookVisits, self::SeeQueue => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
             self::ReadVisitForms, self::GiveCare => self::CARE,
+            // A community health worker sees vitals and treatment, not what a doctor or counsellor thinks.
+            self::ReadNotes, self::WriteNotes => array_values(array_diff(self::CARE, ['community-health-worker'])),
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
