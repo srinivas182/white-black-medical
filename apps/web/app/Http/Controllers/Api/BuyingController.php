@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Access\Ability;
 use App\Buying\BuyDesk;
 use App\Buying\BuyReport;
+use App\Buying\LateDesk;
 use App\Buying\Order;
 use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
@@ -82,6 +83,19 @@ final class BuyingController extends InsideCentre
     public function received(Request $request, string $centre, string $order, OrderDesk $desk, OrderReport $report): JsonResponse
     {
         $desk->receive($this->order($request, $order), $this->me($request));
+
+        return $this->file($request, $this->order($request, $order), $report);
+    }
+
+    /** Answers with the new order. */
+    public function takeOffer(Request $request, string $centre, string $order, string $offer, LateDesk $desk, OrderReport $report): JsonResponse
+    {
+        return $this->file($request, $this->sayYesToOffer($request, $order, $offer, $desk), $report);
+    }
+
+    public function refuseOffer(Request $request, string $centre, string $order, string $offer, LateDesk $desk, OrderReport $report): JsonResponse
+    {
+        $this->sayNoToOffer($request, $order, $offer, $desk);
 
         return $this->file($request, $this->order($request, $order), $report);
     }

@@ -25,5 +25,12 @@ enum News: string
     case SomethingComesBack = 'The centre wants to send something back. Please answer.';
     case AskedReferee = 'The centre asked us to decide. You can read it now.';
     case YourAnswerIsLate = 'Your answer is late. The centre can cancel it free now.';
+    case CameToYou = 'It came to your branch, because another one could not take it. Please answer.';
+    case NobodyTookIt = 'No branch can send it. Head office has to answer.';
+    case HeadOfficeGaveIt = 'Head office gave it to your branch.';
+    case HqGaveIt = 'It is late. We gave it to your branch. Please answer now.';
+    case AnotherBranch = 'Another branch of the vendor looks at it now.';
+    case AnotherVendor = 'It is late. We found another vendor. You decide.';
+    case HqWrote = 'We wrote something about it.';
     case YourGoodsAreLate = 'It should have arrived. The centre can cancel it free now.';
 }

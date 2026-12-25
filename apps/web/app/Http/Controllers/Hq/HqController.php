@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
 use App\Access\RoleBook;
+use App\Buying\LateReport;
 use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
@@ -44,6 +45,7 @@ abstract class HqController extends Controller
             'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees, 'maySet' => $me->may(HqAbility::ManageSettings), 'maySeeInvoices' => $me->may(HqAbility::HandleInvoices),
             'mayHelp' => $help = $me->may(HqAbility::HandleHelp), 'openHelp' => $help ? HelpRequest::query()->where('stage', 'open')->count() : 0,
             'mayStore' => $store, 'openStore' => $store ? app(StoreReport::class)->waiting() : 0,
+            'mayMove' => $moves = $me->may(HqAbility::MoveOrders), 'openLate' => $moves ? app(LateReport::class)->waiting() : 0,
             'maySafety' => $safety = $me->may(HqAbility::HandleSafety), 'openSafety' => $safety ? app(NoticeReport::class)->waiting() : 0,
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
         ];

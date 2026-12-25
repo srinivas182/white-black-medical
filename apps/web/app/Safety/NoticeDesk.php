@@ -40,7 +40,7 @@ final readonly class NoticeDesk
         $this->vendorLog->add($product->vendor_id, $by, 'recall.started', ['product' => $name, 'batch' => $batch ?? 'all']);
 
         foreach ($this->buyers($product->id, $batch) as $centreId => $lines) {
-            $this->deliver($notice, $centreId, (int) $lines->sum('amount'), $batch === null || $lines->contains(fn (OrderLine $l): bool => self::plain($l->batch) === self::plain($batch)), array_values($lines->map(fn (OrderLine $l): string => (string) $l->getAttribute('request'))->all()));
+            $this->deliver($notice, $centreId, (int) $lines->sum('amount'), $batch === null || $lines->contains(fn (OrderLine $l): bool => self::holds($l->batch, $batch)), array_values($lines->map(fn (OrderLine $l): string => (string) $l->getAttribute('request'))->all()));
         }
 
         return $notice;
@@ -96,7 +96,13 @@ final readonly class NoticeDesk
     /** Nobody may send what was called back. */
     public static function calledBack(string $productId, ?string $batch): bool
     {
-        return SafetyNotice::query()->where(['kind' => 'recall', 'product_id' => $productId])->get()->contains(fn (SafetyNotice $n): bool => $n->batch === null || ($batch !== null && self::plain($n->batch) === self::plain($batch)));
+        return SafetyNotice::query()->where(['kind' => 'recall', 'product_id' => $productId])->get()->contains(fn (SafetyNotice $n): bool => $n->batch === null || self::holds($batch, $n->batch));
+    }
+
+    /** A line of an order can hold more than one batch: "A1, B2". */
+    public static function holds(?string $batches, string $wanted): bool
+    {
+        return $batches !== null && in_array(self::plain($wanted), array_map(self::plain(...), [$batches, ...explode(',', $batches)]), true);
     }
 
     /**
@@ -129,7 +135,7 @@ final readonly class NoticeDesk
     {
         return OrderLine::query()->join('orders', 'orders.id', '=', 'order_lines.order_id')->where('order_lines.product_id', $productId)->whereNotNull('orders.sent_at')->orWhere(fn ($q) => $q->where('order_lines.product_id', $productId)->where('orders.stage', 'received'))
             ->get(['order_lines.*', 'orders.for_centre_id as centre', 'orders.request_id as request'])->toBase()
-            ->filter(fn (OrderLine $l): bool => $batch === null || $l->batch === null || self::plain($l->batch) === self::plain($batch))->groupBy(fn (OrderLine $l): string => (string) $l->getAttribute('centre'));
+            ->filter(fn (OrderLine $l): bool => $batch === null || $l->batch === null || self::holds($l->batch, $batch))->groupBy(fn (OrderLine $l): string => (string) $l->getAttribute('centre'));
     }
 
     /** @param  list<string>  $requests */

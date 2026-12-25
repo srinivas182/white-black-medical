@@ -4,6 +4,10 @@
   "refereeAfter": 3,
   "faultMonths": 6,
   "warnDays": 30,
+  "leastDays": 30,
+  "offerDays": 2,
+  "branchHours": [1, 2, 4, 9],
+  "mostBranches": 60,
   "payWays": [
     { "key": "first", "title": "Bank transfer before sending", "note": "The vendor sends when the money is there", "account": true },
     { "key": "delivery", "title": "When it arrives", "note": "Card or cash to the driver of the vendor", "account": false },

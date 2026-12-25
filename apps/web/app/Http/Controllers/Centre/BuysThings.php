@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Buying\BuyDesk;
 use App\Buying\BuyRequest;
+use App\Buying\LateDesk;
 use App\Buying\Order;
 use App\Buying\OrderRules;
 use App\Http\Requests\BuyRequestForm;
@@ -61,6 +62,22 @@ trait BuysThings
     {
         $this->allow($request, Ability::ApproveBuying);
         $desk->refuse($this->buy($request, $id), $this->reason($request, 'Type why. The person who asked can read it.'), $this->me($request));
+    }
+
+    /** The vendor that HQ found in place of a late one. */
+    protected function sayYesToOffer(Request $request, string $order, string $offer, LateDesk $desk): Order
+    {
+        $this->allow($request, Ability::ApproveBuying);
+        $data = $request->validate(['total' => ['required', 'integer', 'min:0'], 'way' => ['required', Rule::in(app(OrderRules::class)->ways())], 'understood' => ['boolean']], ['way.*' => 'Choose how you pay the new vendor.']);
+        $found = $this->order($request, $order)->offers()->findOrFail($offer);
+
+        return $desk->take($found, $data['way'], (int) $data['total'], $request->boolean('understood'), $this->centre($request), $this->me($request));
+    }
+
+    protected function sayNoToOffer(Request $request, string $order, string $offer, LateDesk $desk): void
+    {
+        $this->allow($request, Ability::ApproveBuying);
+        $desk->refuse($this->order($request, $order)->offers()->findOrFail($offer), $this->reason($request, 'Type why. We look for something better.'), $this->me($request));
     }
 
     protected function reason(Request $request, string $words): string

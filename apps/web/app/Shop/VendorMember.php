@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $phone
  * @property string $role
+ * @property ?string $branch_id Empty: head office
+ * @property-read ?Branch $branch
  * @property string $status invited, active or stopped
  * @property Carbon $invited_at
  * @property-read Vendor $vendor
@@ -30,9 +32,12 @@ final class VendorMember extends Model
 
     public const string STAFF = 'vendor-catalogue-and-order-staff';
 
+    /** Sees one branch and nothing else of the vendor. */
+    public const string BRANCH = 'distributor-or-branch-manager';
+
     public const int INVITATION_DAYS = 7;
 
-    protected $fillable = ['vendor_id', 'account_id', 'name', 'phone', 'role', 'status', 'invited_at'];
+    protected $fillable = ['vendor_id', 'account_id', 'name', 'phone', 'role', 'status', 'invited_at', 'branch_id'];
 
     protected $hidden = ['name', 'phone'];
 
@@ -45,6 +50,12 @@ final class VendorMember extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function isAdmin(): bool

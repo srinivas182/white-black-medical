@@ -53,6 +53,39 @@ final readonly class OrderRules
         return now($country->timezone)->startOfDay()->addWeekdays($days)->setTime(17, 0);
     }
 
+    /** Some working hours from now. Work is from 8 to 17, Monday to Friday. */
+    public function workHoursEnd(int $hours, Country $country): Carbon
+    {
+        $at = now($country->timezone);
+        $left = $hours * 60;
+
+        while (true) {
+            [$opens, $closes] = [$at->copy()->setTime(8, 0), $at->copy()->setTime(17, 0)];
+
+            if ($at->isWeekend() || $at->gte($closes)) {
+                $at = $at->copy()->addDay()->setTime(8, 0);
+
+                continue;
+            }
+
+            $at = $at->max($opens);
+            $today = (int) $at->diffInMinutes($closes);
+
+            if ($left <= $today) {
+                return $at->copy()->addMinutes($left);
+            }
+
+            $left -= $today;
+            $at = $closes->copy();
+        }
+    }
+
+    /** @return list<int> */
+    public function branchHours(): array
+    {
+        return $this->rules['branchHours'];
+    }
+
     /** Why the centre can cancel free. Null: it cannot, the vendor is keeping its promise. */
     public function freeToCancel(Order $o, Country $country): ?string
     {

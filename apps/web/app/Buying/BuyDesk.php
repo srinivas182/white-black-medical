@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 /** From a basket to orders. Works inside the centre. */
 final readonly class BuyDesk
 {
-    public function __construct(private Catalogue $catalogue, private VendorMoney $money, private OrderRules $rules, private OrderTalk $talk, private ActivityLog $log, private Messenger $messenger, private Looks $looks) {}
+    public function __construct(private Catalogue $catalogue, private VendorMoney $money, private OrderRules $rules, private OrderTalk $talk, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private BranchDesk $branches) {}
 
     /** Zero takes it out. */
     public function put(string $productId, int $amount, StaffMember $by): void
@@ -118,6 +118,29 @@ final readonly class BuyDesk
         return $orders;
     }
 
+    /** The goods of an offer in place of a late order. The same limits count, and exactly the total on the screen. */
+    public function instead(Order $late, OrderOffer $offer, string $way, int $expected, Centre $centre, StaffMember $by): Order
+    {
+        $products = $this->products(array_column($offer->lines, 'product'));
+        $lines = array_map(fn (array $l): array => ['product' => $l['product'], 'name' => $products[$l['product']]->name, 'amount' => $l['amount'], 'price' => $products[$l['product']]->price_cents], $offer->lines);
+        $total = array_sum(array_map(fn (array $l): int => $l['amount'] * $l['price'], $lines));
+
+        if ($total !== $expected) {
+            throw new Refusal('A price has changed. Look at the new total before you say yes.');
+        }
+
+        if (! $this->mayApprove($by, $total)) {
+            throw new Refusal('This is above your limit. The owner has to say yes.');
+        }
+
+        $before = BuyRequest::query()->findOrFail($late->request_id);
+        $request = BuyRequest::create(['asked_by' => $before->asked_by, 'why' => "In place of order {$late->number}", 'delivery' => $before->delivery, 'lines' => $lines]);
+        $request->update(['state' => 'approved', 'answered_by' => $by->id, 'answered_at' => now()]);
+        $this->log->centre($by, 'buy.approved', ['total' => Money::text($total)]);
+
+        return $this->order($request, $lines, $products, $way, $centre, $by, $late->id);
+    }
+
     public function refuse(BuyRequest $request, string $reason, StaffMember $by): void
     {
         $request = $this->waiting($request);
@@ -160,7 +183,7 @@ final readonly class BuyDesk
      * @param  list<array{product: string, name: string, amount: int, price: int}>  $lines
      * @param  Collection<string, Product>  $products
      */
-    private function order(BuyRequest $request, array $lines, Collection $products, string $way, Centre $centre, StaffMember $by): Order
+    private function order(BuyRequest $request, array $lines, Collection $products, string $way, Centre $centre, StaffMember $by, ?string $replaces = null): Order
     {
         $goods = collect($lines)->map(fn (array $l): Product => $products[$l['product']]);
         $vendor = $goods->firstOrFail()->vendor;
@@ -174,7 +197,7 @@ final readonly class BuyDesk
         $order = Order::create([
             'for_centre_id' => $centre->id, 'vendor_id' => $vendor->id, 'request_id' => $request->id, 'centre_name' => $this->looks->of($centre)->name(), 'delivery' => $request->delivery, 'total_cents' => $total,
             'vat_cents' => $vendor->vat_number === null ? null : Money::vatInside($total, $country->vatRateOn($country->today()->toDateString())), 'pay_way' => $way, 'return_days' => $vendor->return_days, 'pay_days' => $vendor->pay_days,
-            'store_days' => (int) $goods->max('days'), 'answer_by' => $this->rules->workdayEnd($vendor->answer_days, $country),
+            'replaces_id' => $replaces, 'store_days' => (int) $goods->max('days'), 'answer_by' => $this->rules->workdayEnd($vendor->answer_days, $country),
         ])->refresh();
 
         foreach ($lines as $l) {
@@ -184,7 +207,8 @@ final readonly class BuyDesk
         }
 
         $this->talk->step($order, $by, 'ordered', 'ordered', ['total' => Money::text($total, $country->sign)]);
-        $this->talk->toVendor($order, 'order_new', ['total' => Money::text($total, $country->sign), 'day' => $order->answer_by->copy()->setTimezone($country->timezone)->format('D j M, H:i')]);
+        $this->branches->start($order);
+        $this->talk->toBranch($order, ($order->branch_by ?? $order->answer_by)->copy()->setTimezone($country->timezone)->format('D j M, H:i'));
 
         return $order;
     }
