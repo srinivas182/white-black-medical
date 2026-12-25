@@ -87,6 +87,7 @@ test('count a place, and the book for controlled medicines', async ({ page }) =>
     await enter(page, 'Count');
     await page.getByRole('button', { name: 'Count', exact: true }).click();
     await page.getByLabel('Which place?').selectOption('Locked cupboard');
+    await expect(page).toHaveURL(/place=Locked/);
     await page.getByLabel(/^Mordemol 10 mg/).fill('19');
     await page.getByLabel(/^Invental 5 mg/).fill('90');
     await page.getByRole('button', { name: 'I have counted' }).click();
