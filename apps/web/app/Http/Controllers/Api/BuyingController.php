@@ -11,6 +11,8 @@ use App\Buying\LateDesk;
 use App\Buying\Order;
 use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
+use App\Delivery\Planning;
+use App\Delivery\SetupDesk;
 use App\Http\Controllers\Centre\BuysThings;
 use App\Http\Controllers\Centre\CentreController as InsideCentre;
 use App\Http\Requests\BuyRequestForm;
@@ -83,6 +85,20 @@ final class BuyingController extends InsideCentre
     public function received(Request $request, string $centre, string $order, OrderDesk $desk, OrderReport $report): JsonResponse
     {
         $desk->receive($this->order($request, $order), $this->me($request));
+
+        return $this->file($request, $this->order($request, $order), $report);
+    }
+
+    public function notHere(Request $request, string $centre, string $order, Planning $planning, OrderReport $report): JsonResponse
+    {
+        $planning->notHere($this->order($request, $order), $this->me($request));
+
+        return $this->file($request, $this->order($request, $order), $report);
+    }
+
+    public function sign(Request $request, string $centre, string $order, string $job, SetupDesk $desk, OrderReport $report): JsonResponse
+    {
+        $desk->sign($this->machine($request, $order, $job), $this->me($request));
 
         return $this->file($request, $this->order($request, $order), $report);
     }

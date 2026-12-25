@@ -29,6 +29,7 @@ final class ProductRequest extends FormRequest
     public static function offerRules(): array
     {
         return [
+            'cold' => ['sometimes', 'boolean'],
             'price' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value) >= 100 || $fail('The price is at least R1.');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Shop\Vendor;
 use App\Shop\VendorLog;
 use App\Shop\VendorMember;
 use Closure;
@@ -38,11 +39,12 @@ final readonly class EnterVendor
         }
 
         // Closed unless it stands here: a new page of a vendor is not for a branch by itself.
-        if ($member->branch_id !== null && ! $request->routeIs('vendor.branch', 'vendor.branch.*', 'vendor.orders', 'vendor.order', 'vendor.order.*', 'vendor.help', 'vendor.help.*')) {
+        if ($member->branch_id !== null && ! $request->routeIs('vendor.branch', 'vendor.branch.*', 'vendor.orders', 'vendor.order', 'vendor.order.*', 'vendor.deliveries', 'vendor.deliveries.*', 'vendor.help', 'vendor.help.*')) {
             return $request->routeIs('vendor.home') ? to_route('vendor.branch', $member->branch_id) : abort(403);
         }
 
         $request->attributes->set(VendorMember::class, $member);
+        $request->attributes->set(Vendor::class, $member->vendor);
 
         return $next($request);
     }

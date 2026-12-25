@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Ban, Banknote, Check, ClipboardList, Copy, Gavel, PackageCheck, Repeat2, RotateCcw, Send, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
+import { MachineCards, TripCard } from '@/kit/delivery';
 import { day, money } from '@/kit/money';
 import { Amount, OrderEvents, OrderGoods, OrderHead, OrderPlace, ReturnCard, SayWhy } from '@/kit/order';
 import { OfferCard } from '@/kit/offer';
@@ -64,10 +65,12 @@ export default function Order({ order: o, ...frame }: CentreFrame & { order: Ord
         <CentreShell at="store" title={`Order ${o.number}`} frame={frame}>
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ClipboardList} onClick={() => router.visit('/centre/store/orders')}>All orders</Button></div>
             <OrderHead o={o} title={title} text={text}>
-                {o.may.receive && <Button quiet={o.stage !== 'on_way'} icon={PackageCheck} className="min-h-14" disabled={busy} onClick={() => post('received')}>It is here</Button>}
+                {o.may.receive && o.trip?.proof !== 'wait' && <Button quiet={o.stage !== 'on_way' || !!o.trip?.code} icon={PackageCheck} className="min-h-14" disabled={busy} onClick={() => post('received')}>It is here</Button>}
                 {o.may.back && open !== 'back' && <Button quiet icon={RotateCcw} className="min-h-14" onClick={() => setOpen('back')}>Something is not right</Button>}
                 {o.may.cancel && open !== 'cancel' && <Button quiet icon={Ban} className="min-h-14" onClick={() => setOpen('cancel')}>Cancel free</Button>}
             </OrderHead>
+            <TripCard o={o} side="centre" busy={busy} onHere={() => post('received')} onNotHere={() => post('not-here')} />
+            <MachineCards o={o} side="centre" busy={busy} onSign={(id) => post(`machines/${id}/sign`)} />
             {o.instead && <Button quiet icon={Repeat2} className="mt-4 max-sm:w-full" onClick={() => router.visit(`/centre/store/orders/${o.instead!.id}`)}>{o.instead.of === 'next' ? `Now order ${o.instead.number} brings it` : `In place of order ${o.instead.number}`}</Button>}
             {o.offer && !o.instead && <OfferCard f={o.offer} path={`/centre/store/orders/${o.id}/offers`} late={{ vendor: o.vendor, total: o.total }} />}
             {open === 'cancel' && <div className="mt-4"><SayWhy label={`Why do you cancel? ${o.may.cancelWhy ?? ''}`} hint="The vendor can read it" button="Cancel the order" icon={Ban} busy={busy} error={error} onSend={(reason) => post('cancel', { reason })} onBack={() => setOpen('')} /></div>}

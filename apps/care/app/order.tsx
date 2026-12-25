@@ -1,3 +1,4 @@
+import { codeWords } from '@bwm/domain/delivery';
 import { payTitle, reasonTitle, returnTitle, type OfferFile, type OrderFile, type PayWayKey } from '@bwm/domain/order';
 import { Button, Card, Chips, Field, Panel, Screen, T, useLoad, useSession } from '@bwm/mobile';
 import { Ban, ClipboardList, PackageCheck, Phone } from '@bwm/mobile/icons';
@@ -49,9 +50,21 @@ function One({ id, fresh }: { id: string; /** It has just taken the place of a l
                 <OrderTags o={o} />
                 <T look="title">{money(o.total)}</T>
                 <T>{o.answerBy ? (o.late ? 'No answer yet, and the time is over. Wait a bit more, call them, or cancel free.' : `The vendor answers until ${o.answerBy}.`) : o.stage !== 'received' && o.deliverBy ? `There at the latest on ${day(o.deliverBy)}.${o.carrier ? ` With ${o.carrier}.` : ''}` : o.reason ?? payTitle(o.way)}</T>
-                {o.may.receive && <Button icon={PackageCheck} label="It is here" busy={working} onPress={() => void step(() => api.receiveOrder(place.id, id), { kind: 'done', title: 'It arrived', text: 'Open it today. If something is broken or missing, say it on the website.' }).then((now) => now && setData(now))} />}
+                {o.may.receive && o.trip?.proof !== 'wait' && <Button icon={PackageCheck} label="It is here" busy={working} onPress={() => void step(() => api.receiveOrder(place.id, id), { kind: 'done', title: 'It arrived', text: 'Open it today. If something is broken or missing, say it on the website.' }).then((now) => now && setData(now))} />}
                 {place && o.may.cancel && why === null && <Button quiet icon={Ban} label="Cancel free" onPress={() => setWhy('')} />}
             </Panel>
+            {o.trip && <Card title={o.trip.proof === 'wait' && o.stage === 'on_way' ? 'Is it there?' : o.trip.stage === 'on_way' ? `${o.trip.driver ?? 'The driver'} is on the way` : o.trip.stage === 'done' ? 'Handed over' : 'It comes again'}>
+                {o.trip.code && <><T>Tell the driver this code when the goods are in your hands. Never before, never by phone.</T><T look="title" selectable style={{ fontSize: 44, lineHeight: 52, textAlign: 'center' }}>{codeWords(o.trip.code)}</T></>}
+                {o.trip.receiver && <T>{`${o.trip.receiver} took it, ${o.trip.at}.`}</T>}
+                {o.trip.stage === 'back' && <T>{o.trip.why ? `${o.trip.why}. The vendor plans a new day, or calls you.` : 'The vendor plans a new day.'}</T>}
+                {o.trip.short.map((s) => <T key={s.name + s.fault}>{`${s.amount} × ${s.name}: ${s.fault}`}</T>)}
+                {o.trip.proof === 'wait' && o.stage === 'on_way' && <><Button icon={PackageCheck} label="Yes, it is here" busy={working} onPress={() => void step(() => api.receiveOrder(place.id, id), { kind: 'done', title: 'It arrived', text: 'Open it today. If something is broken or missing, say it on the website.' }).then((now) => now && setData(now))} /><Button quiet label="No, it is not here" busy={working} onPress={() => void step(() => api.notHere(place.id, id), { kind: 'done', title: 'The vendor knows it now', text: 'They have to call you.' }).then((now) => now && setData(now))} /></>}
+            </Card>}
+            {(o.machines ?? []).map((m) => <Card key={m.id} title={m.product} note={m.serial ? `Serial number ${m.serial}` : undefined}>
+                <T>{m.stage === 'unsafe' ? `Do not use it. ${m.words ?? ''}` : m.stage !== 'done' ? (m.day ? `Do not use it yet. It is set up on ${day(m.day)}.` : 'Do not use it yet. The vendor plans a day.') : m.signed ? `Set up. Certificate ${m.number} is on the website.` : 'It was set up. Look at it, then sign.'}</T>
+                {m.code && <><T>Your code for the technician, when it works:</T><T look="title" selectable style={{ fontSize: 36, lineHeight: 44, textAlign: 'center' }}>{codeWords(m.code)}</T></>}
+                {m.stage === 'done' && !m.signed && <Button label="It works, we sign" busy={working} onPress={() => void step(() => api.signMachine(place.id, id, m.id), { kind: 'done', title: 'Signed', text: 'The certificate is complete.' }).then((now) => now && setData(now))} />}
+            </Card>)}
             {o.instead && <Button quiet label={o.instead.of === 'next' ? `Now order ${o.instead.number} brings it` : `In place of order ${o.instead.number}`} onPress={() => router.push({ pathname: '/order', params: { id: o.instead!.id } })} />}
             {o.offer && !o.instead && <Offer key={o.offer.id} f={o.offer} o={o} working={working} error={errors.way ?? errors.reason}
                 onYes={(way, understood) => void step(() => api.takeOffer(place.id, id, o.offer!.id, { total: o.offer!.total, way, understood }), { kind: 'done', title: 'The new order is out', text: 'The late one is cancelled.' }).then((now) => { if (now) router.replace({ pathname: '/order', params: { id: now.order.id, fresh: 'yes' } }); })}

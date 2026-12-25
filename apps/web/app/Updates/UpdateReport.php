@@ -6,6 +6,7 @@ namespace App\Updates;
 
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Shop\Vendor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -42,20 +43,21 @@ final readonly class UpdateReport
     {
         abort_unless(isset($this->rules->all[$key]), 404);
         $row = $this->updates->rows()->get($key);
-        $names = fn (array $ids): array => Centre::query()->whereKey($ids)->pluck('name', 'id')->all();
+        $vendors = $this->rules->forVendors($key);
+        $names = fn (array $ids): array => ($vendors ? Vendor::query() : Centre::query())->whereKey($ids)->pluck('name', 'id')->all();
         $voices = DB::table('update_voices')->where('update_key', $key)->orderByDesc('updated_at')->limit(30)->get();
-        $errors = DB::table('update_errors')->where('update_key', $key)->when($row, fn ($q, Update $u) => $q->where('created_at', '>=', $u->started_at))->selectRaw('page, count(*) as n, count(distinct for_centre_id) as centres')->groupBy('page')->orderByDesc('n')->limit(8)->get();
+        $errors = DB::table('update_errors')->where('update_key', $key)->when($row, fn ($q, Update $u) => $q->where('created_at', '>=', $u->started_at))->selectRaw('page, count(*) as n, count(distinct coalesce(for_centre_id, for_vendor_id)) as centres')->groupBy('page')->orderByDesc('n')->limit(8)->get();
         $who = $names($voices->pluck('for_centre_id')->all());
 
         return [
             'update' => $this->line($key),
             'first' => $row === null ? [] : array_values($names($row->first)),
             'chart' => $row === null ? null : $this->chart($row),
-            'errors' => array_values($errors->map(fn (object $e): array => ['name' => $e->page, 'value' => (int) $e->n, 'note' => $e->centres === 1 ? 'in 1 centre' : "in {$e->centres} centres"])->all()),
+            'errors' => array_values($errors->map(fn (object $e): array => ['name' => $e->page, 'value' => (int) $e->n, 'note' => 'in '.$e->centres.' '.($vendors ? 'vendor' : 'centre').($e->centres === 1 ? '' : 's')])->all()),
             'voices' => array_values($voices->map(fn (object $v): array => ['id' => $v->id, 'centre' => $who[$v->for_centre_id] ?? '', 'good' => (bool) $v->good, 'words' => $v->words, 'at' => $this->time((string) $v->updated_at)])->all()),
             'events' => array_values(DB::table('update_events')->where('update_key', $key)->orderByDesc('id')->limit(50)->get()->map(fn (object $e): array => ['id' => (int) $e->id, 'actor' => $e->actor, 'text' => $e->text, 'at' => $this->time((string) $e->created_at)])->all()),
             // Who asked for it stands first. Searched on the server: there can be very many.
-            'centres' => array_values(Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->where('news_pace', '<>', 'last')->when($find !== '', fn (Builder $q) => $q->where('name', 'ilike', '%'.addcslashes($find, '%_\\').'%'))
+            'centres' => $vendors ? $this->vendors($find) : array_values(Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->where('news_pace', '<>', 'last')->when($find !== '', fn (Builder $q) => $q->where('name', 'ilike', '%'.addcslashes($find, '%_\\').'%'))
                 ->orderByRaw("case news_pace when 'first' then 0 else 1 end")->orderBy('name')->limit(12)->get()->map(fn (Centre $c): array => ['id' => $c->id, 'name' => $c->name, 'asked' => $c->news_pace === 'first'])->all()),
             'rules' => ['least' => $this->rules->number('firstLeast'), 'most' => $this->rules->number('firstMost')],
         ];
@@ -69,9 +71,9 @@ final readonly class UpdateReport
 
         foreach ($this->updates->rows() as $row) {
             $about = $this->rules->all[$row->key] ?? null;
-            $gone = $row->state === 'back' && $row->updated_at?->greaterThan(now()->subDays(7)) && Updates::reached($row, $centre);
+            $gone = $row->state === 'back' && $this->rules->isFor($row->key, $centre) && $row->updated_at?->greaterThan(now()->subDays(7)) && Updates::reached($row, $centre);
 
-            if ($about !== null && ($gone || ($row->isOut() && Updates::inside($row, $centre)))) {
+            if ($about !== null && $this->rules->isFor($row->key, $centre) && ($gone || ($row->isOut() && Updates::inside($row, $centre)))) {
                 $news[] = ['key' => $row->key, 'title' => $about['title'], 'words' => $gone ? $about['back'] : $about['words'], 'where' => $gone ? null : $about['where'], 'gone' => $gone, 'said' => $mine->has($row->key) ? ((bool) $mine[$row->key] ? 'good' : 'wrong') : null];
             }
         }
@@ -85,26 +87,39 @@ final readonly class UpdateReport
         $about = $this->rules->all[$key];
         $row = $this->updates->rows()->get($key);
         $health = $row === null ? null : $this->desk->health($row);
-        $of = Centre::query()->where('status', 'active')->count();
+        $of = $this->takers($key)->count();
 
         return [
-            'law' => null, ...array_diff_key($about, ['where' => 0, 'for' => 0]), 'state' => $row->state ?? 'ready', 'percent' => $row->percent ?? 0, 'why' => $row?->why, 'since_step' => $row === null ? null : $this->time((string) $row->step_at),
+            'law' => null, 'who' => 'centre', ...array_diff_key($about, ['where' => 0, 'for' => 0]), 'state' => $row->state ?? 'ready', 'percent' => $row->percent ?? 0, 'why' => $row?->why, 'since_step' => $row === null ? null : $this->time((string) $row->step_at),
             'has' => $row === null || $row->state === 'back' ? 0 : $this->has($row), 'of' => $of, 'next' => $row === null ? null : $this->rules->after($row->percent), 'waves' => $this->rules->waves,
             'stops' => $row?->state === 'running' ? $this->desk->stops($row, $health) : null,
             'health' => $health === null ? null : ['verdict' => $health->verdict, 'words' => $health->words, 'with' => $health->with, 'without' => $health->without, 'wrong' => $health->wrong, 'good' => $health->good, 'enough' => $this->rules->number('enoughPages')],
         ];
     }
 
+    /** @return Builder<Centre>|Builder<Vendor> */
+    private function takers(string $key): Builder
+    {
+        return $this->rules->forVendors($key) ? Vendor::query()->where('stage', 'active') : Centre::query()->where('status', 'active');
+    }
+
+    /** @return list<array{id: string, name: string, asked: bool}> */
+    private function vendors(string $find): array
+    {
+        return array_values(Vendor::query()->where('stage', 'active')->where('news_pace', '<>', 'last')->when($find !== '', fn (Builder $q) => $q->where('name', 'ilike', '%'.addcslashes($find, '%_\\').'%'))
+            ->orderByRaw("case news_pace when 'first' then 0 else 1 end")->orderBy('name')->limit(12)->get()->map(fn (Vendor $v): array => ['id' => $v->id, 'name' => $v->name, 'asked' => $v->news_pace === 'first'])->all());
+    }
+
     private function has(Update $row): int
     {
-        $all = Centre::query()->where('status', 'active');
+        $all = $this->takers($row->key);
 
         if ($row->percent >= 100 || $row->state === 'done') {
             return $all->count();
         }
 
         // The place in the line is a sum over the name, so it is counted here and not by the database.
-        return $row->percent === 0 ? count($row->first) : $all->get(['id', 'news_pace'])->filter(fn (Centre $c): bool => Updates::inside($row, $c))->count();
+        return $row->percent === 0 ? count($row->first) : $all->get(['id', 'news_pace'])->filter(fn (Centre|Vendor $c): bool => Updates::inside($row, $c))->count();
     }
 
     /** @return array{labels: list<string>, with: list<float>, without: list<float>} Errors per hundred pages and day */

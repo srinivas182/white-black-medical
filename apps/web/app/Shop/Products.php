@@ -49,7 +49,7 @@ final readonly class Products
     }
 
     /** Free at any time: a price or a stock that waits for HQ would be wrong for days. */
-    public function offer(Product $product, int $cents, string $stock, int $days, VendorMember $by): void
+    public function offer(Product $product, int $cents, string $stock, int $days, VendorMember $by, ?bool $cold = null): void
     {
         $product = Product::query()->lockForUpdate()->findOrFail($product->id);
 
@@ -57,7 +57,7 @@ final readonly class Products
             $this->log->add($product->vendor_id, $by, 'product.price', ['product' => $product->wanted['name'], 'before' => (string) $product->price_cents, 'now' => (string) $cents]);
         }
 
-        $product->update(['price_cents' => $cents, 'stock' => $stock, 'days' => $days]);
+        $product->update(['price_cents' => $cents, 'stock' => $stock, 'days' => $days, ...($cold === null ? [] : ['cold' => $cold])]);
     }
 
     public function addPhoto(Product $product, string $file): Product

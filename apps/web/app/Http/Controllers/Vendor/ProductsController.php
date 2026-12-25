@@ -42,7 +42,7 @@ final class ProductsController extends VendorController
 
     public function show(Request $request, string $product): Response
     {
-        return Inertia::render('vendor/Product', [...$this->frame($request), 'product' => $this->report->product($this->product($request, $product))]);
+        return Inertia::render('vendor/Product', [...$this->frame($request), 'product' => $this->report->product($this->product($request, $product)), 'cold' => $this->product($request, $product)->cold]);
     }
 
     public function edit(Request $request, string $product, StoreRules $rules): Response
@@ -62,7 +62,7 @@ final class ProductsController extends VendorController
     public function offer(Request $request, string $product): RedirectResponse
     {
         $data = $request->validate(ProductRequest::offerRules(), ProductRequest::offerMessages());
-        $this->products->offer($this->product($request, $product), Money::parse($data['price']), $data['stock'], (int) $data['days'], $this->me($request));
+        $this->products->offer($this->product($request, $product), Money::parse($data['price']), $data['stock'], (int) $data['days'], $this->me($request), isset($data['cold']) ? (bool) $data['cold'] : null);
 
         return to_route('vendor.product', $product)->with('message', $this->done('Price and stock are saved', 'Centres see it at once.'));
     }

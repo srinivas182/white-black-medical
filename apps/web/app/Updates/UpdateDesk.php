@@ -10,6 +10,7 @@ use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Messages\Messenger;
 use App\Refusal;
+use App\Shop\Vendor;
 use Illuminate\Support\Facades\DB;
 
 /** HQ gives an update to a few centres, then to more. Forward only a person decides, back also the computer. */
@@ -43,17 +44,21 @@ final readonly class UpdateDesk
             throw new Refusal('This one waits for a lawyer. Tick it only when you have the answer in writing.');
         }
 
-        $found = Centre::query()->whereKey($centres)->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->where('news_pace', '<>', 'last')->get();
+        $vendors = $this->rules->forVendors($key);
+        [$one, $many] = $vendors ? ['vendor', 'vendors'] : ['centre', 'centres'];
+        $found = $vendors
+            ? Vendor::query()->whereKey($centres)->where('stage', 'active')->where('news_pace', '<>', 'last')->pluck('id')
+            : Centre::query()->whereKey($centres)->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->where('news_pace', '<>', 'last')->pluck('id');
         $count = $found->count();
 
         if ($count !== count(array_unique($centres)) || $count < $this->rules->number('firstLeast') || $count > $this->rules->number('firstMost')) {
-            throw new Refusal("Choose {$this->rules->number('firstLeast')} to {$this->rules->number('firstMost')} open centres. Not one that wants new things last.");
+            throw new Refusal("Choose {$this->rules->number('firstLeast')} to {$this->rules->number('firstMost')} open {$many}. Not one that wants new things last.");
         }
 
-        $row = Update::query()->updateOrCreate(['key' => $key], ['state' => 'running', 'percent' => 0, 'first' => array_values($found->pluck('id')->all()), 'step' => ($row->step ?? 0) + 1, 'why' => null, 'started_at' => now(), 'step_at' => now()]);
+        $row = Update::query()->updateOrCreate(['key' => $key], ['state' => 'running', 'percent' => 0, 'first' => array_values($found->all()), 'step' => ($row->step ?? 0) + 1, 'why' => null, 'started_at' => now(), 'step_at' => now()]);
         // A new start is judged by new numbers.
         DB::table('update_voices')->where('update_key', $key)->delete();
-        $this->write($row, $by, ($count === 1 ? 'gave it to 1 centre first' : "gave it to {$count} centres first").(isset($news['law']) ? ', and says that the lawyer has said yes' : ''));
+        $this->write($row, $by, ($count === 1 ? "gave it to 1 {$one} first" : "gave it to {$count} {$many} first").(isset($news['law']) ? ', and says that the lawyer has said yes' : ''));
 
         return $row;
     }
@@ -68,9 +73,10 @@ final readonly class UpdateDesk
         }
 
         $percent = $this->rules->after($row->percent);
+        $many = $this->rules->forVendors($key) ? 'vendors' : 'centres';
         $row->update($percent === null ? ['state' => 'done', 'step_at' => now()] : ['percent' => $percent, 'step' => $row->step + 1, 'step_at' => now()]);
         $this->write($row, $by, match ($percent) {
-            null => 'finished it: it belongs to the program now', 100 => 'gave it to all centres', default => "gave it to {$percent}% of the centres"
+            null => 'finished it: it belongs to the program now', 100 => "gave it to all {$many}", default => "gave it to {$percent}% of the {$many}"
         });
 
         return $row;
@@ -108,7 +114,7 @@ final readonly class UpdateDesk
     {
         $row = $this->row($key, ['running', 'paused', 'done']);
         $row->update(['state' => 'back', 'why' => $why]);
-        $this->write($row, $by, "took it back from every centre: {$why}");
+        $this->write($row, $by, 'took it back from every '.($this->rules->forVendors($key) ? 'vendor' : 'centre').": {$why}");
         $by === null && $this->tell($row, $why, 'went back by itself');
     }
 

@@ -9,6 +9,7 @@ use App\Buying\OrderLine;
 use App\Buying\OrderPick;
 use App\Buying\OrderRules;
 use App\Country\Country;
+use App\Delivery\CrewMember;
 use App\Refusal;
 use App\Safety\NoticeDesk;
 use Illuminate\Support\Carbon;
@@ -40,7 +41,7 @@ final readonly class StockBook
     }
 
     /** Counted by hand. The difference is written down with the reason. */
-    public function count(BranchStock $stock, int $found, string $why, VendorMember $by): void
+    public function count(BranchStock $stock, int $found, string $why, VendorMember|CrewMember $by): void
     {
         $stock = $this->locked($stock);
 

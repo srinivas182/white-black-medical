@@ -6,6 +6,8 @@ namespace App\Buying;
 
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Delivery\AfterArrival;
+use App\Delivery\CrewMember;
 use App\Refusal;
 use App\Safety\NoticeDesk;
 use App\Shop\StockBook;
@@ -15,7 +17,7 @@ use Illuminate\Support\Carbon;
 /** The way of an order, step by step. The money goes from the centre to the vendor. We only write down what both say. */
 final readonly class OrderDesk
 {
-    public function __construct(private OrderRules $rules, private OrderTalk $talk, private StockBook $stock) {}
+    public function __construct(private OrderRules $rules, private OrderTalk $talk, private StockBook $stock, private AfterArrival $after) {}
 
     // What the vendor does
 
@@ -40,8 +42,11 @@ final readonly class OrderDesk
         $this->talk->newsToCentre($order, News::VendorSaidNo);
     }
 
-    /** @param  array<string, string>  $batches  Per line */
-    public function send(Order $order, ?string $carrier, array $batches, VendorMember $by): void
+    /**
+     * @param  array<string, string>  $batches  Per line
+     * @param  bool  $tell  Not when the centre gets another message at the same moment
+     */
+    public function send(Order $order, ?string $carrier, array $batches, VendorMember|CrewMember $by, bool $tell = true): void
     {
         $order = $this->fresh($order, ['accepted']);
 
@@ -49,6 +54,7 @@ final readonly class OrderDesk
             throw new Refusal('You asked for payment first. Say that the money is there, then send.');
         }
 
+        $by instanceof VendorMember && AfterArrival::byHand($order);
         $batches = [...$batches, ...$this->stock->batches($order, $by->name)];
 
         foreach ($order->lines as $line) {
@@ -61,7 +67,7 @@ final readonly class OrderDesk
 
         $order->update(['stage' => 'on_way', 'sent_at' => now(), 'carrier' => $carrier]);
         $this->talk->step($order, $by, 'on_way', 'sent it'.($carrier === null ? '' : " with {$carrier}"));
-        $this->talk->newsToCentre($order, News::OnTheWay);
+        $tell && $this->talk->newsToCentre($order, News::OnTheWay);
     }
 
     /** The vendor cannot keep a yes that it gave. */
@@ -73,7 +79,7 @@ final readonly class OrderDesk
         $this->talk->newsToCentre($order, News::VendorCancelled);
     }
 
-    public function money(Order $order, bool $there, VendorMember $by): void
+    public function money(Order $order, bool $there, VendorMember|CrewMember $by): void
     {
         $order = $this->fresh($order, ['accepted', 'on_way', 'received']);
 
@@ -88,6 +94,20 @@ final readonly class OrderDesk
         $order->update(['pay_state' => $there ? 'paid' : 'open']);
         $this->talk->step($order, $by, $there ? 'paid' : 'not_paid', $there ? 'has the money' : 'did not find the money');
         $there || $this->talk->newsToCentre($order, News::NoPaymentFound);
+    }
+
+    /** The driver has the code of the centre: it is there. */
+    public function arrived(Order $order, CrewMember $by): void
+    {
+        $order = Order::query()->with(['vendor', 'lines', 'branch'])->lockForUpdate()->findOrFail($order->id);
+
+        // Somebody of the centre was faster with "It is here", while the phone of the driver had no internet.
+        if ($order->stage === 'on_way') {
+            $order->update(['stage' => 'received', 'received_at' => now()]);
+            $this->talk->step($order, $by, 'handed_over', 'handed it over. The centre said the code');
+        }
+
+        $this->after->run($order);
     }
 
     // What the centre does
@@ -134,6 +154,7 @@ final readonly class OrderDesk
         $order = $this->fresh($order, ['accepted', 'on_way']);
         $order->update(['stage' => 'received', 'received_at' => now()]);
         $this->talk->step($order, $by, 'received', 'received it');
+        $this->after->run($order);
     }
 
     /** What is still to pay: goods that go back come off, when nothing was paid yet. */

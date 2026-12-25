@@ -7,6 +7,7 @@ namespace App\Buying;
 use App\Access\Ability;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Delivery\DeliveryReport;
 use App\Shop\Branch;
 use App\Shop\Catalogue;
 use App\Shop\Product;
@@ -22,7 +23,7 @@ final readonly class OrderReport
 {
     public const array SIDES = ['centre', 'vendor', 'hq'];
 
-    public function __construct(private OrderRules $rules, private Returns $returns, private VendorMoney $money, private Catalogue $catalogue, private StockBook $stock) {}
+    public function __construct(private OrderRules $rules, private Returns $returns, private VendorMoney $money, private Catalogue $catalogue, private StockBook $stock, private DeliveryReport $deliveries) {}
 
     /** @return array<string, mixed> */
     public function row(Order $o, string $side): array
@@ -65,6 +66,7 @@ final readonly class OrderReport
             'contact' => ['name' => $o->vendor->name, 'phone' => $o->vendor->phone],
             'returns' => $o->returns->map(fn (OrderReturn $r): array => $this->back($r, $side === 'vendor' && ! $head ? 'branch' : $side, $country))->values()->all(),
             'events' => array_values(DB::table('order_events')->where('order_id', $o->id)->orderByDesc('id')->limit(100)->get()->map(fn (object $e): array => ['id' => (int) $e->id, 'actor' => $names[$e->side], 'text' => $e->text, 'at' => $this->time(new Carbon((string) $e->created_at))])->all()),
+            'trip' => $this->deliveries->trip($o, $side), 'machines' => $side === 'hq' ? [] : $this->deliveries->machines($o, $side),
             'may' => $may,
         ];
     }

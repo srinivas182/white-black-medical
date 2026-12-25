@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "B&W Medicals Delivery",
+    "slug": "bwm-delivery",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "bwm-delivery",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.blackandwhitemedicals.delivery"
+    },
+    "android": {
+      "package": "com.blackandwhitemedicals.delivery",
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.RECORD_AUDIO"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "cameraPermission": "Take a photo of the goods at their place.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan the numbers on boxes, and take a photo of the goods.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Only when you tap it: writes down once where you handed the goods over.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ]
+    ]
+  }
+}

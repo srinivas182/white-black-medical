@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Updates;
 
 use App\Centres\Centre;
+use App\Shop\Vendor;
 use Illuminate\Support\Collection;
 use Throwable;
 
-/** Asks whether a centre has a new function now. Read once per request, so "back" counts from the next page on. */
+/** Asks whether a centre, or a vendor, has a new function now. Read once per request, so "back" counts from the next page on. */
 final class Updates
 {
     /** @var ?Collection<string, Update> */
@@ -16,15 +17,15 @@ final class Updates
 
     public function __construct(private readonly UpdateRules $rules) {}
 
-    public function has(string $key, Centre $centre): bool
+    public function has(string $key, Centre|Vendor $centre): bool
     {
         $row = $this->rows()->get($key);
 
-        return isset($this->rules->all[$key]) && $row !== null && self::inside($row, $centre);
+        return $row !== null && $this->rules->isFor($key, $centre) && self::inside($row, $centre);
     }
 
     /** @return list<string> */
-    public function of(Centre $centre): array
+    public function of(Centre|Vendor $centre): array
     {
         return array_values(array_filter(array_keys($this->rules->all), fn (string $key): bool => $this->has($key, $centre)));
     }
@@ -46,7 +47,7 @@ final class Updates
         $this->rows = null;
     }
 
-    public static function inside(Update $row, Centre $centre): bool
+    public static function inside(Update $row, Centre|Vendor $centre): bool
     {
         return match ($row->state) {
             'done' => true,
@@ -56,7 +57,7 @@ final class Updates
     }
 
     /** Would have it, or had it before it went back. */
-    public static function reached(Update $row, Centre $centre): bool
+    public static function reached(Update $row, Centre|Vendor $centre): bool
     {
         if (in_array($centre->id, $row->first, true) || $row->percent >= 100) {
             return true;

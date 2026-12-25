@@ -1,6 +1,7 @@
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
+import type { CrewHome, CrewPlace, DrivingDay, MachineJob, PickFile, PickRow } from '@bwm/domain/delivery';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
@@ -365,6 +366,23 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         /** Another vendor for a late order. The answer to a yes is the new order. */
         takeOffer: (centre: string, id: string, offer: string, yes: { total: number; way: PayWayKey | ''; understood: boolean }) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/offers/${offer}/yes`, yes),
         refuseOffer: (centre: string, id: string, offer: string, reason: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/offers/${offer}/no`, { reason }),
+        notHere: (centre: string, id: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/not-here`, {}),
+        signMachine: (centre: string, id: string, machine: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/machines/${machine}/sign`, {}),
+        // The delivery app
+        crewPlaces: () => call<{ places: CrewPlace[]; ended: string[] }>('GET', '/crew'),
+        crewHome: (crew: string) => call<CrewHome>('GET', `/crew/${crew}/home`),
+        picks: (crew: string) => call<{ orders: PickRow[] }>('GET', `/crew/${crew}/picks`),
+        pick: (crew: string, order: string) => call<{ pick: PickFile }>('POST', `/crew/${crew}/picks/${order}`, {}),
+        pickStep: (crew: string, order: string, step: 'scan' | 'short' | 'pack' | 'again', said: object) => call<{ pick: PickFile }>('POST', `/crew/${crew}/picks/${order}/${step}`, said),
+        drivingDay: (crew: string) => call<{ route: DrivingDay }>('GET', `/crew/${crew}/route`),
+        loadBox: (crew: string, label: string, degrees: string | null) => call<{ route: DrivingDay }>('POST', `/crew/${crew}/route/load`, { label, degrees }),
+        unloadBox: (crew: string, stop: string) => call<{ route: DrivingDay }>('POST', `/crew/${crew}/stops/${stop}/unload`, {}),
+        sortStops: (crew: string, stops: string[]) => call<{ route: DrivingDay }>('PUT', `/crew/${crew}/route`, { stops }),
+        /** Each centre gets its code now. */
+        leaveNow: (crew: string) => call<{ left: number; stay: string[]; route: DrivingDay }>('POST', `/crew/${crew}/route/leave`, {}),
+        machineJobs: (crew: string) => call<{ jobs: MachineJob[] }>('GET', `/crew/${crew}/jobs`),
+        /** A step at the door or at a machine. It has a key, so it can be sent again. A photo on a slow line needs more time. */
+        crewStep: (crew: string, path: string, form: FormData) => call<{ route?: DrivingDay; jobs?: MachineJob[] }>('POST', `/crew/${crew}/${path}`, form, 45_000),
         receiveOrder: (centre: string, id: string) => call<{ order: OrderFile }>('POST', `/centres/${centre}/store/orders/${id}/received`, {}),
         income: (centre: string, period: Income['period']) => call<Income>('GET', `/centres/${centre}/income?period=${period}`),
         drawers: (centre: string) => call<DrawersToday>('GET', `/centres/${centre}/cash`),

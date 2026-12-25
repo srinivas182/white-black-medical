@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Centres\Centre;
+use App\Demo\DemoDelivery;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -22,7 +24,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-#[Signature('demo:shop {phone} {name=Ubuntu Medical Supplies} {--asking : HQ has not answered yet} {--branches= : With three branches and goods in them. The phone of the manager of the first one}')]
+#[Signature('demo:shop {phone} {name=Ubuntu Medical Supplies} {--asking : HQ has not answered yet} {--branches= : With three branches and goods in them. The phone of the manager of the first one} {--crew= : Phone of somebody who packs, drives and sets up in the first branch} {--centre= : Phone of the owner of a demo centre that has ordered there}')]
 #[Description('Open a made-up vendor with products on a test system')]
 final class MakeDemoShop extends Command
 {
@@ -41,7 +43,7 @@ final class MakeDemoShop extends Command
         ['ultrasound', 'Ultrasound with one probe', 'Sono', 'pictures', 'b', 'each', 12_450_000, 'order', 35, 'echo pregnancy scan'],
     ];
 
-    public function handle(Vendors $vendors, Licences $licences, Products $products, VendorMoney $money, Branches $branches, StockBook $book, VendorTeam $team): int
+    public function handle(Vendors $vendors, Licences $licences, Products $products, VendorMoney $money, Branches $branches, StockBook $book, VendorTeam $team, DemoDelivery $delivery): int
     {
         if (app()->isProduction() || ! config()->boolean('platform.demo')) {
             $this->components->error('Only for test systems.');
@@ -49,7 +51,7 @@ final class MakeDemoShop extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($vendors, $licences, $products, $money, $branches, $book, $team): void {
+        DB::transaction(function () use ($vendors, $licences, $products, $money, $branches, $book, $team, $delivery): void {
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $name = (string) $this->argument('name');
@@ -85,6 +87,13 @@ final class MakeDemoShop extends Command
             }
 
             is_string($this->option('branches')) && $this->fillBranches($vendor->refresh(), $by, $this->option('branches'), $branches, $book, $team);
+
+            if (is_string($this->option('crew'))) {
+                $branch = $vendor->branches()->with('vendor')->orderBy('created_at')->orderBy('id')->where('town', 'Soweto')->sole();
+                $crew = $delivery->open($vendor->refresh(), $branch, $this->option('crew'))->load(['vendor', 'branch']);
+                $centre = is_string($this->option('centre')) ? DB::table('workplaces')->where('account_id', Account::forPhone(Phone::from($this->option('centre')))->id)->value('centre_id') : null;
+                is_string($centre) && $delivery->fill($vendor, $branch, $crew, $by, Centre::query()->findOrFail($centre));
+            }
         });
         $this->components->info('The shop is ready. Sign in with the phone number.');
 

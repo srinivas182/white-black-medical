@@ -1,0 +1,37 @@
+{
+  "codeTries": 5,
+  "lateDays": 7,
+  "placeDays": 90,
+  "photoDays": 365,
+  "mostCrew": 60,
+  "serviceMonths": 12,
+  "cold": { "from": 2, "to": 8 },
+  "duties": [
+    { "key": "warehouse", "title": "Warehouse", "note": "Takes goods from the shelf and packs them", "area": "store" },
+    { "key": "driver", "title": "Driver", "note": "Brings them, and gets the proof", "area": "centres" },
+    { "key": "technician", "title": "Technician", "note": "Sets machines up and proves that they are safe", "area": "money" }
+  ],
+  "why": [
+    { "key": "nobody", "title": "Nobody was there" },
+    { "key": "no_money", "title": "They cannot pay now" },
+    { "key": "refused", "title": "They did not want it" },
+    { "key": "address", "title": "The address is wrong" },
+    { "key": "unsafe", "title": "It was not safe there" },
+    { "key": "warm", "title": "It got too warm or too cold" },
+    { "key": "stopped", "title": "The office said stop" }
+  ],
+  "faults": [
+    { "key": "missing", "title": "Missing" },
+    { "key": "broken", "title": "Broken" }
+  ],
+  "checks": [
+    { "key": "whole", "title": "It is whole", "note": "Nothing broken or missing. All parts of the list are in the box", "must": true },
+    { "key": "power", "title": "Power is safe", "note": "Plug, cable and earth as the maker says", "must": false },
+    { "key": "works", "title": "It works", "note": "One full run, as the manual says", "must": true },
+    { "key": "alarms", "title": "Alarms and stops work", "note": "Try each one", "must": false },
+    { "key": "measures", "title": "It measures right", "note": "Compare it with a tested device, and write both numbers down", "must": false },
+    { "key": "radiation", "title": "Radiation test by an approved body", "note": "The paper of the inspection is there", "must": true, "only": "radiation" },
+    { "key": "manual", "title": "The manual is here", "note": "In a language that the staff read", "must": true },
+    { "key": "shown", "title": "Somebody knows how to use it", "note": "You showed it, and they did it once themselves", "must": true }
+  ]
+}
