@@ -1,4 +1,5 @@
 import rules from '../order.json' with { type: 'json' };
+import type { Machine, Trip } from './delivery';
 import type { ShopLine, ShopProduct } from './shop';
 
 export type OrderStage = 'sent' | 'accepted' | 'on_way' | 'received' | 'cancelled' | 'refused';
@@ -33,6 +34,7 @@ export interface BranchChoice { id: string; name: string; town: string; /** Has 
 export interface OrderPlaces { branch: string | null; branchBy: string | null; tried: { name: string; why: string; late: boolean; at: string }[]; branches: BranchChoice[]; picks: { line: string; batch: string; ends: string | null; amount: number }[] }
 
 export interface OrderFile extends OrderRow {
+    /** Null: sent another way, or not on the road yet. */ trip?: Trip | null; machines?: Machine[];
     offer?: OfferFile | null; /** The order in place of this one, or the late one before it. */ instead?: { id: string; number: number; of: 'next' | 'before' } | null;
     lines: OrderLineFile[]; delivery: Delivery; vat: number | null; toPay: number; payBy: string | null; answerBy: string | null; deliverBy: string | null; laterThanStore: boolean; /** The day that the store promised, counted from today. */ promise: string; invoice: string | null; carrier: string | null; reason: string | null; returnUntil: string | null;
     account: { details: string; changed: string | null } | null; contact: { name: string; phone: string };

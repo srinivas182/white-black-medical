@@ -32,5 +32,14 @@ enum News: string
     case AnotherBranch = 'Another branch of the vendor looks at it now.';
     case AnotherVendor = 'It is late. We found another vendor. You decide.';
     case HqWrote = 'We wrote something about it.';
+    case HandedOver = 'The driver says that it was handed over. Is it there? Please answer.';
+    case NotHandedOver = 'The driver was at your door, but could not hand it over. The vendor comes again or calls you.';
+    case TechnicianComes = 'A technician comes to set it up. The day stands in the order.';
+    case MachineNotSafe = 'A machine is not ready. Do not use it until the vendor was there again.';
+    case MachineToSign = 'A machine was set up. Please look at it and sign.';
+    case PickingStuck = 'The warehouse cannot pack it. Somebody has to look.';
+    case CameBack = 'The driver could not hand it over. Plan it again.';
+    case DeliveryNeedsYou = 'Something about the delivery needs you.';
+    case NotReallyThere = 'The centre says that it is not there. Call them now.';
     case YourGoodsAreLate = 'It should have arrived. The centre can cancel it free now.';
 }

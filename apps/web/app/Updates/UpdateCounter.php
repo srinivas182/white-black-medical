@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Updates;
 
 use App\Centres\Centre;
+use App\Shop\Vendor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +17,18 @@ final readonly class UpdateCounter
 
     public function __construct(private Updates $updates, private UpdateRules $rules) {}
 
-    public function count(Centre $centre, string $page, bool $error, int $ms): void
+    public function count(Centre|Vendor $centre, string $page, bool $error, int $ms): void
     {
         foreach ($this->updates->out() as $update) {
+            if (! $this->rules->isFor($update->key, $centre)) {
+                continue;
+            }
+
             $with = Updates::inside($update, $centre);
             $this->add($update, $with, 'pages');
             $error && $this->add($update, $with, 'errors');
             $ms >= $this->rules->number('slowMs') && $this->add($update, $with, 'slow');
-            $error && $with && DB::table('update_errors')->insert(['update_key' => $update->key, 'for_centre_id' => $centre->id, 'page' => mb_substr($page, 0, 160), 'created_at' => now()]);
+            $error && $with && DB::table('update_errors')->insert(['update_key' => $update->key, ($centre instanceof Vendor ? 'for_vendor_id' : 'for_centre_id') => $centre->id, 'page' => mb_substr($page, 0, 160), 'created_at' => now()]);
         }
     }
 

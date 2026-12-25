@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Updates;
 
+use App\Centres\Centre;
+use App\Shop\Vendor;
+
 /**
  * The new functions that this program holds, and the numbers for the waves. In packages/domain/updates.json.
  *
- * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, law?: string}
+ * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, law?: string, who?: string}
  */
 final readonly class UpdateRules
 {
@@ -34,6 +37,17 @@ final readonly class UpdateRules
     public function number(string $name): int
     {
         return $this->numbers[$name];
+    }
+
+    /** Most updates are for centres. With "who": "vendor" it is for vendors, and centres hear nothing of it. */
+    public function forVendors(string $key): bool
+    {
+        return ($this->all[$key]['who'] ?? 'centre') === 'vendor';
+    }
+
+    public function isFor(string $key, Centre|Vendor $who): bool
+    {
+        return isset($this->all[$key]) && $this->forVendors($key) === $who instanceof Vendor;
     }
 
     /** The next wave in percent, or null when everybody has it. */

@@ -87,7 +87,7 @@ jobs:
         env: { LIVEKIT_URL: "ws://localhost:7880" }
         run: |
           pnpm exec playwright install --with-deps chromium
-          pnpm --filter @bwm/patient --filter @bwm/care preview
+          pnpm --filter @bwm/patient --filter @bwm/care --filter @bwm/delivery preview
           pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()

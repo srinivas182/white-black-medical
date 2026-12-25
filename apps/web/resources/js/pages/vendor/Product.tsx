@@ -1,11 +1,12 @@
 import { groupTitle } from '@bwm/domain/shop';
+import { coldWords } from '@bwm/domain/delivery';
 import { router, useForm } from '@inertiajs/react';
 import { Camera, Check, Eye, EyeOff, PencilLine, Send, Star, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { money } from '@/kit/money';
 import { shrink } from '@/kit/photo';
 import { StockPill } from '@/kit/store';
-import { Button, Card, Pill } from '@/kit/ui';
+import { Button, Card, Choice, Pill } from '@/kit/ui';
 import { ProductState, VendorShell, type ProductLine, type VendorFrame } from '@/kit/VendorShell';
 import { OfferFields, type ProductWords } from './ProductForm';
 
@@ -14,11 +15,11 @@ const typed = (cents: number) => `${Math.floor(cents / 100)}${cents % 100 ? `,${
 const needWords = { good: 'Good', waiting: 'We look it up', missing: 'Missing' } as const;
 const why: Partial<Record<ProductLine['state'], string>> = { off: 'You took it out of the store.', closed: 'It shows as soon as your shop is open.', licence: 'A licence is missing or has ended.' };
 
-export default function Product({ product: p, ...frame }: VendorFrame & { product: Full }) {
+export default function Product({ product: p, cold, ...frame }: VendorFrame & { product: Full; cold: boolean }) {
     const pick = useRef<HTMLInputElement>(null);
     const [said, setSaid] = useState('');
     const [busy, setBusy] = useState(false);
-    const offer = useForm({ price: typed(p.price), stock: p.stock as string, days: String(p.days) });
+    const offer = useForm({ price: typed(p.price), stock: p.stock as string, days: String(p.days), cold });
     const waits = p.stage === 'waiting';
     const post = (path: string, data: Record<string, boolean> = {}) => router.post(`/vendor/products/${p.id}/${path}`, data, { preserveScroll: path !== 'send', onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     const take = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -51,6 +52,7 @@ export default function Product({ product: p, ...frame }: VendorFrame & { produc
                     <Card area="money" title="Price and stock" note="Counts at once, you do not need us" action={<StockPill p={p} />}>
                         <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); offer.put(`/vendor/products/${p.id}/offer`); }}>
                             <OfferFields data={offer.data} set={(k, v) => { offer.setData(k, v); offer.clearErrors(k); }} errors={offer.errors} />
+                            {frame.new.includes('delivery-app') && <Choice on={offer.data.cold} title="Keep cold on the way" note={`${coldWords}. The app asks for the temperature when it is packed, loaded and handed over`} onPick={() => offer.setData('cold', !offer.data.cold)} />}
                             <Button type="submit" icon={Check} className="justify-self-start max-sm:w-full" disabled={offer.processing || !offer.isDirty}>Save price and stock</Button>
                         </form>
                     </Card>

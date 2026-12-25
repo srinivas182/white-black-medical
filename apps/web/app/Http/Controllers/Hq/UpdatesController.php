@@ -37,7 +37,7 @@ final class UpdatesController extends HqController
         $data = $request->validate(['centres' => ['required', 'array', 'max:50'], 'centres.*' => ['uuid'], 'law' => ['boolean']], ['centres.*' => 'Choose the centres that get it first.', 'centres.required' => 'Choose the centres that get it first.']);
         DB::transaction(fn () => $desk->start($update, array_values($data['centres']), (bool) ($data['law'] ?? false), $this->me($request)));
 
-        return $this->to($update, 'The first centres have it', 'Now let them work with it for a day. If it makes errors, it goes back by itself.');
+        return $this->to($update, 'The first ones have it', 'Now let them work with it for a day. If it makes errors, it goes back by itself.');
     }
 
     public function next(Request $request, string $update, UpdateDesk $desk): RedirectResponse
@@ -45,7 +45,7 @@ final class UpdatesController extends HqController
         $this->allow($request, HqAbility::HandleUpdates);
         $row = DB::transaction(fn () => $desk->next($update, $this->me($request)));
 
-        return $row->state === 'done' ? $this->to($update, 'Finished', 'It belongs to the program now.') : $this->to($update, $row->percent === 100 ? 'All centres have it' : "{$row->percent}% of the centres have it", 'The numbers begin again for this step.');
+        return $row->state === 'done' ? $this->to($update, 'Finished', 'It belongs to the program now.') : $this->to($update, $row->percent === 100 ? 'Everybody has it' : "{$row->percent}% have it", 'The numbers begin again for this step.');
     }
 
     public function pause(Request $request, string $update, UpdateDesk $desk): RedirectResponse
@@ -61,7 +61,7 @@ final class UpdatesController extends HqController
         $why = $this->why($request);
         DB::transaction(fn () => $desk->goOn($update, $why, $this->me($request)));
 
-        return $this->to($update, 'It goes on', 'The same centres have it. The numbers begin again.');
+        return $this->to($update, 'It goes on', 'The same ones have it. The numbers begin again.');
     }
 
     public function back(Request $request, string $update, UpdateDesk $desk): RedirectResponse
@@ -69,7 +69,7 @@ final class UpdatesController extends HqController
         $why = $this->why($request);
         DB::transaction(fn () => $desk->back($update, $why, $this->me($request)));
 
-        return $this->to($update, 'Taken back', 'No centre has it any more, from the next page on. They read it on My day.');
+        return $this->to($update, 'Taken back', 'Nobody has it any more, from the next page on.');
     }
 
     /** The checks of a release, now. */

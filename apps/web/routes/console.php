@@ -17,3 +17,4 @@ Schedule::command('orders:move')->everyFiveMinutes()->withoutOverlapping()->onOn
 Schedule::command('updates:watch')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('backup:make')->dailyAt('01:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('safety:watch')->dailyAt('08:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();

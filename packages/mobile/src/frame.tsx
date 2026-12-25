@@ -5,7 +5,7 @@ import type { Message } from '@bwm/api';
 import { useFonts } from 'expo-font';
 import { usePathname, useRouter } from 'expo-router';
 import { CircleQuestionMark, LogOut, type LucideIcon } from './icons';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AreaContext, Notice, T } from './parts';
@@ -14,6 +14,9 @@ import { useSession } from './session';
 export const useDesignFonts = (): boolean => { const [ready, failed] = useFonts({ Gabarito_700Bold, AtkinsonHyperlegibleNext_400Regular, AtkinsonHyperlegibleNext_600SemiBold }); return ready || failed !== null; };
 
 export interface MenuItem { path: '/' | `/${string}`; /** Screens that belong to this menu. */ also?: readonly string[]; label: string; icon: LucideIcon; area: Area }
+
+/** An app can say no to signing out, for example while steps wait for internet. */
+export const SignOutGuard = createContext<() => boolean>(() => true);
 
 /** The white bar at the thumb. Everything else is the open screen. */
 export function Frame({ menu, children }: { menu: MenuItem[]; children: ReactNode }) {
@@ -45,6 +48,7 @@ export function Frame({ menu, children }: { menu: MenuItem[]; children: ReactNod
 export function Screen({ under, title, message = null, busy, again, children }: { under: string; title: string; message?: Message | null; busy?: boolean; again?: () => Promise<void>; children?: ReactNode }) {
     const edge = useSafeAreaInsets();
     const { signOut } = useSession();
+    const mayGo = useContext(SignOutGuard);
     const router = useRouter();
     const at = usePathname();
     return (
@@ -52,7 +56,7 @@ export function Screen({ under, title, message = null, busy, again, children }: 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ flex: 1 }}><T look="mute">{under}</T><T look="title" style={{ fontSize: 28, lineHeight: 32 }}>{title}</T></View>
                 {at !== '/help' && <Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={() => router.navigate('/help' as '/')} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: ink.menu, alignItems: 'center', justifyContent: 'center' }}><CircleQuestionMark size={23} color="#fff" /></Pressable>}
-                <Pressable accessibilityRole="button" accessibilityLabel="Sign out" onPress={() => void signOut()} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#f1f4fa', alignItems: 'center', justifyContent: 'center' }}><LogOut size={21} color={ink.text} /></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Sign out" onPress={() => { if (mayGo()) void signOut(); }} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#f1f4fa', alignItems: 'center', justifyContent: 'center' }}><LogOut size={21} color={ink.text} /></Pressable>
             </View>
             <Notice message={message} />
             {busy && !children ? <ActivityIndicator size="large" color={ink.menu} accessibilityLabel="One moment" style={{ marginTop: 60 }} /> : children}

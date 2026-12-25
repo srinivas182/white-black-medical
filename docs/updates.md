@@ -36,3 +36,6 @@ For each cell: `before`, `tables`, `switch`, `after` three times good in a row. 
 | `after` | `php artisan release:check after <version>` |
 
 A repair of a security hole goes the same way, with `--rest 0`.
+
+## Updates for vendors
+With `"who": "vendor"` in `updates.json` an update goes to vendors: HQ chooses vendors first, the waves count vendors, and centres hear nothing of it. Ask with `app(Updates::class)->has('key', $vendor)`. A vendor chooses under Company how early it wants new functions. Pages and errors of vendors are counted the same way. Vendors cannot say "it works" or "there is a mistake" with one tap yet, so call the first ones.

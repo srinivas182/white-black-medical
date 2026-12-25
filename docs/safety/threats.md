@@ -216,3 +216,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 210 | Health data goes abroad without a decision | No real service can be connected. The switch needs three written answers | Built, tested. The ticks cannot be checked |
 | 211 | A clinical associate treats without a doctor | No signing without a doctor. The doctor signs too or sends back | Built, tested. Before the signature the patient may be gone: "It cannot wait" and the phone |
 | 212 | Somebody signs the own note a second time | Refused, also with both roles | Built, tested |
+| 213 | A driver sees prices, accounts or other routes | Own list next to the team, no page on the website, only the own stops. One amount: what to collect | Built, tested |
+| 214 | A driver says "handed over", but it was not | Code that only the centre has. Without it the centre is asked, and can say "it is not here" | Built, tested |
+| 215 | Somebody calls the centre and asks for the code | The message says: only with the goods in your hands, never by phone | Partly: people can be talked into it |
+| 216 | A code is guessed | Six numbers, five tries, a new one for each trip, gone after use | Built, tested |
+| 217 | A step without internet counts twice, or is lost | Each step has a key and is written once in a list that nobody can change. The phone says so when it cannot keep it. Signing out waits | Built, tested on the server and in a browser. Not on a phone |
+| 218 | A driver sets the clock of the phone back | Never before the van left, never in the future, and the time when we heard of it stands next to it | Built, tested |
+| 219 | A batch that was called back reaches a patient | Checked at the scan, when loaded, when leaving and at the door. Handed over without internet: the vendor has to call, and the centre has the safety notice | Built, tested |
+| 220 | The wrong product with the right batch number | Photo and code of the product on the screen | Partly: product numbers (GTIN) are not in the store yet |
+| 221 | The boss follows drivers all day | No tracking. One point after a tap, deleted after 90 days | Built, tested |
+| 222 | A photo shows a patient or a file | The app says: only goods. Photos are drawn again and locked. Goods: deleted after a year | Partly: nobody checks the photos |
+| 223 | Cash disappears | It stands with the name of the driver until the office says "I have it", with the exact sum | Built, tested |
+| 224 | A lost phone shows addresses | Stopped access ends at once on the server | Partly: what the phone kept for the road without internet stays on it until the app opens again. It has the lock of the phone only |
+| 225 | A machine is used before it is safe | "Do not use it" on the order until it is set up. One "no" gives no certificate | Built, tested. Nobody can stop a hand on a switch |
+| 226 | The certificate belongs to another machine | Serial number at packing and at setting up have to be the same | Built, tested |
+| 227 | Somebody takes the certificate for a radiation or calibration paper | It says on the paper that it is not. With radiation the technician must confirm the inspection | Built. Nobody reads the inspection paper |
+| 228 | A driver is robbed for the goods | The label does not say what is inside. "It was not safe there" is a reason like any other, and the help says: go away first | Partly |

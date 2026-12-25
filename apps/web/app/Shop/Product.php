@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property int $price_cents
  * @property string $stock here or order
  * @property int $days
+ * @property bool $cold Travels between 2 and 8 degrees
  * @property string $name
  * @property string $group
  * @property list<string> $needs
@@ -39,13 +40,13 @@ final class Product extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['vendor_id', 'wanted', 'shown', 'stage', 'reason', 'off', 'price_cents', 'stock', 'days', 'name', 'group', 'needs', 'search', 'sent_at', 'approved_at'];
+    protected $fillable = ['vendor_id', 'wanted', 'shown', 'stage', 'reason', 'off', 'price_cents', 'stock', 'days', 'cold', 'name', 'group', 'needs', 'search', 'sent_at', 'approved_at'];
 
-    protected $attributes = ['shown' => null, 'stage' => 'draft', 'reason' => null, 'off' => false, 'stock' => 'here', 'days' => 3, 'search' => '', 'sent_at' => null, 'approved_at' => null];
+    protected $attributes = ['shown' => null, 'stage' => 'draft', 'reason' => null, 'off' => false, 'stock' => 'here', 'days' => 3, 'cold' => false, 'search' => '', 'sent_at' => null, 'approved_at' => null];
 
     protected function casts(): array
     {
-        return ['wanted' => 'array', 'shown' => 'array', 'needs' => 'array', 'off' => 'boolean', 'price_cents' => 'integer', 'days' => 'integer', 'sent_at' => 'datetime', 'approved_at' => 'datetime'];
+        return ['wanted' => 'array', 'shown' => 'array', 'needs' => 'array', 'off' => 'boolean', 'price_cents' => 'integer', 'days' => 'integer', 'cold' => 'boolean', 'sent_at' => 'datetime', 'approved_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Vendor, $this> */

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\CentreHelpController;
 use App\Http\Controllers\Api\CentrePassportController;
+use App\Http\Controllers\Api\CrewController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\HelpController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
+use App\Http\Middleware\EnterCrew;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
@@ -111,6 +113,32 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::delete('/me/passport/papers/{paper}', [PassportController::class, 'removePaper'])->whereUuid('paper');
         });
 
+        // The delivery app. No second step: these people see no patients, no prices and no accounts.
+        Route::get('/crew', [CrewController::class, 'places']);
+        Route::middleware(CountForUpdates::class)->prefix('crew/{crew}')->whereUuid(['crew', 'order', 'stop', 'job'])->name('crew.')->group(function (): void {
+            Route::get('/home', [CrewController::class, 'home'])->middleware(EnterCrew::class)->name('home');
+            Route::middleware(EnterCrew::class.':warehouse')->group(function (): void {
+                Route::get('/picks', [CrewController::class, 'picks'])->name('pick');
+                Route::post('/picks/{order}', [CrewController::class, 'pick'])->name('pick.open');
+                Route::post('/picks/{order}/scan', [CrewController::class, 'scan'])->name('pick.scan');
+                Route::post('/picks/{order}/short', [CrewController::class, 'short'])->name('pick.short');
+                Route::post('/picks/{order}/pack', [CrewController::class, 'pack'])->name('pick.pack');
+                Route::post('/picks/{order}/again', [CrewController::class, 'again'])->name('pick.again');
+            });
+            Route::middleware(EnterCrew::class.':driver')->group(function (): void {
+                Route::get('/route', [CrewController::class, 'route'])->name('route');
+                Route::put('/route', [CrewController::class, 'sort'])->name('sort');
+                Route::post('/route/load', [CrewController::class, 'load'])->name('load');
+                Route::post('/route/leave', [CrewController::class, 'leave'])->name('leave');
+                Route::post('/stops/{stop}/unload', [CrewController::class, 'unload'])->name('unload');
+                Route::post('/stops/{stop}/done', [CrewController::class, 'handOver'])->name('done');
+                Route::post('/stops/{stop}/back', [CrewController::class, 'bringBack'])->name('back');
+            });
+            Route::middleware(EnterCrew::class.':technician')->group(function (): void {
+                Route::get('/jobs', [CrewController::class, 'jobs'])->name('jobs');
+                Route::post('/jobs/{job}/done', [CrewController::class, 'finish'])->name('job');
+            });
+        });
         Route::get('/places', [MeController::class, 'places']);
         Route::get('/second-step', [SecondStepController::class, 'show']);
         Route::post('/second-step', [SecondStepController::class, 'check']);
@@ -208,6 +236,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/store/orders/{order}/offers/{offer}/yes', [BuyingController::class, 'takeOffer'])->whereUuid(['order', 'offer']);
             Route::post('/store/orders/{order}/offers/{offer}/no', [BuyingController::class, 'refuseOffer'])->whereUuid(['order', 'offer']);
             Route::post('/store/orders/{order}/received', [BuyingController::class, 'received'])->whereUuid('order');
+            Route::post('/store/orders/{order}/not-here', [BuyingController::class, 'notHere'])->whereUuid('order');
+            Route::post('/store/orders/{order}/machines/{job}/sign', [BuyingController::class, 'sign'])->whereUuid(['order', 'job']);
             Route::get('/income', [CentreController::class, 'income']);
             Route::get('/cash', [DrawersController::class, 'index']);
             Route::post('/cash', [DrawersController::class, 'start']);

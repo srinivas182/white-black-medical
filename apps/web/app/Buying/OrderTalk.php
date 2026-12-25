@@ -7,6 +7,7 @@ namespace App\Buying;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Delivery\CrewMember;
 use App\Messages\Messenger;
 use App\Prices\Money;
 use App\Shop\VendorLog;
@@ -24,12 +25,13 @@ final readonly class OrderTalk
      *
      * @param  array<string, string>  $details
      */
-    public function step(Order $order, StaffMember|VendorMember|string $by, string $action, string $text, array $details = []): void
+    public function step(Order $order, StaffMember|VendorMember|CrewMember|string $by, string $action, string $text, array $details = []): void
     {
+        $ofVendor = $by instanceof VendorMember || $by instanceof CrewMember;
         $details = ['number' => (string) $order->number, 'vendor' => $order->vendor->name, ...$details];
-        DB::table('order_events')->insert(['order_id' => $order->id, 'side' => $by instanceof StaffMember ? 'centre' : ($by instanceof VendorMember ? 'vendor' : 'hq'), 'text' => $text, 'created_at' => now()]);
-        $this->context->run($order->for_centre_id, fn () => $by instanceof StaffMember ? $this->log->centre($by, "order.{$action}", $details) : $this->log->centre(null, "order.{$action}", $details, $by instanceof VendorMember ? $order->vendor->name : $by));
-        $this->vendorLog->add($order->vendor_id, $by instanceof VendorMember ? $by : null, "order.{$action}", [...$details, 'centre' => $order->centre_name], $by instanceof StaffMember ? $order->centre_name : null);
+        DB::table('order_events')->insert(['order_id' => $order->id, 'side' => $by instanceof StaffMember ? 'centre' : ($ofVendor ? 'vendor' : 'hq'), 'text' => $text, 'created_at' => now()]);
+        $this->context->run($order->for_centre_id, fn () => $by instanceof StaffMember ? $this->log->centre($by, "order.{$action}", $details) : $this->log->centre(null, "order.{$action}", $details, $ofVendor ? $order->vendor->name : $by));
+        $this->vendorLog->add($order->vendor_id, $ofVendor ? $by : null, "order.{$action}", [...$details, 'centre' => $order->centre_name], $by instanceof StaffMember ? $order->centre_name : null);
     }
 
     /**
@@ -66,14 +68,23 @@ final readonly class OrderTalk
         $this->toVendor($order, 'order_news', ['news' => $news->value]);
     }
 
+    /** @return list<string> Phones of whoever asked and whoever said yes */
+    public function buyers(Order $order): array
+    {
+        return $this->context->run($order->for_centre_id, function () use ($order): array {
+            $request = BuyRequest::query()->findOrFail($order->request_id);
+
+            return array_values(StaffMember::query()->where('status', 'active')->whereKey(array_filter([$request->asked_by, $request->answered_by]))->get()->map(fn (StaffMember $s): string => $s->phone)->all());
+        });
+    }
+
     /** To whoever asked and whoever said yes. */
     public function newsToCentre(Order $order, News $news): void
     {
-        $this->context->run($order->for_centre_id, function () use ($order, $news): void {
-            $request = BuyRequest::query()->findOrFail($order->request_id);
-
-            foreach (StaffMember::query()->where('status', 'active')->whereKey(array_filter([$request->asked_by, $request->answered_by]))->get() as $person) {
-                $this->messenger->toStaff('order_news', ['centre' => $order->centre_name, 'number' => (string) $order->number, 'news' => $news->value, 'link' => route('centre.order', $order->id)], $person->phone);
+        $phones = $this->buyers($order);
+        $this->context->run($order->for_centre_id, function () use ($order, $news, $phones): void {
+            foreach ($phones as $phone) {
+                $this->messenger->toStaff('order_news', ['centre' => $order->centre_name, 'number' => (string) $order->number, 'news' => $news->value, 'link' => route('centre.order', $order->id)], $phone);
             }
         });
     }

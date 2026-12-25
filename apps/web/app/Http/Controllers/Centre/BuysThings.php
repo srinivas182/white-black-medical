@@ -10,6 +10,7 @@ use App\Buying\BuyRequest;
 use App\Buying\LateDesk;
 use App\Buying\Order;
 use App\Buying\OrderRules;
+use App\Delivery\SetupJob;
 use App\Http\Requests\BuyRequestForm;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -78,6 +79,12 @@ trait BuysThings
     {
         $this->allow($request, Ability::ApproveBuying);
         $desk->refuse($this->order($request, $order)->offers()->findOrFail($offer), $this->reason($request, 'Type why. We look for something better.'), $this->me($request));
+    }
+
+    /** Only machines of this order. */
+    protected function machine(Request $request, string $order, string $job): SetupJob
+    {
+        return SetupJob::query()->with('order.vendor')->where('order_id', $this->order($request, $order)->id)->findOrFail($job);
     }
 
     protected function reason(Request $request, string $words): string

@@ -12,8 +12,15 @@ use App\Buying\OrderReport;
 use App\Buying\OrderReturn;
 use App\Buying\OrderRules;
 use App\Buying\Returns;
+use App\Delivery\Delivery;
+use App\Delivery\DeliveryReport;
+use App\Delivery\Planning;
+use App\Delivery\Proofs;
+use App\Delivery\SetupDesk;
+use App\Http\Controllers\Vendor\DeliveriesController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as File;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -56,6 +63,36 @@ final class OrdersController extends CentreController
         $desk->receive($this->order($request, $order), $this->me($request));
 
         return $this->to($order, 'It arrived', 'Open it today. If something is broken or missing, say it here.');
+    }
+
+    /** The driver says that it was handed over, but it is not there. */
+    public function notHere(Request $request, string $order, Planning $planning): RedirectResponse
+    {
+        $planning->notHere($this->order($request, $order), $this->me($request));
+
+        return $this->to($order, 'The vendor knows it now', 'We told them that it is not there. They have to call you.');
+    }
+
+    public function proof(Request $request, string $order, Proofs $proofs): File
+    {
+        return DeliveriesController::picture($proofs->read(Delivery::query()->where('order_id', $this->order($request, $order)->id)->firstOrFail()));
+    }
+
+    public function certificate(Request $request, string $order, string $job, DeliveryReport $report): Response
+    {
+        return Inertia::render('Certificate', ['c' => $report->certificate($this->machine($request, $order, $job)), 'side' => 'centre']);
+    }
+
+    public function machinePhoto(Request $request, string $order, string $job, Proofs $proofs): File
+    {
+        return DeliveriesController::picture($proofs->read($this->machine($request, $order, $job)));
+    }
+
+    public function sign(Request $request, string $order, string $job, SetupDesk $desk): RedirectResponse
+    {
+        $desk->sign($this->machine($request, $order, $job), $this->me($request));
+
+        return $this->to($order, 'Signed', 'The certificate is complete. Print it, or open it here at any time.');
     }
 
     public function takeOffer(Request $request, string $order, string $offer, LateDesk $desk): RedirectResponse

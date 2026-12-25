@@ -6,6 +6,7 @@ namespace App\Shop;
 
 use App\Access\RoleBook;
 use App\Buying\Order;
+use App\Updates\Updates;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -14,14 +15,14 @@ final readonly class VendorReport
 {
     private const int DAYS = 14;
 
-    public function __construct(private Catalogue $catalogue, private Products $products, private StoreRules $rules, private VendorLog $log, private RoleBook $roles, private VendorMoney $money) {}
+    public function __construct(private Catalogue $catalogue, private Products $products, private StoreRules $rules, private VendorLog $log, private RoleBook $roles, private VendorMoney $money, private Updates $updates) {}
 
     /** @return array<string, mixed> */
     public function frame(VendorMember $me): array
     {
         $v = $me->vendor;
 
-        return ['shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
+        return ['new' => $this->updates->of($v), 'shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
     }
 
     /** @return array<string, mixed> */

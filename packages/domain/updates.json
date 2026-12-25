@@ -33,6 +33,11 @@
       "words": "A computer turns what you say into a draft. You check it line by line and sign.",
       "back": "Notes are typed again. Signed notes stay. Drafts that nobody signed are deleted after a day.",
       "law": "The owner has decided in writing where the AI service may process health data. SAHPRA or a lawyer has said in writing whether this is a medical device, because its paper MD08 names AI scribes as one. A doctor has tried it with this service."
+    },
+    {
+      "key": "delivery-app", "title": "Delivery app and proof at the door", "since": "2027.2", "care": false, "who": "vendor", "where": "/vendor/deliveries", "for": "store",
+      "words": "Warehouse, drivers and technicians work with their phone: the right batch, the route, a code at the door, and a certificate for each machine.",
+      "back": "New orders are sent by hand again, under Orders. What is on the road can still be finished in the app. Proofs and certificates stay."
     }
   ]
 }

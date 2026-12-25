@@ -1,12 +1,13 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Check, Lock } from 'lucide-react';
 import type { ChangeEvent } from 'react';
-import { Button, Card, Field } from '@/kit/ui';
+import { Button, Card, Choice, Field } from '@/kit/ui';
+import { paces, type Pace } from '@/kit/updates';
 import { VendorShell, type VendorFrame } from '@/kit/VendorShell';
 
 interface CompanyData { name: string; company: string; company_number: string; vat_number: string; town: string; phone: string; about: string; return_days: number; fixed: boolean }
 
-export default function Company({ company, ...frame }: VendorFrame & { company: CompanyData }) {
+export default function Company({ company, pace, ...frame }: VendorFrame & { company: CompanyData; pace: Pace }) {
     const { fixed, ...start } = company;
     const form = useForm({ ...start, return_days: String(start.return_days) });
     const e = form.errors;
@@ -31,6 +32,7 @@ export default function Company({ company, ...frame }: VendorFrame & { company: 
                 </Card>
                 {frame.me.admin && <Button type="submit" icon={Check} className="min-h-14 justify-self-start max-sm:w-full" disabled={form.processing}>{frame.shop.stage === 'refused' ? 'Save and ask again' : 'Save'}</Button>}
             </form>
+            {frame.me.admin && <Card title="New functions" note="We give them to a few vendors first. When do you want them?" className="mt-4 max-w-4xl"><div role="group" aria-label="When do you get new functions?" className="grid gap-2.5 lg:grid-cols-3">{paces.map(([key, title, note]) => <Choice key={key} on={pace === key} title={title} note={note} onPick={() => pace !== key && router.put('/vendor/pace', { pace: key }, { preserveScroll: true })} />)}</div></Card>}
         </VendorShell>
     );
 }

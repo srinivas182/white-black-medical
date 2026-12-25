@@ -49,7 +49,7 @@ test('a new function goes to one centre, on in a wave, and back by itself when i
     await page.getByLabel(new RegExp(`^${centre}, wants to be first`)).check();
     await everySize(page, 'update-start');
     await page.getByRole('button', { name: 'Give it to 1 centre' }).click();
-    await expect(done(page)).toContainText('The first centres have it');
+    await expect(done(page)).toContainText('The first ones have it');
     await expect(page.getByRole('heading', { name: '1 centre tries it' })).toBeVisible();
 
     await clinic.goto('/centre');
@@ -73,7 +73,7 @@ test('a new function goes to one centre, on in a wave, and back by itself when i
     await expect(page.getByText('We want the room bigger on the paper')).toBeVisible();
     await everySize(page, 'update-good');
     await page.getByRole('button', { name: 'Give it to 10%' }).click();
-    await expect(done(page)).toContainText('10% of the centres have it');
+    await expect(done(page)).toContainText('10% have it');
     await expect(page.getByRole('button', { name: /^Give it to/ })).toHaveCount(0);
 
     // Now it makes errors, and nobody is looking.

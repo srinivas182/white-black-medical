@@ -67,6 +67,7 @@ use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
 use App\Http\Controllers\Vendor\BranchesController;
+use App\Http\Controllers\Vendor\DeliveriesController;
 use App\Http\Controllers\Vendor\HelpController as VendorHelp;
 use App\Http\Controllers\Vendor\MoneyController as VendorMoneyController;
 use App\Http\Controllers\Vendor\OrdersController as VendorOrders;
@@ -256,6 +257,11 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/store/orders', [CentreOrders::class, 'index'])->name('orders');
             Route::whereUuid(['order', 'return', 'offer'])->prefix('/store/orders/{order}')->group(function (): void {
+                Route::post('/not-here', [CentreOrders::class, 'notHere']);
+                Route::get('/proof', [CentreOrders::class, 'proof']);
+                Route::get('/machines/{job}', [CentreOrders::class, 'certificate'])->whereUuid('job');
+                Route::get('/machines/{job}/photo', [CentreOrders::class, 'machinePhoto'])->whereUuid('job');
+                Route::post('/machines/{job}/sign', [CentreOrders::class, 'sign'])->whereUuid('job');
                 Route::get('/', [CentreOrders::class, 'show'])->name('order');
                 Route::post('/cancel', [CentreOrders::class, 'cancel']);
                 Route::post('/paid', [CentreOrders::class, 'paid']);
@@ -428,7 +434,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::post('/start/vendors/{vendor}', [StartController::class, 'chooseVendor'])->whereUuid('vendor');
 
-        Route::middleware(EnterVendor::class)->prefix('vendor')->name('vendor.')->group(function (): void {
+        Route::middleware([CountForUpdates::class, EnterVendor::class])->prefix('vendor')->name('vendor.')->group(function (): void {
             Route::get('/', [ShopController::class, 'home'])->name('home');
             Route::get('/help', [VendorHelp::class, 'index'])->name('help');
             Route::post('/help', [VendorHelp::class, 'store'])->middleware('throttle:help');
@@ -437,6 +443,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/help/{help}/done', [VendorHelp::class, 'finish'])->whereUuid('help');
             Route::get('/company', [ShopController::class, 'company'])->name('company');
             Route::put('/company', [ShopController::class, 'saveCompany']);
+            Route::put('/pace', [ShopController::class, 'pace']);
             Route::get('/licences', [ShopController::class, 'licences'])->name('licences');
             Route::post('/licences', [ShopController::class, 'addLicence'])->middleware('throttle:papers');
             Route::get('/licences/{licence}/picture', [ShopController::class, 'licencePicture'])->whereUuid('licence');
@@ -452,6 +459,19 @@ Route::middleware('auth')->group(function (): void {
 
                 Route::post('/back/{return}/answer', [VendorOrders::class, 'answerReturn'])->name('back');
                 Route::post('/back/{return}/settle', [VendorOrders::class, 'settle'])->name('settle');
+            });
+            Route::get('/deliveries', [DeliveriesController::class, 'index'])->name('deliveries');
+            Route::whereUuid(['order', 'delivery', 'crew', 'job'])->prefix('/deliveries')->name('deliveries.')->group(function (): void {
+                Route::post('/orders/{order}/plan', [DeliveriesController::class, 'plan'])->name('plan');
+                Route::get('/orders/{order}/label', [DeliveriesController::class, 'label'])->name('label');
+                Route::post('/{delivery}/solved', [DeliveriesController::class, 'solved'])->name('solved');
+                Route::get('/{delivery}/photo', [DeliveriesController::class, 'photo'])->name('photo');
+                Route::post('/crew', [DeliveriesController::class, 'invite'])->middleware('throttle:30,1')->name('invite');
+                Route::post('/crew/{crew}/stop', [DeliveriesController::class, 'stop'])->name('stop');
+                Route::post('/crew/{crew}/cash', [DeliveriesController::class, 'cash'])->name('cash');
+                Route::post('/machines/{job}/plan', [DeliveriesController::class, 'planJob'])->name('machine');
+                Route::get('/machines/{job}', [DeliveriesController::class, 'certificate'])->name('certificate');
+                Route::get('/machines/{job}/photo', [DeliveriesController::class, 'machinePhoto'])->name('machine.photo');
             });
             Route::get('/branches', [BranchesController::class, 'index'])->name('branches');
             Route::post('/branches', [BranchesController::class, 'store']);

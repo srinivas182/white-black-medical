@@ -13,6 +13,7 @@ use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
+use App\Delivery\DeliveryRules;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
@@ -72,6 +73,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
+        $this->app->singleton(DeliveryRules::class, fn (): DeliveryRules => new DeliveryRules(base_path('../../packages/domain/delivery.json')));
         $this->app->singleton(OrderRules::class, fn (): OrderRules => new OrderRules(base_path('../../packages/domain/order.json')));
         $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {

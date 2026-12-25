@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Delivery\CrewMember;
 use App\Identity\HqMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,10 @@ final class VendorLog
      * @param  array<string, string>  $details
      * @param  ?string  $centre  When a centre did it: its name, never a person
      */
-    public function add(string $vendorId, VendorMember|HqMember|null $by, string $action, array $details = [], ?string $centre = null): void
+    public function add(string $vendorId, VendorMember|CrewMember|HqMember|null $by, string $action, array $details = [], ?string $centre = null): void
     {
         DB::table('vendor_activities')->insert([
-            'vendor_id' => $vendorId, 'actor' => $by instanceof VendorMember ? $by->name : ($centre ?? 'Black and White Medicals'), 'hq' => ! $by instanceof VendorMember && $centre === null,
+            'vendor_id' => $vendorId, 'actor' => $by instanceof VendorMember || $by instanceof CrewMember ? $by->name : ($centre ?? 'Black and White Medicals'), 'hq' => ! $by instanceof VendorMember && ! $by instanceof CrewMember && $centre === null,
             'action' => $action, 'details' => json_encode($details, JSON_THROW_ON_ERROR), 'created_at' => now(),
         ]);
 

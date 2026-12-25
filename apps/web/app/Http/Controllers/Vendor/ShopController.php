@@ -31,7 +31,7 @@ final class ShopController extends VendorController
 
     public function company(Request $request): Response
     {
-        return Inertia::render('vendor/Company', [...$this->frame($request), 'company' => $this->report->company($this->vendor($request))]);
+        return Inertia::render('vendor/Company', [...$this->frame($request), 'company' => $this->report->company($this->vendor($request)), 'pace' => $this->vendor($request)->news_pace]);
     }
 
     public function saveCompany(VendorRequest $request, Vendors $vendors): RedirectResponse
@@ -41,6 +41,15 @@ final class ShopController extends VendorController
         $vendors->update($this->vendor($request), [...$request->company(), 'about' => $request->string('about')->trim()->toString(), 'return_days' => $request->integer('return_days')], $this->me($request));
 
         return to_route('vendor.company')->with('message', $again ? $this->done('We look at it again', 'You get a message when we have answered.') : $this->done('Saved', 'Centres see it at once when your shop is open.'));
+    }
+
+    /** How early this vendor gets new functions. */
+    public function pace(Request $request): RedirectResponse
+    {
+        $this->admin($request);
+        $this->vendor($request)->update(['news_pace' => $request->validate(['pace' => ['required', 'in:first,normal,last']], ['pace.*' => 'Choose one.'])['pace']]);
+
+        return to_route('vendor.company')->with('message', $this->done('Saved', 'It counts from the next update on.'));
     }
 
     public function licences(Request $request, StoreRules $rules): Response

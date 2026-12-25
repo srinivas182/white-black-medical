@@ -8,8 +8,8 @@ Started 25 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | My hours, available now, visits paid ahead (solo GP) | **Done** |
 | 2 | AI notes: speak, draft, check, sign. Templates by specialty. The clinical associate asks the doctor | **Done, with a test service only** |
-| 3 | Delivery app: pick and pack with scan, route and proof of delivery, set up and certificate | Next |
-| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | Waiting |
+| 3 | Delivery app: pick and pack with scan, route and proof of delivery, set up and certificate | **Done, not yet tried on a real phone** |
+| 4 | Workflow builder: move and add steps, locked safety steps, rules for signature, time, place and photo | Next |
 
 **Finished when** doctors accept AI drafts with light changes in 8 of 10 notes. **From others:** a decision of the owner where AI may process health data, and developer accounts for both app stores.
 
@@ -142,3 +142,65 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 What studies found: [errors in 31 of 44 drafts of two products, most often something left out](https://www.jmir.org/2025/1/e64993). [In 7,545 real notes doctors changed 9% of the words in the middle, and 5.3% of 356 checked notes had a risk of serious harm](https://medinform.jmir.org/2026/1/e86474). [A test of three products found a new kind of mistake: a treatment that was taken back, written down as given](https://huggingface.co/papers/2608.31017). So our check looks for exactly these.
 
 **Our score, own judgement, minimum 9:** yes of the patient and privacy 9, checking a draft 9 by rule and test, second signature 9, measuring 9, look 9. Templates **7, below our minimum**: no own ones, no doctor has read them. Speech to note as a whole **3, far below our minimum**: there is no real service behind it.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where do warehouse, drivers and technicians stand? | In an own list, not in the team of the vendor. So they never see a price, also not in an older version of the program. One person can do all three | New roles in the team: one forgotten check would show prices and bank accounts |
+| Second step at sign-in? | No. They see no patient, no price, no account. Stopped access ends at once | An authenticator app for each driver: many would share one phone |
+| What does a driver see? | The own route, from the moment it is in the van. One amount only: what is to collect at the door | All of the branch |
+| Which batch? | The one that ends first, chosen by the book. The scan or the typed number has to fit. Another one is refused, and the app says which one to take | The picker chooses |
+| Shelf and book differ | "Not enough on the shelf": the book is corrected with the name, and another batch is taken at once. If none is left, the office gets a message | Stop until the office counts |
+| Called back after packing | The box goes back to the warehouse. On the road: "do not hand it over" | Only a message |
+| Barcodes | The square codes and long bars of GS1 (product, batch, end, serial). Typing always works | Only our own codes |
+| Proof | Six numbers that only the centre gets, by message and on the order page. Without them: name, photo, and the centre says yes or no | A signature with the finger: anybody can draw a line |
+| Wrong code | Five tries, then only with photo and the yes of the centre | No limit |
+| No internet at the door | The step waits on the phone and is sent later, each one once. A wrong code that comes later does not count as proof: the centre is asked | The driver writes it on paper |
+| Clock of the phone | Kept, but never before the van left and never in the future. We also write down when we heard of it | Only our own time |
+| Place of the driver | Only at the door, only after a tap, one point. Deleted after 90 days. Nobody is followed | A map with all vans: the leaders have it. We leave it out, because it follows people all day |
+| Missing or broken at the door | The driver writes it down. The vendor owes the rest, with the normal 3 days | The centre types it again |
+| Money at the door | Card or cash, for the vendor. The office counts the cash. We never hold it (decision 0002) | |
+| Cold | 2 to 8 °C, typed when packed, loaded and handed over. Outside: it does not leave and is not handed over | A sensor in the box: later, costs money |
+| Machine | Its serial number is written down when it is packed and again when it is set up. Both have to be the same | |
+| Certificate | Seven checks, eight with radiation. One "no" and the centre reads "do not use it". The centre signs with a code or on its page | A paper form |
+| List of the best drivers? | **No.** A closed gate or a bad road decides too often | A ranking |
+| The switch for vendors | `"who": "vendor"` in `updates.json`. Vendors are chosen, counted and taken back like centres | An own system |
+
+## Part 3
+**Delivery app** (`apps/delivery`, the third phone app): My day, Pick, Route, Machines, Me. Menus follow the work of the person.
+
+**Website, vendor:** Deliveries: what to pack, ready, on the road, needs you, machines, first try in percent, reasons, people, cash. Labels to print. The proof on the page of the order. "Keep cold" at each product. When the vendor wants new functions, under Company.
+
+**Website and care app, centre:** the code while the driver is on the way, the proof, "it is not here", the machines, signing, the certificate to print.
+
+**With the switch off:** all as before. What is on the road can still be finished in the app, and proofs stay.
+
+**Database, only added:** crew_members, deliveries, delivery_items, setup_jobs, crew_steps (nobody can change a line); vendors.news_pace, products.cold, update_errors.for_vendor_id (and there a centre may be missing now). **API v1, added:** `/crew…`; `not-here` and `machines/{job}/sign` at an order; `trip` and `machines` in an order. **Scheduler:** `deliveries:forget`, each night.
+
+**Limits:** no map and no order of stops by distance: the driver sorts by hand, and the map of the phone shows the way. No label printer, labels come from the website or are written by hand. A scan proves the batch, not the product: we do not know the product numbers (GTIN) of the vendors yet. Temperature is typed, not measured by a sensor. Receiving new goods, counting and parts of a technician are on the website, not in the app. Goods that come back do not go to the shelf by themselves: a person looks at them and counts. Vendors cannot say yet "the new function has a mistake" with one tap, as centres can: they use Help. The app is in English only.
+
+**Not proven:** the app was tested in a browser, never on a real phone. So camera, reading of codes in bad light, place, and the store on the phone for steps without internet are **built but not tried**. No warehouse, driver or technician has used it. The numbers in the previews are invented.
+
+**Demo:** `demo:shop … --branches=PHONE --crew=PHONE --centre=PHONE OF THE OWNER`.
+
+## The law, for part 3
+Read on 25 December 2026. **A lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Health products get batch and end in a GS1 code: imported from 1 October 2027, made here from 1 October 2029. Serial numbers from 1 October 2029 and 2031. The letter does not say if medical devices are meant | [SAHPRA, HPA16-2025/26](https://www.sahpra.org.za/wp-content/uploads/2025/10/HPA16-202526-Industry-Comms-for-Traceability-Guideline-publication.pdf) | The app reads these codes already |
+| Who distributes devices needs a licence. **Servicing counts as a manufacturing activity.** Whoever stores for others needs a licence too | [SAHPRA, MD-07 version 4](https://sahpra.org.za/wp-content/uploads/2023/02/SAHPGL-MD-07_v4-Guideline-on-Questions-and-Answers-Licensing-of-Medical-Device-Establishments.pdf), number 3.1.3 | We check the licence of the vendor (sprint 6). **Open: does a vendor whose technicians repair need another licence?** The app only sets up, it does not repair |
+| The place of a worker is personal information. There must be a good reason, the person must know it, and it must be deleted safely | [Michalsons on POPIA](https://www.michalsons.com/blog/geolocation-employees-lawful/22284) | One point, after a tap, with the reason on the screen, deleted after 90 days |
+
+## Leaders, part 3
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Onfleet, USA | [Photo and signature with time and place, a PIN before the end, a circle around the address](https://onfleet.com/proof-of-delivery), scanning and check of age | Ahead: best route, live map, very many users |
+| Track-POD | [Works without internet, scanning, planned and real amount](https://track-pod.com/features/), [cash at the door, PIN](https://www.track-pod.com/blog/proof-of-delivery-apps/) | Ahead: map and route, own forms. Its page names no batch, recall, temperature, serial number or certificate |
+| The Courier Guy, South Africa | [A one-time PIN in place of paper](https://issuu.com/sundaytimesza/docs/courier2023/s/20987696), lockers | Ahead: a network in the whole country |
+
+What none of these pages shows: the batch that ends first, a stop when a batch is called back, and a certificate for the machine, all in one app and next to the order of the centre.
+
+**Our score, own judgement, minimum 9:** proof at the door 9, right batch 9 by rule and test, called back 9, certificate 9, privacy of drivers 9, look 9. Work without internet **8, below our minimum**: tested in a browser, not on a phone. Scanning **6**: no real camera has read a real box, and product numbers are missing. Best route **3, far below our minimum**: sorted by hand. Cold chain **6**: typed, no sensor.

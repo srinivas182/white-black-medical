@@ -5,9 +5,8 @@ import { ConnectionCards, works, type ConnectionKind } from '@/kit/ConnectionCar
 import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
 import type { CentreFrame } from '@/kit/page';
 import { Card, Choice, IconBox } from '@/kit/ui';
+import { paces, type Pace } from '@/kit/updates';
 
-type Pace = 'first' | 'normal' | 'last';
-const paces: [Pace, string, string][] = [['first', 'Early', 'You help us to find mistakes'], ['normal', 'With most others', 'After the first ones have tried them'], ['last', 'As one of the last', 'When all others have them']];
 type Row = [LucideIcon, string, string, string];
 const Links = ({ of }: { of: Row[] }) => <ul className="grid gap-2.5 lg:grid-cols-2">{of.map(([icon, title, note, to]) => <li key={title}><button type="button" onClick={() => router.visit(to)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={icon} size={36} /><span className="flex-1"><b className="font-head text-lg">{title}</b><span className="block text-mute">{note}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>;
 

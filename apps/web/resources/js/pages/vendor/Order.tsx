@@ -1,7 +1,8 @@
 import { payTitle, type OrderFile, type OrderPlaces, type ReturnFile } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, ClipboardList, CornerUpRight, Search, Send, Warehouse, X } from 'lucide-react';
+import { Ban, Banknote, Check, ClipboardList, CornerUpRight, Search, Send, Truck, Warehouse, X } from 'lucide-react';
 import { useState } from 'react';
+import { MachineCards, TripCard } from '@/kit/delivery';
 import { day, money } from '@/kit/money';
 import { OrderEvents, OrderGoods, OrderHead, OrderPlace, ReturnCard, SayWhy } from '@/kit/order';
 import { Button, Card, Field } from '@/kit/ui';
@@ -45,11 +46,11 @@ function Where({ o, busy, head, onPass, onHand }: { o: File; busy: boolean; head
     );
 }
 
-function SendForm({ o }: { o: File }) {
+function SendForm({ o, own }: { o: File; /** The own drivers work with the app. */ own: boolean }) {
     const typed = o.lines.filter((l) => !o.picks.some((p) => p.line === l.id));
     const form = useForm({ carrier: '', batches: Object.fromEntries(o.lines.map((l) => [l.id, ''])) as Record<string, string> });
     return (
-        <Card area="store" title="Send it" note={o.picks.length > 0 ? 'Take exactly these batches. What ends first goes first.' : 'With the batch number we find every buyer if a batch has to be called back.'} className="mt-4">
+        <Card area="store" title={own ? 'Or send it another way' : 'Send it'} note={o.picks.length > 0 ? 'Take exactly these batches. What ends first goes first.' : 'With the batch number we find every buyer if a batch has to be called back.'} className="mt-4">
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); form.post(`/vendor/orders/${o.id}/send`); }}>
                 {o.picks.length > 0 && <ul className="grid gap-2 sm:col-span-2" aria-label="Take these from the shelf">{o.picks.map((p, i) => <li key={i} className="rounded-2xl bg-k-tint px-3.5 py-2.5 break-words"><b>{p.amount} × {o.lines.find((l) => l.id === p.line)?.name}</b><span className="block">{p.batch ? `Batch ${p.batch}` : 'Without a batch'}{p.ends && `, ends ${day(p.ends)}`}</span></li>)}</ul>}
                 {typed.map((l) => <Field key={l.id} label={`Batch of ${l.name}`} unit="if it has one" htmlFor={`batch-${l.id}`}><input id={`batch-${l.id}`} autoComplete="off" maxLength={60} value={form.data.batches[l.id] ?? ''} onChange={(e) => form.setData('batches', { ...form.data.batches, [l.id]: e.target.value })} /></Field>)}
@@ -84,7 +85,10 @@ export default function Order({ order: o, ...frame }: VendorFrame & { order: Fil
             <Where o={o} busy={busy} head={head} onPass={() => { setError(undefined); setOpen('pass'); window.scrollTo(0, 0); }} onHand={(branch) => post('hand', { branch })} />
             {o.returns.map((r) => <ReturnCard key={r.id} r={r}>{back(r)}</ReturnCard>)}
             {o.may.money && <Card area="money" title={o.pay === 'said' ? 'The centre says it has paid' : `${money(o.toPay)} to come`} note={o.way === 'delivery' ? payTitle(o.way) : `Look at your bank for BW${o.number}, ${money(o.toPay)}. Do not trust a photo of a payment.`} className="mt-4"><div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button icon={Banknote} quiet={o.pay !== 'said'} disabled={busy} onClick={() => post('money', { there: true })}>The money is there</Button>{o.pay === 'said' && <Button quiet icon={Search} disabled={busy} onClick={() => post('money', { there: false })}>We do not find it</Button>}</div></Card>}
-            {o.may.send && <SendForm o={o} />}
+            <TripCard o={o} side="vendor" />
+            <MachineCards o={o} side="vendor" />
+            {frame.new.includes('delivery-app') && o.stage === 'accepted' && o.branch && <Card area="centres" title="With your own driver" note="The warehouse packs it with the app. The driver gets a code at the door." className="mt-4"><Button icon={Truck} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/vendor/deliveries')}>Plan the delivery</Button></Card>}
+            {o.may.send && <SendForm o={o} own={frame.new.includes('delivery-app')} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]"><OrderGoods o={o} /><OrderPlace o={o} side="vendor" /></div>
             <OrderEvents o={o} />
         </VendorShell>
