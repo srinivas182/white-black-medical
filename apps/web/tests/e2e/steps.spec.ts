@@ -129,6 +129,7 @@ test('a visit goes its way, with an answer, a signature and a reason', async ({ 
     await page.mouse.down();
     for (let i = 1; i <= 24; i++) await page.mouse.move(b.x + b.width * (0.2 + i * 0.022), b.y + b.height * (0.6 + Math.sin(i) * 0.25));
     await page.mouse.up();
+    await expect(page.getByText('Please sign first.')).toHaveCount(0);
     await looksRight(page, 'steps-sign');
     await consent.getByRole('button', { name: 'Save this step' }).click();
     await expect(page.getByRole('img', { name: 'Signature of Nomsa Dlamini' })).toBeVisible();

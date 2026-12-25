@@ -63,21 +63,21 @@ function Now({ s, way, visit, onDone }: { s: WayLine; way: VisitWay; visit: stri
         <View style={{ gap: 13 }}>
             {told && <T look="strong" accessibilityRole="alert" style={{ backgroundColor: '#fff1cf', borderRadius: 16, padding: 13 }}>{told.text}</T>}
             {Object.keys(s.answers).length > 0 && <Chips name="Answer" options={s.answers} value={answer} onChange={(a) => { setAnswer(a); setWrong({}); }} error={bad('answer')} />}
-            {s.wordsFor && answer === s.wordsFor && <><Field label="What, and what happened?" value={words} onChangeText={setWords} multiline maxLength={500} error={bad('words')} /><T look="mute">Write it in the note too, so that everybody sees it next time.</T></>}
-            {s.asks && <Field label={s.asks} value={words} onChangeText={setWords} multiline maxLength={500} error={bad('words')} />}
+            {s.wordsFor && answer === s.wordsFor && <><Field label="What, and what happened?" value={words} onChangeText={(t) => { setWords(t); setWrong({}); }} multiline maxLength={500} error={bad('words')} /><T look="mute">Write it in the note too, so that everybody sees it next time.</T></>}
+            {s.asks && <Field label={s.asks} value={words} onChangeText={(t) => { setWords(t); setWrong({}); }} multiline maxLength={500} error={bad('words')} />}
             {s.sign && <>
                 <T style={{ backgroundColor: '#eef1f8', borderRadius: 16, padding: 13 }}><T look="strong">Read this to the person: </T>{s.title}. {s.asks ? words || 'First write down what is done.' : s.note}</T>
                 <Chips name="Who signs?" options={Object.fromEntries(signers.filter((x) => way.maySign || x.key !== 'patient').map((x) => [x.key, x.title])) as Record<SignsAs, string>} value={as} onChange={(k) => { setAs(k); setSigner(k === 'patient' ? way.patient : ''); }} />
-                <Field label="Name" value={signer} onChangeText={setSigner} maxLength={120} autoComplete="off" error={bad('signer')} />
+                <Field label="Name" value={signer} onChangeText={(t) => { setSigner(t); setWrong({}); }} maxLength={120} autoComplete="off" error={bad('signer')} />
                 {way.child && way.maySign && <T style={{ backgroundColor: '#fff1cf', borderRadius: 16, padding: 13 }}>Between 12 and 17 years: only if they understand it. For an operation a parent or guardian has to be there too.</T>}
-                <SignPad lines={lines} onChange={setLines} /><Wrong k="lines" />
+                <SignPad lines={lines} onChange={(l) => { setLines(l); setWrong({}); }} /><Wrong k="lines" />
             </>}
             {s.photo !== 'none' && <>
                 <T>{s.photo === 'thing' ? 'A photo of the paper or the thing. Never of a face.' : mayPhoto ? 'A photo only if the person says yes. If not, type who of you has seen it.' : 'No photo of a child. Type who of you has seen it.'}</T>
                 {photo && <Image source={{ uri: photo }} accessibilityLabel="Your photo" style={{ width: '100%', height: 200, borderRadius: 18 }} resizeMode="contain" />}
                 {mayPhoto && <Button quiet icon={Camera} label={photo ? 'Take another photo' : 'Take a photo'} onPress={() => void takePhoto().then((p) => { if (p === 'no') setWrong({ picture: 'The phone does not let us use the camera. Change it in the settings of the phone.' }); else if (p) { setPhoto(p); setWrong({}); } })} />}
                 <Wrong k="picture" />
-                {s.photo === 'person' && !photo && <Field label="Seen by" value={witness} onChangeText={setWitness} placeholder={home.me.name} maxLength={120} autoComplete="off" error={bad('witness')} />}
+                {s.photo === 'person' && !photo && <Field label="Seen by" value={witness} onChangeText={(t) => { setWitness(t); setWrong({}); }} placeholder={home.me.name} maxLength={120} autoComplete="off" error={bad('witness')} />}
             </>}
             {s.place && (typeof spot === 'object' && spot !== null ? <T look="strong">The place is written down.</T> : <><Button quiet icon={MapPin} busy={spot === 'wait'} label="Write down where I am" onPress={() => { setSpot('wait'); void whereAmI().then((p) => setSpot(p ?? 'no')); }} /><T look="mute">{spot === 'no' ? 'No place found. Go on without it.' : 'Once, now. Deleted after 90 days.'}</T></>)}
             <Button icon={Check} busy={working} label={oneTap(s) ? 'Done' : 'Save this step'} onPress={() => void send()} />
