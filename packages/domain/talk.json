@@ -1,5 +1,5 @@
 {
-  "rules": { "openDays": 7, "doorMinutes": 30, "urgentHours": 1, "normalHours": 48, "mostLines": 100, "mostPictures": 6, "mostGuests": 4, "signAge": 12, "oldAge": 90 },
+  "rules": { "openDays": 7, "doorMinutes": 30, "urgentHours": 1, "normalHours": 48, "mostLines": 100, "mostPictures": 6, "mostGuests": 4, "signAge": 12, "oldAge": 90, "phoneDays": 90 },
   "kinds": {
     "team": { "title": "My own team", "note": "Somebody who works here. Opens the file as always", "area": "centres" },
     "named": { "title": "A doctor elsewhere", "note": "With the name. The patient has to say yes first", "area": "store" },

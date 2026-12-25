@@ -106,6 +106,7 @@ final readonly class TalkDesk
         $this->open($talk);
         $guest = $talk->guests()->whereNotNull('details')->findOrFail($guestId);
         $guest->state === 'stopped' && throw new Refusal('You have stopped this one. Ask again as a new doctor.');
+        ($guest->details['phone'] ?? '') === '' && throw new Refusal('This is long ago, and the phone number is deleted. Ask again as a new doctor.');
         $guest->updated_at?->gt(now()->subMinutes(2)) && throw new Refusal('The link was sent just now. Give it a moment.');
         $this->send($guest, $centre);
         $this->log->centre($by, 'talk.again', ['person' => $talk->patient->name(), 'doctor' => $guest->name()], patientId: $talk->patient_id);

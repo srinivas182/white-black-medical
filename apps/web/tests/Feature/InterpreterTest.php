@@ -125,3 +125,13 @@ it('is not there without the update', function (): void {
     ($this->ask)()->assertNotFound();
     ($this->doctor)()->getJson("{$this->room}/now")->assertJsonPath('room.mayInterpret', false)->assertJsonPath('room.interpreter', null);
 });
+
+it('forgets the phone number after 90 days, and keeps who it was', function (): void {
+    ($this->open)();
+    ($this->ask)()->assertOk();
+    $this->artisan('talks:forget')->assertSuccessful();
+    ($this->in)(fn () => expect(Interpreter::query()->sole()->details['phone'])->toBe(TOLK_PHONE));
+    $this->travel(91)->days();
+    $this->artisan('talks:forget')->assertSuccessful();
+    ($this->in)(fn () => expect(Interpreter::query()->sole()->details)->toBe(['name' => 'Lindiwe Zulu', 'language' => 'isiZulu', 'phone' => '']));
+});

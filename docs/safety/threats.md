@@ -244,3 +244,16 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 238 | The desk reads what somebody is allergic to | The desk sees that it was asked, not the answer | Built, tested |
 | 239 | The place shows where a patient lives | One point after a tap, deleted after 90 days. The page only says that it was written down | Built, tested |
 | 240 | An allergy stands in the steps and not in the note | The page asks to write it in the note too | **Open:** should go there by itself |
+| 241 | A doctor pastes the name into a question without a name | The server refuses name, numbers, e-mail, birth date and the centre | Built, tested |
+| 242 | The story itself tells who it is, in a small town | Dates, places, jobs and rare things have to be read again, with a tick | Partly: no rule finds everything |
+| 243 | Somebody pretends to be a doctor | Link, own registration number and a code. Who asks says how the number was checked | Partly: the council is not asked by machine |
+| 244 | The link goes on to others | It opens nothing without number and code. Five tries an hour. A new link ends the old one | Built, tested. Not against somebody with the same phone |
+| 245 | The other doctor reads for months | 7 days, half an hour each time, closed by stop and finish | Built, tested |
+| 246 | The patient takes the yes back | "Stop" closes the page that is open now | Built, tested. What was read, was read |
+| 247 | Advice is changed after something went wrong | Signed lines can only be added. What the doctor saw is kept as a copy | Built, tested |
+| 248 | Nobody feels responsible | Both read who decides. It ends only with what is done | Built, tested. In real life not proven |
+| 249 | Somebody waits here in an emergency | "Not for an emergency, call" on each page, and the phone of who asks | Partly: people have to read it |
+| 250 | An interpreter hears more than the patient wants | Yes first, then the link. Both sides send out at once, also out of the call service | Built, tested |
+| 251 | A child or a neighbour translates | 18 or older has to be ticked by who asks and by who translates | Partly: nobody sees a birth date |
+| 252 | An interpreter records the call | A promise before, only the voice, no name of the patient | Partly: nobody can prevent it |
+| 253 | Phone numbers of outsiders stay forever | Deleted after 90 days, each night | Built, tested |

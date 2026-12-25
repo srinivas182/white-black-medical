@@ -76,6 +76,8 @@ test('a doctor asks a doctor elsewhere, with a signed yes, and uses the advice',
     await expect(far.getByText('Metformin', { exact: false })).toHaveCount(0);
     await far.getByLabel('Ask back').fill('How large is it now?');
     await far.getByRole('button', { name: 'Send', exact: true }).click();
+    // Sent: the box is empty again, and the words stand in the talk.
+    await expect(far.getByLabel('Ask back')).toHaveValue('');
     await expect(far.getByText('How large is it now?')).toBeVisible();
     await far.getByLabel('Advice', { exact: true }).fill('Take a small piece first. Cut it out only when the result is there.');
     await far.getByRole('button', { name: 'Sign the advice' }).click();

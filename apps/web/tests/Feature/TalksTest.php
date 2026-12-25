@@ -288,3 +288,13 @@ it('is closed without the update, and what was advised stays in the file', funct
     $this->withSession($far);
     expect(($this->page)()['page'])->toBeNull();
 });
+
+it('forgets the phone number of the other doctor after 90 days, and keeps who it was', function (): void {
+    ($this->ask)(['kind' => 'named', ...$this->yes, ...$this->far])->assertSessionHasNoErrors();
+    $this->travel(98)->days();
+    $this->artisan('talks:forget')->assertSuccessful();
+    $guest = ($this->talk)()->guests[0];
+    ($this->inside)(fn () => expect($guest->details)->phone->toBe('')->name->toBe('Dr Zola Khoza')->number->toBe('MP0123456'));
+    expect(DB::table('talk_links')->count())->toBe(0);
+    ($this->go)('post', "/talks/{$guest->talk_id}/doctors/{$guest->id}/again")->assertSessionHas('message.text', 'This is long ago, and the phone number is deleted. Ask again as a new doctor.');
+});
