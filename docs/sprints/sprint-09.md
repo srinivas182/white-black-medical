@@ -9,7 +9,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 | 1 | Ask another doctor: own team, elsewhere, or without the name. Advice in the record. An interpreter joins an online visit (roles 20, 64) | **Done, not yet used by real doctors** |
 | 2 | Stock and dispensary: batches and end dates, controlled medicines, pull back a batch (role 18) | **Done. Closed until a pharmacist and a lawyer have answered** |
 | 3 | Returns and loan machines, service dates, quotes and vendor staff (roles 56, 60, 62) | **Done, not yet used by a real vendor** |
-| 4 | Reports: ready ones, build your own, no names in grouped data (roles 1, 10) | Next |
+| 4 | Reports: ready ones, build your own, no names in grouped data (roles 1, 10) | **Done. Closed until a privacy lawyer has read how centres take part** |
 
 **Finished when** reports never show a group smaller than the safe number. **From others:** the rules for dispensing, confirmed by a pharmacist.
 
@@ -210,3 +210,68 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 What we did not find on these pages: the centre, the vendor and the technician in one line, from "it is broken" to a report signed with a code, with a loan machine in between.
 
 **Our score, own judgement, minimum 9:** stopping an unsafe machine 9, repair from question to signed report 9, loan machine 9, comparing prices 9, who sees what 9, look 9. **Below our minimum:** returns **8** (no real vendor), service dates **8** (no contracts, no QR sticker), day of a technician **5** (no map), spare parts and cost of a machine **0**.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| The safe number | **10 patients.** Health data leaks through small groups, and small centres are our main customers. The numbers in use elsewhere go from 3 to 11 and more | 5 as in England: more numbers for small centres, more risk. 11 as in the United States: nearly the same |
+| Counted in | Patients, not visits. One patient who came twelve times is one patient | |
+| The rest next to a hidden group | One more group is hidden, until the hidden ones together are 10 patients | Rounding alone: simpler, but the rest can be guessed |
+| A filter | Whom it leaves out must be nobody or 10 patients too. Two filters at most | No filters: safe, and of little use |
+| Days | Whole weeks and months. "This month so far" only for questions that are not about who the patients are | Free dates: two answers one day apart show that day |
+| Rounding | People and visits to 5, money to R100. The exact money stands under Income, the exact visits in the Diary | Exact numbers |
+| Build your own | Fixed blocks: what, by what, which days, only some | Free questions or a program for reports: nobody can promise then that no name comes out |
+| Reasons of visits | By service, not by illness. We have no licence for diagnosis codes yet | Words of the patient: they are health data and hold names |
+| Saved reports | Only the question. Each person gets an answer for the own role | The answer: it would be old, and open for people who may not see it |
+| Message "it is ready" | A link and how many. No number, no name of a report | The report by e-mail: health data in a mailbox |
+| HQ | Only centres whose owner said yes. Whole months, 5 centres or more, none more than half. The numbers of single centres are deleted on the third of the next month | HQ sees all centres: it works for the centres, and has no right to it by itself |
+| Sums each night for a centre | **No.** Counting live took less than 1.5 seconds with 22 000 patients. Sums would be a second truth | When a centre gets much larger |
+| Care app | Nothing. Reports are for owner, manager, finance and quality lead at a desk, and the website works on a phone | |
+
+## Part 4
+**Centre, Reports** (owner, practice manager, finance, quality lead): four numbers of the last month, twelve ready questions, saved reports, visits by day of the week, and how all centres do.
+**A report:** one number, compared with the same days before, a chart with its table, one sentence that says what is counted. Change it with four choices, save it, share it by role, get a message each Monday or month, print it, take it as a file.
+**What can be counted:** visits, patients seen, new patients, did not come (number and share), waiting time, time in the room, billed, received, messages, thrown away, machines stopped.
+**By:** day, week, month, day of the week, time of day, how they came, service, age, sex, who pays, person of the team, how it was paid.
+**HQ, Trends** (super admin, data analyst): visits, did not come, waiting time, by month, age and day. No way into a centre.
+
+**Switch `reports`.** Off: pages closed, no messages, saved reports stay.
+**Database, only added:** centre_reports, hq_sums (lies there for one month), hq_trends (nobody can change a line), two columns in centres. **Message, added:** `report_ready`. **Scheduler:** `reports:watch` 06:40. **API v1:** nothing.
+
+**Limits:** a centre with few patients sees "too few" often, above all for new patients per month. The day of birth is locked, so ages are counted in the program and not in the database. No branches yet, no comparison of doctors, no pie of illnesses, no own formulas. A visit that is changed after the month was added up does not change the trends of HQ. HQ has no split by country or kind of centre. The words are only in English. Money of HQ is under Invoices, not here.
+
+**Not proven:** no centre has used it. No outside expert for statistics has tried to break it. The numbers in the previews are invented.
+
+**Demo:** `demo:centre … --reports`, `demo:trends`.
+
+## The law, for part 4
+Read on 26 December 2026. **A lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| POPIA does not count for information that nobody can turn back into a person | [Section 6, explained by ENSafrica](https://www.legal500.com/intelligence/south-africa/privacy/de-identified-information-under-popia) | Only sums over 10 patients or more leave the pages |
+| It is not clear from the text who must not be able to turn it back | [Article on sections 1 and 6](https://www.frontiersin.org/articles/10.3389/fphar.2023.1238749) | **We treat the reports of a centre as personal information still**: the centre has the files. So roles, log and switch stay |
+| Who works for somebody else processes only with that one's knowledge or yes, and keeps it secret | [POPIA, section 20, in short by Linklaters](https://www.linklaters.com/Insights/Data-Protected/Data-Protected---South-Africa) | HQ counts a centre only after the yes of its owner |
+
+There is no South African number for the smallest group that we found. So we looked at health offices elsewhere:
+
+| Who | Rule |
+|---|---|
+| [Medicare, United States](https://www.hhs.gov/guidance/document/cms-cell-suppression-policy) | 1 to 10 is not shown, and must not follow from other numbers. Zero may be shown |
+| [California](https://kb.data.chhs.ca.gov/ddg/4.-statistical-de-identification/4.4-statistical-masking) | Under 11, also for money, averages and shares |
+| [NHS, England](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/change-to-disclosure-control-methodology-for-hes-and-ecds-from-september-2018) | 1 to 5 was replaced by a star, with a second group hidden. Now rounding to 5 as well |
+| [Statistics office, United Kingdom](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/comparisonofposttabularstatisticaldisclosurecontrolmethods) | The census hid under 10 and rounded to 5. We took this one |
+
+## Leaders, part 4
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX, South Africa | [Over 100 reports](https://goodx.co.za/practice-types/group-medical-practices-south-africa/) on money, patients and stock | **Ahead: number of reports, claims, years of practice** |
+| Pabau, United Kingdom | [Over 80 reports and a builder, shared by link or file](https://pabau.com/software/reporting-analytics/%20). [Every field can be used](https://pabau.com/features/reports-software/), several branches | **Ahead: free fields, branches** |
+| Zanda, Australia | [Reports to adjust, free days, CSV, PDF and Excel](https://zandahealth.com/features/reporting/) | Ahead: free days, more kinds of files |
+| Cliniko, Australia | [What each practitioner earns and offers](https://www.cliniko.com/features/reporting/) | About the same |
+
+What we did not find on these pages: small groups that stay hidden, and a sentence under each number that says what it counts.
+
+**Our score, own judgement, minimum 9:** small groups hidden 9, build your own 9, ready reports for daily work 9, who sees what 9, HQ without a look into a centre 9, look 9. **Below our minimum:** number of reports and free fields **6**, branches and fair comparison of doctors **2**, reports for a very small centre **6** (too much is hidden), claims **0** (from sprint 14 on).

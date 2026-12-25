@@ -1,11 +1,18 @@
 import type { Area } from '@bwm/design';
-import { Boxes, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
+import { Boxes, ChartColumn, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
 
 const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'report.opened': { icon: ChartColumn, area: 'support', say: (d) => `opened a report: ${d.title}` },
+    'report.taken': { icon: ChartColumn, area: 'day', say: (d) => `took a report as a file: ${d.title}` },
+    'report.printed': { icon: ChartColumn, area: 'day', say: (d) => `printed a report: ${d.title}` },
+    'report.saved': { icon: ChartColumn, area: 'money', say: (d) => `saved the report "${d.title}"${d.roles ? `, shared with ${d.roles}` : ''}` },
+    'report.deleted': { icon: ChartColumn, area: 'store', say: (d) => `deleted the report "${d.title}"` },
+    'report.counted': { icon: ChartColumn, area: 'money', say: () => 'said yes: HQ counts this centre together with others' },
+    'report.not_counted': { icon: ChartColumn, area: 'control', say: () => 'said no: HQ does not count this centre any more' },
     'centre.entered': { icon: DoorOpen, area: 'centres', say: () => 'opened the centre' },
     'team.invited': { icon: UserPlus, area: 'support', say: (d) => `invited ${d.person} as ${d.roles}` },
     'team.invited_again': { icon: MailOpen, area: 'support', say: (d) => `invited ${d.person} again` },

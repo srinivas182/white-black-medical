@@ -1,14 +1,14 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Building2, Inbox, LifeBuoy, MessageSquareText, Package, Plus, ReceiptText, Rocket, Settings, ShieldCheck, Store, Truck } from 'lucide-react';
+import { Building2, Inbox, LifeBuoy, MessageSquareText, Package, Plus, ReceiptText, Rocket, Settings, ShieldCheck, Store, TrendingUp, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
-export interface HqFrame { me: { name: string; role: string }; mayOpen: boolean; maySeeRequests: boolean; maySet: boolean; maySeeInvoices: boolean; mayStore: boolean; mayHelp: boolean; openHelp: number; openRequests: number; openStore: number; maySafety: boolean; openSafety: number; mayMove: boolean; openLate: number; mayUpdate: boolean; openUpdates: number }
-type Key = 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'late' | 'updates' | 'safety' | 'messages' | 'settings';
-const paths: Record<Key, string> = { help: '/hq/help', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', late: '/hq/late', updates: '/hq/updates', safety: '/hq/safety', messages: '/hq/messages', settings: '/hq/settings' };
+export interface HqFrame { me: { name: string; role: string }; mayOpen: boolean; maySeeRequests: boolean; maySet: boolean; maySeeInvoices: boolean; mayStore: boolean; mayHelp: boolean; openHelp: number; openRequests: number; openStore: number; maySafety: boolean; openSafety: number; mayMove: boolean; openLate: number; mayUpdate: boolean; openUpdates: number; mayTrends: boolean }
+type Key = 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'late' | 'updates' | 'trends' | 'safety' | 'messages' | 'settings';
+const paths: Record<Key, string> = { help: '/hq/help', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', late: '/hq/late', updates: '/hq/updates', trends: '/hq/trends', safety: '/hq/safety', messages: '/hq/messages', settings: '/hq/settings' };
 
 /** The frame of HQ. A page can handle a menu step itself with go. */
 export function HqShell({ at, title, frame, go, children }: { at: Key; title: string; frame: HqFrame; go?: (key: Key) => boolean; children: ReactNode }) {
@@ -20,6 +20,7 @@ export function HqShell({ at, title, frame, go, children }: { at: Key; title: st
         ...(frame.mayHelp ? [{ key: 'help', label: 'Help', icon: LifeBuoy, area: 'support', count: frame.openHelp } as const] : []),
         ...(frame.mayStore ? [{ key: 'store', label: 'Store', icon: Store, area: 'store', count: frame.openStore } as const] : []),
         ...(frame.mayMove ? [{ key: 'late', label: 'Late orders', icon: Truck, area: 'day', count: frame.openLate } as const] : []),
+        ...(frame.mayTrends ? [{ key: 'trends', label: 'Trends', icon: TrendingUp, area: 'support' } as const] : []),
         ...(frame.maySafety ? [{ key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.openSafety } as const] : []),
         ...(frame.mayUpdate ? [{ key: 'updates', label: 'Updates', icon: Rocket, area: 'money', count: frame.openUpdates } as const] : []),
         ...(frame.maySet ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const, { key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),

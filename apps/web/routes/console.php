@@ -18,6 +18,7 @@ Schedule::command('updates:watch')->everyMinute()->withoutOverlapping()->onOneSe
 Schedule::command('backup:make')->dailyAt('01:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('safety:watch')->dailyAt('08:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('machines:watch')->dailyAt('09:15')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+Schedule::command('reports:watch')->dailyAt('06:40')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();
 Schedule::command('ways:forget')->dailyAt('03:50')->onOneServer();
 Schedule::command('talks:forget')->dailyAt('04:00')->onOneServer();

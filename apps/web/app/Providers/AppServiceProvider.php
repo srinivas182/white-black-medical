@@ -26,6 +26,7 @@ use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
+use App\Reports\ReportRules;
 use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
@@ -79,6 +80,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
+        $this->app->singleton(ReportRules::class, fn (): ReportRules => new ReportRules(base_path('../../packages/domain/reports.json')));
         $this->app->singleton(ShelfRules::class, fn (): ShelfRules => new ShelfRules(base_path('../../packages/domain/shelf.json')));
         $this->app->singleton(WayRules::class, fn (): WayRules => new WayRules(base_path('../../packages/domain/way.json')));
         $this->app->singleton(DeliveryRules::class, fn (): DeliveryRules => new DeliveryRules(base_path('../../packages/domain/delivery.json')));

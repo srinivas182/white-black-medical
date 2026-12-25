@@ -26,6 +26,7 @@ use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
+use App\Http\Controllers\Centre\ReportsController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\SafetyController as CentreSafety;
 use App\Http\Controllers\Centre\ScriptsController;
@@ -50,6 +51,7 @@ use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StoreController as HqStore;
+use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
@@ -337,6 +339,16 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{step}/done', [WaysController::class, 'finish']);
                 Route::post('/{step}/skip', [WaysController::class, 'skip']);
                 Route::post('/{step}/back', [WaysController::class, 'back']);
+            });
+            Route::whereUuid('report')->prefix('/reports')->middleware('throttle:60,1')->group(function (): void {
+                Route::get('/', [ReportsController::class, 'index'])->name('reports');
+                Route::get('/show', [ReportsController::class, 'show'])->name('report.show');
+                Route::get('/file', [ReportsController::class, 'file']);
+                Route::post('/printed', [ReportsController::class, 'printed']);
+                Route::post('/count', [ReportsController::class, 'count']);
+                Route::post('/', [ReportsController::class, 'store']);
+                Route::put('/{report}', [ReportsController::class, 'update']);
+                Route::delete('/{report}', [ReportsController::class, 'destroy']);
             });
             Route::whereUuid(['machine', 'job', 'loan'])->whereIn('way', ['out', 'back'])->prefix('/machines')->group(function (): void {
                 Route::get('/', [MachinesController::class, 'index'])->name('machines');
@@ -700,6 +712,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/safety', [HqSafety::class, 'index'])->name('safety');
             Route::post('/safety', [HqSafety::class, 'tell'])->middleware('throttle:10,1');
             Route::post('/safety/recall', [HqSafety::class, 'recall'])->middleware('throttle:10,1');
+            Route::get('/trends', [TrendsController::class, 'index'])->name('trends');
             Route::get('/updates', [UpdatesController::class, 'index'])->name('updates');
             Route::post('/updates/check', [UpdatesController::class, 'check'])->middleware('throttle:10,1');
             Route::where(['update' => '[a-z-]+'])->prefix('/updates/{update}')->group(function (): void {

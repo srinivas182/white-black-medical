@@ -1,0 +1,71 @@
+{
+  "safe": 10,
+  "round": 5,
+  "roundMoney": 10000,
+  "hqCentres": 5,
+  "hqRound": 10,
+  "hqMostOfOne": 50,
+  "mostSaved": 50,
+  "cacheMinutes": 10,
+  "shareWith": ["centre-owner", "practice-manager", "centre-finance", "quality-lead"],
+  "every": { "never": "No message", "week": "Every Monday", "month": "On the first of the month" },
+  "periods": [
+    { "key": "now", "title": "This month so far", "done": false },
+    { "key": "week", "title": "Last week", "done": true },
+    { "key": "month", "title": "Last month", "done": true },
+    { "key": "quarter", "title": "Last 3 months", "done": true },
+    { "key": "year", "title": "Last 12 months", "done": true }
+  ],
+  "splits": [
+    { "key": "day", "title": "Day", "ordered": true, "personal": false, "periods": ["now", "week", "month"] },
+    { "key": "week", "title": "Week", "ordered": true, "personal": false, "periods": ["month", "quarter"] },
+    { "key": "month", "title": "Month", "ordered": true, "personal": false, "periods": ["quarter", "year"] },
+    { "key": "weekday", "title": "Day of the week", "ordered": true, "personal": false },
+    { "key": "hour", "title": "Time of day", "ordered": true, "personal": false },
+    { "key": "how", "title": "How they came", "ordered": false, "personal": false },
+    { "key": "service", "title": "Service", "ordered": false, "personal": true },
+    { "key": "age", "title": "Age", "ordered": true, "personal": true },
+    { "key": "sex", "title": "Sex", "ordered": false, "personal": true },
+    { "key": "payer", "title": "Who pays", "ordered": false, "personal": true },
+    { "key": "person", "title": "Person of the team", "ordered": false, "personal": false, "needs": "ManageTeam" },
+    { "key": "way", "title": "How it was paid", "ordered": false, "personal": false },
+    { "key": "state", "title": "What became of it", "ordered": false, "personal": false },
+    { "key": "why", "title": "Why", "ordered": false, "personal": false }
+  ],
+  "measures": [
+    { "key": "visits", "title": "Visits", "about": "Visits that were finished. One patient who came three times counts three times.", "unit": "count", "needs": "SeeReports", "area": "centres", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "age", "sex", "payer", "person"] },
+    { "key": "people", "title": "Patients seen", "about": "Different patients with a finished visit. One who came three times counts once.", "unit": "count", "needs": "SeeReports", "area": "support", "splits": ["day", "week", "month", "weekday", "how", "service", "age", "sex", "payer", "person"] },
+    { "key": "new", "title": "New patients", "about": "Files that were made in these days.", "unit": "count", "needs": "SeeReports", "area": "money", "splits": ["day", "week", "month", "weekday", "age", "sex", "payer"] },
+    { "key": "missed", "title": "Did not come", "about": "Visits that were booked, and the patient did not come. Cancelled ones do not count.", "unit": "count", "needs": "SeeReports", "area": "store", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "age", "sex", "payer"] },
+    { "key": "missedShare", "title": "Share that did not come", "about": "Of all visits that were finished or missed, how many were missed. To the nearest 5 percent.", "unit": "percent", "needs": "SeeReports", "area": "store", "splits": ["week", "month", "weekday", "hour", "how"] },
+    { "key": "wait", "title": "Waiting time", "about": "Minutes from the arrival until the patient was called in, on average.", "unit": "minutes", "needs": "SeeReports", "area": "day", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "person"] },
+    { "key": "inside", "title": "Time in the room", "about": "Minutes from being called in until the visit was finished, on average.", "unit": "minutes", "needs": "SeeReports", "area": "control", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "person"] },
+    { "key": "billed", "title": "Billed", "about": "What was asked for, with VAT. Cancelled bills are taken out on the day they were cancelled.", "unit": "money", "needs": "SeeIncome", "area": "money", "splits": ["day", "week", "month", "weekday", "service", "age", "sex", "payer", "person"] },
+    { "key": "received", "title": "Received", "about": "Money that came in, on the day it came. Money given back is taken out.", "unit": "money", "needs": "SeeIncome", "area": "money", "splits": ["day", "week", "month", "weekday", "way", "payer", "person"] },
+    { "key": "messages", "title": "Messages", "about": "Messages that left the centre, to patients and to the team. Tests count too.", "unit": "things", "needs": "SeeMessages", "area": "support", "splits": ["day", "week", "month", "weekday", "state"] },
+    { "key": "thrown", "title": "Thrown away", "about": "How often something was taken off the shelf because it ended, broke or was called back.", "unit": "things", "needs": "SeeShelf", "area": "store", "splits": ["week", "month"] },
+    { "key": "stops", "title": "Machines stopped", "about": "How often a machine was taken out of use.", "unit": "things", "needs": "SeeMachines", "area": "control", "splits": ["week", "month"] }
+  ],
+  "ready": [
+    { "key": "busy", "title": "How busy are we?", "measure": "visits", "split": "month", "period": "year" },
+    { "key": "weekday", "title": "Which days are full?", "measure": "visits", "split": "weekday", "period": "quarter" },
+    { "key": "wait", "title": "When do people wait long?", "measure": "wait", "split": "hour", "period": "month" },
+    { "key": "missed", "title": "When do people not come?", "measure": "missedShare", "split": "weekday", "period": "quarter" },
+    { "key": "services", "title": "What do people come for?", "measure": "visits", "split": "service", "period": "quarter" },
+    { "key": "ages", "title": "How old are our patients?", "measure": "people", "split": "age", "period": "quarter" },
+    { "key": "new", "title": "Do new patients find us?", "measure": "new", "split": "month", "period": "year" },
+    { "key": "income", "title": "What comes in?", "measure": "received", "split": "month", "period": "year" },
+    { "key": "ways", "title": "How is it paid?", "measure": "received", "split": "way", "period": "quarter" },
+    { "key": "messages", "title": "Do messages arrive?", "measure": "messages", "split": "state", "period": "month" },
+    { "key": "thrown", "title": "Do we throw much away?", "measure": "thrown", "split": "month", "period": "year" },
+    { "key": "stops", "title": "How often do machines stop?", "measure": "stops", "split": "month", "period": "year" }
+  ],
+  "words": {
+    "how": { "booked": "With an appointment", "walk_in": "Without an appointment", "online": "Booked online" },
+    "sex": { "female": "Women", "male": "Men", "other": "Other or not said" },
+    "payer": { "cash": "The patient", "medical_aid": "Medical aid" },
+    "way": { "cash": "Cash", "card": "Card", "bank_transfer": "Bank transfer", "medical_aid": "Medical aid", "online": "Online" },
+    "state": { "waiting": "Waits", "sending": "Waits", "sent": "Sent", "delivered": "Arrived", "failed": "Did not work", "test": "Test" },
+    "age": { "0": "Under 5", "5": "5 to 17", "18": "18 to 39", "40": "40 to 64", "65": "65 and older" }
+  }
+}

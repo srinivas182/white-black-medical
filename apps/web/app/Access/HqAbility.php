@@ -20,6 +20,8 @@ enum HqAbility
     case HandleSafety;
     /** New functions go to a few centres first. */
     case HandleUpdates;
+    /** Numbers over many centres. */
+    case SeeTrends;
 
     public function allowed(string $role): bool
     {
@@ -27,6 +29,7 @@ enum HqAbility
             self::OpenCentres => ['hq-super-admin', 'hq-onboarding-and-training'],
             self::ManageSettings, self::SetWarningLevels => ['hq-super-admin'],
             self::SetPackages, self::HandleUpdates => ['hq-super-admin'],
+            self::SeeTrends => ['hq-super-admin', 'hq-data-analyst'],
             self::HandleInvoices => ['hq-super-admin', 'hq-finance'],
             self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
             self::HandleSafety => ['hq-super-admin', 'hq-compliance-and-privacy'],

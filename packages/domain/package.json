@@ -20,6 +20,7 @@
     "./talk": "./src/talk.ts",
     "./machines": "./src/machines.ts",
     "./quotes": "./src/quotes.ts",
+    "./reports": "./src/reports.ts",
     "./shelf": "./src/shelf.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",
