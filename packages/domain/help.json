@@ -69,6 +69,25 @@
         "words": "passport register new"
       },
       {
+        "question": "Where do I write my note?",
+        "answer": "Open the file of the patient and tap Story and notes, then Write a note. It is kept while you type. It counts when you sign.",
+        "words": "consultation record doctor soap write draft",
+        "web": "/centre/patients",
+        "app": "/patients"
+      },
+      {
+        "question": "I signed a note with a mistake",
+        "answer": "Open Story and notes and tap Correct under your note. Sign a new version with a reason. The old one stays and can be read. Only the writer can do this.",
+        "words": "wrong change edit delete amend",
+        "web": "/centre/patients",
+        "app": "/patients"
+      },
+      {
+        "question": "Who can read my notes?",
+        "answer": "People who give care in your centre. Not the desk and not HQ. A private note is only for you. The patient reads the part for the patient, and all of it only when you open it.",
+        "words": "privacy secret see share desk"
+      },
+      {
         "question": "A patient cannot get into the app",
         "answer": "Look at the ID, open the file and tap Show in the app of the patient. The code of 8 numbers also opens the door when the birth date was typed wrong.",
         "words": "code birth date locked phone",

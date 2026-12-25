@@ -11,6 +11,7 @@ use App\Bills\BillSettings;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Look\Looks;
+use App\Notes\NoteDraft;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
 use App\Support\SupportLook;
@@ -31,7 +32,7 @@ final readonly class CentreHome
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'care' => $me->may(Ability::GiveCare), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'store' => $me->may(Ability::SeeStore)],
+            'can' => ['team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'store' => $me->may(Ability::SeeStore)],
         ];
     }
 
@@ -48,11 +49,21 @@ final readonly class CentreHome
                 ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),
             'patients' => Patient::query()->count(),
             'visitsToday' => $me->may(Ability::SeeDiary) ? $this->visitsToday() : null,
+            'drafts' => $me->may(Ability::WriteNotes) ? $this->drafts($me) : [],
             'hasAddress' => BillSettings::current()->address !== null,
             'hasPrices' => ServicePrice::query()->exists(),
             'week' => $seesActivity ? $this->report->perDay(7) : null,
             'latest' => $seesActivity ? $this->report->latest(5) : [],
         ];
+    }
+
+    /** @return list<array{patient: string, name: string, at: string}> Notes that this person began and did not sign */
+    private function drafts(StaffMember $me): array
+    {
+        $drafts = NoteDraft::query()->where('written_by', $me->id)->oldest('updated_at')->limit(20)->get();
+        $names = Patient::query()->whereKey($drafts->pluck('patient_id'))->get()->keyBy('id');
+
+        return array_values($drafts->filter(fn (NoteDraft $d): bool => $names->has($d->patient_id))->map(fn (NoteDraft $d): array => ['patient' => $d->patient_id, 'name' => $names[$d->patient_id]->name(), 'at' => $d->updated_at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i')])->all());
     }
 
     private function visitsToday(): int

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BookHeart, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -28,6 +28,11 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'text.saved': { icon: MessageSquareText, area: 'support', say: (d) => `wrote an own text for "${d.title}"` },
     'text.standard': { icon: MessageSquareText, area: 'control', say: (d) => `went back to the standard text for "${d.title}"` },
     'patient.care_read': { icon: Eye, area: 'centres', say: (d) => `read the vitals and treatment of ${d.person}` },
+    'note.read': { icon: NotebookPen, area: 'centres', say: (d) => `read the story of ${d.person}` },
+    'note.signed': { icon: NotebookPen, area: 'support', say: (d) => `signed a note about ${d.person}` },
+    'note.corrected': { icon: NotebookPen, area: 'control', say: (d) => `corrected a note about ${d.person}` },
+    'note.opened': { icon: NotebookPen, area: 'money', say: (d) => `opened a note for ${d.person}` },
+    'note.closed': { icon: NotebookPen, area: 'store', say: (d) => `closed a note for ${d.person}` },
     'passport.asked': { icon: BookHeart, area: 'day', say: (d) => `asked ${d.person} for the health passport` },
     'passport.opened': { icon: BookHeart, area: 'support', say: (d) => `opened the health passport of ${d.person} with a code, for ${d.long}. ${d.how}` },
     'passport.read': { icon: BookHeart, area: 'centres', say: (d) => `read the health passport of ${d.person}` },

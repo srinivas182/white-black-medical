@@ -1,6 +1,7 @@
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
+import type { NoteBody, StoryPage } from '@bwm/domain/note';
 import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
@@ -28,12 +29,13 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean; store?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
+    /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[];
     hasPrices: boolean;
     hasAddress: boolean;
     week: { labels: string[]; values: number[] } | null;
@@ -243,6 +245,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         share: (share: NewShare) => call<SharePage & { code: string }>('POST', '/me/share', share),
         shareNo: (id: string) => call<SharePage>('POST', `/me/share/${id}/no`, {}),
         shareStop: (id: string) => call<SharePage>('POST', `/me/share/${id}/stop`, {}),
+        /** The own story of a patient, with what is shared. For people who write notes. */
+        story: (centre: string, patient: string) => call<StoryPage>('GET', `/centres/${centre}/patients/${patient}/story`),
+        keepNote: (centre: string, patient: string, body: NoteBody) => call<{ ok: true }>('PUT', `/centres/${centre}/patients/${patient}/note/draft`, { body }),
+        signNote: (centre: string, patient: string, note: { key: string; body: NoteBody; closed: boolean; open: boolean }) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/notes`, note),
+        openNote: (centre: string, patient: string, id: string, open: boolean) => call<{ open: boolean }>('PUT', `/centres/${centre}/patients/${patient}/notes/${id}/open`, { open }),
         sharedPassport: (centre: string, patient: string) => call<SharedPassport>('GET', `/centres/${centre}/patients/${patient}/passport`),
         askPassport: (centre: string, patient: string, reason: ShareReason) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/passport/ask`, { reason }),
         openPassport: (centre: string, patient: string, code: string, known: KnownBy | '') => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/passport/open`, { code, known }),

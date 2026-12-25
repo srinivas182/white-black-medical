@@ -630,3 +630,36 @@ test('both apps: the patient makes a code, the doctor reads the passport, the pa
     await expect(doctor.getByText('The patient has a code')).toBeVisible();
     await expect(doctor.getByText('Penicillin')).toHaveCount(0);
 });
+
+test('care app: a note is kept while typing, signed, and opened for the patient', async ({ page }) => {
+    test.setTimeout(150_000);
+    const phone = number();
+    const centre = `App note ${phone.slice(-5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre]);
+    const enter = async () => { await signIn(page, phone); await press(page, new RegExp(centre)); };
+    await page.goto('http://localhost:8092');
+    await enter();
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('tab', { name: 'Patients' }).click();
+    await press(page, /Sipho Khumalo/);
+    await press(page, 'Story and notes');
+    await press(page, 'Write a note');
+    await page.getByLabel('Why the person came').fill('Cough for five days');
+    await expect(page.getByText('Kept as a draft')).toBeVisible();
+    await page.getByRole('tab', { name: 'My day' }).click();
+    await press(page, /^Sipho Khumalo/);
+    await press(page, 'Go on with your note');
+    await expect(page.getByLabel('Why the person came')).toHaveValue('Cough for five days');
+    await page.getByLabel('What I think it is').fill('Common cold');
+    await page.getByLabel('For the patient, in simple words').fill('Drink a lot.');
+    await shot(page, 'care-note');
+    await press(page, 'Sign the note');
+    await expect(page.getByText('Signed', { exact: true })).toBeVisible();
+    await expect(page.getByText('Common cold')).toBeVisible();
+    await press(page, 'Let the patient read it');
+    await expect(page.getByText('The patient can read all of it')).toBeVisible();
+    await shot(page, 'care-story');
+});

@@ -16,6 +16,7 @@
     "./shop": "./src/shop.ts",
     "./help": "./src/help.ts",
     "./share": "./src/share.ts",
+    "./note": "./src/note.ts",
     "./store.json": "./store.json"
   },
   "scripts": {

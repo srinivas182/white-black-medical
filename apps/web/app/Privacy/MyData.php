@@ -61,13 +61,13 @@ final readonly class MyData
     private function passportOf(Person $person, string $name): array
     {
         $own = OwnRecord::query()->where('person_id', $person->id)->oldest()->get();
-        $care = array_filter($this->passport->story($person)['entries'], fn (array $e): bool => in_array($e['kind'], ['vitals', 'treatment'], true));
+        $care = array_filter($this->passport->story($person)['entries'], fn (array $e): bool => in_array($e['kind'], ['vitals', 'treatment', 'note'], true));
 
         return [
             'person' => $name,
             'medicines' => array_values($own->where('kind', 'medicine')->map(fn (OwnRecord $r): array => [...$r->details, 'stopped' => $r->ended_on])->all()),
             'allergies' => array_values($own->where('kind', 'allergy')->map(fn (OwnRecord $r): array => $r->details)->all()),
-            'care' => array_values(array_map(fn (array $e): array => ['at' => $e['at'], 'centre' => $e['centre'], 'by' => $e['by'], 'what' => $e['title'], 'values' => (array) $e['values'], 'used' => $e['items']], $care)),
+            'care' => array_values(array_map(fn (array $e): array => ['at' => $e['at'], 'centre' => $e['centre'], 'by' => $e['by'], 'what' => $e['title'], 'values' => (array) $e['values'], 'used' => $e['items'], 'words' => array_map(fn (array $p): string => "{$p['title']}: {$p['text']}", $e['parts'] ?? [])], $care)),
         ];
     }
 

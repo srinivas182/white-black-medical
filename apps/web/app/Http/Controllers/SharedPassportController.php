@@ -10,7 +10,7 @@ use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A centre reads a passport with the yes of the patient. These two pages stand outside the centre:
+ * A centre reads a passport with the yes of the patient. These pages stand outside the centre:
  * App\Sharing\SharedPassport goes in, checks and writes it down, and comes out before it reads the story.
  * The service comes with each request: Laravel keeps controllers, and the service knows the open centre.
  */
@@ -34,6 +34,21 @@ final class SharedPassportController extends Controller
         $jpg = $passport->paper($request, $this->chosen($request), $patient, $paper);
 
         return is_string($jpg) ? response($jpg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'no-store, private', 'Content-Disposition' => 'inline; filename="paper.jpg"']) : ($jpg ?? $this->noPlace());
+    }
+
+    /** The story of a patient for the doctor: the own centre, and what is shared. */
+    public function story(Request $request, string $patient, SharedPassport $passport): Response
+    {
+        $page = $passport->story($request, $this->chosen($request), $patient);
+
+        return is_array($page) ? Inertia::render('centre/Story', [...(array) $page['frame'], ...array_diff_key($page, ['frame' => 0])])->toResponse($request) : ($page ?? $this->noPlace());
+    }
+
+    public function storyInApp(Request $request, string $centre, string $patient, SharedPassport $passport): Response
+    {
+        $page = $passport->story($request, $centre, $patient);
+
+        return is_array($page) ? response()->json(array_diff_key($page, ['frame' => 0])) : ($page ?? abort(404));
     }
 
     public function showInApp(Request $request, string $centre, string $patient, SharedPassport $passport): Response

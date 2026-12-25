@@ -1,15 +1,15 @@
 import { ApiError } from '@bwm/api';
-import { ink, type Area } from '@bwm/design';
+import { areas, ink, type Area } from '@bwm/design';
 import { paperKinds, sourceOf, type Entry, type EntryKind, type PaperKind } from '@bwm/domain/passport';
 import { shownValues } from '@bwm/domain/vitals';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
-import { FileText, HeartPulse, Pill, Stethoscope, Syringe, type LucideIcon } from './icons';
+import { FileText, HeartPulse, NotebookPen, Pill, Stethoscope, Syringe, type LucideIcon } from './icons';
 import { Button, IconBox, T } from './parts';
 import { useSession } from './session';
 
-const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], medicine: ['money', Pill], paper: ['control', FileText] };
+const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], note: ['day', NotebookPen], medicine: ['money', Pill], paper: ['control', FileText] };
 const day = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const when = (at: string) => (at.length > 10 ? `${day(at)}, ${at.slice(11)}` : day(at));
 
@@ -22,7 +22,8 @@ export function AskedBar({ n }: { n: number }) {
 /** One line of the passport, for the patient and for a doctor with a yes. Buttons that change something come as children. */
 export function StoryLine({ e, mine, paper, children }: { e: Entry; mine: boolean; paper: () => Promise<{ picture: string }>; children?: ReactNode }) {
     const { signOut } = useSession();
-    const [area, icon] = looks[e.kind];
+    // The server can send a new kind of line before this app is updated.
+    const [area, icon] = looks[e.kind] ?? ['setup', FileText];
     const [picture, setPicture] = useState<{ uri: string; ratio: number } | null>(null);
     const [all, setAll] = useState(false);
     const values = e.values ? shownValues(e.values) : [];
@@ -52,6 +53,7 @@ export function StoryLine({ e, mine, paper, children }: { e: Entry; mine: boolea
             {picture && <Image source={{ uri: picture.uri }} accessibilityLabel={e.title} style={{ width: '100%', aspectRatio: picture.ratio, borderRadius: 14 }} resizeMode="contain" />}
             {!!wrong && <T look="strong" accessibilityRole="alert">{wrong}</T>}
             {e.kind === 'paper' && <Button quiet busy={opening} label={picture ? `Close ${e.title}` : `Open ${e.title}`} onPress={() => (picture ? setPicture(null) : void open())} />}
+            {e.note?.locked ? <T>A private note. Only {e.by} can read it.</T> : (e.parts ?? []).map((p) => <View key={p.key} style={p.key === 'advice' ? { backgroundColor: areas.day.tint, borderRadius: 16, padding: 12 } : undefined}><T look="strong">{p.title}</T><T>{p.text}</T></View>)}
             {children}
         </View>
     );

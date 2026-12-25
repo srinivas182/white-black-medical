@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\QuietReload;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionStillOpen;
 use App\Patients\DoublesFound;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->redirectGuestsTo('/sign-in');
         $middleware->redirectUsersTo('/start');
-        $middleware->web(append: [SessionStillOpen::class, HandleInertiaRequests::class]);
+        $middleware->web(append: [QuietReload::class, SessionStillOpen::class, HandleInertiaRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReport([Refusal::class, DoublesFound::class]);

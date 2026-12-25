@@ -123,3 +123,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 117 | A parent shares secrets of a child of 12 or older | A share holds only what the parent sees, counted at each look | Built, tested. A lawyer must confirm the age |
 | 118 | A question tells a stranger that somebody is a patient | Asked only when the patient has connected the centre in the app | Built, tested |
 | 119 | The desk reads a passport | Only roles that give care | Built, tested |
+| 120 | Somebody changes a note after a complaint | The database refuses it. A correction is a new version with name, time and reason | Built, tested |
+| 121 | The desk or a manager reads notes | Only roles that give care, on page and API. The log names no words | Built, tested |
+| 122 | Notes of a counsellor are read by the whole team | Private notes, and this is the start for counsellors | Built, tested. A rule is needed for when the writer leaves |
+| 123 | A private note hides something that colleagues need | They see that it exists and who wrote it. The page warns the writer | Partly: a person decides |
+| 124 | A patient reads something hard without anybody next to them | Only the part for the patient, until the writer opens the note | Built, tested |
+| 125 | A half note is lost, or counts as finished | Kept while typing, only for the writer. It stands on the first page until it is signed | Built, tested |
+| 126 | An empty line about allergies is read as "none" | "Allergies are not known here. Ask before you give anything" | Built, tested |
+| 127 | We use a list of diagnosis codes without the right to | Not in the code. Licence first | Waits for an answer of WHO |
+| 128 | An unattended desk stays open, because the queue page loads itself every eight seconds and counted as work | A page that loads itself does not count. After 30 quiet minutes the second step is asked again | Built, tested. The fault was in the code since the queue was built |
+| 129 | A page that loads itself swallows the message "done" or "stopped", so a person does the work twice | Such a reload keeps nothing in the session | Built, tested |

@@ -8,29 +8,27 @@ use App\Booking\CareLink;
 use App\Booking\LinkedFiles;
 use App\Booking\VisitForm;
 use App\Care\CareBook;
-use App\Care\Treatment;
-use App\Care\VitalSigns;
+use App\Care\StoryLines;
 use App\Centres\Centre;
-use App\Country\Country;
 use App\Diary\Visit;
 use App\Diary\VisitState;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
+use App\Notes\NoteReport;
 use App\Sharing\Share;
-use Illuminate\Support\Carbon;
 
 /**
  * One story over all centres, with who wrote each line. It is put together while the patient looks:
  * nothing is copied out of a centre. Another centre reads it only with a yes of the patient (App\Sharing).
  *
- * @phpstan-type Entry array{id: string, kind: string, at: string, title: string, text: ?string, values: ?object, items: list<array{name: string, count: int, batch: string}>, by: ?string, centre: ?string, corrected: bool, visit: ?array{link: string, id: string}, ended: ?string}
+ * @phpstan-import-type Entry from StoryLines
  */
 final readonly class Passport
 {
     private const int MOST = 200;
 
-    public function __construct(private LinkedFiles $files, private Looks $looks) {}
+    public function __construct(private LinkedFiles $files, private Looks $looks, private StoryLines $lines, private NoteReport $notes) {}
 
     /** @return array<string, mixed> */
     public function page(Account $account, ?string $personId): array
@@ -63,7 +61,7 @@ final readonly class Passport
      */
     public function shared(Person $person, array $shows, array $hides): array
     {
-        $kinds = ['basics' => 'medicine', 'visits' => 'visit', 'vitals' => 'vitals', 'treatments' => 'treatment', 'papers' => 'paper'];
+        $kinds = ['basics' => 'medicine', 'visits' => 'visit', 'vitals' => 'vitals', 'treatments' => 'treatment', 'notes' => 'note', 'papers' => 'paper'];
         $wanted = array_values(array_intersect_key($kinds, array_flip($shows)));
         $entries = array_values(array_map(fn (array $e): array => [...$e, 'visit' => null], array_filter($this->story($person, $hides)['entries'], fn (array $e): bool => in_array($e['kind'], $wanted, true))));
         $basics = in_array('basics', $shows, true) ? $this->basics($person) : ['medicines' => [], 'allergies' => []];
@@ -97,7 +95,7 @@ final readonly class Passport
             $found = $this->files->inside($link, function (Centre $centre, CareLink $link): array {
                 $name = $this->looks->of($centre)->name();
 
-                return ['centre' => ['name' => $name, 'all' => $link->seesAll()], 'entries' => [...$this->visits($link, $centre, $name), ...($link->seesAll() ? $this->care($link, $centre, $name) : [])]];
+                return ['centre' => ['name' => $name, 'all' => $link->seesAll()], 'entries' => [...$this->visits($link, $centre, $name), ...($link->seesAll() ? $this->written($link, $centre, $name) : [])]];
             });
 
             if ($found !== null) {
@@ -114,12 +112,24 @@ final readonly class Passport
     /** @return list<Entry> */
     private function own(Person $person): array
     {
-        $papers = Paper::query()->where('person_id', $person->id)->get()->toBase()->map(fn (Paper $p): array => $this->entry($p->id, 'paper', $p->day, $p->title, text: $p->kind));
+        $papers = Paper::query()->where('person_id', $person->id)->get()->toBase()->map(fn (Paper $p): array => $this->lines->entry($p->id, 'paper', $p->day, $p->title, text: $p->kind));
         $medicines = OwnRecord::query()->where(['person_id' => $person->id, 'kind' => 'medicine'])->get()->toBase()
             ->filter(fn (OwnRecord $r): bool => ($r->details['since'] ?? '') !== '')
-            ->map(fn (OwnRecord $r): array => $this->entry($r->id, 'medicine', (string) ($r->details['since'] ?? ''), $r->details['name'], text: $r->details['how'] ?? null, ended: $r->ended_on));
+            ->map(fn (OwnRecord $r): array => $this->lines->entry($r->id, 'medicine', (string) ($r->details['since'] ?? ''), $r->details['name'], text: $r->details['how'] ?? null, ended: $r->ended_on));
 
         return [...array_values($papers->all()), ...array_values($medicines->all())];
+    }
+
+    /**
+     * What the care team wrote, as far as it is for the patient. Remarks for the team and warning signs stay with the team.
+     *
+     * @return list<Entry>
+     */
+    private function written(CareLink $link, Centre $centre, string $name): array
+    {
+        $files = CareBook::filesOf($link->patient_id);
+
+        return [...$this->lines->care($files, $centre, $name, self::MOST), ...$this->notes->forPatient($files, $centre, $name)];
     }
 
     /** Visits that are over. What comes next stands under Visits.
@@ -131,47 +141,10 @@ final readonly class Passport
         // Only the words that this account wrote. The other parent may have written something else.
         $told = VisitForm::query()->whereIn('visit_id', $visits->where('link_id', $link->id)->modelKeys())->get()->keyBy('visit_id');
 
-        return array_values($visits->toBase()->map(fn (Visit $v): array => $this->entry(
-            $v->id, 'visit', $this->here($v->starts_at, $centre), $v->state === VisitState::Missed ? "{$v->service->name}, not there" : $v->service->name,
+        return array_values($visits->toBase()->map(fn (Visit $v): array => $this->lines->entry(
+            $v->id, 'visit', $this->lines->here($v->starts_at, $centre), $v->state === VisitState::Missed ? "{$v->service->name}, not there" : $v->service->name,
             text: $told->has($v->id) ? implode('. ', array_filter($told[$v->id]->health)) ?: null : null, by: $v->person->name, centre: $name, visit: ['link' => $link->id, 'id' => $v->id],
         ))->all());
-    }
-
-    /**
-     * Values and treatments as they count now. A line that was taken out may be about somebody else, so it is not shown.
-     * Notes for the team and warning signs stay with the team.
-     *
-     * @return list<Entry>
-     */
-    private function care(CareLink $link, Centre $centre, string $name): array
-    {
-        $files = CareBook::filesOf($link->patient_id);
-        $sets = VitalSigns::query()->with('person')->whereIn('patient_id', $files)->orderByDesc('taken_at')->limit(self::MOST)->get();
-        $replaced = $sets->pluck('corrects_id')->filter()->flip();
-        $treatments = Treatment::query()->with('person')->whereIn('patient_id', $files)->latest()->limit(self::MOST)->get();
-        $undone = $treatments->pluck('undoes_id')->filter()->flip();
-
-        return [
-            ...array_values($sets->toBase()->filter(fn (VitalSigns $v): bool => $v->values !== [] && ! $replaced->has($v->id))
-                ->map(fn (VitalSigns $v): array => $this->entry($v->id, 'vitals', $this->here($v->taken_at, $centre), 'Measured', values: (object) $v->values, by: $v->person->name, centre: $name, corrected: $v->corrects_id !== null))->all()),
-            ...array_values($treatments->toBase()->filter(fn (Treatment $t): bool => $t->undoes_id === null && ! $undone->has($t->id))
-                ->map(fn (Treatment $t): array => $this->entry($t->id, 'treatment', $this->here($t->created_at, $centre), $t->what, items: $t->items, by: $t->person->name, centre: $name))->all()),
-        ];
-    }
-
-    /**
-     * @param  list<array{name: string, count: int, batch: string}>  $items
-     * @param  ?array{link: string, id: string}  $visit
-     * @return Entry
-     */
-    private function entry(string $id, string $kind, string $at, string $title, ?string $text = null, ?object $values = null, array $items = [], ?string $by = null, ?string $centre = null, bool $corrected = false, ?array $visit = null, ?string $ended = null): array
-    {
-        return ['id' => $id, 'kind' => $kind, 'at' => $at, 'title' => $title, 'text' => $text ?: null, 'values' => $values, 'items' => $items, 'by' => $by, 'centre' => $centre, 'corrected' => $corrected, 'visit' => $visit, 'ended' => $ended];
-    }
-
-    private function here(Carbon $at, Centre $centre): string
-    {
-        return $at->copy()->setTimezone(Country::of($centre->country)->timezone)->format('Y-m-d H:i');
     }
 
     /**
