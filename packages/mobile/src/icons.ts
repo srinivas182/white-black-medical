@@ -84,4 +84,7 @@ export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-exc
 export { default as CheckCheck } from 'lucide-react-native/icons/check-check';
 export { default as CircleQuestionMark } from 'lucide-react-native/icons/circle-question-mark';
 export { default as Send } from 'lucide-react-native/icons/send';
+export { default as Eye } from 'lucide-react-native/icons/eye';
+export { default as LockKeyhole } from 'lucide-react-native/icons/lock-keyhole';
+export { default as BookHeart } from 'lucide-react-native/icons/book-heart';
 export { default as Wind } from 'lucide-react-native/icons/wind';

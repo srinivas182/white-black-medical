@@ -4,6 +4,7 @@ export * from './frame';
 export * from './help';
 export * from './look';
 export * from './parts';
+export * from './passport';
 export * from './pick';
 export * from './session';
 export * from './sign-in';

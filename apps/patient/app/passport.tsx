@@ -1,18 +1,16 @@
 import { ApiError, type Message } from '@bwm/api';
-import { areas, ink, type Area } from '@bwm/design';
-import { byMonth, entryKinds, missingWords, paperKinds, setsOf, sourceOf, type Entry, type EntryKind, type PaperKind, type PassportPage } from '@bwm/domain/passport';
-import { numberText, shownValues, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
-import { Button, Card, Chips, Field, IconBox, Panel, Screen, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
-import { Camera, Check, FileText, HeartPulse, KeyRound, Pill, Plus, ShieldAlert, Stethoscope, Syringe, Trash2, type LucideIcon } from '@bwm/mobile/icons';
+import { areas, ink } from '@bwm/design';
+import { byMonth, entryKinds, missingWords, paperKinds, setsOf, type Entry, type EntryKind, type PaperKind, type PassportPage } from '@bwm/domain/passport';
+import { numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
+import { Button, Card, Chips, AskedBar, Field, Panel, Screen, StoryLine, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
+import { Camera, Check, FileText, KeyRound, Pill, Plus, ShieldAlert, Stethoscope, Trash2 } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { DateBoxes, dmy, iso } from '../parts';
 import { addPhoto, takePhoto, type Photo } from '../photo';
 
-const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], medicine: ['money', Pill], paper: ['control', FileText] };
 const day = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const when = (at: string) => (at.length > 10 ? `${day(at)}, ${at.slice(11)}` : day(at));
 const today = () => new Date().toLocaleDateString('en-CA');
 /** Null: it worked. */
 type Send = (work: () => Promise<PassportPage>, done: Message) => Promise<Record<string, string> | null>;
@@ -101,40 +99,13 @@ function Remove({ name, busy, onYes }: { name: string; busy: boolean; onYes: () 
 }
 
 function Line({ e, who, send, busy }: { e: Entry; who: string; send: Send; busy: boolean }) {
-    const { api, signOut } = useSession();
+    const { api } = useSession();
     const router = useRouter();
-    const [area, icon] = looks[e.kind];
-    const [picture, setPicture] = useState<{ uri: string; ratio: number } | null>(null);
-    const [all, setAll] = useState(false);
-    const values = e.values ? shownValues(e.values) : [];
-    const [opening, setOpening] = useState(false);
-    const [wrong, setWrong] = useState('');
-    const open = async () => {
-        setOpening(true); setWrong('');
-        try {
-            const { picture: uri } = await api.paper(e.id);
-            Image.getSize(uri, (w, h) => setPicture({ uri, ratio: w / h }), () => setPicture({ uri, ratio: 0.7 }));
-        } catch (x) {
-            if (!(x instanceof ApiError)) throw x;
-            if (x.signedOut) await signOut(); else setWrong(x.shown.text);
-        } finally { setOpening(false); }
-    };
     return (
-        <View style={{ gap: 9, borderRadius: 22, borderWidth: 1.5, borderColor: ink.line, padding: 13 }}>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-                <IconBox icon={icon} area={area} />
-                <View style={{ flex: 1, gap: 2 }}><T look="head">{e.kind === 'medicine' ? `Started: ${e.title}` : e.title}</T><T look="mute">{when(e.at)}. {sourceOf(e)}</T>{e.kind === 'paper' && <T>{paperKinds[e.text as PaperKind]}</T>}{e.corrected && <T look="strong">Corrected</T>}</View>
-            </View>
-            {(all ? values : values.slice(0, 3)).map((v) => <View key={v.key} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 }}><T look="mute">{v.title}</T><T look="strong">{v.text}</T></View>)}
-            {values.length > 3 && <Button quiet label={all ? 'Show fewer' : `Show all ${values.length} values`} onPress={() => setAll(!all)} />}
-            {e.items.map((i, n) => <T key={n}>Used: {i.count} × {i.name}{i.batch ? `, batch ${i.batch}` : ''}</T>)}
-            {e.kind === 'visit' && e.text && <T>You told the doctor: {e.text}</T>}
-            {e.kind === 'medicine' && <T>{[e.text, e.ended ? `Stopped on ${day(e.ended)}` : 'You take it now'].filter(Boolean).join('. ')}</T>}
+        <StoryLine e={e} mine paper={() => api.paper(e.id)}>
             {e.visit && <Button quiet label={`Open the visit of ${day(e.at)}`} onPress={() => router.push({ pathname: '/visit', params: { link: e.visit!.link, id: e.visit!.id } })} />}
-            {picture && <Image source={{ uri: picture.uri }} accessibilityLabel={e.title} style={{ width: '100%', aspectRatio: picture.ratio, borderRadius: 14 }} resizeMode="contain" />}
-            {!!wrong && <T look="strong" accessibilityRole="alert">{wrong}</T>}
-            {e.kind === 'paper' && <><Button quiet busy={opening} label={picture ? `Close ${e.title}` : `Open ${e.title}`} onPress={() => (picture ? setPicture(null) : void open())} /><Remove name={e.title} busy={busy} onYes={() => void send(() => api.removePaper(e.id, who), { kind: 'done', title: 'Deleted', text: 'The photo is gone for good.' })} /></>}
-        </View>
+            {e.kind === 'paper' && <Remove name={e.title} busy={busy} onYes={() => void send(() => api.removePaper(e.id, who), { kind: 'done', title: 'Deleted', text: 'The photo is gone for good.' })} />}
+        </StoryLine>
     );
 }
 
@@ -169,11 +140,13 @@ function Story({ who, choose }: { who?: string; choose: (who: string) => void })
     const open = (next: typeof form) => { setTold(null); setForm(next); };
     return (
         <Screen under="Your story, in one place" title="Health passport" message={told ?? message} busy={busy} again={again}>
+            {!!page.asked && <AskedBar n={page.asked} />}
             {page.family.length > 1 && <Chips name="Whose passport?" options={Object.fromEntries(page.family.map((f) => [f.id, f.name]))} value={p.id} onChange={choose} />}
             <Panel>
                 <T look="title">{p.name}</T>
                 <T style={{ fontSize: 18 }}>{entries.length === 0 ? 'Nothing here yet. Start with your medicines.' : `${entries.length} ${entries.length === 1 ? 'line' : 'lines'}, with who wrote each one.`}</T>
                 {form === 'none' && <Button icon={Camera} label="Add a paper" onPress={() => open('paper')} />}
+                {form === 'none' && <Button quiet icon={KeyRound} label="Share with a doctor" onPress={() => router.push('/share')} />}
             </Panel>
             {form === 'paper' && <PaperForm who={p.id} send={send} busy={working} onBack={back} />}
             {form === 'medicine' && <MedicineForm who={p.id} send={send} busy={working} onBack={back} />}
@@ -210,7 +183,7 @@ function Story({ who, choose }: { who?: string; choose: (who: string) => void })
             <T look="head" style={{ fontSize: 21 }}>Your story</T>
             {kinds.length > 1 && <Chips name="Show" options={{ all: 'All', ...Object.fromEntries(kinds.map((k) => [k, entryKinds[k]])) }} value={only} onChange={(k) => setOnly(k as EntryKind | 'all')} />}
             {byMonth(entries.filter((e) => only === 'all' || e.kind === only)).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <Line key={e.id} e={e} who={p.id} send={send} busy={working} />)}</View>)}
-            <View style={{ backgroundColor: areas.centres.tint, borderRadius: 20, padding: 15 }}><T>{missingWords(page)} No centre sees this page.</T></View>
+            <View style={{ backgroundColor: areas.centres.tint, borderRadius: 20, padding: 15 }}><T>{missingWords(page)} A centre sees something of it only when you share it.</T></View>
             {!p.private && <Button quiet icon={KeyRound} label="I have a code from my centre" onPress={() => router.navigate({ pathname: '/visits', params: { code: '1' } })} />}
         </Screen>
     );

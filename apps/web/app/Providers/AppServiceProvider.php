@@ -22,6 +22,7 @@ use App\Privacy\ConsentBook;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
 use App\Security\KeyVault;
+use App\Sharing\ShareRules;
 use App\Shop\StoreRules;
 use App\Support\HelpReport;
 use App\Tenancy\CentreContext;
@@ -54,6 +55,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
         $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
         $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
+        $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
@@ -74,6 +76,7 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('own-visits', fn (Request $request): Limit => Limit::perHour(30)->by('visits:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('shop-photos', fn (Request $request): Limit => Limit::perHour(300)->by('shop-photos:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('share', fn (Request $request): Limit => Limit::perHour(30)->by('share:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('help', fn (Request $request): Limit => Limit::perHour(40)->by('help:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.

@@ -10,7 +10,7 @@ const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: 
     { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/store', '/product'], label: 'My day', icon: Sun, area: 'centres' },
     ...(can.queue ? [{ path: '/queue', also: ['/walk-in'], label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
-    ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register', '/care'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
+    ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register', '/care', '/passport'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
     ...(can.bills ? [{ path: '/bills', also: ['/bill', '/new-bill', '/cash', '/drawer'], label: 'Bills', icon: ReceiptText, area: 'day' } as const] : []),
     // Five menus fit under a thumb. With the queue, prices open from My day.
     ...(can.queue ? [] : [{ path: '/prices', label: 'Prices', icon: Wallet, area: 'money' } as const]),

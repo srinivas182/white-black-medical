@@ -14,6 +14,7 @@ use App\Passport\Paper;
 use App\Passport\Papers;
 use App\Passport\Passport;
 use App\Refusal;
+use App\Sharing\ShareReport;
 use Illuminate\Support\Facades\RateLimiter;
 
 /** Everything the platform keeps about an account. New tables with data of a person are added here in the same sprint. */
@@ -21,7 +22,7 @@ final readonly class MyData
 {
     private const int PICTURES_BYTES = 15_000_000;
 
-    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining, private PatientDesk $visits, private Passport $passport, private Papers $papers) {}
+    public function __construct(private ConsentBook $consents, private AccountEvents $events, private Workplaces $workplaces, private Joining $joining, private PatientDesk $visits, private Passport $passport, private Papers $papers, private ShareReport $shares) {}
 
     /** @return array<string, mixed> */
     public function collect(Account $account): array
@@ -49,6 +50,7 @@ final readonly class MyData
             'requests' => $this->joining->of($account),
             'visits' => $this->visits->export($account),
             'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
+            'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),

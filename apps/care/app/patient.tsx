@@ -1,5 +1,5 @@
 import { Button, Card, Panel, Screen, T, useLoad } from '@bwm/mobile';
-import { CalendarPlus, HeartPulse, ListPlus, Pencil, ReceiptText } from '@bwm/mobile/icons';
+import { BookHeart, CalendarPlus, HeartPulse, ListPlus, Pencil, ReceiptText } from '@bwm/mobile/icons';
 import type { Message } from '@bwm/api';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
@@ -33,6 +33,7 @@ function File({ id, done }: { id: string; done?: string }) {
                     <Card title="Details">{rows.map(([k, v]) => <View key={k} accessible style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 14 }}><T look="mute">{k}</T><T look="strong">{v}</T></View>)}</Card>
                     <T look="mute">Each person who opens this file is written down.</T>
                     {home.can.care && <Button quiet icon={HeartPulse} label="Vitals and treatment" onPress={() => router.push({ pathname: '/care', params: { patient: p.id } })} />}
+                    {home.can.care && !data?.check && <Button quiet icon={BookHeart} label="Health passport" onPress={() => router.push({ pathname: '/passport', params: { patient: p.id } })} />}
                     {home.can.queue && <Button quiet={!!data?.check} icon={ListPlus} label="Is here now" onPress={() => router.push({ pathname: '/walk-in', params: { patient: p.id, name: p.name } })} />}
                     {home.can.book && <Button quiet={home.can.queue} icon={CalendarPlus} label="Book a visit" onPress={() => router.push({ pathname: '/book', params: { patient: p.id } })} />}
                     {home.can.makeBills && <Button quiet={home.can.book} icon={ReceiptText} label="Make a bill" onPress={() => router.push({ pathname: '/new-bill', params: { patient: p.id } })} />}

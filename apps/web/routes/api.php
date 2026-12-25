@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\CentreHelpController;
+use App\Http\Controllers\Api\CentrePassportController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\HelpController;
@@ -16,10 +17,12 @@ use App\Http\Controllers\Api\PaymentHookController;
 use App\Http\Controllers\Api\PrivacyController;
 use App\Http\Controllers\Api\QueueController;
 use App\Http\Controllers\Api\SecondStepController;
+use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\SignInController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
+use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStepOnPhone;
@@ -61,6 +64,10 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
             Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+            Route::get('/me/share', [ShareController::class, 'index']);
+            Route::post('/me/share', [ShareController::class, 'store'])->middleware('throttle:share');
+            Route::post('/me/share/{share}/no', [ShareController::class, 'no'])->whereUuid('share');
+            Route::post('/me/share/{share}/stop', [ShareController::class, 'stop'])->whereUuid('share');
             Route::get('/me/help', [HelpController::class, 'index']);
             Route::post('/me/help', [HelpController::class, 'store'])->middleware('throttle:help');
             Route::get('/me/help/{help}', [HelpController::class, 'show'])->whereUuid('help');
@@ -79,6 +86,12 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::get('/second-step', [SecondStepController::class, 'show']);
         Route::post('/second-step', [SecondStepController::class, 'check']);
         Route::post('/second-step/set-up', [SecondStepController::class, 'setUp']);
+
+        // Outside the centre on purpose: see SharedPassportController.
+        Route::middleware(RequireSecondStepOnPhone::class)->prefix('centres/{centre}/patients/{patient}/passport')->whereUuid(['centre', 'patient', 'paper'])->group(function (): void {
+            Route::get('/', [SharedPassportController::class, 'showInApp']);
+            Route::get('/papers/{paper}', [SharedPassportController::class, 'paperInApp']);
+        });
 
         Route::middleware([RequireSecondStepOnPhone::class, EnterCentreByAddress::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
@@ -99,6 +112,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
             Route::post('/patients/{patient}/check', [PatientsController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [PatientsController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
+            Route::post('/patients/{patient}/passport/ask', [CentrePassportController::class, 'ask'])->whereUuid('patient')->middleware('throttle:share');
+            Route::post('/patients/{patient}/passport/open', [CentrePassportController::class, 'open'])->whereUuid('patient')->middleware('throttle:share');
             Route::get('/patients/{patient}/care', [CareController::class, 'index'])->whereUuid('patient');
             Route::post('/patients/{patient}/vitals', [CareController::class, 'measure'])->whereUuid('patient');
             Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);

@@ -16,7 +16,7 @@ export interface OwnMedicine { id: string; name: string; how: string; since: str
 export interface OwnAllergy { id: string; name: string; what: string }
 export interface PassportPage {
     family: { id: string; name: string }[]; person: { id: string; name: string; /** What centres write is not shown to this account. */ private: boolean; adult: boolean } | null;
-    centres: { name: string; all: boolean }[]; medicines: OwnMedicine[]; allergies: OwnAllergy[]; entries: Entry[]; more: boolean; papers: number; room: number;
+    centres: { name: string; all: boolean }[]; medicines: OwnMedicine[]; allergies: OwnAllergy[]; entries: Entry[]; more: boolean; papers: number; room: number; /** Centres that wait for a yes or a no. */ asked?: number;
 }
 
 /** "You", or the person and the centre. */

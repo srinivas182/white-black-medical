@@ -1,5 +1,6 @@
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { HelpPage } from '@bwm/domain/help';
+import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
 import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
 import type { DrawerState } from '@bwm/domain/drawer';
@@ -208,7 +209,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
         checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ people: Person[]; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         privacy: () => call<Privacy>('GET', '/me/privacy'),
@@ -237,6 +238,15 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
+        shares: () => call<SharePage>('GET', '/me/share'),
+        /** The code comes back once, only here. */
+        share: (share: NewShare) => call<SharePage & { code: string }>('POST', '/me/share', share),
+        shareNo: (id: string) => call<SharePage>('POST', `/me/share/${id}/no`, {}),
+        shareStop: (id: string) => call<SharePage>('POST', `/me/share/${id}/stop`, {}),
+        sharedPassport: (centre: string, patient: string) => call<SharedPassport>('GET', `/centres/${centre}/patients/${patient}/passport`),
+        askPassport: (centre: string, patient: string, reason: ShareReason) => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/passport/ask`, { reason }),
+        openPassport: (centre: string, patient: string, code: string, known: KnownBy | '') => call<{ ok: true }>('POST', `/centres/${centre}/patients/${patient}/passport/open`, { code, known }),
+        sharedPaper: (centre: string, patient: string, id: string) => call<{ picture: string }>('GET', `/centres/${centre}/patients/${patient}/passport/papers/${id}`, undefined, 45_000),
         /** With a centre: the questions of this centre. Without: the own ones of a patient. */
         help: (centre?: string, id?: string) => call<HelpPage>('GET', `${helpAt(centre)}${id ? `/${id}` : ''}`),
         askHelp: (centre: string | undefined, topic: string, words: string, urgent: boolean) => call<HelpPage>('POST', helpAt(centre), { topic, words, urgent }),

@@ -12,6 +12,7 @@ use App\Diary\Waiting;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Refusal;
+use App\Sharing\Share;
 use App\Tenancy\CentreContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,7 @@ final readonly class IdentityCheck
 
         Waiting::query()->where('patient_id', $patient->id)->delete();
         CareLink::query()->where(['for_centre_id' => $this->context->requireCentreId(), 'patient_id' => $patient->id])->update(['patient_id' => $file->id, 'checked_at' => now()]);
+        Share::query()->where(['for_centre_id' => $this->context->requireCentreId(), 'patient_id' => $patient->id])->whereIn('state', ['asked', 'ready', 'open'])->update(['state' => 'ended', 'code' => null, 'ends_at' => now()]);
         $patient->update(['merged_into' => $file->id, 'unchecked' => false, 'typed_id' => null]);
         $this->log->centre($by, 'patient.joined', ['person' => $file->name(), 'number' => (string) $patient->file_number, 'into' => (string) $file->file_number], patientId: $file->id);
 

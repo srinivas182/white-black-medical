@@ -18,5 +18,7 @@
   {"key": "invoice_late", "title": "Invoice is late", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: invoice {number} is late, {open} is open. Pay before {day}, or your add-ons close. Patient files stay open. {link}"},
   {"key": "addons_closed", "title": "Add-ons are closed", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your add-ons are closed until invoice {number} is paid, {open} is open. Patient files stay open. {link}"},
   {"key": "help_answer", "title": "Answer to your question", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Hello {name}. We have answered your question {number}. Sign in and open Ask me to read it: {link}"},
-  {"key": "support_asks", "title": "HQ asks to look inside", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: our support asks to look at some settings to help you. Never at patient files. Say yes or no here: {link}"}
+  {"key": "support_asks", "title": "HQ asks to look inside", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: our support asks to look at some settings to help you. Never at patient files. Say yes or no here: {link}"},
+  {"key": "passport_asked", "title": "A centre asks for the passport", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks to read your health passport. You decide what, and for how long. Say yes or no here: {link}"},
+  {"key": "passport_opened", "title": "The passport was opened", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} opened your health passport with your code. If this was not you, stop it here: {link}"}
 ]

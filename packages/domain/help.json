@@ -76,6 +76,13 @@
         "app": "/patients"
       },
       {
+        "question": "Can I see what other doctors wrote?",
+        "answer": "Yes, when the patient shares the health passport. Open the file, tap Health passport and type the code of the patient. You can also ask the patient there. Only people who give care see it.",
+        "words": "passport share history consent code",
+        "web": "/centre/patients",
+        "app": "/patients"
+      },
+      {
         "question": "Patients do not get our messages",
         "answer": "Open Messages. Next to each one stands why it was not sent. Often the service has no credit, or the phone number is wrong.",
         "words": "sms whatsapp reminder failed",
@@ -190,7 +197,7 @@
       },
       {
         "question": "Who can see this?",
-        "answer": "You see your visits. The centre sees its own visits only. What you write before a visit is for the doctor and nurse. Your passport is only for you.",
+        "answer": "You see your visits. The centre sees its own visits only. What you write before a visit is for the doctor and nurse. Your passport is closed, until you share it with a code.",
         "words": "privacy secret share",
         "web": "/me/privacy",
         "app": "/privacy"
@@ -202,10 +209,17 @@
       },
       {
         "question": "What is the passport?",
-        "answer": "A place for your medicines, allergies and papers. You write it yourself, and only you see it.",
+        "answer": "A place for your medicines, allergies and papers, and what your connected centres wrote. Only you see it, until you share it with a doctor.",
         "words": "medicine allergy paper photo",
         "web": "/me/passport",
         "app": "/passport"
+      },
+      {
+        "question": "How do I show my passport to a doctor?",
+        "answer": "Open Passport and tap Share with a doctor. Choose what and for how long, and tell the code to the doctor. You see who looked, and you can stop it at any time.",
+        "words": "share code consent access",
+        "web": "/me/share",
+        "app": "/share"
       },
       {
         "question": "I have a new phone number",

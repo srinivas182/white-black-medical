@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Baby, CalendarCheck, CalendarDays, CalendarPlus, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Flower } from '@/kit/Flower';
+import { AskedBar } from '@/kit/asked';
 import { myHelp, myHelpAt, myMenu, myPaths, shortDay, type MyKey, type MyVisit } from '@/kit/MyShell';
 import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
@@ -42,7 +43,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits, records }: { people: Person[]; visits: MyVisit[]; records: number }) {
+export default function Me({ people, visits, records, asked }: { people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -56,6 +57,7 @@ export default function Me({ people, visits, records }: { people: Person[]; visi
             {at === 'add' && <PersonForm key={person?.id ?? people.length} person={person} first={!me} onSaved={() => go('home')} />}
             {at === 'home' && (
                 <>
+                    {asked > 0 && <AskedBar n={asked} />}
                     <Welcome title={next ? `${next.who}: ${shortDay(next.day)}, ${next.time}` : 'Need a doctor?'} text={next ? `${next.staff} at ${next.centre}.` : 'Choose a free time for you or your family. No phone call.'} action={next ? { label: 'Open this visit', icon: CalendarCheck, run: () => router.visit(`/me/visits/${next.link}/${next.id}`) } : { label: 'Book a visit', icon: CalendarPlus, run: () => router.visit('/me/book') }}
                         flower={<Flower petals={(Object.keys(look) as Relation[]).map((r) => ({ icon: look[r].icon, area: look[r].area, label: look[r].title, done: people.some((p) => p.relation === r) }))} value={String(people.length)} caption={people.length === 1 ? 'person' : 'people'} />} />
                     <Tiles tiles={[
