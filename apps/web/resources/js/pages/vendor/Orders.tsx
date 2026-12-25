@@ -29,7 +29,7 @@ export default function Orders({ numbers: n, orders, all, weeks, most, ...frame 
                 { title: 'Total', right: true, cell: (o) => <b className="num">{money(o.total)}</b> }, { title: '', right: true, cell: (o) => <Button quiet className="!min-h-11" aria-label={`Open order ${o.number}`} onClick={() => router.visit(`/vendor/orders/${o.id}`)}>Open</Button> },
             ]} /></Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-                <ChartCard title="Sold per week" note="Orders that you said yes to, last 8 weeks" first="Week of" labels={weeks.labels} series={[{ name: 'Sold', values: weeks.values }]} format={money}><ColumnChart label="Sold per week" labels={weeks.labels} series={[{ name: 'Sold', values: weeks.values }]} format={money} /></ChartCard>
+                {weeks.values.every((v) => v === 0) ? <Card title="Sold per week"><p>Nothing was sold yet. The chart starts with your first order.</p></Card> : <ChartCard title="Sold per week" note="Orders that you said yes to, last 8 weeks" first="Week of" labels={weeks.labels} series={[{ name: 'Sold', values: weeks.values }]} format={money}><ColumnChart label="Sold per week" labels={weeks.labels} series={[{ name: 'Sold', values: weeks.values }]} format={money} /></ChartCard>}
                 <Card title="Sold most" note="Pieces, last 8 weeks">{most.length === 0 ? <p>Nothing was sold yet.</p> : <BarList rows={most} />}</Card>
             </div>
         </VendorShell>
