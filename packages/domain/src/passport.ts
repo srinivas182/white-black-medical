@@ -5,7 +5,7 @@ import type { Values, VitalSet } from './vitals';
 export const paperKinds = { result: 'Test result', letter: 'Letter', prescription: 'Prescription', card: 'Vaccination card', other: 'Something else' } as const;
 export type PaperKind = keyof typeof paperKinds;
 
-export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', paper: 'Papers' } as const;
+export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', script: 'Prescriptions', paper: 'Papers' } as const;
 export type EntryKind = keyof typeof entryKinds;
 
 /** One line of the story. `at` is a day, or a day with a time. */

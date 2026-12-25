@@ -95,3 +95,4 @@ export { default as MessageCircle } from 'lucide-react-native/icons/message-circ
 export { default as Mic } from 'lucide-react-native/icons/mic';
 export { default as ImagePlus } from 'lucide-react-native/icons/image-plus';
 export { default as Image } from 'lucide-react-native/icons/image';
+export { default as ScrollText } from 'lucide-react-native/icons/scroll-text';

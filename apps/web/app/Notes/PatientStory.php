@@ -16,6 +16,7 @@ use App\Diary\Visit;
 use App\Diary\VisitState;
 use App\Patients\Patient;
 use App\Queue\Place;
+use App\Scripts\ScriptReport;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,7 +28,7 @@ final readonly class PatientStory
 {
     public const int MOST = 200;
 
-    public function __construct(private StoryLines $lines, private NoteReport $notes, private CareBook $care, private FormReader $forms, private WarningLevels $levels, private ActivityLog $log) {}
+    public function __construct(private StoryLines $lines, private NoteReport $notes, private CareBook $care, private FormReader $forms, private WarningLevels $levels, private ActivityLog $log, private ScriptReport $scripts) {}
 
     /** @return array<string, mixed> */
     public function page(Patient $patient, Centre $centre, string $name, StaffMember $me): array
@@ -60,6 +61,6 @@ final readonly class PatientStory
         $visits = Visit::query()->with(['person', 'service'])->whereIn('patient_id', $files)->whereIn('state', [VisitState::Done, VisitState::Missed])->orderByDesc('starts_at')->limit(self::MOST)->get()->toBase()
             ->map(fn (Visit $v): array => $this->lines->entry($v->id, 'visit', $this->lines->here($v->starts_at, $centre), $v->state === VisitState::Missed ? "{$v->service->name}, not there" : $v->service->name, by: $v->person->name, centre: $name));
 
-        return [...array_values($visits->all()), ...$this->lines->care($files, $centre, $name, self::MOST, signs: true), ...$this->notes->forTeam($patient, $centre, $name, $me)];
+        return [...array_values($visits->all()), ...$this->lines->care($files, $centre, $name, self::MOST, signs: true), ...$this->scripts->entries($files, $centre, $name), ...$this->notes->forTeam($patient, $centre, $name, $me)];
     }
 }

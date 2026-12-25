@@ -20,6 +20,7 @@
     "./share": "./src/share.ts",
     "./note": "./src/note.ts",
     "./room": "./src/room.ts",
+    "./script": "./src/script.ts",
     "./store.json": "./store.json"
   },
   "scripts": {

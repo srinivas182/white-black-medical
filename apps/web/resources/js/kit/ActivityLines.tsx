@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -124,6 +124,13 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
 };
 
 const bought: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'script.registered': { icon: ScrollText, area: 'setup', say: () => 'filled in the own registration for prescriptions' },
+    'script.signed': { icon: ScrollText, area: 'money', say: (d) => `wrote prescription ${d.number} for ${d.person}` },
+    'script.read': { icon: ScrollText, area: 'control', say: (d) => `opened a prescription of ${d.person}` },
+    'script.stopped': { icon: ScrollText, area: 'store', say: (d) => `stopped prescription ${d.number} of ${d.person}` },
+    'script.answered': { icon: ScrollText, area: 'day', say: (d) => `answered a pharmacy about prescription ${d.number}` },
+    'script.given': { icon: ScrollText, area: 'money', say: (d) => `gave medicine for prescription ${d.number}` },
+    'script.asked': { icon: ScrollText, area: 'day', say: (d) => `asked about prescription ${d.number}` },
     'online.opened': { icon: Video, area: 'control', say: (d) => `opened the online visit of ${d.person}` },
     'online.invited': { icon: Video, area: 'support', say: (d) => `sent the link for an online visit to ${d.person}` },
     'online.admitted': { icon: Video, area: 'money', say: (d) => `let ${d.person} into the online visit` },

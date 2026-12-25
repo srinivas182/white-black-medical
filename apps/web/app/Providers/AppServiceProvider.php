@@ -89,6 +89,8 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('room', fn (Request $request): Limit => Limit::perMinute(120)->by('room:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('call-notes', fn (Request $request): Limit => Limit::perMinute(200)->by('call:'.($request->user()?->getAuthIdentifier() ?? ($request->hasSession() ? $request->session()->getId() : $request->ip()))));
         RateLimiter::for('shop-photos', fn (Request $request): Limit => Limit::perHour(300)->by('shop-photos:'.$request->user()?->getAuthIdentifier()));
+        // A pharmacy without an account: by address, and each code has its own limit too, see PharmacyDoor.
+        RateLimiter::for('pharmacy', fn (Request $request): Limit => Limit::perMinute(app()->isProduction() ? 30 : 1000)->by('pharmacy:'.$request->ip()));
         RateLimiter::for('share', fn (Request $request): Limit => Limit::perHour(30)->by('share:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('help', fn (Request $request): Limit => Limit::perHour(40)->by('help:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));

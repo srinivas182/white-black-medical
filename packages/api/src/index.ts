@@ -1,3 +1,4 @@
+import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
@@ -32,13 +33,14 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
     /** What waits for this person under Safety. */ safety?: number;
+    /** Questions of pharmacies. */ asks?: number;
     /** Patients in the online waiting room. */ online?: number;
     /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[];
     hasPrices: boolean;
@@ -241,6 +243,17 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         stopMedicine: (id: string, who: string, stopped: boolean) => call<PassportPage>('POST', `/me/passport/records/${id}/stop`, { who, stopped }),
         removeRecord: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/records/${id}`, { who }),
         /** The form holds who, kind, title, day and picture. A photo on a slow line needs more time. */
+        /** Prescriptions, with the code for the pharmacy. */
+        myScripts: () => call<{ scripts: MyScript[] }>('GET', '/me/scripts'),
+        scripts: (centre: string) => call<ScriptsPage>('GET', `/centres/${centre}/scripts`),
+        script: (centre: string, id: string) => call<{ file: ScriptFile; mayWrite: boolean }>('GET', `/centres/${centre}/scripts/${id}`),
+        scriptForm: (centre: string, patient: string) => call<{ form: PrescribePage }>('GET', `/centres/${centre}/patients/${patient}/scripts/form`),
+        saveMyNumbers: (centre: string, me: Omit<Prescriber, 'name'>) => call<{ message: Message }>('PUT', `/centres/${centre}/scripts/me`, me),
+        checkScript: (centre: string, patient: string, asked: { items: { name: string; strength: string }[]; allergies: string; takes: string }) => call<{ warnings: ScriptWarning[]; checker: string | null }>('POST', `/centres/${centre}/patients/${patient}/scripts/check`, asked),
+        /** Signing asks an outside service, so it may take longer. */
+        signScript: (centre: string, patient: string, script: { items: ScriptItem[]; allergies: string; takes: string; address: string; way: 'service' | 'paper'; pin: string; reasons: Record<string, string>; key: string }) => call<{ signed: string | null; warnings: ScriptWarning[]; message: Message }>('POST', `/centres/${centre}/patients/${patient}/scripts`, script, 60_000),
+        stopScript: (centre: string, id: string, because: StopKey) => call<{ message: Message }>('POST', `/centres/${centre}/scripts/${id}/stop`, { because }),
+        answerPharmacy: (centre: string, question: string, words: string) => call<{ message: Message }>('POST', `/centres/${centre}/scripts/questions/${question}`, { words }),
         /** The online visit, on the side of the patient. */
         myRoom: (link: string, id: string) => call<{ room: MyRoom }>('GET', `/me/visits/${link}/${id}/online/now`),
         agreeOnline: (link: string, id: string, said: { version: number; agree: boolean; want: Want | ''; place: string; reach: string }) => call<{ room: MyRoom }>('POST', `/me/visits/${link}/${id}/online/agree`, said),

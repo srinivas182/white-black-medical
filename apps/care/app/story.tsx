@@ -5,7 +5,7 @@ import { farNow, findInStory, longestPart, noteParts, valuesInWords, type NoteBo
 import { byMonth, entryKinds, setsOf, type Entry, type EntryKind } from '@bwm/domain/passport';
 import { numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { Button, Card, Chips, Field, Panel, Screen, StoryLine, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
-import { BookHeart, CalendarDays, HeartPulse, NotebookPen, Square, SquareCheckBig, Stethoscope } from '@bwm/mobile/icons';
+import { BookHeart, CalendarDays, HeartPulse, NotebookPen, ScrollText, Square, SquareCheckBig, Stethoscope } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -87,7 +87,7 @@ function Under({ e, busy, turn }: { e: Entry; busy: boolean; turn: (open: boolea
 }
 
 function Open({ patient }: { patient: string }) {
-    const { place } = useWork();
+    const { place, home } = useWork();
     const { api, signOut } = useSession();
     const router = useRouter();
     const { data: page, message, busy, again } = useLoad((a) => a.story(place.id, patient), useRefused());
@@ -121,6 +121,7 @@ function Open({ patient }: { patient: string }) {
     return (
         <Screen under={place.name} title="Story and notes" message={told ?? message} busy={busy} again={again}>
             <Panel><T look="title">{p.name}</T><T>{p.age} years old, born {day(p.birthDate)}, file {p.number}</T>{!writing && <Button icon={NotebookPen} label={page.draft ? 'Go on with your note' : 'Write a note'} onPress={() => { setTold(null); setWriting(true); }} />}</Panel>
+            {!writing && home.can.prescribe && <Button quiet icon={ScrollText} label="Write a prescription" onPress={() => router.push({ pathname: '/script', params: { patient } })} />}
             {page.urgent && <Red>{page.urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'} {page.urgent.because}</Red>}
             {allergies.length > 0 && <Red>Allergies: {allergies.join('; ')}</Red>}
             {allergies.length === 0 && <View style={{ backgroundColor: '#fff1cf', borderRadius: 20, padding: 14 }}><T look="strong">Allergies are not known here. Ask before you give anything.</T></View>}
@@ -138,7 +139,7 @@ function Open({ patient }: { patient: string }) {
             <Field label="Find in the story" value={typed} onChangeText={setTyped} maxLength={60} placeholder="A word, a name or a centre" autoComplete="off" />
             {kinds.length > 1 && <Chips name="Show" options={{ all: 'All', ...Object.fromEntries(kinds.map((k) => [k, entryKinds[k]])) }} value={only} onChange={(k) => setOnly(k as EntryKind | 'all')} />}
             {lines.length === 0 && <T>{typed ? 'Nothing found. Try a shorter word.' : 'Nothing yet.'}</T>}
-            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}><Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
+            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}>{e.kind === 'script' && e.centre === home.centre.name && <Button quiet label="Open the prescription" onPress={() => router.push({ pathname: '/script', params: { id: e.id, patient } })} />}<Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
             <T look="mute">Laboratory results do not come in here yet. To correct a signed note, use the website. Everybody who opens this page is written down.</T>
             {file}
         </Screen>

@@ -3,14 +3,14 @@ import { findInStory } from '@bwm/domain/note';
 import { byMonth, entryKinds, paperKinds, setsOf, sourceOf, type Entry, type EntryKind, type PaperKind } from '@bwm/domain/passport';
 import { numberText, shownValues, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { router } from '@inertiajs/react';
-import { FileText, HeartPulse, NotebookPen, Search, Pill as PillIcon, Stethoscope, Syringe, Trash2, X, type LucideIcon } from 'lucide-react';
+import { FileText, HeartPulse, NotebookPen, Search, Pill as PillIcon, ScrollText, Stethoscope, Syringe, Trash2, X, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ChartCard, LineChart } from './charts';
 import { day } from './money';
 import { Button, Card, IconBox, Pill } from './ui';
 
 /** The passport, for the patient and for a doctor who has a yes. Only the patient gets buttons that change something. */
-const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], note: ['day', NotebookPen], medicine: ['money', PillIcon], paper: ['control', FileText] };
+const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], note: ['day', NotebookPen], medicine: ['money', PillIcon], script: ['money', ScrollText], paper: ['control', FileText] };
 export const chip = (on: boolean) => `inline-flex min-h-11 items-center rounded-full border-2 px-4 font-semibold ${on ? 'border-k bg-k text-white' : 'border-line hover:border-k-light'}`;
 const when = (at: string) => (at.length > 10 ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : day(at));
 
@@ -37,6 +37,7 @@ function Line({ e, who, paperAt, actions }: { e: Entry; who?: string; paperAt: s
     if (e.kind === 'visit' && e.text) more = <p className="mt-1">{who ? 'You' : 'The patient'} told the doctor: {e.text}</p>;
     if (e.kind === 'note') more = e.note?.locked ? <p className="mt-1">A private note. Only {e.by} can read it.</p> : <Parts parts={e.parts ?? []} />;
     if (e.kind === 'medicine') more = <p className="mt-1">{[e.text, e.ended ? `Stopped on ${day(e.ended)}` : who ? 'You take it now' : 'Taken now'].filter(Boolean).join('. ')}</p>;
+    if (e.kind === 'script') more = <p className="mt-1 break-words">{e.text}.{e.ended && ` Stopped on ${day(e.ended)}.`}</p>;
     return (
         <li data-area={area} className="flex gap-3 rounded-2xl border-[1.5px] border-line p-3.5">
             <IconBox icon={icon} />

@@ -156,5 +156,66 @@
         ]
       }
     ]
+  },
+  {
+    "kind": "sign",
+    "title": "Signature for prescriptions",
+    "what": "The accredited electronic signature that the law asks for. Without it doctors print and sign by hand, which is legal too.",
+    "services": [
+      {
+        "key": "csc",
+        "title": "Service with the CSC standard",
+        "fields": [
+          {
+            "key": "url",
+            "label": "Address of the service, begins with https://",
+            "secret": false
+          },
+          {
+            "key": "client_id",
+            "label": "Client ID",
+            "secret": false
+          },
+          {
+            "key": "client_secret",
+            "label": "Client secret",
+            "secret": true
+          },
+          {
+            "key": "accreditation",
+            "label": "Accreditation number in South Africa. Ask the service for it",
+            "secret": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "medicines",
+    "title": "Medicine warnings",
+    "what": "Checks a prescription for allergies and medicines that do not go together, with licensed data. It gets no name of the patient. Without it we only compare words.",
+    "services": [
+      {
+        "key": "cds",
+        "title": "Service with the CDS Hooks standard",
+        "fields": [
+          {
+            "key": "url",
+            "label": "Address of the service, begins with https://",
+            "secret": false
+          },
+          {
+            "key": "service",
+            "label": "Name of the check at the service",
+            "secret": false
+          },
+          {
+            "key": "token",
+            "label": "Token",
+            "secret": true
+          }
+        ]
+      }
+    ]
   }
 ]

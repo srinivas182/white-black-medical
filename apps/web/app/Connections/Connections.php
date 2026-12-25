@@ -34,7 +34,13 @@ final readonly class Connections
     /** Calls go only through a service that has passed its test. */
     public function forCalls(): ?Connection
     {
-        $found = $this->ready('call');
+        return $this->proven('call');
+    }
+
+    /** Signatures and medicine warnings too: a service that only seems to work is worse than none. */
+    public function proven(string $kind): ?Connection
+    {
+        $found = $this->ready($kind);
 
         return $found?->test_ok === true ? $found : null;
     }
@@ -98,9 +104,11 @@ final readonly class Connections
     public function test(Connection $connection, ?Letter $letter): bool
     {
         try {
-            // For payments and calls only a question to the service. No money moves, and nobody is called.
+            // Without a letter it is only a question to the service. No money moves, and nobody is called.
             match (true) {
                 $connection->kind === 'call' => $this->catalogue->calls($connection->service)->test($connection->keys),
+                $connection->kind === 'sign' => $this->catalogue->signatures($connection->service)->test($connection->keys),
+                $connection->kind === 'medicines' => $this->catalogue->checks($connection->service)->test($connection->keys),
                 $letter === null => $this->catalogue->payments($connection->service)->test($connection->keys),
                 default => $this->catalogue->service($connection->service)->send($connection->keys, $letter),
             };

@@ -51,7 +51,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     return (
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
-            <nav aria-label="Main menu" style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
+            <nav aria-label="Main menu" style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
                 <div className={`mb-4 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
                 {menu.map((m) => (
                     <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={m.label} title={closed ? m.label : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
@@ -68,9 +68,9 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                 </div>
             </nav>
 
-            <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 outline-none lg:px-8 lg:pt-6 lg:pb-28">
+            <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 print:p-0 outline-none lg:px-8 lg:pt-6 lg:pb-28">
                 {look?.logo && <p className="mb-2.5 flex items-center gap-2.5 font-semibold lg:hidden"><OwnLogo logo={look.logo} className="h-9 max-w-28 !p-0" /><span className="min-w-0 break-words">{brand}</span></p>}
-                <header className="mb-4 flex items-center gap-2.5">
+                <header className="mb-4 flex items-center gap-2.5 print:hidden">
                     <h1 className="min-w-0 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="mb-0.5 block font-sans text-base font-normal text-mute">{place && <span className="max-lg:hidden">{place}, </span>}{under}</span>{title}</h1>
                     <Link href={elsewhere} aria-label={change} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f1f4fa] lg:hidden"><ArrowLeftRight size={21} aria-hidden /></Link>
                     <button type="button" aria-pressed={large} aria-label="Larger text" onClick={toggleText} className={`grid size-11 shrink-0 place-items-center rounded-full ${large ? 'bg-k text-white' : 'bg-[#f1f4fa]'}`}><ALargeSmall size={24} aria-hidden /></button>
@@ -85,7 +85,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                     {hidden.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{m.label}</button>)}
                 </nav>
             </dialog>
-            <nav aria-label="Main menu" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+            <nav aria-label="Main menu" className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
                 {shown.map((m) => (
                     <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => open(m.key)} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
                         <span className={`relative grid h-8 w-12 place-items-center rounded-xl ${m.key === at ? 'bg-k text-white' : 'text-k'}`}><m.icon size={22} aria-hidden />{!!m.count && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-xs text-white">{m.count}</span>}</span>
@@ -98,7 +98,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                     </button>
                 )}
             </nav>
-            <AskMe help={help} askAt={askAt} />
+            <div className="print:hidden"><AskMe help={help} askAt={askAt} /></div>
         </div>
     );
 }

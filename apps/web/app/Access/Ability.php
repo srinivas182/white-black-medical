@@ -30,6 +30,9 @@ enum Ability
     /** The story of a patient with the notes. */
     case ReadNotes;
     case WriteNotes;
+    case SeeScripts;
+    /** Writes and signs prescriptions. Nurses with a permit and dentists come later: the law gives each own limits. */
+    case Prescribe;
     case SeeOnline;
     /** Opens the room of an online visit: chat, photos and call. */
     case HoldOnline;
@@ -87,7 +90,8 @@ enum Ability
             // What a patient wrote about medicines and allergies is for the people who give care.
             self::ReadVisitForms, self::GiveCare => self::CARE,
             // A community health worker sees vitals and treatment, not what a doctor or counsellor thinks.
-            self::ReadNotes, self::WriteNotes, self::HoldOnline => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::Prescribe => ['doctor-and-solo-gp'],
+            self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],

@@ -201,6 +201,19 @@
         "question": "I lost my phone",
         "answer": "Ask the owner to tap Stop access next to your name. When you have a new phone with your number, they let you back in.",
         "words": "stolen second step code"
+      },
+      {
+        "question": "How do I write a prescription?",
+        "answer": "Open the patient, then Story and notes, and tap Prescription. The first time you fill in your number at the HPCSA. In an online visit the button stands next to the call.",
+        "words": "script medicine tablet repeat hpcsa registration",
+        "web": "/centre/scripts",
+        "app": "/scripts"
+      },
+      {
+        "question": "Is an electronic prescription legal?",
+        "answer": "Only with an advanced electronic signature of an accredited service. The owner connects one in Settings. Without it, print the prescription and sign with your pen.",
+        "words": "aes signature law pharmacy",
+        "web": "/centre/settings"
       }
     ],
     "vendor": [
@@ -339,6 +352,13 @@
         "question": "Do I pay for this app?",
         "answer": "No. The app is free for you. You pay your centre for your care, as before.",
         "words": "cost price money"
+      },
+      {
+        "question": "How do I collect my medicine?",
+        "answer": "Open your health passport and tap My prescriptions. Show the code at any pharmacy and tell the birth date. If it says so, bring the signed paper too.",
+        "words": "prescription pharmacy code repeat tablets",
+        "web": "/me/scripts",
+        "app": "/scripts"
       }
     ],
     "hq": [
