@@ -8,7 +8,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 |---|---|---|
 | 1 | Online visits: waiting room, consent, video, voice, chat with photos | **Done** |
 | 2 | Prescriptions: signature, allergy and clash warnings, page for the pharmacy | **Done** |
-| 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | Planned |
+| 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | Next |
 | 4 | Safe updates: a few centres first, automatic go-back, health checks | Planned |
 
 **Finished when** a call works on a slow line, by voice at least. **From others:** contract for the call service, accredited signature service, licensed medicine data.
@@ -130,7 +130,7 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | Leader | What they do | Compared with us |
 |---|---|---|
 | EMGuidance Script, South Africa | [Warnings in real time, usual doses filled in, accredited signature, ID check at Home Affairs, under 60 seconds](https://www.cliniko.com/connected-apps/emguidance-script/) | **Ahead: it works today with real data and a real signature.** We have the questions of the pharmacist, the reasons for a warning and the file in one |
-| Healthbridge with Dis-Chem, South Africa | [Straight to a Dis-Chem, free, Schedule 6 too](https://healthbridge.co.za/seamless-prescribing-with-healthbridge-dis-chem/) | Ahead: real signature, straight into the pharmacy. Ours goes to any pharmacy. It also [sells companies a place on top of the list](https://healthbridge.co.za/?p=13231): we never will |
+| Healthbridge with Dis-Chem, South Africa | [Straight to a Dis-Chem, free, Schedule 6 too](https://healthbridge.co.za/seamless-prescribing-with-healthbridge-dis-chem/) | Ahead: real signature, straight into the pharmacy. Ours goes to any pharmacy. It also [sells companies a place on top of the list](https://healthbridge.co.za/?p=13231): we recommend never to do that |
 | CGM ICANSCRIPT, South Africa | [Any schedule, medical aid lists, free delivery](https://www.cgm.com/zaf_en/products/i-can-script.html) | Ahead: prices, lists and delivery |
 | NHS England | [A paper with a barcode for any pharmacy](https://cpe.org.uk/digital-and-technology/eps/eps-tokens/). [Cannot be cancelled once a pharmacy has it](https://cpe.org.uk/digital-and-technology/eps/cancellation-of-electronic-prescriptions/) | Ahead: every pharmacy is connected. Ours can be stopped until the last tablet is given |
 
