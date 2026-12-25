@@ -255,6 +255,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 249 | Somebody waits here in an emergency | "Not for an emergency, call" on each page, and the phone of who asks | Partly: people have to read it |
 | 250 | An interpreter hears more than the patient wants | Yes first, then the link. Both sides send out at once, also out of the call service | Built, tested |
 | 251 | A child or a neighbour translates | 18 or older has to be ticked by who asks and by who translates | Partly: nobody sees a birth date |
-| 252 | An interpreter records the call | A promise before, only the voice, no name of the patient | Partly: nobody can prevent it |
+| 252 | An interpreter records the call | A promise before, no name of the patient, only the voice: the service does not send pictures to an interpreter | Partly: nobody can prevent it |
 | 253 | Phone numbers of outsiders stay forever | Deleted after 90 days, each night | Built, tested |
 | 254 | One screen in a building uses up the tries of all others there | Each page counts for itself | Built, tested |

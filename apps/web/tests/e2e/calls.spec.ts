@@ -217,6 +217,8 @@ test('the same call through a real LiveKit server, locked from end to end', asyn
     await hears(desk);
     const third = await interpreter(desk, page, browser, centre);
     await moves(desk, /^Picture of Zanele Dube/);
+    // The interpreter hears both and sees nobody.
+    expect(await third.evaluate(() => [...document.querySelectorAll('video')].filter((v) => v.videoWidth > 0).length)).toBe(0);
     await desk.getByRole('button', { name: 'Interpreter goes out' }).click();
     await expect(third.getByText('The call has ended.')).toBeVisible({ timeout: 15_000 });
     await hears(desk);

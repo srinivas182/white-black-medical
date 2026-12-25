@@ -28,7 +28,7 @@ export const connect: Connect = async (ticket, voice, picture, on) => {
     const clear = (kind: 'audio' | 'video') => theirs.getTracks().filter((t) => t.kind === kind).forEach((t) => theirs.removeTrack(t));
     const pictures = () => [...room.remoteParticipants.values()].flatMap((p) => [...p.trackPublications.values()]).filter((p) => p.kind === Track.Kind.Video) as RemoteTrackPublication[];
 
-    room.on(RoomEvent.TrackSubscribed, (t, _, who) => { if (second(who)) { third.getTracks().forEach((x) => third.removeTrack(x)); if (t.kind === Track.Kind.Audio) third.addTrack(t.mediaStreamTrack); voices(); return; } clear(t.kind as 'audio' | 'video'); theirs.addTrack(t.mediaStreamTrack); tell(); })
+    room.on(RoomEvent.TrackSubscribed, (t, _, who) => { if (second(who)) { if (t.kind !== Track.Kind.Audio) return; third.getTracks().forEach((x) => third.removeTrack(x)); third.addTrack(t.mediaStreamTrack); voices(); return; } clear(t.kind as 'audio' | 'video'); theirs.addTrack(t.mediaStreamTrack); tell(); })
         .on(RoomEvent.TrackUnsubscribed, (t, _, who) => { if (second(who)) { third.removeTrack(t.mediaStreamTrack); voices(); return; } theirs.removeTrack(t.mediaStreamTrack); tell(); })
         .on(RoomEvent.TrackPublished, (p) => { if (spare && p.kind === Track.Kind.Video) p.setSubscribed(false); })
         .on(RoomEvent.ParticipantConnected, () => on.other(main()))
@@ -42,7 +42,9 @@ export const connect: Connect = async (ticket, voice, picture, on) => {
         await keyProvider.setKey(ticket.key);
         await room.setE2EEEnabled(true);
         await room.connect(ticket.url, ticket.token);
-        await room.localParticipant.publishTrack(voice, { source: Track.Source.Microphone });
+        const spoken = await room.localParticipant.publishTrack(voice, { source: Track.Source.Microphone });
+        // An interpreter hears and does not see. The service itself keeps the picture back, not only the page of the interpreter.
+        if (ticket.side !== 'interpreter') room.localParticipant.setTrackSubscriptionPermissions(false, [{ participantIdentity: ticket.side === 'staff' ? 'patient' : 'staff', allowAll: true }, { participantIdentity: 'interpreter', allowedTrackSids: [spoken.trackSid] }]);
         if (picture) { await room.localParticipant.publishTrack(picture, { source: Track.Source.Camera }); sent = picture; }
     } catch (e) {
         window.clearInterval(timer);
