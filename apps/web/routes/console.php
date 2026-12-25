@@ -13,5 +13,6 @@ Schedule::command('licences:remind')->dailyAt('09:00')->timezone('Africa/Johanne
 Schedule::command('invoices:remind')->dailyAt('09:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('orders:watch')->hourly()->between('08:00', '18:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('orders:move')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('updates:watch')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('backup:make')->dailyAt('01:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('safety:watch')->dailyAt('08:30')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();

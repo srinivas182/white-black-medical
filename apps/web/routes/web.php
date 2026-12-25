@@ -28,6 +28,7 @@ use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TextsController;
+use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StoreController as HqStore;
+use App\Http\Controllers\Hq\UpdatesController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
@@ -69,6 +71,7 @@ use App\Http\Controllers\Vendor\RecallsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ShopController;
 use App\Http\Middleware\CallPage;
+use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterHq;
@@ -200,7 +203,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
         Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->whereUuid(['patient', 'paper']);
 
-        Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
+        Route::middleware([CountForUpdates::class, EnterCentre::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
@@ -263,6 +266,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/patients/{patient}/check', [OnlineBookingController::class, 'check'])->whereUuid('patient');
             Route::post('/patients/{patient}/code', [OnlineBookingController::class, 'code'])->whereUuid('patient')->middleware('throttle:30,1');
             Route::delete('/patients/{patient}/app', [OnlineBookingController::class, 'endApp'])->whereUuid('patient');
+            Route::get('/diary/paper', [DiaryController::class, 'paper'])->name('diary.paper');
             Route::get('/diary/plan', [DiaryController::class, 'plan'])->name('diary.plan');
             Route::put('/diary/plan/{member}', [DiaryController::class, 'hours'])->whereUuid('member');
             Route::post('/diary/plan/{member}/away', [DiaryController::class, 'away'])->whereUuid('member');
@@ -360,6 +364,8 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/settings/connections/{kind}', [CentreSettings::class, 'save'])->whereAlpha('kind');
             Route::post('/settings/connections/{kind}/test', [CentreSettings::class, 'test'])->whereAlpha('kind')->middleware('throttle:10,60');
             Route::post('/settings/connections/{kind}/turn', [CentreSettings::class, 'turn'])->whereAlpha('kind');
+            Route::put('/settings/news', [CentreSettings::class, 'news']);
+            Route::post('/updates/{update}', VoiceController::class)->where('update', '[a-z-]+')->middleware('throttle:20,1');
             Route::get('/settings/look', [LookController::class, 'index'])->name('look');
             Route::put('/settings/look', [LookController::class, 'update']);
             Route::post('/settings/look/logo', [LookController::class, 'logo'])->middleware('throttle:20,1');
@@ -497,6 +503,16 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/safety', [HqSafety::class, 'index'])->name('safety');
             Route::post('/safety', [HqSafety::class, 'tell'])->middleware('throttle:10,1');
             Route::post('/safety/recall', [HqSafety::class, 'recall'])->middleware('throttle:10,1');
+            Route::get('/updates', [UpdatesController::class, 'index'])->name('updates');
+            Route::post('/updates/check', [UpdatesController::class, 'check'])->middleware('throttle:10,1');
+            Route::where(['update' => '[a-z-]+'])->prefix('/updates/{update}')->group(function (): void {
+                Route::get('/', [UpdatesController::class, 'show'])->name('update');
+                Route::post('/start', [UpdatesController::class, 'start']);
+                Route::post('/next', [UpdatesController::class, 'next']);
+                Route::post('/pause', [UpdatesController::class, 'pause']);
+                Route::post('/go-on', [UpdatesController::class, 'goOn']);
+                Route::post('/back', [UpdatesController::class, 'back']);
+            });
             Route::get('/late', [LateOrdersController::class, 'index'])->name('late');
             Route::whereUuid('order')->prefix('/late/{order}')->group(function (): void {
                 Route::get('/', [LateOrdersController::class, 'show'])->name('late.order');

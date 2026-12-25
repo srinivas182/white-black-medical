@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -83,6 +83,8 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'safe.seen': { icon: Landmark, area: 'support', say: (d) => `found the deposit of ${d.amount} on the bank statement` },
     'drawer.agreed': { icon: Vault, area: 'support', say: (d) => `said yes to the drawer of ${d.person}, ${d.difference}` },
     'drawer.again': { icon: Vault, area: 'store', say: (d) => `sent the drawer of ${d.person} back: ${d.why}` },
+    'diary.paper': { icon: Printer, area: 'day', say: (d) => `printed the visits of ${d.day}` },
+    'news.pace': { icon: Rocket, area: 'money', say: (d) => ({ first: 'wants new functions early', last: 'wants new functions as one of the last' })[d.pace ?? ''] ?? 'wants new functions with most others' },
     'diary.hours': { icon: Clock, area: 'control', say: (d) => `set the working hours of ${d.person}` },
     'diary.away': { icon: CalendarX, area: 'day', say: (d) => `noted ${d.person} away from ${d.from} to ${d.to}` },
     'diary.back': { icon: CalendarCheck, area: 'money', say: (d) => `took back days away of ${d.person}` },

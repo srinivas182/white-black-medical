@@ -9,7 +9,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 | 1 | Online visits: waiting room, consent, video, voice, chat with photos | **Done** |
 | 2 | Prescriptions: signature, allergy and clash warnings, page for the pharmacy | **Done** |
 | 3 | Branches and orders: accept in time, stock by batch, HQ moves late orders | **Done** |
-| 4 | Safe updates: a few centres first, automatic go-back, health checks | Next |
+| 4 | Safe updates: a few centres first, automatic go-back, health checks | **Done** |
 
 **Finished when** a call works on a slow line, by voice at least. **From others:** contract for the call service, accredited signature service, licensed medicine data.
 
@@ -144,7 +144,7 @@ Read on 25 December 2026. **A lawyer has to check our reading**, also whether th
 | When goods do not come on the agreed day, the buyer may take them, agree on a new day, or cancel | Consumer Protection Act, section 19, as used by [the Goods and Services Ombud](https://www.saflii.org/za/cases/ZACGSO/2021/9.pdf) and [the Consumer Tribunal](https://www.saflii.org/za/cases/ZACONAF/2024/9.html) |
 | Nobody may take money for goods that he cannot expect to deliver. Another supplier with goods like it may be offered, and the buyer may say no | [Section 47](https://www.acts.co.za/consumer-protection/47_over_selling_and_over_booking) |
 | Batch and end date of medicines have to be followed through the supply chain: imported ones from 1 October 2027, local ones from 1 October 2029 | [SAHPRA, traceability](https://www.sahpra.org.za/wp-content/uploads/2025/10/HPA16-202526-Industry-Comms-for-Traceability-Guideline-publication.pdf) |
-| Who sells medical devices must be able to call a batch back | [SAHPRA, recalls](https://sahpra.org.za/wp-content/uploads/2025/01/8.04_Recalls_Vigilance_Medical_Devices_IVDs_Nov19_v3.pdf) |
+| Who sells medical devices must be able to call a batch back | [SAHPRA, recalls, 2019](https://sahpra.org.za/wp-content/uploads/2025/01/8.04_Recalls_Vigilance_Medical_Devices_IVDs_Nov19_v3.pdf). Corrected in part 4: SAHPRA says that [SAHPGL-MD-03 of December 2024](https://sahpra.org.za/medical-devices-and-in-vitro-diagnostics-guidelines) replaces it for reports of harm. The lawyer has to read the new one |
 
 ## Choices in part 3
 | Question | Chosen | Also possible |
@@ -192,3 +192,54 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 | Amazon Business | [Explains orders for goods that are not there now](https://business.amazon.com/en/blog/backorder) | Far ahead in size and speed. We say plainly who owes which money |
 
 **Our score, own judgement, minimum 9:** moving inside a vendor 9, late orders for HQ 9, offer to the centre and money 9, book of the shelf 9, look 9. **Below our minimum:** choosing by distance **5** (town names only), entering goods **6** (typed, no scanner, no list), whole store **7** (was 6), many orders at one time **not measured**.
+
+## Choices in part 4
+The long version is in [decision 0004](../decisions/0004-safe-updates.md).
+
+| Question | Chosen | Also possible |
+|---|---|---|
+| What is a wave when 1,000 centres share one program | Two layers. The **program** goes from cell to cell. A **new function** goes from centre to centre, with a switch | Only cells: then the first test is 1,000 centres at once |
+| Who goes first | Centres that said yes, 1 to 10, chosen by HQ | By chance: a practice is surprised in the middle of a day |
+| Who goes last | A centre can ask for it, for example a hospital | Everybody the same |
+| The waves | First centres, 10%, 50%, all. Each time other centres go early | Smaller steps: slower, and no more is seen |
+| Who says "go on" | A person, after a day, 200 pages and good numbers | The computer: it does not know that tomorrow is a holiday |
+| Who says "go back" | Everybody of HQ who may, and the computer by itself | Only a person: errors at night |
+| What is bad | 5 errors or more, 2 points more and twice as many as in centres without it | One error: chance takes everything back |
+| Two centres say that something is wrong | Pause, and a person looks. Numbers do not see a wrong word on a paper | Go back: one misunderstanding stops all |
+| Something is taken back | From the next page on. The centre reads it on My day | In silence |
+| The tables | Only add. Remove in a later release. CI runs the tests of the **old** program on the new tables | Undo the tables: loses what was typed since |
+
+## Part 4
+**HQ (super admin):** new page "Updates". For each new function: who has it, the waves, errors with it and without it, which page broke, what centres say, what happened. Start, give it to more, pause, take it back. Below: the program of this cell, with nine checks.
+
+**Centre:** a card "New" on My day: try it, it works, something is wrong. Under Settings the owner chooses: early, with most others, or as one of the last.
+
+**The first function that goes this way: the day on paper.** Print who comes, with times and phone numbers, for when the power or the internet is off. One list per person, room to write, and lines for people without a booking. It is off until HQ starts it.
+
+**The program:** `release:check before` (backup of the night, a backup was put back, the old program can live with the new tables) and `release:check after` (database, tables, no centre reads another, memory, papers, keys, timer, workers, page to sign in). `deploy/update-cells.mjs` asks both, goes from cell to cell, and puts the old version back.
+
+**Database:** updates, update_counts (numbers per hour), update_errors (name of a page, never an address), update_voices, update_events and releases (only added to), centres.news_pace.
+
+**API v1, added:** `new` and `news` at home of a centre. **Scheduler:** `updates:watch`, each minute.
+
+**Limits:** the numbers see errors and slow pages, not a wrong sum or a wrong word. In the phone apps a function can be hidden, but new code of an app comes through the app stores or Expo. The page of HQ knows only its own cell, a second one comes in sprint 13. One super admin can start an update alone. Repairs of security holes do not wait for waves. The day on paper is on the website, not in the care app.
+
+**Not proven:** **no real server has been updated yet: there is no hosting account.** The part that speaks to the hosting (`tool`) is not written, our test plays it. The limits for errors are our choice and were not measured with real use. No centre has used it.
+
+## Leaders and rules, part 4
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Amazon Web Services | [Waves along the borders of a failure, a rest after each step, stop when the health is bad](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html). [One cell at a time](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-deployment.html) | **Far ahead: they do it every day.** We follow the same order |
+| LaunchDarkly | [Compares with and without, goes back by itself](https://launchdarkly.com/docs/home/releases/regression-detection), in [the plans for enterprises](https://launchdarkly.com/docs/home/releases/managing-guarded-rollouts) | Ahead: real statistics, many measures. Ours is a simple rule that a person can read, needs no other company, and hears the voice of the centre |
+| athenahealth | [Three big releases a year for all](https://www.athenahealth.com/resources/blog/athenaone-summer-2025-update). [Chosen groups try functions first](https://www.athenahealth.com/resources/case-studies/privia-health-technology-innovation) | Ahead: hundreds of functions tried with doctors. With us each practice, also a small one, can ask to be first or last |
+| Epic | [New version every three months](https://www.beckershospitalreview.com/healthcare-information-technology/innovation/34-new-epic-features-coming-and-when/). [Hospitals choose when, some are two versions behind](https://www.beckershospitalreview.com/healthcare-information-technology/innovation/health-systems-rethink-ehr-upgrades-amid-ai-shift/) | Ahead: hospitals test for weeks. We have nobody on an old version, so there is less to look after |
+| Healthbridge Nova, South Africa | [Automatic updates](https://healthbridge.co.za/?p=11325) | We found nothing public about waves or going back |
+
+**Rule:** a law firm writes that [significant changes of a medical device have to be told to SAHPRA](https://www.ensafrica.com/news/detail/11122/2025-recap-innovation-ai-and-evolving-complia). So an update that changes care asks for a tick before it starts. Whether our program is a medical device: a lawyer has to say.
+
+**Our score, own judgement, minimum 9:** switch per centre and waves 9, going back by itself 9, page for HQ 9, voice of the centre 9, day on paper 9, going back with the tables 9 (proven in CI). **Below our minimum:** update of the program from cell to cell **5** (order and going back are tested with a made-up hosting, never on real servers), measuring **7** (errors and slow pages only).
+
+## Sprint 7 as a whole
+All four parts are built. "Finished when a call works on a slow line" is proven only in our tests, not on real phones. Open from others: contract for the call service, accredited signature service, licensed medicine data, a lawyer, a hosting account.

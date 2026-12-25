@@ -30,6 +30,7 @@ use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\SharedPassportController;
+use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStepOnPhone;
@@ -112,7 +113,7 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/papers/{paper}', [SharedPassportController::class, 'paperInApp']);
         });
 
-        Route::middleware([RequireSecondStepOnPhone::class, EnterCentreByAddress::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
+        Route::middleware([CountForUpdates::class, RequireSecondStepOnPhone::class, EnterCentreByAddress::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
             Route::get('/home', [CentreController::class, 'home'])->name('home');
             Route::get('/prices', [CentreController::class, 'prices'])->name('prices');

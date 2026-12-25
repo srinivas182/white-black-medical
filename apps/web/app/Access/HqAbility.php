@@ -18,13 +18,15 @@ enum HqAbility
     case MoveOrders;
     case HandleHelp;
     case HandleSafety;
+    /** New functions go to a few centres first. */
+    case HandleUpdates;
 
     public function allowed(string $role): bool
     {
         return in_array($role, match ($this) {
             self::OpenCentres => ['hq-super-admin', 'hq-onboarding-and-training'],
             self::ManageSettings, self::SetWarningLevels => ['hq-super-admin'],
-            self::SetPackages => ['hq-super-admin'],
+            self::SetPackages, self::HandleUpdates => ['hq-super-admin'],
             self::HandleInvoices => ['hq-super-admin', 'hq-finance'],
             self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
             self::HandleSafety => ['hq-super-admin', 'hq-compliance-and-privacy'],

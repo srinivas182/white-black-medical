@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "atOnce": 3, "firstLeast": 1, "firstMost": 10, "waves": [10, 50, 100],
+    "restHours": 24, "enoughPages": 200,
+    "badErrors": 5, "badPoints": 2, "badTimes": 2,
+    "slowMs": 3000, "slowPages": 20, "slowPoints": 10,
+    "voiceCentres": 2
+  },
+  "updates": [
+    {
+      "key": "day-list", "title": "The day on paper", "since": "2027.1", "care": false, "where": "/centre/diary/paper", "for": "diary",
+      "words": "Print who comes today, with times and phone numbers. For when the power or the internet is off.",
+      "back": "The button in the diary goes away. The page only reads, so nothing is lost."
+    }
+  ]
+}

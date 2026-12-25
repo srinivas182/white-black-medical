@@ -57,6 +57,16 @@ final readonly class DiaryReport
         ];
     }
 
+    /** @return list<array<string, mixed>> The visits of one day as they are planned, with the phone number to call */
+    public function paper(Centre $centre, string $day): array
+    {
+        $zone = Country::of($centre->country)->timezone;
+        $from = Carbon::parse($day, $zone)->startOfDay();
+
+        return array_values(Visit::query()->with(self::WITH)->where('starts_at', '>=', $from)->where('starts_at', '<', $from->copy()->addDay())->where('state', '<>', VisitState::Cancelled->value)->orderBy('starts_at')->get()
+            ->map(fn (Visit $v): array => [...$this->line($v, $zone), 'phone' => $v->patient->phone, 'number' => $v->patient->file_number])->all());
+    }
+
     /** @return array<string, mixed> */
     public function line(Visit $v, string $zone): array
     {
