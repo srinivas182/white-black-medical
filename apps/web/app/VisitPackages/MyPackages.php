@@ -38,6 +38,12 @@ final readonly class MyPackages
         return ['mine' => $mine, 'offers' => $offers];
     }
 
+    /** Is there something to show? Most centres sell nothing ahead. */
+    public function any(Account $account): bool
+    {
+        return array_any($this->mine($account), fn (CareLink $link): bool => $this->files->inside($link, fn (Centre $centre, CareLink $link): bool => PatientPackage::query()->where('patient_id', $link->patient_id)->exists() || ($this->desk->sells($centre) && PackageOffer::query()->where('open', true)->exists())) === true);
+    }
+
     /** @return ?string The page to pay on. Null: this centre has no online payment, so the patient pays at the desk. */
     public function buy(Account $account, string $linkId, string $offerId, int $expected, string $key): ?string
     {

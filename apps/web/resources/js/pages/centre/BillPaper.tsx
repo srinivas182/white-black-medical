@@ -36,7 +36,7 @@ export default function BillPaper({ bill: b, look }: { bill: BillFile; look: Own
                 {d.vatNumber && <><dt>Without VAT</dt><dd className="text-right">{money(b.total - b.vat)}</dd><dt>VAT</dt><dd className="text-right">{money(b.vat)}</dd></>}
                 <dt className="font-head text-xl font-bold">Total</dt><dd className="num text-right text-xl">{money(b.total)}</dd>
                 {!b.corrects && b.payments.map((p) => <div key={p.id} className="contents"><dt>{p.undoes ? 'Undone, ' : ''}{payWays[p.way]}, {day(p.day)}<span className="block text-mute">Receipt {p.number}</span></dt><dd className="text-right">{money(-p.amount)}</dd></div>)}
-                {b.creditNote && <><dt>Credit note {b.creditNote.number}</dt><dd className="text-right">{money(-b.total)}</dd></>}
+                {b.creditNote && <><dt>Credit note {b.creditNote.number}</dt><dd className="text-right">{money(-b.creditNote.amount)}</dd></>}
                 {!b.corrects && <><dt className="font-bold">{b.open < 0 ? 'To give back' : 'Still to pay'}</dt><dd className="text-right font-bold">{money(Math.abs(b.open))}</dd></>}
             </dl>
             {b.corrects && <p className="mt-5">Reason: {d.reason}</p>}

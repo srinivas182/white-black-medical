@@ -5,6 +5,7 @@ import { ink } from '@bwm/design';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
+import { rands } from '../rands';
 import { Call, Emergency } from '../parts';
 import { addPhoto, takePhoto, type Photo } from '../photo';
 
@@ -13,7 +14,6 @@ export default function Online() {
     return <Room key={id} link={link} id={id} />;
 }
 
-const rands = (cents: number) => `R${(cents / 100).toLocaleString('en-ZA', { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
 
 function Room({ link, id }: { link: string; id: string }) {
     const router = useRouter();
@@ -53,8 +53,8 @@ function Room({ link, id }: { link: string; id: string }) {
             {room.state !== 'over' && <Emergency numbers={room.emergency} />}
             <Panel area={room.state === 'open' ? 'money' : undefined}><T look="title">{head[room.state][0]}</T><T>{head[room.state][1]}</T>{talks && <Button icon={PhoneCall} area="money" label={room.want === 'video' ? 'Start the video' : 'Start talking'} busy={working} onPress={talk} />}</Panel>
             {asks && <>
-                <Card title="Before you begin">{consentPoints.map((p) => <View key={p.title} accessible><T look="strong">{p.title}</T><T>{p.text}</T></View>)}{room.price !== null && <T look="strong">{`Price today: ${rands(room.price)}. You pay the centre, not us.`}</T>}</Card>
-                <Chips name="How do you want to talk?" options={Object.fromEntries((Object.keys(wants) as Want[]).map((w) => [w, wants[w].title]))} value={t.want} error={errors.want} onChange={(w) => { setT({ ...t, want: w as Want }); fixed('want'); }} />
+                <Card title="Before you begin">{consentPoints.map((p) => <View key={p.title} accessible><T look="strong">{p.title}</T><T>{p.text}</T></View>)}{room.paidAhead ? <T look="strong">{`You have paid ahead. This visit comes off ${room.paidAhead}.`}</T> : room.price !== null && <T look="strong">{`Price today: ${rands(room.price)}. You pay the centre, not us.`}</T>}</Card>
+                <Chips name="How do you want to talk?" options={Object.fromEntries(room.ways.map((w) => [w, wants[w].title]))} value={t.want} error={errors.want} onChange={(w) => { setT({ ...t, want: w as Want }); fixed('want'); }} />
                 {t.want !== '' && <T look="mute">{wants[t.want].note}. You can always write and send photos too.</T>}
                 <Field label="Where are you now? Street and town" value={t.place} onChangeText={(place) => { setT({ ...t, place }); fixed('place'); }} error={errors.place} maxLength={200} placeholder="So we can send help, if you need it" />
                 <Field label="Another phone near you, if you want" value={t.reach} onChangeText={(reach) => { setT({ ...t, reach }); fixed('reach'); }} error={errors.reach} keyboardType="phone-pad" maxLength={30} />

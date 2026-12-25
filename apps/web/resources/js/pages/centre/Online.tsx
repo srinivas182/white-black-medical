@@ -9,13 +9,14 @@ import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { List } from '@/kit/List';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
+import { NowCard } from '@/kit/NowCard';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Notice, Pill, type Message } from '@/kit/ui';
 
 const states: Record<OnlineLine['state'], [string, Area, typeof Clock]> = { coming: ['Not here yet', 'setup', Clock], waits: ['Waits', 'day', Hourglass], open: ['In the visit', 'centres', Video], done: ['Done', 'money', Check], missed: ['Did not come', 'support', UserX] };
 
-export default function Online({ today, next, calls, numbers, ways, weeks, ends, mayHold, mayConnect, ...frame }: CentreFrame & OnlinePage & { mayHold: boolean; mayConnect: boolean }) {
-    usePoll(8000, { only: ['today', 'numbers', 'online'] });
+export default function Online({ today, next, calls, numbers, ways, weeks, ends, mayHold, mayConnect, now = null, services = [], ...frame }: CentreFrame & OnlinePage & { mayHold: boolean; mayConnect: boolean }) {
+    usePoll(8000, { only: ['today', 'numbers', 'online', 'now'] });
     const [message, setMessage] = useState<Message | null>(null);
     const first = today.find((v) => v.state === 'waits');
     const send = async (v: OnlineLine) => { const got = await ask<{ message: Message }>('POST', `/centre/visits/${v.id}/online/invite`, {}); setMessage(got.ok ? got.data.message : got.message); };
@@ -23,9 +24,11 @@ export default function Online({ today, next, calls, numbers, ways, weeks, ends,
         <CentreShell at="online" title="Online visits" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{first ? `${first.patient} waits for you` : 'Nobody waits online'}</h2><p className="mt-1 text-lg">{first ? `${first.waited ? `For ${first.waited} ${first.waited === 1 ? 'minute' : 'minutes'}` : 'Has just come'}, booked for ${first.time} with ${first.person}.` : 'This page looks again by itself. Patients can come in half an hour before their time.'}</p></div>
+                {frame.new.includes('my-hours') && mayHold && <Button quiet icon={Clock} className="max-sm:w-full" onClick={() => router.visit('/centre/hours')}>My hours</Button>}
                 {first && mayHold && <Button icon={Video} className="min-h-14 max-sm:w-full lg:text-xl" onClick={() => router.visit(`/centre/visits/${first.id}/online`)}>Open the room</Button>}
             </section>
             {!calls && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><PlugZap aria-hidden className="shrink-0" /><p className="min-w-60 flex-1"><b>No call service yet.</b> Waiting room, chat and photos work. For the voice, call the patient by phone.</p>{mayConnect && <Button quiet className="max-sm:w-full" onClick={() => router.visit('/centre/settings')}>Connect one</Button>}</section>}
+            {frame.new.includes('my-hours') && mayHold && <NowCard key={String(now?.until)} now={now} services={services} />}
             <div className="mt-4"><Notice message={message} /></div>
             <Tiles tiles={[
                 { area: 'day', icon: Hourglass, value: String(numbers.waiting), label: 'Wait now' }, { area: 'centres', icon: Video, value: String(numbers.today), label: 'Online today' },

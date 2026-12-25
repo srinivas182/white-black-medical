@@ -44,17 +44,17 @@ function Mirror({ picture }: { picture: boolean }) {
 }
 
 function Agree({ room, who, step, errors, busy, fixed }: { room: MyRoom; who: string } & Pick<ReturnType<typeof useRoom<MyRoom>>, 'step' | 'errors' | 'busy' | 'fixed'>) {
-    const [t, setT] = useState<{ want: Want | ''; place: string; reach: string; agree: boolean }>({ want: room.want ?? '', place: room.place, reach: '', agree: false });
+    const [t, setT] = useState<{ want: Want | ''; place: string; reach: string; agree: boolean }>({ want: room.want ?? (room.ways.length === 1 ? room.ways[0]! : ''), place: room.place, reach: '', agree: false });
     return (
         <form noValidate className="mt-4 grid items-start gap-4 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void step('agree', { ...t, version: consentVersion }).then((ok) => ok && window.scrollTo(0, 0)); }}>
             <Card area="control" title="Before you begin" note={`For ${who}, with ${room.doctor}${room.registered ? ` (${room.registered})` : ''}`}>
                 <ul className="grid gap-3">{consentPoints.map((p) => <li key={p.title} className="flex items-start gap-3"><Check aria-hidden className="mt-0.5 shrink-0 text-k" /><span><b>{p.title}.</b> {p.text}</span></li>)}</ul>
-                {room.price !== null && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">Price today: <b>{money(room.price)}</b>. You pay the centre, not us.</p>}
+                {room.paidAhead ? <p className="mt-3 rounded-2xl bg-k-tint p-3.5"><b>You have paid ahead.</b> This visit comes off {room.paidAhead}.</p> : room.price !== null && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">Price today: <b>{money(room.price)}</b>. You pay the centre, not us.</p>}
                 <label className="mt-3 flex min-h-11 items-start gap-3 font-normal"><input type="checkbox" checked={t.agree} onChange={(e) => { setT({ ...t, agree: e.target.checked }); fixed('agree'); }} className="mt-1 !size-5 shrink-0" /><b>I have read this and I agree to an online visit</b></label>
                 {errors.agree && <p role="alert" className="mt-1 font-semibold text-bad">{errors.agree}</p>}
             </Card>
             <Card area="money" title="How do you want to talk?" note="You can always write and send photos too.">
-                <div className="grid gap-2.5">{(Object.keys(wants) as Want[]).map((w) => <Choice key={w} icon={icons[w]} on={t.want === w} title={wants[w].title} note={wants[w].note} onPick={() => { setT({ ...t, want: w }); fixed('want'); }} />)}</div>
+                <div className="grid gap-2.5">{room.ways.map((w) => <Choice key={w} icon={icons[w]} on={t.want === w} title={wants[w].title} note={wants[w].note} onPick={() => { setT({ ...t, want: w }); fixed('want'); }} />)}</div>
                 {errors.want && <p role="alert" className="mt-1 font-semibold text-bad">{errors.want}</p>}
                 {t.want !== '' && t.want !== 'chat' && room.calls && <div className="mt-3"><Mirror key={t.want} picture={t.want === 'video'} /></div>}
                 <div className="mt-4 grid gap-4">

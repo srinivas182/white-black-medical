@@ -22,6 +22,7 @@ use App\Privacy\AccountEvents;
 use App\Refusal;
 use App\Scripts\Prescriber;
 use App\Updates\Updates;
+use App\VisitPackages\PackageDesk;
 
 /** The online visit on the side of the patient, for website and app. */
 final readonly class PatientRoom
@@ -52,6 +53,7 @@ final readonly class PatientRoom
                 'opens' => $visit->starts_at->copy()->subMinutes($this->rules->number('opensMinutes'))->setTimezone($country->timezone)->format('H:i'),
                 'doctor' => $this->room->host($visit, $call), 'registered' => $this->registered($visit, $call), 'there' => Call::there($call?->staff_seen_at), 'phone' => BookingSettings::current()->phone, 'mayWrite' => in_array($state, ['waits', 'open'], true),
                 'ways' => $this->ways($visit, $centre),
+                'paidAhead' => app(PackageDesk::class)->fits($visit)?->name,
                 'price' => PriceList::load()->on($country->today()->toDateString(), $visit->service_id, $payer, $visit->staff_member_id),
                 'agreed' => $call?->agreed_at === null ? null : ['at' => $call->agreed_at->copy()->setTimezone($country->timezone)->format('j M Y, H:i'), 'version' => (int) $call->agreed_version],
                 'place' => (string) $call?->place, 'emergency' => $country->emergency,

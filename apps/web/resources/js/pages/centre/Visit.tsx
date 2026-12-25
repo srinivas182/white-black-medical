@@ -1,6 +1,7 @@
+import type { VisitPackage } from '@bwm/domain/package';
 import { visitSteps, type Health, type VisitState } from '@bwm/domain/visit';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Phone, ReceiptText, Send, Video } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, HeartPulse, IdCard, Package, Phone, ReceiptText, Send, Undo2, Video } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
@@ -16,7 +17,9 @@ interface Full extends VisitLine {
 }
 const order: VisitState[] = ['booked', 'arrived', 'inside', 'done'];
 
-export default function Visit({ visit: v, form: told, mayBook, ...frame }: CentreFrame & { visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
+export default function Visit({ visit: v, form: told, mayBook, package: ahead, mayTake, mayUndo, ...frame }: CentreFrame & { package: VisitPackage | null; mayTake: boolean; mayUndo: boolean; visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
+    const [undoing, setUndoing] = useState(false);
+    const undo = useForm({ why: '' });
     const [cancelling, setCancelling] = useState(false);
     const [busy, setBusy] = useState(false);
     const form = useForm({ reason: '' });
@@ -30,11 +33,16 @@ export default function Visit({ visit: v, form: told, mayBook, ...frame }: Centr
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{v.patient}</h2><p className="mt-1 text-lg">{day(v.day)}, {v.time} to {v.until}</p><p className="mt-2"><VisitPill state={v.state} /></p></div>
                     {mayBook && forward && <Button icon={visitLooks[forward][1]} className="min-h-14 max-sm:w-full lg:text-xl" disabled={busy} onClick={() => step(forward)}>{visitSteps[forward]}</Button>}
-                    {v.state === 'done' && frame.can.makeBills && (v.bill ? <Button icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit(`/centre/bills/${v.bill}`)}>Open the bill</Button> : <Button icon={ReceiptText} className="min-h-14 max-sm:w-full lg:text-xl" onClick={() => router.visit(`/centre/patients/${v.patientId}/bill?visit=${v.id}`)}>Make the bill</Button>)}
+                    {v.state === 'done' && frame.can.makeBills && (v.bill ? <Button icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit(`/centre/bills/${v.bill}`)}>Open the bill</Button> : <Button quiet={!!ahead?.may && mayTake} icon={ReceiptText} className="min-h-14 max-sm:w-full lg:text-xl" onClick={() => router.visit(`/centre/patients/${v.patientId}/bill?visit=${v.id}`)}>Make the bill</Button>)}
                 </div>
                 {order.includes(v.state) && <div className="mt-5"><Steps names={['Booked', 'Arrived', 'Inside', 'Done']} current={order.indexOf(v.state)} /></div>}
             </section>
             {v.video && frame.can.online && v.state !== 'cancelled' && <section data-area="money" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Online visit</b><span className="block">The patient is at home. Waiting room, call and chat are in the online room.</span></span><Button icon={Video} className="max-sm:w-full" onClick={() => router.visit(frame.can.notes ? `/centre/visits/${v.id}/online` : '/centre/online')}>{frame.can.notes ? 'Open the online room' : 'Online visits'}</Button></section>}
+            {ahead && (ahead.taken || (ahead.may && mayTake)) && <section data-area="money" aria-label="Paid ahead" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">{ahead.taken ? 'Paid with a package' : 'This patient has paid ahead'}</b><span className="block break-words">{ahead.name}, {ahead.left} left{ahead.taken ? '. No bill is needed.' : '. Take this visit from it, then no bill is needed.'}</span></span>
+                {!ahead.taken && <Button icon={Package} className="min-h-14 max-sm:w-full" disabled={busy} onClick={() => router.post(`/centre/visits/${v.id}/package`, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>Take it from the package</Button>}
+                {ahead.taken && mayUndo && !undoing && <Button quiet icon={Undo2} className="max-sm:w-full" onClick={() => setUndoing(true)}>That was wrong</Button>}
+                {undoing && <form noValidate className="grid w-full gap-3" onSubmit={(e) => { e.preventDefault(); undo.post(`/centre/visits/${v.id}/package/undo`, { onSuccess: () => setUndoing(false) }); }}><Field label="Why?" htmlFor="undo-why" error={undo.errors.why}><input id="undo-why" autoComplete="off" maxLength={200} value={undo.data.why} onChange={(e) => undo.setData('why', e.target.value)} /></Field><div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setUndoing(false)}>Keep it</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={undo.processing}>Put it back</Button></div></form>}
+            </section>}
             {v.unchecked && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><span className="min-w-60 flex-1"><b className="font-head text-xl">Check who this is</b><span className="block">{v.patient} booked online. Nobody has looked at an ID yet.</span></span><Button icon={IdCard} className="max-sm:w-full" onClick={() => router.visit(`/centre/patients/${v.patientId}`)}>Check now</Button></section>}
             {told.filled && <Card title="Written by the patient" note={told.health ? 'Before the visit. Ask again before you rely on it.' : undefined} className="mt-4">{told.health ? <HealthLines health={told.health} /> : <p>The form is filled in. The doctor or nurse can read it.</p>}</Card>}
             {v.couldTake.length > 0 && (

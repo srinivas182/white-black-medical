@@ -1,13 +1,13 @@
 import { visitStates } from '@bwm/domain/visit';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Building2, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, KeyRound, Users } from 'lucide-react';
+import { Building2, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, KeyRound, Package, Users } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { Flower } from '@/kit/Flower';
 import { MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
 import { Welcome } from '@/kit/Shell';
 import { Tiles } from '@/kit/Tiles';
-import { Button, Card, Field } from '@/kit/ui';
+import { Button, Card, Field, IconBox } from '@/kit/ui';
 import { visitLooks, VisitPill } from '@/kit/VisitList';
 
 interface Named { id: string; name: string }
@@ -41,7 +41,7 @@ function Connect({ family, onBack }: { family: Named[]; onBack: () => void }) {
     );
 }
 
-export default function Visits({ next, before, links, family }: { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[]; family: Named[] }) {
+export default function Visits({ next, before, links, family, ahead }: { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[]; family: Named[]; /** Visits paid ahead, or to buy. */ ahead: boolean }) {
     const [typing, setTyping] = useState(usePage().url.includes('?code'));
     const first = next[0];
     const centres = new Set(links.map((l) => l.centre));
@@ -58,6 +58,7 @@ export default function Visits({ next, before, links, family }: { next: MyVisit[
                 { area: 'support', icon: Users, value: String(people.length), label: 'People', note: 'With a visit' },
                 { area: 'store', icon: Building2, value: String(centres.size), label: 'Centres', note: 'Where you have been' },
             ]} />
+            {ahead && <button type="button" data-area="money" onClick={() => router.visit('/me/packages')} className="mt-4 flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={Package} /><span className="min-w-0 flex-1"><b className="block font-head text-xl">Visits paid ahead</b>What you have left, and what you can buy</span></button>}
             {typing ? <Connect family={family} onBack={() => setTyping(false)} /> : null}
             <Card title="Coming up" className="mt-4"><Lines visits={next} empty="Nothing booked." /></Card>
             {before.length > 0 && <Card title="Before" className="mt-4"><Lines visits={before} empty="" /></Card>}

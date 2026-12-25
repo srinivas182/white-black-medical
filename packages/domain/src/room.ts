@@ -1,4 +1,5 @@
 import rules from '../room.json';
+import type { MyNow } from './package';
 
 export type Want = keyof typeof rules.wants;
 export type KnowsBy = keyof typeof rules.knows;
@@ -10,13 +11,13 @@ export interface RoomLine { id: string; /** Written on this side. */ mine: boole
 /** early: not open yet. ask: consent first. waits: in the waiting room. open: the doctor is here. over: finished. */
 export type RoomState = 'early' | 'ask' | 'waits' | 'open' | 'over' | 'closed';
 interface Room { visit: string; state: RoomState; lines: RoomLine[]; /** A call service is connected and works. */ calls: boolean; want: Want | null; ended: EndsAs | null; opens: string }
-export interface MyRoom extends Room { doctor: string; /** Qualification and numbers. Empty: not filled in. */ registered?: string; there: boolean; phone: string; price: number | null; agreed: { at: string; version: number } | null; place: string; mayWrite: boolean; emergency: { title: string; number: string }[] }
+export interface MyRoom extends Room { doctor: string; /** Qualification and numbers. Empty: not filled in. */ registered?: string; there: boolean; phone: string; price: number | null; /** Name of the package that pays for it. */ paidAhead?: string | null; agreed: { at: string; version: number } | null; place: string; mayWrite: boolean; /** What this service offers. */ ways: Want[]; emergency: { title: string; number: string }[] }
 export interface CareRoom extends Room {
     patient: { id: string; name: string; age: number; birthDate: string; unchecked: boolean; phone: string | null; reach: string | null }; there: boolean; came: string | null; waited: number | null; place: string | null; known: KnowsBy | null;
     /** The patient can open it: there is a link to an account. */ linked: boolean; invited: string | null; used: UsedWay | null; doctor: string; mine: boolean; service: string; time: string; mayWrite: boolean; told: { medicines: string; allergies: string; more: string } | null;
 }
 export interface OnlineLine { id: string; patient: string; patientId: string; person: string; service: string; time: string; state: 'coming' | 'waits' | 'open' | 'done' | 'missed'; there: boolean; waited: number | null; want: Want | null; linked: boolean }
-export interface OnlinePage { today: OnlineLine[]; next: { id: string; patient: string; day: string; time: string; person: string }[]; calls: boolean; numbers: { waiting: number; today: number; wait: number | null; enough: number | null }; ways: { name: string; value: number }[]; weeks: { labels: string[]; online: number[] }; ends: { name: string; value: number }[] }
+export interface OnlinePage { today: OnlineLine[]; next: { id: string; patient: string; day: string; time: string; person: string }[]; calls: boolean; numbers: { waiting: number; today: number; wait: number | null; enough: number | null }; ways: { name: string; value: number }[]; weeks: { labels: string[]; online: number[] }; ends: { name: string; value: number }[]; /** Available now, for the person who looks. */ now?: MyNow | null; services?: { id: string; name: string }[] }
 
 /** What a browser needs to join. The key locks picture and sound: the service never gets it. */
 export interface Ticket { kind: 'livekit' | 'test'; url: string; token: string; key: string; side: 'patient' | 'staff'; video: boolean }

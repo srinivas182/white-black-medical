@@ -9,6 +9,7 @@ use App\Booking\PatientDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OwnVisitRequest;
 use App\Http\Requests\VisitFormRequest;
+use App\VisitPackages\MyPackages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,9 +18,9 @@ use Inertia\Response;
 /** Visits of the family, on the website. */
 final class VisitsController extends Controller
 {
-    public function index(Request $request, PatientDesk $desk): Response
+    public function index(Request $request, PatientDesk $desk, MyPackages $packages): Response
     {
-        return Inertia::render('me/Visits', [...$desk->visits($this->account($request)), 'family' => $this->names($request)]);
+        return Inertia::render('me/Visits', [...$desk->visits($this->account($request)), 'family' => $this->names($request), 'ahead' => $packages->any($this->account($request))]);
     }
 
     public function places(Request $request, BookingPlaces $places, PatientDesk $desk): Response

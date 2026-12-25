@@ -1,7 +1,7 @@
 import { ApiError, type Message, type VisitStep } from '@bwm/api';
 import { healthQuestions, visitStates, visitSteps, type Health } from '@bwm/domain/visit';
 import { Button, Card, Field, Panel, Screen, T, useLoad, useSession, visitLooks } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, HeartPulse, IdCard, ReceiptText, Video } from '@bwm/mobile/icons';
+import { Ban, CalendarClock, CalendarDays, HeartPulse, IdCard, Package, ReceiptText, Video } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -49,6 +49,12 @@ function Open({ id, done }: { id: string; done?: string }) {
                         {home.can.book && forward && <Button icon={visitLooks[forward][1]} label={visitSteps[forward]} busy={working} onPress={() => step(forward)} />}
                         {v.state === 'done' && home.can.makeBills && <Button icon={ReceiptText} label={v.bill ? 'Open the bill' : 'Make the bill'} onPress={() => (v.bill ? router.push({ pathname: '/bill', params: { id: v.bill } }) : router.push({ pathname: '/new-bill', params: { patient: v.patientId, visit: v.id, service: v.serviceId, person: v.personId } }))} />}
                     </Panel>
+                    {v.state === 'done' && data.package && (data.package.taken || (data.package.may && data.mayTake)) && (
+                        <Card title={data.package.taken ? 'Paid with a package' : 'This patient has paid ahead'} note={`${data.package.name}, ${data.package.left} left`}>
+                            <T>{data.package.taken ? 'No bill is needed.' : 'Take this visit from it. Then no bill is needed.'}</T>
+                            {!data.package.taken && <Button icon={Package} label="Take it from the package" busy={working} onPress={() => void send(async () => { await api.takeFromPackage(place.id, id); return api.visit(place.id, id); }, { kind: 'done', title: 'Taken from the package', text: 'This visit needs no bill.' })} />}
+                        </Card>
+                    )}
                     {cancelling && (
                         <Card title="Cancel this visit?" note="The time becomes free for somebody else.">
                             <Field label="Reason" value={reason} onChangeText={setReason} autoComplete="off" />

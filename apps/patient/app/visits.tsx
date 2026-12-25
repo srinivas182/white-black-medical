@@ -1,8 +1,8 @@
 import { ApiError, type Message, type MyVisit } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
 import { visitStates } from '@bwm/domain/visit';
-import { BarList, Button, Card, Chips, Field, Flower, Panel, Screen, shortDay, T, Tiles, useLoad, useSession, visitLooks } from '@bwm/mobile';
-import { Building2, CalendarCheck, CalendarPlus, ClipboardList, KeyRound, Users } from '@bwm/mobile/icons';
+import { BarList, Button, Card, Chips, Choice, Field, Flower, Panel, Screen, shortDay, T, Tiles, useLoad, useSession, visitLooks } from '@bwm/mobile';
+import { Building2, CalendarCheck, CalendarPlus, ClipboardList, KeyRound, Package, Users } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -69,6 +69,7 @@ function All({ told, code }: { told?: string; code?: string }) {
                     <Button quiet label="Back" onPress={() => setTyping(false)} />
                 </Card>
             )}
+            {data.ahead && <Choice title="Visits paid ahead" note="What you have left, and what you can buy" icon={Package} area="money" onPress={() => router.navigate('/packages')} />}
             <Tiles tiles={[
                 { area: 'centres', icon: CalendarCheck, value: String(data.next.length), label: 'Coming up', note: first ? `Next: ${shortDay(first.day)}` : 'None booked' },
                 { area: 'money', icon: ClipboardList, value: String(data.before.filter((v) => v.state === 'done').length), label: 'Done' },

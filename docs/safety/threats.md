@@ -197,3 +197,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 191 | A small centre is always the one that tries things | Only who said yes comes first. In the waves the order is another one for each update | Built, tested |
 | 192 | The list on paper lies open at the desk | It says so on the paper, and who printed it stands in the log | Partly: paper cannot be locked |
 | 193 | Counting makes every page slow | It happens after the answer, in memory. If it breaks, the page does not | Built, tested. Not measured with thousands of people |
+| 194 | A patient goes in and no doctor is there | "Available now" ends by itself: chosen time, 10 silent minutes, nobody came in 15 minutes. Then free of charge, with a message | Built, tested |
+| 195 | Online hours open the closed building | Own table, used only for online services | Built, tested |
+| 196 | Two patients get the same doctor at the same second | One lock per doctor, asked again inside it | Built, tested one after the other |
+| 197 | A practice spends money that belongs to patients | Shown apart as "not income yet" | Partly: we cannot see the bank account |
+| 198 | A visit is taken twice, or for a visit that never was | One use per visit, only when done and paid, not after a broken line. Putting back needs a reason and stays in the log | Built, tested |
+| 199 | Packages break the law on medical schemes | Counted, normal price, rest given back. Closed until HQ ticks the written yes of a lawyer | Partly: nobody can check the tick, and the lawyer has not been asked |
+| 200 | Somebody of the family sees visits of another person through a package | One named patient, and only with a file that is fully open | Built, tested |
+| 201 | A clerk writes down money given back and keeps it | Stands with name in the log and in the cash-up of the drawer | Partly: the patient is not told by itself |
+| 202 | More goes back than was paid | Never more than what is left at the price paid, to the cent, with VAT | Built, tested |

@@ -4,7 +4,7 @@ import { Pill } from './ui';
 
 type Counts = { pages: number; errors: number; slow: number };
 export interface UpdateLine {
-    key: string; title: string; words: string; back: string; since: string; care: boolean; state: 'ready' | 'running' | 'paused' | 'back' | 'done'; percent: number; why: string | null; since_step: string | null;
+    key: string; title: string; words: string; back: string; since: string; care: boolean; /** What a lawyer has to say yes to first. */ law?: string | null; state: 'ready' | 'running' | 'paused' | 'back' | 'done'; percent: number; why: string | null; since_step: string | null;
     has: number; of: number; next: number | null; waves: number[]; /** Why the next wave has to wait. */ stops: string | null;
     health: { verdict: 'good' | 'wait' | 'ask' | 'bad'; words: string; with: Counts; without: Counts; wrong: number; good: number; enough: number } | null;
 }

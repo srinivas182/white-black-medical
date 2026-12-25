@@ -60,7 +60,7 @@ final readonly class PackageDesk
         }
 
         $offer = PackageOffer::create(['name' => $name, 'service_id' => $service->id, 'visits' => $visits]);
-        $this->log->centre($by, 'package.offered', ['name' => $name]);
+        $this->log->centre($by, 'ahead.offered', ['name' => $name]);
 
         return $offer;
     }
@@ -69,7 +69,7 @@ final readonly class PackageDesk
     {
         ! $open || $this->sells($centre) || abort(404);
         $offer->update(['open' => $open]);
-        $this->log->centre($by, $open ? 'package.offered' : 'package.stopped', ['name' => $offer->name]);
+        $this->log->centre($by, $open ? 'ahead.offered' : 'ahead.stopped', ['name' => $offer->name]);
     }
 
     /** What one visit costs a patient who pays. The same for everybody, and never less because it is paid ahead: see the rules of the HPCSA. */
@@ -116,7 +116,7 @@ final readonly class PackageDesk
         }
 
         $package = PatientPackage::create(['patient_id' => $patient->id, 'package_offer_id' => $offer->id, 'service_id' => $offer->service_id, 'bill_id' => $bill->id, 'name' => $offer->name, 'visits' => $offer->visits, 'price_cents' => $price]);
-        $this->log->centre($byPatient ? null : $by, 'package.sold', ['person' => $patient->name(), 'number' => (string) $bill->number], self::PATIENT, $patient->id);
+        $this->log->centre($byPatient ? null : $by, 'ahead.sold', ['person' => $patient->name(), 'number' => (string) $bill->number], self::PATIENT, $patient->id);
 
         return $package;
     }
@@ -154,7 +154,7 @@ final readonly class PackageDesk
 
         $use = PackageUse::create(['patient_package_id' => $package->id, 'visit_id' => $visit->id, 'taken_by' => $by->id]);
         $visit->update(['bill_id' => $package->bill_id]);
-        $this->log->centre($by, 'package.used', ['person' => $visit->patient->name(), 'left' => (string) $package->load('uses')->left()], patientId: $visit->patient_id);
+        $this->log->centre($by, 'ahead.used', ['person' => $visit->patient->name(), 'left' => (string) $package->load('uses')->left()], patientId: $visit->patient_id);
 
         return $use;
     }
@@ -170,7 +170,7 @@ final readonly class PackageDesk
 
         $use->update(['undone_at' => now(), 'undone_by' => $by->id, 'undone_why' => $why]);
         $visit->update(['bill_id' => null]);
-        $this->log->centre($by, 'package.undone', ['person' => $visit->patient->name(), 'why' => $why], patientId: $visit->patient_id);
+        $this->log->centre($by, 'ahead.undone', ['person' => $visit->patient->name(), 'why' => $why], patientId: $visit->patient_id);
     }
 
     /** The patient does not have to say why. */
@@ -182,7 +182,7 @@ final readonly class PackageDesk
 
         if ($package->asked_back_at === null) {
             $package->update(['asked_back_at' => now()]);
-            $this->log->centre(null, 'package.asked_back', ['person' => $package->patient->name()], self::PATIENT, $package->patient_id);
+            $this->log->centre(null, 'ahead.asked_back', ['person' => $package->patient->name()], self::PATIENT, $package->patient_id);
         }
     }
 
@@ -206,7 +206,7 @@ final readonly class PackageDesk
         $this->bills->creditRest($package->bill, $package->left(), $why, $centre, $by);
         $left = $package->left() * $package->price_cents;
         $package->update(['ended_at' => now()]);
-        $this->log->centre($by, 'package.ended', ['person' => $package->patient->name(), 'amount' => Money::text($left, Country::of($centre->country)->sign)], patientId: $package->patient_id);
+        $this->log->centre($by, 'ahead.ended', ['person' => $package->patient->name(), 'amount' => Money::text($left, Country::of($centre->country)->sign)], patientId: $package->patient_id);
 
         return $package->bill->refresh();
     }

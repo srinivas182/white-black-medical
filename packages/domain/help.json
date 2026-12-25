@@ -227,6 +227,26 @@
         "answer": "The owner chooses it under Settings: early, with most others, or as one of the last. A new function stands on My day. There you can say that something is wrong.",
         "words": "update new version early last",
         "web": "/centre/settings"
+      },
+      {
+        "question": "How do I see patients online in the evening?",
+        "answer": "Open Online, then My hours. Add the times. Patients can then book you online, but nobody can come into the building. Your centre gets My hours when HQ turns it on.",
+        "words": "hours evening weekend home video available now"
+      },
+      {
+        "question": "What does available now mean?",
+        "answer": "Patients see that you are free this minute, with the price, and come in one at a time. It ends at the time you choose, or when nobody works on the screen for 10 minutes. If you do not come within 15 minutes, the visit ends and costs nothing.",
+        "words": "on demand now queue free doctor"
+      },
+      {
+        "question": "Can patients pay for some visits at once?",
+        "answer": "Yes, when HQ has turned on Visits paid ahead. Open Bills, then Paid ahead. It is always a number of visits at your normal price. The money belongs to the patient until each visit is done.",
+        "words": "package prepaid bundle ahead"
+      },
+      {
+        "question": "A patient wants the rest of a package back",
+        "answer": "Open Bills, then Paid ahead, and tap Give back. The bill says how much. Give the money, then write it down on the bill.",
+        "words": "refund package money back"
       }
     ],
     "vendor": [
@@ -384,6 +404,18 @@
         "words": "prescription pharmacy code repeat tablets",
         "web": "/me/scripts",
         "app": "/scripts"
+      },
+      {
+        "question": "Do visits that I paid ahead run out?",
+        "answer": "No. There is no last day. What you do not use, you get back when you ask. You do not have to say why. Open Visits, then Visits paid ahead.",
+        "words": "package prepaid expire refund",
+        "web": "/me/packages",
+        "app": "/packages"
+      },
+      {
+        "question": "What does Free now mean?",
+        "answer": "A doctor can see you online this minute. You see the price before. If nobody comes in 15 minutes, it ends and costs nothing.",
+        "words": "now at once online doctor"
       }
     ],
     "hq": [

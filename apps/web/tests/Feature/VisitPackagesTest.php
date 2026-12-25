@@ -185,7 +185,7 @@ it('sells nothing after it is taken back, but what was bought still counts', fun
 it('does not exist where nobody has it', function (): void {
     Update::query()->delete();
     ($this->as)()->get('/centre/visit-packages')->assertNotFound();
-    expect(($this->props)(($this->as)()->get("/centre/patients/{$this->johan->id}"))['packages'])->toBeNull()->and(($this->props)(($this->as)()->get('/centre'))['packages'])->toBeNull();
+    expect(($this->props)(($this->as)()->get("/centre/patients/{$this->johan->id}"))['packages'])->toBeNull()->and(($this->props)(($this->as)()->get('/centre'))['owed'])->toBeNull();
 });
 
 it('waits for the written yes of a lawyer', function (): void {
@@ -222,7 +222,20 @@ describe('the patient', function (): void {
         $mine = ($this->props)(at($this, PACKAGE_BUYER)->get('/me/packages'))['mine'][0];
         expect($mine)->toMatchArray(['state' => 'open', 'left' => 4, 'back' => 208_000])->and($mine['uses'])->toHaveCount(1);
         at($this, PACKAGE_BUYER)->post("/me/packages/{$this->link->id}/{$p->id}/back")->assertSessionHas('message.kind', 'done');
-        expect(($this->props)(($this->as)()->get('/centre'))['packages'])->toBe(1)->and(($this->props)(($this->as)()->get('/centre/visit-packages'))['numbers']['asked'])->toBe(1);
+        expect(($this->props)(($this->as)()->get('/centre'))['owed'])->toBe(1)->and(($this->props)(($this->as)()->get('/centre/visit-packages'))['numbers']['asked'])->toBe(1);
+    });
+
+    it('sees before an online visit that it is paid', function (): void {
+        $p = ($this->sell)();
+        ($this->pay)($p);
+        $video = ($this->inside)(function () use ($p): Visit {
+            $service = Service::query()->where('kind', 'video')->firstOrFail();
+            PatientPackage::query()->whereKey($p->id)->update(['service_id' => $service->id]);
+            Visit::query()->update(['state' => 'cancelled']);
+
+            return Visit::create(['patient_id' => $this->johan->id, 'staff_member_id' => StaffMember::query()->firstOrFail()->id, 'service_id' => $service->id, 'starts_at' => now(), 'ends_at' => now()->addMinutes(15), 'state' => 'booked', 'key' => (string) str()->uuid(), 'link_id' => $this->link->id]);
+        });
+        expect(($this->props)(at($this, PACKAGE_BUYER)->get("/me/visits/{$this->link->id}/{$video->id}/online"))['room']['paidAhead'])->toBe('5 visits');
     });
 
     it('sees nothing of a file that is not fully open, nor of somebody else', function (): void {
