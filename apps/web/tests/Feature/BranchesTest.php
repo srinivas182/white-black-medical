@@ -248,7 +248,8 @@ it('sends what waits in a branch on when it closes', function (): void {
     ($this->accept)($promised);
     ($this->sells)()->post('/vendor/branches/'.($this->branch)('Soweto')->id.'/turn', ['open' => false]);
     expect(($this->town)($new))->toBe('Durban')->and(($this->town)($promised))->toBeNull()->and($promised->stage)->toBe('accepted');
-    expect(($this->town)(($this->gloves)(1)))->toBe('Durban');
+    // Durban has one to do already, so the next one goes to Cape Town.
+    expect(($this->town)(($this->gloves)(1)))->toBe('Cape Town');
 });
 
 it('changes nothing for a vendor without branches', function (): void {

@@ -26,7 +26,14 @@ export interface OrderLineFile { id: string; product: string; name: string; unit
 export interface OrdersPage { numbers: { asked: number; running: number; toPay: number; month: number }; requests: RequestLine[]; orders: OrderRow[]; months: { labels: string[]; values: number[] }; vendors: { name: string; value: number }[]; all: boolean; /** In cents, only for the owner. */ limit: number | null; basket: number }
 export interface OrderRow { id: string; number: number; vendor: string; centre: string; at: string; stage: OrderStage; pay: PayState; way: PayWayKey; total: number; count: number; /** Something that this side has to do or decide. */ todo: string | null; late: boolean }
 export interface ReturnFile { id: string; reason: ReturnReason; words: string; wants: 'money' | 'new'; lines: { name: string; amount: number }[]; amount: number; stage: ReturnStage; answer: string | null; how: string | null; /** What the centre told HQ. */ asked: string | null; judge: string | null; due: string | null; /** The order was not paid yet, so it comes off what is to pay. */ off: boolean; at: string; may: { answer: boolean; /** After a cancelled order: no money ever came. */ noMoney: boolean; settle: boolean; close: boolean; withdraw: boolean; referee: boolean } }
+/** Another vendor that HQ found for a late order. */
+export interface OfferFile { id: string; vendor: string; why: string; stage: 'open' | 'taken' | 'no' | 'ended'; answer: string | null; lines: { for: string; product: ShopLine; amount: number; sum: number; /** The price when it was offered, if it is another one now. */ before: number | null }[]; total: number; days: number; ways: PayWayKey[]; until: string; /** The first vendor was paid already. */ paid: boolean; may: boolean }
+export interface BranchChoice { id: string; name: string; town: string; /** Has all of it. */ able: boolean; near?: boolean; here: boolean }
+/** Where an order is inside the vendor. The centre never sees this. */
+export interface OrderPlaces { branch: string | null; branchBy: string | null; tried: { name: string; why: string; late: boolean; at: string }[]; branches: BranchChoice[]; picks: { line: string; batch: string; ends: string | null; amount: number }[] }
+
 export interface OrderFile extends OrderRow {
+    offer?: OfferFile | null; /** The order in place of this one, or the late one before it. */ instead?: { id: string; number: number; of: 'next' | 'before' } | null;
     lines: OrderLineFile[]; delivery: Delivery; vat: number | null; toPay: number; payBy: string | null; answerBy: string | null; deliverBy: string | null; laterThanStore: boolean; /** The day that the store promised, counted from today. */ promise: string; invoice: string | null; carrier: string | null; reason: string | null; returnUntil: string | null;
     account: { details: string; changed: string | null } | null; contact: { name: string; phone: string };
     returns: ReturnFile[]; events: { id: number; actor: string; text: string; at: string }[];
@@ -68,3 +75,10 @@ export function cheapest(products: ShopProduct[]): string | null {
     const low = Math.min(...each);
     return each.filter((e) => e === low).length === 1 ? products[each.indexOf(low)]!.id : null;
 }
+
+export type ShelfState = 'good' | 'soon' | 'ended' | 'back';
+export const shelfWords: Record<ShelfState, string> = { good: 'Good', soon: 'Ends soon', ended: 'Ended', back: 'Called back' };
+/** Hours in the words of a working day of nine hours. */
+export const hoursWords = (hours: number): string => (hours === 9 ? '1 working day' : `${hours} working ${hours === 1 ? 'hour' : 'hours'}`);
+/** Enough for how long? Counted with what went out in the last 28 days. */
+export const lastsWords = (days: number | null): string => (days === null ? 'Nothing went out in 4 weeks' : days === 0 ? 'Empty today' : days > 180 ? 'Enough for more than 6 months' : `Enough for about ${days} ${days === 1 ? 'day' : 'days'}`);

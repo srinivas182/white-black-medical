@@ -1,6 +1,6 @@
-import { payTitle, type OrderFile, type ReturnFile } from '@bwm/domain/order';
+import { payTitle, type OrderFile, type OrderPlaces, type ReturnFile } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, ClipboardList, Search, Send, X } from 'lucide-react';
+import { Ban, Banknote, Check, ClipboardList, CornerUpRight, Search, Send, Warehouse, X } from 'lucide-react';
 import { useState } from 'react';
 import { day, money } from '@/kit/money';
 import { OrderEvents, OrderGoods, OrderHead, OrderPlace, ReturnCard, SayWhy } from '@/kit/order';
@@ -16,7 +16,7 @@ function words(o: OrderFile): [string, string] {
     return ['It has arrived', o.pay === 'paid' ? 'It is paid. Everything is done.' : o.payBy ? `The centre pays until ${day(o.payBy)}.` : 'It is not paid yet.'];
 }
 
-function Accept({ o, onNo }: { o: OrderFile; onNo: () => void }) {
+function Accept({ o, onNo }: { o: File; onNo: () => void }) {
     const form = useForm({ deliver_by: o.promise, invoice: '' });
     return (
         <Card area="centres" title="Can you deliver it?" note={`The store says until ${day(o.promise)}. With a later day the centre can still cancel free.`} className="mt-4">
@@ -29,12 +29,30 @@ function Accept({ o, onNo }: { o: OrderFile; onNo: () => void }) {
     );
 }
 
-function SendForm({ o }: { o: OrderFile }) {
+type File = OrderFile & OrderPlaces & { may: { pass: boolean; hand: boolean } };
+
+/** Which branch sends it. Head office can choose, a branch can pass it on. */
+function Where({ o, busy, head, onPass, onHand }: { o: File; busy: boolean; head: boolean; onPass: () => void; onHand: (id: string) => void }) {
+    if (!o.may.pass && !o.may.hand && !o.tried.length) return null;
+    return (
+        <Card area="support" title={o.branch ? `With ${o.branch}` : 'With head office'} note={o.branchBy ? `The branch has time until ${o.branchBy}. Then it goes to the next one by itself.` : o.stage === 'sent' ? 'No branch has all of it, or none answered in time.' : undefined} className="mt-4">
+            {o.tried.length > 0 && <ul className="mb-4 grid gap-2">{o.tried.map((t, i) => <li key={i} className="rounded-2xl bg-k-tint px-3.5 py-2.5 break-words"><b>{t.name}</b>: {t.why}<span className="block text-mute">{t.at}</span></li>)}</ul>}
+            {o.may.hand && head && <div role="group" aria-label="Give it to a branch" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{o.branches.filter((b) => !b.here).map((b) => (
+                <div key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><span className="min-w-36 flex-1"><b className="block font-head text-lg break-words">{b.name}</b><span className="text-mute">{b.able ? (b.near ? 'Has all of it, delivers there' : 'Has all of it') : 'Does not have all of it'}</span></span><Button quiet icon={Warehouse} className="!min-h-11" disabled={busy || !b.able} aria-label={`Give it to ${b.name}`} onClick={() => onHand(b.id)}>Give it</Button></div>
+            ))}</div>}
+            {o.may.pass && <Button quiet icon={CornerUpRight} className="mt-3 max-sm:w-full" onClick={onPass}>This branch cannot</Button>}
+        </Card>
+    );
+}
+
+function SendForm({ o }: { o: File }) {
+    const typed = o.lines.filter((l) => !o.picks.some((p) => p.line === l.id));
     const form = useForm({ carrier: '', batches: Object.fromEntries(o.lines.map((l) => [l.id, ''])) as Record<string, string> });
     return (
-        <Card area="store" title="Send it" note="With the batch number we find every buyer if a batch has to be called back." className="mt-4">
+        <Card area="store" title="Send it" note={o.picks.length > 0 ? 'Take exactly these batches. What ends first goes first.' : 'With the batch number we find every buyer if a batch has to be called back.'} className="mt-4">
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); form.post(`/vendor/orders/${o.id}/send`); }}>
-                {o.lines.map((l) => <Field key={l.id} label={`Batch of ${l.name}`} unit="if it has one" htmlFor={`batch-${l.id}`}><input id={`batch-${l.id}`} autoComplete="off" maxLength={60} value={form.data.batches[l.id] ?? ''} onChange={(e) => form.setData('batches', { ...form.data.batches, [l.id]: e.target.value })} /></Field>)}
+                {o.picks.length > 0 && <ul className="grid gap-2 sm:col-span-2" aria-label="Take these from the shelf">{o.picks.map((p, i) => <li key={i} className="rounded-2xl bg-k-tint px-3.5 py-2.5 break-words"><b>{p.amount} × {o.lines.find((l) => l.id === p.line)?.name}</b><span className="block">{p.batch ? `Batch ${p.batch}` : 'Without a batch'}{p.ends && `, ends ${day(p.ends)}`}</span></li>)}</ul>}
+                {typed.map((l) => <Field key={l.id} label={`Batch of ${l.name}`} unit="if it has one" htmlFor={`batch-${l.id}`}><input id={`batch-${l.id}`} autoComplete="off" maxLength={60} value={form.data.batches[l.id] ?? ''} onChange={(e) => form.setData('batches', { ...form.data.batches, [l.id]: e.target.value })} /></Field>)}
                 <Field label="Who brings it?" unit="and the number to follow it" htmlFor="carrier" error={form.errors.carrier}><input id="carrier" autoComplete="off" maxLength={160} value={form.data.carrier} onChange={(e) => form.setData('carrier', e.target.value)} placeholder="For example: own driver" /></Field>
                 <Button type="submit" icon={Send} className="min-h-14 self-end max-sm:w-full" disabled={form.processing}>It is on the way</Button>
             </form>
@@ -42,7 +60,8 @@ function SendForm({ o }: { o: OrderFile }) {
     );
 }
 
-export default function Order({ order: o, ...frame }: VendorFrame & { order: OrderFile }) {
+export default function Order({ order: o, ...frame }: VendorFrame & { order: File }) {
+    const head = frame.me.branch === null;
     const [open, setOpen] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string>();
@@ -60,7 +79,9 @@ export default function Order({ order: o, ...frame }: VendorFrame & { order: Ord
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ClipboardList} onClick={() => router.visit('/vendor/orders')}>All orders</Button></div>
             <OrderHead o={o} title={title} text={text}>{o.may.stop && open !== 'stop' && <Button quiet icon={Ban} className="min-h-14" onClick={() => setOpen('stop')}>We cannot deliver</Button>}</OrderHead>
             {open === 'stop' && <div className="mt-4"><SayWhy label="Why not?" hint="The centre can read it" button="Cancel the order" icon={Ban} busy={busy} error={error} onSend={(reason) => post('stop', { reason })} onBack={() => setOpen('')} /></div>}
-            {o.may.accept && (open === 'no' ? <div className="mt-4"><SayWhy label="Why can you not deliver?" hint="For example: sold out until May" button="Say no" icon={X} busy={busy} error={error} onSend={(reason) => post('refuse', { reason })} onBack={() => setOpen('')} /></div> : <Accept o={o} onNo={() => setOpen('no')} />)}
+            {open === 'pass' && <div className="mt-4"><SayWhy label="Why can this branch not?" hint="Only your company reads it" button="Pass it on" icon={CornerUpRight} busy={busy} error={error} onSend={(reason) => post('pass', { reason })} onBack={() => setOpen('')} /></div>}
+            {o.may.accept && open !== 'pass' && (open === 'no' ? <div className="mt-4"><SayWhy label="Why can you not deliver?" hint="For example: sold out until May" button="Say no" icon={X} busy={busy} error={error} onSend={(reason) => post('refuse', { reason })} onBack={() => setOpen('')} /></div> : <Accept o={o} onNo={() => setOpen(head ? 'no' : 'pass')} />)}
+            <Where o={o} busy={busy} head={head} onPass={() => { setError(undefined); setOpen('pass'); window.scrollTo(0, 0); }} onHand={(branch) => post('hand', { branch })} />
             {o.returns.map((r) => <ReturnCard key={r.id} r={r}>{back(r)}</ReturnCard>)}
             {o.may.money && <Card area="money" title={o.pay === 'said' ? 'The centre says it has paid' : `${money(o.toPay)} to come`} note={o.way === 'delivery' ? payTitle(o.way) : `Look at your bank for BW${o.number}, ${money(o.toPay)}. Do not trust a photo of a payment.`} className="mt-4"><div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button icon={Banknote} quiet={o.pay !== 'said'} disabled={busy} onClick={() => post('money', { there: true })}>The money is there</Button>{o.pay === 'said' && <Button quiet icon={Search} disabled={busy} onClick={() => post('money', { there: false })}>We do not find it</Button>}</div></Card>}
             {o.may.send && <SendForm o={o} />}

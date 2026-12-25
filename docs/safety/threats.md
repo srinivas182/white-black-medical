@@ -177,3 +177,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 171 | A false pharmacist writes "given", so the patient gets nothing | Name and number are asked and stand in the log, the patient gets a message | Partly: we do not check the number at the Pharmacy Council. Accounts for pharmacies come later |
 | 172 | A centre types an address that leads into our own network | Only locked lines to a public address, and the line is held to the address we looked at | Built, tested for signature and medicine service. The call service has no such check yet |
 | 173 | The doctor is not registered | Without a number nothing can be signed, and not after the date under Safety | Partly: the number is typed by the doctor, we do not ask the HPCSA |
+| 174 | An order is late and nobody sees it | Each branch has its hours, then the next one, then head office. HQ sees what is over the promised time | Built, tested. The task must run every 5 minutes: watch it on the live server |
+| 175 | HQ gives orders to a friend | Only the centre can say yes to another vendor. The lowest total stands first, who works for a vendor cannot offer it, all is written down | Built, tested. HQ can still choose another one than the first |
+| 176 | The centre pays twice for one thing | The page says who owes what, and asks for a tick. The first vendor stays in debt until the money is back | Built, tested. We cannot make a vendor pay |
+| 177 | Goods come twice, from both vendors | No offer while the goods are on the way. The late order is cancelled in the same moment as the new one goes out | Built, tested |
+| 178 | People of a branch look at the whole company | They only have their own branch and its orders. Everything else is closed on the server too | Built, tested |
+| 179 | Goods that end soon, or are called back, go out | The computer picks the batch, and picks again when one is called back while the order waits | Built, tested. The hand can take the wrong box: no scanner yet |
+| 180 | Somebody steals from the shelf | Each piece has a line with name, time and reason, that nobody can change | Partly: a wrong reason can be typed |
+| 181 | Two orders take the last box | The shelf is locked while it is taken, and the database allows nothing below zero | Built, tested one after the other, not under heavy load |
+| 182 | HQ learns where and to whom goods go | No address and no contact on its pages, and opening is written down | Built, tested |
