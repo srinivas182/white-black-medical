@@ -54,7 +54,7 @@ test('an owner sets logo, name, colour and own texts, and patients see them', as
     await page.getByRole('button', { name: 'Link to pay' }).click();
     await page.getByRole('button', { name: 'Save this text' }).click();
     await expect(done(page)).toContainText('Your text is saved');
-    await expect(page.getByRole('heading', { name: '1 of 7 in your own words' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '1 of 8 in your own words' })).toBeVisible();
     await looksRight(page, 'texts');
 
     await menu(page, 'Bills');
