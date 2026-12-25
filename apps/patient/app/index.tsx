@@ -1,6 +1,6 @@
 import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
-import { Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad } from '@bwm/mobile';
+import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Baby, CalendarCheck, CalendarDays, CalendarPlus, FileText, Pencil, Plus, Users } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
@@ -17,6 +17,7 @@ export default function Home() {
         <Screen under="Your care" title={me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello'} busy={busy} again={again} message={message ?? (added ? { kind: 'done', title: `${added} is added`, text: 'You can add another person at any time.' } : saved ? { kind: 'done', title: `${saved} is saved`, text: 'The correction is in your history.' } : null)}>
             {data && (
                 <>
+                    {!!data.asked && <AskedBar n={data.asked} />}
                     <Panel>
                         <T look="title">{next ? `${shortDay(next.day)}, ${next.time}` : people.length ? 'Need a doctor?' : 'Tell us who you are'}</T>
                         <T style={{ fontSize: 18 }}>{next ? `${next.who} sees ${next.staff} at ${next.centre}.` : people.length ? 'Choose a free time for you or your family. No phone call.' : 'It takes less than a minute.'}</T>

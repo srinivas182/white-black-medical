@@ -7,6 +7,7 @@ namespace App\Identity;
 use App\Booking\CareLink;
 use App\Privacy\AccountEvents;
 use App\Refusal;
+use App\Sharing\Sharing;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -17,7 +18,7 @@ final readonly class Family
 
     private const int MOST = 12;
 
-    public function __construct(private AccountEvents $events) {}
+    public function __construct(private AccountEvents $events, private Sharing $sharing) {}
 
     /** @return list<array{id: string, name: string, first_name: string, last_name: string, birth_date: string, age: int, relation: string}> */
     public function list(Account $account): array
@@ -60,6 +61,7 @@ final readonly class Family
         // The desk compared the birth date and looked at an ID. After a change it has to do that again.
         if ($person->wasChanged(['birth_date', 'relation'])) {
             CareLink::query()->where('person_id', $person->id)->update(['sees_all' => false]);
+            $this->sharing->stopAll($account, $person);
         }
 
         $this->events->add($account, 'person_changed', ['person' => $person->first_name, 'before' => $before]);

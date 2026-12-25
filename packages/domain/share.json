@@ -1,0 +1,22 @@
+{
+  "minutes": 15,
+  "shows": {
+    "basics": "Medicines and allergies",
+    "visits": "Visits",
+    "vitals": "Measured",
+    "treatments": "Treatment",
+    "papers": "Papers"
+  },
+  "hours": { "1": "1 hour", "24": "1 day", "168": "7 days", "720": "30 days" },
+  "reasons": {
+    "new": "You are new here",
+    "medicines": "To see your medicines and allergies",
+    "goon": "To go on with the care of another doctor",
+    "second": "For a second opinion"
+  },
+  "known": {
+    "id": "I looked at the ID. The photo is this person",
+    "person": "I know this person",
+    "call": "We talk by phone or video"
+  }
+}

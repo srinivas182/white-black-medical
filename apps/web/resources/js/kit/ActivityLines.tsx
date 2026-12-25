@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookHeart, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
@@ -28,6 +28,9 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'text.saved': { icon: MessageSquareText, area: 'support', say: (d) => `wrote an own text for "${d.title}"` },
     'text.standard': { icon: MessageSquareText, area: 'control', say: (d) => `went back to the standard text for "${d.title}"` },
     'patient.care_read': { icon: Eye, area: 'centres', say: (d) => `read the vitals and treatment of ${d.person}` },
+    'passport.asked': { icon: BookHeart, area: 'day', say: (d) => `asked ${d.person} for the health passport` },
+    'passport.opened': { icon: BookHeart, area: 'support', say: (d) => `opened the health passport of ${d.person} with a code, for ${d.long}. ${d.how}` },
+    'passport.read': { icon: BookHeart, area: 'centres', say: (d) => `read the health passport of ${d.person}` },
     'care.measured': { icon: HeartPulse, area: 'support', say: (d) => `measured ${d.person}` },
     'care.corrected': { icon: Pencil, area: 'control', say: (d) => `corrected a measurement of ${d.person}` },
     'care.taken_out': { icon: Undo2, area: 'store', say: (d) => `took out a wrong measurement of ${d.person}` },

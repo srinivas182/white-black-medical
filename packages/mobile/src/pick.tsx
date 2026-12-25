@@ -25,7 +25,7 @@ export function Chips<K extends string>({ name, options, value, onChange, error 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {(Object.entries(options) as [K, string][]).map(([k, label]) => {
                     const on = value === k;
-                    return <Pressable key={k} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ minHeight: 48, justifyContent: 'center', borderRadius: 24, borderWidth: 2, paddingHorizontal: 17, borderColor: on ? ink.text : ink.line, backgroundColor: on ? ink.text : '#fff' }}><T look="strong" style={{ color: on ? '#fff' : ink.text }}>{label}</T></Pressable>;
+                    return <Pressable key={k} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ minHeight: 48, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', borderRadius: 24, borderWidth: 2, paddingHorizontal: 17, borderColor: on ? ink.text : ink.line, backgroundColor: on ? ink.text : '#fff' }}><T look="strong" style={{ color: on ? '#fff' : ink.text }}>{label}</T></Pressable>;
                 })}
             </View>
             {error && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{error}</T>}

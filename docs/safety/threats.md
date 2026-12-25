@@ -114,3 +114,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 108 | The new owner of a number reads the old family | Never: an empty page after 7 days, the old one stays closed | Built, tested |
 | 109 | A thief of a SIM card closes the page of somebody | 7 days, stopped by any use of the pages or the right birth date. Not possible for a number that works at a centre, a shop or HQ. Nothing is deleted | Partly: who does not look for a week needs HQ |
 | 110 | A code of the desk opens the page of somebody with the same name | The birth date must be nearly right too | Built, tested |
+| 111 | Somebody reads a passport without a yes | Only with a code that the patient made, once, for 15 minutes, and a birth date that fits | Built, tested |
+| 112 | Someone tricks a patient into telling the code | The page says who may have it and that we never ask. A message tells the patient which centre opened it, with a way to stop | Partly: a message can come too late |
+| 113 | A centre keeps reading for ever | Every yes ends, after 30 days at the latest, and the patient can stop it | Built, tested |
+| 114 | A doctor thinks that the list is complete | "This may not be all" on every page, a question mark in place of 0 for what is not shared, "no allergies written down" is not "none" | Built, tested |
+| 115 | Sharing shows that a patient hides a centre | The doctor never learns that a centre was left out | Built, tested |
+| 116 | One centre gets into the tables of another | The story is read outside the centre, with the same separation as for the patient | Built, tested |
+| 117 | A parent shares secrets of a child of 12 or older | A share holds only what the parent sees, counted at each look | Built, tested. A lawyer must confirm the age |
+| 118 | A question tells a stranger that somebody is a patient | Asked only when the patient has connected the centre in the app | Built, tested |
+| 119 | The desk reads a passport | Only roles that give care | Built, tested |

@@ -13,6 +13,7 @@ use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\PackageController;
+use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\QueueController;
@@ -39,9 +40,11 @@ use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
+use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\ScreenController;
+use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
 use App\Http\Controllers\TestPayController;
 use App\Http\Controllers\Vendor\HelpController as VendorHelp;
@@ -115,6 +118,10 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::get('/me/share', [PatientShare::class, 'index'])->name('me.share');
+        Route::post('/me/share', [PatientShare::class, 'store'])->middleware('throttle:share');
+        Route::post('/me/share/{share}/no', [PatientShare::class, 'no'])->whereUuid('share');
+        Route::post('/me/share/{share}/stop', [PatientShare::class, 'stop'])->whereUuid('share');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -138,6 +145,10 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(RequireSecondStep::class)->group(function (): void {
         Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
+
+        // Outside the centre on purpose: see SharedPassportController.
+        Route::get('/centre/patients/{patient}/passport', [SharedPassportController::class, 'show'])->whereUuid('patient')->name('shared.passport');
+        Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->whereUuid(['patient', 'paper']);
 
         Route::middleware(EnterCentre::class)->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
@@ -188,6 +199,8 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/queue/{place}/urgency', [QueueController::class, 'urgency'])->whereUuid('place');
             Route::get('/patients/{patient}/walk-in', [QueueController::class, 'create'])->whereUuid('patient');
             Route::post('/patients/{patient}/walk-in', [QueueController::class, 'store'])->whereUuid('patient');
+            Route::post('/patients/{patient}/passport/ask', [CentrePassport::class, 'ask'])->whereUuid('patient')->middleware('throttle:share');
+            Route::post('/patients/{patient}/passport/open', [CentrePassport::class, 'open'])->whereUuid('patient')->middleware('throttle:share');
             Route::get('/patients/{patient}/care', [CareController::class, 'index'])->whereUuid('patient')->name('care');
             Route::post('/patients/{patient}/vitals', [CareController::class, 'measure'])->whereUuid('patient');
             Route::post('/patients/{patient}/vitals/{set}/correct', [CareController::class, 'correct'])->whereUuid(['patient', 'set']);

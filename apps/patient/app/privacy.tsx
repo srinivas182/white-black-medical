@@ -59,7 +59,7 @@ export default function PrivacyScreen() {
                         </View>
                     )}
                     {person.otherAdult && (
-                        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} accessibilityLabel={`I asked ${person.name}`} onPress={() => setAgreed(!agreed)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff1cf', borderRadius: 20, padding: 15 }}>
+                        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={`I asked ${person.name}`} onPress={() => setAgreed(!agreed)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff1cf', borderRadius: 20, padding: 15 }}>
                             {agreed ? <SquareCheckBig size={26} color={ink.text} /> : <Square size={26} color={ink.text} />}
                             <T style={{ flex: 1 }}>{person.name} is an adult. I asked {person.name}, and this is what {person.name} wants.</T>
                         </Pressable>
