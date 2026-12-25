@@ -123,7 +123,9 @@ test('a visit goes its way, with an answer, a signature and a reason', async ({ 
     await consent.getByRole('button', { name: 'Save this step' }).click();
     await expect(page.getByText('Please sign first.')).toBeVisible();
     await consent.getByLabel('What is done, and what can go wrong?').fill('Small cut to let the pus out. It can bleed or hurt for two days.');
-    await consent.getByTestId('sign-here').scrollIntoViewIfNeeded();
+    await expect(page.getByText('Write down what the person agrees to.')).toHaveCount(0);
+    // In the middle: at the edge the menu of the phone lies over it.
+    await consent.getByTestId('sign-here').evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const b = (await consent.getByTestId('sign-here').boundingBox())!;
     await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.6);
     await page.mouse.down();
