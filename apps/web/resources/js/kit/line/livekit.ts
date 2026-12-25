@@ -1,4 +1,4 @@
-import { ConnectionQuality, ExternalE2EEKeyProvider, isE2EESupported, Room, RoomEvent, Track, VideoPresets43, type RemoteTrackPublication } from 'livekit-client';
+import { ConnectionQuality, ExternalE2EEKeyProvider, isE2EESupported, Room, RoomEvent, setLogLevel, Track, VideoPresets43, type RemoteTrackPublication } from 'livekit-client';
 import E2EEWorker from 'livekit-client/e2ee-worker?worker';
 import type { Connect } from './types';
 import { sampleMs } from './types';
@@ -8,6 +8,8 @@ const rank = { [ConnectionQuality.Excellent]: 0, [ConnectionQuality.Good]: 0, [C
 /** Through a service. Picture and sound are locked here with a key that the service never gets. */
 export const connect: Connect = async (ticket, voice, picture, on) => {
     if (!isE2EESupported()) throw new Error('old');
+    // Room numbers and the like do not belong in the console of a patient.
+    setLogLevel('warn');
     const keyProvider = new ExternalE2EEKeyProvider();
     const worker = new E2EEWorker();
     const room = new Room({ dynacast: true, stopLocalTrackOnUnpublish: false, encryption: { keyProvider, worker }, publishDefaults: { simulcast: true, videoSimulcastLayers: [VideoPresets43.h180], videoEncoding: { maxBitrate: 500_000, maxFramerate: 24 } } });

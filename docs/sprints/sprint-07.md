@@ -52,7 +52,7 @@ Started 25 December 2026. Four parts, each its own pull request.
 
 **Limits:** only two people in a call, no interpreter and no family from another place (sprint 9). No sharing of a screen. In the apps the call opens in the browser of the phone. From the care app no photos can be sent, and the note is on another page. The chat asks every 3 seconds, there is no push message to the phone yet (sprint 11). The practice number of the doctor is not in the yes, HPCSA booklet 10 asks for it: it comes with prescriptions (part 2), where we need it too. Old browsers that cannot lock the call are refused.
 
-**Not proven:** no doctor and no patient has used it. The call was tested between browsers with a made-up camera, not on real phones and not on a real 3G line. The weak line was played by us. A lawyer has not read the five points.
+**Not proven:** no doctor and no patient has used it. The call was tested between browsers with a made-up camera, straight and through a real LiveKit server (1.14.1, in our checks on GitHub), not on real phones and not on a real 3G line. The weak line was played by us. A lawyer has not read the five points.
 
 ## Leaders, part 1
 From public pages, 25 December 2026. We have not used these products ourselves.
