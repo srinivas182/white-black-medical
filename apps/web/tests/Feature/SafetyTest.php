@@ -164,7 +164,7 @@ it('reminds of papers that end, and puts the new one in place of the old one', f
     $nurse = ($this->inside)(fn (): string => StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Thandi Khumalo')->id);
     $paper = ['person' => $nurse, 'kind' => 'sanc', 'title' => '', 'number' => '1234567', 'ends' => '2027-01-25'];
     ($this->go)(PORTER)->post('/centre/safety/papers', $paper)->assertForbidden();
-    ($this->go)(CHIEF_OF_SAFETY)->post('/centre/safety/papers', [...$paper, 'kind' => 'dispensing'])->assertSessionHasErrors('kind');
+    ($this->go)(CHIEF_OF_SAFETY)->post('/centre/safety/papers', [...$paper, 'kind' => 'fire'])->assertSessionHasErrors('kind');
     $this->post('/centre/safety/papers', $paper)->assertSessionHas('message.kind', 'done');
     $this->post('/centre/safety/papers', ['person' => '', 'kind' => 'other', 'title' => 'Lift check', 'number' => 'L-1', 'ends' => '2026-12-31'])->assertSessionHas('message.kind', 'done');
     $lines = ($this->props)($this->get('/centre/safety'))['lead'];

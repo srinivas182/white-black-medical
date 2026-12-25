@@ -229,6 +229,10 @@
      "title": "First aid or life support course"
     },
     {
+     "key": "dispensing",
+     "title": "Own licence to dispense medicines"
+    },
+    {
      "key": "other",
      "title": "Another paper"
     }

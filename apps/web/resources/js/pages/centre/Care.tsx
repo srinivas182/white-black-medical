@@ -1,6 +1,7 @@
 import { newKey } from '@bwm/domain/bill';
 import type { Urgency } from '@bwm/domain/queue';
 import type { Health } from '@bwm/domain/visit';
+import type { ToUse } from '@bwm/domain/shelf';
 import { farOutside, newest, numberText, trendFrom, trendOf, trends, type MeasureKey, type TreatmentLine, type VitalSet } from '@bwm/domain/vitals';
 import { router, useForm } from '@inertiajs/react';
 import { Activity, Check, HeartPulse, Info, NotebookPen, Pencil, Plus, ShieldAlert, Syringe, Thermometer, TriangleAlert, Undo2, Wind } from 'lucide-react';
@@ -18,7 +19,7 @@ import { ValueLines, VitalsForm, type LevelsNow } from '@/kit/Vitals';
 interface Props extends CentreFrame {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean; asksPregnancy: boolean };
     visit: { id: string; state: string; billed: boolean } | null; told: Health | null; place: { id: string; number: number; urgency: Urgency; because: string | null } | null;
-    sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: LevelsNow;
+    sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: LevelsNow; /** What lies on the own shelf. Null: no shelf here. */ onShelf: ToUse[] | null;
 }
 const when = (at: string) => `${day(at.slice(0, 10))}, ${at.slice(11)}`;
 
@@ -38,10 +39,10 @@ function HowUrgent({ patient, place }: { patient: string; place: NonNullable<Pro
     );
 }
 
-function TreatmentForm({ patient, services, onDone }: { patient: string; services: Props['services']; onDone: () => void }) {
-    const form = useForm({ key: newKey(), service: '', what: '', items: [{ name: '', count: '1', batch: '' }] });
+function TreatmentForm({ patient, services, shelf, onDone }: { patient: string; services: Props['services']; shelf: Props['onShelf']; onDone: () => void }) {
+    const form = useForm({ key: newKey(), service: '', what: '', items: [{ name: '', count: '1', batch: '', stock: '' }] });
     const errors = form.errors as Record<string, string | undefined>;
-    const item = (i: number, change: Partial<{ name: string; count: string; batch: string }>) => form.setData('items', form.data.items.map((x, j) => (j === i ? { ...x, ...change } : x)));
+    const item = (i: number, change: Partial<{ name: string; count: string; batch: string; stock: string }>) => form.setData('items', form.data.items.map((x, j) => (j === i ? { ...x, ...change } : x)));
     return (
         <form noValidate className="mb-4 grid gap-4 rounded-3xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/patients/${patient}/treatments`, { preserveState: true, onSuccess: () => { onDone(); window.scrollTo(0, 0); } }); }}>
             <Field label="What was done?" htmlFor="service"><select id="service" value={form.data.service} onChange={(e) => { form.setData('service', e.target.value); form.clearErrors(); }}><option value="">Not in the price list</option>{services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
@@ -49,13 +50,14 @@ function TreatmentForm({ patient, services, onDone }: { patient: string; service
             <fieldset className="grid gap-3"><legend className="mb-2 font-semibold">What did you use?</legend>
                 {form.data.items.map((x, i) => (
                     <div key={i} className="grid grid-cols-[1fr_5.5rem] gap-2.5 sm:grid-cols-[1fr_6rem_10rem]">
-                        <input aria-label={`Item ${i + 1}`} autoComplete="off" maxLength={80} value={x.name} onChange={(e) => item(i, { name: e.target.value })} placeholder="Item" />
+                        {shelf && shelf.length > 0 && <select aria-label={`From the shelf, item ${i + 1}`} className="col-span-full" value={x.stock} onChange={(e) => { const s = shelf.find((r) => r.id === e.target.value); item(i, { stock: s?.id ?? '', name: s?.name ?? '', batch: s?.batch ?? '' }); }}><option value="">Not from the shelf, I type it</option>{shelf.map((s) => <option key={s.id} value={s.id}>{s.name}{s.batch && `, batch ${s.batch}`}{s.ends && `, ends ${day(s.ends)}`} ({s.left} here)</option>)}</select>}
+                        <input aria-label={`Item ${i + 1}`} readOnly={x.stock !== ''} autoComplete="off" maxLength={80} value={x.name} onChange={(e) => item(i, { name: e.target.value })} placeholder="Item" />
                         <input aria-label={`How many of item ${i + 1}`} inputMode="numeric" maxLength={3} value={x.count} onChange={(e) => item(i, { count: e.target.value })} />
-                        <input aria-label={`Batch of item ${i + 1}`} autoComplete="off" maxLength={40} value={x.batch} onChange={(e) => item(i, { batch: e.target.value })} placeholder="Batch" className="max-sm:col-span-2" />
+                        <input aria-label={`Batch of item ${i + 1}`} readOnly={x.stock !== ''} autoComplete="off" maxLength={40} value={x.batch} onChange={(e) => item(i, { batch: e.target.value })} placeholder="Batch" className="max-sm:col-span-2" />
                         {errors[`items.${i}.count`] && <p role="alert" className="col-span-full font-semibold text-bad">{errors[`items.${i}.count`]}</p>}
                     </div>
                 ))}
-                {form.data.items.length < 10 && <Button quiet icon={Plus} className="justify-self-start" onClick={() => form.setData('items', [...form.data.items, { name: '', count: '1', batch: '' }])}>One more item</Button>}
+                {form.data.items.length < 10 && <Button quiet icon={Plus} className="justify-self-start" onClick={() => form.setData('items', [...form.data.items, { name: '', count: '1', batch: '', stock: '' }])}>One more item</Button>}
             </fieldset>
             <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="max-sm:w-full" disabled={form.processing}>Save and sign</Button><Button quiet className="max-sm:w-full" onClick={onDone}>Back</Button></div>
         </form>
@@ -72,7 +74,7 @@ function TakeBack({ patient, line, onDone }: { patient: string; line: TreatmentL
     );
 }
 
-export default function Care({ patient: p, visit, told, place, sets, treatments, services, levels, ...frame }: Props) {
+export default function Care({ patient: p, visit, told, place, sets, treatments, services, onShelf, levels, ...frame }: Props) {
     const [form, setForm] = useState<'none' | 'measure' | 'treat' | VitalSet>('none');
     const [back, setBack] = useState('');
     const [all, setAll] = useState(false);
@@ -134,7 +136,7 @@ export default function Care({ patient: p, visit, told, place, sets, treatments,
                     </Card>
                 </div>
                 <Card area="money" title="Treatment" note="What was done, and what was used. The patient can read it.">
-                    {form === 'treat' && <TreatmentForm patient={p.id} services={services} onDone={() => setForm('none')} />}
+                    {form === 'treat' && <TreatmentForm patient={p.id} services={services} shelf={onShelf} onDone={() => setForm('none')} />}
                     {treatments.length === 0 && form !== 'treat' && <p>Nothing written down yet.</p>}
                     <ul className="grid gap-3">
                         {treatments.map((t) => (

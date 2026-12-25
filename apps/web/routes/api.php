@@ -30,6 +30,7 @@ use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
+use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
@@ -167,6 +168,15 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::whereUuid(['give', 'pull', 'person'])->whereNumber('move')->prefix('/shelf')->group(function (): void {
+                Route::get('/', [ShelfController::class, 'boardInApp']);
+                Route::post('/book/{move}/second', [ShelfController::class, 'secondInApp']);
+                Route::post('/ready/{give}/out', [ShelfController::class, 'handOutInApp']);
+                Route::post('/ready/{give}/stop', [ShelfController::class, 'stopGiveInApp']);
+                Route::get('/pulls/{pull}', [ShelfController::class, 'pullInApp']);
+                Route::post('/pulls/{pull}/tell', [ShelfController::class, 'tellInApp'])->middleware('throttle:10,1');
+                Route::post('/pulls/{pull}/people/{person}', [ShelfController::class, 'reachedInApp']);
+            });
             Route::get('/talks', [TalksController::class, 'boardInApp']);
             Route::get('/patients/{patient}/ask', [TalksController::class, 'formInApp'])->whereUuid('patient');
             Route::post('/patients/{patient}/ask', [TalksController::class, 'storeInApp'])->whereUuid('patient')->middleware('throttle:30,1');

@@ -1,0 +1,21 @@
+{
+  "rules": { "soonDays": 60, "orderDays": 30, "years": 5, "mostRows": 500, "most": 100000 },
+  "units": ["tablets", "capsules", "ml", "g", "inhalers", "injections", "patches", "suppositories", "pieces", "bottles"],
+  "waste": {
+    "ended": "The end date has passed",
+    "called": "The batch was pulled back",
+    "broken": "Broken, or stood too warm",
+    "used": "Opened and not used up",
+    "other": "Another reason"
+  },
+  "kinds": {
+    "in": "Came in",
+    "given": "Given to a patient",
+    "used": "Used in a treatment",
+    "waste": "Thrown away",
+    "count": "Counted",
+    "back": "Put back",
+    "out": "Moved away",
+    "here": "Moved here"
+  }
+}

@@ -14,6 +14,10 @@ use App\Http\Requests\WalkInRequest;
 use App\Patients\Patient;
 use App\Queue\Place;
 use App\Queue\WaitingRoom;
+use App\Refusal;
+use App\Shelf\ShelfBook;
+use App\Shelf\ShelfReport;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +30,7 @@ final class CareController extends CentreController
     {
         $this->allow($request, Ability::GiveCare);
 
-        return Inertia::render('centre/Care', [...$this->frame($request), ...$report->page(Patient::query()->findOrFail($patient), $this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/Care', [...$this->frame($request), ...$report->page(Patient::query()->findOrFail($patient), $this->centre($request), $this->me($request)), 'onShelf' => $this->hasShelf($request) ? app(ShelfReport::class)->toUse($this->centre($request), $this->me($request)) : null]);
     }
 
     public function measure(VitalsRequest $request, string $patient, CareBook $book): RedirectResponse
@@ -52,7 +56,8 @@ final class CareController extends CentreController
     {
         $this->allow($request, Ability::GiveCare);
         $found = Patient::query()->findOrFail($patient);
-        $words = $book->treat($found, $request->service(), $request->string('what')->squish()->toString(), $request->items(), $request->string('key')->toString(), Country::of($this->centre($request)->country), $this->me($request));
+        $request->used() !== [] && ! $this->hasShelf($request) && throw new Refusal('The shelf is closed. Type by hand what you used.');
+        $words = $book->treat($found, $request->service(), $request->string('what')->squish()->toString(), $request->items(), $request->string('key')->toString(), Country::of($this->centre($request)->country), $this->me($request), $request->used());
 
         return to_route('centre.care', $found->id)->with('message', $this->done('Written down', $words));
     }
@@ -65,6 +70,11 @@ final class CareController extends CentreController
         $book->undo($treatment, $found, str((string) $why)->squish()->toString(), $this->me($request));
 
         return to_route('centre.care', $found->id)->with('message', $this->done('Taken back', 'The old line stays, crossed out.'));
+    }
+
+    private function hasShelf(Request $request): bool
+    {
+        return $this->me($request)->may(Ability::SeeShelf) && app(Updates::class)->has(ShelfBook::UPDATE, $this->centre($request));
     }
 
     /** The nurse decides how urgent it is, next to the values. */

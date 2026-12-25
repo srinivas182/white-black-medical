@@ -1074,3 +1074,32 @@ test('care app: answer a colleague, use an advice, and ask an own question', asy
     await press(page, 'Send the question');
     await expect(page.getByText('Would you send him to a heart doctor too?')).toBeVisible();
 });
+
+test('care app: a second look, a second name, and a batch that was pulled back', async ({ page }) => {
+    test.setTimeout(180_000);
+    const owner = number();
+    const centre = `Shelf ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--scripts', '--shelf']);
+    execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::where('name', '${centre}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => app(App\\Shelf\\Pulls::class)->start(App\\Shelf\\ShelfItem::where('name', 'Wound bandage')->sole(), 'B200', 'Letter of the maker: not sterile', App\\Centres\\StaffMember::first(), $c));`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Open the shelf');
+    await expect(page.getByText('2 things wait for you')).toBeVisible();
+    await press(page, 'I looked at each point again');
+    await shot(page, 'care-shelf');
+    await press(page, 'Hand it out');
+    await expect(page.getByText('1 thing waits for you')).toBeVisible();
+    await press(page, 'Who got Wound bandage 10 cm?');
+    await expect(page.getByText('Do not give Wound bandage 10 cm')).toBeVisible();
+    await press(page, 'Tell 4 patients now');
+    await expect(page.getByText('Message sent').first()).toBeVisible();
+    await press(page, 'I spoke with Sipho Khumalo');
+    await page.getByLabel('What did you agree? You can leave it empty').fill('Brings it back today');
+    await shot(page, 'care-pull');
+    await press(page, 'Write it down');
+    await expect(page.getByText('Brings it back today', { exact: false })).toBeVisible();
+});

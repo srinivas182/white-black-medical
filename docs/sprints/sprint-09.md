@@ -7,8 +7,8 @@ Started 25 December 2026. Four parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Ask another doctor: own team, elsewhere, or without the name. Advice in the record. An interpreter joins an online visit (roles 20, 64) | **Done, not yet used by real doctors** |
-| 2 | Stock and dispensary: batches and end dates, controlled medicines, pull back a batch (role 18) | Next |
-| 3 | Returns and loan machines, service dates, quotes and vendor staff (roles 56, 60, 62) | Open |
+| 2 | Stock and dispensary: batches and end dates, controlled medicines, pull back a batch (role 18) | **Done. Closed until a pharmacist and a lawyer have answered** |
+| 3 | Returns and loan machines, service dates, quotes and vendor staff (roles 56, 60, 62) | Next |
 | 4 | Reports: ready ones, build your own, no names in grouped data (roles 1, 10) | Open |
 
 **Finished when** reports never show a group smaller than the safe number. **From others:** the rules for dispensing, confirmed by a pharmacist.
@@ -77,3 +77,71 @@ From public pages, 25 December 2026. We have not used these products ourselves.
 What we did not find on these pages: a check of the words before a question goes out without a name, a yes that is kept with the question, and the answer to "what did you do with the advice".
 
 **Our score, own judgement, minimum 9:** asking and answering 9, yes of the patient 9, without the name 9 for what a rule can find, advice in the record 9, closing the door 9, look 9. **Below our minimum:** knowing that it is a doctor **7** (the number is not checked by machine), specialists who answer **2** (nobody is there yet), interpreter **7** (never tried on real phones, and no list of interpreters), more than two people in a call **5** (only an interpreter, only the voice).
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where do names of medicines come from | The centre types what stands on its boxes, once. No list from us: we have no licence for one | A licensed list later, under Settings |
+| What is counted | Batch, end date, place, number. A medicine cannot come in without batch and end date | Only a number per product: then nobody is found when a batch is pulled back |
+| What goes out first | The batch that ends first, chosen by the computer when medicine is prepared. In a treatment the nurse says which box is in the hand | Always the computer: it would write down a box that nobody touched |
+| Ended or pulled back | Cannot be given, used or put on the shelf. Checked again at the moment of handing out | A warning that people tap away |
+| A mistake | Gets a line of its own. The database refuses to change or delete a line | Correct the old line: then the book proves nothing |
+| Two people at the same time | One change after the other in a centre. So the balance always fits | Two balances that both think they are right |
+| Counting | The page does not show what should be there. A difference needs a reason | Show it: people type what they read |
+| Giving out medicine | One prepares, somebody looks again and hands it out. **Not controlled: may be the same person. Controlled: somebody else, or a reason in the book when nobody else works there** | Always two people: impossible for a doctor who works alone |
+| Who hands out | Only with an own licence to dispense, or a number at the Pharmacy Council, that has not ended. It stands under Safety | Anybody with the role: against the law as we read it |
+| Another name, same medicine | Strength, unit and schedule must fit, or it stops. For another name a person ticks that the active ingredient is the same | The computer decides: we have no list for that |
+| Pharmacies outside | See at once what we gave, because both use the same line of the prescription | Two lists: medicine given twice |
+| Controlled medicines | Own book with balance, words and figures, two names, quarter days, a page to print and sign each month | Only the normal list |
+| Which of schedule 5 | The centre says so. Schedule 6 always | A list from us: we may be wrong |
+| Pull back a batch | Closed at once, for good. Then the list of who got it, one tap for the messages, then calls | Messages without a person: a typing mistake would frighten hundreds |
+| Call-back by a vendor of our store | Closes the batch by itself if the item is linked to the product | Wait until somebody reads the notice |
+| The message to patients | "Please call us today". No medicine, no reason | More words: a phone on the kitchen table tells the family |
+| Who sees names | People who give care or medicine. An owner who does not, sees numbers | |
+| The bill | **Not made by itself** | Later, with price and fee, see limits |
+
+## Part 2
+**Shelf (website):** what waits, too little with a way to the store, ends soon, when batches end, where goods went, all items with search.
+
+**Goods in:** scan or type, or tap what arrived from our store. **Count. Move. Throw away** with a reason, for controlled ones also who was there.
+
+**Give out medicine:** open prescriptions, prepare, look again, hand out, label. **Book for controlled medicines.** **Pull back a batch.** **Treatment:** take what you use from the shelf.
+
+**Care app:** hand out after a second look, second name, is it here, and calling patients after a pull-back.
+
+**Switch `shelf`.** HQ can turn it on only after ticking that a pharmacist and a lawyer have answered. Off: pages closed, lines stay, treatments are written by hand as before. A small practice without medicines can use it only for supplies.
+
+**Database, only added:** shelf_items, shelf_places, shelf_stock, shelf_moves and shelf_names (nobody can change a line), shelf_gives, shelf_pulls, shelf_pull_people, shelf_skips. **API v1, added:** `/shelf...`. **Message, added:** `batch_pulled`. **Paper, added:** own licence to dispense.
+
+**Limits:** no price and no dispensing fee, so the desk still writes the bill by hand. The app has no goods in, no count and no camera for the shelf yet; on the website a scanner works like a keyboard. No machine reads labels, so a wrong box in the hand is found only by the second look. Medicine given out at a prescription that is not from this centre is not possible. Returns by patients are not taken onto the shelf. Quarter reports to the authority are not made. "Message sent" means that it left us, not that somebody read it: that is why each person stays on the list until somebody has spoken with them. Batches that were typed by hand before are found only by their number.
+
+**Not proven:** no pharmacist, no dispensing doctor and no patient has used it. The label was not printed on a label printer. The numbers in the previews are invented.
+
+**Demo:** `demo:centre … --scripts --shelf`. Batch B200 of the bandage was used for four patients.
+
+## The law, for part 2
+Read on 25 December 2026. **A pharmacist and a lawyer have to check our reading before anybody uses it for real patients.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Doctors, dentists, nurses and others need an own licence to dispense | [Medicines Act, section 22C](https://www.acts.co.za/medicines-/22c__licensing), [Department of Health](https://www.health.gov.za/?p=18533) | Without it nobody can tap "Hand it out" |
+| With that licence: a record for 5 years, a label, only on a prescription, ended medicine apart, follow every recall | [General Regulations 2017, regulation 22](https://www.gov.za/sites/default/files/gcis_document/201708/41064gon859.pdf) | Record, label and recall are built. The marked place for ended medicine is up to the centre |
+| Label: medicine, patient, how to use, name and address of the seller, date, reference number | The same, regulation 10 | All on the label, and nobody can leave one out |
+| Record of schedules 1 to 6, also electronic, five years after the last entry | The same, regulation 35 | Lines are never deleted |
+| Book for schedule 6 and some of schedule 5: balance on the last day of each quarter, in words and figures, printed and signed each month if electronic | [Regulation 36](https://www.acts.co.za/medicines-and-related-substances-control-act-1965/n859_36__register_for_specifie.php) | Built. **May it take the place of the paper book? Open** |
+| Schedule 5 and 6 are destroyed only with an inspector, a pharmacist or somebody with permission | The same regulations, 44 | Without a name and position it cannot be written off |
+| A recall letter asks to stop, and to send the goods back at once | [SAHPRA, recalls, January 2024](https://www.sahpra.org.za/wp-content/uploads/2024/02/SAHPGL-INSP-RC-05_v3-Guidelines-for-Medicine-Recalls_Withdrawals-and-Rapid-Alerts-Final-version1.pdf) | Closed at once. We found no rule there that a doctor must tell each patient. We do it anyway |
+| Highest dispensing fee, and an invoice with price and fee apart. A new draft for 2027 is out | [Government Gazette, 27 November 2026](https://www.gov.za/sites/default/files/gcis_document/202611/55793gon8217.pdf) | **Not built.** The desk has to do it by hand |
+
+## Leaders, part 2
+From public pages, 25 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| GoodX, South Africa | [Stock, suppliers and bills in one program](https://goodx.co.za/?p=472) | **Ahead: price, supplier accounts and bill come by themselves**, and many years of practice |
+| Pabau | [Takes stock off when a treatment is done, warns when it runs low](https://pabau.com/blog/healthcare-inventory-management/) | Ahead: cost per treatment |
+| GHX, hospitals in the United Kingdom | [Batches, recalls, an app for the shelf](https://www.ghx.com/en/inventory-management-nhs/) | Ahead: scanning by phone, many buildings |
+
+What we did not find on these pages: patients who are told after a recall and stay on a list until somebody has spoken with them, and a pharmacy outside that sees at once what the practice gave.
+
+**Our score, own judgement, minimum 9:** batches and end dates 9, pull back a batch 9, one list with pharmacies 9, counting 9, look 9. **Below our minimum:** book for controlled medicines **8** (no pharmacist has read it), giving out medicine **8** (no machine checks the box in the hand), goods in by phone **4**, price, fee and bill **2**.

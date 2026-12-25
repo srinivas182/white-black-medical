@@ -14,7 +14,7 @@ final class TreatmentRequest extends FormRequest
     {
         return [
             'key' => ['required', 'uuid'], 'service' => ['nullable', 'uuid'], 'what' => ['required_without:service', 'nullable', 'string', 'max:300'],
-            'items' => ['nullable', 'array', 'max:10'], 'items.*.name' => ['nullable', 'string', 'max:80'], 'items.*.count' => ['nullable', 'integer', 'min:1', 'max:999'], 'items.*.batch' => ['nullable', 'string', 'max:40'],
+            'items' => ['nullable', 'array', 'max:10'], 'items.*.name' => ['nullable', 'string', 'max:80'], 'items.*.count' => ['nullable', 'integer', 'min:1', 'max:999'], 'items.*.batch' => ['nullable', 'string', 'max:40'], 'items.*.stock' => ['nullable', 'uuid'],
         ];
     }
 
@@ -36,9 +36,22 @@ final class TreatmentRequest extends FormRequest
 
         foreach ($this->array('items') as $item) {
             $name = is_array($item) ? Str::squish((string) ($item['name'] ?? '')) : '';
-            $name === '' || $items[] = ['name' => $name, 'count' => (int) ($item['count'] ?? 1) ?: 1, 'batch' => Str::squish((string) ($item['batch'] ?? ''))];
+            // What came from the shelf is written down by the shelf.
+            $name === '' || ($item['stock'] ?? '') !== '' || $items[] = ['name' => $name, 'count' => (int) ($item['count'] ?? 1) ?: 1, 'batch' => Str::squish((string) ($item['batch'] ?? ''))];
         }
 
         return $items;
+    }
+
+    /** @return list<array{stock: string, count: int}> Taken from the shelf */
+    public function used(): array
+    {
+        $used = [];
+
+        foreach ($this->array('items') as $item) {
+            is_array($item) && ($item['stock'] ?? '') !== '' && $used[] = ['stock' => (string) $item['stock'], 'count' => (int) ($item['count'] ?? 1) ?: 1];
+        }
+
+        return $used;
     }
 }
