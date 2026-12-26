@@ -19,7 +19,7 @@ export default defineConfig({
         { name: 'laptop', testIgnore: ['apps.spec.ts', 'delivery-app.spec.ts', 'updates.spec.ts'], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
         { name: 'small-phone', testIgnore: ['apps.spec.ts', 'delivery-app.spec.ts', 'updates.spec.ts'], use: { ...devices['Desktop Chrome'], viewport: { width: 340, height: 640 }, isMobile: true, hasTouch: true } },
         // The phone apps in a browser: checks screens and rules, not the phone itself.
-        { name: 'apps', testMatch: ['apps.spec.ts', 'delivery-app.spec.ts'], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+        { name: 'apps', testMatch: ['apps.spec.ts', 'delivery-app.spec.ts'], use: { ...devices['Desktop Chrome'], /* The phone of a patient says which day it is, and that phone is in South Africa. */ timezoneId: 'Africa/Johannesburg', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
         // Updates count for the whole program, so this one runs last and alone. To run only this: --project=alone --no-deps
         { name: 'alone', testMatch: 'updates.spec.ts', dependencies: ['phone', 'computer', 'laptop', 'small-phone', 'apps'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     ],

@@ -48,6 +48,7 @@ use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\SharesController;
 use App\Http\Controllers\Centre\ShelfController;
+use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TalksController;
@@ -558,6 +559,12 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/machines/{machine}/close', [BenchController::class, 'close']);
                 Route::get('/tests/{test}', [BenchController::class, 'test'])->name('bench.test');
                 Route::post('/tests/{test}', [BenchController::class, 'saveTest']);
+                Route::get('/sign', [SignController::class, 'index'])->name('bench.sign');
+                Route::post('/sign', [SignController::class, 'together']);
+                Route::post('/phrases', [SignController::class, 'phrase']);
+                Route::post('/phrases/{phrase}/gone', [SignController::class, 'phraseGone'])->whereUuid('phrase');
+                Route::post('/{work}/later', [SignController::class, 'later']);
+                Route::post('/{work}/more', [SignController::class, 'more']);
                 Route::get('/{work}', [BenchController::class, 'work'])->name('bench.work');
 
                 foreach (['type', 'release', 'back', 'told', 'sure'] as $what) {

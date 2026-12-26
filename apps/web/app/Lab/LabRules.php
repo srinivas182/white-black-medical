@@ -19,6 +19,11 @@ final readonly class LabRules
     /** @var array<string, string> How a person was known */
     public array $ways;
 
+    /** @var array<string, string> Why a result is signed alone */
+    public array $alone;
+
+    public int $mostTogether;
+
     public int $readDays;
 
     public int $callMinutes;
@@ -42,6 +47,8 @@ final readonly class LabRules
         $this->keeps = $data['keeps'];
         $this->refusals = $data['refusals'];
         $this->ways = $data['ways'];
+        $this->alone = $data['alone'];
+        $this->mostTogether = $data['mostTogether'];
         $this->readDays = $data['readDays'];
         $this->callMinutes = $data['callMinutes'];
         $this->labelMinutes = $data['labelMinutes'];

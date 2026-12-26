@@ -72,19 +72,7 @@ final readonly class DemoBench
         $this->checks($blood, $tech, 9.0);
         // The counter was checked yesterday morning only, so today it needs one.
         $this->past($tests['Sugar'], $chemistry, $people[5], $owner, $tech);
-        $in = function (Patient $p, string $test, int $minutes, bool $urgent = false) use ($tests, $centre, $owner): LabWork {
-            $made = $this->book->order($p, ['tests' => [$tests[$test]->id], 'reason' => 'Tired and thirsty for some days', 'urgent' => $urgent, 'in_app' => false, 'by' => 'patient', 'who' => '', 'sure' => true, 'talked' => true, 'key' => (string) str()->uuid()], $centre, $owner);
-            $s = LabSample::query()->where('order_id', $made instanceof LabOrder ? $made->id : '')->sole();
-            $this->book->check(Patient::query()->whereKey($p->id)->sole(), $p->birth_date, [$s->id], $owner, 'said');
-            $this->book->take($s, (string) $s->refresh()->code, false, $owner);
-            $this->book->answer($s, 'here', '', '', $owner->name);
-            $w = LabWork::query()->where('sample_id', $s->id)->sole();
-            $came = now()->subMinutes($minutes);
-            $s->refresh()->update(['taken_at' => $came->copy()->subMinutes(20), 'here_at' => $came]);
-            $w->update(['came_at' => $came, 'due_at' => $came->copy()->addMinutes((int) $tests[$test]->ready_minutes)]);
-
-            return $w;
-        };
+        $in = fn (Patient $p, string $test, int $minutes, bool $urgent = false): LabWork => $this->tube($p, $tests[$test], $minutes, $urgent, $centre, $owner);
         $type = function (LabWork $w, array $values, string $words = '') use ($tests, $tech): void {
             $keys = array_column($tests[$w->test]->parts ?? [], 'key');
             $this->bench->type($w, array_combine($keys, $values), $words, '', false, $w->version, $tech);
@@ -99,6 +87,22 @@ final readonly class DemoBench
         $in($people[2], 'Sugar', 55);
         $in($people[4], 'Blood count', 30);
         $in($people[0], 'Blood count', 18);
+    }
+
+    /** Ordered, taken and brought in, some minutes ago. */
+    public function tube(Patient $p, LabTest $test, int $minutes, bool $urgent, Centre $centre, StaffMember $owner): LabWork
+    {
+        $made = $this->book->order($p, ['tests' => [$test->id], 'reason' => 'Tired and thirsty for some days', 'urgent' => $urgent, 'in_app' => false, 'by' => 'patient', 'who' => '', 'sure' => true, 'talked' => true, 'key' => (string) str()->uuid()], $centre, $owner);
+        $s = LabSample::query()->where('order_id', $made instanceof LabOrder ? $made->id : '')->sole();
+        $this->book->check(Patient::query()->whereKey($p->id)->sole(), $p->birth_date, [$s->id], $owner, 'said');
+        $this->book->take($s, (string) $s->refresh()->code, false, $owner);
+        $this->book->answer($s, 'here', '', '', $owner->name);
+        $w = LabWork::query()->where('sample_id', $s->id)->sole();
+        $came = now()->subMinutes($minutes);
+        $s->refresh()->update(['taken_at' => $came->copy()->subMinutes(20), 'here_at' => $came]);
+        $w->update(['came_at' => $came, 'due_at' => $came->copy()->addMinutes((int) $test->ready_minutes)]);
+
+        return $w;
     }
 
     /** @param  list<array<string, mixed>>  $parts */

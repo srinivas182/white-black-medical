@@ -1,13 +1,13 @@
 import { shownSample, tubes } from '@bwm/domain/lab';
 import { nextStep, rangeWords, type WorkPage } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, ClipboardCheck, Phone, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, PenLine, Phone, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { Cap, when } from '@/kit/lab';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
-import { Values } from '@/kit/results';
+import { Comment, Signed, Values } from '@/kit/results';
 import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
@@ -42,18 +42,41 @@ function Type({ p, corrects, onBack }: { p: WorkPage; corrects: boolean; onBack?
 function Release({ p }: { p: WorkPage }) {
     const now = p.versions[0]!;
     const [back, setBack] = useState(false);
-    const form = useForm({ seen: p.row.version, values: {} as Record<string, string>, compared: false as boolean });
+    const form = useForm({ seen: p.row.version, values: {} as Record<string, string>, compared: false as boolean, comment: '', now: false as boolean });
     const errors = form.errors as Errors;
+    if (p.needs && !p.may.sign && !now.values.some((v) => v.flag === 'call')) return <Card area="centres" title="Waits for the pathologist" note="Your laboratory wants the signature of a pathologist for this test"><Values values={now.values} before={p.before} /></Card>;
     return (
-        <Card area="money" title={p.blind ? 'Type it a second time' : 'Compare, then release'} note={p.blind ? 'Nobody else is here who may release. So look at the machine again, not at your notes' : `Typed by ${now.by}, ${when(now.at)}`}>
+        <Card area="money" title={p.blind ? 'Type it a second time' : p.may.sign ? 'Compare, then sign' : 'Compare, then release'} note={p.blind ? 'Nobody else is here who may release. So look at the machine again, not at your notes' : `Typed by ${now.by}, ${when(now.at)}`}>
+            {p.needs && !p.may.sign && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>This cannot wait for the pathologist.</b> Release it now and call. The pathologist signs later.</p>}
+            {!p.blind && p.look.length > 0 && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Take a good look:</b> {p.look.join('. ')}.</p>}
             {!p.blind && <><Values values={now.values} before={p.before} />{now.words && <p className="mt-3 break-words"><b>Words for the doctor:</b> {now.words}</p>}{now.reason && <p className="mt-1 break-words"><b>Correction:</b> {now.reason}</p>}{p.before && <p className="mt-2 text-mute">Before: {when(p.before.at)}. A big jump can be a mixed-up tube.</p>}</>}
             <form noValidate className="mt-4 grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/release`, { preserveScroll: 'errors' }); }}>
                 {p.blind && <Fields p={p} data={form.data.values} set={(k, v) => { form.setData('values', { ...form.data.values, [k]: v }); form.clearErrors(`values.${k}` as 'values'); }} errors={errors} />}
+                {p.may.comment && <Comment id="comment" value={form.data.comment} set={(v) => { form.setData('comment', v); form.clearErrors('comment'); }} phrases={p.phrases} error={errors.comment} />}
+                {p.may.sign && !now.values.some((v) => v.flag === 'call') && <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.now} onChange={(e) => form.setData('now', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />This cannot wait. Somebody has to call</label>}
                 <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.compared} onChange={(e) => { form.setData('compared', e.target.checked); form.clearErrors('compared'); }} className="!size-6 !min-h-0 shrink-0" />Name, tube and values are the same as on the machine</label>{wrong(errors.compared)}</div>
-                <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="min-h-14 max-sm:w-full" disabled={form.processing}>Release it</Button>{!back && <Button quiet icon={RotateCcw} className="max-sm:w-full" onClick={() => setBack(true)}>Something is wrong</Button>}</div>
+                <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="min-h-14 max-sm:w-full" disabled={form.processing}>{p.may.sign ? 'Sign it' : 'Release it'}</Button>{!back && <Button quiet icon={RotateCcw} className="max-sm:w-full" onClick={() => setBack(true)}>Something is wrong</Button>}</div>
             </form>
             {back && <WordsForm path={`/centre/bench/${p.row.id}/back`} label="What is wrong?" button="Send it back" more={{ seen: p.row.version }} onDone={() => setBack(false)} />}
         </Card>
+    );
+}
+
+/** Out already, because it could not wait. */
+function Later({ p }: { p: WorkPage }) {
+    const form = useForm({ seen: p.row.version, words: '' });
+    return (
+        <Card area="support" title="Your signature is missing" note="It could not wait, so a second person released it"><form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/later`, { preserveScroll: 'errors' }); }}>
+            <Comment id="later" value={form.data.words} set={(v) => { form.setData('words', v); form.clearErrors('words'); }} phrases={p.phrases} error={form.errors.words} /><Button type="submit" icon={PenLine} disabled={form.processing} className="min-h-14 sm:justify-self-start">Sign it</Button></form></Card>
+    );
+}
+
+function More({ p, onDone }: { p: WorkPage; onDone: () => void }) {
+    const form = useForm({ seen: p.row.version, words: '' });
+    return (
+        <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/more`, { preserveScroll: true, onSuccess: (r) => { if (taken(r)) onDone(); } }); }}>
+            <Comment id="more" value={form.data.words} set={(v) => { form.setData('words', v); form.clearErrors('words'); }} phrases={p.phrases} error={form.errors.words} />
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Add the words</Button></div></form>
     );
 }
 
@@ -79,12 +102,13 @@ export default function BenchWork({ page: p, ...frame }: CentreFrame & { page: W
     const r = p.row;
     const [correct, setCorrect] = useState(false);
     const [sure, setSure] = useState(false);
+    const [more, setMore] = useState(false);
     const s = nextStep(r);
     const out = p.versions.find((v) => v.counts);
     const typing = p.may.type && r.state === 'todo' && !r.corrects;
     return (
         <CentreShell at="bench" title="One test" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/bench')}>Laboratory</Button><Button quiet onClick={() => router.visit(`/centre/tests/samples/${r.sampleId}`)}>The tube</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/bench')}>Laboratory</Button>{p.may.comment && <Button quiet onClick={() => router.visit('/centre/bench/sign')}>Sign results</Button>}<Button quiet onClick={() => router.visit(`/centre/tests/samples/${r.sampleId}`)}>The tube</Button></div>
             {r.call === 'open' && p.may.tell && <Tell p={p} />}
             <section className="hero mb-4 flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><Cap tube={r.tube} /><div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{r.test}</h2><p className="mt-1 text-lg break-words">{r.patient}, born {day(p.born)}</p><p className="font-semibold">{tubes[r.tube]}, {shownSample(r.code, r.sticker)}</p><div className="mt-3 flex flex-wrap gap-2"><Pill area={s.area}>{s.words}</Pill>{r.urgent && <Pill area="support">Urgent</Pill>}</div></div></section>
             {r.doubt && <section className="mb-4 rounded-3xl bg-[#fff1cf] p-4"><p className="text-lg"><b>The next check of the machine failed.</b> Test the tube again and correct the result, or write why it is right. The patient sees no value until then.</p>{p.may.sure && (sure ? <WordsForm path={`/centre/bench/${r.id}/sure`} label="Why is it right?" button="It stays" onDone={() => setSure(false)} /> : <Button quiet className="mt-3" onClick={() => setSure(true)}>It is right</Button>)}</section>}
@@ -93,8 +117,10 @@ export default function BenchWork({ page: p, ...frame }: CentreFrame & { page: W
                 <div className="grid min-w-0 gap-4">
                     {typing && !r.held && (p.parts.length ? <Type p={p} corrects={false} /> : <p className="rounded-3xl bg-[#fff1cf] p-4"><b>Nobody has written down what a result of this test looks like.</b> Your laboratory does it once, under Tests, Laboratories and tests.</p>)}
                     {r.state === 'typed' && (p.may.release ? <Release p={p} /> : <Card area="centres" title="Waits for a second person" note="Whoever typed it cannot release it">{p.versions[0] && p.versions[0].values.length > 0 && <Values values={p.versions[0].values} />}</Card>)}
-                    {out && <Card area="money" title="The result that counts" note={`Version ${out.version}, typed by ${out.by}. Out ${r.out ? when(r.out) : ''}`}><Values values={out.values} />{out.words && <p className="mt-3 break-words">{out.words}</p>}{out.reason && <p className="mt-2 break-words"><b>Corrected because:</b> {out.reason}</p>}<p className="mt-3 text-mute">{r.seen ? `Read: ${when(r.seen.slice(0, 16))}${r.seen.slice(16)}` : `${r.orderedBy} has not read it yet`}</p>
-                        {p.may.type && !correct && r.state !== 'typed' && !r.held && <Button quiet icon={ClipboardCheck} className={`${small} mt-3`} onClick={() => setCorrect(true)}>{r.state === 'todo' ? 'Type the correction' : 'Correct it'}</Button>}</Card>}
+                    {p.may.later && <Later p={p} />}
+                    {out && <Card area="money" title="The result that counts" note={`Version ${out.version}, typed by ${out.by}. Out ${r.out ? when(r.out) : ''}`}><Values values={out.values} />{out.words && <p className="mt-3 break-words">{out.words}</p>}{out.reason && <p className="mt-2 break-words"><b>Corrected because:</b> {out.reason}</p>}<Signed signs={p.signs} /><p className="mt-3 text-mute">{r.seen ? `Read: ${when(r.seen.slice(0, 16))}${r.seen.slice(16)}` : `${r.orderedBy} has not read it yet`}</p>
+                        {p.may.type && !correct && r.state !== 'typed' && !r.held && <Button quiet icon={ClipboardCheck} className={`${small} mt-3`} onClick={() => setCorrect(true)}>{r.state === 'todo' ? 'Type the correction' : 'Correct it'}</Button>}
+                        {p.may.comment && r.state === 'out' && !p.may.later && (more ? <More p={p} onDone={() => setMore(false)} /> : <Button quiet icon={PenLine} className={`${small} mt-3 ml-2.5`} onClick={() => setMore(true)}>Add words</Button>)}</Card>}
                     {correct && out && <Type p={p} corrects onBack={() => setCorrect(false)} />}
                     {p.versions.length > 1 && <Card title="Every version" note="Nothing is thrown away">{p.versions.filter((v) => v.values.length).map((v) => <details key={v.id} className="border-b border-line py-2 last:border-0"><summary className="min-h-11 cursor-pointer py-2 font-semibold">Version {v.version}, {when(v.at)}, {v.by}{v.counts ? ' (counts)' : ''}</summary><Values values={v.values} />{v.reason && <p className="mt-2 break-words">Why: {v.reason}</p>}</details>)}</Card>}
                 </div>

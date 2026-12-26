@@ -8,6 +8,21 @@
   "mostTests": 20,
   "readDays": 3,
   "callMinutes": 30,
+  "mostTogether": 20,
+  "alone": {
+    "odd": "Not as usual",
+    "none": "No range for this person",
+    "far": "Hardly possible, and looked at again",
+    "jump": "Far away from the last one",
+    "words": "Somebody wrote words with it",
+    "again": "Typed again or corrected",
+    "careful": "Has rules of its own",
+    "free": "Free words, nobody can compare them",
+    "changed": "The test was described anew since",
+    "machine": "The machine has no good check now",
+    "mine": "You typed it yourself",
+    "alone": "Your laboratory signs this test one by one"
+  },
   "ways": {
     "said": "Said both without help",
     "paper": "ID or other paper",

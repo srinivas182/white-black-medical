@@ -21,7 +21,7 @@ final readonly class BenchReport
 {
     private const int DAYS = 14;
 
-    public function __construct(private LabRules $rules, private MachineDesk $machines, private LabBench $bench, private ValueReader $reader, private ActivityLog $log) {}
+    public function __construct(private LabRules $rules, private MachineDesk $machines, private LabBench $bench, private ValueReader $reader, private ActivityLog $log, private Signatures $signatures, private SignReport $signs) {}
 
     /** Is there anything to do here at all? A centre without an own laboratory does not see the menu. */
     public function isUsed(): bool
@@ -83,6 +83,12 @@ final readonly class BenchReport
         $blind = $work->state === 'typed' && $work->typed_by === $me->id && $me->may(Ability::ReleaseResults) && $this->bench->isAlone($me);
         $shown = $versions->when($letter || ! $inLab, fn ($c) => $c->filter(fn (LabResult $r): bool => $work->released_id !== null && $r->version <= ($versions->firstWhere('id', $work->released_id)->version ?? 0)));
         $on = $sample->taken_at ?? $work->came_at;
+        $signing = $this->signatures->on($centre);
+        $pathologist = $me->may(Ability::SignResults);
+        // Without the switch a second person releases, as before.
+        $needs = $signing && $test->signer === 'pathologist';
+        $signs = LabSign::query()->where('work_id', $work->id)->orderBy('created_at')->orderBy('id')->get();
+        $alone = $signing && $work->state === 'typed' && ! $blind ? array_values(array_diff($this->signs->why(collect([$work]), $me)[$work->id] ?? [], ['alone', 'mine'])) : [];
 
         return [
             'row' => $this->row($work->setRelation('patient', $patient)->setRelation('sample', $sample), $names, $country, $machine === null ? [] : [$machine->id => $this->machines->state($machine, $this->machines->last($machine))]),
@@ -90,11 +96,14 @@ final readonly class BenchReport
             'machine' => $machine === null ? null : $this->machine($machine, $country),
             'parts' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => $p['name'], 'unit' => $p['unit'], 'kind' => $p['kind'], 'words' => array_column($p['words'], 'word'), 'low' => ($r = $this->reader->range($p, $patient, $on))['low'] ?? '', 'high' => $r['high'] ?? '', 'none' => $p['kind'] === 'number' && $r === null], $test->parts ?? []),
             'versions' => array_values($shown->map(fn (LabResult $r): array => ['id' => $r->id, 'version' => $r->version, 'values' => $blind && $r->id === $work->result_id ? [] : $r->values, 'words' => $blind && $r->id === $work->result_id ? '' : (string) $r->words, 'reason' => (string) $r->reason, 'by' => (string) ($names[$r->typed_by] ?? ''), 'at' => $this->time($r->created_at, $country), 'counts' => $r->id === $work->released_id])->all()),
+            'signs' => array_values($signs->map(fn (LabSign $s): array => ['id' => $s->id, 'kind' => $s->kind, 'words' => (string) $s->words, 'name' => $s->name, 'paper' => (string) $s->paper, 'pathologist' => $s->pathologist, 'at' => $this->time($s->created_at, $country), 'counts' => $s->result_id === $work->released_id])->all()),
+            'needs' => $needs, 'look' => array_map(fn (string $k): string => $this->rules->alone[$k], $alone), 'phrases' => $signing && $me->may(Ability::ReleaseResults) && ! $letter ? $this->signs->phrases() : [],
             'before' => $this->before($work, $patient, $country), 'advice' => (string) $work->advice, 'blind' => $blind,
             'lines' => array_values(LabResultLine::query()->where('work_id', $work->id)->orderByDesc('id')->get()->map(fn (LabResultLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $this->time($l->created_at, $country)])->all()),
             'doctors' => $work->call === 'open' ? $this->doctors($work->ordered_by) : [],
             'may' => [
                 'type' => $me->may(Ability::TypeResults), 'release' => $me->may(Ability::ReleaseResults) && ($work->typed_by !== $me->id || $blind), 'tell' => $inLab, 'sure' => $me->may(Ability::ReleaseResults),
+                'comment' => $signing && $me->may(Ability::ReleaseResults), 'sign' => $signing && $pathologist, 'later' => $signing && $pathologist && $work->sign === 'open' && $work->state === 'out' && $versions->firstWhere('id', $work->released_id)?->typed_by !== $me->id,
                 'read' => $me->may(Ability::OrderTests), 'show' => $me->may(Ability::ShowResults), 'machines' => $inLab,
             ],
         ];
@@ -167,7 +176,7 @@ final readonly class BenchReport
     /** @return Builder<LabWork> */
     private function open(): Builder
     {
-        return LabWork::query()->where(fn (Builder $q) => $q->whereIn('state', ['todo', 'typed'])->orWhere('call', 'open')->orWhere('doubt', true));
+        return LabWork::query()->where(fn (Builder $q) => $q->whereIn('state', ['todo', 'typed'])->orWhere('call', 'open')->orWhere('doubt', true)->orWhere('sign', 'open'));
     }
 
     /** @return Builder<LabWork> */
@@ -191,7 +200,7 @@ final readonly class BenchReport
             'urgent' => $w->urgent, 'careful' => $w->careful, 'state' => $w->state, 'version' => $w->version, 'came' => $this->time($w->came_at, $country), 'waits' => (int) $w->came_at->diffInMinutes($w->first_out_at ?? now()), 'due' => $w->due_at === null ? null : $this->time($w->due_at, $country),
             'late' => in_array($w->state, ['todo', 'typed'], true) && $w->due_at?->isPast() === true, 'held' => $w->state === 'todo' && $w->machine_id !== null && in_array($machines[$w->machine_id] ?? 'ready', ['bad', 'closed', 'due'], true),
             'typedBy' => (string) ($names[(string) $w->typed_by] ?? ''), 'orderedBy' => (string) ($names[$w->ordered_by] ?? ''), 'out' => $w->released_at === null ? null : $this->time($w->released_at, $country), 'corrects' => $w->released_id !== null && $w->state !== 'out', 'corrected' => $w->released_id !== null && LabResult::query()->whereKey($w->released_id)->value('version') > 1,
-            'flag' => $w->flag, 'call' => $w->call, 'doubt' => $w->doubt, 'seen' => $w->seen_at === null ? null : $this->time($w->seen_at, $country).', '.($names[(string) $w->seen_by] ?? ''), 'shown' => $w->shown_id === null ? null : ($w->shown_id === $w->released_id ? 'yes' : 'old'),
+            'flag' => $w->flag, 'call' => $w->call, 'sign' => $w->sign, 'raised' => $w->raised_at !== null && $w->call === 'open', 'doubt' => $w->doubt, 'seen' => $w->seen_at === null ? null : $this->time($w->seen_at, $country).', '.($names[(string) $w->seen_by] ?? ''), 'shown' => $w->shown_id === null ? null : ($w->shown_id === $w->released_id ? 'yes' : 'old'),
         ];
     }
 

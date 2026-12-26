@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Lab;
 
+use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -26,10 +27,14 @@ final readonly class LabSetup
         return $place;
     }
 
-    /** @param  list<array<string, mixed>>  $parts  What a result looks like. The ranges come from the laboratory itself */
-    public function parts(LabTest $test, array $parts, ?int $minutes, ?string $machine, Country $country, StaffMember $me): void
+    /**
+     * @param  list<array<string, mixed>>  $parts  What a result looks like. The ranges come from the laboratory itself
+     * @param  ?array{signer: string, grouped: bool}  $signing  Who signs, and if several may be signed together. Null: leave it
+     */
+    public function parts(LabTest $test, array $parts, ?int $minutes, ?string $machine, Country $country, StaffMember $me, ?array $signing = null): void
     {
         $machine === null || LabMachine::query()->where('active', true)->findOrFail($machine);
+        ($signing['signer'] ?? '') === 'pathologist' && ! StaffMember::query()->where('status', 'active')->get()->contains(fn (StaffMember $m): bool => $m->may(Ability::SignResults)) && throw ValidationException::withMessages(['signer' => 'Nobody here is a pathologist yet. Add one under Team first.']);
         $n = fn (mixed $v): string => str_replace(',', '.', (string) $v);
         $clean = [];
 
@@ -51,10 +56,10 @@ final readonly class LabSetup
                 $ranges[] = $row;
             }
 
-            $clean[] = ['key' => $p['key'] ?? (string) str()->uuid(), 'name' => str($p['name'])->squish()->toString(), 'unit' => str($p['unit'] ?? '')->squish()->toString(), 'kind' => $p['kind'], 'words' => $p['kind'] === 'pick' ? array_values(array_map(fn (array $w): array => ['word' => str($w['word'])->squish()->toString(), 'flag' => $w['flag'] ?? ''], $p['words'])) : [], 'ranges' => $ranges, 'least' => $n($p['least'] ?? ''), 'most' => $n($p['most'] ?? '')];
+            $clean[] = ['key' => $p['key'] ?? (string) str()->uuid(), 'name' => str($p['name'])->squish()->toString(), 'unit' => str($p['unit'] ?? '')->squish()->toString(), 'kind' => $p['kind'], 'words' => $p['kind'] === 'pick' ? array_values(array_map(fn (array $w): array => ['word' => str($w['word'])->squish()->toString(), 'flag' => $w['flag'] ?? ''], $p['words'])) : [], 'ranges' => $ranges, 'least' => $n($p['least'] ?? ''), 'most' => $n($p['most'] ?? ''), 'jump' => $p['kind'] === 'number' ? (string) ($p['jump'] ?? '') : ''];
         }
 
-        $test->update(['parts' => $clean, 'parts_by' => $me->id, 'parts_on' => $country->today()->toDateString(), 'ready_minutes' => $minutes, 'machine_id' => $machine]);
+        $test->update(['parts' => $clean, 'parts_by' => $me->id, 'parts_on' => $country->today()->toDateString(), 'ready_minutes' => $minutes, 'machine_id' => $machine, ...($signing ?? [])]);
         // What waits already goes to the right machine too.
         LabWork::query()->where('test_id', $test->id)->where('state', 'todo')->whereNull('released_id')->update(['machine_id' => $machine]);
         $this->log->centre($me, 'lab.setup', ['what' => $test->name]);

@@ -23,7 +23,7 @@ final readonly class LabBench
 {
     public const string UPDATE = 'lab-results';
 
-    public function __construct(private ValueReader $reader, private MachineDesk $machines, private Messenger $messenger, private Looks $looks, private Updates $updates, private ActivityLog $log) {}
+    public function __construct(private ValueReader $reader, private MachineDesk $machines, private Messenger $messenger, private Looks $looks, private Updates $updates, private ActivityLog $log, private Signatures $signatures) {}
 
     /** A tube has come into our own laboratory. Each of its tests becomes one line of work. */
     public function arrived(LabSample $sample, Centre $centre): void
@@ -95,9 +95,15 @@ final readonly class LabBench
         return ! StaffMember::query()->where('status', 'active')->whereKeyNot($me->id)->get()->contains(fn (StaffMember $m): bool => $m->may(Ability::ReleaseResults));
     }
 
-    /** @param  array<string, mixed>  $again  Only from somebody who works alone */
-    public function release(LabWork $work, array $again, int $seen, Centre $centre, StaffMember $me): LabWork
+    /**
+     * @param  array<string, mixed>  $again  Only from somebody who works alone
+     * @param  string  $words  Of the person who signs, for the doctor
+     * @param  bool  $now  The pathologist says that it cannot wait, whatever the limits say
+     * @param  ?string  $group  Signed together with others
+     */
+    public function release(LabWork $work, array $again, int $seen, Centre $centre, StaffMember $me, string $words = '', bool $now = false, ?string $group = null): LabWork
     {
+        $cannotWait = $now;
         $now = $this->fresh($work, $seen);
         $now->state === 'typed' || throw new Refusal('There is nothing to release. Look at the list again.');
         $result = LabResult::query()->findOrFail($now->result_id);
@@ -113,10 +119,16 @@ final readonly class LabBench
             }
         }
 
-        $flag = $result->flag();
+        $signing = $this->signatures->on($centre);
+        $pathologist = $me->may(Ability::SignResults);
+        $flag = $signing && $cannotWait && $pathologist ? 'call' : $result->flag();
+        $needs = $signing && LabTest::query()->whereKey($now->test_id)->value('signer') === 'pathologist';
+        // A life goes before a signature: what cannot wait goes out, and the pathologist signs as soon as possible.
+        $needs && ! $pathologist && $flag !== 'call' && throw new Refusal('A pathologist signs this test. Only a result that cannot wait goes out before that.');
         $first = $now->released_id === null;
-        $now->update(['state' => 'out', 'released_id' => $result->id, 'released_at' => now(), 'first_out_at' => $now->first_out_at ?? now(), 'flag' => $flag, 'call' => $flag === 'call' ? 'open' : '', 'called_at' => null, 'doubt' => false, 'seen_at' => null, 'seen_by' => null]);
-        $this->line($now, ($first ? 'Released' : 'The correction is released').", version {$result->version}".($twice ? '. Typed twice by the same person, because nobody else was there' : ''), $me);
+        $now->update(['state' => 'out', 'released_id' => $result->id, 'released_at' => now(), 'first_out_at' => $now->first_out_at ?? now(), 'flag' => $flag, 'call' => $flag === 'call' ? 'open' : '', 'called_at' => null, 'raised_at' => null, 'sign' => $needs ? ($pathologist ? 'done' : 'open') : '', 'doubt' => false, 'seen_at' => null, 'seen_by' => null]);
+        $this->line($now, ($first ? 'Released' : 'The correction is released').", version {$result->version}".($twice ? '. Typed twice by the same person, because nobody else was there' : '').($group === null ? '' : '. Signed together with others').($needs && ! $pathologist ? '. It could not wait for the pathologist, who signs later' : '').($flag === 'call' && $result->flag() !== 'call' ? '. The pathologist says that it cannot wait' : ''), $me);
+        $signing && $this->signatures->write($now, $result->id, 'sign', $words, $group, $me);
         $this->log->centre($me, 'lab.out', ['person' => $this->person($now)->name()], patientId: $now->patient_id);
 
         // A result that cannot wait, and one that was wrong before. The words say nothing about whom or what.

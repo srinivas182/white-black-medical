@@ -6,7 +6,7 @@ import { CentreShell } from '@/kit/CentreShell';
 import { when } from '@/kit/lab';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
-import { Values } from '@/kit/results';
+import { Signed, Values } from '@/kit/results';
 import { wrong } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
@@ -25,10 +25,11 @@ export default function TestsResult({ page: p, ...frame }: CentreFrame & { page:
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/tests')}>Tests</Button><Button quiet onClick={() => router.visit(`/centre/tests/patients/${r.patientId}`)}>All tests of {r.patient}</Button></div>
             <section className="hero mb-4 rounded-3xl p-5 lg:p-7"><h2 className="text-3xl break-words">{r.patient}</h2><p className="mt-1 text-lg break-words">{r.test}. Born {day(p.born)}{p.taken && `, taken ${when(p.taken)}`}</p><div className="mt-3"><Pill area={s.area} icon={s.area === 'support' ? CircleAlert : undefined}>{s.words}</Pill></div></section>
             {r.call === 'open' && <p role="alert" className="mb-4 rounded-3xl border-2 border-bad bg-[#fff5f6] p-4 text-lg"><b>The laboratory says that this cannot wait.</b> Act now, then tap “I have read it”.</p>}
+            {r.sign === 'open' && <p className="mb-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>The pathologist has not signed it yet.</b> It could not wait, so a second person released it. You see here when it is signed.</p>}
             {wait && <p className="mb-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>{r.doubt ? 'The machine failed its next check.' : 'The laboratory corrects this result now.'}</b> Do not decide on these numbers alone. Ask the laboratory.</p>}
             <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
                 <div className="grid min-w-0 gap-4">
-                    <Card area="money" title="Values" note={`Out ${r.out ? when(r.out) : ''}. The ranges are the ones of your laboratory`}><Values values={out.values} before={p.before} />{out.words && <p className="mt-3 rounded-2xl bg-k-tint p-3.5 break-words"><b>From the laboratory:</b> {out.words}</p>}{out.reason && <p role="note" className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Corrected.</b> {out.reason}. The number before stands under Every version.</p>}<p className="mt-3 text-mute">Why it was asked: {p.reason}</p></Card>
+                    <Card area="money" title="Values" note={`Out ${r.out ? when(r.out) : ''}. The ranges are the ones of your laboratory`}><Values values={out.values} before={p.before} />{out.words && <p className="mt-3 rounded-2xl bg-k-tint p-3.5 break-words"><b>From the laboratory:</b> {out.words}</p>}{out.reason && <p role="note" className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Corrected.</b> {out.reason}. The number before stands under Every version.</p>}<Signed signs={p.signs} /><p className="mt-3 text-mute">Why it was asked: {p.reason}</p></Card>
                     {p.versions.length > 1 && <Card title="Every version">{p.versions.map((v) => <details key={v.id} className="border-b border-line py-2 last:border-0"><summary className="min-h-11 cursor-pointer py-2 font-semibold">Version {v.version}, {when(v.at)}{v.counts ? ' (counts)' : ''}</summary><Values values={v.values} /></details>)}</Card>}
                 </div>
                 <div className="grid min-w-0 gap-4">

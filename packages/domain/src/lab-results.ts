@@ -12,7 +12,7 @@ export const readDays = data.readDays;
 export interface WorkRow {
     id: string; sampleId: string; patientId: string; patient: string; file: number; test: string; tube: Tube; code: string; sticker: boolean; urgent: boolean; careful: boolean; state: WorkState; version: number;
     came: string; /** Minutes until it was out, or until now. */ waits: number; due: string | null; late: boolean; /** Its machine has no good check. */ held: boolean; typedBy: string; orderedBy: string; out: string | null;
-    /** One is out, and a new one is being made. */ corrects: boolean; corrected: boolean; flag: '' | 'odd' | 'call'; call: '' | 'open' | 'done'; doubt: boolean; seen: string | null; /** old: the patient saw one that does not count any more. */ shown: 'yes' | 'old' | null;
+    /** One is out, and a new one is being made. */ corrects: boolean; corrected: boolean; flag: '' | 'odd' | 'call'; call: '' | 'open' | 'done'; doubt: boolean; seen: string | null; /** open: out before the pathologist has signed. */ sign: '' | 'open' | 'done'; /** Nobody confirmed it in time. */ raised: boolean; /** old: the patient saw one that does not count any more. */ shown: 'yes' | 'old' | null;
 }
 export interface MachineRow { id: string; name: string; state: MachineState; last: string | null; until: string | null; words: string; waits: number }
 export interface BenchBoard {
@@ -24,14 +24,41 @@ export interface Version { id: string; version: number; /** Empty: typed by you,
 export interface PartHere { key: string; name: string; unit: string; kind: PartKind; words: string[]; low: string; high: string; none: boolean }
 export interface WorkPage {
     row: WorkRow; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
+    signs: Sign[]; /** Only a pathologist may release this test. */ needs: boolean; /** Why it needs a good look. */ look: string[]; phrases: Phrase[];
     lines: { id: number; words: string; by: string; at: string }[]; doctors: { name: string; phone: string }[];
-    may: { type: boolean; release: boolean; tell: boolean; sure: boolean; read: boolean; show: boolean; machines: boolean };
+    may: { type: boolean; release: boolean; tell: boolean; sure: boolean; read: boolean; show: boolean; machines: boolean; /** Write words for the doctor. */ comment: boolean; sign: boolean; later: boolean };
+}
+export interface Sign { id: string; kind: 'sign' | 'more'; words: string; name: string; paper: string; pathologist: boolean; at: string; /** Under the version that counts. */ counts: boolean }
+export interface Phrase { id: string; title: string; words: string }
+export type Alone = keyof typeof data.alone;
+export interface SignRow {
+    id: string; seen: number; testId: string; test: string; tube: Tube; code: string; sticker: boolean; patient: string; born: string; urgent: boolean; /** Empty: typed by you. */ values: Value[]; before: Record<string, string> | null; why: Alone[];
+    typedBy: string; /** Minutes since it was typed. */ waits: number; orderedBy: string; /** Minutes since it went out. */ out: number | null; raised: boolean; /** False: only a pathologist signs this test. */ may: boolean;
+}
+export interface SignPage {
+    rows: SignRow[]; calls: SignRow[]; later: SignRow[]; reasons: Record<Alone, string>; most: number; callMinutes: number; phrases: Phrase[]; signs: boolean;
+    numbers: { minutes: number | null; calls: number; inTime: number }; days: { labels: string[]; alone: number[]; together: number[] };
+}
+/** Usual results of one test, ready for one signature. The server looks at each one again. */
+export interface SignGroup { testId: string; test: string; rows: SignRow[] }
+export function signGroups(rows: SignRow[], most: number): SignGroup[] {
+    const by = new Map<string, SignGroup>();
+    for (const r of rows) if (r.may && r.why.length === 0) by.set(r.testId, { testId: r.testId, test: r.test, rows: [...(by.get(r.testId)?.rows ?? []), r] });
+    return [...by.values()].map((g) => ({ ...g, rows: g.rows.slice(0, most) })).sort((a, b) => b.rows.length - a.rows.length);
+}
+/** Everything that needs an own look: what cannot wait first. "alone" is a rule of the laboratory and says nothing about the result. */
+export const signAlone = (rows: SignRow[]): SignRow[] => { const rank = (r: SignRow) => (r.values.some((v) => v.flag === 'call') ? 0 : r.urgent ? 1 : r.why.includes('odd') ? 2 : 3); return rows.filter((r) => r.why.length > 0 || !r.may).sort((a, b) => rank(a) - rank(b)); };
+/** How often each reason stands there, the most frequent one first. */
+export function whyCounts(rows: SignRow[], reasons: Record<Alone, string>): { name: string; value: number }[] {
+    const n = new Map<Alone, number>();
+    for (const r of rows) for (const k of r.why) n.set(k, (n.get(k) ?? 0) + 1);
+    return [...n].map(([k, value]) => ({ name: reasons[k], value })).sort((a, b) => b.value - a.value);
 }
 export interface Level { key?: string | null; name: string; unit: string; low: string; high: string }
 export interface MachineCheck { id: number; kind: 'check' | 'closed'; ok: boolean; values: (Level & { value: string; ok: boolean })[]; words: string; by: string; at: string }
 export interface MachineFull extends MachineRow { levels: (Level & { key: string })[]; hours: number; active: boolean; checks: MachineCheck[]; trend: { key: string; labels: string[]; values: number[] }[] }
 export interface Range { sex: 'any' | 'female' | 'male'; from: number | null; to: number | null; low: string; high: string; callLow: string; callHigh: string }
-export interface Part { key?: string | null; name: string; unit: string; kind: PartKind; words: { word: string; flag: '' | 'odd' | 'call' }[]; ranges: Range[]; least: string; most: string }
+export interface Part { key?: string | null; name: string; unit: string; kind: PartKind; words: { word: string; flag: '' | 'odd' | 'call' }[]; ranges: Range[]; least: string; most: string; /** Percent away from the last one. */ jump?: string }
 export interface MyResult { id: string; who: string; centre: string; test: string; day: string; /** Being looked at again: no value is shown. */ again: boolean; advice: string; by: string; values: { name: string; value: string; unit: string; low: string; high: string }[] }
 
 export const machineWords: Record<MachineState, [Area, string]> = { ready: ['money', 'Right'], due: ['day', 'Needs a check'], bad: ['support', 'Failed its check'], closed: ['support', 'Closed'] };
@@ -50,6 +77,7 @@ export const longFor = (minutes: number): string => (minutes < 60 ? `${minutes} 
 export function nextStep(r: WorkRow): { area: Area; words: string } {
     if (r.call === 'open') return { area: 'support', words: 'Call now' };
     if (r.doubt) return { area: 'support', words: 'Look again' };
+    if (r.sign === 'open' && r.state === 'out') return { area: 'support', words: 'Not signed yet' };
     if (r.held) return { area: 'day', words: 'Waits for the machine' };
     if (r.state === 'typed') return { area: 'centres', words: r.corrects ? 'Check the correction' : 'To check' };
     if (r.state === 'todo') return r.late ? { area: 'support', words: 'Late' } : { area: 'day', words: r.corrects ? 'Correct it' : 'To test' };
