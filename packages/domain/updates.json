@@ -167,6 +167,22 @@
       "words": "First check who is calling, then help. Book, move or cancel during the call, and nobody who waits for a call back is forgotten.",
       "back": "The pages are closed. Visits that were booked stay.",
       "law": "A lawyer has read how we check who is calling, and how long calls are kept."
+    },
+    {
+      "key": "start-guide", "title": "Setup guide", "since": "2027.5", "care": false, "where": "/centre/start", "for": "team",
+      "words": "What is still missing before your first patient, one step at a time. HQ sees which step a centre has reached, and nothing else.",
+      "back": "My day shows the short list again. What you set up stays."
+    },
+    {
+      "key": "import", "title": "Bring in your patients", "since": "2027.5", "care": false, "where": "/centre/import", "for": "team",
+      "words": "Take your old list of patients along. You see every mistake and every double before anything is saved, and you can take it back.",
+      "back": "No new list can be read. Patients who are here stay.",
+      "law": "A lawyer has read who may bring a list from another system, what patients have to be told, and how long we keep the lines."
+    },
+    {
+      "key": "practice", "title": "Practice", "since": "2027.5", "care": false, "where": "/centre/practice", "for": "all",
+      "words": "A second centre with made-up patients, only for you and your team. Nothing is sent, and nothing gets mixed with real files.",
+      "back": "Nobody can go in. Real files were never part of it."
     }
   ]
 }

@@ -41,6 +41,8 @@ use App\Shelf\ShelfBook;
 use App\Shelf\ShelfReport;
 use App\Staff\LeaveDesk;
 use App\Staff\WorkReport;
+use App\Start\PracticeGate;
+use App\Start\StartGuide;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
 use App\Talks\TalkDesk;
@@ -59,7 +61,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -69,7 +71,7 @@ final readonly class CentreHome
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
+            'can' => ['samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
             // Patients who want the rest of a package back. Null: no packages here.
             'owed' => $me->may(Ability::SeeBills) && $this->packages->known($centre) ? PatientPackage::query()->whereNotNull('asked_back_at')->whereNull('ended_at')->count() : null,
             // New functions that this centre has now.
@@ -95,6 +97,8 @@ final readonly class CentreHome
                 'rounds' => $me->may(Ability::GoRound) && $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->waiting($centre, $me) : null,
                 'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
             ],
+            // Somebody practises. Everything is made up.
+            'practising' => app(PracticeGate::class)->isHere(),
             // Days off that wait for an answer. Null: does not look after people, or not here.
             'leaveAsks' => $me->may(Ability::LookAfterPeople) && $this->updates->has(LeaveDesk::UPDATE, $centre) ? app(WorkReport::class)->waiting() : null,
             // People who wait for a call back today. Null: not here.
@@ -118,6 +122,8 @@ final readonly class CentreHome
 
         return [
             'news' => $this->news->forStaff($centre, $me),
+            // The way to the first patient. Null: ready, or not for this person.
+            'guide' => $me->may(Ability::ManageTeam) && $this->updates->has(StartGuide::UPDATE, $centre) && ! app(StartGuide::class)->isReady($centre) && ! ($guide = app(StartGuide::class)->of($centre))['ready'] ? $guide : null,
             'team' => ['active' => $working->count(), 'invited' => $team->where('status', 'invited')->count()],
             'roles' => $working->flatMap(fn (StaffMember $m): array => $m->roles)->countBy()
                 ->map(fn (int $n, string $key): array => ['name' => $this->roles->title($key), 'value' => $n])->sortByDesc('value')->values()->all(),

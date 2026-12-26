@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Clock, CreditCard, HeartPulse, IdCard, Search, UserPlus, X } from 'lucide-react';
+import { Clock, CreditCard, FileUp, HeartPulse, IdCard, Search, UserPlus, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -28,7 +28,7 @@ export default function Patients({ find, patients, numbers, medicalAids, ...fram
                         <span className="flex gap-2"><input id="find" type="search" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="For example: Khumalo" /><Button quiet type="submit" icon={Search} aria-label="Find" className="shrink-0 !px-4" /></span>
                     </Field>
                 </form>
-                {frame.can.register && <Button icon={UserPlus} className="max-lg:w-full" onClick={start}>Register a patient</Button>}
+                <div className="grid gap-2.5">{frame.can.register && <Button icon={UserPlus} className="max-lg:w-full" onClick={start}>Register a patient</Button>}{frame.can.bringIn && frame.new.includes('import') && <Button quiet icon={FileUp} className="max-lg:w-full" onClick={() => router.visit('/centre/import')}>Bring in a list</Button>}</div>
             </section>
             <Tiles tiles={[
                 { area: 'store', icon: HeartPulse, value: String(numbers.all), label: 'Patients', note: `${numbers.week} new in 7 days` },

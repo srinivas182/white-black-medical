@@ -29,15 +29,16 @@ use Illuminate\Support\Carbon;
  * @property bool $unchecked Made by the patient online, nobody at the desk has seen who it is
  * @property ?array{kind: string, number: string} $typed_id What the patient typed, until it is checked
  * @property ?string $merged_into
+ * @property ?string $old_number File number of the system before this one
  * @property Carbon $created_at
  */
 final class Patient extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['file_number', 'first_name', 'last_name', 'birth_date', 'id_number', 'id_kind', 'phone', 'sex', 'payer', 'medical_aid', 'messages', 'id_mark', 'phone_mark', 'birth_mark', 'name_marks', 'seconds', 'registered_by', 'unchecked', 'typed_id', 'merged_into'];
+    protected $fillable = ['file_number', 'first_name', 'last_name', 'birth_date', 'id_number', 'id_kind', 'phone', 'sex', 'payer', 'medical_aid', 'messages', 'id_mark', 'phone_mark', 'birth_mark', 'name_marks', 'seconds', 'registered_by', 'unchecked', 'typed_id', 'merged_into', 'old_number'];
 
-    protected $attributes = ['messages' => null, 'unchecked' => false, 'typed_id' => null, 'merged_into' => null];
+    protected $attributes = ['messages' => null, 'unchecked' => false, 'typed_id' => null, 'merged_into' => null, 'old_number' => null];
 
     protected $hidden = ['id_mark', 'phone_mark', 'birth_mark', 'name_marks'];
 

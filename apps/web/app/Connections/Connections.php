@@ -7,6 +7,7 @@ namespace App\Connections;
 use App\Messages\Letter;
 use App\Packages\Modules;
 use App\Refusal;
+use App\Start\PracticeGate;
 use App\Tenancy\CentreContext;
 
 /** Finds, saves and tests connections: those of HQ, or those of the current centre. */
@@ -19,6 +20,11 @@ final readonly class Connections
     {
         if ($ofHq || $this->context->currentCentreId() === null) {
             return HqConnection::query()->where(['kind' => $kind, 'active' => true])->first();
+        }
+
+        // From practice nothing goes out, also not through the shared connection of HQ.
+        if (app(PracticeGate::class)->isHere()) {
+            return null;
         }
 
         return CentreConnection::query()->where(['kind' => $kind, 'active' => true])->first()

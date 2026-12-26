@@ -59,14 +59,17 @@ final class Updates
     /** Would have it, or had it before it went back. */
     public static function reached(Update $row, Centre|Vendor $centre): bool
     {
-        if (in_array($centre->id, $row->first, true) || $row->percent >= 100) {
+        // A practice centre has what the real one has.
+        $id = $centre instanceof Centre ? ($centre->practice_of ?? $centre->id) : $centre->id;
+
+        if (in_array($id, $row->first, true) || $row->percent >= 100) {
             return true;
         }
 
         return match ($centre->news_pace) {
             'first' => $row->percent > 0,
             'last' => false,
-            default => UpdateRules::place($row->key, $centre->id) < $row->percent,
+            default => UpdateRules::place($row->key, $id) < $row->percent,
         };
     }
 

@@ -86,12 +86,14 @@ final readonly class PatientBook
 
         if (ctype_digit($digits)) {
             $marks = array_filter([$this->phoneMark($typed, $country), $this->marks->of('id', $digits)]);
-            $query->where(function ($q) use ($marks, $digits): void {
+            $query->where(function ($q) use ($marks, $digits, $typed): void {
                 $q->whereIn('phone_mark', $marks)->orWhereIn('id_mark', $marks);
 
                 if (strlen($digits) <= 8) {
                     $q->orWhere('file_number', (int) $digits);
                 }
+
+                $q->orWhere('old_number', $typed);
             });
 
             return $query->get()->toBase();
@@ -101,7 +103,7 @@ final readonly class PatientBook
 
         // A passport number has letters and numbers.
         $query->where(function ($q) use ($names, $typed): void {
-            $q->where('id_mark', $this->marks->of('id', mb_strtoupper(SouthAfricanId::clean($typed))));
+            $q->where('id_mark', $this->marks->of('id', mb_strtoupper(SouthAfricanId::clean($typed))))->orWhere('old_number', $typed);
 
             if ($names !== []) {
                 $q->orWhereRaw('name_marks @> ?::text[]', [self::textArray($names)]);
@@ -159,6 +161,38 @@ final readonly class PatientBook
         return new PatientDetails($p->first_name, $p->last_name, $p->birth_date, $p->sex, $id['kind'] ?? $p->id_kind, $id['number'] ?? $p->id_number, $p->phone, $p->payer, $p->medical_aid, null);
     }
 
+    /**
+     * For a list from another system: who is here already?
+     *
+     * @return list<array{id: string, number: int, name: string, birthDate: string, why: string, sure: bool, unchecked: bool}>
+     */
+    public function looksLike(PatientDetails $details): array
+    {
+        return $this->doubles($details, null);
+    }
+
+    /**
+     * Many patients of an old list, after a person has looked at each warning.
+     *
+     * @param  array<int, array{PatientDetails, string}>  $people  With the file number of the old system
+     * @return array<int, ?string> The new files. Null: this ID number is here already
+     */
+    public function bringIn(array $people, StaffMember $by): array
+    {
+        $this->oneAtATime();
+        $number = (int) Patient::query()->withoutGlobalScope('real')->max('file_number');
+        $known = array_fill_keys(Patient::query()->withoutGlobalScope('real')->whereIn('id_mark', array_values(array_filter(array_map(fn (array $p): ?string => $p[0]->idNumber === null ? null : $this->marks->of('id', $p[0]->idNumber), $people))))->pluck('id_mark')->all(), true);
+        $made = [];
+
+        foreach ($people as $i => [$details, $old]) {
+            $columns = $this->columns($details);
+            $made[$i] = $columns['id_mark'] !== null && isset($known[$columns['id_mark']]) ? null : Patient::create([...$columns, 'file_number' => ++$number, 'old_number' => $old === '' ? null : $old, 'registered_by' => $by->id])->id;
+            $columns['id_mark'] === null || $known[$columns['id_mark']] = true;
+        }
+
+        return $made;
+    }
+
     /** @param  list<string>  $notSame */
     private function refuseDoubles(PatientDetails $d, array $notSame, ?Patient $self): void
     {
@@ -213,8 +247,13 @@ final readonly class PatientBook
     /** Catches typing mistakes, names in the wrong box and a second name that was left out. */
     private function alike(Patient $p, PatientDetails $d): bool
     {
-        $a = SearchMarks::words($p->name());
-        $b = SearchMarks::words("{$d->firstName} {$d->lastName}");
+        return self::namesAlike($p->name(), "{$d->firstName} {$d->lastName}");
+    }
+
+    public static function namesAlike(string $one, string $other): bool
+    {
+        $a = SearchMarks::words($one);
+        $b = SearchMarks::words($other);
         [$few, $many] = count($a) <= count($b) ? [$a, $b] : [$b, $a];
 
         foreach ($few as $word) {

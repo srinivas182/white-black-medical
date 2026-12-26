@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
+import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -63,6 +63,10 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'staff.learned_gone': { icon: GraduationCap, area: 'control', say: (d) => `took back a training of ${d.person}: ${d.what}` },
     'call.proven': { icon: Phone, area: 'support', say: (d) => `checked on the phone that it is ${d.person}` },
     'call.ended': { icon: Phone, area: 'support', say: (d) => `finished a call with ${d.person}` },
+    'import.read': { icon: FileUp, area: 'centres', say: (d) => `read an old list with ${d.number} lines` },
+    'import.saved': { icon: FileUp, area: 'money', say: (d) => `brought in ${d.number} patients from an old list` },
+    'import.thrown': { icon: FileUp, area: 'control', say: () => 'threw an old list away' },
+    'import.undone': { icon: FileUp, area: 'control', say: (d) => `took back ${d.number} patients of an old list` },
     'rounds.wrote': { icon: MapPinned, area: 'money', say: (d) => `wrote something about a visit at the home of ${d.person}` },
     'therapy.read': { icon: Dumbbell, area: 'centres', say: (d) => `looked at the therapy of ${d.person}` },
     'therapy.wrote': { icon: Dumbbell, area: 'money', say: (d) => `wrote something about the therapy of ${d.person}` },

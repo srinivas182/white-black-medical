@@ -24,7 +24,7 @@ final class PatientReport
     {
         return [
             ...$this->line($p),
-            'firstName' => $p->first_name, 'lastName' => $p->last_name, 'sex' => $p->sex, 'idKind' => $p->id_kind, 'idNumber' => $p->id_number, 'medicalAid' => $p->medical_aid, 'messages' => $p->messages,
+            'firstName' => $p->first_name, 'lastName' => $p->last_name, 'sex' => $p->sex, 'idKind' => $p->id_kind, 'idNumber' => $p->id_number, 'medicalAid' => $p->medical_aid, 'messages' => $p->messages, 'oldNumber' => $p->old_number,
             'app' => CareLink::query()->where(['patient_id' => $p->id, 'sees_all' => true])->exists(),
             'since' => $p->created_at->setTimezone(self::ZONE)->format('j M Y'),
             'looks' => Activity::query()->where('patient_id', $p->id)->orderByDesc('id')->limit(20)->get()->map(fn (Activity $a): array => [

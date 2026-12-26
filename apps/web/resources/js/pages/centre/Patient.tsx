@@ -23,7 +23,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
         ['Phone', p.phone ?? 'None'],
         ['Reminders', p.messages ? { yes: 'Yes', no: 'No', stop: 'Wrote STOP, gets no messages' }[p.messages] : 'Not asked yet'],
         ...(aid ? [['Medical aid', [aid.scheme, aid.plan].filter(Boolean).join(', ')], ['Member number', aid.member], ['Dependant code', aid.dependant || 'Not given']] as [string, string][] : []),
-        ['Patient since', p.since],
+        ['Patient since', p.since], ...(p.oldNumber ? [['Old file number', p.oldNumber] as [string, string]] : []),
         ['In the app of the patient', p.app ? 'Yes' : 'No'],
     ];
     return (

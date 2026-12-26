@@ -101,6 +101,8 @@ enum Ability
     case AnswerCalls;
     /** Calls back: a desk sees all, the care team only what is theirs. */
     case SeeCalls;
+    /** Brings in an old list of patients, and takes it back. */
+    case BringInPatients;
     case LetHqIn;
     /** Everybody who works here. */
     case ReportIncident;
@@ -172,6 +174,7 @@ enum Ability
             self::LookAfterPeople => ['centre-owner', 'practice-manager', 'human-resources'],
             self::AnswerCalls => [...self::DESK, 'call-centre-agent'],
             self::SeeCalls => [...self::DESK, 'call-centre-agent', ...self::CARE],
+            self::BringInPatients => ['centre-owner', 'practice-manager'],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

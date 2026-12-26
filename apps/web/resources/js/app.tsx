@@ -1,9 +1,13 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { applyTheme } from './kit/theme';
 
 applyTheme();
+
+/** Papers have no menu and no bar, so the sign for practice lies over the whole page. */
+const mark = (props: Record<string, unknown>) => document.body.classList.toggle('practising', props.practising === true);
+router.on('navigate', (e) => { mark(e.detail.page.props); });
 
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 

@@ -10,6 +10,12 @@ return [
     'demo' => (bool) env('PLATFORM_DEMO', false),
 
     /*
+     | A door without a code, for the people who check our apps for the stores. It works only together with 'demo'
+     | and never in production. See docs/stores/README.md
+     */
+    'look_around' => (bool) env('PLATFORM_LOOK_AROUND', false),
+
+    /*
      | The cell this installation serves. A cell holds about 1,000 centres.
      | See docs/decisions/0003-separate-centres.md
      */

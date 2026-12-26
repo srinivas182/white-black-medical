@@ -23,6 +23,7 @@ it('opens every page of a full centre with few questions to the database, and wi
     $ids = app(CentreContext::class)->run($centre->id, fn (): array => ['{patient}' => Patient::query()->oldest()->firstOrFail()->id, '{visit}' => Visit::query()->where('state', 'booked')->firstOrFail()->id, '{bill}' => Bill::query()->firstOrFail()->id, '{sample}' => LabSample::query()->firstOrFail()->id, '{bag}' => LabBag::query()->firstOrFail()->id]);
     // An empty test database has no statistics. Now and then PostgreSQL then takes these tables for tiny and reads all of them for each bill,
     // which a working system never does. With this it uses the indexes, as with real numbers. A missing index still shows.
+    // Slow here all the same, in bills and income? Then the rows were counted while the tables were empty. Checks run without that, see checks.yml.
     DB::statement('set enable_seqscan = off');
     $slow = [];
     $seen = 0;

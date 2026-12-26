@@ -39,7 +39,7 @@ export default function Layout() {
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" />
-            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} app={`care/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
+            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} lookAddress={process.env.EXPO_PUBLIC_LOOK_URL ?? (process.env.EXPO_PUBLIC_API_URL ? undefined : 'http://localhost:8000')} app={`care/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
         </SafeAreaProvider>
     );
 }

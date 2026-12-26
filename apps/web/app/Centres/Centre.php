@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $package
  * @property string $status
  * @property string $news_pace first, normal or last
+ * @property ?string $practice_of A practice centre of this one. Its status is never active
  * @property string $locked_key
  * @property ?Carbon $counted_since The owner agreed that HQ counts this centre in groups
  * @property ?string $counted_by
@@ -26,9 +27,9 @@ final class Centre extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['name', 'cell', 'country', 'package', 'status', 'news_pace', 'locked_key', 'first_opened_at'];
+    protected $fillable = ['name', 'cell', 'country', 'package', 'status', 'news_pace', 'locked_key', 'first_opened_at', 'practice_of'];
 
-    protected $attributes = ['first_opened_at' => null, 'news_pace' => 'normal'];
+    protected $attributes = ['first_opened_at' => null, 'practice_of' => null, 'news_pace' => 'normal'];
 
     protected $hidden = ['locked_key'];
 

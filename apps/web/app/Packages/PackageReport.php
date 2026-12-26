@@ -24,7 +24,7 @@ final readonly class PackageReport
     public function shop(Country $country): array
     {
         $today = $country->today()->toDateString();
-        $perPackage = Centre::query()->toBase()->selectRaw('package, count(*) as n')->groupBy('package')->pluck('n', 'package');
+        $perPackage = Centre::query()->whereNull('practice_of')->toBase()->selectRaw('package, count(*) as n')->groupBy('package')->pluck('n', 'package');
         $perAddon = DB::table('centre_addons')->where(fn ($q) => $q->whereNull('until_day')->orWhere('until_day', '>=', $today))->selectRaw('module, count(*) as n')->groupBy('module')->pluck('n', 'module');
         $price = fn (string $item): array => [...$this->prices->price($item, $today), 'next' => $this->prices->next($item, $today), 'item' => $item, 'earliest' => $this->prices->earliest($item, $country->today())->toDateString()];
 

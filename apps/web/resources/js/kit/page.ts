@@ -11,7 +11,7 @@ export interface CentreFrame {
     /** HQ asks to look inside, or looks now. */
     support: { id: string; who: string; state: 'asked' | 'open'; areas: string[]; until: string | null; mayStop: boolean } | null;
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; scripts: boolean; prescribe: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean; reports: boolean; shares: boolean };
+    can: { bringIn: boolean; team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; scripts: boolean; prescribe: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean; reports: boolean; shares: boolean };
     /** Keys of new functions that this centre has now. */ new: string[];
     /** What waits for this person under Safety. */ safety: number;
     /** Questions of pharmacies. */ asks: number;
@@ -20,6 +20,7 @@ export interface CentreFrame {
     /** Machines that need somebody. Null: not here. */ machines: number | null;
     /** Patients of a care programme who are late. Null: not here. */ overdue: number | null;
     /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { counsel: number | null; births: number | null; rounds: number | null; teeth: number | null; eyes: number | null; therapy: number | null };
+    /** Somebody practises. Everything here is made up. */ practising: boolean;
     /** Days off that wait for an answer. Null: not here. */ leaveAsks: number | null; /** People who wait for a call back. Null: not here. */ callsWait: number | null;
     /** Samples that are refused, lost or late. Null: not here. */ lab: number | null;
     /** What waits in Finance. Null: not here. */ finance: number | null;

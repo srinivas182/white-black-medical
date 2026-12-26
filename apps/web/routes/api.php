@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\CrewController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\HelpController;
+use App\Http\Controllers\Api\LookAroundController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PassportController;
@@ -60,6 +61,7 @@ use Illuminate\Support\Facades\Route;
  */
 Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function (): void {
     Route::middleware('throttle:sign-in')->group(function (): void {
+        Route::post('/look-around', LookAroundController::class)->middleware('throttle:10,1');
         Route::post('/sign-in', [SignInController::class, 'send']);
         Route::post('/sign-in/code', [SignInController::class, 'check']);
     });

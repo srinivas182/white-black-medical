@@ -20,6 +20,8 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // Answers of HQ that this person has not read.
             'answers' => fn () => ($account = $request->user()) instanceof Account ? HelpRequest::query()->where(['account_id' => $account->id, 'unread' => true])->count() : 0,
+            // On every page and paper then stands that it is not real.
+            'practising' => fn () => $request->hasSession() && $request->session()->get('practice_of') !== null,
             'message' => fn () => $request->session()->get('message'),
         ];
     }

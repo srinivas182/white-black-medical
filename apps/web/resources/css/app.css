@@ -38,3 +38,11 @@
     .petal { transition: transform 0.25s ease; }
     .petal-now { transform: scale(1.09); }
 }
+
+/* Practice: nobody may take a paper with made-up people for a real one. */
+body.practising::after {
+    content: 'PRACTICE   NOT REAL';
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
+    font: 700 clamp(2rem, 9vw, 7rem)/1 Gabarito, sans-serif; color: #8a5200; opacity: 0.09; transform: rotate(-24deg); white-space: nowrap;
+}
+@media print { body.practising::after { opacity: 0.22; } }
