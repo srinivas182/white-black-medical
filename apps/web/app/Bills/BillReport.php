@@ -18,21 +18,19 @@ use App\Prices\Service;
 use App\Prices\VatSettings;
 use App\Teeth\AgreedPrices;
 use App\VisitPackages\PatientPackage;
-use Illuminate\Support\Facades\DB;
 
 /** Bills in the shape that screens need, for website and app. */
 final readonly class BillReport
 {
-    private const string OPEN = 'b.total_cents + coalesce(c.total_cents, 0) - coalesce((select sum(p.amount_cents) from payments p where p.bill_id = b.id), 0)';
-
     public function __construct(private RoleBook $roles, private OnlineReport $online) {}
 
     /** @return array<string, mixed> */
     public function overview(Centre $centre, bool $onlyOpen): array
     {
         $today = Country::of($centre->country)->today();
-        $ids = DB::table('bills as b')->leftJoin('bills as c', 'c.corrects_id', '=', 'b.id')->whereNull('b.corrects_id')
-            ->when($onlyOpen, fn ($q) => $q->whereRaw(self::OPEN.' <> 0'))->orderByDesc('b.number')->limit(30)->pluck('b.id');
+        $ids = $onlyOpen
+            ? OpenBills::query()->whereRaw(OpenBills::OPEN.' <> 0')->orderByDesc('b.number')->limit(30)->pluck('b.id')
+            : Bill::query()->whereNull('corrects_id')->orderByDesc('number')->limit(30)->pluck('id');
         $first = $today->copy()->subDays(6);
         $perDay = Payment::query()->toBase()->where('day', '>=', $first->toDateString())->selectRaw('day, sum(amount_cents) as n')->groupBy('day')->pluck('n', 'day');
         $perWay = Payment::query()->toBase()->where('day', $today->toDateString())->selectRaw('way, sum(amount_cents) as n')->groupBy('way')->pluck('n', 'way');
@@ -43,8 +41,8 @@ final readonly class BillReport
             $values[] = (int) ($perDay[$first->copy()->addDays($i)->toDateString()] ?? 0);
         }
 
-        $sums = DB::table('bills as b')->leftJoin('bills as c', 'c.corrects_id', '=', 'b.id')->whereNull('b.corrects_id')
-            ->selectRaw('coalesce(sum(greatest('.self::OPEN.', 0)), 0) as open, count(*) filter (where '.self::OPEN.' > 0) as open_count')->first();
+        $sums = OpenBills::query()
+            ->selectRaw('coalesce(sum(greatest('.OpenBills::OPEN.', 0)), 0) as open, count(*) filter (where '.OpenBills::OPEN.' > 0) as open_count')->first();
 
         return [
             'bills' => Bill::query()->whereIn('id', $ids)->with(['payments', 'creditNote'])->orderByDesc('number')->get()->map($this->line(...))->all(),

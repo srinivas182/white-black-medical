@@ -56,7 +56,7 @@ final readonly class JoinReport
         return [
             ...$this->line($r),
             'done' => $r->checks, 'practiceNumber' => $r->practice_number, 'contact' => $r->contact_name, 'phone' => $r->phone, 'reason' => $r->reason,
-            'handledBy' => $r->handled_by === null ? null : HqMember::query()->find($r->handled_by)?->name,
+            'handledBy' => $r->handled_by === null ? null : HqMember::query()->withoutGlobalScope('working')->find($r->handled_by)?->name,
             'sameName' => $r->isOpen() && Centre::query()->whereRaw('lower(name) = lower(?)', [$r->centre_name])->exists(),
             'before' => JoinRequest::query()->where('phone_index', $r->phone_index)->whereKeyNot($r->id)->count(),
             'message' => ($last = HqMessage::query()->where('about', $r->opened_centre_id === null ? "join:{$r->id}" : "centre:{$r->opened_centre_id}")->latest()->first()) === null ? null : $this->messages->line($last),

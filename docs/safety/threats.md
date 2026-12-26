@@ -383,7 +383,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 377 | A mistake in the program erases somebody | Only a function of the database can erase, and only an account that asked, after the time | Built, tested |
 | 378 | The account goes and a centre has no owner | Not possible for the only owner | Built, tested |
 | 379 | People think that the file at the centre is gone too | Said before the last tap, on the open page and in the privacy text | Built |
-| 380 | A backup is put back and brings erased people back | Nothing yet. The list of erased accounts has no names | **Open: a list with locked numbers, kept as long as a backup** |
+| 380 | A backup is put back and brings erased people back | A list of the erased accounts lies beside the backups. `accounts:erase-again` erases them again, without a second message | Built, tested. **Somebody has to run it: it stands in the plan for the bad day** |
 | 381 | HQ stops an app that people still need | The page says how many phones it stops, asks for a tick, and signing out always works | Built, tested |
 | 382 | A false store link leads to a false app | Only pages of the App Store and Google Play | Built, tested |
 | 383 | A fixed code for the people of the stores becomes a back door | There is none. They look around on a system of its own with made-up people. The address needs two settings and never works in production | Built, tested, 11D. **The system has no server yet** |
@@ -493,3 +493,21 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 479 | People trust the green sign too much | The page says what it compares, and until which day | Built. **Two mistakes that cancel each other stay hidden** |
 | 480 | HQ keeps money of a centre that paid too much | It is written down, stays open and is shown until it went back | Built, tested |
 | 481 | An invoice of HQ is missing and nobody notices | Centres without an invoice for this month are listed | Built, tested. **HQ makes no invoices for vendors yet** |
+| 482 | The back button shows the last patient on a shared computer | What the browser remembers is locked. Signing out throws the key away | Built, tested in a browser |
+| 483 | A made-up address leads a link in a message to a criminal | Only addresses in the settings are answered | Built, tested. **Has to be set on the hosting, the page Protection says if it is not** |
+| 484 | Behind a load balancer one bad visitor locks out all | The address range of the load balancer stands in the settings | Built, tested. The page Protection sees it |
+| 485 | A new page is made and somebody forgets the door | A test goes through all addresses and stops the build | Built |
+| 486 | Somebody who left HQ still comes in | A super admin ends the access, all sessions end at once | Built, tested. **Adding a person is still done on the server** |
+| 487 | Two super admins end each other and nobody is left | Nobody can end the own access, and both are locked while it happens | Built, tested for the own access |
+| 488 | A super admin becomes a criminal | Every step is in the log, nobody can delete a line | **Partly: no second person has to say yes** |
+| 489 | A breach is found and nobody knows what to do | Steps with a time and a person, the first one is stop | Built. **A lawyer has to read the steps** |
+| 490 | Centres hear too late of a breach at HQ | The step has a limit of 24 hours and leads to "Tell centres" | Built |
+| 491 | The words about a breach help the next criminal | Locked in the database, only two roles of HQ read them | Built, tested |
+| 492 | A breach is made smaller afterwards | Lines are only added, the program has no right to change them | Built, tested |
+| 493 | "The backup works", and the amounts are other ones | All amounts are added up before and after | Built, tested with 44 columns |
+| 494 | Practices are written down and were never done | Name, time and what was seen stand there. Putting back a backup cannot be written down by hand | **Partly: we believe people** |
+| 495 | A setting of the live server is not safe | Eleven settings are read from the server itself | Built, tested. **It does not see the hosting around it** |
+| 496 | The page Protection tells a criminal where the hole is | Only two roles, and it never says what a setting is | Built, tested |
+| 497 | Many centres at once make the program slow | Measured with 300 centres. Four slow places are repaired | **Small machine, only reading. Not measured on the hosting** |
+| 498 | One very big centre makes it slow for its neighbours | 30 000 patients: every page under half a second | Built, measured |
+| 499 | We test our own work and miss what we did not think of | Written down as a practice that is due | **Open: an outside company, before the first real patient** |

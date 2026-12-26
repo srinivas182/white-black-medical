@@ -25,7 +25,7 @@ it('really puts a backup back, and compares every table', function (): void {
         ->and((string) Storage::disk('local')->get($backup->path))->not->toContain('PGDMP')->not->toContain('staff_members');
 
     $test = app(RestoreCheck::class)->run($backup, $this->keys['private']);
-    expect($test->checks)->toHaveCount(5)->and($test->ok)->toBeTrue()->and(NoticeReport::restoreIsProven())->toBeTrue()
+    expect($test->checks)->toHaveCount(6)->and($test->ok)->toBeTrue()->and(NoticeReport::restoreIsProven())->toBeTrue()
         // The database of the test is gone.
         ->and(DB::select("select 1 from pg_database where datname like 'bwm_restore_%'"))->toBe([]);
 });

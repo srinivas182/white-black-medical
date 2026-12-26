@@ -69,6 +69,7 @@ use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
+use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
@@ -201,7 +202,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
     Route::post('/sign-in', [SignInController::class, 'send'])->middleware('throttle:sign-in');
     Route::post('/sign-in/code', [SignInController::class, 'check'])->middleware('throttle:sign-in');
-    Route::post('/sign-in/other-number', [SignInController::class, 'otherNumber']);
+    Route::post('/sign-in/other-number', [SignInController::class, 'otherNumber'])->middleware('throttle:60,1');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -1045,6 +1046,11 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/safety', [HqSafety::class, 'index'])->name('safety');
             Route::post('/safety', [HqSafety::class, 'tell'])->middleware('throttle:10,1');
             Route::post('/safety/recall', [HqSafety::class, 'recall'])->middleware('throttle:10,1');
+            Route::get('/protection', [ProtectionController::class, 'index'])->name('protection');
+            Route::post('/protection', [ProtectionController::class, 'write'])->middleware('throttle:10,1');
+            Route::post('/protection/drills', [ProtectionController::class, 'drill'])->middleware('throttle:10,1');
+            Route::post('/protection/people/{member}/end', [ProtectionController::class, 'end'])->whereUuid('member')->middleware('throttle:10,1');
+            Route::post('/protection/{breach}/{step}', [ProtectionController::class, 'step'])->whereUuid('breach')->whereAlpha('step')->middleware('throttle:30,1');
             Route::get('/trends', [TrendsController::class, 'index'])->name('trends');
             Route::get('/updates', [UpdatesController::class, 'index'])->name('updates');
             Route::post('/updates/check', [UpdatesController::class, 'check'])->middleware('throttle:10,1');

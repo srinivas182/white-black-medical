@@ -72,6 +72,7 @@ final class DoorController extends Controller
         DB::transaction(fn () => $owner->start($this->account($request)));
         Auth::logout();
         $request->session()->invalidate();
+        Inertia::clearHistory();
 
         return to_route('sign-in')->with('message', $this->done('The number is yours', 'Sign in once more. Your page is empty now.'));
     }

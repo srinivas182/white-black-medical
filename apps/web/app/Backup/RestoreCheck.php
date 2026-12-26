@@ -35,6 +35,7 @@ final readonly class RestoreCheck
                 return '';
             });
             $checks[] = $this->check('Every table has as many rows as before', fn (): string => $this->sameRows($backup));
+            $checks[] = $this->check('The money is the same, to the cent', fn (): string => $this->sameMoney($backup));
             $checks[] = $this->check('No centre can read another centre', fn (): string => $this->separated());
             $checks[] = $this->check('Locked words can be read with the key of their centre', fn (): string => $this->readable());
         } catch (Throwable $e) {
@@ -76,6 +77,18 @@ final readonly class RestoreCheck
         $wrong = array_keys(array_filter($backup->tables, fn (int $rows, string $table): bool => ($now[$table] ?? -1) !== $rows, ARRAY_FILTER_USE_BOTH));
 
         return $wrong === [] ? count($now).' tables, '.number_format(array_sum($now), 0, '.', ',').' rows' : throw new RuntimeException('Different: '.implode(', ', array_slice($wrong, 0, 8)));
+    }
+
+    private function sameMoney(Backup $backup): string
+    {
+        if ($backup->sums === null) {
+            return 'This backup was made before the money was added up.';
+        }
+
+        $now = BackupMaker::sums('restored');
+        $wrong = array_keys(array_filter($backup->sums, fn (int $cents, string $of): bool => ($now[$of] ?? null) !== $cents, ARRAY_FILTER_USE_BOTH));
+
+        return $wrong === [] ? count($now).' amounts of money added up' : throw new RuntimeException('Different: '.implode(', ', array_slice($wrong, 0, 8)));
     }
 
     private function separated(): string

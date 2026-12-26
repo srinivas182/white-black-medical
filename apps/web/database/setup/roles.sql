@@ -13,3 +13,6 @@ grant create, usage on schema public to bwm_owner;
 grant usage on schema public to bwm_app;
 alter default privileges for role bwm_owner in schema public grant select, insert, update, delete on tables to bwm_app;
 alter default privileges for role bwm_owner in schema public grant usage, select on sequences to bwm_app;
+-- No machine code made for each question: our questions are short, and making it took ten times as long as the answer
+-- (load test of sprint 12: 428 ms with it, 43 ms without).
+alter role bwm_app set jit = off;

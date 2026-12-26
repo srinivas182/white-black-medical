@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Staff and HQ need the second step. It is asked again after 30 quiet minutes, because computers are shared. */
@@ -20,6 +21,8 @@ final class RequireSecondStep
 
         if (! is_int($last) || now()->getTimestamp() - $last > self::QUIET_SECONDS) {
             $request->session()->forget('second_step_at');
+            // Somebody else can sit here now. The pages before cannot be read with the back button any more.
+            Inertia::clearHistory();
 
             return redirect()->guest(route('second-step'));
         }

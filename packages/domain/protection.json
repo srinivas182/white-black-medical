@@ -1,0 +1,22 @@
+{
+  "whose": [
+    { "key": "centres", "title": "Data of centres", "note": "Patients, visits, bills, staff of a centre. The centre reports it, we tell the centre at once." },
+    { "key": "own", "title": "Our own data", "note": "Accounts, requests, invoices, vendors. We report it ourselves." },
+    { "key": "both", "title": "Both, or not known yet", "note": "Start with this one when you are not sure." }
+  ],
+  "steps": [
+    { "key": "stop", "title": "Stop it", "hours": 1, "for": ["centres", "own"], "note": "Close the way in: end sessions, change keys, take a server off the internet. Keep the logs, delete nothing." },
+    { "key": "who", "title": "Find out who and what", "hours": 24, "for": ["centres", "own"], "note": "Which data, how many people, since when, and who got it, if you know." },
+    { "key": "centres", "title": "Tell the centres", "hours": 24, "for": ["centres"], "note": "The law says at once, also when you do not know everything yet.", "link": "/hq/safety" },
+    { "key": "regulator", "title": "Tell the Information Regulator", "hours": 72, "for": ["own"], "note": "On the eServices portal of the Regulator. Report what you know and add the rest later." },
+    { "key": "people", "title": "Tell the people", "hours": 72, "for": ["own"], "note": "In writing: what happened, what can follow, what we do, and what they can do themselves." },
+    { "key": "better", "title": "Make it better", "hours": 720, "for": ["centres", "own"], "note": "What let it happen, and what is changed so it cannot happen again." }
+  ],
+  "drills": [
+    { "key": "restore", "title": "Put a backup back", "days": 31, "auto": true, "note": "Runs on the closed server and writes itself down." },
+    { "key": "access", "title": "Who may still come in", "days": 90, "auto": false, "note": "Read the list of HQ people below. Everybody still here, and with the right job?" },
+    { "key": "keys", "title": "Both backup keys are there", "days": 180, "auto": false, "note": "Two people open their safe place and look. Without the key no backup can be opened." },
+    { "key": "breach", "title": "Practise a breach", "days": 365, "auto": false, "note": "One hour around a table with a made-up case: who calls whom, who writes, who decides." },
+    { "key": "outside", "title": "Test by an outside company", "days": 365, "auto": false, "note": "Somebody who did not build it tries to get in. We cannot do this one ourselves." }
+  ]
+}

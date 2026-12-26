@@ -32,6 +32,7 @@ final class LeaveController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        Inertia::clearHistory();
 
         return to_route('delete-account')->with('message', $this->done('Your account is closed', 'It is erased in '.Leaving::DAYS.' days. To keep it, sign in before that.'));
     }

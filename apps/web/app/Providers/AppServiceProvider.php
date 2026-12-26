@@ -33,6 +33,7 @@ use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Programmes\ProgrammeRules;
+use App\Protection\ProtectionRules;
 use App\Push\PushRules;
 use App\Quality\QualityRules;
 use App\Reports\ReportRules;
@@ -60,6 +61,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -99,6 +101,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
+        $this->app->singleton(ProtectionRules::class, fn (): ProtectionRules => new ProtectionRules(base_path('../../packages/domain/protection.json')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(PushRules::class, fn (): PushRules => new PushRules(base_path('../../packages/domain/push.json')));
         $this->app->singleton(QualityRules::class, fn (): QualityRules => new QualityRules(base_path('../../packages/domain/quality.json')));
@@ -131,6 +134,8 @@ final class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
         DB::prohibitDestructiveCommands($this->app->isProduction());
+        // Behind a load balancer. Without this every visitor has one and the same address, and limits hit everybody at once.
+        TrustProxies::at(config()->array('platform.trusted_proxies'));
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('desk', fn (Request $request): Limit => Limit::perMinute(600)->by('desk:'.$request->user()?->getAuthIdentifier()));

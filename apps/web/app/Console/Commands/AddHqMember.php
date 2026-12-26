@@ -28,7 +28,7 @@ final class AddHqMember extends Command
         }
 
         $account = Account::forPhone(Phone::from((string) $this->argument('phone'), config()->string('platform.country')));
-        HqMember::updateOrCreate(['account_id' => $account->id], ['name' => (string) $this->argument('name'), 'role' => $role]);
+        HqMember::query()->withoutGlobalScope('working')->updateOrCreate(['account_id' => $account->id], ['name' => (string) $this->argument('name'), 'role' => $role, 'ended_at' => null]);
         $this->components->info("{$this->argument('name')} is now {$roles->title($role)}.");
 
         return self::SUCCESS;

@@ -267,8 +267,8 @@ final readonly class PatientBook
         return $few !== [];
     }
 
-    /** @return array<string, mixed> */
-    private function columns(PatientDetails $d): array
+    /** @return array<string, mixed> As it stands in the table, with the marks for searching. */
+    public function columns(PatientDetails $d): array
     {
         return [
             'first_name' => $d->firstName, 'last_name' => $d->lastName, 'birth_date' => $d->birthDate, 'sex' => $d->sex,

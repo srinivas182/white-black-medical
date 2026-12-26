@@ -14,6 +14,7 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Private backup key (`BACKUP_PRIVATE_KEY_FILE`) | Where the restore is tested | Here the restore of live is practised, on a closed server | **Never** |
 | Test screens (`PLATFORM_DEMO`) | On, behind a password | On, behind a password | **Off** |
 | Way in without a code (`PLATFORM_LOOK_AROUND`) | On this computer only | **Only on the server for looking around**, see `docs/stores` | **Off, and it does not work there** |
+| Our own addresses (`PLATFORM_HOSTS`) and the load balancer (`TRUSTED_PROXIES`) | Set | Set | **Set. HQ, page Protection, says if not** |
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
 

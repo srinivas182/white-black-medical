@@ -35,7 +35,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // No address of its own. Every file goes through a page that asks who is there.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

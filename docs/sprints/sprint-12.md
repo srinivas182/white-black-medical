@@ -7,8 +7,8 @@ Started 26 December 2026. Five parts, each its own pull request. **There is no p
 | 1 | Languages for patients, checked by native speakers. Screen reader and keyboard | **Done on our side. isiZulu is a first try that nobody has checked** |
 | 2 | Fixes for the clinic, what went wrong and what we learned, infection watch (role 19) | **Done. Closed until a quality lead has read the words** |
 | 3 | Money tests: bank and cash match, refunds, returns, vendors (role 8) | **Done with made-up money. Ten real days are missing, there is no pilot centre** |
-| 4 | Security and load test, putting a backup back (role 9) | Next |
-| 5 | Pathologist: sign with words, urgent result confirmed, normal ones in groups (role 32) | |
+| 4 | Security and load test, putting a backup back (role 9) | **Done on our own machine. A test by an outside company is missing, and there is no hosting yet** |
+| 5 | Pathologist: sign with words, urgent result confirmed, normal ones in groups (role 32) | Next |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -177,3 +177,52 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | [GoodX](https://goodx.co.za/?p=472), South Africa | Cash-up without showing the amount, a manager signs, electronic remittances of medical aids | **Ahead: remittances of medical aids.** We found no page that joins drawer, bank and vendor |
 
 **Our score, own judgement, minimum 9:** finds what does not fit 9, next step and person 9, money given back 9, vendors 9, HQ invoices 9, look 9. **Below our minimum:** joined to a bank **0**, remittances of medical aids **0** (sprint 14), invoices for vendors **0**, used with real money **0**.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who tests the security | We, with each change, and **an outside company before the first real patient** | Only one of them |
+| A new page without a door | Stops the build | A person looks |
+| What the browser remembers | Locked, the key goes away with signing out | Remember nothing: slower on bad internet |
+| Load test | Our own machine, 300 made-up centres, one of them very big | A rented cloud: costs money |
+| Compare after putting back | Rows **and** all amounts of money | Rows only |
+| Erased people in an old backup | A list of numbers without names beside the backups | Never put back old backups |
+| Clock after a breach | 1 hour, 24 hours, 72 hours, 30 days. **Our own aim: the law has no hours** | No clock |
+| Whose data | Of centres (they report, we tell them), our own (we report), or both | One list for all |
+| Change a line about a breach | Never. A step that is not needed gets a reason | Edit |
+| Access of somebody who left | Super admin ends it. The name stays in the log | Delete the person |
+| Where | New page Protection at HQ, beside Safety | More on Safety: too long |
+
+## Part 4 in short
+**HQ, Protection:** the worst thing on top. Eleven settings read from the server itself, with what to do. Breaches with steps, times and names. Five practices with the day when it is time again. Time to put a backup back. Erased accounts. Who of HQ may do what, and a button to end the access.
+
+**For us:** `docs/safety/security-test.md` (eight mistakes found and repaired), `docs/testing/load.md`, `docs/safety/backup.md`.
+
+**Numbers:** 300 centres at once, a page every 15 seconds each: 95 of 100 pages in 286 ms, none failed. On 2 cores that also did the testing. Putting back 300 centres: 21 seconds, 872,000 rows and 44 columns of money the same.
+
+## The law and the rules, for part 4
+| Rule | What it asks | What we do |
+|---|---|---|
+| POPIA, section 19 | Find the risks, protect against them, **look regularly if it works**, and make it better | The list of threats, settings read from the server, practices with a day |
+| POPIA, section 21 | Who works for a centre (we) tells the centre at once when somebody may have got in. A written contract | The step "Tell the centres". **The contract is missing** |
+| POPIA, section 22 | Tell the Regulator and the people as soon as reasonably possible | Steps with a time. Three days is what lawyers call good practice |
+| Fact sheet of the Regulator, August 2025 | No "too small to report". Report before everything is certain, add later. Only on the eServices portal | Stands in the steps |
+
+Sources: [Fact sheet on security compromises](https://inforegulator.org.za/wp-content/uploads/2025/08/Fact-Sheet-on-security-compromises-2.pdf), [Covington on the portal](https://www.insideprivacy.com/data-security/data-breaches/south-africa-introduces-mandatory-e-portal-reporting-for-data-breaches/), [Mondaq on section 22](https://webiis08.mondaq.com/southafrica/data-protection/1634772/managing-data-breaches-in-south-africa-understanding-your-legal-duties-under-popia), [CMS on section 19](https://cms.law/en/zaf/publication/data-breaches-prevention-is-better-than-cure). **We are not lawyers. A lawyer has to read the steps.**
+
+## Leaders, part 4
+| Who | What they do | What we did not find with them | We |
+|---|---|---|---|
+| [Cliniko](https://help.cliniko.com/en/articles/6038432-security-assessment) | Outside companies test it for weeks, and read the program | A page for the centre with what was practised | **They are ahead: we have no outside test** |
+| [Zanda, before Power Diary](https://zandahealth.com/ca/security) | ISO 27001, outside tests, back within a day after a total loss | The time of the last practice | Time and result of each practice. **No certificate** |
+| [Drata](https://help.drata.com/en/articles/8168169-soc-2-checklist) and [Vanta](https://www.vanta.com/collection/soc-2/maintain-soc-2-compliance) | Lists for certificates: outside test, practised breach, who has access | They stand beside the program | The same list inside, with settings read from the server itself |
+
+"Did not find" means: not on the public pages that we read.
+
+| Area | Score | Why not more |
+|---|---|---|
+| Every page has a door, and centres stay apart | 9.5 | Tested by us only |
+| Steps after a breach | 9 | No lawyer has read them, never used |
+| Putting a backup back | 9 | Up to 24 hours can be lost until there is hosting |
+| Speed with many centres | 9 | Small machine, only reading |
+| Proof from outside | **3** | **Below our minimum. No outside test, no certificate. It cannot be done by us** |

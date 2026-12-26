@@ -17,8 +17,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class IncomeReport
 {
-    private const string OPEN = 'b.total_cents + coalesce(c.total_cents, 0) - coalesce((select sum(p.amount_cents) from payments p where p.bill_id = b.id), 0)';
-
     /** @return array<string, mixed> */
     public function page(Country $country, string $key): array
     {
@@ -142,9 +140,9 @@ final readonly class IncomeReport
     private function open(Country $country): array
     {
         $today = $country->today()->toDateString();
-        $bills = DB::table('bills as b')->leftJoin('bills as c', 'c.corrects_id', '=', 'b.id')->whereNull('b.corrects_id')->whereRaw(self::OPEN.' > 0');
-        $sums = (clone $bills)->selectRaw('least(3, greatest(0, (?::date - b.day - 1)) / 30) as age, b.payer, count(*) as n, sum('.self::OPEN.') as cents', [$today])->groupBy('age', 'b.payer')->get();
-        $oldest = (clone $bills)->orderBy('b.day')->orderBy('b.number')->limit(5)->selectRaw('b.id, '.self::OPEN.' as cents')->pluck('cents', 'id');
+        $bills = OpenBills::query()->whereRaw(OpenBills::OPEN.' > 0');
+        $sums = (clone $bills)->selectRaw('least(3, greatest(0, (?::date - b.day - 1)) / 30) as age, b.payer, count(*) as n, sum('.OpenBills::OPEN.') as cents', [$today])->groupBy('age', 'b.payer')->get();
+        $oldest = (clone $bills)->orderBy('b.day')->orderBy('b.number')->limit(5)->selectRaw('b.id, '.OpenBills::OPEN.' as cents')->pluck('cents', 'id');
         $files = Bill::query()->whereIn('id', $oldest->keys())->get()->keyBy('id');
         $ages = [];
 

@@ -40,4 +40,14 @@ enum HqAbility
             self::HandleRequests => ['hq-super-admin', 'hq-onboarding-and-training', 'hq-country-manager', 'hq-sales'],
         }, true);
     }
+
+    /** For the list of who may do what. A new one without words stops here. */
+    public function words(): string
+    {
+        return match ($this) {
+            self::OpenCentres => 'Open centres', self::HandleRequests => 'Handle requests', self::ManageSettings => 'Change settings and keys', self::SetWarningLevels => 'Set warning levels', self::SetPackages => 'Set packages and prices',
+            self::HandleInvoices => 'Handle invoices', self::HandleStore => 'Handle the store', self::MoveOrders => 'Move late orders', self::HandleHelp => 'Answer help', self::HandleSafety => 'Handle safety and breaches',
+            self::HandleUpdates => 'Switch new functions on', self::SeeTrends => 'See numbers over many centres', self::CheckWords => 'Handle languages',
+        };
+    }
 }
