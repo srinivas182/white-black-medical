@@ -172,7 +172,7 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 | Leader | What they do | Compared with us |
 |---|---|---|
-| [Xero](https://www.xero.com/za/accounting-software/reconcile-bank-transactions), South Africa | Connected to the bank, rules, matches by itself | **Far ahead: the bank comes by itself.** Knows no drawers and no patient bills |
+| [Xero](https://www.xero.com/za/accounting-software/reconcile-bank-transactions), South Africa | Connected to the bank, rules, matches by itself | **Far ahead: the bank comes by itself.** We saw no cash drawers and no patient bills on that page |
 | [QuickBooks](https://quickbooks.intuit.com/learn-support/en-us/help-article/statement-reconciliation/fix-issues-end-reconciliation-quickbooks-online/L3mZimyAb_US_en_US) | Compares with the statement, help pages for what does not fit | Ahead in accounting. The search for a difference is a list of steps for the person |
 | [GoodX](https://goodx.co.za/?p=472), South Africa | Cash-up without showing the amount, a manager signs, electronic remittances of medical aids | **Ahead: remittances of medical aids.** We found no page that joins drawer, bank and vendor |
 
