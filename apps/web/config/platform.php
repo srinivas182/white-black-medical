@@ -39,6 +39,16 @@ return [
     'country' => env('PLATFORM_COUNTRY', 'ZA'),
 
     /*
+     | Addresses under which this server answers, with commas. Any other is refused. Empty on a developer computer only.
+     */
+    'hosts' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('PLATFORM_HOSTS', env('APP_ENV') === 'production' ? (string) parse_url((string) env('APP_URL'), PHP_URL_HOST) : ''))))),
+
+    /*
+     | The load balancer of the hosting, as address ranges with commas. Only then we believe who asked and that it was https.
+     */
+    'trusted_proxies' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('TRUSTED_PROXIES', ''))))),
+
+    /*
      | Secret for looking up phone numbers without storing them in the clear.
      | It can never change after the first real account.
      */

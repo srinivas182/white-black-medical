@@ -29,19 +29,22 @@ final readonly class DiaryReport
         $monday = $date->copy()->startOfWeek();
         $visits = Visit::query()->with(self::WITH)->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->copy()->addWeek())->orderBy('starts_at')->get()->toBase();
         $live = $visits->filter(fn (Visit $v): bool => $v->state !== VisitState::Cancelled);
-        $onDay = $live->filter(fn (Visit $v): bool => $v->starts_at->copy()->setTimezone($zone)->isSameDay($date))->values();
+        // Each visit is put on its day once and written once: asking it again for all seven days made a busy week slow.
+        $byDay = $live->groupBy(fn (Visit $v): string => $v->starts_at->copy()->setTimezone($zone)->toDateString());
+        $onDay = $byDay->get($date->toDateString(), collect())->values();
+        $lines = $byDay->map(fn (Collection $of): array => $of->map(fn (Visit $v): array => $this->line($v, $zone))->values()->all());
         $minutes = $this->times->minutes($day, $ids, $zone);
         $waits = $onDay->filter(fn (Visit $v): bool => $v->arrived_at !== null && $v->inside_at !== null)->map(fn (Visit $v): float => max(0.0, $v->arrived_at?->diffInMinutes($v->inside_at) ?? 0.0));
 
         return [
             'day' => $day, 'today' => now($zone)->toDateString(), 'hasHours' => WorkHours::query()->exists(),
             'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
-            'visits' => $onDay->map(fn (Visit $v): array => $this->line($v, $zone))->all(),
-            'week' => array_map(function (int $i) use ($monday, $live, $zone): array {
+            'visits' => $lines[$date->toDateString()] ?? [],
+            'week' => array_map(function (int $i) use ($monday, $lines): array {
                 $d = $monday->copy()->addDays($i);
-                $of = $live->filter(fn (Visit $v): bool => $v->starts_at->copy()->setTimezone($zone)->isSameDay($d));
+                $of = $lines[$d->toDateString()] ?? [];
 
-                return ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j'), 'count' => $of->count(), 'visits' => $of->map(fn (Visit $v): array => $this->line($v, $zone))->values()->all()];
+                return ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j'), 'count' => count($of), 'visits' => $of];
             }, range(0, 6)),
             'numbers' => [
                 'visits' => $onDay->count(),

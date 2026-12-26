@@ -207,6 +207,12 @@
       "words": "One page that says if all money is there: cash, bank, money given back and vendors. What does not fit has an amount, a person and a next step. A bill can be paid in parts.",
       "back": "The page is closed. Bills, costs and matches stay as they are, and what somebody wrote is kept.",
       "law": "An accountant has looked at the list and at the sums."
+    },
+    {
+      "key": "protection", "title": "Protection", "since": "2027.6", "care": false, "where": "/hq/protection", "for": "all",
+      "words": "For HQ: is the server set up safely, was a backup put back, is a breach open and what is the next step, and who of HQ may do what.",
+      "back": "The page is closed. What was written down stays. Safety goes on as before.",
+      "law": "A lawyer has read the steps after a breach."
     }
   ]
 }

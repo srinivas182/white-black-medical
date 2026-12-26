@@ -31,7 +31,7 @@ final readonly class Leaving
 
     public const int MESSAGE_DAYS = 90;
 
-    public function __construct(private AccountEvents $events, private FrontDoor $door, private Sharing $sharing, private CentreContext $context, private Messenger $messenger) {}
+    public function __construct(private AccountEvents $events, private FrontDoor $door, private Sharing $sharing, private CentreContext $context, private Messenger $messenger, private Gone $gone) {}
 
     /** Why it is not possible now, in words. Null: it is. */
     public function blocked(Account $account): ?string
@@ -117,6 +117,33 @@ final readonly class Leaving
         $account = Account::query()->findOrFail($id);
         // The last message, as long as we still know the number.
         $this->messenger->fromHq('account_gone', ['link' => route('support')], $account->phone, 'account');
+        $this->wipe($account);
+    }
+
+    /**
+     * An old backup was put back, and people are in it who were erased since. They go again, without a message: they had one.
+     *
+     * @return int How many
+     */
+    public function eraseAgain(): int
+    {
+        $again = 0;
+
+        foreach (array_chunk($this->gone->all(), 500) as $ids) {
+            foreach (Account::query()->whereIn('id', $ids)->whereRaw("phone_index <> encode(sha256(('gone:' || id)::bytea), 'hex')")->get() as $account) {
+                $account->forceFill(['leave_on' => now()->subMinute()])->save();
+                $this->wipe($account);
+                $again++;
+            }
+        }
+
+        return $again;
+    }
+
+    /** The note comes first: when it cannot be written, nothing is erased, and the next night tries again. */
+    private function wipe(Account $account): void
+    {
+        $this->gone->note($account->id);
         app(Papers::class)->eraseAll($account);
         DB::select('select erase_account(?, ?)', [$account->id, Crypt::encryptString('')]);
     }

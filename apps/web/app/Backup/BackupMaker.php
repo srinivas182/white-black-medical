@@ -22,7 +22,7 @@ final readonly class BackupMaker
     {
         $start = microtime(true);
         $path = 'backups/'.config()->string('platform.cell').'/'.now()->utc()->format('Y/m/d-His').'-'.bin2hex(random_bytes(3)).'.bwm';
-        $tables = [];
+        $tables = $sums = [];
 
         try {
             $key = config()->string('platform.backup.public_key', '') ?: throw new RuntimeException('There is no key for backups yet. Run "php artisan backup:key".');
@@ -30,10 +30,10 @@ final readonly class BackupMaker
             $db = DB::connection(self::FROM);
 
             // One snapshot for the count and the backup.
-            $tables = $db->transaction(function () use ($db, $file, $key): array {
+            [$tables, $sums] = $db->transaction(function () use ($db, $file, $key): array {
                 $db->statement('set transaction isolation level repeatable read');
                 $snapshot = (string) $db->scalar('select pg_export_snapshot()');
-                $counts = self::count(self::FROM);
+                $counts = [self::count(self::FROM), self::sums(self::FROM)];
                 $this->postgres->dump(config()->array('database.connections.'.self::FROM), $snapshot, $file, $key);
 
                 return $counts;
@@ -45,7 +45,7 @@ final readonly class BackupMaker
             rewind($file);
             self::disk()->writeStream($path, $file) || throw new RuntimeException('The backup could not be stored.');
 
-            return Backup::create(['path' => $path, 'state' => 'made', 'bytes' => $bytes, 'sha256' => hash_final($hash), 'seconds' => (int) ceil(microtime(true) - $start), 'tables' => $tables, 'files' => $this->papers()]);
+            return Backup::create(['path' => $path, 'state' => 'made', 'bytes' => $bytes, 'sha256' => hash_final($hash), 'seconds' => (int) ceil(microtime(true) - $start), 'tables' => $tables, 'sums' => $sums, 'files' => $this->papers()]);
         } catch (Throwable $e) {
             report($e);
 
@@ -70,6 +70,24 @@ final readonly class BackupMaker
         }
 
         return $counts;
+    }
+
+    /**
+     * Every amount of money, added up per column. A table can have all its rows and still hold other numbers.
+     *
+     * @return array<string, int>
+     */
+    public static function sums(string $connection): array
+    {
+        $db = DB::connection($connection);
+        $sums = [];
+
+        foreach ($db->select("select c.table_name as name, c.column_name as cents from information_schema.columns c join pg_tables t on t.schemaname = 'public' and t.tablename = c.table_name
+            where c.table_schema = 'public' and right(c.column_name, 6) = '_cents' and c.data_type in ('integer', 'bigint') order by c.table_name, c.column_name") as $column) {
+            $sums["{$column->name}.{$column->cents}"] = (int) $db->table($column->name)->sum($column->cents);
+        }
+
+        return $sums;
     }
 
     /**

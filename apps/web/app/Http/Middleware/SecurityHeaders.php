@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,6 +20,13 @@ final class SecurityHeaders
 
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
+        $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $headers->set('Cross-Origin-Resource-Policy', $request->is('api/*', 'looks/*', 'shop/photos/*') ? 'cross-origin' : 'same-origin');
+
+        // Nothing of a signed-in person stays on the disk of a shared computer. Pictures say themselves how long they may stay.
+        if (Auth::hasUser() && ! str_contains((string) $headers->get('Cache-Control'), 'max-age')) {
+            $headers->set('Cache-Control', 'no-store, private');
+        }
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // Camera and microphone only on the pages with a call, and only for this site.
         $call = $request->attributes->get(CallPage::class) === true;

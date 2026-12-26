@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $sha256
  * @property int $seconds
  * @property array<string, int> $tables
+ * @property ?array<string, int> $sums Amounts of money per column. Null: made before we did this
  * @property array{known: int, missing: int} $files
  * @property Carbon $created_at
  */
@@ -28,10 +29,10 @@ final class Backup extends Model
 
     public const null UPDATED_AT = null;
 
-    protected $fillable = ['path', 'state', 'reason', 'bytes', 'sha256', 'seconds', 'tables', 'files'];
+    protected $fillable = ['path', 'state', 'reason', 'bytes', 'sha256', 'seconds', 'tables', 'sums', 'files'];
 
     protected function casts(): array
     {
-        return ['bytes' => 'integer', 'seconds' => 'integer', 'tables' => 'array', 'files' => 'array'];
+        return ['bytes' => 'integer', 'seconds' => 'integer', 'tables' => 'array', 'sums' => 'array', 'files' => 'array'];
     }
 }
