@@ -1,13 +1,16 @@
+import { causes, type CauseKey, type IncidentExtra } from '@bwm/domain/quality';
 import { breachLetter, harmTitle, kindTitle, levelWords, type IncidentFile, type IncidentStep } from '@bwm/domain/safety';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, CheckCheck, Clock, Copy, ExternalLink, Mail, PencilLine, Plus, RotateCcw, Scale, UserRound } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, Clock, Copy, ExternalLink, GraduationCap, History, Mail, PencilLine, Plus, RotateCcw, Scale, UserRound } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
 import { SayWhy } from '@/kit/order';
 import type { CentreFrame } from '@/kit/page';
 import { IncidentPill, LatePill, LevelPill } from '@/kit/safety';
+import { TaskForm, TaskList } from '@/kit/quality';
 import { Button, Card, Field, Pill } from '@/kit/ui';
+import { LessonForm } from './Quality';
 
 /** The words for the people. We never send them: a person does, after a lawyer has read them. */
 function Letter({ i, centre }: { i: IncidentFile; centre: string }) {
@@ -28,7 +31,29 @@ function Letter({ i, centre }: { i: IncidentFile; centre: string }) {
     );
 }
 
-export default function Incident({ incident: i, letter, ...frame }: CentreFrame & { incident: IncidentFile; letter: { centre: string } }) {
+/** Why it could happen, if it happened before, who changes something, and what the team hears. */
+function Learn({ i, x }: { i: IncidentFile; x: IncidentExtra }) {
+    const [open, setOpen] = useState<'why' | 'task' | 'lesson' | null>(null);
+    const why = useForm({ causes: x.causes });
+    const works = i.stage !== 'closed';
+    const pick = (c: CauseKey) => { why.setData('causes', why.data.causes.includes(c) ? why.data.causes.filter((k) => k !== c) : [...why.data.causes, c]); why.clearErrors(); };
+    return (
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+            <Card area="day" title="Why could it happen?" note="Look at the work, not for somebody to blame" action={works && open !== 'why' ? <Button quiet icon={PencilLine} className="!min-h-11" onClick={() => setOpen('why')}>{x.causes.length ? 'Change' : 'Choose'}</Button> : undefined}>
+                {open === 'why' ? <form noValidate className="grid gap-2" onSubmit={(e) => { e.preventDefault(); why.post(`/centre/quality/incidents/${i.id}/why`, { preserveScroll: true, onSuccess: () => setOpen(null) }); }}>{(Object.keys(causes) as CauseKey[]).map((c) => <label key={c} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line px-3"><input type="checkbox" className="!min-h-0 size-6 shrink-0 accent-[var(--k)]" checked={why.data.causes.includes(c)} onChange={() => pick(c)} /><span>{causes[c]}</span></label>)}{why.errors.causes && <p role="alert" className="font-semibold text-bad">{why.errors.causes}</p>}<div className="mt-1 flex flex-wrap gap-2.5 max-sm:*:flex-auto"><Button quiet onClick={() => setOpen(null)}>Back</Button><Button type="submit" icon={Check} disabled={why.processing}>Save</Button></div></form>
+                    : x.causes.length ? <ul className="grid list-inside list-disc gap-1">{x.causes.map((c) => <li key={c}>{causes[c]}</li>)}</ul> : <p>Nobody has chosen a reason yet.</p>}
+                <p className="mt-3 border-t border-line pt-3"><b>Seen before:</b> {x.before.kind === 0 ? 'no other report of this kind in a year.' : `${x.before.kind} of this kind in a year.`} {x.before.same.length > 0 && 'For the same reason:'}</p>
+                {x.before.same.length > 0 && <ul className="mt-1.5 flex flex-wrap gap-2">{x.before.same.map((o) => <li key={o.id}><Button quiet icon={History} className="!min-h-11 !px-3.5 !text-base" onClick={() => router.visit(`/centre/safety/incidents/${o.id}`)}>Number {o.number}, {day(o.day)}</Button></li>)}</ul>}
+            </Card>
+            <div className="grid gap-4">
+                <Card area="centres" title="Who changes something?" note="A person and a day" action={works && open !== 'task' ? <Button quiet icon={Plus} className="!min-h-11" onClick={() => setOpen('task')}>Give a task</Button> : undefined}>{open === 'task' && <div className="mb-3"><TaskForm team={x.team} about={{ about: 'incident', of: i.id }} onDone={() => setOpen(null)} /></div>}<TaskList tasks={x.tasks} lead empty="Nobody yet." /></Card>
+                <Card area="control" title="Tell the team" note="Everybody reads it under Quality. Never who it was">{x.lesson ? <p className="flex items-start gap-2"><Check size={20} aria-hidden className="mt-0.5 shrink-0" />The team can read: {x.lesson.title}</p> : open === 'lesson' ? <LessonForm incident={i.id} start={i.learned ?? ''} onDone={() => setOpen(null)} /> : <Button quiet icon={GraduationCap} className="w-full" onClick={() => setOpen('lesson')}>Write a lesson</Button>}</Card>
+            </div>
+        </div>
+    );
+}
+
+export default function Incident({ incident: i, letter, extra, ...frame }: CentreFrame & { /** Null: not for this person, or not here. */ extra: IncidentExtra | null; incident: IncidentFile; letter: { centre: string } }) {
     const [open, setOpen] = useState('');
     const [busy, setBusy] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -74,6 +99,7 @@ export default function Incident({ incident: i, letter, ...frame }: CentreFrame 
                     {works && <Card title="How bad is it?" note="Level 1 is the worst. A worse level can bring more steps."><form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); level.post(`${base}/level`, { preserveScroll: true, onSuccess: () => level.setData('why', '') }); }}><Field label="Level" htmlFor="level" error={level.errors.level}><select id="level" value={level.data.level} onChange={(e) => level.setData('level', e.target.value)}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{levelWords[n]}</option>)}</select></Field>{level.data.level !== String(i.level) && <><Field label="Why?" htmlFor="level-why" error={level.errors.why}><input id="level-why" autoComplete="off" maxLength={300} value={level.data.why} onChange={(e) => level.setData('why', e.target.value)} /></Field><Button type="submit" quiet icon={Scale} disabled={level.processing}>Change the level</Button></>}</form></Card>}
                 </div>
             </div>}
+            {extra && <Learn key={i.stage + extra.causes.join()} i={i} x={extra} />}
             {works && i.kind === 'privacy' && (open === 'letter' ? <Letter i={i} centre={letter.centre} /> : <div className="mt-4"><Button quiet icon={Mail} className="max-sm:w-full" onClick={() => setOpen('letter')}>Write the letter to the people</Button></div>)}
             {i.mayHandle && <Card title="What was done" note="A line can be added, never changed" className="mt-4">
                 {works && <form noValidate className="mb-4 flex flex-wrap items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); line.post(`${base}/words`, { preserveScroll: true, onSuccess: () => line.reset() }); }}><div className="min-w-56 flex-1"><Field label="Add a line" htmlFor="line" error={line.errors.words}><input id="line" autoComplete="off" maxLength={2000} value={line.data.words} onChange={(e) => { line.setData('words', e.target.value); line.clearErrors(); }} /></Field></div><Button type="submit" quiet icon={PencilLine} className="max-sm:w-full" disabled={line.processing}>Write it down</Button></form>}

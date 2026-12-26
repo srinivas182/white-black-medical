@@ -377,7 +377,11 @@ it('stops the exercises when it hurts, and opens them after somebody looked', fu
     $tap($bend['id'], ['day' => '2027-06-06'])->assertSessionHas('message.kind', 'stopped');
     $tap($bend['id'], ['day' => '2027-06-08'])->assertSessionHas('message.kind', 'stopped');
     expect(($this->mine)($account)['therapy'][0])->toMatchArray(['stopped' => false])->and(($this->mine)($account)['therapy'][0]['ticks'])->toHaveCount(1);
+    $tap($bend['id'], ['pain' => 7, 'state' => 'part']);
     $tap($bend['id'], ['pain' => 6, 'state' => 'part', 'note' => 'It pulls']);
+    // The therapist hears it at once, and only once until somebody has looked.
+    $sent = ($this->in)(fn (): array => CentreMessage::query()->where('template', 'care_now')->get()->map(fn (CentreMessage $m): ?array => $m->values)->all());
+    expect($sent)->toHaveCount(1)->and(json_encode($sent))->not->toContain('Bend');
     $now = ($this->mine)($account)['therapy'][0];
     // The last tap of the day counts, and six is the limit of the therapist.
     expect($now['stopped'])->toBeTrue()->and($now['ticks'])->toHaveCount(1)->and($now['ticks'][0]['pain'])->toBe(6);

@@ -41,7 +41,8 @@
     "./script": "./src/script.ts",
     "./package": "./src/package.ts",
     "./ai-note": "./src/ai-note.ts",
-    "./store.json": "./store.json"
+    "./store.json": "./store.json",
+    "./quality": "./src/quality.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

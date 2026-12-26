@@ -13,7 +13,10 @@ use App\Http\Requests\PatientRequest;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientReport;
+use App\Quality\QualityReport;
+use App\Quality\TaskDesk;
 use App\Specialists\SpecialistCards;
+use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
 use App\VisitPackages\PackageReport;
 use Illuminate\Http\RedirectResponse;
@@ -54,7 +57,11 @@ final class PatientsController extends CentreController
         $centre = $this->centre($request);
         $file = $book->open($patient, $this->me($request));
 
+        $infections = $this->me($request)->may(Ability::SeeInfections) && app(Updates::class)->has(TaskDesk::UPDATE, $centre);
+
         return Inertia::render('centre/Patient', [
+            // Null: this person does not look after infections, or the centre has no list.
+            'apart' => $infections ? app(QualityReport::class)->apart($file) : null,
             ...$this->frame($request),
             'visits' => $this->me($request)->may(Ability::SeeDiary) ? $diary->ofPatient($patient, $centre) : null,
             'bills' => $this->me($request)->may(Ability::SeeBills) ? $bills->ofPatient($patient) : null,

@@ -35,6 +35,8 @@ use App\PhoneDesk\PhoneReport;
 use App\Prices\ServicePrice;
 use App\Programmes\ProgrammeBook;
 use App\Programmes\ProgrammeReport;
+use App\Quality\QualityReport;
+use App\Quality\TaskDesk;
 use App\Rounds\RoundBook;
 use App\Rounds\RoundReport;
 use App\Safety\SafetyReport;
@@ -63,7 +65,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -109,6 +111,8 @@ final readonly class CentreHome
             'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) : null,
             // Work in the own laboratory. Null: not here.
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
+            // Tasks, lessons, infections and reports that wait for this person. Null: not here.
+            'quality' => $this->updates->has(TaskDesk::UPDATE, $centre) ? app(QualityReport::class)->waiting($centre, $me) : null,
             // What waits in Finance, and statements that wait for a doctor. Null: not here.
             'finance' => $me->may(Ability::SeeFinance) && $this->updates->has(Months::UPDATE, $centre) ? app(FinanceReport::class)->waiting($me) : null,
             'myShare' => $this->updates->has(Months::UPDATE, $centre) ? app(ShareDesk::class)->waiting($me) : null,

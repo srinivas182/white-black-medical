@@ -49,6 +49,8 @@
   { "key": "come_again", "title": "Please call us", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we would like to see you once more. Please call us on {number}." },
   { "key": "leave_asked", "title": "Somebody asks for days off", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks for days off. Please answer: {link}" },
   { "key": "training_ends", "title": "Training to do again", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a training of yours is good until {day}. Please do it again before that. See which one: {link}" },
+  { "key": "care_now", "title": "Something needs a look now", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{centre}: something needs your eyes now. Please open it: {link}" },
+  { "key": "task_given", "title": "A colleague gave you a task", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks you to do something until {day}. See what it is: {link}" },
   { "key": "call_waits", "title": "A call back waits", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: somebody waits for your call. Please open it: {link}" },
   { "key": "talk_answer", "title": "There is an answer", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is an answer to your question. Please open it: {link}" },
   { "key": "talk_outside", "title": "A doctor elsewhere is asked", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks for your advice as a doctor. Open it until {day}. You need your registration number: {link}" },

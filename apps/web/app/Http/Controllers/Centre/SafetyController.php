@@ -8,6 +8,8 @@ use App\Access\Ability;
 use App\Bills\BillSettings;
 use App\Centres\StaffMember;
 use App\Patients\Patient;
+use App\Quality\QualityReport;
+use App\Quality\TaskDesk;
 use App\Safety\Incident;
 use App\Safety\IncidentDesk;
 use App\Safety\LookFlag;
@@ -17,6 +19,7 @@ use App\Safety\PaperDesk;
 use App\Safety\SafetyReport;
 use App\Safety\SafetyRules;
 use App\Safety\WorkPaper;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -60,7 +63,7 @@ final class SafetyController extends CentreController
         $found = Incident::query()->findOrFail($incident);
         abort_unless($found->reported_by === $this->me($request)->id || $this->me($request)->may(Ability::HandleSafety), 404);
 
-        return Inertia::render('centre/Incident', [...$this->frame($request), 'incident' => $report->incident($found, $this->me($request)), 'letter' => ['centre' => $this->frame($request)['centre']['name'], 'address' => BillSettings::current()->address ?? '']]);
+        return Inertia::render('centre/Incident', [...$this->frame($request), 'incident' => $report->incident($found, $this->me($request)), 'extra' => $this->me($request)->may(Ability::HandleSafety) && app(Updates::class)->has(TaskDesk::UPDATE, $this->centre($request)) ? app(QualityReport::class)->incident($found, $this->centre($request), $this->me($request)) : null, 'letter' => ['centre' => $this->frame($request)['centre']['name'], 'address' => BillSettings::current()->address ?? '']]);
     }
 
     public function step(Request $request, string $incident, string $step, IncidentDesk $desk): RedirectResponse
