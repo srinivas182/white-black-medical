@@ -30,6 +30,7 @@ use App\Http\Controllers\Centre\OrdersController as CentreOrders;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
+use App\Http\Controllers\Centre\PhoneCallsController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\QueueController;
@@ -51,6 +52,7 @@ use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WaysController;
+use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\Hq\AppsController;
@@ -483,6 +485,33 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{birth}/checks/{check}/back', [BirthsController::class, 'takeBack']);
                 Route::post('/{birth}/answered', [BirthsController::class, 'answered']);
                 Route::post('/{birth}/died', [BirthsController::class, 'died']);
+            });
+            Route::get('/mine', [WorkController::class, 'mine'])->name('mine');
+            Route::whereUuid(['member', 'leave', 'training', 'line', 'paper'])->prefix('/work')->group(function (): void {
+                Route::get('/', [WorkController::class, 'index'])->name('work');
+                Route::post('/leaves', [WorkController::class, 'store'])->middleware('throttle:30,1');
+                Route::get('/leaves/{leave}/cover', [WorkController::class, 'cover'])->name('work.cover');
+                Route::get('/people/{member}/cover', [WorkController::class, 'leaving'])->name('work.leaving');
+
+                foreach (['/leaves/{leave}/answer' => 'answer', '/leaves/{leave}/back' => 'back', '/leaves/{leave}/proof' => 'proof', '/leaves/{leave}/cover' => 'give', '/people/{member}/cover' => 'giveLeaving', '/people/{member}/dates' => 'dates', '/people/{member}/papers' => 'paper', '/trainings' => 'training', '/trainings/starter' => 'starter', '/trainings/{training}/off' => 'trainingOff', '/trainings/{training}/learned' => 'learned', '/learned/{line}/gone' => 'mistake'] as $path => $what) {
+                    Route::post($path, [WorkController::class, $what]);
+                }
+            });
+            Route::whereUuid(['call', 'visit'])->prefix('/calls')->group(function (): void {
+                Route::get('/', [PhoneCallsController::class, 'index'])->name('calls');
+                Route::get('/new', [PhoneCallsController::class, 'create']);
+                Route::post('/', [PhoneCallsController::class, 'store'])->middleware('throttle:60,1');
+                Route::get('/{call}', [PhoneCallsController::class, 'show'])->name('call');
+                Route::post('/{call}/check', [PhoneCallsController::class, 'check'])->middleware('throttle:20,1');
+                Route::get('/{call}/visit', [PhoneCallsController::class, 'visit'])->name('call.visit');
+                Route::post('/{call}/visit', [PhoneCallsController::class, 'book']);
+                Route::get('/{call}/visits/{visit}', [PhoneCallsController::class, 'visit']);
+                Route::put('/{call}/visits/{visit}', [PhoneCallsController::class, 'move']);
+                Route::post('/{call}/visits/{visit}/cancel', [PhoneCallsController::class, 'cancel']);
+
+                foreach (['later', 'care', 'end'] as $what) {
+                    Route::post("/{call}/{$what}", [PhoneCallsController::class, $what]);
+                }
             });
             Route::whereUuid(['patient', 'round'])->prefix('/rounds')->group(function (): void {
                 Route::get('/', [RoundsController::class, 'index'])->name('rounds');

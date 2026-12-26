@@ -409,3 +409,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 403 | An answer is sent twice, or by the next person on that phone | A key for each answer, and only the same person sends it | Built, tested |
 | 404 | The clock of the phone is wrong | The list ends all the same, and a time in the future becomes now | Built, tested |
 | 405 | A health worker goes to somebody who is dangerous, or alone | A line "careful", shown on top | **Open: no alarm button, nobody sees that somebody did not come back** |
+| 406 | Colleagues learn why somebody is away | The diary and the log say only "away". The kind is for the person and whoever looks after people | Built, tested |
+| 407 | An illness of a colleague is written down | Never asked, health words are refused, a sick note is not kept | Built, tested. **No list knows every word** |
+| 408 | Somebody says yes to the own days off | Another person has to answer, unless there is nobody else | Built, tested |
+| 409 | A patient comes, and the doctor is away | Every line without anybody is counted and stays on top until somebody takes it | Built, tested |
+| 410 | A visit goes to a person who may not do it | Only the same role in the care team, at work and free then | Built, tested. **Two doctors can still have different skills: a person chooses** |
+| 411 | Who sees a counsellor becomes known through the hand-over | HR and owner see a line without a name. Only the new counsellor sees the call | Built, tested |
+| 412 | A patient in danger waits while the counsellor is ill (392) | The contact goes to another counsellor and can never be closed as "not reached" | Built, tested. **If nobody enters that the counsellor is ill, nobody knows** |
+| 413 | Somebody who has left still gets in | Access stops the morning after the last day, by itself | Built, tested. Until that morning it is open: for a bad ending use Stop in Team |
+| 414 | A stranger calls and asks about a patient | Name, birth date and one more fact, never a word on what was wrong, 3 tries for a call | Built, tested. **An ex-partner can know all of it** |
+| 415 | An agent tries out names | 15 wrong checks in a day, then stop. Each stands in the log of the call | Built, tested |
+| 416 | An agent learns why a patient comes | Only day, time and person. No service, no reason, no file | Built, tested. **The name of a counsellor can tell something** |
+| 417 | Health words land on the list of calls | Refused, with the way to the care team | Built, tested, see 407 |
+| 418 | An emergency becomes a line on a list | Emergency numbers on top of every call | Built. **An agent has to hear it** |
+| 419 | False missed calls fill the list | Signature with a secret, one number is one line, a limit for each minute | Built, tested |
+| 420 | "It is about health", and nobody of the care team looks | A chosen colleague gets a message. The number stands in the menu | **Open: with nobody chosen, no message goes out** |
+| 421 | Voicemail is heard by the family | The page tells what to say: first name and number | Text only |

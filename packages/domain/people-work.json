@@ -1,0 +1,33 @@
+{
+  "about": "People who work at a centre, and calls. Own words. Days are only a help: a person decides, and a lawyer has to read them first.",
+  "leave": {
+    "kinds": { "yearly": "Yearly leave", "sick": "Sick", "family": "Family", "parent": "New child", "study": "Study", "unpaid": "Without pay", "other": "Something else" },
+    "yearlyWeeks": 3,
+    "sickWeeks": 6,
+    "sickYears": 3,
+    "paperAfterDays": 2,
+    "aheadDays": 540,
+    "longestDays": 370
+  },
+  "trainings": [
+    { "key": "first-day", "title": "First day at work", "months": null },
+    { "key": "fire", "title": "Fire and the way out", "months": 12 },
+    { "key": "life", "title": "Life support", "months": 24 },
+    { "key": "clean", "title": "Clean hands and infection", "months": 12 },
+    { "key": "privacy", "title": "Privacy of patients", "months": 12 },
+    { "key": "system", "title": "Working with this system", "months": null }
+  ],
+  "remindDays": 30,
+  "calls": {
+    "about": { "book": "A new visit", "change": "Move or cancel a visit", "bill": "A bill", "paper": "A paper or letter", "question": "A question", "other": "Something else", "care": "The care team calls back", "cover": "A colleague is away" },
+    "choose": ["book", "change", "bill", "paper", "question", "other"],
+    "proofs": { "id": "Last 4 of the ID or passport", "file": "File number", "aid": "Last 4 of the medical aid number", "phone": "Phone number in the file" },
+    "tries": { "no": "No answer", "busy": "Busy", "voice": "Voicemail", "asked": "Asked for another time" },
+    "ends": { "helped": "Helped", "booked": "Visit booked", "moved": "Visit moved", "cancelled": "Visit cancelled", "gone": "Not reached", "wrong": "Wrong number" },
+    "wrongs": 3,
+    "wrongsPerDay": 15,
+    "provenMinutes": 30,
+    "aheadDays": 90,
+    "triesBeforeGone": 3
+  }
+}

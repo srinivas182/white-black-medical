@@ -36,6 +36,17 @@ final readonly class FreeTimes
         return $free;
     }
 
+    /** Can this person take over this visit, at the same time? */
+    public function isFree(Visit $visit, string $person, Carbon $here): bool
+    {
+        $date = $here->copy()->startOfDay();
+        $hours = array_map(fn (Collection $c): array => array_values($c->map(fn (WorkHours $h): array => [$h->starts, $h->ends])->all()), $this->hours($date, [$person])->all());
+        $hours = $visit->service->kind === 'video' ? $this->online->instead($hours, [$person], $date) : $hours;
+        $works = array_filter($hours[$person] ?? [], fn (array $h): bool => $date->copy()->setTimeFromTimeString($h[0])->lte($visit->starts_at) && $date->copy()->setTimeFromTimeString($h[1])->gte($visit->ends_at));
+
+        return $works !== [] && ! Visit::query()->where('staff_member_id', $person)->whereNotIn('state', ['cancelled', 'missed'])->where('walk_in', false)->where('starts_at', '<', $visit->ends_at)->where('ends_at', '>', $visit->starts_at)->exists();
+    }
+
     /**
      * Minutes of work on a day per person, for "how full is the day".
      *

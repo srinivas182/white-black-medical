@@ -20,6 +20,7 @@ export interface CentreFrame {
     /** Machines that need somebody. Null: not here. */ machines: number | null;
     /** Patients of a care programme who are late. Null: not here. */ overdue: number | null;
     /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { counsel: number | null; births: number | null; rounds: number | null; teeth: number | null; eyes: number | null; therapy: number | null };
+    /** Days off that wait for an answer. Null: not here. */ leaveAsks: number | null; /** People who wait for a call back. Null: not here. */ callsWait: number | null;
     /** Samples that are refused, lost or late. Null: not here. */ lab: number | null;
     /** What waits in Finance. Null: not here. */ finance: number | null;
     /** Statements that wait for this doctor. Null: nothing agreed here. */ myShare: number | null;

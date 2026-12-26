@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
+import { Baby, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -49,6 +49,20 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'counsel.ended': { icon: LockKeyhole, area: 'control', say: (d) => `closed the private file of ${d.person}` },
     'birth.read': { icon: Baby, area: 'centres', say: (d) => `looked at the birth page of ${d.person}` },
     'birth.wrote': { icon: Baby, area: 'money', say: (d) => `wrote something on the birth page of ${d.person}` },
+    'visit.given': { icon: CalendarDays, area: 'day', say: (d) => `gave the visit of ${d.person} on ${d.day} at ${d.time} to ${d.colleague}` },
+    'staff.leave_asked': { icon: Palmtree, area: 'day', say: (d) => `asked for days off for ${d.person}` },
+    'staff.leave_yes': { icon: Palmtree, area: 'money', say: (d) => `wrote down that ${d.person} is away from ${d.from} to ${d.to}` },
+    'staff.leave_no': { icon: Palmtree, area: 'control', say: (d) => `answered no to days off for ${d.person}` },
+    'staff.leave_back': { icon: Palmtree, area: 'centres', say: (d) => `took back days off of ${d.person}` },
+    'staff.cover': { icon: Palmtree, area: 'money', say: (d) => `gave ${d.number} lines of work from ${d.person} to ${d.colleague}` },
+    'staff.dates': { icon: Palmtree, area: 'centres', say: (d) => `changed the days of work of ${d.person}` },
+    'staff.leaves': { icon: Palmtree, area: 'control', say: (d) => `wrote down that ${d.person} works until ${d.day}` },
+    'staff.training': { icon: GraduationCap, area: 'centres', say: (d) => `changed the list of trainings: ${d.what}` },
+    'staff.training_off': { icon: GraduationCap, area: 'control', say: (d) => `took a training off the list: ${d.what}` },
+    'staff.learned': { icon: GraduationCap, area: 'money', say: (d) => `wrote down that ${d.person} did a training: ${d.what}` },
+    'staff.learned_gone': { icon: GraduationCap, area: 'control', say: (d) => `took back a training of ${d.person}: ${d.what}` },
+    'call.proven': { icon: Phone, area: 'support', say: (d) => `checked on the phone that it is ${d.person}` },
+    'call.ended': { icon: Phone, area: 'support', say: (d) => `finished a call with ${d.person}` },
     'rounds.wrote': { icon: MapPinned, area: 'money', say: (d) => `wrote something about a visit at the home of ${d.person}` },
     'therapy.read': { icon: Dumbbell, area: 'centres', say: (d) => `looked at the therapy of ${d.person}` },
     'therapy.wrote': { icon: Dumbbell, area: 'money', say: (d) => `wrote something about the therapy of ${d.person}` },

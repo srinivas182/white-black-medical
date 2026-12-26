@@ -101,6 +101,18 @@ final readonly class Diary
         $this->tell('visit_moved', $visit, $patient, $centre);
     }
 
+    /** Somebody else sees the patient, at the same time. The patient hears that it stays, and that it is another person. */
+    public function handOver(Visit $visit, StaffMember $to, Centre $centre, StaffMember $by): void
+    {
+        $here = $visit->starts_at->copy()->setTimezone(Country::of($centre->country)->timezone);
+        $visit->state->isAhead() || throw new Refusal('This visit has started or is over.');
+        $this->times->isFree($visit, $to->id, $here) || throw new Refusal("{$to->name} is not free then.");
+        $this->save(fn (): bool => $visit->update(['staff_member_id' => $to->id]));
+        $patient = Patient::query()->withoutGlobalScope('real')->findOrFail($visit->patient_id);
+        $this->log->centre($by, 'visit.given', ['person' => $patient->name(), ...$this->when($visit, $centre), 'colleague' => $to->name], patientId: $patient->id);
+        $this->tell('visit_person', $visit, $patient, $centre);
+    }
+
     public function cancel(Visit $visit, string $why, Centre $centre, ?StaffMember $by): void
     {
         if (! $visit->state->isAhead()) {

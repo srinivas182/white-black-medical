@@ -11,12 +11,14 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
+use App\Staff\LeaveDesk;
+use App\Updates\Updates;
 use Illuminate\Support\Carbon;
 
 /** Registrations and licences that end. We remind and show it in red. Nobody is locked out by a computer. */
 final readonly class PaperDesk
 {
-    public function __construct(private SafetyRules $rules, private ActivityLog $log, private Messenger $messenger, private Looks $looks) {}
+    public function __construct(private SafetyRules $rules, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private Updates $updates) {}
 
     public function add(?StaffMember $of, string $kind, ?string $title, string $number, string $endsOn, StaffMember $by): WorkPaper
     {
@@ -59,8 +61,8 @@ final readonly class PaperDesk
                 continue;
             }
 
-            foreach (StaffMember::query()->where('status', 'active')->get()->filter(fn (StaffMember $m): bool => $m->id === $paper->staff_member_id || $m->may(Ability::HandleSafety)) as $person) {
-                $this->messenger->toStaff('paper_ends', ['centre' => $this->looks->of($centre)->name(), 'day' => Carbon::parse($paper->ends_on)->format('j F Y'), 'link' => route('centre.safety')], $person->phone);
+            foreach (StaffMember::query()->where('status', 'active')->get()->filter(fn (StaffMember $m): bool => $m->id === $paper->staff_member_id || $m->may(Ability::HandleSafety) || ($paper->staff_member_id !== null && $m->may(Ability::LookAfterPeople) && $this->updates->has(LeaveDesk::UPDATE, $centre))) as $person) {
+                $this->messenger->toStaff('paper_ends', ['centre' => $this->looks->of($centre)->name(), 'day' => Carbon::parse($paper->ends_on)->format('j F Y'), 'link' => route($person->may(Ability::HandleSafety) || $paper->staff_member_id === null || ! $this->updates->has(LeaveDesk::UPDATE, $centre) ? 'centre.safety' : 'centre.'.($person->may(Ability::LookAfterPeople) ? 'work' : 'mine'))], $person->phone);
                 $sent++;
             }
 

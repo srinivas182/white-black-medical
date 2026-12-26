@@ -242,5 +242,24 @@
         ]
       }
     ]
+  },
+  {
+    "kind": "phone",
+    "title": "Phone service",
+    "what": "Missed calls become a call back on the list. It sends us only the number that called. Nothing is recorded. Any phone service that can call a web address can do it. You make the contract with them.",
+    "centreOnly": true,
+    "services": [
+      {
+        "key": "call_hook",
+        "title": "A phone service that tells us about missed calls",
+        "fields": [
+          {
+            "key": "secret",
+            "label": "Secret for the signature, at least 24 letters",
+            "secret": true
+          }
+        ]
+      }
+    ]
   }
 ]
