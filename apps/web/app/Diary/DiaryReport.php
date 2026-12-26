@@ -139,9 +139,13 @@ final readonly class DiaryReport
         if ($service !== null) {
             $day = $day !== null && $day >= $country->today()->toDateString() ? $day : $country->today()->toDateString();
 
+            $own = $this->ownTimes($patient, $day, $country, $moving);
+
             for ($i = 0; $i < 7; $i++) {
                 $d = Carbon::parse($day)->addDays($i);
                 $free = $this->times->on($d->toDateString(), $ids, $service->minutes, $country->timezone, $moving?->id, $service->kind === 'video');
+                // Nobody can be in two places: times of another visit of this patient are not offered.
+                $free = array_map(fn (array $times): array => array_values(array_filter($times, fn (string $time): bool => ! $this->clashes($own, Carbon::parse("{$d->toDateString()} {$time}", $country->timezone), $service->minutes))), $free);
                 $days[] = ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j M'), 'free' => array_sum(array_map(count(...), $free))];
                 $times[$d->toDateString()] = $this->merge($free);
             }
@@ -154,6 +158,21 @@ final readonly class DiaryReport
             'rooms' => Room::query()->where('active', true)->orderBy('name')->get()->map(fn (Room $r): array => ['id' => $r->id, 'name' => $r->name])->all(),
             'hasHours' => WorkHours::query()->exists(), 'service' => $service?->id, 'person' => count($ids) === 1 && $person !== null ? $person : null, 'days' => $days, 'times' => $times,
         ];
+    }
+
+    /** @return list<array{int, int}> */
+    private function ownTimes(Patient $patient, string $day, Country $country, ?Visit $moving): array
+    {
+        $from = Carbon::parse($day, $country->timezone);
+
+        return array_values(Visit::query()->where(['patient_id' => $patient->id, 'walk_in' => false])->whereNotIn('state', ['cancelled', 'missed'])->when($moving !== null, fn ($q) => $q->whereKeyNot($moving?->id))
+            ->where('starts_at', '<', $from->copy()->addDays(7))->where('ends_at', '>', $from)->get()->map(fn (Visit $v): array => [$v->starts_at->getTimestamp(), $v->ends_at->getTimestamp()])->all());
+    }
+
+    /** @param  list<array{int, int}>  $own */
+    private function clashes(array $own, Carbon $at, int $minutes): bool
+    {
+        return array_filter($own, fn (array $v): bool => $v[0] < $at->getTimestamp() + $minutes * 60 && $v[1] > $at->getTimestamp()) !== [];
     }
 
     /**
