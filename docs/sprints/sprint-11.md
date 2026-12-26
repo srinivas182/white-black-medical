@@ -218,7 +218,7 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | The stores want to look inside | **A system of its own, with made-up people.** The live one has no such door | A number with a fixed code on the live system: a back door |
 
 ## Part 4 in short
-**Bring in your patients** (owner, practice manager): read, columns, look, save, take back. **Setup guide** (the same people): nine steps from the first sign-in to the first patient, two can be left out. **Practice** (everybody, website): eight exercises that tick themselves, begin anew, a yellow bar on each page and a sign on each paper. **New centres** (HQ: super admin, onboarding): who stands still for 5 days, at which step, a note, a day for the next call. **Look around** (patient and care app): a button on the first screen, made-up people, gone after a restart.
+**Bring in your patients** (owner, practice manager): read, columns, look, save, take back. **Setup guide** (the same people): nine steps from the first sign-in to the first patient, two can be left out. **Practice** (everybody, website): eight exercises that tick themselves, begin anew, a yellow bar on each page and a sign on each paper. **First steps** (HQ: super admin, onboarding): who stands still for 5 days, at which step, a note, a day for the next call. **Look around** (patient and care app): a button on the first screen, made-up people, gone after a restart.
 
 **Switches:** `start-guide`, `import`, `practice`. Off: pages closed, patients who were brought in stay. HQ page is always there.
 **Database, only added:** centre_starts, patient_imports, patient_import_rows; `centres.practice_of`, `patients.old_number`. **Command:** `starts:watch`, each hour.

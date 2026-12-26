@@ -28,7 +28,7 @@ export default function Starts({ board: b, ...frame }: HqFrame & { board: StartB
     const rows = b.rows.filter((r) => only === 'all' || r.stuck || r.late);
     const series = [{ name: 'Opened', values: b.weeks.opened }, { name: 'Saw the first patient', values: b.weeks.ready }];
     return (
-        <HqShell at="starts" title="New centres" frame={frame}>
+        <HqShell at="starts" title="First steps" frame={frame}>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{b.numbers.stuck ? `${b.numbers.stuck} ${b.numbers.stuck === 1 ? 'centre stands' : 'centres stand'} still` : 'Every new centre moves on'}</h2><p className="mt-1 text-lg">A call at the right step helps more than a long training. You see the step, never what is inside.</p></section>
             <Tiles tiles={[
                 { area: 'centres', icon: Sprout, value: String(b.numbers.fresh), label: 'New in 30 days' }, { area: 'support', icon: CircleAlert, value: String(b.numbers.stuck), label: 'Need a call' },

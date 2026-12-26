@@ -26,6 +26,10 @@ jobs:
       PGPASSWORD: ci-only
     steps:
       - uses: actions/checkout@v5
+      # Every test takes its rows back at the end. When PostgreSQL counts the rows in between, it finds none, and then plans
+      # each page as if the tables were empty. The speed test then shows two slow pages that are fast in a working system.
+      - name: No counting of rows between the tests
+        run: psql -h 127.0.0.1 -U postgres -c "alter system set autovacuum = off" -c "select pg_reload_conf()"
       - uses: ./.github/actions/ready
       - name: Known security problems in packages
         run: |

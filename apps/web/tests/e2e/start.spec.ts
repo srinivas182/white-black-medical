@@ -95,7 +95,7 @@ test('HQ sees who stands still and writes a call down', async ({ page }) => {
     execFileSync('php', ['artisan', 'demo:centre', owner, `Board ${owner.slice(4)}`, '--empty', '--start']);
     execFileSync('php', ['artisan', 'hq:add', hq, 'Lindiwe Maseko', 'hq-onboarding-and-training']);
     await enter(page, hq, /^HQ/);
-    await menu(page, 'New centres');
+    await menu(page, 'First steps');
     await expect(page.getByText('Khayelitsha Day Clinic').first()).toBeVisible();
     await looksRight(page, 'hq-starts');
     await press(page, 'All new ones');

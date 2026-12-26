@@ -15,7 +15,7 @@ export function HqShell({ at, title, frame, go, children }: { at: Key; title: st
     const menu: MenuItem<Key>[] = [
         ...(frame.maySeeRequests ? [{ key: 'requests', label: 'Requests', icon: Inbox, area: 'store', count: frame.openRequests } as const] : []),
         { key: 'list', label: 'Centres', icon: Building2, area: 'centres' },
-        ...(frame.mayOpen ? [{ key: 'starts', label: 'New centres', icon: Sprout, area: 'day', count: frame.openStarts } as const] : []),
+        ...(frame.mayOpen ? [{ key: 'starts', label: 'First steps', icon: Sprout, area: 'day', count: frame.openStarts } as const] : []),
         ...(frame.mayOpen ? [{ key: 'new', label: 'New', icon: Plus, area: 'control' } as const] : []),
         ...(frame.maySeeInvoices ? [{ key: 'invoices', label: 'Invoices', icon: ReceiptText, area: 'money' } as const, { key: 'packages', label: 'Packages', icon: Package, area: 'day' } as const] : []),
         ...(frame.mayHelp ? [{ key: 'help', label: 'Help', icon: LifeBuoy, area: 'support', count: frame.openHelp } as const] : []),
