@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\BuyingController;
 use App\Http\Controllers\Api\CareController;
@@ -46,6 +47,7 @@ use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\EnterCrew;
+use App\Http\Middleware\KnowTheApp;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
@@ -54,7 +56,7 @@ use Illuminate\Support\Facades\Route;
  | For the phone apps. Old app versions stay in use for months, so v1 is only added to, never changed.
  | A breaking change becomes v2.
  */
-Route::prefix('v1')->name('api.')->group(function (): void {
+Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function (): void {
     Route::middleware('throttle:sign-in')->group(function (): void {
         Route::post('/sign-in', [SignInController::class, 'send']);
         Route::post('/sign-in/code', [SignInController::class, 'check']);
@@ -65,6 +67,15 @@ Route::prefix('v1')->name('api.')->group(function (): void {
         Route::get('/me/door', [PassportController::class, 'door']);
         Route::post('/me/door', [PassportController::class, 'open'])->middleware('throttle:sign-in');
         Route::post('/me/door/code', [PassportController::class, 'code'])->middleware('throttle:connect');
+
+        // For everybody with an account, staff too. Nothing here is about health, and deleting asks the birth date itself.
+        Route::get('/me/account', [AccountController::class, 'show']);
+        Route::put('/me/push', [AccountController::class, 'keepPhone'])->middleware('throttle:treatment');
+        Route::delete('/me/push', [AccountController::class, 'dropPhone']);
+        Route::post('/me/push/test', [AccountController::class, 'sample'])->middleware('throttle:connect');
+        Route::get('/me/push/{note}', [AccountController::class, 'open'])->whereUuid('note');
+        Route::post('/me/leave', [AccountController::class, 'leave'])->middleware('throttle:connect');
+        Route::delete('/me/leave', [AccountController::class, 'stay']);
 
         Route::middleware(KnowThePerson::class)->group(function (): void {
             Route::get('/me/people', [MeController::class, 'people']);

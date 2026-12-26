@@ -1,8 +1,10 @@
 import { ApiError, type CentreHome, type Message, type Place } from '@bwm/api';
 import { Button, Choice, Door, Field, T, useLoad, useSession } from '@bwm/mobile';
+import { MyAccount } from '@bwm/mobile/account';
 import { Building2, DoorOpen, ShieldCheck } from '@bwm/mobile/icons';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
+import config from './app.json';
 
 interface Work { place: Place; home: CentreHome; leave: () => void; /** The shift is over: ask for the second step again. */ askAgain: () => void }
 const WorkContext = createContext<Work | null>(null);
@@ -77,6 +79,7 @@ export function WorkGate({ children }: { children: ReactNode }) {
             {data?.ended.map((name) => <View key={name} style={{ backgroundColor: '#fff1cf', borderRadius: 24, padding: 15 }}><T look="head">Your invitation to {name} has ended</T><T>It worked for 7 days. Ask them to invite you again.</T></View>)}
             {data?.places.map((p) => <Choice key={p.id} title={p.name} note={p.package} icon={Building2} area="centres" onPress={() => void enter(p)} />)}
             {(none || loading) && <Button label="Look again" onPress={() => void again()} busy={busy} />}
+            {none && <MyAccount app="care" version={config.expo.version} say={setMessage} />}
             <Button quiet label="Sign out" onPress={() => void signOut()} />
         </Door>
     );

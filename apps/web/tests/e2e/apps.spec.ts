@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { usable } from './checks';
-import { appCode, codeOf, number, paper } from './people';
+import { appCode, codeOf, freeNow, number, paper } from './people';
 
 /** Inside the apps the page itself scrolls in a box, so a tall screen shows all of it. */
 async function shot(page: Page, name: string) {
@@ -905,6 +905,7 @@ test('both apps: a doctor is available now, a patient goes in, and buys visits a
     const [owner, phone] = [number(), number()];
     const centre = `Now ${owner.slice(4)}`;
     execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--online', '--ahead', `--call=${phone}`]);
+    freeNow(centre);
     const desk = await (await browser.newContext({ ...test.info().project.use })).newPage();
     await desk.goto('http://localhost:8092');
     await signIn(desk, owner);
@@ -1254,4 +1255,118 @@ test('care app: who takes samples checks the person, scans, and sends a bag', as
     await press(page, 'It goes now');
     await expect(page.getByText('Write this on the bag')).toBeVisible();
     await shot(page, 'care-samples-bag');
+});
+
+test('notifications and deleting the account, in both apps', async ({ page }) => {
+    test.setTimeout(120_000);
+    // HQ connects the test service. Anybody else who tests at the same time finds the same.
+    execFileSync('php', ['artisan', 'tinker', '--execute', `App\\Connections\\HqConnection::query()->updateOrCreate(['kind' => 'push'], ['service' => 'test', 'keys' => ['word' => 'yes'], 'active' => true, 'shared' => false, 'test_ok' => true]);`]);
+    const phone = number();
+    await page.goto('http://localhost:8091');
+    await expect(page.getByRole('link', { name: 'Privacy' })).toBeVisible();
+    await signIn(page, phone);
+    await press(page, 'Start');
+    await page.getByLabel('First name').fill('Lerato');
+    await page.getByLabel('Last name').fill('Khumalo');
+    const born = async (y: string) => { await page.getByRole('textbox', { name: 'Day', exact: true }).fill('14'); await page.getByLabel('Month').fill('3'); await page.getByLabel('Year').fill(y); };
+    await born('1992');
+    await press(page, 'Save this person');
+    await expect(page.getByText('Lerato is added')).toBeVisible();
+    await page.getByRole('tab', { name: 'Privacy' }).click();
+    await press(page, 'Turn on notifications');
+    await expect(page.getByText('Notifications are on')).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Needed at once' })).toBeDisabled();
+    await page.getByRole('switch', { name: 'Visits' }).click();
+    await expect(page.getByRole('switch', { name: 'Visits' })).not.toBeChecked();
+    await press(page, 'Send me a test');
+    await expect(page.getByText('The test is on its way')).toBeVisible();
+    await press(page, 'See what happens');
+    await shot(page, 'patient-account');
+    await born('1991');
+    await page.getByRole('checkbox', { name: 'I read what happens' }).click();
+    await press(page, 'Delete my account');
+    await expect(page.getByText('Your account is erased on', { exact: false })).toHaveCount(0);
+    await born('1992');
+    await press(page, 'Delete my account');
+    await expect(page.getByLabel('Phone number')).toBeVisible();
+    // Back within the week.
+    await signIn(page, phone);
+    await born('1992');
+    await press(page, 'Open');
+    await page.getByRole('tab', { name: 'Privacy' }).click();
+    await expect(page.getByText('Your account is erased on', { exact: false })).toBeVisible();
+    await shot(page, 'patient-account-soon');
+    await press(page, 'Keep my account');
+    await expect(page.getByText('You keep your account')).toBeVisible();
+
+    const owner = number();
+    const centre = `Sunrise ${owner.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Notifications and my account');
+    await press(page, 'Turn on notifications');
+    await expect(page.getByRole('switch', { name: 'Questions and lists' })).toBeChecked();
+    await press(page, 'See what happens');
+    await expect(page.getByText('You are the only owner of a centre', { exact: false })).toBeVisible();
+    await shot(page, 'care-account');
+});
+
+test('an app that is too old shows the way to the new one', async ({ page }) => {
+    await page.route('**/api/v1/sign-in', (r) => r.fulfill({ status: 426, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: JSON.stringify({ code: 'update', store: { ios: 'https://apps.apple.com/za/app/id1', android: '' }, message: { kind: 'stopped', title: 'This app is too old', text: '' } }) }));
+    await page.goto('http://localhost:8091');
+    await page.getByLabel('Phone number').fill(number());
+    await press(page, 'Send me a code');
+    await expect(page.getByText('Get the new app')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open the store' })).toBeVisible();
+    await shot(page, 'patient-old');
+});
+
+/** Pictures for the stores: STORE_PICTURES=folder npx playwright test --project=apps -g "pictures for the stores". Invented people only. */
+test('pictures for the stores', async ({ browser }) => {
+    test.skip(!process.env.STORE_PICTURES, 'Only when somebody wants new pictures');
+    test.setTimeout(240_000);
+    const [owner, mother] = [number(), number()];
+    const centre = 'Sunrise Medical Centre';
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--history', `--family=${mother}`]);
+    for (const [store, viewport, deviceScaleFactor] of [['app-store', { width: 440, height: 956 }, 3], ['google-play', { width: 412, height: 732 }, 2.625]] as const) {
+        const take = async (page: Page, name: string) => { await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.STORE_PICTURES}/${store}-${name}.png` }); };
+        const phone = await (await browser.newContext({ viewport, deviceScaleFactor, isMobile: true, hasTouch: true })).newPage();
+        await phone.goto('http://localhost:8091');
+        await signIn(phone, mother);
+        await phone.getByLabel('Day').fill('17');
+        await phone.getByLabel('Month').fill('4');
+        await phone.getByLabel('Year').fill('1991');
+        await press(phone, 'Open');
+        await expect(phone.getByRole('tab', { name: 'Home' })).toBeVisible();
+        await take(phone, 'patient-1-home');
+        await press(phone, 'What comes next');
+        await take(phone, 'patient-2-next');
+        await phone.getByRole('tab', { name: 'Passport' }).click();
+        await take(phone, 'patient-3-passport');
+        await phone.getByRole('tab', { name: 'Privacy' }).click();
+        await take(phone, 'patient-4-privacy');
+        if (store === 'google-play') continue;
+        // One sign-in is enough for both stores: the second step works only once for each code.
+        const work = await (await browser.newContext({ viewport, deviceScaleFactor, isMobile: true, hasTouch: true })).newPage();
+        await work.goto('http://localhost:8092');
+        await signIn(work, owner);
+        await press(work, new RegExp(centre));
+        await work.getByLabel('Code from the app').fill(appCode(await work.getByTestId('secret').innerText()));
+        await press(work, 'Turn on the second step');
+        await press(work, 'I have written them down');
+        for (const [i, tab] of ['My day', 'Diary', 'Patients', 'Bills'].entries()) {
+            await work.getByRole('tab', { name: tab }).click();
+            for (const [shop, size] of [['app-store', viewport], ['google-play', { width: 440, height: 782 }]] as const) {
+                await work.setViewportSize(size);
+                await work.waitForTimeout(700);
+                await work.screenshot({ path: `${process.env.STORE_PICTURES}/${shop}-care-${i + 1}-${tab.toLowerCase().replace(' ', '-')}.png` });
+            }
+            await work.setViewportSize(viewport);
+        }
+    }
 });

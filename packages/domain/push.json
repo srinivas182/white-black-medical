@@ -1,0 +1,41 @@
+{
+  "about": "What stands on a locked phone. No name, no centre, no day, no illness, not even which kind of paper: other people see this screen, and the words pass through Apple, Google and Expo. The app says the rest after it is open.",
+  "title": "Black and White Medicals",
+  "receiptMinutes": 15,
+  "keepDays": 14,
+  "groups": {
+    "visits": { "app": "patient", "title": "Visits", "about": "Booked, moved, or a time that is free", "words": "Something about your times is new. Open the app to see it." },
+    "news": { "app": "patient", "title": "News from your centre", "about": "Something is ready, or waits for your answer", "words": "There is something new for you. Open the app to see it." },
+    "now": { "app": "patient", "title": "Needed at once", "about": "Somebody waits for you, or you have to call. Always on", "words": "Please open the app now.", "always": true },
+    "door": { "app": "patient", "title": "Who opens my passport", "about": "Somebody asks, or has opened it. Always on", "words": "Somebody asks for your answer, or used your code. Open the app now.", "always": true },
+    "work": { "app": "care", "title": "Questions and lists", "about": "A colleague answered, or something is due", "words": "There is something new at work. Open the app to see it." },
+    "work-now": { "app": "care", "title": "Needed at once", "about": "A colleague or a patient waits. Always on", "words": "Somebody needs you now. Open the app.", "always": true }
+  },
+  "texts": {
+    "visit_booked": { "group": "visits", "open": "/visits" },
+    "visit_moved": { "group": "visits", "open": "/visits" },
+    "visit_cancelled": { "group": "visits", "open": "/visits", "also": true },
+    "visit_reminder": { "group": "visits", "open": "/visits", "also": true },
+    "time_free": { "group": "visits", "open": "/visits" },
+    "care_next": { "group": "news", "open": "/next" },
+    "plan_offer": { "group": "news", "open": "/treatment" },
+    "order_here": { "group": "news", "open": "/treatment" },
+    "script_ready": { "group": "news", "open": "/scripts" },
+    "help_answer": { "group": "news", "open": "/help" },
+    "script_given": { "group": "door", "open": "/scripts", "also": true },
+    "passport_asked": { "group": "door", "open": "/share", "also": true },
+    "passport_opened": { "group": "door", "open": "/share", "also": true },
+    "online_ready": { "group": "now", "open": "/visits", "also": true },
+    "now_missed": { "group": "now", "open": "/visits", "also": true },
+    "batch_pulled": { "group": "now", "open": "/", "also": true },
+    "online_now": { "group": "work-now", "open": "/online", "also": true },
+    "note_asked": { "group": "work-now", "open": "/", "also": true },
+    "incident_serious": { "group": "work-now", "open": "/safety", "also": true },
+    "safety_notice": { "group": "work-now", "open": "/safety", "also": true },
+    "talk_team": { "group": "work", "open": "/talks" },
+    "talk_answer": { "group": "work", "open": "/talks" },
+    "machine_due": { "group": "work", "open": "/machines" },
+    "paper_ends": { "group": "work", "open": "/safety" },
+    "order_asked": { "group": "work", "open": "/orders" }
+  }
+}

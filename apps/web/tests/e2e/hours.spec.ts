@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+import { done, looksRight, menu, number, setUpSecondStep, signIn, someone, freeNow } from './people';
 
 const artisan = (...words: string[]) => execFileSync('php', ['artisan', ...words]);
 const enter = async (page: Page, phone: string, name: string) => {
@@ -22,6 +22,7 @@ test('a solo doctor sets online hours, is available now, and a patient goes in a
     const [owner, phone] = [number(), number()];
     const centre = `Solo ${owner.slice(4)}`;
     artisan('demo:centre', owner, centre, '--online', '--ahead', `--call=${phone}`);
+    freeNow(centre);
     await enter(page, owner, centre);
     await menu(page, 'Online');
     await looksRight(page, 'hours-online');

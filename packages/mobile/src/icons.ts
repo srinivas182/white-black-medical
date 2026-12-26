@@ -115,3 +115,5 @@ export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
 export { default as CircleStop } from 'lucide-react-native/icons/circle-stop';
 export { default as TestTubes } from 'lucide-react-native/icons/test-tubes';
 export { default as UserCheck } from 'lucide-react-native/icons/user-check';
+export { default as BellOff } from 'lucide-react-native/icons/bell-off';
+export { default as Download } from 'lucide-react-native/icons/download';

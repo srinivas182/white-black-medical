@@ -152,6 +152,17 @@ it('is over when the time is over, when nobody works on the screen, and before t
     ($this->goIn)()->assertSessionHas('message.kind', 'stopped');
 });
 
+it('is not shown while the diary is still taken by a visit that was finished early', function (): void {
+    ($this->now)();
+    // The database allows one visit at a time, so "free now" would be a promise that nobody can keep.
+    ($this->inside)(fn () => Visit::query()->firstOrFail()->update(['state' => 'done', 'walk_in' => false, 'staff_member_id' => $this->doctor->id, 'starts_at' => now()->subMinutes(5), 'ends_at' => now()->addMinutes(3)]));
+    expect(($this->form)()['now'])->toBe([]);
+    $this->travel(4)->minutes();
+    ($this->as)()->get('/centre/online');
+    expect(($this->form)()['now'])->toHaveCount(1);
+    ($this->goIn)()->assertSessionHas('message.kind', 'done');
+});
+
 it('does not leave a patient waiting for a doctor who does not come', function (): void {
     ($this->now)(240);
     ($this->goIn)();

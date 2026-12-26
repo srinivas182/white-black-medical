@@ -66,6 +66,17 @@ final readonly class Team
         $this->log->centre($by, 'team.stopped', ['person' => $member->name]);
     }
 
+    /** The person deletes the own account. The name stays with what this person did here. */
+    public function leave(Account $account): void
+    {
+        foreach (StaffMember::query()->where('account_id', $account->id)->get() as $member) {
+            $member->isOwner() && $member->status === 'active' && $this->keepAnOwner($member);
+            $member->update(['status' => 'stopped']);
+            DB::table('workplaces')->where(['account_id' => $account->id, 'centre_id' => $member->centre_id])->delete();
+            $this->log->centre($member, 'team.left', ['person' => $member->name]);
+        }
+    }
+
     public function letBackIn(StaffMember $member, StaffMember $by): void
     {
         $this->checkCanChange($member, $by);

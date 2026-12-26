@@ -3,8 +3,10 @@ import { areas, ink, type Area } from '@bwm/design';
 import { Button, Card, Flower, IconBox, Panel, Screen, T, Tiles, useLoad, useSession } from '@bwm/mobile';
 import { useRouter } from 'expo-router';
 import { Bell, Check, History, LogOut, Megaphone, NotebookPen, PieChart, ShieldCheck, Smartphone, Square, SquareCheckBig, X, type LucideIcon } from '@bwm/mobile/icons';
+import { MyAccount } from '@bwm/mobile/account';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import config from '../app.json';
 
 const look: Record<string, { icon: LucideIcon; area: Area }> = { reminders: { icon: Bell, area: 'centres' }, ai_notes: { icon: NotebookPen, area: 'control' }, reports: { icon: PieChart, area: 'setup' }, news: { icon: Megaphone, area: 'store' } };
 const shown = (key: string) => look[key] ?? { icon: ShieldCheck, area: 'money' as const };
@@ -40,6 +42,7 @@ export default function PrivacyScreen() {
     return (
         <Screen under="You decide" title="Privacy" message={message ?? loading} busy={busy} again={again}>
             {data && !person && <Card title="First tell us who you are" note="Then you can answer the questions."><Button label="Start" onPress={() => router.navigate('/add')} /></Card>}
+            {!busy && !person && <MyAccount app="patient" version={config.expo.version} say={setMessage} />}
             {data && person && (
                 <>
                     <Panel>
@@ -81,6 +84,7 @@ export default function PrivacyScreen() {
                         ))}
                         <Button quiet icon={LogOut} label="Sign out everywhere else" onPress={() => void step((a) => a.endAllOthers(), 'You are signed out everywhere else', 'Only this phone is still signed in.')} />
                     </Card>
+                    <MyAccount app="patient" version={config.expo.version} say={setMessage} />
                     <Card title="What happened" note="The app cannot change or delete a line">{data.history.slice(0, 10).map((h) => <View key={h.id}><T>{h.text}</T><T look="mute">{h.at}</T></View>)}</Card>
                     <T look="mute">To download your data, sign in on the website and open Privacy.</T>
                 </>

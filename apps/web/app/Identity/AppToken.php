@@ -11,6 +11,8 @@ use Laravel\Sanctum\PersonalAccessToken;
  * The sign-in of one phone. For work it also remembers when the second step was done.
  *
  * @property ?Carbon $second_step_at
+ * @property ?string $app patient, care or delivery
+ * @property ?string $app_version
  * @property bool $door_open The birth date was typed on this phone
  */
 final class AppToken extends PersonalAccessToken

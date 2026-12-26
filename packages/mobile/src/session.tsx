@@ -1,4 +1,4 @@
-import { ApiError, createApi, type Api, type Message } from '@bwm/api';
+import { ApiError, createApi, type Api, type Message, type StoreLinks } from '@bwm/api';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
@@ -14,14 +14,15 @@ const safe = {
     },
 };
 
-interface Session { api: Api; state: 'opening' | 'out' | 'in'; signIn: (token: string) => Promise<void>; signOut: () => Promise<void>; ended: Message | null }
+interface Session { api: Api; state: 'opening' | 'out' | 'in'; signIn: (token: string) => Promise<void>; signOut: () => Promise<void>; ended: Message | null; /** This app is too old. Where the new one is. */ old: StoreLinks | null }
 const SessionContext = createContext<Session | null>(null);
 
-export function SessionProvider({ address, children }: { address: string; children: ReactNode }) {
+export function SessionProvider({ address, app, children }: { address: string; /** Name and version, such as patient/1.2.0. */ app: string; children: ReactNode }) {
     const token = useRef<string | null>(null);
     const [state, setState] = useState<Session['state']>('opening');
     const [ended, setEnded] = useState<Message | null>(null);
-    const api = useMemo(() => createApi({ address, token: () => token.current }), [address]);
+    const [old, setOld] = useState<StoreLinks | null>(null);
+    const api = useMemo(() => createApi({ address, app, token: () => token.current, onOld: setOld }), [address, app]);
 
     useEffect(() => {
         void safe.read().catch(() => null).then((saved) => { token.current = saved; setState(saved ? 'in' : 'out'); });
@@ -29,7 +30,7 @@ export function SessionProvider({ address, children }: { address: string; childr
 
     const keep = useCallback(async (next: string | null) => { token.current = next; await safe.write(next); setState(next ? 'in' : 'out'); }, []);
     const value = useMemo<Session>(() => ({
-        api, state, ended,
+        api, state, ended, old,
         signIn: async (t) => { setEnded(null); await keep(t); },
         signOut: async () => {
             // Without internet the phone still forgets the token. The server ends it later by itself.
@@ -37,7 +38,7 @@ export function SessionProvider({ address, children }: { address: string; childr
             await Promise.race([call, new Promise((r) => setTimeout(r, 3000))]);
             await keep(null);
         },
-    }), [api, state, ended, keep]);
+    }), [api, state, ended, old, keep]);
 
     return <SessionContext value={value}>{children}</SessionContext>;
 }

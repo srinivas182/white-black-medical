@@ -110,6 +110,8 @@ final readonly class Connections
                 $connection->kind === 'sign' => $this->catalogue->signatures($connection->service)->test($connection->keys),
                 $connection->kind === 'medicines' => $this->catalogue->checks($connection->service)->test($connection->keys),
                 $connection->kind === 'notes' => $this->catalogue->notes($connection->service)->test($connection->keys),
+                // Asks after a number that does not exist. Only the key is tested, nobody gets anything.
+                $connection->kind === 'push' => $this->catalogue->push($connection->service)->receipts($connection->keys, ['00000000-0000-0000-0000-000000000000']),
                 $letter === null => $this->catalogue->payments($connection->service)->test($connection->keys),
                 default => $this->catalogue->service($connection->service)->send($connection->keys, $letter),
             };

@@ -68,6 +68,12 @@ final readonly class Papers
         $this->events->add($account, 'paper_deleted');
     }
 
+    /** The account is being erased. First the pictures, for the same reason as above. */
+    public function eraseAll(Account $account): void
+    {
+        Paper::query()->whereIn('person_id', $account->people()->select('id'))->get()->each(fn (Paper $p): bool => $this->disk()->delete($p->path()));
+    }
+
     private function mine(Account $account, string $id): Paper
     {
         return Paper::query()->whereIn('person_id', $account->people()->select('id'))->findOrFail($id);

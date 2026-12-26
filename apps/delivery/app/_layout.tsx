@@ -1,7 +1,8 @@
-import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
+import { Frame, SessionProvider, SignIn, UpdateGate, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { CircleUser, ListChecks, Sun, Truck, Undo2, Wrench } from '@bwm/mobile/icons';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import config from '../app.json';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StepsProvider } from '../steps';
 import { useWork, WorkGate } from '../work';
@@ -31,7 +32,7 @@ export default function Layout() {
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" />
-            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}><Gate /></SessionProvider>
+            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} app={`delivery/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
         </SafeAreaProvider>
     );
 }

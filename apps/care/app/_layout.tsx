@@ -1,13 +1,16 @@
-import { Frame, SessionProvider, SignIn, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
+import { Frame, SessionProvider, SignIn, UpdateGate, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { CalendarDays, HeartPulse, ListOrdered, ReceiptText, Sun, Wallet } from '@bwm/mobile/icons';
+import config from '../app.json';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { forgetNotices, useNoticeTaps } from '@bwm/mobile/account';
+import { useEffect } from 'react';
 import { useWork, WorkGate } from '../work';
 
 /** One app for all 40 roles. Each sprint adds the menus of its roles here; the server checks every request. */
 const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: boolean }): MenuItem[] => [
-    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/samples', '/take', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts'], label: 'My day', icon: Sun, area: 'centres' },
+    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/samples', '/take', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts', '/account'], label: 'My day', icon: Sun, area: 'centres' },
     ...(can.queue ? [{ path: '/queue', also: ['/walk-in'], label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book', '/steps', '/on-the-way'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
     ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register', '/care', '/passport', '/story', '/script', '/talks', '/talk', '/ask'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
@@ -17,11 +20,15 @@ const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: 
 ];
 
 function Inside() {
-    return <Frame menu={menu(useWork().home.can)}><Slot /></Frame>;
+    const mine = menu(useWork().home.can);
+    // Only what this role may open. The server checks each request anyway.
+    useNoticeTaps((path) => mine.some((m) => m.path === path || m.also?.includes(path)));
+    return <Frame menu={mine}><Slot /></Frame>;
 }
 
 function Gate() {
     const { state } = useSession();
+    useEffect(() => { if (state === 'out') void forgetNotices(); }, [state]);
     if (state === 'opening') return null;
     return state === 'out' ? <SignIn welcome="For care teams" /> : <WorkGate><Inside /></WorkGate>;
 }
@@ -31,7 +38,7 @@ export default function Layout() {
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" />
-            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}><Gate /></SessionProvider>
+            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} app={`care/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
         </SafeAreaProvider>
     );
 }

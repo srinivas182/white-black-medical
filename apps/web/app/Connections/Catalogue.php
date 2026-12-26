@@ -8,6 +8,7 @@ use App\Connections\Services\BulkSms;
 use App\Connections\Services\CdsHooks;
 use App\Connections\Services\Clickatell;
 use App\Connections\Services\CloudSignatures;
+use App\Connections\Services\ExpoPush;
 use App\Connections\Services\LiveKit;
 use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
@@ -15,6 +16,7 @@ use App\Connections\Services\TestCalls;
 use App\Connections\Services\TestMedicines;
 use App\Connections\Services\TestNotes;
 use App\Connections\Services\TestPayments;
+use App\Connections\Services\TestPush;
 use App\Connections\Services\TestService;
 use App\Connections\Services\TestSignatures;
 use App\Connections\Services\WhatsAppCloud;
@@ -25,7 +27,7 @@ use App\Refusal;
  *
  * @phpstan-type Field array{key: string, label: string, secret: bool, optional?: bool}
  * @phpstan-type Offer array{key: string, title: string, fields: list<Field>}
- * @phpstan-type Kind array{kind: string, title: string, what: string, centreOnly?: bool, services: list<Offer>}
+ * @phpstan-type Kind array{kind: string, title: string, what: string, centreOnly?: bool, hqOnly?: bool, services: list<Offer>}
  */
 final class Catalogue
 {
@@ -45,13 +47,13 @@ final class Catalogue
     }
 
     /**
-     * HQ never takes the money of patients, so it has no card for online payment.
+     * HQ never takes the money of patients, so it has no card for online payment. The phone apps belong to HQ, so a centre has no card for them.
      *
      * @return list<Kind>
      */
     public function kinds(bool $hq): array
     {
-        return array_values(array_filter($this->kinds, fn (array $k): bool => ! $hq || ! ($k['centreOnly'] ?? false)));
+        return array_values(array_filter($this->kinds, fn (array $k): bool => ! ($k[$hq ? 'centreOnly' : 'hqOnly'] ?? false)));
     }
 
     /** @return Offer */
@@ -100,6 +102,15 @@ final class Catalogue
         return match (true) {
             $key === 'test' && $this->demo => new TestMedicines,
             $key === 'cds' => app(CdsHooks::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    public function push(string $key): PushService
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => new TestPush,
+            $key === 'expo' => app(ExpoPush::class),
             default => throw new Refusal('This service cannot be connected.'),
         };
     }

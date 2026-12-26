@@ -14,6 +14,12 @@ const all: Petal[] = [
     { icon: ShieldCheck, area: 'money', label: 'Private' },
 ];
 
+const pages = [['/privacy', 'Privacy'], ['/support', 'Support'], ['/delete-account', 'Delete my account']] as const;
+/** Pages that need no sign-in. */
+export function OpenLinks({ not }: { not?: string }) {
+    return <nav aria-label="About us" className="mt-4 flex flex-wrap gap-x-5">{pages.filter(([to]) => to !== not).map(([to, name]) => <a key={to} href={to} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</a>)}</nav>;
+}
+
 /** The frame before somebody is inside: sign-in, second step, choose a place. */
 export function Door({ title, text, icon: Icon, children, step }: { title: string; text: string; icon: LucideIcon; children: ReactNode; step?: string }) {
     return (

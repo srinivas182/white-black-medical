@@ -147,7 +147,8 @@ final readonly class AvailableNow
     {
         return Visit::query()->where('staff_member_id', $staffId)->where('walk_in', false)->where(fn ($q) => $q
             ->where(fn ($now) => $now->where('state', VisitState::Inside)->where('starts_at', '>', now()->subHours(12)))
-            ->orWhere(fn ($next) => $next->whereIn('state', [VisitState::Booked, VisitState::Arrived])->where('starts_at', '<', now()->addMinutes($minutes))->where('ends_at', '>', now()))
+            // Also a visit that was finished early: its time in the diary is still taken, and the database refuses a second one.
+            ->orWhere(fn ($next) => $next->whereNotIn('state', [VisitState::Cancelled, VisitState::Missed])->where('starts_at', '<', now()->startOfMinute()->addMinutes($minutes))->where('ends_at', '>', now()->startOfMinute()))
         )->exists();
     }
 

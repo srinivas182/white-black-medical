@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes } from '@bwm/mobile/icons';
+import { UserRound, Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -50,6 +50,7 @@ export default function MyDay() {
             {home.can.queue && <Button quiet icon={Wallet} label="Prices" onPress={() => router.push('/prices')} />}
             {home.can.store && <Button quiet icon={Store} label="Store" onPress={() => router.push('/store')} />}
             {!home.safety && <Button quiet icon={ShieldAlert} label="Safety" onPress={() => router.push('/safety')} />}
+            <Button quiet icon={UserRound} label="Notifications and my account" onPress={() => router.push('/account')} />
             <Button quiet icon={ArrowLeftRight} label="Change workplace" onPress={leave} />
         </Screen>
     );

@@ -48,5 +48,7 @@
   { "key": "online_ready", "own": true, "title": "Online visit begins soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your online visit is today at {time}. Open the waiting room here: {link}" },
   { "key": "script_ready", "title": "Something new from a visit", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a new code for you from your visit. Sign in to see it: {link}" },
   { "key": "batch_pulled", "title": "A batch was pulled back", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{centre}: please call us today on {number}. It is about something that you got from us. If you cannot call, come by." },
-  { "key": "script_given", "title": "A pharmacy used the code", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a pharmacy used your code {number} today. If this was not you, please call us." }
+  { "key": "script_given", "title": "A pharmacy used the code", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a pharmacy used your code {number} today. If this was not you, please call us." },
+  { "key": "account_leaves", "title": "An account will be deleted", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "Your account on Black and White Medicals will be deleted on {day}. To keep it, or if this was not you, sign in before that day: {link}" },
+  { "key": "account_gone", "title": "An account is deleted", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "Your account on Black and White Medicals is deleted. Medical centres keep their own files, as the rules ask. Thank you for being with us. {link}" }
 ]
