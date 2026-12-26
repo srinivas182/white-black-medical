@@ -1,3 +1,4 @@
+import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
@@ -259,6 +260,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         /** Prescriptions, with the code for the pharmacy. */
         /** What comes next in a care programme. */
         myCare: () => call<{ plans: MyPlan[] }>('GET', '/me/care'),
+        /** Plans with a price, glasses and exercises. */
+        myTreatment: () => call<{ mine: MyTreatment }>('GET', '/me/treatment'),
+        answerPlan: (link: string, plan: string, yes: boolean, total: number) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/plans/${plan}`, { yes, total }),
+        tickExercise: (link: string, plan: string, tick: ExerciseTick) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/therapy/${plan}`, { ...tick }),
         /** Lists for who helps at home: the ones I gave, and the ones I got. */
         homeCare: () => call<{ home: HomePage }>('GET', '/me/home'),
         answerHome: (id: string, yes: boolean) => call<{ home: HomePage }>('POST', `/me/home/${id}/${yes ? 'yes' : 'no'}`, {}),

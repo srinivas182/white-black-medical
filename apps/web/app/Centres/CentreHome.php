@@ -11,6 +11,8 @@ use App\Bills\BillSettings;
 use App\Calls\OnlineReport;
 use App\Country\Country;
 use App\Diary\Visit;
+use App\Eyes\EyeBook;
+use App\Eyes\EyeReport;
 use App\Look\Looks;
 use App\Machines\MachineBook;
 use App\Machines\MachineReport;
@@ -28,6 +30,10 @@ use App\Support\SupportLook;
 use App\Support\SupportLooks;
 use App\Talks\TalkDesk;
 use App\Talks\TalkReport;
+use App\Teeth\ToothBook;
+use App\Teeth\ToothReport;
+use App\Therapy\TherapyBook;
+use App\Therapy\TherapyReport;
 use App\Updates\UpdateReport;
 use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
@@ -38,7 +44,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -65,6 +71,12 @@ final readonly class CentreHome
             'machines' => $me->may(Ability::SeeMachines) && $this->updates->has(MachineBook::UPDATE, $centre) ? app(MachineReport::class)->waiting($centre, $me) : null,
             // Patients of a care programme who are late. Null: not here.
             'overdue' => $me->may(Ability::GiveCare) && $this->updates->has(ProgrammeBook::UPDATE, $centre) ? app(ProgrammeReport::class)->waiting($centre) : null,
+            // Work of the specialists that waits for this person. Null: not here.
+            'special' => [
+                'teeth' => $me->may(Ability::TreatTeeth) && $this->updates->has(ToothBook::UPDATE, $centre) ? app(ToothReport::class)->waiting($centre) : null,
+                'eyes' => $me->may(Ability::TestEyes) && $this->updates->has(EyeBook::UPDATE, $centre) ? app(EyeReport::class)->waiting($centre) : null,
+                'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
+            ],
             // Patients in the online waiting room.
             'online' => $me->may(Ability::SeeOnline) ? $this->online->waiting() : 0,
         ];

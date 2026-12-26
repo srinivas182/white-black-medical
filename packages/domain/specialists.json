@@ -1,0 +1,58 @@
+{
+  "about": "Own words for what a dentist, an optometrist and a therapist write down. No code list of anybody stands here: tariff codes, dental codes and ICD-10 need a licence first.",
+  "teeth": {
+    "offerDays": 30,
+    "mostItems": 40,
+    "mostSteps": 12,
+    "surfaces": { "M": "Side to the middle", "D": "Side to the back", "O": "Biting side", "B": "Cheek or lip side", "L": "Tongue or palate side" },
+    "finds": [
+      { "key": "decay", "title": "Decay", "look": "problem", "surfaces": true },
+      { "key": "broken", "title": "Broken or worn", "look": "problem", "surfaces": true },
+      { "key": "loose", "title": "Loose", "look": "problem", "surfaces": false },
+      { "key": "watch", "title": "Look again next time", "look": "problem", "surfaces": true },
+      { "key": "filling", "title": "Filling", "look": "work", "surfaces": true },
+      { "key": "seal", "title": "Sealed", "look": "work", "surfaces": true },
+      { "key": "root", "title": "Root filling", "look": "work", "surfaces": false },
+      { "key": "crown", "title": "Crown", "look": "work", "surfaces": false },
+      { "key": "bridge", "title": "Part of a bridge", "look": "work", "surfaces": false },
+      { "key": "implant", "title": "Implant", "look": "work", "surfaces": false },
+      { "key": "denture", "title": "On a denture", "look": "work", "surfaces": false },
+      { "key": "moved", "title": "Stands in another place", "look": "work", "surfaces": false, "words": true },
+      { "key": "unborn", "title": "Not through yet", "look": "gone", "surfaces": false },
+      { "key": "missing", "title": "Missing", "look": "gone", "surfaces": false }
+    ],
+    "jobs": [
+      { "key": "filling", "title": "Filling", "surfaces": true, "makes": "filling", "settles": ["decay", "broken", "watch", "filling"] },
+      { "key": "seal", "title": "Seal", "surfaces": true, "makes": "seal", "settles": ["watch"] },
+      { "key": "root", "title": "Root filling", "surfaces": false, "makes": "root", "settles": [] },
+      { "key": "crown", "title": "Crown", "surfaces": false, "makes": "crown", "settles": ["decay", "broken", "filling"] },
+      { "key": "out", "title": "Take the tooth out", "surfaces": false, "makes": "missing", "settles": [], "twice": true },
+      { "key": "implant", "title": "Implant", "surfaces": false, "makes": "implant", "settles": ["missing"] },
+      { "key": "denture", "title": "Denture", "surfaces": false, "makes": "denture", "settles": [] },
+      { "key": "clean", "title": "Clean the teeth", "surfaces": false, "mouth": true },
+      { "key": "other", "title": "Something else", "surfaces": false, "mouth": true, "words": true }
+    ]
+  },
+  "eyes": {
+    "step": 0.25,
+    "sphere": 30,
+    "cylinder": 12,
+    "add": [0.5, 4],
+    "half": [20, 40],
+    "height": [8, 40],
+    "months": [3, 6, 12],
+    "orderDays": 60,
+    "asks": { "change": 1.5, "halfApart": 3 },
+    "sight": ["6/3", "6/4", "6/5", "6/6", "6/7.5", "6/9", "6/12", "6/18", "6/24", "6/36", "6/60", "3/60", "1/60", "Counts fingers", "Sees a hand move", "Sees light", "Sees no light", "Could not be tested"],
+    "lenses": { "far": "For far", "near": "For near", "two": "Far and near in one lens (bifocal)", "all": "Far to near without a line (multifocal)" },
+    "states": { "ordered": "Ordered", "here": "Here, not measured yet", "ready": "Ready to collect", "collected": "Collected", "cancelled": "Cancelled" }
+  },
+  "therapy": {
+    "kinds": { "physio": "Physiotherapy", "occupational": "Occupational therapy", "speech": "Speech and hearing therapy", "other": "Other therapy" },
+    "mostSessions": 60,
+    "mostExercises": 12,
+    "lateDays": 3,
+    "quietDays": 7,
+    "states": { "done": "Done", "part": "A part of it", "not": "Not today" }
+  }
+}

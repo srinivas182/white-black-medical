@@ -10,6 +10,7 @@ use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
+use App\Http\Controllers\Centre\EyesController;
 use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
@@ -36,7 +37,9 @@ use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TeamController;
+use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
+use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WaysController;
@@ -69,6 +72,7 @@ use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
+use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
@@ -207,6 +211,11 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::whereUuid(['link', 'plan'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [TreatmentController::class, 'index'])->name('me.treatment');
+            Route::post('/{link}/plans/{plan}', [TreatmentController::class, 'answer']);
+            Route::post('/{link}/therapy/{plan}', [TreatmentController::class, 'tick']);
+        });
         Route::whereUuid('help')->prefix('/me/home')->middleware('throttle:60,1')->group(function (): void {
             Route::get('/', [HomeCareController::class, 'index'])->name('me.home');
             Route::post('/', [HomeCareController::class, 'store'])->middleware('throttle:home');
@@ -364,6 +373,47 @@ Route::middleware('auth')->group(function (): void {
 
                 foreach (['done' => 'finish', 'back' => 'back', 'skip' => 'skip', 'move' => 'move'] as $path => $what) {
                     Route::post("/{plan}/steps/{step}/{$path}", [ProgrammesController::class, $what]);
+                }
+            });
+            Route::whereUuid(['patient', 'plan', 'item', 'mark'])->prefix('/teeth')->group(function (): void {
+                Route::get('/', [TeethController::class, 'index'])->name('teeth');
+                Route::get('/patients/{patient}', [TeethController::class, 'show'])->name('teeth.file');
+                Route::post('/patients/{patient}/marks', [TeethController::class, 'mark']);
+                Route::post('/patients/{patient}/marks/{mark}/back', [TeethController::class, 'takeBack']);
+                Route::post('/patients/{patient}/plans', [TeethController::class, 'plan']);
+                Route::get('/plans/{plan}/paper', [TeethController::class, 'paper']);
+
+                foreach (['offer', 'withdraw', 'answer', 'end'] as $what) {
+                    Route::post("/plans/{plan}/{$what}", [TeethController::class, $what]);
+                }
+
+                foreach (['done' => 'finish', 'back' => 'back', 'drop' => 'drop'] as $path => $what) {
+                    Route::post("/plans/{plan}/items/{item}/{$path}", [TeethController::class, $what]);
+                }
+            });
+            Route::whereUuid(['patient', 'script', 'order'])->prefix('/eyes')->group(function (): void {
+                Route::get('/', [EyesController::class, 'index'])->name('eyes');
+                Route::post('/registration', [EyesController::class, 'register']);
+                Route::get('/patients/{patient}', [EyesController::class, 'show'])->name('eyes.file');
+                Route::post('/patients/{patient}/tests', [EyesController::class, 'test']);
+                Route::post('/patients/{patient}/scripts', [EyesController::class, 'sign']);
+                Route::get('/scripts/{script}', [EyesController::class, 'paper'])->name('eyes.paper');
+                Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
+                Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
+                Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['patient', 'plan', 'session', 'exercise'])->prefix('/therapy')->group(function (): void {
+                Route::get('/', [TherapyController::class, 'index'])->name('therapy');
+                Route::get('/new/{patient}', [TherapyController::class, 'create'])->name('therapy.new');
+                Route::post('/new/{patient}', [TherapyController::class, 'store']);
+                Route::get('/{plan}', [TherapyController::class, 'show'])->name('therapy.plan');
+                Route::post('/{plan}/sessions', [TherapyController::class, 'session']);
+                Route::post('/{plan}/sessions/{session}/back', [TherapyController::class, 'takeBack']);
+                Route::post('/{plan}/exercises', [TherapyController::class, 'exercise']);
+                Route::post('/{plan}/exercises/{exercise}/end', [TherapyController::class, 'endExercise']);
+
+                foreach (['settings', 'looked', 'end'] as $what) {
+                    Route::post("/{plan}/{$what}", [TherapyController::class, $what]);
                 }
             });
             Route::whereUuid('report')->prefix('/reports')->middleware('throttle:60,1')->group(function (): void {

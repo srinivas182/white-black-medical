@@ -316,3 +316,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 310 | The next user of the phone finds the list | It is deleted when somebody signs out | Built. Not tested on a real phone |
 | 311 | A wrong dose stands on the list, and who helps gives it | The words are those of the patient, and the page says that nobody checks them | **Open: nobody checks it** |
 | 312 | Who helps ticks "done" and it is not true | The patient sees each tap with its time | Open: a tick proves nothing |
+| 313 | The wrong tooth is treated | The chart names each tooth in words too. Before "done" the dentist types the number again, and a wrong number stops it | Built, tested. It cannot see the mouth |
+| 314 | Three ways to number teeth, and a letter from elsewhere is read wrong | One way (FDI) everywhere, with the two others beside it for reading only | Built, tested |
+| 315 | Somebody deletes a finding after a mistake | The database lets nobody change or delete a line. A mistake is taken back with a second line and a reason | Built, tested |
+| 316 | The patient says yes to one price and pays another | The price stands still when the plan is shown. A yes counts only for the total on the screen | Built, tested. **The bill still takes the price list of its day. The page warns, the desk has to correct** |
+| 317 | A yes in the app is taken for everything the law asks | The page has other ways, risks and price, and says "ask first". The dentist still has to explain | **Open: a lawyer has to say if it is enough** |
+| 318 | A parent says yes for a child who can decide alone, or reads the plan | From 12 years on it stands in no account of somebody else. At the desk a reason is needed | Built, tested |
+| 319 | Plus and minus change places in a prescription for glasses | The sign is a button of its own, a number without a sign is refused, and the page asks when it looks strange | Built, tested. Our limits are a draft |
+| 320 | An axis without a cylinder, a lost point, both eyes in one distance | Refused with words that say what to do | Built, tested |
+| 321 | An old prescription is used | At most 12 months from the test, less one day. No order with an old or stopped one | Built, tested. Paper that is out there cannot be stopped |
+| 322 | A prescription for glasses is used for contact lenses | The paper says no | Built |
+| 323 | Wrong glasses from the laboratory reach the patient | No message "ready" before somebody ticks that both lenses were measured | Built, tested. A tick proves nothing |
+| 324 | An exercise makes the pain worse, and the patient goes on | The therapist sets the limit. At that number the app closes the exercises at once, also without internet, and says whom to call | Built, tested in a browser, not on a real phone |
+| 325 | The patient thinks that somebody watches the pain | The page says: call. The centre sees a number in its menu, nothing more | **Open: no message goes to the therapist** |
+| 326 | A message on the phone tells what is treated | "A plan", "what we ordered". No teeth, no glasses, no price | Built, tested |
+| 327 | Prices, plans or glasses stay on a phone | Only exercises are kept for use without internet, and they go when somebody signs out | Built. Not tested on a real phone |
+| 328 | A yes or no without internet is lost, and the patient thinks it was sent | It is never kept for later. The page says that it did not arrive | Built, tested |
+| 329 | A hygienist does work that only a dentist may do | The name stands at each line. Both have the same role in our program | **Open: the centre has to look after it** |

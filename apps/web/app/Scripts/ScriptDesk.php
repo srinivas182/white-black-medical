@@ -156,14 +156,14 @@ final readonly class ScriptDesk
         }
     }
 
-    private function mustBeRegistered(StaffMember $me, Carbon $today): void
+    public function mustBeRegistered(StaffMember $me, Carbon $today): void
     {
         $ends = $this->registrationEnds($me);
         $ends !== null && $ends < $today->toDateString() && throw new Refusal('Your registration ended on '.Carbon::parse($ends)->format('j F Y').'. Renew it, and write the new date under Safety.');
     }
 
     /** @return array{string, array{signature: string, certificate: string, accreditation: string, at: string}} */
-    private function seal(string $document, string $account, string $pin): array
+    public function seal(string $document, string $account, string $pin): array
     {
         $service = $this->connections->proven('sign') ?? throw new Refusal('There is no signature service here. Choose print and sign by hand.');
         $account === '' && throw new Refusal('Fill in your account at the signature service first, under your registration.');

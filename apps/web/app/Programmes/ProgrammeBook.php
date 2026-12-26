@@ -7,6 +7,7 @@ namespace App\Programmes;
 use App\Activity\ActivityLog;
 use App\Care\CareBook;
 use App\Care\Treatment;
+use App\Care\WhoSaidYes;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
@@ -23,8 +24,6 @@ use Illuminate\Support\Carbon;
 final readonly class ProgrammeBook
 {
     public const string UPDATE = 'programmes';
-
-    public const int ADULT_YES_FROM = 12;
 
     public function __construct(private ProgrammeRules $rules, private ActivityLog $log, private CareBook $care) {}
 
@@ -49,7 +48,7 @@ final readonly class ProgrammeBook
         $today = $country->today()->toDateString();
         $base = $kind === 'vaccines' ? $patient->birth_date : (isset($about['tasks']) ? $today : $base);
         $this->checkBase($patient, $kind, $base, $today);
-        $this->checkYes($patient, $agreed, $today);
+        WhoSaidYes::check($patient, $agreed, $today);
         $plan = CarePlan::create([
             'patient_id' => $patient->id, 'kind' => $kind, 'base' => $base, 'agreed' => $agreed, 'version' => $this->rules->version(), 'remind' => $remind, 'in_app' => $inApp, 'ready' => true, 'started_by' => $me->id,
         ]);
@@ -307,18 +306,6 @@ final readonly class ProgrammeBook
             $kind === 'pregnancy' && ($days > 280 || $days < -21) => throw new Refusal('This day of birth cannot be right. It lies at most 40 weeks ahead.'),
             $kind === 'afterbirth' && ($days > 0 || $days < -56) => throw new Refusal('The birth was today or in the last 8 weeks. Check the day.'),
             $kind === 'vaccines' && Carbon::parse($base)->diffInYears(Carbon::parse($today)) >= 13 => throw new Refusal('This programme is for children up to 12 years. Check the birth date in the file.'),
-            default => null,
-        };
-    }
-
-    /** @param  array{by: string, because: string}  $agreed */
-    private function checkYes(Patient $patient, array $agreed, string $today): void
-    {
-        $young = Carbon::parse($patient->birth_date)->diffInYears(Carbon::parse($today)) < self::ADULT_YES_FROM;
-
-        match (true) {
-            $young && $agreed['by'] === 'patient' => throw new Refusal('A child under 12 cannot say yes alone. Ask the parent or guardian.'),
-            ! $young && $agreed['by'] !== 'patient' && mb_strlen($agreed['because']) < 5 => throw new Refusal("{$patient->first_name} can say yes alone. If not, write down why somebody else does."),
             default => null,
         };
     }
