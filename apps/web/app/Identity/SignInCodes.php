@@ -21,7 +21,7 @@ final readonly class SignInCodes
 
     public function __construct(private CodeSender $sender) {}
 
-    public function send(Phone $phone): ?string
+    public function send(Phone $phone, ?string $lang = null): ?string
     {
         $limit = 'code-send:'.$phone->index();
 
@@ -46,7 +46,7 @@ final readonly class SignInCodes
             ]);
         });
 
-        return $this->sender->send($phone, $code);
+        return $this->sender->send($phone, $code, $lang);
     }
 
     /** Counts every try before it looks at the code, so parallel guesses do not get extra tries. */

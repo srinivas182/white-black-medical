@@ -202,6 +202,7 @@ export interface MyAccountPage {
     pages: { privacy: string; support: string };
 }
 
+export interface LanguageList { choices: { key: string; title: string }[]; /** A test system: texts that nobody has checked are shown too. */ test: boolean }
 export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch; /** Name and version, such as patient/1.2.0. */ app?: string; onOld?: (store: StoreLinks) => void }
 
 const helpAt = (centre?: string): string => (centre ? `/centres/${centre}/help` : '/me/help');
@@ -244,8 +245,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
     return {
         /** Only paths of ours, so an answer can never make the phone load a picture from somewhere else. */
         picture: (path: string) => (path.startsWith('/looks/') || path.startsWith('/shop/photos/') ? `${address}${path}` : undefined),
-        sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
-        checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
+        sendCode: (phone: string, language?: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone, ...(language && { language }) }),
+        checkCode: (phone: string, code: string, device: string, language?: string) => call<{ token: string; /** Added in 2027.6. */ language?: string }>('POST', '/sign-in/code', { phone, code, device, ...(language && { language }) }),
+        /** The languages that are ready, English first. Empty: nothing to choose. */
+        languages: () => call<LanguageList>('GET', '/words'),
+        /** English to the other language. */
+        words: (lang: string) => call<{ lang: string; version: string; texts: Record<string, string> }>('GET', `/words/${lang}`),
+        chooseLanguage: (language: string) => call<{ language: string }>('PUT', '/me/language', { language }),
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),

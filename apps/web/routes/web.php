@@ -74,11 +74,13 @@ use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
+use App\Http\Controllers\Hq\WordsController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LabDoorController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\Patient\DoorController;
@@ -184,6 +186,10 @@ Route::withoutMiddleware('web')->middleware('throttle:600,1')->group(function ()
     Route::get('/desk', [DeskPageController::class, 'page']);
     Route::get('/desk-helper.js', [DeskPageController::class, 'helper']);
 });
+
+// Our own texts in another language. Nothing about a person, so the browser may keep them.
+Route::get('/words/{lang}', [LanguageController::class, 'texts'])->whereAlpha('lang')->withoutMiddleware('web')->middleware('throttle:600,1');
+Route::put('/language', [LanguageController::class, 'choose'])->middleware('throttle:30,1');
 
 // The television in the waiting room. Nobody is signed in: it is known by its own cookie.
 Route::get('/screen', [ScreenController::class, 'show'])->middleware('throttle:60,1');
@@ -944,6 +950,16 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
+            Route::get('/words/{lang?}', [WordsController::class, 'index'])->whereAlpha('lang')->name('words');
+            Route::whereAlpha('lang')->prefix('/words/{lang}')->group(function (): void {
+                Route::get('/table', [WordsController::class, 'table']);
+                Route::post('/table', [WordsController::class, 'import'])->middleware('throttle:20,1');
+                Route::where(['word' => 'w[0-9a-f]{15}'])->group(function (): void {
+                    Route::put('/{word}', [WordsController::class, 'write']);
+                    Route::post('/{word}/check', [WordsController::class, 'check']);
+                    Route::post('/{word}/back', [WordsController::class, 'back']);
+                });
+            });
             Route::get('/starts', [StartsController::class, 'index'])->name('starts');
             Route::post('/starts/{centre}', [StartsController::class, 'note'])->whereUuid('centre');
             Route::post('/centres/{centre}/invite-again', [CentresController::class, 'inviteAgain'])->whereUuid('centre');

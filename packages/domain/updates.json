@@ -189,6 +189,12 @@
       "key": "practice", "title": "Practice", "since": "2027.5", "care": false, "where": "/centre/practice", "for": "all",
       "words": "A second centre with made-up patients, only for you and your team. Nothing is sent, and nothing gets mixed with real files.",
       "back": "Nobody can go in. Real files were never part of it."
+    },
+    {
+      "key": "languages", "title": "Languages for patients", "since": "2027.6", "care": false, "where": "/hq/words", "for": "all",
+      "words": "Patients choose the language of their pages, their app and their messages. Every text is read by a native speaker first, and what is not ready stays English.",
+      "back": "Everything is in English again. The texts and who checked them stay.",
+      "law": "Two native speakers have read the words about health, consent and privacy, and a lawyer has compared them with the English."
     }
   ]
 }

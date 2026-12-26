@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { ApiError, type AppName, type Message, type MyAccountPage } from '@bwm/api';
 import { ink } from '@bwm/design';
 import Constants from 'expo-constants';
@@ -18,14 +19,14 @@ async function address(): Promise<string | Message> {
     // The browser preview has no notifications. A made-up address keeps the screens testable, and only the test service takes it.
     if (!onPhone) return 'ExponentPushToken[browser-preview-01]';
     if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('news', { name: 'Messages', importance: Notifications.AndroidImportance.DEFAULT });
-        await Notifications.setNotificationChannelAsync('quiet', { name: 'At night, without a sound', importance: Notifications.AndroidImportance.LOW });
+        await Notifications.setNotificationChannelAsync('news', { name: t`Messages`, importance: Notifications.AndroidImportance.DEFAULT });
+        await Notifications.setNotificationChannelAsync('quiet', { name: t`At night, without a sound`, importance: Notifications.AndroidImportance.LOW });
     }
     const { status, canAskAgain } = await Notifications.requestPermissionsAsync();
-    if (status !== 'granted') return stop('Your phone says no', canAskAgain ? 'Tap again, and choose Allow.' : 'Open the settings of your phone and allow notifications for this app.');
+    if (status !== 'granted') return stop(t`Your phone says no`, canAskAgain ? t`Tap again, and choose Allow.` : t`Open the settings of your phone and allow notifications for this app.`);
     const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
-    if (!projectId) return stop('Not in this version', 'This copy of the app was built without notifications. Messages come by WhatsApp and SMS.');
-    try { return (await Notifications.getExpoPushTokenAsync({ projectId })).data; } catch { return stop('Your phone gave no address', 'Check your internet and try again.'); }
+    if (!projectId) return stop(t`Not in this version`, t`This copy of the app was built without notifications. Messages come by WhatsApp and SMS.`);
+    try { return (await Notifications.getExpoPushTokenAsync({ projectId })).data; } catch { return stop(t`Your phone gave no address`, t`Check your internet and try again.`); }
 }
 
 /** Takes this phone off, also when there is no internet to tell the server. */
@@ -84,53 +85,53 @@ export function MyAccount({ app, version, say }: { app: AppName; version: string
             if (e.signedOut) await signOut(); else if (Object.keys(e.fields).length) setErrors(e.fields); else say(e.shown);
         } finally { setBusy(false); }
     };
-    if (!data) return loading ? <Card title="Notifications"><T>{loading.text}</T><Button quiet label="Try again" onPress={() => void again()} /></Card> : null;
+    if (!data) return loading ? <Card title={t`Notifications`}><T>{loading.text}</T><Button quiet label={t`Try again`} onPress={() => void again()} /></Card> : null;
     const { notices: n, leave: l } = data;
-    const turnOn = () => step(async () => { const a = await address(); return typeof a === 'string' ? api.keepPush({ app, address: a, off: n.off, quiet: n.quiet }) : a; }, ['Notifications are on', 'Your screen never shows a name or anything about health.']);
+    const turnOn = () => step(async () => { const a = await address(); return typeof a === 'string' ? api.keepPush({ app, address: a, off: n.off, quiet: n.quiet }) : a; }, [t`Notifications are on`, t`Your screen never shows a name or anything about health.`]);
     const keep = (change: { off?: string[]; quiet?: boolean }) => step(() => api.keepPush({ app, off: n.off, quiet: n.quiet, ...change }));
 
     if (l.on) return (
-        <Panel><T look="title">Your account is erased on {l.on}</T><T style={{ fontSize: 18 }}>Do you want to keep it?</T>
-            <Button icon={ShieldCheck} label="Keep my account" busy={busy} onPress={() => void step(() => api.stay(app), ['You keep your account', 'Nothing was deleted.'])} />
-            <Button quiet label="No, sign out" onPress={() => void signOut()} />
+        <Panel><T look="title">{t`Your account is erased on ${l.on}`}</T><T style={{ fontSize: 18 }}>{t`Do you want to keep it?`}</T>
+            <Button icon={ShieldCheck} label={t`Keep my account`} busy={busy} onPress={() => void step(() => api.stay(app), [t`You keep your account`, t`Nothing was deleted.`])} />
+            <Button quiet label={t`No, sign out`} onPress={() => void signOut()} />
         </Panel>
     );
     return (
         <>
-            {!n.ready ? <Card title="Notifications"><T>They come later. Until then you get messages by WhatsApp and SMS.</T></Card> : (
-                <Card title="Notifications on this phone" note="They never show a name or anything about health. Other people see your screen.">
-                    {!n.on ? <Button icon={Bell} label="Turn on notifications" busy={busy} onPress={() => void turnOn()} /> : (
+            {!n.ready ? <Card title={t`Notifications`}><T>{t`They come later. Until then you get messages by WhatsApp and SMS.`}</T></Card> : (
+                <Card title={t`Notifications on this phone`} note={t`They never show a name or anything about health. Other people see your screen.`}>
+                    {!n.on ? <Button icon={Bell} label={t`Turn on notifications`} busy={busy} onPress={() => void turnOn()} /> : (
                         <>
                             {n.groups.map((g) => <Switch key={g.key} label={g.title} note={g.about} fixed={g.always} on={g.always || !n.off.includes(g.key)} onPress={() => void keep({ off: n.off.includes(g.key) ? n.off.filter((x) => x !== g.key) : [...n.off, g.key] })} />)}
-                            <Switch label="No sound at night" note="From 20:00 to 07:00. What is needed at once still rings" on={n.quiet} onPress={() => void keep({ quiet: !n.quiet })} />
-                            <Button quiet icon={Bell} label="Send me a test" busy={busy} onPress={() => void step(async () => { await api.testPush(); return null; }, ['The test is on its way', 'It comes in a few seconds. Nothing there? Look at the settings of your phone.'])} />
-                            <Button quiet icon={BellOff} label="Turn off notifications" busy={busy} onPress={() => void step(async () => { const r = await api.dropPush(app); await forgetNotices(); return r; }, ['Notifications are off', 'Messages come by WhatsApp and SMS again.'])} />
+                            <Switch label={t`No sound at night`} note={t`From 20:00 to 07:00. What is needed at once still rings`} on={n.quiet} onPress={() => void keep({ quiet: !n.quiet })} />
+                            <Button quiet icon={Bell} label={t`Send me a test`} busy={busy} onPress={() => void step(async () => { await api.testPush(); return null; }, [t`The test is on its way`, t`It comes in a few seconds. Nothing there? Look at the settings of your phone.`])} />
+                            <Button quiet icon={BellOff} label={t`Turn off notifications`} busy={busy} onPress={() => void step(async () => { const r = await api.dropPush(app); await forgetNotices(); return r; }, [t`Notifications are off`, t`Messages come by WhatsApp and SMS again.`])} />
                         </>
                     )}
                 </Card>
             )}
-            <Card title="Delete my account" note={leaving ? undefined : 'Closed at once, erased a week later'}>
-                {!leaving ? <Button quiet icon={Trash2} label="See what happens" onPress={() => { setLeaving(true); say(null); }} /> : (
+            <Card title={t`Delete my account`} note={leaving ? undefined : t`Closed at once, erased a week later`}>
+                {!leaving ? <Button quiet icon={Trash2} label={t`See what happens`} onPress={() => { setLeaving(true); say(null); }} /> : (
                     <>
-                        <Tiles tiles={[{ area: 'store', icon: LogOut, value: 'Now', label: 'It closes', note: 'Signed out everywhere' }, { area: 'day', icon: CalendarClock, value: `${l.days} days`, label: 'To come back', note: 'Then it is erased' }]} />
-                        <T>{app === 'care' ? 'You lose the access to every centre at once. What you wrote for patients stays there, with your name.' : 'Everybody you added here is erased too, with the whole passport and its papers.'}</T>
-                        <T>Files at medical centres stay. They have to keep them for years, by the rules for health workers.</T>
+                        <Tiles tiles={[{ area: 'store', icon: LogOut, value: t`Now`, label: t`It closes`, note: t`Signed out everywhere` }, { area: 'day', icon: CalendarClock, value: t`${l.days} days`, label: t`To come back`, note: t`Then it is erased` }]} />
+                        <T>{app === 'care' ? t`You lose the access to every centre at once. What you wrote for patients stays there, with your name.` : t`Everybody you added here is erased too, with the whole passport and its papers.`}</T>
+                        <T>{t`Files at medical centres stay. They have to keep them for years, by the rules for health workers.`}</T>
                         {l.why ? <T look="strong">{l.why}</T> : (
                             <>
-                                {l.born && <DateBoxes label="Your birth date" value={born} onChange={(c) => setBorn((b) => ({ ...b, ...c }))} error={errors.born} />}
-                                <Pressable accessibilityRole="checkbox" aria-checked={sure} accessibilityState={{ checked: sure }} accessibilityLabel="I read what happens" onPress={() => setSure(!sure)} style={{ minHeight: 48, flexDirection: 'row', gap: 12, alignItems: 'center' }}>{sure ? <SquareCheckBig size={26} color={ink.text} /> : <Square size={26} color={ink.text} />}<T look="strong">I read what happens</T></Pressable>
+                                {l.born && <DateBoxes label={t`Your birth date`} value={born} onChange={(c) => setBorn((b) => ({ ...b, ...c }))} error={errors.born} />}
+                                <Pressable accessibilityRole="checkbox" aria-checked={sure} accessibilityState={{ checked: sure }} accessibilityLabel={t`I read what happens`} onPress={() => setSure(!sure)} style={{ minHeight: 48, flexDirection: 'row', gap: 12, alignItems: 'center' }}>{sure ? <SquareCheckBig size={26} color={ink.text} /> : <Square size={26} color={ink.text} />}<T look="strong">{t`I read what happens`}</T></Pressable>
                                 {!!errors.sure && <T look="strong" accessibilityRole="alert" style={{ color: '#a3122a' }}>{errors.sure}</T>}
-                                <Button icon={Trash2} label="Delete my account" busy={busy} onPress={() => void step(async () => { await api.leave(iso(born) || null, sure); await forgetNotices(); await signOut(); return null; })} />
+                                <Button icon={Trash2} label={t`Delete my account`} busy={busy} onPress={() => void step(async () => { await api.leave(iso(born) || null, sure); await forgetNotices(); await signOut(); return null; })} />
                             </>
                         )}
-                        <Button quiet label="Back" onPress={() => { setLeaving(false); setErrors({}); }} />
+                        <Button quiet label={t`Back`} onPress={() => { setLeaving(false); setErrors({}); }} />
                     </>
                 )}
             </Card>
-            <Card title="About this app" note={`Version ${version}`}>
-                <T>It does not find an illness and does not replace a doctor.</T>
-                <Button quiet icon={ShieldCheck} label="Privacy in simple words" onPress={() => void Linking.openURL(api.page('/privacy'))} />
-                <Button quiet icon={Smartphone} label="Support" onPress={() => void Linking.openURL(api.page('/support'))} />
+            <Card title={t`About this app`} note={t`Version ${version}`}>
+                <T>{t`It does not find an illness and does not replace a doctor.`}</T>
+                <Button quiet icon={ShieldCheck} label={t`Privacy in simple words`} onPress={() => void Linking.openURL(api.page('/privacy'))} />
+                <Button quiet icon={Smartphone} label={t`Support`} onPress={() => void Linking.openURL(api.page('/support'))} />
             </Card>
         </>
     );

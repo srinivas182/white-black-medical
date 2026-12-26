@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { interpreters, type InRoom, type InterpreterKind } from '@bwm/domain/room';
 import { Languages, UserMinus } from 'lucide-react';
 import { useState } from 'react';
@@ -35,12 +36,12 @@ export function AskInterpreter({ now, may, step, busy, errors, fixed }: { now: I
 /** The patient decides who listens. */
 export function MeetInterpreter({ now, doctor, step, busy }: { now: InRoom | null; doctor: string; step: Step; busy: boolean }) {
     if (!now || now.state === 'no') return null;
-    if (now.state !== 'asked') return <p className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><Languages aria-hidden className="shrink-0" /><span className="min-w-48 flex-1 break-words"><b>{now.name}</b> translates {now.language}. {now.state === 'coming' && 'Will be here soon.'}</span><Button quiet disabled={busy} onClick={() => void step('interpreter/end')}>Send out</Button></p>;
+    if (now.state !== 'asked') return <p className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><Languages aria-hidden className="shrink-0" /><span className="min-w-48 flex-1 break-words">{t`${now.name} translates ${now.language}.`} {now.state === 'coming' && t`Will be here soon.`}</span><Button quiet disabled={busy} onClick={() => void step('interpreter/end')}>{t`Send out`}</Button></p>;
     return (
-        <section aria-label="Interpreter" data-area="support" className="rounded-3xl bg-k-tint p-4 sm:p-5">
-            <h2 className="text-2xl break-words">May {now.name} translate for you?</h2>
-            <p className="mt-1.5">{doctor} asks. {now.kind}, {now.language}. This person hears everything and must tell nobody. You can say no, and you can send the person out at any time.</p>
-            <div className="mt-3.5 flex flex-wrap gap-2.5 max-sm:*:w-full"><Button quiet className="min-h-14" disabled={busy} onClick={() => void step('interpreter', { yes: false })}>No, thank you</Button><Button className="min-h-14" disabled={busy} onClick={() => void step('interpreter', { yes: true })}>Yes, that is fine</Button></div>
+        <section aria-label={t`Interpreter`} data-area="support" className="rounded-3xl bg-k-tint p-4 sm:p-5">
+            <h2 className="text-2xl break-words">{t`May ${now.name} translate for you?`}</h2>
+            <p className="mt-1.5">{t`${doctor} asks. ${now.kind}, ${now.language}. This person hears everything and must tell nobody. You can say no, and you can send the person out at any time.`}</p>
+            <div className="mt-3.5 flex flex-wrap gap-2.5 max-sm:*:w-full"><Button quiet className="min-h-14" disabled={busy} onClick={() => void step('interpreter', { yes: false })}>{t`No, thank you`}</Button><Button className="min-h-14" disabled={busy} onClick={() => void step('interpreter', { yes: true })}>{t`Yes, that is fine`}</Button></div>
         </section>
     );
 }

@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { ApiError, type Api } from '@bwm/api';
 import { newKey } from '@bwm/domain/bill';
 import { useSession } from '@bwm/mobile';
@@ -39,7 +40,7 @@ export function useWaiting<P, T extends object>(pocket: Pocket<P, T>) {
     const run = useCallback(async (work: () => Promise<P>, loud = true): Promise<boolean> => {
         try { save({ page: await work() }); setOffline(false); setTold(null); return true; } catch (e) {
             if (!(e instanceof ApiError)) throw e;
-            if (e.signedOut) await signOut(); else if (later(e)) { setOffline(true); if (loud) setTold({ kind: 'failed', title: 'This was not sent', text: 'It did not arrive. Tap it again when you have internet.' }); else if (!now.current.page) setTold(e.shown); } else setTold(e.shown);
+            if (e.signedOut) await signOut(); else if (later(e)) { setOffline(true); if (loud) setTold({ kind: 'failed', title: t`This was not sent`, text: t`It did not arrive. Tap it again when you have internet.` }); else if (!now.current.page) setTold(e.shown); } else setTold(e.shown);
             return false;
         }
     }, [save, signOut]);
@@ -50,7 +51,7 @@ export function useWaiting<P, T extends object>(pocket: Pocket<P, T>) {
             for (const tap of now.current.waiting.filter((w) => !w.no)) {
                 try { await pocket.send(api, tap); save({ waiting: now.current.waiting.filter((w) => w.key !== tap.key) }); } catch (e) {
                     if (later(e) || (e instanceof ApiError && e.signedOut)) { setOffline(true); break; }
-                    save({ waiting: now.current.waiting.map((w) => (w.key === tap.key ? { ...w, no: e instanceof ApiError ? e.shown.text : 'It could not be sent.' } : w)) });
+                    save({ waiting: now.current.waiting.map((w) => (w.key === tap.key ? { ...w, no: e instanceof ApiError ? e.shown.text : t`It could not be sent.` } : w)) });
                 }
             }
             await run(() => pocket.load(api), false);
@@ -65,7 +66,7 @@ export function useWaiting<P, T extends object>(pocket: Pocket<P, T>) {
     const tap = async (said: T) => {
         setTold(null);
         // First kept, then sent: also when the phone dies in between.
-        if (!save({ waiting: [...now.current.waiting, { ...said, key: newKey(), at: new Date().toISOString(), no: null }] })) setTold({ kind: 'failed', title: 'This phone is full', text: 'We could not keep it. Make some room and tap again.' });
+        if (!save({ waiting: [...now.current.waiting, { ...said, key: newKey(), at: new Date().toISOString(), no: null }] })) setTold({ kind: 'failed', title: t`This phone is full`, text: t`We could not keep it. Make some room and tap again.` });
         else await again();
     };
     return { page: kept.page, waiting: kept.waiting.filter((w) => !w.no), refused: kept.waiting.filter((w) => w.no), offline, busy, told, again, tap, run, drop: (key: string) => save({ waiting: now.current.waiting.filter((w) => w.key !== key) }) };

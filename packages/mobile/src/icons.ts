@@ -4,6 +4,7 @@
  */
 export type { LucideIcon } from 'lucide-react-native';
 export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-right';
+export { default as Languages } from 'lucide-react-native/icons/languages';
 export { default as Baby } from 'lucide-react-native/icons/baby';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Building2 } from 'lucide-react-native/icons/building-complex';

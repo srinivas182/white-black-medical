@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { T } from '@bwm/mobile';
 import { Phone } from '@bwm/mobile/icons';
 import { Linking, Pressable, View } from 'react-native';
@@ -8,7 +9,7 @@ export function Call({ label, number, colour }: { label: string; number: string;
 
 /** Help that cannot wait never starts with a form. */
 export function Emergency({ numbers }: { numbers: { title: string; number: string }[] }) {
-    return <View style={{ borderRadius: 20, backgroundColor: '#fde7ea', padding: 14 }}><T>Is it an emergency? Do not book, call now:</T>{numbers.map((n) => <Call key={n.number} label={`${n.title} ${n.number}`} number={n.number} colour="#16203a" />)}</View>;
+    return <View style={{ borderRadius: 20, backgroundColor: '#fde7ea', padding: 14 }}><T>{t`Is it an emergency? Do not book, call now:`}</T>{numbers.map((n) => <Call key={n.number} label={`${n.title} ${n.number}`} number={n.number} colour="#16203a" />)}</View>;
 }
 
 export { DateBoxes, dmy, iso } from '@bwm/mobile';

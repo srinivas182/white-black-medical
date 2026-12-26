@@ -41,6 +41,7 @@ use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
@@ -60,6 +61,11 @@ use Illuminate\Support\Facades\Route;
  | A breaking change becomes v2.
  */
 Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function (): void {
+    Route::middleware('throttle:600,1')->group(function (): void {
+        Route::get('/words', [LanguageController::class, 'list']);
+        Route::get('/words/{lang}', [LanguageController::class, 'texts'])->whereAlpha('lang');
+    });
+
     Route::middleware('throttle:sign-in')->group(function (): void {
         Route::post('/look-around', LookAroundController::class)->middleware('throttle:10,1');
         Route::post('/sign-in', [SignInController::class, 'send']);
@@ -73,6 +79,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
         Route::post('/me/door/code', [PassportController::class, 'code'])->middleware('throttle:connect');
 
         // For everybody with an account, staff too. Nothing here is about health, and deleting asks the birth date itself.
+        Route::put('/me/language', [LanguageController::class, 'chooseInApp'])->middleware('throttle:connect');
         Route::get('/me/account', [AccountController::class, 'show']);
         Route::put('/me/push', [AccountController::class, 'keepPhone'])->middleware('throttle:treatment');
         Route::delete('/me/push', [AccountController::class, 'dropPhone']);

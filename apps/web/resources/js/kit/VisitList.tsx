@@ -1,3 +1,4 @@
+import { say } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { visitStates, type VisitState } from '@bwm/domain/visit';
 import { router } from '@inertiajs/react';
@@ -10,7 +11,7 @@ export interface VisitLine { id: string; patient: string; patientId: string; per
 export const visitLooks: Record<VisitState, [Area, LucideIcon]> = { booked: ['centres', CalendarCheck], arrived: ['day', DoorOpen], inside: ['support', Stethoscope], done: ['money', Check], missed: ['store', UserX], cancelled: ['control', Ban] };
 export function VisitPill({ state }: { state: VisitState }) {
     const [area, icon] = visitLooks[state];
-    return <Pill area={area} icon={icon}>{visitStates[state]}</Pill>;
+    return <Pill area={area} icon={icon}>{say(visitStates[state])}</Pill>;
 }
 
 /** One line per visit, big enough for a thumb. The whole line opens the visit. */

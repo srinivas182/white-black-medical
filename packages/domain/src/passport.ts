@@ -1,6 +1,7 @@
 import type { NoteCheck } from './ai-note';
 import type { NotePart } from './note';
 import type { Values, VitalSet } from './vitals';
+import { say, t } from './words';
 
 /** Photos of papers. The words are for the patient. */
 export const paperKinds = { result: 'Test result', letter: 'Letter', prescription: 'Prescription', card: 'Vaccination card', other: 'Something else' } as const;
@@ -26,9 +27,9 @@ export interface PassportPage {
 }
 
 /** "You", or the person and the centre. */
-export const sourceOf = (e: Entry): string => (e.centre === null ? 'Written by you' : `${e.by ? `${e.by}, ` : ''}${e.centre}`);
+export const sourceOf = (e: Entry): string => (e.centre === null ? t`Written by you` : `${e.by ? `${e.by}, ` : ''}${e.centre}`);
 
-const month = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const month = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).split(' ').map(say).join(' ');
 
 /** Keeps the order, newest first, and puts a heading above each month. */
 export function byMonth(entries: Entry[]): { month: string; entries: Entry[] }[] {
@@ -46,8 +47,8 @@ export const setsOf = (entries: Entry[]): VitalSet[] => entries.filter((e) => e.
 
 /** Says why something is missing, so nobody thinks that all is there. */
 export function missingWords(page: PassportPage): string {
-    if (page.person?.private) return `${page.person.name} is ${page.person.adult ? 'an adult' : '12 years or older'}. What a centre writes stays private. You see what you wrote and booked.`;
+    if (page.person?.private) return page.person.adult ? t`${page.person.name} is an adult. What a centre writes stays private. You see what you wrote and booked.` : t`${page.person.name} is 12 years or older. What a centre writes stays private. You see what you wrote and booked.`;
     const closed = page.centres.filter((c) => !c.all).map((c) => c.name);
-    if (closed.length) return `From ${closed.join(' and ')} you see only what you booked. Ask the desk for a code to see all.`;
-    return page.centres.length ? 'Something is missing? Not every centre uses this passport. Add papers of others as a photo.' : 'No centre is connected yet. Ask the desk of your centre for a code.';
+    if (closed.length) return t`From ${closed.join(t` and `)} you see only what you booked. Ask the desk for a code to see all.`;
+    return page.centres.length ? t`Something is missing? Not every centre uses this passport. Add papers of others as a photo.` : t`No centre is connected yet. Ask the desk of your centre for a code.`;
 }

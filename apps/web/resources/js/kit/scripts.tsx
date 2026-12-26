@@ -1,3 +1,4 @@
+import { say } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { stateWords, type ScriptQuestion, type ScriptState } from '@bwm/domain/script';
 import { Ban, CheckCheck, Clock, Hourglass, PieChart, Send, type LucideIcon } from 'lucide-react';
@@ -7,7 +8,7 @@ import { day } from './money';
 import { Button, Field, Pill, type Message } from './ui';
 
 const looks: Record<ScriptState, [Area, LucideIcon]> = { open: ['day', Hourglass], part: ['centres', PieChart], given: ['money', CheckCheck], stopped: ['store', Ban], ended: ['setup', Clock] };
-export function StatePill({ state }: { state: ScriptState }) { return <Pill area={looks[state][0]} icon={looks[state][1]}>{stateWords[state]}</Pill>; }
+export function StatePill({ state }: { state: ScriptState }) { return <Pill area={looks[state][0]} icon={looks[state][1]}>{say(stateWords[state])}</Pill>; }
 
 /** A question of a pharmacist, and the box for the answer. */
 export function Answer({ q, mayWrite, onDone }: { q: ScriptQuestion; mayWrite: boolean; onDone: (m: Message) => void }) {

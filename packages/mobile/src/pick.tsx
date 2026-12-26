@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { areas, ink, status, type Area } from '@bwm/design';
 import type { VisitState } from '@bwm/domain/visit';
 import { Pressable, View } from 'react-native';
@@ -9,11 +10,11 @@ export const idKinds = { za: 'South African ID', passport: 'Passport', none: 'No
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Written by hand: not every phone knows every language setting. */
-export const dayText = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${months[(m ?? 1) - 1]} ${y}`; };
+export const dayText = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${say(months[(m ?? 1) - 1]!)} ${y}`; };
 
 const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** Thu 7 Jan */
-export const shortDay = (iso: string) => `${names[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${dayText(iso).split(' ').slice(0, 2).join(' ')}`;
+export const shortDay = (iso: string) => `${say(names[new Date(`${iso}T12:00:00Z`).getUTCDay()]!)} ${dayText(iso).split(' ').slice(0, 2).join(' ')}`;
 
 export const visitLooks: Record<VisitState, [Area, LucideIcon]> = { booked: ['centres', CalendarCheck], arrived: ['day', DoorOpen], inside: ['support', Stethoscope], done: ['money', Check], missed: ['store', UserX], cancelled: ['control', Ban] };
 
@@ -41,9 +42,9 @@ export function DayStrip({ days, on, area, onDay, onWeek }: { days: DayChip[]; o
     return (
         <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                {arrow('Week before', -7, ChevronLeft)}
-                <T look="strong" style={{ flex: 1, textAlign: 'center' }}>{days[0] ? `${dayText(days[0].day)} to ${dayText(days.at(-1)!.day)}` : ''}</T>
-                {arrow('Week after', 7, ChevronRight)}
+                {arrow(t`Week before`, -7, ChevronLeft)}
+                <T look="strong" style={{ flex: 1, textAlign: 'center' }}>{days[0] ? t`${dayText(days[0].day)} to ${dayText(days.at(-1)!.day)}` : ''}</T>
+                {arrow(t`Week after`, 7, ChevronRight)}
             </View>
             <View style={{ flexDirection: 'row', gap: 3 }}>
                 {days.map((d) => {

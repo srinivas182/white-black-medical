@@ -1,3 +1,4 @@
+import { say as sayIt, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { packagePoints, packageStates, type PackageLine, type PackageOffer, type PackageState } from '@bwm/domain/package';
@@ -8,15 +9,15 @@ import { day, money } from './money';
 import { Button, Card, Pill } from './ui';
 
 const looks: Record<PackageState, [Area, LucideIcon]> = { unpaid: ['day', Hourglass], open: ['money', CircleCheck], used: ['control', Check], ended: ['store', Undo2] };
-export function PackagePill({ state }: { state: PackageState }) { return <Pill area={looks[state][0]} icon={looks[state][1]}>{packageStates[state]}</Pill>; }
+export function PackagePill({ state }: { state: PackageState }) { return <Pill area={looks[state][0]} icon={looks[state][1]}>{sayIt(packageStates[state])}</Pill>; }
 
 /** One dot per visit: full means still there. */
 export function Dots({ left, visits }: { left: number; visits: number }) {
-    return <span role="img" aria-label={`${left} of ${visits} visits left`} className="flex flex-wrap gap-1.5">{Array.from({ length: visits }, (_, i) => <span key={i} className={`size-5 rounded-full border-2 border-k ${i < left ? 'bg-k' : 'bg-white'}`} />)}</span>;
+    return <span role="img" aria-label={t`${left} of ${visits} visits left`} className="flex flex-wrap gap-1.5">{Array.from({ length: visits }, (_, i) => <span key={i} className={`size-5 rounded-full border-2 border-k ${i < left ? 'bg-k' : 'bg-white'}`} />)}</span>;
 }
 
 /** What the patient has to know before paying ahead. */
-export const Points = () => <ul className="grid gap-2.5">{packagePoints.map((p) => <li key={p.title} className="flex items-start gap-3"><Check aria-hidden className="mt-0.5 shrink-0 text-k" /><span><b>{p.title}.</b> {p.text}</span></li>)}</ul>;
+export const Points = () => <ul className="grid gap-2.5">{packagePoints.map((p) => <li key={p.title} className="flex items-start gap-3"><Check aria-hidden className="mt-0.5 shrink-0 text-k" /><span><b>{sayIt(p.title)}.</b> {sayIt(p.text)}</span></li>)}</ul>;
 
 /** In the file of a patient. */
 export function PatientPackages({ patient, name, mine, offers, maySell }: { patient: string; name: string; mine: PackageLine[]; offers: PackageOffer[]; maySell: boolean }) {
@@ -45,7 +46,7 @@ export function PatientPackages({ patient, name, mine, offers, maySell }: { pati
                     <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setOffer(null)}>Back</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={form.processing}>Make the bill</Button></div>
                 </form>
             )}
-            {mine.length > live.length && <p className="mt-3 text-mute">Before: {mine.filter((p) => !live.includes(p)).map((p) => `${p.name} (${packageStates[p.state].toLowerCase()}, ${day(p.bought)})`).join('; ')}</p>}
+            {mine.length > live.length && <p className="mt-3 text-mute">Before: {mine.filter((p) => !live.includes(p)).map((p) => `${p.name} (${sayIt(packageStates[p.state]).toLowerCase()}, ${day(p.bought)})`).join('; ')}</p>}
         </Card>
     );
 }

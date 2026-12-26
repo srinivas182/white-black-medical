@@ -1,3 +1,4 @@
+import { say, t } from './words';
 import data from '../home-care.json' with { type: 'json' };
 
 export type HomeTime = keyof typeof data.times;
@@ -20,7 +21,7 @@ export interface Tick { task: string; day: string; time: HomeTime; state: TickSt
 
 export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const listWords: Record<HomeList['state'], string> = { asked: 'Waits for a yes', on: 'Helps now', refused: 'Said no', stopped: 'Closed', ended: 'Over' };
-export const whenWords = (t: Pick<HomeTask, 'times' | 'days'>): string => `${t.times.map((x) => homeTimes[x]).join(', ')}. ${t.days.length ? t.days.map((d) => weekdays[d - 1]).join(', ') : 'Each day'}`;
+export const whenWords = (k: Pick<HomeTask, 'times' | 'days'>): string => `${k.times.map((x) => say(homeTimes[x])).join(', ')}. ${k.days.length ? k.days.map((d) => say(weekdays[d - 1]!)).join(', ') : t`Each day`}`;
 
 /** A tap on a phone without internet shows at once. What waits is laid over what the server knew. */
 export function withTicks(list: HomeList, waiting: Tick[]): HomeList {

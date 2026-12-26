@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import type { Api, ApiError, Message } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
@@ -57,7 +58,7 @@ function Photo({ line, open }: { line: RoomLine; open: () => Promise<{ picture: 
     const [shown, setShown] = useState<{ uri: string; ratio: number } | null>(null);
     const [busy, setBusy] = useState(false);
     const load = async () => { setBusy(true); try { const { picture } = await open(); Image.getSize(picture, (w, h) => setShown({ uri: picture, ratio: w / h }), () => setShown({ uri: picture, ratio: 1 })); } catch { /* The button stays, so the person can try again. */ } finally { setBusy(false); } };
-    return shown ? <Image source={{ uri: shown.uri }} accessibilityLabel={`Photo, ${line.time}`} style={{ width: 240, maxWidth: '100%', aspectRatio: shown.ratio, borderRadius: 14 }} resizeMode="contain" /> : <Button quiet busy={busy} label={`Photo of ${line.time}, open it`} onPress={() => void load()} />;
+    return shown ? <Image source={{ uri: shown.uri }} accessibilityLabel={t`Photo, ${line.time}`} style={{ width: 240, maxWidth: '100%', aspectRatio: shown.ratio, borderRadius: 14 }} resizeMode="contain" /> : <Button quiet busy={busy} label={t`Photo of ${line.time}, open it`} onPress={() => void load()} />;
 }
 
 /** Messages of one online visit. A photo is loaded only when somebody taps it: data costs money. */
@@ -66,8 +67,8 @@ export function RoomTalk({ lines, mayWrite, other, working, error, onSend, photo
     const key = useRef(newKey());
     const send = async () => { if (await onSend(words, key.current)) { setWords(''); key.current = newKey(); } };
     return (
-        <Card title="Messages and photos" note="They stay in the file.">
-            {lines.length === 0 && <T>{mayWrite ? `Write to ${other}.` : 'Nothing was written.'}</T>}
+        <Card title={t`Messages and photos`} note={t`They stay in the file.`}>
+            {lines.length === 0 && <T>{mayWrite ? t`Write to ${other}.` : t`Nothing was written.`}</T>}
             {lines.map((l) => (
                 <View key={l.id} style={{ alignSelf: l.mine ? 'flex-end' : 'flex-start', maxWidth: '88%', backgroundColor: l.mine ? areas.store.tint : '#f1f4fa', borderRadius: 18, padding: 12, gap: 6 }}>
                     {l.picture && <Photo line={l} open={() => photo(l.id)} />}
@@ -76,9 +77,9 @@ export function RoomTalk({ lines, mayWrite, other, working, error, onSend, photo
                 </View>
             ))}
             {mayWrite && <>
-                <Field label="Your message" value={words} onChangeText={setWords} multiline maxLength={2000} autoComplete="off" error={error} />
+                <Field label={t`Your message`} value={words} onChangeText={setWords} multiline maxLength={2000} autoComplete="off" error={error} />
                 {children}
-                <Button icon={Send} label="Send" busy={working} onPress={() => void send()} />
+                <Button icon={Send} label={t`Send`} busy={working} onPress={() => void send()} />
             </>}
         </Card>
     );

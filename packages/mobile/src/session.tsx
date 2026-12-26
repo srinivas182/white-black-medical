@@ -1,6 +1,7 @@
-import { ApiError, createApi, type Api, type Message, type StoreLinks } from '@bwm/api';
+import { speak, spoken } from '@bwm/domain/words';
+import { ApiError, createApi, type Api, type Message, type LanguageList, type StoreLinks } from '@bwm/api';
 import * as SecureStore from 'expo-secure-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
 /** The token stays in the safe of the phone. The browser preview has no safe, so there it is forgotten on reload. */
@@ -14,15 +15,20 @@ const safe = {
     },
 };
 
-interface Session { api: Api; state: 'opening' | 'out' | 'in'; signIn: (token: string) => Promise<void>; signOut: () => Promise<void>; /** Made-up people on another system. Null: this app was built without it. */ look: null | (() => Promise<void>); /** Somebody looks around now. */ looking: boolean; ended: Message | null; /** This app is too old. Where the new one is. */ old: StoreLinks | null }
+/** Where an app keeps the texts of a language, so it speaks it without internet too. */
+export interface WordShelf { read: () => { lang: string; texts: Record<string, string> } | null; write: (kept: { lang: string; texts: Record<string, string> } | null) => void }
+
+interface Session { api: Api; /** Null: this app speaks English only. */ words: null | { lang: string; list: LanguageList | null; ask: () => Promise<void>; choose: (lang: string) => Promise<void> }; state: 'opening' | 'out' | 'in'; signIn: (token: string, language?: string) => Promise<void>; signOut: () => Promise<void>; /** Made-up people on another system. Null: this app was built without it. */ look: null | (() => Promise<void>); /** Somebody looks around now. */ looking: boolean; ended: Message | null; /** This app is too old. Where the new one is. */ old: StoreLinks | null }
 const SessionContext = createContext<Session | null>(null);
 
-export function SessionProvider({ address, app, lookAddress, children }: { address: string; /** The system with made-up people. It is never the live one. */ lookAddress?: string; /** Name and version, such as patient/1.2.0. */ app: string; children: ReactNode }) {
+export function SessionProvider({ address, app, lookAddress, shelf, children }: { address: string; /** Only the app for patients has it. */ shelf?: WordShelf; /** The system with made-up people. It is never the live one. */ lookAddress?: string; /** Name and version, such as patient/1.2.0. */ app: string; children: ReactNode }) {
     const token = useRef<string | null>(null);
     const [state, setState] = useState<Session['state']>('opening');
     const [ended, setEnded] = useState<Message | null>(null);
     const [old, setOld] = useState<StoreLinks | null>(null);
     const [looking, setLooking] = useState(false);
+    const [lang, setLang] = useState(() => { const kept = shelf?.read(); if (kept) speak(kept.lang, kept.texts); return kept?.lang ?? 'en'; });
+    const [list, setList] = useState<LanguageList | null>(null);
     const api = useMemo(() => createApi({ address: looking && lookAddress ? lookAddress : address, app, token: () => token.current, onOld: setOld }), [address, app, looking, lookAddress]);
 
     useEffect(() => {
@@ -30,9 +36,32 @@ export function SessionProvider({ address, app, lookAddress, children }: { addre
     }, []);
 
     const keep = useCallback(async (next: string | null) => { token.current = next; await safe.write(next); setState(next ? 'in' : 'out'); }, []);
+    /** First the texts, then the change: without internet it stays as it was. */
+    const learn = useCallback(async (next: string) => {
+        const texts = next === 'en' ? {} : (await api.words(next)).texts;
+        speak(next, texts);
+        shelf?.write(next === 'en' ? null : { lang: next, texts });
+        setLang(next);
+    }, [api, shelf]);
+    // Texts that were checked since the last time. English after a language was taken back.
+    useEffect(() => {
+        if (!shelf || spoken() === 'en') return;
+        void learn(spoken()).catch((e: unknown) => { if (e instanceof ApiError && e.status === 404) void learn('en'); });
+    }, [learn, shelf]);
+    const words = useMemo(() => (!shelf ? null : {
+        lang, list,
+        ask: async () => { try { setList(await api.languages()); } catch (e) { if (!(e instanceof ApiError)) throw e; } },
+        choose: async (next: string) => { if (state === 'in') await api.chooseLanguage(next); await learn(next); },
+    }), [shelf, lang, list, api, state, learn]);
     const value = useMemo<Session>(() => ({
+        words,
         api, state, ended, old,
-        signIn: async (t) => { setEnded(null); await keep(t); },
+        signIn: async (t, speaks) => {
+            setEnded(null);
+            // The same language as on the website or the phone before.
+            if (shelf && speaks && speaks !== spoken()) await learn(speaks).catch(() => undefined);
+            await keep(t);
+        },
         signOut: async () => {
             // Without internet the phone still forgets the token. The server ends it later by itself.
             const call = api.signOut().catch((e: unknown) => { if (e instanceof ApiError && e.signedOut) setEnded(e.shown); });
@@ -47,9 +76,10 @@ export function SessionProvider({ address, app, lookAddress, children }: { addre
             // Not into the safe of the phone: after a restart the app is the real one again.
             token.current = made; setState('in');
         },
-    }), [api, state, ended, old, keep, looking, lookAddress, app]);
+    }), [api, words, state, ended, old, keep, looking, lookAddress, app]);
 
-    return <SessionContext value={value}>{children}</SessionContext>;
+    // Another language: every screen is drawn new, so no old word stays.
+    return <SessionContext value={value}><Fragment key={lang}>{children}</Fragment></SessionContext>;
 }
 
 export function useSession(): Session {

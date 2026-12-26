@@ -1,3 +1,4 @@
+import { sayFilled, t } from '@bwm/domain/words';
 import { areas, ink, status, touchTarget, type Area } from '@bwm/design';
 import type { Message } from '@bwm/api';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -36,7 +37,7 @@ export function Button({ label, about, onPress, icon: Icon, quiet, busy, area }:
     return (
         <Pressable accessibilityRole="button" accessibilityLabel={about ? `${label}: ${about}` : label} accessibilityState={{ disabled: !!busy, busy: !!busy }} disabled={busy} onPress={onPress} style={({ pressed }) => [box.button, quiet ? box.quiet : { backgroundColor: c.base }, (pressed || busy) && { opacity: 0.6 }]}>
             {Icon && <Icon size={21} color={colour} />}
-            <T look="head" style={{ color: colour, fontSize: 18, flexShrink: 1, textAlign: 'center' }}>{busy ? 'One moment' : label}</T>
+            <T look="head" style={{ color: colour, fontSize: 18, flexShrink: 1, textAlign: 'center' }}>{busy ? t`One moment` : label}</T>
         </Pressable>
     );
 }
@@ -46,7 +47,7 @@ export function Field({ label, error, big, ...rest }: TextInputProps & { label: 
         <View style={{ gap: 6 }}>
             <T look="strong">{label}</T>
             <TextInput accessibilityLabel={label} placeholderTextColor={ink.mute} {...rest} style={[box.input, big && { fontFamily: font.head, fontSize: 26, minHeight: 60 }, rest.multiline && { minHeight: 84, paddingVertical: 13, textAlignVertical: 'top' }, !!error && { borderColor: status.bad, borderWidth: 2 }]} />
-            {!!error && <View accessibilityRole="alert" style={box.row}><CircleAlert size={19} color={status.bad} /><T look="strong" style={{ color: status.bad, flex: 1 }}>{error}</T></View>}
+            {!!error && <View accessibilityRole="alert" style={box.row}><CircleAlert size={19} color={status.bad} /><T look="strong" style={{ color: status.bad, flex: 1 }}>{sayFilled(error)}</T></View>}
         </View>
     );
 }
@@ -57,7 +58,7 @@ export function Notice({ message }: { message: Message | null }) {
     return (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={[box.notice, { backgroundColor: look }]}>
             {message.kind === 'done' ? <DoneFlower /> : <View style={[box.icon, { width: 44, height: 44, backgroundColor: message.kind === 'stopped' ? status.warn : status.bad }]}>{message.kind === 'stopped' ? <Hand size={24} color={ink.text} /> : <CircleAlert size={24} color="#fff" />}</View>}
-            <View style={{ flex: 1 }}><T look="head">{message.title}</T><T>{message.text}</T></View>
+            <View style={{ flex: 1 }}><T look="head">{sayFilled(message.title)}</T><T>{sayFilled(message.text)}</T></View>
         </View>
     );
 }

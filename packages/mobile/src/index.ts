@@ -3,6 +3,7 @@ export * from './date';
 export * from './flower';
 export * from './frame';
 export * from './help';
+export * from './language';
 export * from './look';
 export * from './old';
 export * from './parts';

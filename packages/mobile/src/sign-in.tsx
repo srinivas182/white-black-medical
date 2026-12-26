@@ -1,9 +1,11 @@
+import { t } from '@bwm/domain/words';
 import { ApiError, type Message } from '@bwm/api';
 import { Eye, KeyRound, MessageSquareText, Smartphone, type LucideIcon } from './icons';
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Field, IconBox, Notice, Panel, T } from './parts';
+import { LanguageChoice } from './language';
 import { useSession } from './session';
 
 /** The frame before somebody is inside. */
@@ -22,7 +24,7 @@ export function Door({ icon, title, text, message, children }: { icon: LucideIco
 
 /** Phone number, then the code. The same for all apps. */
 export function SignIn({ welcome }: { welcome: string }) {
-    const { api, signIn, ended, look } = useSession();
+    const { api, signIn, ended, look, words } = useSession();
     const [phone, setPhone] = useState('');
     const [code, setCode] = useState('');
     const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null } | null>(null);
@@ -37,27 +39,28 @@ export function SignIn({ welcome }: { welcome: string }) {
             if (Object.keys(e.fields).length) setErrors(e.fields); else setMessage(e.shown);
         } finally { setBusy(false); }
     };
-    const send = () => step(async () => { setSent(await api.sendCode(phone)); setCode(''); });
-    const check = () => step(async () => { const { token } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview'); await signIn(token); });
+    const send = () => step(async () => { setSent(await api.sendCode(phone, words?.lang)); setCode(''); });
+    const check = () => step(async () => { const { token, language } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview', words && words.lang !== 'en' ? words.lang : undefined); await signIn(token, language); });
 
     if (!sent) {
         return (
-            <Door icon={Smartphone} title={welcome} text="Type your phone number. We send you a code. No password to remember." message={message}>
-                <Field big label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
-                <Button label="Send me a code" onPress={send} busy={busy} />
-                {look && <Button quiet icon={Eye} label="Look around with made-up people" onPress={() => step(look)} busy={busy} />}
-                <T look="mute">This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.</T>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{([['/privacy', 'Privacy'], ['/support', 'Support']] as const).map(([to, name]) => <Pressable key={to} accessibilityRole="link" accessibilityLabel={name} onPress={() => void Linking.openURL(api.page(to))} style={{ minHeight: 46, minWidth: 90, justifyContent: 'center' }}><T look="strong" style={{ textDecorationLine: 'underline' }}>{name}</T></Pressable>)}</View>
+            <Door icon={Smartphone} title={welcome} text={t`Type your phone number. We send you a code. No password to remember.`} message={message}>
+                <LanguageChoice />
+                <Field big label={t`Phone number`} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
+                <Button label={t`Send me a code`} onPress={send} busy={busy} />
+                {look && <Button quiet icon={Eye} label={t`Look around with made-up people`} onPress={() => step(look)} busy={busy} />}
+                <T look="mute">{t`This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.`}</T>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{([['/privacy', t`Privacy`], ['/support', t`Support`]] as const).map(([to, name]) => <Pressable key={to} accessibilityRole="link" accessibilityLabel={name} onPress={() => void Linking.openURL(api.page(to))} style={{ minHeight: 46, minWidth: 90, justifyContent: 'center' }}><T look="strong" style={{ textDecorationLine: 'underline' }}>{name}</T></Pressable>)}</View>
             </Door>
         );
     }
     return (
-        <Door icon={MessageSquareText} title="Type the code" text={`We sent 6 numbers to ${sent.sentTo}. They work for ${sent.minutes} minutes.`} message={message}>
-            {sent.testCode && <View style={{ backgroundColor: '#fff1cf', borderRadius: 18, padding: 14 }}><T>Test system, no message is sent. Your code is <T look="head" testID="code">{sent.testCode}</T></T></View>}
-            <Field big label="Code" value={code} onChangeText={(t) => setCode(t.replace(/\D/g, ''))} error={errors.code} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" onSubmitEditing={check} />
-            <Button icon={KeyRound} label="Sign in" onPress={check} busy={busy} />
-            <Button quiet label="Another number or a new code" onPress={() => { setSent(null); setMessage(null); setErrors({}); }} />
-            <T look="mute">Never tell this code to anyone. We will not call you to ask for it.</T>
+        <Door icon={MessageSquareText} title={t`Type the code`} text={t`We sent 6 numbers to ${sent.sentTo}. They work for ${sent.minutes} minutes.`} message={message}>
+            {sent.testCode && <View style={{ backgroundColor: '#fff1cf', borderRadius: 18, padding: 14 }}><T>{t`Test system, no message is sent. Your code is`}{' '}<T look="head" testID="code">{sent.testCode}</T></T></View>}
+            <Field big label={t`Code`} value={code} onChangeText={(t) => setCode(t.replace(/\D/g, ''))} error={errors.code} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" onSubmitEditing={check} />
+            <Button icon={KeyRound} label={t`Sign in`} onPress={check} busy={busy} />
+            <Button quiet label={t`Another number or a new code`} onPress={() => { setSent(null); setMessage(null); setErrors({}); }} />
+            <T look="mute">{t`Never tell this code to anyone. We will not call you to ask for it.`}</T>
         </Door>
     );
 }

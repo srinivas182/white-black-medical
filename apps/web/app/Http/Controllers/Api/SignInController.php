@@ -11,6 +11,7 @@ use App\Identity\Phone;
 use App\Identity\SignInCodes;
 use App\Privacy\AccountEvents;
 use App\Refusal;
+use App\Words\Languages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,7 +24,7 @@ final class SignInController extends Controller
     {
         $phone = $this->phone($request);
 
-        return response()->json(['sentTo' => $phone->masked(), 'minutes' => SignInCodes::MINUTES, 'testCode' => $codes->send($phone)]);
+        return response()->json(['sentTo' => $phone->masked(), 'minutes' => SignInCodes::MINUTES, 'testCode' => $codes->send($phone, $this->language($request))]);
     }
 
     public function check(Request $request, SignInCodes $codes, AccountEvents $events): JsonResponse
@@ -38,9 +39,11 @@ final class SignInController extends Controller
         $account = Account::forPhone($phone);
         $account->verified_at ?? $account->update(['verified_at' => now()]);
 
+        $lang = $this->language($request);
+        $lang === null || $account->forceFill(['language' => $lang === 'en' ? null : $lang])->save();
         $events->add($account, 'sign_in', ['where' => $data['device']]);
 
-        return response()->json(['token' => $account->createToken($data['device'], ['app'], now()->addDays(AppToken::DAYS))->plainTextToken]);
+        return response()->json(['token' => $account->createToken($data['device'], ['app'], now()->addDays(AppToken::DAYS))->plainTextToken, 'language' => app(Languages::class)->of($account)]);
     }
 
     public function signOut(Request $request): Response
@@ -48,6 +51,14 @@ final class SignInController extends Controller
         $this->account($request)->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /** Chosen in the app before the sign-in. Older apps say nothing. */
+    private function language(Request $request): ?string
+    {
+        $lang = $request->input('language');
+
+        return is_string($lang) && ($lang === 'en' || app(Languages::class)->mayChoose($lang)) ? $lang : null;
     }
 
     private function phone(Request $request): Phone
