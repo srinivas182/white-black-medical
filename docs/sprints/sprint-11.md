@@ -39,6 +39,8 @@ Started 26 December 2026. Five parts, each its own pull request.
 
 **Limits:** no notifications in the delivery app. No number on the icon. A notification that arrived and was swiped away counts as arrived. A backup that is put back could bring an erased account back. People who share one number are erased together. Vendors, crews and HQ have to stop their own access first.
 
+**Found by our own checks, and put right:** a doctor who finished a visit early was shown as "free now", but the diary was still taken and the patient got a no. The doctor is shown again when that time is over. The speed check measures a slow page twice, because the shared computer at GitHub has hiccups.
+
 **Not proven:** **no real phone has ever got a notification from us**, only a made-up service and an address of a browser. No app was built for a store, none was sent, no store has looked at it. The colours of the icons were not seen on a phone. No patient has used it.
 
 ## The law, for part 1

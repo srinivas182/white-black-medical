@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { usable } from './checks';
-import { appCode, codeOf, number, paper } from './people';
+import { appCode, codeOf, freeNow, number, paper } from './people';
 
 /** Inside the apps the page itself scrolls in a box, so a tall screen shows all of it. */
 async function shot(page: Page, name: string) {
@@ -905,6 +905,7 @@ test('both apps: a doctor is available now, a patient goes in, and buys visits a
     const [owner, phone] = [number(), number()];
     const centre = `Now ${owner.slice(4)}`;
     execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--online', '--ahead', `--call=${phone}`]);
+    freeNow(centre);
     const desk = await (await browser.newContext({ ...test.info().project.use })).newPage();
     await desk.goto('http://localhost:8092');
     await signIn(desk, owner);

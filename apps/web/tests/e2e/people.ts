@@ -89,3 +89,6 @@ export function paper(path: string) {
         imagecopyresampled($p, $words, 0, 0, 0, 0, 1800, 2400, 360, 480); imagejpeg($p, $argv[1], 88);`, path]);
     return path;
 }
+
+/** The demo has visits at fixed times of the day. Whoever tests "available now" needs a diary that is free now, at any hour. */
+export const freeNow = (centre: string) => execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::query()->where('name', '${centre}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => App\\Diary\\Visit::query()->where('starts_at', '<', now()->addMinutes(45))->where('ends_at', '>', now())->update(['state' => 'cancelled']));`]);
