@@ -74,7 +74,7 @@ export default function FinanceCheck({ check: c, ...frame }: CentreFrame & { che
                 { area: 'support', icon: CalendarCheck, value: `${Math.min(c.exact.inRow, c.exact.goal)} of ${c.exact.goal}`, label: 'Days with exact cash', note: 'One after the other' },
             ]} />
             <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1.6fr_1fr]">
-                <Card title="What we looked at" note="Open ones first need you, not the program"><ul className="grid gap-2.5">{c.parts.map((p) => <Part key={`${c.month}${p.key}`} part={p} month={c.month} />)}</ul></Card>
+                <Card title="What we looked at" note="Tap a part to see what is in it"><ul className="grid gap-2.5">{c.parts.map((p) => <Part key={`${c.month}${p.key}`} part={p} month={c.month} />)}</ul></Card>
                 <div className="grid gap-4">
                     <Card title="Exact cash" note="Every drawer had what should be in it"><ExactRow exact={c.exact} /></Card>
                     {used.length > 0 && <ChartCard title="Written down and seen" note="Cash is seen when the drawer is finished" first="Way" labels={used.map((w) => w.name)} series={series} format={rand}><ColumnChart label="Money seen and not seen yet per way" labels={used.map((w) => w.name.replace('Bank transfer', 'Transfer').replace('Medical aid', 'Aid'))} series={series} format={rand} /></ChartCard>}

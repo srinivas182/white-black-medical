@@ -80,7 +80,7 @@ test('HQ finance sees what is open, late or paid twice', async ({ page }) => {
     await menu(page, 'Invoices');
     await page.getByRole('button', { name: 'Money check' }).click();
     await expect(page.getByRole('heading', { name: 'For the tax report' })).toBeVisible();
-    await expect(page.getByText('The sums are right')).toBeVisible();
+    await expect(page.getByText('Numbers without holes, lines that add up')).toBeVisible();
     await looksRight(page, 'hq-money-check');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'As a file' }).click()]);
     expect(file.suggestedFilename()).toContain('hq-invoices');

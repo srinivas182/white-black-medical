@@ -123,7 +123,7 @@ final readonly class HqMoney
         $first = $today->copy()->startOfMonth()->toDateString();
         $rows = DB::select("select c.id, c.name from centre_accounts a join centres c on c.id = a.for_centre_id where c.status = 'active' and c.practice_of is null and a.billed_from <= ? and not exists (select 1 from hq_invoices i where i.for_centre_id = c.id and i.month = ? and i.corrects_id is null and not exists (select 1 from hq_invoices n where n.corrects_id = i.id)) order by c.name", [$first, $first]);
 
-        return $this->part('billed', 'Every centre has its invoice', 'Centres that pay, without an invoice for this month', $this->each($rows, fn (stdClass $c): array => $this->row($c->id, (string) $c->name, 'No invoice for '.$today->format('F').'.', 0, 'Tap "Make invoices now". Is something missing, such as the beds? It says so.', "/hq/centres/{$c->id}")));
+        return $this->part('billed', 'Invoices of this month', 'Every centre that pays has one', $this->each($rows, fn (stdClass $c): array => $this->row($c->id, (string) $c->name, 'No invoice for '.$today->format('F').'.', 0, 'Tap "Make invoices now". Is something missing, such as the beds? It says so.', "/hq/centres/{$c->id}")));
     }
 
     /** @return array<string, mixed> */
@@ -131,7 +131,7 @@ final readonly class HqMoney
     {
         $rows = DB::select('select x.id, x.number, x.open, c.name from (select i.id, i.number, i.for_centre_id, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join centres c on c.id = x.for_centre_id where x.open < 0 order by x.number');
 
-        return $this->part('back', 'Nobody waits for money from us', 'Paid more than the invoice, or paid and then taken back', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'We hold money that is not ours.', (int) $i->open, 'Send it back at the bank, then write it down on the invoice.', "/hq/invoices/{$i->id}")));
+        return $this->part('back', 'Money to give back', 'Paid more than the invoice, or paid and then taken back', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'We hold money that is not ours.', (int) $i->open, 'Send it back at the bank, then write it down on the invoice.', "/hq/invoices/{$i->id}")));
     }
 
     /** @return array<string, mixed> */
@@ -142,7 +142,7 @@ final readonly class HqMoney
             and exists (select 1 from hq_invoice_payments o where o.invoice_id = p.invoice_id and o.amount_cents = p.amount_cents and (o.created_at, o.id) < (p.created_at, p.id) and p.day - o.day between -'.self::TWICE_DAYS.' and '.self::TWICE_DAYS.' and not exists (select 1 from hq_invoice_payments u where u.undoes_id = o.id))
             order by p.day desc limit 200');
 
-        return $this->part('twice', 'No payment is written down twice', 'The same amount on the same invoice within '.self::TWICE_DAYS.' days', $this->each($rows, fn (stdClass $p): array => $this->row($p->id, "{$p->name}, invoice {$p->number}", "Written down by {$p->written_by}.", (int) $p->amount_cents, 'Look at our bank statement. Is it there once? Undo one.', "/hq/invoices/{$p->invoice}")));
+        return $this->part('twice', 'Written down twice', 'The same amount on the same invoice within '.self::TWICE_DAYS.' days', $this->each($rows, fn (stdClass $p): array => $this->row($p->id, "{$p->name}, invoice {$p->number}", "Written down by {$p->written_by}.", (int) $p->amount_cents, 'Look at our bank statement. Is it there once? Undo one.', "/hq/invoices/{$p->invoice}")));
     }
 
     /** @return array<string, mixed> */
@@ -150,7 +150,7 @@ final readonly class HqMoney
     {
         $rows = DB::select('select x.id, x.number, x.due_day, x.open, c.name from (select i.*, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join centres c on c.id = x.for_centre_id where x.open > 0 and x.due_day < ? order by x.due_day, x.number', [$today->toDateString()]);
 
-        return $this->part('late', 'No invoice is late', 'Add-ons close after a warning. Patient files never do', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'To pay until '.Carbon::parse($i->due_day)->format('j M').'.', (int) $i->open, 'Call them. You can give more time on the page of the centre.', "/hq/invoices/{$i->id}")));
+        return $this->part('late', 'Late invoices', 'Add-ons close after a warning. Patient files never do', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'To pay until '.Carbon::parse($i->due_day)->format('j M').'.', (int) $i->open, 'Call them. You can give more time on the page of the centre.', "/hq/invoices/{$i->id}")));
     }
 
     /** @return array<string, mixed> */
@@ -170,7 +170,7 @@ final readonly class HqMoney
             abs($i->total_cents) === $lines || $rows[] = $this->row($i->id, "Invoice {$i->number} is not the sum of its lines", 'A program made this mistake.', $i->total_cents, 'Call the developers.', "/hq/invoices/{$i->id}");
         }
 
-        return $this->part('sums', 'The sums are right', 'Numbers without holes, lines that add up', $rows);
+        return $this->part('sums', 'The sums', 'Numbers without holes, lines that add up', $rows);
     }
 
     /** @param  list<array<string, mixed>>  $rows
