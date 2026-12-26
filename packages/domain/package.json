@@ -34,6 +34,7 @@
     "./people-work": "./src/people-work.ts",
     "./shelf": "./src/shelf.ts",
     "./launch": "./src/launch.ts",
+    "./training": "./src/training.ts",
     "./protection": "./src/protection.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

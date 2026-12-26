@@ -219,6 +219,11 @@
       "words": "One page for the pathologist: usual results of one test signed together, everything else one by one, words for the doctor, and an alarm when nobody confirms a result that cannot wait.",
       "back": "The page is closed, and a test does not wait for a pathologist any more: a second person releases it as before. Signatures and words stay.",
       "law": "A pathologist has read the page and the reasons for signing one by one. The laboratory has written down which tests may be signed together."
+    },
+    {
+      "key": "first-weeks", "title": "First weeks", "since": "2027.6", "care": false, "where": "/centre/help", "for": "all",
+      "words": "My day shows when somebody comes to train you. In the first month it asks how the day went. Help shows what we repaired because somebody told us.",
+      "back": "My day does not ask any more. Trainings that are planned still take place, and Help goes on as before."
     }
   ]
 }

@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Booking\BookingWatch;
 use App\Centres\Centre;
+use App\FirstWeeks\FirstWeeks;
 use App\Moving\ImportBook;
 use App\Start\StartGuide;
 use App\Start\StartRules;
@@ -32,6 +33,7 @@ final class WatchStarts extends Command
                         app(StartGuide::class)->look($centre);
                         app(BookingWatch::class)->look($centre);
                     });
+                    app(FirstWeeks::class)->look($centre, $context);
                     $seen++;
                 }
             } catch (Throwable $e) {
@@ -40,6 +42,7 @@ final class WatchStarts extends Command
             }
         }
 
+        app(FirstWeeks::class)->forget();
         $this->components->info("{$seen} new centres, {$gone} old lists thrown away.");
 
         return self::SUCCESS;

@@ -1,0 +1,29 @@
+{
+  "about": "First weeks of a new centre: what a trainer shows, how long we ask about the day, and how fast a fix has to be. Own choice, not a rule of somebody else.",
+  "askDays": 30,
+  "askFrom": "14:00",
+  "newDays": 60,
+  "longest": 480,
+  "kinds": { "site": "At the centre", "video": "By video call", "phone": "By phone" },
+  "answers": { "alone": "I can do it alone", "partly": "Partly", "no": "I need more help" },
+  "moods": { "good": "Good", "ok": "So-so", "bad": "Bad" },
+  "results": { "alone": "They do it alone", "again": "Show it again", "left": "Not done" },
+  "topics": [
+    { "key": "safe", "title": "Signing in and keeping things private", "who": "Everybody", "minutes": 20, "area": "money", "show": ["Each person signs in with the own phone, never with the code of a colleague", "Lock the screen when you leave it", "Who can read what, and that each look is written down", "What to do when a paper or a message reaches a stranger"], "try": ["Everybody signs in and out once", "Somebody finds the page for a report"] },
+    { "key": "desk", "title": "Reception: register, book, arrived", "who": "Reception", "minutes": 60, "area": "centres", "show": ["Search first, then register, so nobody has two files", "Book, move and cancel a visit", "Say that somebody has arrived", "What to do when somebody cannot wait"], "try": ["Each person registers and books two made-up patients", "Move one visit, cancel one"] },
+    { "key": "nurse", "title": "Nurse: queue and measuring", "who": "Nurses", "minutes": 45, "area": "store", "show": ["Take the next person from the queue", "Type blood pressure, pulse and temperature", "Correct a number that was typed wrong", "What the colours mean, and what they do not mean"], "try": ["Each nurse measures one made-up patient", "Correct one wrong number"] },
+    { "key": "doctor", "title": "Doctor: story, note, prescription", "who": "Doctors", "minutes": 60, "area": "control", "show": ["Read the story of a patient", "Write and sign a note, and add to it later", "Write a prescription", "Set up own short texts, so the second note takes half the time"], "try": ["Each doctor signs one note and one prescription", "Each doctor saves one own text"] },
+    { "key": "money", "title": "Bills, payments and cash-up", "who": "Desk and owner", "minutes": 45, "area": "day", "show": ["Make a bill from a visit", "Take cash, card and a part of the amount", "Give money back, with a reason", "Count the drawer in the evening"], "try": ["Bill and pay for one made-up patient", "Close the drawer once"] },
+    { "key": "owner", "title": "Owner: team, prices, reports", "who": "Owner and manager", "minutes": 45, "area": "setup", "show": ["Invite somebody, and end the access of somebody who leaves", "Change a price from a day on", "Read My day and the reports", "Where the bank details and the logo go"], "try": ["Invite one person", "Change one price"] },
+    { "key": "offline", "title": "No power or no internet", "who": "Everybody", "minutes": 20, "area": "support", "show": ["Print the day list each evening", "The page of the desk that works without internet", "Write on paper, and type it later with the right time"], "try": ["Switch the internet off for five minutes and book somebody in"] }
+  ],
+  "fixes": {
+    "kinds": { "fault": "Something is broken", "slow": "It takes too long or is hard to find", "idea": "An idea" },
+    "harms": {
+      "stops": { "title": "Stops the work", "hours": 8 },
+      "slows": { "title": "Slows the work", "hours": 72 },
+      "small": { "title": "Small", "hours": null }
+    },
+    "shownDays": 60
+  }
+}

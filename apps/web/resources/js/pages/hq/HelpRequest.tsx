@@ -1,6 +1,9 @@
 import { waited, type HelpThread } from '@bwm/domain/help';
+import { fixStates, type Fix } from '@bwm/domain/training';
 import { router, useForm } from '@inertiajs/react';
-import { Check, Eye, Send } from 'lucide-react';
+import { Check, Eye, Hammer, Send } from 'lucide-react';
+import { useState } from 'react';
+import { FixFields, type FixAbout } from '@/kit/fixes';
 import { HelpPill, Words } from '@/kit/help';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { hourWords, LookPill, type LookLine } from '@/kit/support';
@@ -24,7 +27,22 @@ function AskLook({ id, areas, hours }: { id: string; areas: Record<string, strin
     );
 }
 
-export default function HelpRequest({ request: r, areas, hours, ...frame }: HqFrame & { request: Full; areas: Record<string, string>; hours: number[] }) {
+/** One question, one line on the list. The same thing asked twice goes to the same line. */
+function ToFix({ id, fixes }: { id: string; fixes: { id: string; title: string }[] }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm<FixAbout & { fix: string; key: string }>({ fix: '', title: '', kind: '', harm: '', key: crypto.randomUUID() });
+    if (!open) return <Button quiet icon={Hammer} className="w-full" onClick={() => setOpen(true)}>Put it on the list</Button>;
+    return (
+        <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/hq/help/${id}/fix`, { preserveScroll: true }); }}>
+            {fixes.length > 0 && <Field label="Is it there already?" htmlFor="x-old" error={form.errors.fix}><select id="x-old" value={form.data.fix} onChange={(e) => { form.setData('fix', e.target.value); form.clearErrors(); }}><option value="">No, it is new</option>{fixes.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}</select></Field>}
+            {form.data.fix === '' && <FixFields data={form.data} errors={form.errors} set={(about) => { form.setData((d) => ({ ...d, ...about })); form.clearErrors(); }} />}
+            <p className="text-mute">The person gets a message now that it is on the list, and one when it is finished.</p>
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setOpen(false)}>Back</Button><Button type="submit" className="flex-1" disabled={form.processing}>Put it there</Button></div>
+        </form>
+    );
+}
+
+export default function HelpRequest({ request: r, areas, hours, fix, fixes, ...frame }: HqFrame & { fix: Fix | null; fixes: { id: string; title: string }[]; request: Full; areas: Record<string, string>; hours: number[] }) {
     const form = useForm({ words: '', done: false });
     const send = (done: boolean) => { form.transform((d) => ({ ...d, done })); form.post(`/hq/help/${r.id}/answer`); };
     const busy = r.looks.some((l) => l.state === 'asked' || l.state === 'open');
@@ -42,6 +60,7 @@ export default function HelpRequest({ request: r, areas, hours, ...frame }: HqFr
                 </Card>
                 <div className="grid min-w-0 gap-4">
                     <Card title="Who asks"><dl className="grid gap-2">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl></Card>
+                    <Card title="Something to repair?" note={fix ? undefined : 'Then everybody who asked hears when it is finished'}>{fix ? <div className="grid gap-2.5"><p><b>{fix.title}</b><span className="block text-mute">{fixStates[fix.state]}. {fix.asked} {fix.asked === 1 ? 'person' : 'people'} asked</span></p><Button quiet icon={Hammer} onClick={() => router.visit('/hq/fixes')}>Open the list</Button></div> : <ToFix id={r.id} fixes={fixes} />}</Card>
                     {r.centreId && (
                         <Card title="Look into the centre" note="Only after a yes of the centre, and only for reading">
                             <ul className="grid gap-3 not-empty:mb-4">{r.looks.map((l) => (

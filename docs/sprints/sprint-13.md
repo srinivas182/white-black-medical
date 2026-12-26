@@ -5,8 +5,8 @@ Started 26 December 2026. Five parts, each its own pull request. **Nothing is li
 | Part | What | State |
 |---|---|---|
 | 1 | App release: website first, phone apps later, help inside the apps, watch the first bookings | **Done on our side. No app is in a store, no hosting, no real booking** |
-| 2 | The first 10 centres: training on site, daily fixes, list of feedback (role 4) | Next |
-| 3 | The first vendors and branches (roles 6 and 7) | |
+| 2 | The first 10 centres: training on site, daily fixes, list of feedback (role 4) | **Done on our side. No centre has been trained, there are no real centres** |
+| 3 | The first vendors and branches (roles 6 and 7) | Next |
 | 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | |
 | 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | |
 
@@ -71,3 +71,61 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 1
 Hosting account. Expo, Apple and Google accounts in the name of the joint venture. SMS and WhatsApp service. Lawyer (contract, privacy page). Doctor. Outside security test. Pilot centre. **A second super admin**: one person cannot open a door.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where people tell us something | **One place: Help, as before.** HQ puts the same questions on one line of the list | A second page for ideas: people do not know which one to take |
+| Who hears that it is repaired | Everybody who asked, by message, once. By itself | HQ writes to each one, and forgets some |
+| "We will not do it" | Also told, with the reason | Silence |
+| How fast | Stops the work: 8 hours. Slows the work: 3 days. Small: no promise. **Our own aim, no contract** | |
+| What a trainer has in the hand | A sheet on the phone: 7 topics, what to show, what to let them try | A handbook |
+| How we know that it was enough | Three signs: the trainer says it for each topic, each person says it after the training, and we count who has practised | A signature on a list of people who came |
+| Asking the team | One tap a day, only in the first 30 days, from 14:00 on. **HQ sees how many, not who** | A long form after a month |
+| Bad day | The person can write at once what went wrong. Then we know the name, because the person wants an answer | |
+| Two trainings at the same time | Not possible for one trainer | A warning |
+| Names of people who came | **Not kept.** Only how many | A list: HQ does not need it |
+| Switch | `first-weeks`, for what the centre sees. HQ plans also without it | |
+
+## Part 2 in short
+**HQ, Training** (super admin, onboarding and training): new centres with what is missing, plan, move, call off, the sheet, how the days went, topics that have to be shown again.
+**HQ, Fixes** (super admin, support, onboarding and training): one line for each thing, how many people and centres asked, what is late, how long a repair takes, finish and tell everybody, "it came back".
+**HQ, Help:** "Put it on the list" beside each question.
+**Centre, My day:** who comes when, "Can you work alone now?", "How did today go?". **Centre, Help:** "You told us, we repaired it".
+
+**Database, only added:** `trainings`, `training_answers`, `day_moods`, `day_mood_marks`, `fixes`, `help_requests.fix_id`, two numbers in `centre_starts`. **API:** nothing new. **Messages:** three new ones (planned, moved, called off). **Demo:** `demo:first-weeks`.
+
+**Limits:** website only, not in the care app. No reminder on the day before. No calendar file. A trainer can be planned on a day off, because HQ has no days off in the system. No certificate. In a centre with one or two people the number tells who it was. The numbers of the team and of practice are up to one hour old. The words on the list are written by a person, and nobody checks them before centres read them. HQ English only.
+
+**Not proven:** **nobody has been trained with these sheets.** The times for each topic are our guess. The limits for "needs you" are our guess.
+
+## How the first 10 centres go, for HQ
+1. One week before: setup guide to the end, everybody has practised once.
+2. Day before: print the day list, book half as many patients.
+3. First day: the trainer is there from the first patient to the cash-up. Second day too.
+4. Each evening: look at Training and Fixes. Call where a day was bad.
+5. After one week: a short one by video for topics that have to be shown again.
+6. Next centre only when the last one had a quiet week. **Ten centres need about ten weeks of one trainer (our estimate).**
+
+## The law and the rules, for part 2
+Read on 26 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Who handles data for a centre keeps it secret, and only does what the centre knows and allows (POPIA, section 20) | [Linklaters](https://www.linklaters.com/insights/data-protected/data-protected---south-africa), [Acts Online](https://www.acts.co.za/protection-of-personal-information-/20__information_processed_by_o) | A trainer sees no patients in our pages, and trains with made-up ones. **A trainer in the room can see a real screen: the contract has to say something about it** |
+| Staff who work with personal data need training. We found no hours in the law | [Michalsons](https://www.michalsons.com/focus-areas/privacy-and-data-protection/popi-act-training-or-elearning) | The first topic of each training is about privacy |
+
+## Leaders, part 2
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [KLAS Arch Collaborative](https://klasresearch.com/archcollaborative/report/clinician-training/303), research in many countries | 5 to 8 hours at the beginning, 3 to 5 hours each year after | All our topics together take about 5 hours. **At the lower end** |
+| [GoodX](https://goodx.co.za/blog/electronic-medical-records-software-training-south-africa/), South Africa | Training for practices, short courses online, a learning centre | **Far ahead: real courses, real trainers.** We found nothing public about measuring if people can work alone |
+| [Healthbridge](https://healthbridge.co.za/), South Africa | Consultants in the regions help to begin | **Far ahead: people on the ground** |
+| [Canny](https://canny.io/blog/?p=1573) | Same wishes put together, people hear when it is ready | Same idea. Ours sits inside Help, so nobody needs another place |
+
+**Our score, own judgement, minimum 9:** one place to ask and everybody hears the end 9.5, sheet for the trainer 9, knowing who needs help 9, privacy of the answers 9, look 9. **Below our minimum:** real trainings **0**, trainers **0**, courses with films **0**, in the care app **0**, in other languages **0**.
+
+## What we need from others, for part 2
+One or two trainers. Dates of the pilot centre. An hour with a receptionist, a nurse and a doctor to read the sheets. A yes to our repair times: 8 hours only works when somebody is there in the evening and at weekends.

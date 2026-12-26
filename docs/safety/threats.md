@@ -537,3 +537,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 523 | Counting becomes watching people | Only numbers per centre and day. The mark against counting twice is scrambled and ends after a day | Built, tested |
 | 524 | A false app with our name | The page says: only from the stores, never a file | Built. **Nobody searches the stores for copies yet** |
 | 525 | A bad version of an app is on many phones | Steps of the stores, and "too old" in HQ | Written down. **Not tried with a real store** |
+| 526 | HQ learns who is unhappy, and the owner hears it | Only how many. The mark against answering twice is scrambled, and for days it is gone after two days | Built, tested. **In a very small centre the number says who it was** |
+| 527 | A training shows real patients to a trainer | The sheet says: practise with made-up patients | **Partly: nobody can stop a trainer from looking at a screen** |
+| 528 | People work with patients before they can | "No training yet", "few have practised" and "need more help" stand on top at HQ | Built, tested. **It is a warning, not a lock** |
+| 529 | A repair is promised and forgotten | Late ones have a number in the menu | Built, tested. **No message goes out at night** |
+| 530 | Words on the list tell other centres something about one centre | The form says "no names" | **Partly: a person writes it, nobody checks it** |
+| 531 | A danger for patients is put on the list as "small" | Help and Safety stay apart: a danger is written under Safety | **Partly: HQ has to see the difference** |
+| 532 | Finishing one line sends hundreds of messages by mistake | The form says how many people get it before the tap | Built, tested. **A message cannot be taken back** |

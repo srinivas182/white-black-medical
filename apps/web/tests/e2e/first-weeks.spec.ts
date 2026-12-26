@@ -1,0 +1,123 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+
+const artisan = (...words: string[]) => execFileSync('php', ['artisan', ...words]);
+/** Two days from now, as people in South Africa count. */
+const soon = () => new Date(Date.now() + 2 * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+
+test('HQ plans a training, the centre sees it, the trainer writes down how it went, and the team answers', async ({ page, browser }) => {
+    test.setTimeout(240_000);
+    const [trainer, owner, fresh] = [number(), number(), number()];
+    const [ready, empty] = [`Marula Clinic ${owner.slice(5)}`, `Acacia Clinic ${fresh.slice(5)}`];
+    const who = `Naledi ${trainer.slice(5)}`;
+    artisan('hq:add', trainer, who, 'hq-onboarding-and-training');
+    artisan('demo:centre', owner, ready);
+    artisan('demo:centre', fresh, empty);
+    artisan('demo:first-weeks', owner, trainer, '--over');
+    artisan('demo:first-weeks', fresh, trainer, '--bad');
+    await signIn(page, trainer);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await menu(page, 'Training');
+    await expect(page.getByRole('heading', { name: 'How the days went' })).toBeVisible();
+    await looksRight(page, 'training');
+    const more = page.getByRole('button', { name: /^Show \d+ more$/ });
+    if (await more.isVisible()) await more.click();
+    await page.getByRole('button', { name: 'Plan a training', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Plan it' }).click();
+    await expect(page.getByText('Choose a centre.')).toBeVisible();
+    await page.getByLabel('Centre', { exact: true }).selectOption({ label: empty });
+    await page.getByLabel('Who trains').selectOption({ label: who });
+    for (const topic of ['Signing in and keeping things private', 'Reception: register, book, arrived']) await page.getByRole('button', { name: topic }).click();
+    await expect(page.getByLabel(/^Minutes/)).toHaveValue('90');
+    await page.getByLabel('Day', { exact: true }).fill(soon());
+    await page.getByLabel('From', { exact: true }).fill('07:00');
+    await looksRight(page, 'training-plan');
+    await page.getByRole('button', { name: 'Plan it' }).click();
+    await expect(done(page)).toContainText('The training is planned');
+
+    // The one that is over: tap how each topic went.
+    await page.getByRole('button', { name: `Write down: training at ${ready}` }).click();
+    await expect(page.getByRole('heading', { name: 'Finish the training' })).toBeVisible();
+    await page.getByRole('button', { name: 'Finish', exact: true }).click();
+    await expect(page.getByText('How many came?')).toBeVisible();
+    await page.getByRole('button', { name: 'Nurse: queue and measuring: They do it alone' }).click();
+    await page.getByRole('button', { name: 'Doctor: story, note, prescription: Show it again' }).click();
+    await page.getByLabel('How many people came?').fill('4');
+    await looksRight(page, 'training-sheet');
+    await page.getByRole('button', { name: 'Finish', exact: true }).click();
+    await expect(done(page)).toContainText('Written down');
+
+    const centre = await someone(browser);
+    await signIn(centre, owner);
+    const enter = () => centre.getByRole('button', { name: new RegExp(ready) }).click();
+    await enter();
+    await setUpSecondStep(centre);
+    await enter();
+    await expect(centre.getByRole('heading', { name: /^Training on / })).toBeVisible();
+    await looksRight(centre, 'first-weeks');
+    await centre.getByRole('button', { name: 'I can do it alone' }).click();
+    await expect(done(centre)).toContainText('Thank you');
+    await expect(centre.getByRole('heading', { name: 'Can you work alone now?' })).toHaveCount(0);
+    await centre.getByRole('button', { name: 'Bad', exact: true }).click();
+    await expect(done(centre)).toContainText('Thank you for telling us');
+    await expect(centre.getByRole('heading', { name: 'You told us, we repaired it' })).toBeVisible();
+    await expect(centre.getByText('Your centre asked').first()).toBeVisible();
+    await looksRight(centre, 'first-weeks-help');
+    await centre.context().close();
+});
+
+test('a question goes on the list of fixes, and the person hears when it is repaired', async ({ page, browser }) => {
+    test.setTimeout(240_000);
+    const [helper, owner] = [number(), number()];
+    const name = `Fynbos Clinic ${owner.slice(5)}`;
+    const title = `The bill of ${owner.slice(5)} has two dates`;
+    artisan('hq:add', helper, 'Pieter Botha', 'hq-support');
+    artisan('hq:add', '0800000001', 'Naledi Dube', 'hq-onboarding-and-training');
+    artisan('demo:centre', owner, name);
+    artisan('demo:first-weeks', owner, '0800000001');
+    const centre = await someone(browser);
+    await signIn(centre, owner);
+    const enter = () => centre.getByRole('button', { name: new RegExp(name) }).click();
+    await enter();
+    await setUpSecondStep(centre);
+    await enter();
+    await expect(centre.getByRole('heading', { level: 1, name: 'My day' })).toBeVisible();
+    await centre.goto('/centre/help');
+    await centre.getByLabel('What is it about?').selectOption({ label: 'Something does not work' });
+    await centre.getByLabel('Your question').fill('The bill shows two dates. Which one counts?');
+    await centre.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(done(centre)).toContainText('is sent');
+    const nr = /Question (\d+)/.exec(await centre.getByRole('heading', { name: /^Question \d+/ }).innerText())![1]!;
+
+    await signIn(page, helper);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await menu(page, 'Help');
+    await page.getByRole('button', { name: `Open question ${nr}`, exact: true }).filter({ visible: true }).click();
+    await page.getByRole('button', { name: 'Put it on the list' }).click();
+    await page.getByRole('button', { name: 'Put it there' }).click();
+    await expect(page.getByText('Say in a few words what it is.')).toBeVisible();
+    await page.getByLabel(/^What is it\?/).fill(title);
+    await page.getByRole('button', { name: 'Something is broken' }).click();
+    await page.getByRole('button', { name: 'Stops the work: today' }).click();
+    await looksRight(page, 'fix-from-question');
+    await page.getByRole('button', { name: 'Put it there' }).click();
+    await expect(done(page)).toContainText('On the list of fixes');
+    await page.getByRole('button', { name: 'Open the list' }).click();
+    await expect(page.getByRole('heading', { name: 'To repair' })).toBeVisible();
+    await looksRight(page, 'fixes');
+    await page.getByRole('button', { name: `Finish: ${title}` }).click();
+    await page.getByRole('button', { name: 'It is repaired' }).click();
+    await page.getByLabel(/^What people read/).fill('The bill shows one date now: the day of the visit.');
+    await looksRight(page, 'fix-end');
+    await page.getByRole('button', { name: 'Finish and tell them' }).click();
+    await expect(done(page)).toContainText('Repaired');
+
+    await centre.reload();
+    await expect(centre.getByText('The bill shows one date now: the day of the visit.').first()).toBeVisible();
+    await centre.context().close();
+});
