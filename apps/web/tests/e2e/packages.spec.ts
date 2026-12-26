@@ -68,6 +68,26 @@ test('HQ sells a package, the centre buys an add-on and gets an invoice', async 
     await looksRight(owner, 'package-invoice');
 });
 
+test('HQ finance sees what is open, late or paid twice', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [hqPhone, phone] = [number(), number()];
+    execFileSync('php', ['artisan', 'hq:add', hqPhone, 'Lindiwe Maseko']);
+    execFileSync('php', ['artisan', 'demo:centre', phone, `Themba ${phone.slice(-5)}`, '--finance=']);
+    await signIn(page, hqPhone);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await menu(page, 'Invoices');
+    await page.getByRole('button', { name: 'Money check' }).click();
+    await expect(page.getByRole('heading', { name: 'For the tax report' })).toBeVisible();
+    await expect(page.getByText('The sums are right')).toBeVisible();
+    await looksRight(page, 'hq-money-check');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'As a file' }).click()]);
+    expect(file.suggestedFilename()).toContain('hq-invoices');
+    await page.getByRole('button', { name: 'All invoices' }).click();
+    await expect(page.getByRole('button', { name: 'Money check' })).toBeVisible();
+});
+
 test('a new account for the money waits, and can be stopped', async ({ page }) => {
     test.setTimeout(90_000);
     const phone = number();

@@ -8,14 +8,30 @@ import { day, money } from '@/kit/money';
 import { Button, Card, Field } from '@/kit/ui';
 
 function Pay({ i, today }: { i: InvoiceFile; today: string }) {
-    const form = useForm({ key: newKey(), amount: String(i.open / 100).replace('.', ','), day: today, note: '' });
+    const extra = i.open <= 0;
+    const form = useForm({ key: newKey(), amount: String(Math.max(0, i.open) / 100).replace('.', ','), day: today, note: '', more: extra });
     return (
-        <Card title="Write down a payment" note="After it stands on our bank statement">
+        <Card title={extra ? 'They paid again?' : 'Write down a payment'} note={extra ? 'Write it down too. Then this page says what to give back.' : 'After it stands on our bank statement'}>
             <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/hq/invoices/${i.id}/payments`); }} className="grid gap-4">
                 <Field label="Amount" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Field label="Day on the statement" htmlFor="day" error={form.errors.day}><input id="day" type="date" max={today} value={form.data.day} onChange={(e) => form.setData('day', e.target.value)} /></Field>
                 <Field label="Note" unit="if you want" htmlFor="note" error={form.errors.note}><input id="note" autoComplete="off" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} /></Field>
-                <Button type="submit" icon={Check} disabled={form.processing}>Save the payment</Button>
+                {!extra && <label className="flex min-h-12 items-center gap-3 font-normal"><input type="checkbox" className="!size-6 shrink-0" checked={form.data.more} onChange={(e) => form.setData('more', e.target.checked)} /><span>They paid more than is open</span></label>}
+                <Button type="submit" icon={Check} disabled={form.processing}>{extra ? 'Save this payment too' : 'Save the payment'}</Button>
+            </form>
+        </Card>
+    );
+}
+
+/** Money that is not ours goes back at the bank first, then it is written here. */
+function GiveBack({ i, today }: { i: InvoiceFile; today: string }) {
+    const form = useForm({ key: newKey(), amount: String(-i.open / 100).replace('.', ','), day: today });
+    return (
+        <Card area="store" title="Write down what we gave back" note="First send it at the bank">
+            <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/hq/invoices/${i.id}/back`); }} className="grid gap-4">
+                <Field label="Amount" unit="rand" htmlFor="back" error={form.errors.amount}><input id="back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Day on the statement" htmlFor="back-day" error={form.errors.day}><input id="back-day" type="date" max={today} value={form.data.day} onChange={(e) => form.setData('day', e.target.value)} /></Field>
+                <Button type="submit" icon={Check} disabled={form.processing}>We gave it back</Button>
             </form>
         </Card>
     );
@@ -35,6 +51,7 @@ function Why({ title, note, button, url, onBack }: { title: string; note: string
 
 export default function Invoice({ invoice: i, today, ...frame }: HqFrame & { invoice: InvoiceFile; today: string }) {
     const [asking, setAsking] = useState<string | null>(null);
+    const [again, setAgain] = useState(false);
     const ask = (what: string) => { setAsking(what); window.scrollTo(0, 0); };
     const payment = i.payments.find((p) => p.id === asking);
     return (
@@ -48,7 +65,9 @@ export default function Invoice({ invoice: i, today, ...frame }: HqFrame & { inv
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
                     {!i.corrects && i.open > 0 && <Pay key={i.open} i={i} today={today} />}
-                    <Card title="Payments">{i.payments.length === 0 ? <p>None yet.</p> : <ul className="grid gap-3">{i.payments.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-3 border-b border-line pb-3 last:border-0 last:pb-0"><span className="min-w-40 flex-1"><b>{p.undoes ? 'Undone' : 'Paid'}</b><span className="block text-mute">{day(p.day)}, {p.by}</span>{p.note && <span className="block">{p.note}</span>}</span><b className="num text-xl">{money(p.amount)}</b>{!p.undoes && !p.undone && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => ask(p.id)} aria-label={`Undo the payment of ${money(p.amount)}`}>Undo</Button>}</li>)}</ul>}</Card>
+                    {!i.corrects && i.open < 0 && <GiveBack key={i.open} i={i} today={today} />}
+                    <Card title="Payments">{i.payments.length === 0 ? <p>None yet.</p> : <ul className="grid gap-3">{i.payments.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-3 border-b border-line pb-3 last:border-0 last:pb-0"><span className="min-w-40 flex-1"><b>{p.undoes ? 'Undone' : p.amount < 0 ? 'Given back' : 'Paid'}</b><span className="block text-mute">{day(p.day)}, {p.by}</span>{p.note && <span className="block">{p.note}</span>}</span><b className="num text-xl">{money(p.amount)}</b>{!p.undoes && !p.undone && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => ask(p.id)} aria-label={`Undo the payment of ${money(p.amount)}`}>Undo</Button>}</li>)}</ul>}</Card>
+                    {!i.corrects && i.open === 0 && (again ? <Pay key="again" i={i} today={today} /> : <Button quiet onClick={() => setAgain(true)}>They paid again</Button>)}
                 </div>
                 <Card title="What is on it" note={`Pay until ${day(i.due)}`}>
                     <ul className="grid gap-3">{i.details.lines.map((l) => <li key={l.title} className="flex justify-between gap-4 border-b border-line pb-3"><span><b>{l.title}</b><span className="block text-mute">{units(l)} × {money(l.price)}</span></span><span className="tabular-nums">{money(l.amount)}</span></li>)}</ul>

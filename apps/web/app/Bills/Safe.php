@@ -16,10 +16,13 @@ final readonly class Safe
 {
     public function __construct(private ActivityLog $log, private Drawers $drawers) {}
 
-    /** What should lie in the safe now. The cash for change stays in the drawers. */
+    /**
+     * What should lie in the safe now. The cash for change stays in the drawers.
+     * A drawer with less than its cash for change is filled up again out of the safe, so it counts below zero.
+     */
     public function balance(): int
     {
-        return (int) Drawer::query()->whereIn('state', ['waiting', 'agreed'])->toBase()->selectRaw('coalesce(sum(greatest(counted_cents - float_cents, 0)), 0) as cents')->value('cents')
+        return (int) Drawer::query()->whereIn('state', ['waiting', 'agreed'])->toBase()->selectRaw('coalesce(sum(counted_cents - float_cents), 0) as cents')->value('cents')
             + (int) SafeMove::query()->sum('amount_cents');
     }
 

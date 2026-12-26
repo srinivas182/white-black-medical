@@ -51,7 +51,10 @@ final readonly class Matcher
 
         $groups = self::groups($payments);
         $deposits = SafeMove::query()->where('kind', 'bank')->whereNotIn('id', SafeMove::query()->whereNotNull('undoes_id')->select('undoes_id'))->whereNotIn('id', $this->used('deposit'))->where('day', '>=', $this->from($lines))->get();
-        $costs = CentreCost::query()->whereNull('ended')->whereNotNull('approved_by')->whereNotIn('id', $this->used('cost'))->whereNotIn('id', $this->used('fee'))->where('day', '>=', Carbon::parse($this->from($lines))->subDays(120)->toDateString())->get();
+        $costs = CentreCost::query()->whereNull('ended')->whereNotNull('approved_by')->whereNotIn('id', $this->used('fee'))->where('day', '>=', Carbon::parse($this->from($lines))->subDays(120)->toDateString())->get();
+        $parts = CentreCost::parts(array_values($costs->modelKeys()));
+        // What the bank shows in full is finished.
+        $costs = $costs->filter(fn (CentreCost $c): bool => $c->cents !== $parts[$c->id])->values();
         $statements = DoctorStatement::newest()->where('state', 'agreed')->whereNotIn('id', $this->used('statement'))->get();
         $people = StaffMember::query()->whereKey($statements->pluck('staff_member_id'))->get()->keyBy('id');
         $open = $this->billsNamed($lines);
@@ -63,7 +66,7 @@ final readonly class Matcher
                 ...($l->cents > 0 ? $this->deposits($l, $deposits) : []),
                 ...$this->single($l, $words, $byAmount[$l->cents] ?? []),
                 ...($l->cents > 0 ? $this->batches($l, $words, $groups) : []),
-                ...$this->costs($l, $words, $costs),
+                ...$this->costs($l, $words, $costs, $parts),
                 ...($l->cents < 0 ? $statements->filter(fn (DoctorStatement $s): bool => $s->total() === -$l->cents)->map(fn (DoctorStatement $s): array => self::suggestion('statement', [$s->id], 'Share of '.($people->get($s->staff_member_id)->name ?? ''), Months::title($s->month), self::named($words, $people->get($s->staff_member_id)->name ?? '')))->all() : []),
                 ...array_map(fn (Bill $b): array => self::suggestion('bill', [$b->id], "Bill {$b->number} is still open", 'Write it down as paid by bank transfer: '.$b->details['patient'], false), array_values(array_filter($open, fn (Bill $b): bool => $l->cents > 0 && $b->open() === $l->cents && self::hasNumber($words, $b->number)))),
             ];
@@ -91,20 +94,42 @@ final readonly class Matcher
         $payments = $this->freePayments($lines)->sortByDesc('day')->take(200);
         $numbers = Bill::query()->whereIn('id', $payments->pluck('bill_id')->unique())->pluck('number', 'id');
 
+        $costs = CentreCost::query()->whereNull('ended')->whereNotNull('approved_by')->whereNull('paid_on')->orderByDesc('day')->limit(100)->get();
+        $done = CentreCost::parts(array_values($costs->modelKeys()));
+
         return [
             'payments' => array_values($payments->map(fn (Payment $p): array => ['id' => $p->id, 'number' => $p->number, 'bill' => (int) $numbers[$p->bill_id], 'day' => $p->day, 'way' => $p->way->label(), 'cents' => $p->amount_cents])->all()),
-            'costs' => array_values(CentreCost::query()->whereNull('ended')->whereNotNull('approved_by')->whereNull('paid_on')->orderByDesc('day')->limit(100)->get()->map(fn (CentreCost $c): array => ['id' => $c->id, 'title' => implode(', ', array_filter([$c->about['name'], $c->about['from']])), 'day' => $c->day, 'cents' => $c->cents])->all()),
+            'costs' => array_values($costs->map(fn (CentreCost $c): array => ['id' => $c->id, 'title' => implode(', ', array_filter([$c->about['name'], $c->about['from']])), 'day' => $c->day, 'cents' => $c->cents - $done[$c->id]])->all()),
         ];
     }
 
     /**
      * @param  Collection<int, BankLine>  $lines
-     * @return Collection<int, Payment> With undone ones left out: they never were there
+     * @return Collection<int, Payment> With mistakes left out: they never were there
      */
     private function freePayments(Collection $lines): Collection
     {
         return Payment::query()->whereIn('way', self::WAYS)->whereBetween('day', [$this->from($lines), Carbon::parse((string) $lines->max('day'))->addDays($this->rules->bank['daysAfter'])->toDateString()])
-            ->whereNotIn('id', $this->used('payment'))->whereNull('undoes_id')->whereNotIn('id', Payment::query()->whereNotNull('undoes_id')->select('undoes_id'))->orderBy('day')->orderBy('number')->get()->toBase();
+            ->whereNotIn('id', $this->used('payment'))->whereNotIn('id', self::never())->orderBy('day')->orderBy('number')->get()->toBase();
+    }
+
+    /** @return Builder<BankMatch> Payments that the bank shows */
+    public static function seen(): Builder
+    {
+        return BankMatch::query()->where('kind', 'payment')->whereNull('undone_at')->select('target_id');
+    }
+
+    /**
+     * Written down and undone on the same day: a mistake, and both lines never were at the bank.
+     * Undone on a later day the money was there, and went back. Then the bank shows both.
+     *
+     * @return Builder<Payment>
+     */
+    public static function never(): Builder
+    {
+        $pairs = fn (string $id): Builder => Payment::query()->from('payments as gone')->join('payments as first', 'first.id', '=', 'gone.undoes_id')->whereColumn('first.day', 'gone.day')->select($id);
+
+        return $pairs('gone.id')->union($pairs('first.id'));
     }
 
     /** @param  Collection<int, BankLine>  $lines */
@@ -262,16 +287,21 @@ final readonly class Matcher
 
     /**
      * @param  Collection<int, CentreCost>  $costs
+     * @param  array<string, int>  $parts
      * @return list<Suggestion>
      */
-    private function costs(BankLine $l, string $words, Collection $costs): array
+    private function costs(BankLine $l, string $words, Collection $costs, array $parts): array
     {
         $away = fn (CentreCost $c): int => (int) min(abs(Carbon::parse($c->day)->diffInDays(Carbon::parse($l->day))), abs(Carbon::parse($c->due_on)->diffInDays(Carbon::parse($l->day))), $c->paid_on === null ? PHP_INT_MAX : abs(Carbon::parse($c->paid_on)->diffInDays(Carbon::parse($l->day))));
-        $fit = $costs->filter(fn (CentreCost $c): bool => $c->cents === -$l->cents)->map(fn (CentreCost $c): array => [$c, $away($c)])->sortBy(1)->values();
+        $fit = $costs->filter(fn (CentreCost $c): bool => $c->cents - $parts[$c->id] === -$l->cents)->map(fn (CentreCost $c): array => [$c, $away($c)])->sortBy(1)->values();
         // The rent is the same every month. The one of these days counts, and it has to be the only one.
         $near = $fit->filter(fn (array $f): bool => $f[1] <= $this->rules->bank['daysAfter'])->count();
 
-        return array_slice(array_values($fit->map(fn (array $f): array => self::suggestion('cost', [$f[0]->id], 'Cost: '.$f[0]->about['name'], implode(', ', array_filter([$f[0]->about['from'], 'bill of '.self::day($f[0]->day)])), $near === 1 && $f[1] <= $this->rules->bank['daysAfter'] && (self::named($words, $f[0]->about['from']) || self::named($words, $f[0]->about['name']) || $f[0]->paid_on === $l->day)))->all()), 0, self::MOST);
+        // All open bills of one store together, less what went back.
+        $together = $costs->filter(fn (CentreCost $c): bool => $c->paid_on === null && $c->about['from'] !== '')->groupBy(fn (CentreCost $c): string => $c->about['from'])->filter(fn (Collection $of): bool => $of->count() > 1 && $of->sum(fn (CentreCost $c): int => $c->cents - $parts[$c->id]) === -$l->cents)
+            ->map(fn (Collection $of, string $from): array => self::suggestion('cost', array_values($of->map(fn (CentreCost $c): string => $c->id)->all()), "All open bills of {$from}", $of->count().' costs, with money that comes back taken off', false))->all();
+
+        return array_slice([...array_values($fit->map(fn (array $f): array => self::suggestion('cost', [$f[0]->id], 'Cost: '.$f[0]->about['name'], implode(', ', array_filter([$f[0]->about['from'], 'bill of '.self::day($f[0]->day)])), $near === 1 && $f[1] <= $this->rules->bank['daysAfter'] && (self::named($words, $f[0]->about['from']) || self::named($words, $f[0]->about['name']) || $f[0]->paid_on === $l->day)))->all()), ...array_values($together)], 0, self::MOST);
     }
 
     /**

@@ -6,7 +6,11 @@ namespace App\Demo;
 
 use App\Bills\Bill;
 use App\Bills\BillLine;
+use App\Bills\CashDesk;
+use App\Bills\Drawers;
 use App\Bills\Payment;
+use App\Bills\PayWay;
+use App\Bills\Safe;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Centres\Team;
@@ -16,6 +20,7 @@ use App\Finance\BankDesk;
 use App\Finance\CentreCost;
 use App\Finance\Costs;
 use App\Finance\DoctorStatement;
+use App\Finance\MoneyCheck;
 use App\Finance\Months;
 use App\Finance\ShareDesk;
 use App\Identity\Phone;
@@ -29,7 +34,7 @@ use Illuminate\Support\Facades\DB;
 /** Made-up money of five months: bills, costs, a bank file, and shares of two doctors. The month before last can be closed. */
 final readonly class DemoFinance
 {
-    public function __construct(private Updates $updates, private Team $team, private Costs $costs, private BankDesk $bank, private ShareDesk $shares, private Months $months) {}
+    public function __construct(private Updates $updates, private Team $team, private Costs $costs, private BankDesk $bank, private ShareDesk $shares, private Months $months, private Drawers $drawers, private CashDesk $desk, private Safe $safe) {}
 
     /** @param  string  $phone  Of the second doctor, who can sign in and see the own share. Empty: nobody */
     public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
@@ -68,6 +73,10 @@ final readonly class DemoFinance
 
         $this->months->close($month(4), $centre, $owner);
         $this->months->close($month(3), $centre, $owner);
+        $check = Update::query()->firstOrNew(['key' => MoneyCheck::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+        $check->state === 'done' || $check->fill(['state' => 'running', 'first' => [...$check->first, $centre->id]])->save();
+        $this->updates->forget();
+        $this->cash($country, $owner);
     }
 
     /** @param  list<StaffMember>  $doctors */
@@ -76,7 +85,7 @@ final readonly class DemoFinance
         $people = Patient::query()->orderBy('file_number')->get()->values();
         $services = Service::query()->whereIn('name', ['Doctor visit', 'Follow-up visit', 'Injection', 'Wound dressing'])->orderBy('name')->get()->values();
         $prices = ['Doctor visit' => 52_000, 'Follow-up visit' => 31_000, 'Injection' => 15_000, 'Wound dressing' => 26_000];
-        [$number, $receipt, $n] = [(int) Bill::query()->max('number') + 900, (int) Payment::query()->max('number') + 900, 0];
+        [$number, $receipt, $n] = [(int) Bill::query()->max('number') + 900, (int) Payment::query()->max('number'), 0];
 
         for ($day = $first->copy(); $day->lessThan($today); $day->addDay()) {
             for ($i = 0; $i < ($day->isWeekend() ? 2 : 9); $i++) {
@@ -115,6 +124,41 @@ final readonly class DemoFinance
         // Somebody else wrote this one, so it waits.
         $desk = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('receptionist', $m->roles, true));
         CentreCost::create(['kind' => 'machines', 'about' => ['name' => 'Repair of the printer', 'from' => 'Quick Print Repairs', 'words' => 'It did not take the paper any more.'], 'cents' => 89_500, 'day' => $today->toDateString(), 'due_on' => $today->copy()->addDays(14)->toDateString(), 'made_by' => $desk->id, 'key' => (string) str()->uuid()]);
+    }
+
+    /** Twelve days with cash. On one of them R20 is missing, and after it every day is exact. One deposit is not seen yet. */
+    private function cash(Country $country, StaffMember $owner): void
+    {
+        $desk = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('receptionist', $m->roles, true));
+        $patient = Patient::query()->orderBy('file_number')->firstOrFail();
+        $visit = Service::query()->where('name', 'Doctor visit')->sole();
+        $now = Carbon::now();
+        $before = Carbon::getTestNow();
+
+        try {
+            for ($ago = 12; $ago >= 1; $ago--) {
+                Carbon::setTestNow($now->copy()->subDays($ago));
+                $drawer = $this->drawers->start(50_000, $country, $desk);
+
+                foreach ([52_000, 31_000] as $cents) {
+                    $bill = Bill::create(['number' => (int) Bill::query()->max('number') + 1, 'patient_id' => $patient->id, 'staff_member_id' => $owner->id, 'payer' => 'cash', 'day' => $country->today()->toDateString(), 'total_cents' => $cents, 'vat_cents' => 0, 'discount_cents' => 0, 'key' => (string) str()->uuid(), 'made_by' => $desk->id,
+                        'details' => ['centre' => 'Demo', 'address' => null, 'vatNumber' => null, 'bank' => null, 'patient' => $patient->name(), 'file' => $patient->file_number, 'billTo' => '', 'doctor' => $owner->name, 'medicalAid' => null, 'discountReason' => '', 'madeBy' => $desk->name]]);
+                    BillLine::create(['bill_id' => $bill->id, 'service_id' => $visit->id, 'name' => $visit->name, 'quantity' => 1, 'price_cents' => $cents, 'discount_cents' => 0, 'amount_cents' => $cents, 'vat_kind' => $visit->vat_kind, 'vat_rate' => 0, 'vat_cents' => 0]);
+                    $this->desk->receive($bill, PayWay::Cash, $cents, (string) str()->uuid(), $country, $desk);
+                }
+
+                $this->drawers->count($drawer, [100 => $ago === 8 ? 1_310 : 1_330], (string) str()->uuid(), $country, $desk);
+
+                if ($ago === 8) {
+                    $this->drawers->explain($drawer, 'Gave R20 too much change', $country, $desk);
+                    $drawer->refresh()->state === 'waiting' && $this->drawers->answer($drawer, true, null, $country, $owner);
+                }
+
+                $ago === 5 && $this->safe->deposit(500_000, 'DEP 118', (string) str()->uuid(), $country, $desk);
+            }
+        } finally {
+            Carbon::setTestNow($before);
+        }
     }
 
     /** What a bank would write: card money as one sum a day later, transfers with a name, and costs going out. */

@@ -17,6 +17,7 @@ use App\Country\Country;
 use App\Prices\Money;
 use App\Refusal;
 use App\Tenancy\CentreContext;
+use App\Updates\Updates;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -25,7 +26,7 @@ final readonly class BankDesk
 {
     private const int SHOWN = 40;
 
-    public function __construct(private ActivityLog $log, private Months $months, private FinanceRules $rules, private Matcher $matcher, private CashDesk $cash, private Safe $safe, private Costs $costs, private CentreContext $context) {}
+    public function __construct(private ActivityLog $log, private Months $months, private FinanceRules $rules, private Matcher $matcher, private CashDesk $cash, private Safe $safe, private Costs $costs, private CentreContext $context, private Updates $updates) {}
 
     /** @return array{added: int, known: int} */
     public function read(string $file, bool $other, Country $country, StaffMember $by): array
@@ -94,7 +95,7 @@ final readonly class BankDesk
         match ($kind) {
             'payments' => $this->payments($line, $ids, $country, $by),
             'deposit' => $this->deposit($line, $ids[0], $country, $by),
-            'cost' => $this->cost($line, $ids[0], $country, $by),
+            'cost' => $this->costs($line, $ids, $country, $by),
             'statement' => $this->statement($line, $ids[0], $by),
             'bill' => $this->bill($line, $ids[0], $country, $by),
             default => throw new Refusal('Choose what this line belongs to.'),
@@ -199,7 +200,7 @@ final readonly class BankDesk
     /** @param  list<string>  $ids */
     private function payments(BankLine $line, array $ids, Country $country, StaffMember $by): void
     {
-        $payments = Payment::query()->whereKey($ids)->get();
+        $payments = Payment::query()->whereKey($ids)->whereNotIn('id', Matcher::never())->get();
         $payments->count() === count($ids) && $payments->every(fn (Payment $p): bool => $p->way !== PayWay::Cash) || throw new Refusal('Choose the payments again.');
         ! BankMatch::query()->where('kind', 'payment')->whereIn('target_id', $ids)->whereNull('undone_at')->exists() || throw new Refusal('One of these payments belongs to another line already.');
         $sum = (int) $payments->sum('amount_cents');
@@ -234,14 +235,40 @@ final readonly class BankDesk
         $this->write($line, 'deposit', $move->id, $line->cents, $by);
     }
 
-    private function cost(BankLine $line, string $id, Country $country, StaffMember $by): void
+    /**
+     * One line can pay several bills of a store, less what went back. And one bill can be paid in parts.
+     *
+     * @param  list<string>  $ids
+     */
+    private function costs(BankLine $line, array $ids, Country $country, StaffMember $by): void
     {
-        $cost = CentreCost::query()->whereNull('ended')->findOrFail($id);
-        $cost->approved_by !== null || throw new Refusal('First somebody has to say yes to this cost.');
-        $cost->cents === -$line->cents || throw new Refusal('This cost is '.Money::text(abs($cost->cents), $country->sign).'. The bank says '.$this->amount($line, $country).'.');
-        $this->once('cost', $cost->id);
-        $cost->paid_on !== null || $cost->update(['paid_on' => $line->day]);
-        $this->write($line, 'cost', $cost->id, $line->cents, $by);
+        $costs = CentreCost::query()->whereNull('ended')->whereKey($ids)->get();
+        $costs->count() === count($ids) || throw new Refusal('Choose the costs again.');
+        $costs->every(fn (CentreCost $c): bool => $c->approved_by !== null) || throw new Refusal('First somebody has to say yes to this cost.');
+        $parts = CentreCost::parts($ids);
+        $rest = $costs->mapWithKeys(fn (CentreCost $c): array => [$c->id => $c->cents - $parts[$c->id]])->all();
+        in_array(0, $rest, true) && throw new Refusal('This belongs to another line of the bank already.');
+        $sum = array_sum($rest);
+        $out = -$line->cents;
+
+        // A part of one bill. More than the bill, or money in the other direction, is a mistake.
+        if ($sum !== $out && count($ids) === 1 && $this->updates->has(MoneyCheck::UPDATE, $this->centre()) && $costs->sole()->paid_on === null && ($sum <=> 0) === ($out <=> 0) && abs($out) < abs($sum)) {
+            $this->write($line, 'cost', $ids[0], $line->cents, $by);
+
+            return;
+        }
+
+        $sum === $out || throw new Refusal((count($ids) === 1 ? 'This cost is ' : 'Together that is ').($sum < 0 ? 'minus ' : '').Money::text(abs($sum), $country->sign).'. The bank says '.$this->amount($line, $country).'.');
+
+        foreach ($costs as $cost) {
+            $cost->paid_on !== null || $cost->update(['paid_on' => $line->day]);
+            $this->write($line, 'cost', $cost->id, -$rest[$cost->id], $by);
+        }
+    }
+
+    private function centre(): Centre
+    {
+        return Centre::query()->findOrFail($this->context->requireCentreId());
     }
 
     private function statement(BankLine $line, string $id, StaffMember $by): void
@@ -327,7 +354,7 @@ final readonly class BankDesk
 
         return [
             'title' => match ($first->kind) {
-                'deposit' => 'Deposit from the safe', 'cost' => 'Cost: '.(CentreCost::query()->find($first->target_id)->about['name'] ?? ''), 'statement' => 'Share of a doctor', 'other' => 'Something else',
+                'deposit' => 'Deposit from the safe', 'cost' => count($matches) > 1 ? count($matches).' costs' : 'Cost: '.(CentreCost::query()->find($first->target_id)->about['name'] ?? ''), 'statement' => 'Share of a doctor', 'other' => 'Something else',
                 default => ($payments === 1 ? '1 payment' : "{$payments} payments").($fee > 0 ? ', and a fee of '.Money::text($fee) : ''),
             },
             'by' => $names[$first->made_by] ?? '', 'words' => $first->words ?? '',

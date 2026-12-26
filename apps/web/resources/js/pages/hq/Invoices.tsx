@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, Building2, Check, CircleAlert, FilePlus2, Hourglass, ReceiptText } from 'lucide-react';
+import { Banknote, Building2, Check, CircleAlert, FilePlus2, Hourglass, ReceiptText, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { ChartCard, ColumnChart } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -11,7 +11,7 @@ import { Button, Card, Field } from '@/kit/ui';
 
 interface Company { name: string; address: string; vat: string; bank: string }
 interface Props extends HqFrame {
-    invoices: (InvoiceLine & { centre: string })[]; onlyOpen: boolean; company: Company | null; months: { labels: string[]; billed: number[]; paid: number[] };
+    invoices: (InvoiceLine & { centre: string })[]; onlyOpen: boolean; mayCheck: boolean; company: Company | null; months: { labels: string[]; billed: number[]; paid: number[] };
     numbers: { billed: number; count: number; open: number; late: number; lateCount: number; billing: number };
 }
 
@@ -28,7 +28,7 @@ function CompanyForm({ company }: { company: Company | null }) {
     );
 }
 
-export default function Invoices({ invoices, onlyOpen, company, numbers: n, months, ...frame }: Props) {
+export default function Invoices({ invoices, onlyOpen, mayCheck, company, numbers: n, months, ...frame }: Props) {
     const [busy, setBusy] = useState(false);
     const rand = (v: number) => money(Math.round(v * 100));
     const series = [{ name: 'Billed', values: months.billed.map((v) => v / 100) }, { name: 'Paid', values: months.paid.map((v) => v / 100) }];
@@ -36,6 +36,7 @@ export default function Invoices({ invoices, onlyOpen, company, numbers: n, mont
         <HqShell at="invoices" title="Invoices" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{!company ? 'First fill in our company' : n.lateCount ? `${n.lateCount} ${n.lateCount === 1 ? 'invoice is' : 'invoices are'} late` : 'No invoice is late'}</h2><p className="mt-1 text-lg">Invoices are made each morning. You can also make them now.</p></div>
+                {mayCheck && <Button quiet icon={ShieldCheck} className="max-sm:w-full" onClick={() => router.visit('/hq/invoices/check')}>Money check</Button>}
                 {company && <Button icon={FilePlus2} className="max-sm:w-full" disabled={busy} onClick={() => router.post('/hq/invoices', {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>Make invoices now</Button>}
             </section>
             <Tiles tiles={[

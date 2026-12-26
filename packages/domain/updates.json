@@ -201,6 +201,12 @@
       "words": "Rounds with your own lists, tasks with a person and a day, lessons for the whole team, and a list of infections that says when there are more than usual.",
       "back": "The pages are closed. Reports under Safety go on as before, and what was written down stays.",
       "law": "A quality lead has read the words. Somebody of the centre has copied from the official list which infections have to be reported, and how fast."
+    },
+    {
+      "key": "money_check", "title": "Money check", "since": "2027.6", "care": false, "where": "/centre/finance/check", "for": "finance",
+      "words": "One page that says if all money is there: cash, bank, money given back and vendors. What does not fit has an amount, a person and a next step. A bill can be paid in parts.",
+      "back": "The page is closed. Bills, costs and matches stay as they are, and what somebody wrote is kept.",
+      "law": "An accountant has looked at the list and at the sums."
     }
   ]
 }

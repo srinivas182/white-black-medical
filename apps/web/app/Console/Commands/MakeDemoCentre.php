@@ -271,8 +271,8 @@ final class MakeDemoCentre extends Command
                 'staff_member_id' => $ago % 3 === 2 ? $owner->id : $desk->id, 'state' => $state, 'float_cents' => 50_000, 'opened_at' => $day->copy()->setTime(7, 45)->utc(), 'closed_day' => $day->toDateString(),
                 'counted_cents' => $counted, 'expected_cents' => $done ? $counted - $off : null, 'reason' => $reason, 'decided_by' => $done && $off !== 0 ? $owner->id : null, 'decided_at' => $done ? $day->copy()->setTime(17, 10)->utc() : null,
             ]);
-            // The one that waits is still added up, and has no payments behind it.
-            $done || DrawerMove::create(['drawer_id' => $drawer->id, 'amount_cents' => $counted - $off - 50_000, 'reason' => 'Cash from before the system started', 'key' => (string) str()->uuid(), 'moved_by' => $desk->id]);
+            // No payments stand behind these, so a move says where the cash came from. Else the sums do not add up.
+            DrawerMove::create(['drawer_id' => $drawer->id, 'amount_cents' => $counted - $off - 50_000, 'reason' => 'Cash from before the system started', 'key' => (string) str()->uuid(), 'moved_by' => $desk->id]);
             $left = $counted;
             $pieces = [];
 

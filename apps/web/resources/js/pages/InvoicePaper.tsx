@@ -22,7 +22,7 @@ export default function InvoicePaper({ invoice: i, back }: { invoice: InvoiceFil
             <dl className="ml-auto grid max-w-80 grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 border-t-2 border-ink pt-3 tabular-nums">
                 {from.vat && <><dt>Without VAT</dt><dd className="text-right">{money(i.total - i.vat)}</dd><dt>VAT {vatRate}%</dt><dd className="text-right">{money(i.vat)}</dd></>}
                 <dt className="font-head text-xl font-bold">Total</dt><dd className="num text-right text-xl">{money(i.total)}</dd>
-                {i.payments.map((p) => <div key={p.id} className="contents"><dt>{p.undoes ? 'Undone' : 'Paid'}, {day(p.day)}</dt><dd className="text-right">{money(-p.amount)}</dd></div>)}
+                {i.payments.map((p) => <div key={p.id} className="contents"><dt>{p.undoes ? 'Undone' : p.amount < 0 ? 'Given back' : 'Paid'}, {day(p.day)}</dt><dd className="text-right">{money(-p.amount)}</dd></div>)}
                 {i.creditNote && <><dt>Credit note {i.creditNote.number}</dt><dd className="text-right">{money(-i.total)}</dd></>}
                 {!i.corrects && <><dt className="font-bold">Still to pay</dt><dd className="text-right font-bold">{money(Math.max(0, i.open))}</dd></>}
             </dl>

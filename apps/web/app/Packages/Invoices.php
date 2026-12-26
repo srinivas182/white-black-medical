@@ -128,7 +128,7 @@ final readonly class Invoices
     }
 
     /** Written down by hand after the money stands on the bank statement of HQ. */
-    public function pay(Invoice $invoice, int $cents, string $day, ?string $note, string $key, Country $country, HqMember $by): void
+    public function pay(Invoice $invoice, int $cents, string $day, ?string $note, string $key, Country $country, HqMember $by, bool $more = false): void
     {
         Invoice::query()->getConnection()->select("select pg_advisory_xact_lock(hashtext('hq-invoices'))");
 
@@ -138,11 +138,12 @@ final readonly class Invoices
 
         $open = $invoice->refresh()->open();
 
-        if ($invoice->corrects_id !== null || $open <= 0) {
+        // Paid a second time: the money is on our account, so it has to stand here. Then the invoice says what to give back.
+        if ($invoice->corrects_id !== null || ($open <= 0 && ! $more)) {
             throw new Refusal('Nothing is open on this invoice.');
         }
 
-        if ($cents < 1 || $cents > $open) {
+        if ($cents < 1 || ($cents > $open && ! $more)) {
             throw new Refusal('Type an amount up to '.Money::text($open, $country->sign).'. That is what is still open.');
         }
 
@@ -154,12 +155,44 @@ final readonly class Invoices
         $this->log->hq($by, 'invoice.paid', ['number' => (string) $invoice->number, 'amount' => Money::text($cents, $country->sign)]);
     }
 
+    /** HQ has sent money back at its bank. Never more than it holds too much. */
+    public function giveBack(Invoice $invoice, int $cents, string $day, string $key, Country $country, HqMember $by): void
+    {
+        Invoice::query()->getConnection()->select("select pg_advisory_xact_lock(hashtext('hq-invoices'))");
+
+        if (InvoicePayment::query()->where('key', $key)->exists()) {
+            return;
+        }
+
+        $owed = -$invoice->refresh()->open();
+
+        if ($owed <= 0) {
+            throw new Refusal('There is nothing to give back on this invoice.');
+        }
+
+        if ($cents < 1 || $cents > $owed) {
+            throw new Refusal('Type an amount up to '.Money::text($owed, $country->sign).'.');
+        }
+
+        if ($day > $country->today()->toDateString() || $day < $invoice->day) {
+            throw new Refusal('Choose a day from '.Carbon::parse($invoice->day)->format('j M').' until today.');
+        }
+
+        InvoicePayment::create(['invoice_id' => $invoice->id, 'amount_cents' => -$cents, 'day' => $day, 'note' => 'Given back', 'key' => $key, 'written_by' => $by->name]);
+        $this->log->hq($by, 'invoice.back', ['number' => (string) $invoice->number, 'amount' => Money::text($cents, $country->sign)]);
+    }
+
     public function undo(InvoicePayment $payment, string $reason, Country $country, HqMember $by): void
     {
         Invoice::query()->getConnection()->select("select pg_advisory_xact_lock(hashtext('hq-invoices'))");
 
         if ($payment->undoes_id !== null || InvoicePayment::query()->where('undoes_id', $payment->id)->exists()) {
             throw new Refusal('This payment is undone already.');
+        }
+
+        // Else the same money goes back twice: once at the bank, once here.
+        if ($payment->amount_cents > 0 && InvoicePayment::query()->where('invoice_id', $payment->invoice_id)->where('amount_cents', '<', 0)->whereNull('undoes_id')->whereNotIn('id', InvoicePayment::query()->whereNotNull('undoes_id')->select('undoes_id'))->exists()) {
+            throw new Refusal('Money was given back for this invoice already. Undo that line first.');
         }
 
         InvoicePayment::create(['invoice_id' => $payment->invoice_id, 'amount_cents' => -$payment->amount_cents, 'day' => $country->today()->toDateString(), 'note' => $reason, 'undoes_id' => $payment->id, 'key' => (string) str()->uuid(), 'written_by' => $by->name]);

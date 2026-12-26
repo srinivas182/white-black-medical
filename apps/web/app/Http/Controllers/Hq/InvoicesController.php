@@ -8,6 +8,8 @@ use App\Access\HqAbility;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Country\Country;
+use App\Files\Table;
+use App\Packages\HqMoney;
 use App\Packages\Invoice;
 use App\Packages\InvoicePayment;
 use App\Packages\Invoices;
@@ -18,6 +20,7 @@ use App\Prices\Money;
 use App\Refusal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as File;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -28,12 +31,12 @@ use InvalidArgumentException;
 /** Invoices of HQ to centres. The services come per call, because they can hold the centre of one request. */
 final class InvoicesController extends HqController
 {
-    public function index(Request $request, PackageReport $report): Response
+    public function index(Request $request, PackageReport $report, HqMoney $money): Response
     {
         $this->allow($request, HqAbility::HandleInvoices);
         $open = $request->boolean('open');
 
-        return Inertia::render('hq/Invoices', [...$this->frame($request), ...$report->invoices($this->country(), $open), 'onlyOpen' => $open]);
+        return Inertia::render('hq/Invoices', [...$this->frame($request), ...$report->invoices($this->country(), $open), 'onlyOpen' => $open, 'mayCheck' => $money->on()]);
     }
 
     public function make(Request $request, Invoices $invoices): RedirectResponse
@@ -101,9 +104,42 @@ final class InvoicesController extends HqController
             return back()->withErrors(['amount' => $e->getMessage()]);
         }
 
-        DB::transaction(fn () => $invoices->pay(Invoice::query()->findOrFail($invoice), $cents, $data['day'], $data['note'] ?? null, $data['key'], $this->country(), $this->me($request)));
+        DB::transaction(fn () => $invoices->pay(Invoice::query()->findOrFail($invoice), $cents, $data['day'], $data['note'] ?? null, $data['key'], $this->country(), $this->me($request), $request->boolean('more')));
 
         return to_route('hq.invoice', $invoice)->with('message', $this->done('The payment is written down', 'The centre sees it too.'));
+    }
+
+    public function giveBack(Request $request, string $invoice, Invoices $invoices): RedirectResponse
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $data = $request->validate(['key' => ['required', 'uuid'], 'amount' => ['required', 'string', 'max:20'], 'day' => ['required', 'date_format:Y-m-d']], ['amount.*' => 'Type the amount.', 'day.*' => 'Choose the day.']);
+
+        try {
+            $cents = Money::parse($data['amount']);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['amount' => $e->getMessage()]);
+        }
+
+        DB::transaction(fn () => $invoices->giveBack(Invoice::query()->findOrFail($invoice), $cents, $data['day'], $data['key'], $this->country(), $this->me($request)));
+
+        return to_route('hq.invoice', $invoice)->with('message', $this->done('Written down', 'The centre sees it too.'));
+    }
+
+    public function check(Request $request, HqMoney $money): Response
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $money->on() || abort(404);
+
+        return Inertia::render('hq/MoneyCheck', [...$this->frame($request), 'check' => $money->page($this->country())]);
+    }
+
+    public function file(Request $request, HqMoney $money, ActivityLog $log): File
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $money->on() || abort(404);
+        $log->hq($this->me($request), 'invoice.taken');
+
+        return Table::download($money->table($this->country()), 'hq-invoices');
     }
 
     public function undo(Request $request, string $invoice, string $payment, Invoices $invoices): RedirectResponse

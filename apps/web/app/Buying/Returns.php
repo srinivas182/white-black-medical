@@ -62,7 +62,7 @@ final readonly class Returns
     {
         // After a cancelled order the vendor can only say that no money came.
         [$return, $order] = $this->fresh($return, $return->reason === 'cancelled' && ! $yes ? ['agreed'] : ['asked']);
-        $return->update($yes ? ['stage' => 'agreed', 'how' => $words, 'due_at' => $this->due($this->country($order), 7)] : ['stage' => 'no', 'answer' => $words, 'due_at' => null]);
+        $return->update($yes ? ['stage' => 'agreed', ...$this->comesOff($return, $order), 'how' => $words, 'due_at' => $this->due($this->country($order), 7)] : ['stage' => 'no', 'answer' => $words, 'due_at' => null]);
         $this->talk->step($order, $by, $yes ? 'return_yes' : 'return_no', ($yes ? 'said yes to sending back: ' : 'said no to sending back: ').$words);
         $this->talk->newsToCentre($order, $yes ? News::TakenBack : News::NotTakenBack);
     }
@@ -115,11 +115,21 @@ final readonly class Returns
     {
         $this->vendors->notOwn($return->order->vendor, $by);
         [$return, $order] = $this->fresh($return, ['referee']);
-        $return->update(['stage' => $forCentre ? 'agreed' : 'no', 'judge' => $words, 'judged_at' => now(), 'due_at' => $forCentre ? $this->due($this->country($order)) : null]);
+        $return->update(['stage' => $forCentre ? 'agreed' : 'no', ...($forCentre ? $this->comesOff($return, $order) : []), 'judge' => $words, 'judged_at' => now(), 'due_at' => $forCentre ? $this->due($this->country($order)) : null]);
         $this->talk->step($order, 'Black and White Medicals', 'judged', ($forCentre ? 'decided that the vendor has to solve it: ' : 'decided that the vendor is right: ').$words);
         $log->hqOnly($by, 'order.judged', ['number' => (string) $order->number]);
         $this->talk->newsToCentre($order, News::Decided);
         $this->talk->newsToVendor($order, News::Decided);
+    }
+
+    /**
+     * The centre can pay between asking and the yes. Then nothing is left to take it off, and the money has to come back.
+     *
+     * @return array{off: bool}
+     */
+    private function comesOff(OrderReturn $return, Order $order): array
+    {
+        return ['off' => $return->wants === 'money' && $order->pay_state === 'open'];
     }
 
     /** How many of a line can still go back. */

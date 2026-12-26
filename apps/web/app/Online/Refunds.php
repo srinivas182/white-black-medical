@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Bills\Bill;
 use App\Bills\CashDesk;
+use App\Bills\Drawers;
 use App\Centres\StaffMember;
 use App\Connections\Catalogue;
 use App\Connections\SendFailed;
@@ -19,7 +20,7 @@ use App\Tenancy\CentreContext;
 /** Reception asks, the owner or practice manager says yes, the service gives the money back to where it came from. */
 final readonly class Refunds
 {
-    public function __construct(private OnlineDesk $online, private Catalogue $catalogue, private CashDesk $desk, private ActivityLog $log, private CentreContext $context) {}
+    public function __construct(private OnlineDesk $online, private Catalogue $catalogue, private CashDesk $desk, private Drawers $drawers, private ActivityLog $log, private CentreContext $context) {}
 
     public function ask(OnlinePayment $try, int $cents, string $reason, string $key, Country $country, StaffMember $by): Refund
     {
@@ -31,6 +32,8 @@ final readonly class Refunds
             return $known;
         }
 
+        // The desk can have given it back in cash or by transfer. Nobody gives back more than the centre holds.
+        $this->drawers->oneAtATime();
         $left = $this->left($try);
 
         if ($left <= 0) {
@@ -103,10 +106,22 @@ final readonly class Refunds
         }
     }
 
+    /** Asked for or sent, but not back yet. */
+    public static function coming(string $billId): int
+    {
+        return (int) Refund::query()->where('bill_id', $billId)->whereIn('state', ['waiting', 'sent'])->sum('amount_cents');
+    }
+
     /** What can still be given back of a payment. */
     public function left(OnlinePayment $try): int
     {
-        return $try->state !== 'paid' ? 0 : $try->amount_cents - (int) Refund::query()->where('online_payment_id', $try->id)->whereIn('state', ['waiting', 'sent', 'done'])->sum('amount_cents');
+        if ($try->state !== 'paid') {
+            return 0;
+        }
+
+        $ofThis = $try->amount_cents - (int) Refund::query()->where('online_payment_id', $try->id)->whereIn('state', ['waiting', 'sent', 'done'])->sum('amount_cents');
+
+        return max(0, min($ofThis, CashDesk::held($try->bill_id) - self::coming($try->bill_id)));
     }
 
     /** @param  array<string, string>  $more */

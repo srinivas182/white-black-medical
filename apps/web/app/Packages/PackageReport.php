@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /** Packages and invoices in the shape that screens need, for HQ and for the centre. */
 final readonly class PackageReport
 {
-    public function __construct(private Overdue $overdue, private PriceBook $prices, private RoleBook $book, private Invoices $invoices) {}
+    public function __construct(private Overdue $overdue, private PriceBook $prices, private RoleBook $book, private Invoices $invoices, private HqMoney $money) {}
 
     /**
      * What HQ sells.
@@ -77,19 +77,18 @@ final readonly class PackageReport
     {
         $today = $country->today();
         $months = array_map(fn (int $i): Carbon => $today->copy()->startOfMonth()->subMonths(5 - $i), range(0, 5));
-        $all = Invoice::query()->whereNull('corrects_id')->with(['payments', 'creditNote'])->where(fn ($q) => $q->where('month', '>=', $months[0]->toDateString())->orWhereRaw('total_cents > coalesce((select sum(p.amount_cents) from hq_invoice_payments p where p.invoice_id = hq_invoices.id), 0)'))->orderByDesc('number')->limit(2000)->get();
+        // Paid and then taken back: we owe it, so it stays under "open" however old it is.
+        $paid = 'coalesce((select sum(p.amount_cents) from hq_invoice_payments p where p.invoice_id = hq_invoices.id), 0)';
+        $shown = Invoice::query()->whereNull('corrects_id')->with(['payments', 'creditNote'])->when($onlyOpen, fn ($q) => $q->whereRaw("total_cents + coalesce((select c.total_cents from hq_invoices c where c.corrects_id = hq_invoices.id), 0) <> {$paid}"))->orderByDesc('number')->limit(50)->get();
         $day = $today->toDateString();
-        $names = Centre::query()->whereIn('id', $all->pluck('for_centre_id'))->pluck('name', 'id');
-        $live = $all->filter(fn (Invoice $i): bool => $i->creditNote === null);
-        $this_month = $live->where('month', $today->copy()->startOfMonth()->toDateString());
-        $late = $live->filter(fn (Invoice $i): bool => $i->state($day) === 'late');
-        $shown = $onlyOpen ? $all->filter(fn (Invoice $i): bool => in_array($i->state($day), ['open', 'late', 'give_back'], true)) : $all;
+        $names = Centre::query()->whereIn('id', $shown->pluck('for_centre_id'))->pluck('name', 'id');
+        $sums = $this->money->months(array_map(fn (Carbon $m): string => $m->toDateString(), $months));
         $company = DB::table('hq_company')->first();
 
         return [
-            'invoices' => $shown->take(50)->map(fn (Invoice $i): array => [...$this->line($i, $day), 'centre' => $names[$i->for_centre_id] ?? ''])->values()->all(),
-            'numbers' => ['billed' => (int) $this_month->sum('total_cents'), 'count' => $this_month->count(), 'open' => (int) $live->sum(fn (Invoice $i): int => max(0, $i->open())), 'late' => (int) $late->sum(fn (Invoice $i): int => $i->open()), 'lateCount' => $late->count(), 'billing' => DB::table('centre_accounts')->whereNotNull('billed_from')->count()],
-            'months' => ['labels' => array_map(fn (Carbon $m): string => $m->format('M'), $months), 'billed' => array_map(fn (Carbon $m): int => (int) $live->where('month', $m->toDateString())->sum('total_cents'), $months), 'paid' => array_map(fn (Carbon $m): int => (int) $live->where('month', $m->toDateString())->sum(fn (Invoice $i): int => $i->total_cents - $i->open()), $months)],
+            'invoices' => $shown->map(fn (Invoice $i): array => [...$this->line($i, $day), 'centre' => $names[$i->for_centre_id] ?? ''])->values()->all(),
+            'numbers' => [...$this->money->numbers($country), 'billing' => DB::table('centre_accounts')->whereNotNull('billed_from')->count()],
+            'months' => ['labels' => array_map(fn (Carbon $m): string => $m->format('M'), $months), ...$sums],
             'company' => $company === null ? null : ['name' => $company->name, 'address' => $company->address, 'vat' => $company->vat_number ?? '', 'bank' => $company->bank_details],
         ];
     }

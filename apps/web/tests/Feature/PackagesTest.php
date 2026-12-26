@@ -5,10 +5,12 @@ declare(strict_types=1);
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Messages\HqMessage;
 use App\Packages\Invoice;
 use App\Tenancy\CentreContext;
+use App\Updates\Update;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -247,3 +249,70 @@ it('lets the database refuse a change of an invoice', function (): void {
     ($this->make)();
     DB::table('hq_invoices')->update(['total_cents' => 1]);
 })->throws(QueryException::class, 'permission denied');
+
+it('writes money that a centre paid twice, says what to give back, and never gives it back twice', function (): void {
+    ($this->company)('');
+    ($this->terms)('2027-01-01');
+    ($this->make)();
+    $id = Invoice::query()->sole()->id;
+    $send = fn (string $what, string $amount, array $more = []) => ($this->hq)()->post("/hq/invoices/{$id}/{$what}", ['key' => (string) Str::uuid(), 'amount' => $amount, 'day' => '2027-01-10', ...$more]);
+    $send('payments', '499')->assertSessionHas('message.kind', 'done');
+    $send('back', '1')->assertSessionHas('message.kind', 'stopped');
+    $send('payments', '499')->assertSessionHas('message.kind', 'stopped');
+    $send('payments', '499', ['more' => true])->assertSessionHas('message.kind', 'done');
+    ($this->hq)()->get("/hq/invoices/{$id}")->assertInertia(fn (AssertableInertia $p) => $p->where('invoice.open', -49900)->where('invoice.state', 'give_back'));
+    // It stays under "open" however old it is. Before, it was gone from the list after six months.
+    $this->travel(8)->months();
+    app()->forgetScopedInstances();
+    ($this->hq)()->get('/hq/invoices?open=1')->assertInertia(fn (AssertableInertia $p) => $p->where('invoices.0.state', 'give_back')->where('numbers.owed', 49900)->where('numbers.open', 0));
+    $send('back', '500')->assertSessionHas('message.kind', 'stopped');
+    $send('back', '100')->assertSessionHas('message.kind', 'done');
+    // Undoing the payment now would send the same money a second time.
+    $line = DB::table('hq_invoice_payments')->where('amount_cents', '>', 0)->value('id');
+    ($this->hq)()->post("/hq/invoices/{$id}/payments/{$line}/undo", ['reason' => 'x'])->assertSessionHas('message.kind', 'stopped');
+    $send('back', '399')->assertSessionHas('message.kind', 'done');
+    $send('back', '1')->assertSessionHas('message.kind', 'stopped');
+});
+
+it('checks the money of HQ: invoices that are missing, late, paid twice or to give back', function (): void {
+    $turn = function (string $state): void {
+        Update::query()->updateOrCreate(['key' => 'money_check'], ['state' => $state, 'percent' => 100, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+        app()->forgetScopedInstances();
+    };
+    $turn('done');
+    $check = fn (): array => ($this->hq)()->get('/hq/invoices/check')->assertOk()->viewData('page')['props']['check'];
+    $counts = fn (): array => array_column($check()['parts'], 'count', 'key');
+    ($this->company)();
+    ($this->terms)('2027-01-01');
+    expect($counts())->toBe(['billed' => 1, 'back' => 0, 'twice' => 0, 'late' => 0, 'sums' => 0]);
+    ($this->make)();
+    expect($check())->toMatchArray(['open' => 0]);
+    $id = Invoice::query()->sole()->id;
+
+    foreach ([1, 2] as $_) {
+        ($this->hq)()->post("/hq/invoices/{$id}/payments", ['key' => (string) Str::uuid(), 'amount' => '100', 'day' => '2027-01-10']);
+    }
+
+    expect($counts())->toMatchArray(['twice' => 1, 'late' => 0]);
+    $this->travel(20)->days();
+    app()->forgetScopedInstances();
+    $now = $check();
+    expect(array_column($now['parts'], 'count', 'key'))->toMatchArray(['late' => 1, 'twice' => 1])->and($now['numbers'])->toMatchArray(['open' => 29900, 'late' => 29900, 'lateCount' => 1])->and(array_column($now['ages'], 'value'))->toBe([0, 29900, 0, 0])
+        ->and($now['months'][0])->toMatchArray(['title' => 'Jan 2027', 'billed' => 49900, 'credited' => 0, 'vat' => 6509, 'paid' => 20000]);
+    ($this->hq)()->post("/hq/invoices/{$id}/credit", ['reason' => 'Wrong']);
+    $now = $check();
+    expect(array_column($now['parts'], 'count', 'key'))->toMatchArray(['back' => 1, 'late' => 0, 'billed' => 1])->and($now['months'][0])->toMatchArray(['credited' => 49900, 'vat' => 0]);
+    // The file has the same numbers, line by line.
+    $file = ($this->hq)()->get('/hq/invoices/check/file')->assertOk()->getContent();
+    expect($file)->toContain('"Credit note"')->toContain('"-499.00"')->toContain('"-65.09"');
+    $turn('off');
+    ($this->hq)()->get('/hq/invoices/check')->assertNotFound();
+    ($this->hq)()->get('/hq/invoices/check/file')->assertNotFound();
+    $turn('done');
+    HqMember::query()->update(['role' => 'hq-sales']);
+    app()->forgetScopedInstances();
+    ($this->hq)()->get('/hq/invoices/check')->assertForbidden();
+    HqMember::query()->update(['role' => 'hq-finance']);
+    app()->forgetScopedInstances();
+    ($this->hq)()->get('/hq/invoices/check')->assertOk();
+});
