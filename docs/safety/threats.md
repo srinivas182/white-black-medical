@@ -300,3 +300,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 294 | Wrong numbers lead to wrong decisions | One sentence under each number says what it counts. Tests count the same by hand | Built, tested |
 | 295 | A number about a colleague is used against that person | Only owner and practice manager see it. No list of best and worst | Partly: it can be misused |
 | 296 | Somebody types a patient into the name of a report | The field says never to. The name is locked, and never in a message | Built, tested. It can be typed |
+| 297 | A reminder goes out after a pregnancy was lost, or after a death | Ending it stops every message at once, also for visits that are booked. No message ever congratulates | Built, tested. It needs a person who ends the programme |
+| 298 | A message on the family phone gives a pregnancy away | The words name no programme and no reason. For pregnancy, reminders and the app are off until somebody turns them on | Built, tested. The name of the centre can say something too |
+| 299 | A parent reads the programme of a teenager | From 12 years on nothing stands in the app of somebody else | Built, tested |
+| 300 | A vaccine too early, too late, or two that do not go together | The day is worked out from the paper of the department. Too old: stopped. Too early: only with a reason of the nurse | Built, tested. The rules are a draft until an adviser has read them |
+| 301 | Wrong birth date, so all days are wrong | When the date in the file changes, reminders and vaccines stop until somebody counts again | Built, tested. A wrong date that nobody notices stays wrong |
+| 302 | We remind of vaccines that the child had long ago | First the booklet is copied. No reminder before that | Built, tested |
+| 303 | A vaccine was not given and is forgotten | Ill or no stock: a new step a week later | Built, tested |
+| 304 | A called back vaccine, and nobody knows who got it | No vaccine without a batch, and it is in the treatments, where a call-back looks | Built, tested |
+| 305 | Draft rules are used for real patients | On the live system no programme can start before an approval stands in the file | Built, tested |
+| 306 | Which programme somebody is on is read in the database | Programme, step, reason and first day are locked with the key of the centre | Built, tested |
+| 307 | Who helps at home sees more than the list | Only this list, a first name, and whom to call. Before the yes not even the list | Built, tested |
+| 308 | Who helps goes on looking after a quarrel | The patient closes it at once. It ends by itself after 90 days at most | Built, tested. What was read before cannot be taken back |
+| 309 | A tap without internet is lost, counts twice, or comes after the end | Kept on the phone first, one key per tap, and the time of the tap decides | Built, tested in a browser, not on a real phone |
+| 310 | The next user of the phone finds the list | It is deleted when somebody signs out | Built. Not tested on a real phone |
+| 311 | A wrong dose stands on the list, and who helps gives it | The words are those of the patient, and the page says that nobody checks them | **Open: nobody checks it** |
+| 312 | Who helps ticks "done" and it is not true | The patient sees each tap with its time | Open: a tick proves nothing |

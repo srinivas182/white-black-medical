@@ -1,0 +1,8 @@
+{
+  "mostTasks": 20,
+  "mostHelpers": 5,
+  "mostDays": 90,
+  "lateDays": 3,
+  "times": { "morning": "Morning", "noon": "Midday", "evening": "Evening", "night": "Night" },
+  "states": { "done": "Done", "not": "Not done" }
+}

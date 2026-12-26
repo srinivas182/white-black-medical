@@ -7,7 +7,7 @@ namespace App\Reports;
 /**
  * What can be counted, by what, and for which days. In packages/domain/reports.json.
  *
- * @phpstan-type Measure array{key: string, title: string, about: string, unit: string, needs: string, area: string, splits: list<string>}
+ * @phpstan-type Measure array{key: string, title: string, about: string, unit: string, needs: string, area: string, splits: list<string>, of?: string}
  * @phpstan-type Split array{key: string, title: string, ordered: bool, personal: bool, periods?: list<string>, needs?: string}
  */
 final readonly class ReportRules

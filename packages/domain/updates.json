@@ -80,9 +80,21 @@
     },
     {
       "key": "reports", "title": "Reports", "since": "2027.3", "care": false, "where": "/centre/reports", "for": "reports",
-      "words": "Twelve ready reports, and own ones from safe blocks. Compare with the time before, share by role, print or save as a file. Groups under ten patients stay hidden.",
+      "words": "Ready reports, and own ones from safe blocks. Compare with the time before, share by role, print or save as a file. Groups under ten patients stay hidden.",
       "back": "The pages are closed and no message goes out. Saved reports stay saved.",
       "law": "A privacy lawyer has read how centres say yes to being counted by HQ, and agrees that the added up months are no personal information any more."
+    },
+    {
+      "key": "programmes", "title": "Care programmes", "since": "2027.4", "care": true, "where": "/centre/programmes", "for": "programmes",
+      "words": "Pregnancy, vaccines of children, blood pressure and blood sugar. See who is due and who is late, and write down what was done. Kind reminders that never say why.",
+      "back": "The pages are closed and no reminder goes out. What was written down stays.",
+      "law": "A doctor or nurse adviser has read every step and day of this version, and has said yes in writing. A lawyer has read who may say yes for a child."
+    },
+    {
+      "key": "home-care", "title": "Help at home", "since": "2027.4", "care": false, "where": "/me/home", "for": "programmes",
+      "words": "Patients give somebody who helps at home a list for each day. That person ticks what is done, and sees nothing else.",
+      "back": "Nobody can make a new list. Lists that somebody works with go on until their last day.",
+      "law": "A lawyer has read what a person who helps at home may see, and how a patient says yes and stops it."
     }
   ]
 }

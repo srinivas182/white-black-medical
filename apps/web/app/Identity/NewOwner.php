@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity;
 
+use App\HomeCare\HomeCare;
 use App\Privacy\AccountEvents;
 use App\Refusal;
 use App\Sharing\Sharing;
@@ -60,6 +61,7 @@ final readonly class NewOwner
         $this->ask($account);
         $account->tokens()->delete();
         $this->sharing->stopAll($account);
+        app(HomeCare::class)->stopAll($account);
         $this->events->add($account, 'new_owner_started');
         $account->forceFill(['phone_index' => hash('sha256', "parked:{$account->id}"), 'parked_at' => now(), 'new_owner_asked_at' => null, 'session_round' => $account->session_round + 1])->save();
     }

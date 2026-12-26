@@ -33,7 +33,7 @@ final class Part
     {
         return match ($measure) {
             'people' => count($this->people), 'wait', 'inside' => $this->count === 0 ? null : (int) round($this->sum / $this->count),
-            'missedShare' => $this->count === 0 ? null : (int) (round(20 * $this->sum / $this->count) * 5), 'billed', 'received' => $this->sum, default => $this->count,
+            'missedShare', 'inTime' => $this->count === 0 ? null : (int) (round(20 * $this->sum / $this->count) * 5), 'billed', 'received' => $this->sum, default => $this->count,
         };
     }
 }

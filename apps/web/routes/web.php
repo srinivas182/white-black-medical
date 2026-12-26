@@ -24,6 +24,7 @@ use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PricesController;
+use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
 use App\Http\Controllers\Centre\ReportsController;
@@ -60,6 +61,7 @@ use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
+use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
@@ -204,6 +206,16 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
+        Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::whereUuid('help')->prefix('/me/home')->middleware('throttle:60,1')->group(function (): void {
+            Route::get('/', [HomeCareController::class, 'index'])->name('me.home');
+            Route::post('/', [HomeCareController::class, 'store'])->middleware('throttle:home');
+            Route::put('/{help}', [HomeCareController::class, 'update']);
+            Route::post('/{help}/yes', [HomeCareController::class, 'yes']);
+            Route::post('/{help}/no', [HomeCareController::class, 'no']);
+            Route::post('/{help}/stop', [HomeCareController::class, 'stop']);
+            Route::post('/{help}/ticks', [HomeCareController::class, 'tick']);
+        });
         Route::get('/me/packages', [MyPackagesController::class, 'index'])->name('me.packages');
         Route::whereUuid(['link', 'offer', 'package'])->prefix('/me/packages/{link}')->middleware('throttle:30,1')->group(function (): void {
             Route::post('/buy/{offer}', [MyPackagesController::class, 'buy']);
@@ -339,6 +351,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{step}/done', [WaysController::class, 'finish']);
                 Route::post('/{step}/skip', [WaysController::class, 'skip']);
                 Route::post('/{step}/back', [WaysController::class, 'back']);
+            });
+            Route::whereUuid(['plan', 'step', 'patient'])->prefix('/programmes')->group(function (): void {
+                Route::get('/', [ProgrammesController::class, 'index'])->name('programmes');
+                Route::get('/new/{patient}', [ProgrammesController::class, 'create'])->name('plan.new');
+                Route::post('/new/{patient}', [ProgrammesController::class, 'store']);
+                Route::get('/{plan}', [ProgrammesController::class, 'show'])->name('plan');
+
+                foreach (['booklet', 'recount', 'call', 'phone', 'stop'] as $what) {
+                    Route::post("/{plan}/{$what}", [ProgrammesController::class, $what]);
+                }
+
+                foreach (['done' => 'finish', 'back' => 'back', 'skip' => 'skip', 'move' => 'move'] as $path => $what) {
+                    Route::post("/{plan}/steps/{step}/{$path}", [ProgrammesController::class, $what]);
+                }
             });
             Route::whereUuid('report')->prefix('/reports')->middleware('throttle:60,1')->group(function (): void {
                 Route::get('/', [ReportsController::class, 'index'])->name('reports');

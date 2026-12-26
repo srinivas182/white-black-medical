@@ -29,12 +29,14 @@ use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
+use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
+use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
@@ -66,6 +68,16 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/me/people', [MeController::class, 'people']);
             Route::post('/me/people', [MeController::class, 'add']);
             Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
+            Route::get('/me/care', [HomeCareController::class, 'careInApp']);
+            Route::whereUuid('help')->prefix('/me/home')->group(function (): void {
+                Route::get('/', [HomeCareController::class, 'list']);
+                Route::post('/', [HomeCareController::class, 'store'])->middleware('throttle:home');
+                Route::put('/{help}', [HomeCareController::class, 'update']);
+                Route::post('/{help}/yes', [HomeCareController::class, 'yes']);
+                Route::post('/{help}/no', [HomeCareController::class, 'no']);
+                Route::post('/{help}/stop', [HomeCareController::class, 'stop']);
+                Route::post('/{help}/ticks', [HomeCareController::class, 'tick']);
+            });
             Route::get('/me/packages', [MyPackagesController::class, 'list']);
             Route::whereUuid(['link', 'offer', 'package'])->prefix('/me/packages/{link}')->group(function (): void {
                 Route::post('/buy/{offer}', [MyPackagesController::class, 'buyInApp']);
@@ -173,6 +185,8 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::get('/programmes', [ProgrammesController::class, 'list']);
+            Route::post('/programmes/{plan}/call', [ProgrammesController::class, 'callInApp'])->whereUuid('plan');
             Route::get('/machines', [MachinesController::class, 'list']);
             Route::post('/machines/{machine}/out', [MachinesController::class, 'stopInApp'])->whereUuid('machine');
             Route::whereUuid(['give', 'pull', 'person'])->whereNumber('move')->prefix('/shelf')->group(function (): void {

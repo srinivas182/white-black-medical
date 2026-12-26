@@ -110,3 +110,6 @@ export { default as PackageX } from 'lucide-react-native/icons/package-x';
 export { default as ListChecks } from 'lucide-react-native/icons/list-checks';
 export { default as CircleUser } from 'lucide-react-native/icons/circle-user';
 export { default as FileCheck } from 'lucide-react-native/icons/file-check';
+export { default as CalendarHeart } from 'lucide-react-native/icons/calendar-heart';
+export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
+export { default as CircleStop } from 'lucide-react-native/icons/circle-stop';

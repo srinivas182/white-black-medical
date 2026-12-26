@@ -1,0 +1,103 @@
+{
+  "version": "2026-12-26 draft",
+  "approved": null,
+  "note": "Draft made from public papers. A doctor or nurse adviser has to read it and say yes before it is used for real patients. Then the name and the day stand in approved.",
+  "remindAgainAfterDays": 7,
+  "lostAfterDays": 60,
+  "againAfterDays": 7,
+  "comesBack": ["ill", "stock"],
+  "mostRows": 300,
+  "kinds": [
+    {
+      "key": "pregnancy", "title": "Pregnancy", "area": "support", "mine": "Your visits before the birth", "base": "Expected day of birth", "remind": false, "app": false,
+      "about": "Counted back from the expected day of birth. For a pregnancy without known risks. With a risk, a doctor or midwife sets own dates.",
+      "sources": [{ "title": "National Integrated Maternal and Perinatal Care Guidelines, fifth edition 2024, page 41", "url": "https://knowledgehub.health.gov.za/system/files/elibdownloads/2026-07/Intergrated%20Martenal%20and%20Perinatal%20Care%20Guidelines%2003%20September%202024.pdf" }],
+      "steps": [
+        { "key": "w20", "title": "Visit at 20 weeks", "mine": "A check of you and the baby", "at": [-140, "days"], "early": 7, "late": 7 },
+        { "key": "w26", "title": "Visit at 26 weeks", "mine": "A check of you and the baby", "at": [-98, "days"], "early": 7, "late": 7 },
+        { "key": "w30", "title": "Visit at 30 weeks", "mine": "A check of you and the baby", "at": [-70, "days"], "early": 7, "late": 7 },
+        { "key": "w34", "title": "Visit at 34 weeks", "mine": "A check of you and the baby", "at": [-42, "days"], "early": 7, "late": 7 },
+        { "key": "w36", "title": "Visit at 36 weeks", "mine": "A short check", "at": [-28, "days"], "early": 5, "late": 5 },
+        { "key": "w38", "title": "Visit at 38 weeks", "mine": "A check, and a talk about the birth", "at": [-14, "days"], "early": 5, "late": 5 },
+        { "key": "w40", "title": "Visit at 40 weeks", "mine": "A short check", "at": [0, "days"], "early": 5, "late": 3 },
+        { "key": "w41", "title": "Hospital visit at 41 weeks, if still pregnant", "mine": "The hospital looks at you and the baby", "at": [7, "days"], "early": 1, "late": 1 }
+      ]
+    },
+    {
+      "key": "afterbirth", "title": "After the birth", "area": "store", "mine": "Your visits after the birth", "base": "Day of the birth", "remind": false, "app": false,
+      "about": "Two visits for mother and baby. The vaccines of the baby are a programme of their own, on the file of the baby.",
+      "sources": [{ "title": "Roadmap for the maternal and child health package for the first 1000 days, 2019", "url": "https://www.up.ac.za/media/shared/717/Child%20PIP/Clinical%20Guidelines/roadmap-for-maternal-and-child-health-package-for-first-1000-days_south-africa_2019.zp235416.pdf" }],
+      "steps": [
+        { "key": "d3", "title": "Visit at 3 to 6 days", "mine": "A check of you and the baby", "at": [3, "days"], "early": 0, "late": 3 },
+        { "key": "w6", "title": "Visit at 6 weeks", "mine": "A check of you and the baby", "at": [42, "days"], "early": 0, "late": 14 }
+      ]
+    },
+    {
+      "key": "vaccines", "title": "Vaccines of a child", "area": "money", "mine": "Vaccines", "base": "Birth date in the file", "remind": true, "app": true,
+      "about": "Counted from the day of birth, also when the baby came early: that is no reason to wait. First copy what stands in the Road to Health booklet.",
+      "sources": [{ "title": "Primary Healthcare Standard Treatment Guidelines, chapter 13, version 1.1, 6 December 2024", "url": "https://health.gov.za/wp-content/uploads/2025/01/Primary-Healthcare-Chapter-13-Immunisation-with-supporting-NEMLC-report-update-Version-1.1-6-December-2024.pdf" }],
+      "steps": [
+        { "key": "birth", "title": "At birth", "mine": "First vaccines", "at": [0, "days"], "early": 0, "late": 14, "doses": ["bcg", "opv0"] },
+        { "key": "w6", "title": "6 weeks", "mine": "Vaccines for 6 weeks", "at": [6, "weeks"], "early": 0, "late": 14, "doses": ["opv1", "rv1", "hexa1", "pcv1"] },
+        { "key": "w10", "title": "10 weeks", "mine": "Vaccines for 10 weeks", "at": [10, "weeks"], "early": 0, "late": 14, "doses": ["hexa2"] },
+        { "key": "w14", "title": "14 weeks", "mine": "Vaccines for 14 weeks", "at": [14, "weeks"], "early": 0, "late": 14, "doses": ["rv2", "hexa3", "pcv2"] },
+        { "key": "m6", "title": "6 months", "mine": "Vaccines for 6 months", "at": [6, "months"], "early": 0, "late": 30, "doses": ["mr1"] },
+        { "key": "m9", "title": "9 months", "mine": "Vaccines for 9 months", "at": [9, "months"], "early": 0, "late": 30, "doses": ["pcv3"] },
+        { "key": "m12", "title": "12 months", "mine": "Vaccines for 1 year", "at": [12, "months"], "early": 0, "late": 30, "doses": ["mr2"] },
+        { "key": "m18", "title": "18 months", "mine": "Vaccines for 18 months", "at": [18, "months"], "early": 0, "late": 30, "doses": ["hexa4"] },
+        { "key": "y6", "title": "6 years", "mine": "Vaccines for 6 years", "at": [72, "months"], "early": 0, "late": 90, "doses": ["tdap1"] },
+        { "key": "y12", "title": "12 years", "mine": "Vaccines for 12 years", "at": [144, "months"], "early": 0, "late": 90, "doses": ["tdap2"] }
+      ]
+    },
+    {
+      "key": "pressure", "title": "Blood pressure", "area": "centres", "mine": "Your regular visits", "base": "First day", "remind": true, "app": true,
+      "about": "Each month until it is steady, then every 3 to 6 months. The care team decides which.",
+      "sources": [{ "title": "Primary Healthcare Standard Treatment Guidelines, chapter 4, version 1.0, 14 August 2026", "url": "https://www.health.gov.za/wp-content/uploads/2026/08/Primary-Healthcare-Chapter-4-Cardiovascular-Conditions-with-supporting-NEMLC-Report-2025-9-Review-Version-1.0-14-August-2026.pdf" }],
+      "tasks": [
+        { "key": "visit", "title": "Regular visit: blood pressure and weight", "mine": "A regular check", "months": [1, 3, 6], "first": 3 },
+        { "key": "yearly", "title": "Once a year: blood sugar and urine", "mine": "The check of the year", "months": [12], "first": 12 }
+      ]
+    },
+    {
+      "key": "sugar", "title": "Blood sugar", "area": "day", "mine": "Your regular visits", "base": "First day", "remind": true, "app": true,
+      "about": "The long-term value every 3 to 6 months while the treatment changes, once a year when it is steady. The care team decides which.",
+      "sources": [{ "title": "Primary Healthcare Standard Treatment Guidelines, chapter 9, 21 July 2025", "url": "https://www.health.gov.za/wp-content/uploads/2025/08/Primary-Healthcare-Chapter-9-Endocrine-Conditions-with-supporting-NEMLC-report-21-July-2025.pdf" }],
+      "tasks": [
+        { "key": "visit", "title": "Regular visit: sugar, weight and blood pressure", "mine": "A regular check", "months": [1, 3, 6], "first": 3 },
+        { "key": "longterm", "title": "Long-term sugar value (HbA1c)", "mine": "A blood test", "months": [3, 6, 12], "first": 6 },
+        { "key": "yearly", "title": "Once a year: eyes, feet, kidneys and urine", "mine": "The check of the year", "months": [12], "first": 12 }
+      ]
+    }
+  ],
+  "regular": { "early": 14, "late": 30 },
+  "doses": {
+    "bcg": { "title": "BCG", "until": [120, "months"] },
+    "opv0": { "title": "Polio drops, birth dose", "until": [6, "months"] },
+    "opv1": { "title": "Polio drops, dose 1", "from": [6, "weeks"], "until": [6, "months"], "after": "opv0", "gap": 28 },
+    "rv1": { "title": "Rotavirus, dose 1", "from": [6, "weeks"], "until": [24, "weeks"] },
+    "rv2": { "title": "Rotavirus, dose 2", "from": [10, "weeks"], "until": [24, "weeks"], "after": "rv1", "gap": 28 },
+    "hexa1": { "title": "6-in-1, dose 1", "from": [6, "weeks"], "until": [60, "months"] },
+    "hexa2": { "title": "6-in-1, dose 2", "from": [10, "weeks"], "until": [60, "months"], "after": "hexa1", "gap": 28 },
+    "hexa3": { "title": "6-in-1, dose 3", "from": [14, "weeks"], "until": [60, "months"], "after": "hexa2", "gap": 28 },
+    "hexa4": { "title": "6-in-1, dose 4", "from": [18, "months"], "until": [60, "months"], "after": "hexa3", "gap": 365 },
+    "pcv1": { "title": "Pneumococcal, dose 1", "from": [6, "weeks"], "until": [72, "months"] },
+    "pcv2": { "title": "Pneumococcal, dose 2", "from": [10, "weeks"], "until": [72, "months"], "after": "pcv1", "gap": 28 },
+    "pcv3": { "title": "Pneumococcal, dose 3", "from": [9, "months"], "until": [72, "months"], "after": "pcv2", "gap": 28 },
+    "mr1": { "title": "Measles and rubella, dose 1", "from": [6, "months"], "alone": true },
+    "mr2": { "title": "Measles and rubella, dose 2", "from": [12, "months"], "after": "mr1", "gap": 28, "alone": true },
+    "tdap1": { "title": "Tdap, dose 1", "from": [72, "months"] },
+    "tdap2": { "title": "Tdap, dose 2", "from": [144, "months"], "after": "tdap1", "gap": 28 }
+  },
+  "aloneUntil": [9, "months"],
+  "why": { "ill": "Too ill today", "late": "Too old for it now", "unneeded": "Not needed any more", "no": "Parent said no", "stock": "We have none", "other": "Another reason" },
+  "stop": {
+    "born": { "title": "The baby is born", "for": ["pregnancy"] },
+    "ended": { "title": "The pregnancy ended", "for": ["pregnancy"], "quiet": true },
+    "moved": { "title": "Goes to another centre", "for": [] },
+    "no": { "title": "Does not want it any more", "for": [] },
+    "finished": { "title": "Not needed any more", "for": [] },
+    "mistake": { "title": "It was a mistake", "for": [] },
+    "died": { "title": "The patient has died", "for": [], "quiet": true }
+  },
+  "calls": { "spoke": "We spoke", "silent": "Nobody answered", "wrong": "Wrong number", "other": "Goes somewhere else" }
+}

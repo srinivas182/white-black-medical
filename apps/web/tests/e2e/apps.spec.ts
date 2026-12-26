@@ -541,7 +541,7 @@ test('patient app: Ask me, a person, and a door that does not open', async ({ pa
     for (const [label, value] of [['First name', 'Sipho'], ['Last name', 'Khumalo'], ['Day', '30'], ['Month', '3'], ['Year', '1957']] as const) await page.getByLabel(label).fill(value);
     await press(page, 'Save this person');
     await expect(page.getByText('Sipho is added')).toBeVisible();
-    await press(page, 'Help');
+    await press(page, /^Help$/);
     await page.getByLabel('Type your question').fill('lost phone');
     await press(page, 'I lost my phone');
     await expect(page.getByText('Sign out everywhere else', { exact: false })).toBeVisible();
@@ -1127,4 +1127,65 @@ test('care app: a nurse stops a machine at the bed', async ({ page }) => {
     await press(page, 'Nobody may use it');
     await expect(page.getByText('Do not use it. It fell or got wet')).toBeVisible();
     await expect(page.getByText('2 out of use')).toBeVisible();
+});
+
+test('patient app: help at home, also without internet', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [owner, mother, helper] = [number(), number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App family ${owner.slice(4)}`, `--family=${mother}`]);
+    execFileSync('php', ['artisan', 'demo:home', mother, helper]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, helper);
+    await press(page, 'Help at home');
+    await expect(page.getByText('Zanele asks for your help')).toBeVisible();
+    await press(page, 'Yes, I help');
+    await expect(page.getByText(/^0 of \d done$/)).toBeVisible();
+    await shot(page, 'patient-home-care');
+    // The line goes. A tap shows at once, and waits.
+    await page.route('**/api/v1/**', (r) => r.abort());
+    await press(page, 'Done: White tablet, one, with food, morning');
+    await expect(page.getByText('1 tap waits for internet')).toBeVisible();
+    await expect(page.getByText(/^1 of \d done$/)).toBeVisible();
+    await shot(page, 'patient-home-offline');
+    await page.unroute('**/api/v1/**');
+    await press(page, 'Note: Walk to the gate and back, morning');
+    await page.getByLabel(/^A short note/).fill('It rains');
+    await press(page, 'It was not done');
+    await expect(page.getByText(/wait.* for internet/)).toHaveCount(0);
+    await expect(page.getByText(/Morning\. Done at/)).toBeVisible();
+    await expect(page.getByText('It rains')).toBeVisible();
+});
+
+test('patient app: what comes next', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [owner, mother] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App next ${owner.slice(4)}`, `--family=${mother}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, mother);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await press(page, 'What comes next');
+    await expect(page.getByText('Vaccines for 6 weeks, Amo')).toBeVisible();
+    await shot(page, 'patient-next');
+});
+
+test('care app: who is late, and what came of a call', async ({ page }) => {
+    test.setTimeout(120_000);
+    const owner = number();
+    const centre = `App plans ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--programmes']);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('button', { name: /^Programmes, \d+ to call/ }).click();
+    await page.getByRole('button', { name: 'Call Grace Naidoo' }).click();
+    await press(page, 'We spoke');
+    await shot(page, 'care-programmes');
+    await press(page, 'Write it down');
+    await expect(page.getByText(/Last call: We spoke/)).toBeVisible();
 });

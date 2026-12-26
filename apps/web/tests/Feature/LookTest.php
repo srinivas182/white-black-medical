@@ -182,6 +182,7 @@ it('refuses a text that tells too much, misses a blank, or hides a link', functi
         '{centre}: your H.I.V. visit, {day} {time}' => '"hiv"',
         '{centre}: diabetes check on {day} at {time}.' => '"diabetes"',
         '{centre}: isifo sikashukela, {day} {time}' => '"isifo"',
+        '{centre}: bring your baby on {day} at {time}.' => '"baby"',
         '{centre}: {day} at {time}. See evil-pay.co.za' => 'Do not type a web address',
         '{centre}: {day} at {time}. '.str_repeat('Please come. ', 14) => 'too long',
     ] as $text => $words) {
@@ -190,7 +191,7 @@ it('refuses a text that tells too much, misses a blank, or hides a link', functi
     }
 
     ($this->write)('visit_booked', "Hello from {centre}.\n See you {day},   {time}. Medical aid card? Bring it. Call 011 555 0100.")->assertSessionHasNoErrors();
-    ($this->go)('get', 'texts')->assertInertia(fn (AssertableInertia $p) => $p->has('texts', 8)->where('texts.2.own', 'Hello from {centre}. See you {day}, {time}. Medical aid card? Bring it. Call 011 555 0100.'));
+    ($this->go)('get', 'texts')->assertInertia(fn (AssertableInertia $p) => $p->has('texts', 9)->where('texts.2.own', 'Hello from {centre}. See you {day}, {time}. Medical aid card? Bring it. Call 011 555 0100.'));
 
     // Codes and warnings about money stay ours.
     foreach (['sign_in_code', 'money_change', 'nothing'] as $key) {

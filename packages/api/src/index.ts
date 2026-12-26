@@ -3,6 +3,8 @@ import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/doma
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { CrewHome, CrewPlace, DrivingDay, Errand, MachineJob, PickFile, PickRow, WorkJob } from '@bwm/domain/delivery';
 import type { MachineBoard } from '@bwm/domain/machines';
+import type { HomePage, Tick } from '@bwm/domain/home-care';
+import type { MyPlan, PlanBoard } from '@bwm/domain/programmes';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
@@ -44,7 +46,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -255,6 +257,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         removeRecord: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/records/${id}`, { who }),
         /** The form holds who, kind, title, day and picture. A photo on a slow line needs more time. */
         /** Prescriptions, with the code for the pharmacy. */
+        /** What comes next in a care programme. */
+        myCare: () => call<{ plans: MyPlan[] }>('GET', '/me/care'),
+        /** Lists for who helps at home: the ones I gave, and the ones I got. */
+        homeCare: () => call<{ home: HomePage }>('GET', '/me/home'),
+        answerHome: (id: string, yes: boolean) => call<{ home: HomePage }>('POST', `/me/home/${id}/${yes ? 'yes' : 'no'}`, {}),
+        stopHome: (id: string) => call<{ home: HomePage }>('POST', `/me/home/${id}/stop`, {}),
+        tickHome: (id: string, tick: Tick) => call<{ home: HomePage }>('POST', `/me/home/${id}/ticks`, { ...tick }),
         myPackages: () => call<{ mine: MyPackage[]; offers: MyOffer[] }>('GET', '/me/packages'),
         /** page: where to pay. Null: at the desk. */
         buyPackage: (link: string, offer: string, said: { expected: number; key: string; agree: boolean }) => call<{ page: string | null }>('POST', `/me/packages/${link}/buy/${offer}`, said),
@@ -348,6 +357,9 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         visit: (centre: string, id: string) => call<{ visit: VisitFile; form?: { filled: boolean; health: Health | null }; steps?: WayShort | null; package?: VisitPackage | null; mayTake?: boolean }>('GET', `/centres/${centre}/visits/${id}`),
         /** Who is here now, and whose turn it is. */
         onTheWay: (centre: string) => call<{ rows: BoardRow[] }>('GET', `/centres/${centre}/steps`),
+        /** Care programmes: who is due and who is late. */
+        programmes: (centre: string) => call<{ board: PlanBoard }>('GET', `/centres/${centre}/programmes`),
+        calledPlan: (centre: string, id: string, result: string, words: string) => call<{ board: PlanBoard }>('POST', `/centres/${centre}/programmes/${id}/call`, { result, words }),
         /** The machines of the centre. Everybody can stop one. */
         machines: (centre: string) => call<{ board: MachineBoard }>('GET', `/centres/${centre}/machines`),
         stopMachine: (centre: string, id: string, why: string, words: string) => call<{ board: MachineBoard }>('POST', `/centres/${centre}/machines/${id}/out`, { why, words }),

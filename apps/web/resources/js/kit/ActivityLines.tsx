@@ -1,11 +1,15 @@
 import type { Area } from '@bwm/design';
-import { Boxes, ChartColumn, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
+import { Boxes, CalendarHeart, ChartColumn, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
 
 const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'plan.started': { icon: CalendarHeart, area: 'support', say: (d) => `put ${d.person} on a care programme` },
+    'plan.read': { icon: CalendarHeart, area: 'centres', say: (d) => `looked at a care programme of ${d.person}` },
+    'plan.done': { icon: CalendarHeart, area: 'money', say: (d) => `wrote down a step of the care programme of ${d.person}` },
+    'plan.ended': { icon: CalendarHeart, area: 'control', say: (d) => `ended a care programme of ${d.person}` },
     'report.opened': { icon: ChartColumn, area: 'support', say: (d) => `opened a report: ${d.title}` },
     'report.taken': { icon: ChartColumn, area: 'day', say: (d) => `took a report as a file: ${d.title}` },
     'report.printed': { icon: ChartColumn, area: 'day', say: (d) => `printed a report: ${d.title}` },

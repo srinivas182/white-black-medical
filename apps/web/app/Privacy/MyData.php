@@ -6,6 +6,7 @@ namespace App\Privacy;
 
 use App\Booking\PatientDesk;
 use App\Centres\Workplaces;
+use App\HomeCare\HomeCare;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Joining\Joining;
@@ -51,6 +52,7 @@ final readonly class MyData
             'visits' => $this->visits->export($account),
             'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
+            'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',
             'history' => array_map(fn (array $e): array => ['at' => $e['at'], 'what' => $e['text']], $this->events->latest($account, 5000)),

@@ -183,7 +183,7 @@ final readonly class ReportDesk
         }
 
         return [
-            'measures' => array_values(array_map(fn (array $m): array => ['splits' => array_values(array_filter($m['splits'], fn (string $s): bool => $this->mayAsk($me, $m['key'], $s)))] + $m, array_filter($this->rules->measures, fn (array $m): bool => $me->may(self::ability($m['needs'])) && $this->here($m['needs'], $centre)))),
+            'measures' => array_values(array_map(fn (array $m): array => ['splits' => array_values(array_filter($m['splits'], fn (string $s): bool => $this->mayAsk($me, $m['key'], $s)))] + $m, array_filter($this->rules->measures, fn (array $m): bool => $me->may(self::ability($m['needs'])) && $this->here($m, $centre)))),
             'splits' => array_values($this->rules->splits), 'periods' => array_values($this->rules->periods()), 'filters' => $words,
             'every' => array_map(fn (string $k, string $t): array => ['key' => $k, 'title' => $t], array_keys($this->rules->every()), $this->rules->every()),
         ];
@@ -192,17 +192,23 @@ final readonly class ReportDesk
     /** @return list<array{key: string, title: string, measure: string, split: string, period: string, area: string, about: string}> */
     public function ready(StaffMember $me, Centre $centre): array
     {
-        $ready = array_filter($this->rules->ready(), fn (array $r): bool => $this->mayAsk($me, $r['measure'], $r['split']) && $this->here($this->rules->measures[$r['measure']]['needs'], $centre));
+        $ready = array_filter($this->rules->ready(), fn (array $r): bool => $this->mayAsk($me, $r['measure'], $r['split']) && $this->here($this->rules->measures[$r['measure']], $centre));
 
         return array_values(array_map(fn (array $r): array => [...$r, 'area' => $this->rules->measures[$r['measure']]['area'], 'about' => $this->rules->measures[$r['measure']]['title'].', by '.mb_strtolower($this->rules->splits[$r['split']]['title'])], $ready));
     }
 
-    /** The shelf and the machines are new themselves. Without them there is nothing to count. */
-    private function here(string $needs, Centre $centre): bool
+    /**
+     * Some of what is counted is new itself. Without it there is nothing to count.
+     *
+     * @param  array{needs: string, of?: string, ...}  $measure
+     */
+    private function here(array $measure, Centre $centre): bool
     {
-        return match ($needs) {
-            'SeeShelf' => $this->updates->has('shelf', $centre), 'SeeMachines' => $this->updates->has('machines', $centre), default => true,
+        $of = $measure['of'] ?? match ($measure['needs']) {
+            'SeeShelf' => 'shelf', 'SeeMachines' => 'machines', default => null,
         };
+
+        return $of === null || $this->updates->has($of, $centre);
     }
 
     private static function ability(string $name): Ability
