@@ -17,6 +17,7 @@ export interface SampleRow {
 }
 export interface BagRow { id: string; lab: string; own: boolean; keep: Keep; carrier: string; sent: string; expected: string; tubes: number; left: number; late: boolean }
 export interface LabBoard {
+    /** Time of the centre. The computer can stand on another one. */ now: string;
     rows: SampleRow[]; bags: BagRow[]; numbers: { wait: number; moving: number; late: number; problems: number };
     months: { labels: string[]; a: number[]; b: number[] }; reasons: { name: string; value: number }[]; ready: boolean;
     may: { order: boolean; take: boolean; receive: boolean; setUp: boolean };
@@ -67,6 +68,9 @@ export function loads(rows: SampleRow[]): Load[] {
     }
     return [...all.values()];
 }
+
+/** "2027-06-07 22:30" and 4 hours is "2027-06-08 02:30", whatever the time zone of this computer is. */
+export const plusHours = (at: string, hours: number): string => new Date(Date.parse(`${at.replace(' ', 'T')}:00Z`) + hours * 3_600_000).toISOString().slice(0, 16).replace('T', ' ');
 
 /** K7M2P-4XQ9R. A sticker of the laboratory stays as it is. */
 export const shownSample = (code: string, sticker = false): string => (sticker || code.length !== 10 ? code : `${code.slice(0, 5)}-${code.slice(5)}`);

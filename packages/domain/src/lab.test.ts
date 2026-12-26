@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barWidths, loads, needs, pickSamples, plainSample, sampleSays, shownSample, toTake, type SampleRow } from './lab';
+import { barWidths, loads, needs, pickSamples, plainSample, plusHours, sampleSays, shownSample, toTake, type SampleRow } from './lab';
 
 const row = (more: Partial<SampleRow>): SampleRow => ({ id: 'a', patientId: 'p', patient: 'Sipho Khumalo', file: 1, tests: ['Blood count'], tube: 'purple', keep: 'room', lab: 'Vaal', labId: 'l', own: false, state: 'wait', urgent: false, code: '', sticker: false, ordered: '2027-06-07 09:00', by: '', taken: null, takenBy: '', due: null, late: false, problem: '', bag: null, settled: false, ...more });
 
@@ -19,6 +19,7 @@ describe('samples', () => {
         expect(pickSamples([row({}), row({ state: 'sent' }), row({ state: 'here' })], 'moving')).toHaveLength(1);
         expect(sampleSays({ state: 'wait', late: true })).toBe('Waits too long');
     });
+    it('adds hours to the time of the centre, over midnight', () => { expect(plusHours('2027-06-07 22:30', 4)).toBe('2027-06-08 02:30'); });
     it('shows and reads a code', () => {
         expect(shownSample('K7M2P4XQ9R')).toBe('K7M2P-4XQ9R');
         expect(shownSample('GP00112233', true)).toBe('GP00112233');

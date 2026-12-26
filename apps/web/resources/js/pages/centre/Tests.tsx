@@ -1,5 +1,5 @@
 import { newKey } from '@bwm/domain/bill';
-import { keeps, loads, needs, pickSamples, toTake, type LabBoard, type Load, type SampleFilter } from '@bwm/domain/lab';
+import { keeps, loads, needs, pickSamples, plusHours, toTake, type LabBoard, type Load, type SampleFilter } from '@bwm/domain/lab';
 import { router, useForm } from '@inertiajs/react';
 import { BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck } from 'lucide-react';
 import { useState } from 'react';
@@ -13,13 +13,10 @@ import { small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
-/** Now and some hours, as the clock of this computer writes it. */
-const inHours = (n: number) => { const d = new Date(Date.now() + n * 3_600_000); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
-
-function Pack({ l }: { l: Load }) {
+function Pack({ l, now }: { l: Load; now: string }) {
     const [open, setOpen] = useState(false);
     const due = l.rows.map((r) => r.due).filter((d): d is string => d !== null).sort()[0];
-    const best = inHours(4);
+    const best = plusHours(now, 4).replace(' ', 'T');
     const form = useForm({ key: newKey(), samples: l.rows.map((r) => r.id), carrier: '', expected: due && due.replace(' ', 'T') < best ? due.replace(' ', 'T') : best });
     const errors = form.errors as Record<string, string | undefined>;
     const toggle = (id: string) => form.setData('samples', form.data.samples.includes(id) ? form.data.samples.filter((s) => s !== id) : [...form.data.samples, id]);
@@ -62,7 +59,7 @@ export default function Tests({ board: b, ...frame }: CentreFrame & { board: Lab
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card area="day" title="To take" note="Urgent first, then who waits longest">{waiting.length ? <ul className="grid gap-2.5">{waiting.slice(0, 40).map((t) => <li key={t.patientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{t.patient}</b> {t.urgent && <Pill area="support" icon={CircleAlert}>Urgent</Pill>}<p className="text-mute">File {t.file}, {t.tubes} {t.tubes === 1 ? 'tube' : 'tubes'}, ordered {when(t.since)}</p></div>{b.may.take && <Button icon={Syringe} className={small} aria-label={`Take samples of ${t.patient}`} onClick={() => router.visit(`/centre/tests/take/${t.patientId}`)}>Take</Button>}</li>)}</ul> : <NothingYet>Nobody has to give a sample.</NothingYet>}</Card>
                 <div className="grid min-w-0 gap-4">
-                    <Card area="centres" title="Ready to go" note="One bag for each laboratory, and warm and cold apart">{packs.length ? <ul className="grid gap-2.5">{packs.map((l) => (b.may.take ? <Pack key={`${l.key}:${l.rows.length}`} l={l} /> : <li key={l.key}>{l.lab}: {l.rows.length}</li>))}</ul> : <NothingYet>No tube waits for a bag.</NothingYet>}</Card>
+                    <Card area="centres" title="Ready to go" note="One bag for each laboratory, and warm and cold apart">{packs.length ? <ul className="grid gap-2.5">{packs.map((l) => (b.may.take ? <Pack key={`${l.key}:${l.rows.length}`} l={l} now={b.now} /> : <li key={l.key}>{l.lab}: {l.rows.length}</li>))}</ul> : <NothingYet>No tube waits for a bag.</NothingYet>}</Card>
                     <Card area="setup" title="Bags on the way">{b.bags.length ? <ul className="grid gap-2.5">{b.bags.map((g) => <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{g.lab}</b> {g.late && <Pill area="support" icon={Clock}>Late</Pill>}<p className="text-mute break-words">{g.carrier}, left {when(g.sent)}. {g.left} of {g.tubes} without an answer</p></div><Button quiet icon={PackageCheck} className={small} aria-label={`Open the bag for ${g.lab}, left ${when(g.sent)}`} onClick={() => router.visit(`/centre/tests/bags/${g.id}`)}>Open</Button></li>)}</ul> : <NothingYet>No bag is on the way.</NothingYet>}</Card>
                 </div>
             </div>

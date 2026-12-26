@@ -371,7 +371,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         labTake: (centre: string, patient: string) => call<{ page: TakePage }>('GET', `/centres/${centre}/tests/take/${patient}`),
         labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[] }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),
         labTaken: (centre: string, sample: string, code: string, sticker: boolean) => call<{ page: TakePage }>('POST', `/centres/${centre}/tests/samples/${sample}/taken`, { code, sticker }),
-        labPack: (centre: string, bag: { key: string; samples: string[]; carrier: string; expected: string }) => call<{ code: string; board: LabBoard }>('POST', `/centres/${centre}/tests/bags`, bag),
+        labPack: (centre: string, bag: { key: string; samples: string[]; carrier: string; /** There at the latest in so many hours. */ hours: number }) => call<{ code: string; board: LabBoard }>('POST', `/centres/${centre}/tests/bags`, bag),
         /** The machines of the centre. Everybody can stop one. */
         machines: (centre: string) => call<{ board: MachineBoard }>('GET', `/centres/${centre}/machines`),
         stopMachine: (centre: string, id: string, why: string, words: string) => call<{ board: MachineBoard }>('POST', `/centres/${centre}/machines/${id}/out`, { why, words }),

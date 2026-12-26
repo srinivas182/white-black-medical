@@ -256,12 +256,13 @@ final class LabController extends CentreController
         return $this->json(['code' => $bag->lab->own ? '' : $bag->code, 'board' => $report->board($this->centre($request), $this->me($request))]);
     }
 
+    /** The clock of a phone can stand on another time zone. So the app says in how many hours, and the website a time of the centre. */
     private function packed(Request $request, LabBook $book): LabBag
     {
         $this->open($request, Ability::TakeSamples);
-        $said = $request->validate(['key' => ['required', 'uuid'], 'samples' => ['required', 'array', 'min:1', 'max:200'], 'samples.*' => ['uuid'], 'carrier' => ['required', 'string', 'min:2', 'max:80'], 'expected' => ['required', 'date_format:Y-m-d H:i']], ['samples.*' => 'Choose at least one tube.', 'carrier.*' => 'Write who takes it along.', 'expected.*' => 'Choose when it should be there.']);
+        $said = $request->validate(['key' => ['required', 'uuid'], 'samples' => ['required', 'array', 'min:1', 'max:200'], 'samples.*' => ['uuid'], 'carrier' => ['required', 'string', 'min:2', 'max:80'], 'expected' => ['required_without:hours', 'date_format:Y-m-d H:i'], 'hours' => ['integer', 'between:1,72']], ['samples.*' => 'Choose at least one tube.', 'carrier.*' => 'Write who takes it along.', 'expected.*' => 'Choose when it should be there.']);
 
-        return $book->pack(array_values($said['samples']), str($said['carrier'])->squish()->toString(), Carbon::parse($said['expected'], $this->country($request)->timezone)->utc(), $said['key'], $this->me($request));
+        return $book->pack(array_values($said['samples']), str($said['carrier'])->squish()->toString(), isset($said['hours']) ? now()->addHours((int) $said['hours']) : Carbon::parse($said['expected'], $this->country($request)->timezone)->utc(), $said['key'], $this->me($request));
     }
 
     public function bag(Request $request, LabReport $report): Response

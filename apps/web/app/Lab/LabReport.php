@@ -50,7 +50,7 @@ final readonly class LabReport
         $bad = LabSample::query()->whereIn('state', ['refused', 'lost'])->where('ended_at', '>=', $since)->get(['id', 'centre_id', 'state', 'refusal', 'ended_at']);
 
         return [
-            'rows' => $rows, 'bags' => $this->bags($country),
+            'now' => $this->time(now(), $country), 'rows' => $rows, 'bags' => $this->bags($country),
             'numbers' => ['wait' => $count('wait', 'label'), 'moving' => $count('taken', 'sent'), 'late' => count(array_filter($rows, fn (array $r): bool => $r['late'])), 'problems' => count(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['refused', 'lost'], true)))],
             'months' => SpecialistBook::perMonth($taken, $bad->map(fn (LabSample $s): string => $day($s->ended_at)), $country),
             'reasons' => array_values($bad->countBy(fn (LabSample $s): string => $s->state === 'lost' ? 'Not found' : $this->rules->refusals[(string) $s->refusal])->sortDesc()->map(fn (int $n, string $name): array => ['name' => $name, 'value' => $n])->values()->all()),

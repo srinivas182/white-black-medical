@@ -84,7 +84,7 @@ beforeEach(function (): void {
         return ($this->fresh)($s);
     };
     $this->fresh = fn (object $s): object => ($this->in)(fn (): object => ($this->plain)(LabSample::query()->findOrFail($s->id)));
-    $this->pack = fn (array $ids, array $more = []) => ($this->as)(LAB_TAKER)->post('/centre/tests/bags', ['key' => (string) Str::uuid(), 'samples' => $ids, 'carrier' => 'Sipho', 'expected' => '2027-06-07 12:00', ...$more]);
+    $this->pack = fn (array $ids, array $more = []) => ($this->as)(LAB_TAKER)->post('/centre/tests/bags', ['key' => (string) Str::uuid(), 'samples' => $ids, 'carrier' => 'Sipho', ...($more === [] || ! isset($more['hours']) ? ['expected' => '2027-06-07 12:00'] : []), ...$more]);
     $this->bag = fn (): object => ($this->in)(fn (): object => (object) LabBag::query()->latest('sent_at')->latest('id')->firstOrFail()->only(['id', 'code', 'here_at']));
 });
 
@@ -218,6 +218,12 @@ it('packs one bag for one laboratory, kept in one way, and in time', function ()
     $this->travel(3)->hours();
     // The cold one has time. The bag it never got into is no reason to be late.
     ($this->pack)([$cold->id], ['expected' => '2027-06-07 18:00'])->assertSessionHas('message.kind', 'done');
+});
+
+it('counts the hours of a phone itself, whatever its clock says', function (): void {
+    $s = ($this->taken)($this->lerato, '1980-04-15', 'Blood count');
+    ($this->pack)([$s->id], ['hours' => 2])->assertSessionHas('message.kind', 'done');
+    expect(($this->in)(fn (): string => LabBag::query()->sole()->expected_at->utc()->format('H:i')))->toBe('10:00');
 });
 
 it('lets an outside laboratory answer with the code, and shows it no more than the tubes', function (): void {

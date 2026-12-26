@@ -372,3 +372,4 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 366 | An HIV test is ordered like any other | Nothing stops it. It has rules of its own | **Open: a lawyer has to read it** |
 | 367 | A refused sample is known, and nobody calls the patient | It stays on top of the list until somebody decides | Built. **No message goes out** |
 | 368 | The sticker of a laboratory has a number that is used again after years | The page refuses it, and a new sticker is taken | Built, tested |
+| 369 | A phone in another time zone gives a wrong time for the bag | The app says in how many hours, the server counts. The website starts from the time of the centre | Built, tested in three time zones. Found by our own checks |
