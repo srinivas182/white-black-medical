@@ -9,8 +9,8 @@ Started 26 December 2026. Five parts, each its own pull request.
 | 1 | Care programmes: pregnancy, after the birth, vaccines, blood pressure, blood sugar. Kind reminders. A list for who helps at home (roles 22, 53) | **Done. Closed until an adviser and a lawyer have answered** |
 | 2 | Dentist, optometrist, therapist: tooth chart, eye test and glasses, exercises and progress (roles 25, 26, 27) | **Done. Closed until three professionals and a lawyer have answered** |
 | 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | **Done. Closed until an accountant and a lawyer have answered** |
-| 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | Next |
-| 5 | Laboratory start: orders and labels, tracking of samples (role 30) | Open |
+| 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | **Done. A lawyer has to read what is kept on a computer** |
+| 5 | Laboratory start: orders and labels, tracking of samples (role 30) | Next |
 
 **Finished when** reception works 2 hours without internet, and no record is lost or double. **From others:** the content of the programmes, approved by advisers.
 
@@ -207,3 +207,49 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | [GoodX](https://goodx.co.za), South Africa | Books and medical aid payments in the practice program | **Ahead: claims and medical aid payments by itself** |
 
 **Our score, own judgement, minimum 9:** shares add up 9, statement that the doctor agrees to 9, closed month 9, who sees what 9, same file twice 9, look 9. **Below our minimum:** real files of banks **5**, checked by an accountant **0**, link to accounting programs **2**, medical aid paid short **3**, payroll **0**, care app for finance **0**, message about a statement **0**. Plan and bill the same price: from 5 to **9**.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where | A page of its own, `/desk`. It holds no data and needs nobody signed in. What belongs to a centre lies locked in the browser | The whole program without internet: far more patient data on each computer |
+| What is kept | Only today: names, file numbers, times, doctor, service, state, cash prices. Never ID numbers, phone numbers of the list, notes, medical aids or other days | A search in all patients: a stolen computer would then hold the whole centre |
+| How it is locked | With a code of the person, 8 characters or more, that never leaves the computer. After 15 minutes without a tap it locks itself | The password of the sign-in: we do not have it, sign-in is by phone |
+| When it goes | At sign-out, at the end of the day, or with one tap. **What waits to be sent is never thrown away by itself** | Keep a week |
+| New person | Name and birth date. The server looks for the same person, and a human decides | Always a new file: two files for one person hide allergies |
+| Number in the queue | Letters of the computer and a number, such as HB-6. The real number comes later | The next number: two desks would give the same one |
+| Appointment | Goes on the waiting list. Nobody promises a time | Book a time that another desk may just have given away |
+| Money | Cash only, the whole amount, with a paper and its own number. It cannot be taken back quietly | Card and online need the internet |
+| Two desks, same step | The furthest step counts. Written down once | The last one wins: a patient could go back to "waiting" |
+| Does not fit any more | Stays on the screen until a person solves it: the same person, somebody else, try again, solved by hand | Drop it |
+| Wrong clock | We compare with the server and correct. Never later than now | Believe the computer |
+| Late | Up to 3 days | |
+
+## Part 4 in short
+**Before:** open "Without internet", choose a code, done. Once for each person and computer. **The line breaks:** a yellow bar shows the way to the desk. **There:** has arrived, goes in, done, did not come, somebody without appointment, cash with a paper, wants an appointment, take back. **It is back:** all goes by itself, one tap after the other. What does not fit asks a person. **Later:** a list of everything that came in, which nobody can change.
+
+**Switch:** `desk-offline`. Off: no new list, but what waits is still taken.
+**Database, only added:** desk_taps. A tap has one key and counts once. Lines can never be changed or deleted.
+**Demo:** `demo:centre ... --desk=PHONE` (the phone of a second desk).
+
+**Speed, measured on 26 December 2026** on our build computer, with 4 106 patients, 32 062 visits and 2 219 bills: all 76 pages of the owner that we could open answered in **under 0.42 seconds**, most in 0.1. No slow question to the database was found, so none was changed. The script that each page needs went from 413 to 194 kB (58 kB on the road). A test now fails in each pull request if a page asks the database more than 110 times or takes more than a second, or if script and look of the first page weigh more than 160 kB on the road (133 now). **Measured without the road over the internet and with one user at a time.** Lists of one patient with other addresses than the test knows are not measured.
+
+**Limits:** the first opening needs internet, on each computer and for each person. Private windows cannot do it. Reception only: no notes, no prescriptions, no old visits. A reason that reception types without internet waits on the computer too, locked. Cash counts on the day it is sent, not on the day it was taken: over midnight, or over a closed month, the drawer and the program differ by a day. The television in the waiting room stands still. No messages go out. The care app does not do this. Clearing the browser deletes what waits, and nobody can bring it back.
+
+**Not proven:** the two hours are **two hours on a moved clock**, in one browser (Chromium) on four screen sizes. No real break of a line, no real reception, no Safari or Firefox, no printer. The 3 G speed of a clinic was not measured. Nobody outside has tried to break the lock.
+
+## The law, for part 4
+**A lawyer has to check our reading.** The law on personal information (POPIA) asks for fitting safety, and health information is a special kind. We keep as little as we can, for one day, locked. **To ask:** is this enough for a shared computer, what has to be told when one is stolen, and is our paper for cash a receipt in the sense of the tax office until the bill follows?
+
+## Leaders, part 4
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Epic](https://www.rwjbh.org/documents/epic/Epic-BCA-DOWNTIME-Tip-Sheet-version-012023.pdf), as one hospital group describes it | A computer with a copy to read and print. New things go on paper forms | **Ahead in what can be read:** whole wards, medicines. Behind in writing down |
+| [YAPI](https://yapi.zendesk.com/hc/en-us/articles/360039054393-) | Appointments of the last 7 days can be seen | We write too, but keep one day only |
+| [Bahmni Connect](https://bahmni.atlassian.net/wiki/spaces/BAH/pages/40501300/) | Works on tablets without internet and sends later, also notes | **Ahead: treatment too, used in real clinics** |
+| [NHS vaccinations in schools](https://nhsdigital.github.io/manage-vaccinations-in-schools/rdoc/next/docs/secure-offline-storage_md.html) | Locked storage in the browser with a password | Same idea. We took their way of locking as an example |
+
+A [guide for clinics in South Africa](https://pabau.com/wp-content/uploads/2026/02/choosing-right-clinic-software-south-africa-ebook.pdf) tells buyers to look for work without internet. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) warns that what a browser keeps can be read by whoever has the computer: therefore the lock.
+
+**Our score, own judgement, minimum 9:** nothing double 9, nothing lost 9 by test, conflicts 9, least data 9, words and look 9, speed of our own pages 9. **Below our minimum:** a real break of the line **0**, other browsers **2**, doctors without internet **0**, care app for reception **0**, real network speed **3**, lock tested by an outsider **0**.

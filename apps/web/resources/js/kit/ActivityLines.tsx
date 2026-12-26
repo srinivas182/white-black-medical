@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, Wrench } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -27,6 +27,8 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'month.closed': { icon: DoorClosed, area: 'money', say: (d) => `closed ${d.month}. Received: ${d.amount}` },
     'month.opened': { icon: DoorOpen, area: 'control', say: (d) => `opened ${d.month} again. ${d.why}` },
     'month.taken': { icon: ReceiptText, area: 'day', say: (d) => `took the sheet of ${d.month} as a file` },
+    'desk.sent': { icon: WifiOff, area: 'support', say: (d) => `did this without internet on ${d.at}: ${d.what}` },
+    'desk.by_hand': { icon: WifiOff, area: 'control', say: (d) => `solved by hand what was done without internet on ${d.at}: ${d.what}. ${d.why}` },
     'teeth.read': { icon: Smile, area: 'centres', say: (d) => `looked at the teeth of ${d.person}` },
     'teeth.wrote': { icon: Smile, area: 'money', say: (d) => `wrote something about the teeth of ${d.person}` },
     'eyes.read': { icon: Glasses, area: 'centres', say: (d) => `looked at the eye tests of ${d.person}` },

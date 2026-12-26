@@ -1,13 +1,14 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Smile, Store, Sun, TrendingUp, Users, Video, Wallet, Wrench } from 'lucide-react';
+import { Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Smile, Store, Sun, TrendingUp, Users, Video, Wallet, WifiOff, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { DeskBar } from './offline';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'home' | 'online' | 'queue' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'teeth' | 'eyes' | 'therapy' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'teeth' | 'eyes' | 'therapy' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -45,6 +46,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.shelf != null ? [{ key: 'shelf', label: 'Shelf', icon: Boxes, area: 'centres', count: frame.shelf } as const] : []),
         ...(frame.machines != null ? [{ key: 'machines', label: 'Machines', icon: Wrench, area: 'money', count: frame.machines } as const] : []),
         ...(frame.can.store ? [{ key: 'store', label: 'Store', icon: Store, area: 'store' } as const] : []),
+        ...(frame.can.register && frame.new.includes('desk-offline') ? [{ key: 'desk', label: 'Without internet', icon: WifiOff, area: 'support' } as const] : []),
         { key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.safety },
         ...(frame.can.team ? [{ key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []),
         ...(frame.can.activity ? [{ key: 'activity', label: 'Activity', icon: History, area: 'control' } as const] : []),
@@ -55,6 +57,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
     return (
         <Shell brand={frame.centre.name} look={frame.look} menu={menu} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
             {frame.support && !(at === 'help' && frame.support.state === 'asked') && <LookBar look={frame.support} />}
+            <DeskBar frame={frame} />
             <Notice message={useMessage()} />
             {children}
         </Shell>

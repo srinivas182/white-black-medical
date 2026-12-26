@@ -119,6 +119,12 @@
       "words": "Costs with a yes, the file of your bank compared with your payments, the share of each doctor with a statement, and a month that can be closed. We calculate. You pay.",
       "back": "The pages are closed. A closed month stays closed, and what was written down stays.",
       "law": "An accountant has read how shares, VAT and the closed month are worked out. A lawyer has read the shares of doctors next to the rules of the HPCSA on sharing fees."
+    },
+    {
+      "key": "desk-offline", "title": "The desk without internet", "since": "2027.4", "care": false, "where": "/centre/desk", "for": "desk",
+      "words": "Reception goes on when the internet is gone: who arrives, people without appointment, cash with a paper receipt. It is sent by itself later, and nothing arrives twice.",
+      "back": "Computers forget the list of the day. What still waits on a computer can be sent all the same.",
+      "law": "A lawyer has read what is kept on a computer of the centre for one day, and how it is locked."
     }
   ]
 }
