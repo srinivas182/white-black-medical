@@ -21,6 +21,7 @@ use App\HomeCare\HomeCare;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
+use App\Lab\LabRules;
 use App\Look\Looks;
 use App\Machines\MachineRules;
 use App\Messages\Messenger;
@@ -89,6 +90,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
+        $this->app->singleton(LabRules::class, fn (): LabRules => new LabRules(base_path('../../packages/domain/lab.json')));
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
         $this->app->singleton(ProgrammeRules::class, fn (): ProgrammeRules => new ProgrammeRules(base_path('../../packages/domain/programmes.json')));
         $this->app->bind(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));

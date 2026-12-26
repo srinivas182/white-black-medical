@@ -359,3 +359,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 353 | The helper in the browser keeps pages with patient data | It works for `/desk` only and keeps only its own files | Built, tested |
 | 354 | Cash of yesterday lands in today or in the next month | Written on the page of limits, the line shows both times | **Open: ask the accountant** |
 | 355 | A hostile script in the open desk reads the list | No outside scripts on this page, names are shown as text only, one day of data | Built. **A lock does not help while the desk is open.** Not tested by an outsider |
+| 356 | The blood of one patient in the tube of another | No label before name and birth date fit, one patient at a time, 30 minutes, the label on the tube is read | Built, tested. **Whoever has the file open can still type the birth date without asking** |
+| 357 | Two labels with the same code | A new label ends the old one. A code can be on one tube only, the database refuses a second | Built, tested |
+| 358 | Labels of two tubes of one patient are swapped | The page says which tube the label belongs to | Built, tested. **Blood in the wrong colour is not seen** |
+| 359 | A tube gets lost and nobody notices | Every tube needs an answer. Late ones come up by themselves | Built, tested |
+| 360 | The laboratory taps "all received" without looking | It has to type the number that it counted | Built, tested. **It can still count wrong** |
+| 361 | A wrong tube, time or temperature in the list | Only from the handbook, with a tick and a name | **Open: a laboratory has to read the list of each centre** |
+| 362 | Somebody finds a bag and opens the page with the code | The page shows one bag, without tests and reason, for 14 days. The paper itself shows more | **Partly open: the paper is readable. Use a closed pocket** |
+| 363 | Somebody with the code says "received" or "refused" and it is not true | Name of who says it, each step in a list, the centre can call | **Partly open: we do not know who it is** |
+| 364 | Guessing codes of bags | Ten signs, limit for each address, an end after 14 days | Built |
+| 365 | Test names tell reception or family about an illness | Reception does not see them, not in the log, not on the label, in the app only with a tick, not kept on the phone | Built, tested |
+| 366 | An HIV test is ordered like any other | Nothing stops it. It has rules of its own | **Open: a lawyer has to read it** |
+| 367 | A refused sample is known, and nobody calls the patient | It stays on top of the list until somebody decides | Built. **No message goes out** |
+| 368 | The sticker of a laboratory has a number that is used again after years | The page refuses it, and a new sticker is taken | Built, tested |
+| 369 | A phone in another time zone gives a wrong time for the bag | The app says in how many hours, the server counts. The website starts from the time of the centre | Built, tested in three time zones. Found by our own checks |

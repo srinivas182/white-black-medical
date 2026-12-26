@@ -5,7 +5,7 @@ import { ListChecks, PackageCheck, PackageX, Undo2 } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
-import { Scan } from '../scan';
+import { Scan } from '@bwm/mobile/scan';
 import { useStep } from '../step';
 import { Row, Tag } from '../tag';
 import { boxes, by, day } from '../words';

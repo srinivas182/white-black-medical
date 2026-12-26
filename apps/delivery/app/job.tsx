@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { call, openMap } from '../map';
 import { CodeField, PhotoField } from '../proof';
-import { Scan } from '../scan';
+import { Scan } from '@bwm/mobile/scan';
 import { useStep } from '../step';
 import { useSteps } from '../steps';
 import { Stop } from '../tag';

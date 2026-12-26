@@ -7,7 +7,7 @@ import { useWork, WorkGate } from '../work';
 
 /** One app for all 40 roles. Each sprint adds the menus of its roles here; the server checks every request. */
 const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: boolean }): MenuItem[] => [
-    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts'], label: 'My day', icon: Sun, area: 'centres' },
+    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/samples', '/take', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts'], label: 'My day', icon: Sun, area: 'centres' },
     ...(can.queue ? [{ path: '/queue', also: ['/walk-in'], label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book', '/steps', '/on-the-way'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
     ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register', '/care', '/passport', '/story', '/script', '/talks', '/talk', '/ask'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),

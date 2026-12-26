@@ -54,6 +54,8 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then old=$(git rev-parse FETCH_HEAD); else old=$(git rev-parse FETCH_HEAD~1); fi
           git worktree add /tmp/old "$old"
           cp apps/web/.env /tmp/old/apps/web/.env
+          # This step is about the tables. Some tests also read the built website, so they get the one of this run.
+          cp -r apps/web/public/build /tmp/old/apps/web/public/build
           cd /tmp/old/apps/web
           composer install --no-interaction --prefer-dist --quiet
           php artisan test

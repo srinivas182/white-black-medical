@@ -16,6 +16,7 @@
     "@bwm/mobile": "workspace:*",
     "@expo/metro-runtime": "~58.0.19",
     "expo": "~58.1.5",
+    "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-image-manipulator": "~58.0.16",

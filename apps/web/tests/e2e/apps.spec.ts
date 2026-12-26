@@ -40,7 +40,7 @@ test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
     const add = async (first: string, d: string, m: string, y: string) => {
         await page.getByLabel('First name').fill(first);
         await page.getByLabel('Last name').fill('Khumalo');
-        await page.getByLabel('Day').fill(d);
+        await page.getByRole('textbox', { name: 'Day', exact: true }).fill(d);
         await page.getByLabel('Month').fill(m);
         await page.getByLabel('Year').fill(y);
         await press(page, 'Save this person');
@@ -1220,4 +1220,38 @@ test('patient app: a plan, glasses, and exercises without internet', async ({ pa
     await press(page, 'Yes, I am sure');
     await expect(page.getByText(/You said yes/)).toBeVisible();
     await expect(page.getByText(/for internet/)).toHaveCount(0, { timeout: 30_000 });
+});
+
+test('care app: who takes samples checks the person, scans, and sends a bag', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [owner, taker] = [number(), number()];
+    const centre = `App lab ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--tests=${taker}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, taker);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('button', { name: /^Samples/ }).click();
+    await expect(page.getByText('2 patients to see')).toBeVisible();
+    await shot(page, 'care-samples');
+    await page.getByRole('button', { name: /^Take.*Themba Ngcobo/ }).click();
+    await page.getByRole('button', { name: /^The patient said: Themba Ngcobo/ }).click();
+    const born = async (d: string) => { await page.getByRole('textbox', { name: 'Day', exact: true }).fill(d); await page.getByLabel('Month').fill('9'); await page.getByLabel('Year').fill('1959'); await page.getByRole('button', { name: 'Check', exact: true }).click(); };
+    await born('29');
+    await expect(page.getByText('This is not the birth date in the file')).toBeVisible();
+    await shot(page, 'care-samples-who');
+    await born('30');
+    await expect(page.getByText('Fill, label, read')).toBeVisible();
+    await page.getByLabel('Number on the sticker').fill('VL 0099 1177');
+    await shot(page, 'care-samples-take');
+    await page.getByRole('button', { name: /^It is taken/ }).click();
+    await expect(page.getByText(/VL00991177/)).toBeVisible();
+    await press(page, 'Next patient');
+    await page.getByRole('button', { name: /^Pack a bag.*room temperature/ }).click();
+    await page.getByLabel('Who takes it along?').fill('Sipho');
+    await press(page, 'It goes now');
+    await expect(page.getByText('Write this on the bag')).toBeVisible();
+    await shot(page, 'care-samples-bag');
 });
