@@ -251,6 +251,8 @@ Sources: [Fact sheet on security compromises](https://inforegulator.org.za/wp-co
 **Switch:** `signing` (needs `lab-results`). Off: a second person releases as before, no test waits for a pathologist. Signatures and words stay.
 **Database, only added:** lab_signs, lab_phrases, `lab_tests.signer`, `lab_tests.grouped`, `lab_works.sign`, `lab_works.raised_at`. **Every five minutes:** `results:watch`. **Demo:** `demo:centre ... --sign=PHONE` (phone of a pathologist).
 
+**A mistake from part 1 that we found here and repaired:** the page for signing in of the patient app asked the server for the list of languages without end, about 36 times a second, as long as it was open. The page with the choice of language at home did the same. It emptied battery and data, and slowed the server down for everybody. A browser test that failed now and then led us to it. Now it asks once, and a test counts the questions of all three apps.
+
 **Limits:** one signature for each test, not for a whole report of a patient. No tissue, no pictures, no bone marrow, no microbiology in stages. No second opinion of another pathologist. No printed report. Not in the care app. "Compared with the list of the machine" is a tick: no machine is connected. The signature is a name, a time and a line that nobody can change. **It is not an advanced electronic signature.** In a group the words have to be added later, one by one.
 
 **Not proven:** no pathologist, technologist or doctor has used it. All values are invented. No real message went out at night.

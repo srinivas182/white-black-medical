@@ -48,11 +48,13 @@ export function SessionProvider({ address, app, lookAddress, shelf, children }: 
         if (!shelf || spoken() === 'en') return;
         void learn(spoken()).catch((e: unknown) => { if (e instanceof ApiError && e.status === 404) void learn('en'); });
     }, [learn, shelf]);
+    // Always the same function. When it was made new with each answer, the page asked again and again, 36 times a second.
+    const ask = useCallback(async () => { try { setList(await api.languages()); } catch (e) { if (!(e instanceof ApiError)) throw e; } }, [api]);
     const words = useMemo(() => (!shelf ? null : {
         lang, list,
-        ask: async () => { try { setList(await api.languages()); } catch (e) { if (!(e instanceof ApiError)) throw e; } },
+        ask,
         choose: async (next: string) => { if (state === 'in') await api.chooseLanguage(next); await learn(next); },
-    }), [shelf, lang, list, api, state, learn]);
+    }), [shelf, lang, list, ask, api, state, learn]);
     const value = useMemo<Session>(() => ({
         words,
         api, state, ended, old,

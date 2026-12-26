@@ -23,10 +23,24 @@ const press = (page: Page, name: string | RegExp) => page.getByRole('button', { 
 async function signIn(page: Page, phone: string) {
     await page.getByLabel('Phone number').fill(phone);
     await press(page, 'Send me a code');
-    const code = await page.getByTestId('code').innerText();
+    const code = await page.getByTestId('code').innerText().catch(async (e: Error) => { throw new Error(`${e.message}\nThe phone shows: ${await page.locator('body').innerText()}`); });
     await page.getByLabel('Code', { exact: true }).fill(code);
     await press(page, 'Sign in');
 }
+
+test('the page for signing in asks the server only once, and then it is quiet', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/api/v1/')) asked.push(new URL(r.url()).pathname); });
+
+    for (const port of [8091, 8092, 8093]) {
+        asked.length = 0;
+        await page.goto(`http://localhost:${port}`);
+        await expect(page.getByLabel('Phone number')).toBeVisible();
+        await page.waitForTimeout(2500);
+        // An app that asks without end empties the battery and the data of a patient, and stops the server for everybody.
+        expect(asked.length, `${port}: ${asked.slice(0, 5).join(', ')}`).toBeLessThanOrEqual(2);
+    }
+});
 
 test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
     test.setTimeout(60_000);

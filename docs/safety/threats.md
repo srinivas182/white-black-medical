@@ -525,3 +525,5 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 511 | Somebody signs whose registration has ended | The number is missing, and the page says so. Nobody is locked out | Built, tested. **We do not ask the HPCSA** |
 | 512 | The last pathologist leaves, and tests wait for a signature | Results that cannot wait still go out. The laboratory can change who signs | Built. **Nobody gets a warning about it** |
 | 513 | "Compared with the machine" is ticked and not true | A second person, and the check of the machine | **Open until machines are connected** |
+| 514 | An app asks the server without end, and stops it for everybody | A test counts what each app asks on its first page | Built, tested. **It happened: from part 1 of sprint 12 until now, on test systems only** |
+| 515 | The phone of a helper stands in another time zone, and the list shows the wrong day | The day of the phone counts | **Open: somebody who helps from abroad sees another day** |
