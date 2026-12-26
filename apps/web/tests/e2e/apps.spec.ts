@@ -541,7 +541,7 @@ test('patient app: Ask me, a person, and a door that does not open', async ({ pa
     for (const [label, value] of [['First name', 'Sipho'], ['Last name', 'Khumalo'], ['Day', '30'], ['Month', '3'], ['Year', '1957']] as const) await page.getByLabel(label).fill(value);
     await press(page, 'Save this person');
     await expect(page.getByText('Sipho is added')).toBeVisible();
-    await press(page, 'Help');
+    await press(page, /^Help$/);
     await page.getByLabel('Type your question').fill('lost phone');
     await press(page, 'I lost my phone');
     await expect(page.getByText('Sign out everywhere else', { exact: false })).toBeVisible();
