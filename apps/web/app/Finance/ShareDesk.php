@@ -116,7 +116,7 @@ final readonly class ShareDesk
         $sent = DoctorStatement::newest()->where('month', $month)->get()->keyBy('staff_member_id');
         $care = $this->roles->roleKeysIn('care-team');
         $known = $this->shares->people();
-        $people = StaffMember::query()->orderBy('created_at')->get()->filter(fn (StaffMember $m): bool => in_array($m->id, $known, true) || ($m->status !== 'stopped' && array_intersect($m->roles, $care) !== []));
+        $people = StaffMember::query()->orderBy('created_at')->orderBy('id')->get()->filter(fn (StaffMember $m): bool => in_array($m->id, $known, true) || ($m->status !== 'stopped' && array_intersect($m->roles, $care) !== []));
         $closed = $this->months->isClosed($month);
 
         return [

@@ -100,7 +100,7 @@ What we did not find on these pages: one tap that silences also the booked visit
 | A filling on one side | Settles decay on that side only | All of the tooth |
 | Price of a plan | From the own price list. Stands still for 30 days (our choice) when it is shown | Type a price by hand: then plan and bill never fit |
 | Yes | To all of the plan. In the app or at the desk, with who and when. No thing without a price can be shown | Yes to parts: later |
-| The bill | What is done goes to the bill of the visit by itself, at the price list of that day | |
+| The bill | What is done goes to the bill of the visit by itself, at the price of the plan (since part 3) | |
 | Plus and minus | Two buttons beside the number. Without one of them it is not saved | A minus typed in the box: easily forgotten |
 | Strange numbers | The page asks "is this right?", and keeps that it asked. It never says what a patient needs | Block: sometimes one eye really is plus and the other minus |
 | How long glasses are good | 3, 6 or 12 months from the test, never a full year | |
@@ -121,7 +121,7 @@ What we did not find on these pages: one tap that silences also the booked visit
 **Switches:** `teeth`, `eyes`, `therapy`. Off: pages closed, and the patient sees nothing of it.
 **Database, only added:** specialist_lines, tooth_marks, eye_tests, therapy_sessions, therapy_ticks (nobody can change a line of these five), dental_plans, dental_items, glasses_scripts, glasses_orders, therapy_plans, therapy_exercises. **API v1, added:** `/me/treatment`, a yes or no to a plan, a tap on an exercise. **Messages, added:** `plan_offer`, `order_here`. **My data:** plans, glasses and exercises are in the download.
 
-**Limits:** no pictures (X-ray, photos), no gum chart, no braces. The centre works on the website: nothing of it is in the care app. A hygienist and a dentist have the same rights. The plan does not know medical aid limits. The bill takes the price list of its day, not the price of the plan. No price for glasses. No contact lenses, no eye pressure or pictures of the eye. An optician elsewhere cannot check a prescription by code. The therapist gets no message about pain. Exercises have no pictures. Reports do not count this yet. All words are in English.
+**Limits:** no pictures (X-ray, photos), no gum chart, no braces. The centre works on the website: nothing of it is in the care app. A hygienist and a dentist have the same rights. The plan does not know medical aid limits. No price for glasses. No contact lenses, no eye pressure or pictures of the eye. An optician elsewhere cannot check a prescription by code. The therapist gets no message about pain. Exercises have no pictures. Reports do not count this yet. All words are in English.
 
 **Not proven:** no dentist, optometrist, therapist or patient has used it. No real phone was used. **Nobody of the three professions has read the words, limits and questions.** The numbers in the previews are invented.
 
@@ -150,7 +150,7 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 What we did not find on these pages: the number of the tooth typed again before "done", a question when plus and minus look strange, and exercises that close by themselves at a limit of the therapist.
 
-**Our score, own judgement, minimum 9:** right tooth 9, plan with price and yes 9, plus and minus 9, orders until collected 9, exercises without internet 9, stop at pain 9, look 9. **Below our minimum:** content checked by the professions **3**, pictures and X-rays **0**, gum chart **0**, library of exercises **1**, care app for the three **0**, plan and bill always the same **5**, contact lenses **0**.
+**Our score, own judgement, minimum 9:** right tooth 9, plan with price and yes 9, plus and minus 9, orders until collected 9, exercises without internet 9, stop at pain 9, look 9. **Below our minimum:** content checked by the professions **3**, pictures and X-rays **0**, gum chart **0**, library of exercises **1**, care app for the three **0**, plan and bill always the same **5** (solved in part 3), contact lenses **0**.
 
 # Part 3: centre finance
 
@@ -182,7 +182,7 @@ What we did not find on these pages: the number of the tooth typed again before 
 **Database, only added:** closed_months, cost_repeats, centre_costs, bank_files, bank_lines, bank_matches, share_terms, share_extras, doctor_statements. An amount or a day can never be changed. Names, words and shares are locked with the key of the centre. The amounts of costs and bank lines are not: the program adds them up.
 **Demo:** `demo:centre ... --finance=PHONE` (the phone of the second doctor).
 
-**Limits:** no payroll, no tax return, no ledger, no link to Xero or Sage: a CSV file only. No payment file. No live bank. Two accounts work, but are shown as one list. A file without an account number is taken as the main account: we cannot see if it is another one. Bank files are tested with made-up examples in the ways that banks are known to write, **not with a real file of a bank**. The words of a bank line stay as long as the line, with long numbers cut to four digits. Statements bring no message on the phone. Shares and costs are not in the care app. A medical aid that pays less than billed is matched by hand; claims come later. Costs are in rand only.
+**Limits:** no payroll, no tax return, no ledger, no link to Xero or Sage: a CSV file only. No payment file. No live bank. Two accounts work, but are shown as one list. A file without an account number is taken as the main account: we cannot see if it is another one. Bank files are tested with made-up examples in the ways that banks are known to write, **not with a real file of a bank**. The words of a bank line stay as long as the line, with long numbers cut to four digits. Statements bring no message on the phone. Shares and costs are not in the care app. Does a medical aid pay less than billed, then somebody writes down what came, and the rest stays open; claims come later. Costs are in rand only.
 
 **Not proven:** no centre, doctor or accountant has used it. **No accountant and no lawyer has read it.** The numbers in the previews are invented.
 
@@ -202,7 +202,7 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 | Leader | What they do | Compared with us |
 |---|---|---|
-| [Xero](https://www.xero.com/accounting-software/bank-reconciliation) | Live bank lines, certain matches by itself | **Far ahead: connected banks, full books, millions of users** |
+| [Xero](https://www.xero.com/accounting-software/bank-reconciliation) | Live bank lines, certain matches by itself | **Far ahead: connected banks, full books** |
 | [Cubiko](https://www.cubiko.com.au/solutions/practice-fees/), Australia | Shares per practitioner on billings or receipts, limits, payment files | Ahead: steps, payment files, real practices |
 | [GoodX](https://goodx.co.za), South Africa | Books and medical aid payments in the practice program | **Ahead: claims and medical aid payments by itself** |
 

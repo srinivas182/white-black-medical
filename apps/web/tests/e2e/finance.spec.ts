@@ -88,7 +88,7 @@ test('the owner looks after costs, the bank, the shares, and closes a month', as
     await page.reload();
     await expect(page.getByText('I worked one Saturday more.')).toBeVisible();
     await press(page, 'Add an amount for Dr Anele Mokoena');
-    await page.getByLabel('Amount', { exact: false }).last().fill('500');
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('500');
     await page.getByLabel(/^What for/).fill('One Saturday');
     await press(page, 'Add it');
     await expect(done(page)).toContainText('Added');
