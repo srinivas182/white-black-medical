@@ -328,7 +328,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 322 | A prescription for glasses is used for contact lenses | The paper says no | Built |
 | 323 | Wrong glasses from the laboratory reach the patient | No message "ready" before somebody ticks that both lenses were measured | Built, tested. A tick proves nothing |
 | 324 | An exercise makes the pain worse, and the patient goes on | The therapist sets the limit. At that number the app closes the exercises at once, also without internet, and says whom to call | Built, tested in a browser, not on a real phone |
-| 325 | The patient thinks that somebody watches the pain | The page says: call. The centre sees a number in its menu, nothing more | **Open: no message goes to the therapist** |
+| 325 | The patient thinks that somebody watches the pain | The page says: call. The centre sees a number in its menu, and the therapist gets a message at once | Built, tested. **Nobody promises that it is read** |
 | 326 | A message on the phone tells what is treated | "A plan", "what we ordered". No teeth, no glasses, no price | Built, tested |
 | 327 | Prices, plans or glasses stay on a phone | Only exercises are kept for use without internet, and they go when somebody signs out | Built. Not tested on a real phone |
 | 328 | A yes or no without internet is lost, and the patient thinks it was sent | It is never kept for later. The page says that it did not arrive | Built, tested |
@@ -401,7 +401,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 395 | A partner reads the safety plan on the phone of the patient | It is not in the app | Built. **Paper can be found too** |
 | 396 | A help number is wrong or old | Taken from two public pages on 26 December 2026 | **Open: call each one before going live** |
 | 397 | Baby and mother are mixed up, or twins | Own files, names in every line, one answer for each | Built, tested |
-| 398 | A sign of danger is ticked and nobody acts | Stays on top, with numbers to call, until somebody writes what was done | Built, tested. **No message goes out** |
+| 398 | A sign of danger is ticked and nobody acts | Stays on top, with numbers to call, until somebody writes what was done. For a sign that cannot wait, the midwives and doctors get a message | Built, tested |
 | 399 | The list of signs is too short or wrong | From a paper of the Department, shortened. Marked as a draft | **Open: a midwife or doctor** |
 | 400 | Parents get a message about vaccines after their baby has died | Messages stop, programmes end, visits send no reminder | Built, tested. **The programme of the pregnancy is ended by a person** |
 | 401 | The phone of a health worker is stolen | One day of visits, locked, key in the safe of the phone, gone at midnight | Built. **Not proven on a phone. Whoever knows the PIN of the phone can read it** |
@@ -470,3 +470,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 456 | A translated text brings code into the page | Marks of a page are taken out, and texts are only ever shown as text | Built, tested |
 | 457 | A message does not go out because of a language | Any trouble with the language sends the English text | Built. WhatsApp stays English until Meta has approved the text |
 | 458 | The language tells others who somebody is | It is kept with the account only. A centre and HQ do not see it | Built. **Whoever reads the SMS sees the language** |
+| 459 | Somebody is blamed, and the team stops telling | Reasons are about the work, never about a person. A round has no field for who was watched | Built, tested. **A free line can still name somebody** |
+| 460 | A lesson gives away a patient or colleague | Names of the team and of this patient are found and refused. The lead ticks that nobody can guess | Built, tested. **A story can be known without a name** |
+| 461 | Everybody in the centre sees who has which infection | Names only for the care team. The quality lead sees numbers of files, owner and manager only sums, the desk nothing | Built, tested |
+| 462 | The illness of a colleague is on the list | No name is asked, and the page says not to write it | Built. **In a small team everybody can guess** |
+| 463 | A notifiable condition is not reported | A time, a warning in the menu, late in red. We never say that it was sent | Built, tested. **The centre has to copy the official list right and keep it up to date** |
+| 464 | People think that we find outbreaks | The page says: we count what is written down, a sum is no proof | Built. **A small number jumps easily, and an empty list proves nothing** |
+| 465 | The warning comes ten times | One open warning for each infection, until somebody writes what was found | Built, tested |
+| 466 | A round is made nicer later | The database lets nobody change or delete it. The lines stand in it as they were that day | Built, tested. **Nobody can prove that somebody really looked** |
+| 467 | A change is written down and never done | A person, a day, red when late. The report cannot be closed before | Built, tested |
+| 468 | A change is done and does not help | After 30 days the lead is asked. No means: a new task | Built, tested |
+| 469 | Our examples are taken for the inspection list of the OHSC | The page says that they are not | Built. **A quality lead has to read them** |

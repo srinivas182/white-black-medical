@@ -34,6 +34,7 @@ use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Programmes\ProgrammeRules;
 use App\Push\PushRules;
+use App\Quality\QualityRules;
 use App\Reports\ReportRules;
 use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
@@ -100,6 +101,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(PushRules::class, fn (): PushRules => new PushRules(base_path('../../packages/domain/push.json')));
+        $this->app->singleton(QualityRules::class, fn (): QualityRules => new QualityRules(base_path('../../packages/domain/quality.json')));
         $this->app->singleton(LabRules::class, fn (): LabRules => new LabRules(base_path('../../packages/domain/lab.json')));
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
         $this->app->singleton(ProgrammeRules::class, fn (): ProgrammeRules => new ProgrammeRules(base_path('../../packages/domain/programmes.json')));

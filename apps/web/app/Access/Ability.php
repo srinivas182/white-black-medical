@@ -114,6 +114,10 @@ enum Ability
     case ReportIncident;
     /** Incidents, unusual looks, papers that end. */
     case HandleSafety;
+    /** Looks around with a list. */
+    case LookAround;
+    /** Who has which infection. The name of a patient only for who may see patients. */
+    case SeeInfections;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -185,6 +189,9 @@ enum Ability
             self::SeeCalls => [...self::DESK, 'call-centre-agent', ...self::CARE],
             self::BringInPatients => ['centre-owner', 'practice-manager'],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
+            self::LookAround => ['centre-owner', 'practice-manager', 'quality-lead', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
+            // An owner or manager sees the numbers. Who is ill is for the care team and the quality lead.
+            self::SeeInfections => ['quality-lead', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Therapy;
 
+use App\Access\Ability;
 use App\Care\CareBook;
 use App\Care\Treatment;
 use App\Care\WhoSaidYes;
+use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Look\Looks;
+use App\Messages\Messenger;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Specialists\SpecialistBook;
@@ -23,7 +27,7 @@ final readonly class TherapyBook
 {
     public const string UPDATE = 'therapy';
 
-    public function __construct(private SpecialistRules $rules, private SpecialistBook $book, private CareBook $care) {}
+    public function __construct(private SpecialistRules $rules, private SpecialistBook $book, private CareBook $care, private Messenger $messenger, private Looks $looks) {}
 
     /**
      * @param  array{kind: string, problem: string, goal: string, measure: string, unit: string, start: float, target: float}  $about
@@ -157,10 +161,24 @@ final readonly class TherapyBook
             TherapyTick::create(['patient_id' => $now->patient_id, 'plan_id' => $now->id, 'exercise_id' => $one->id, 'day' => $day, 'body' => ['state' => $state, 'pain' => $pain, 'note' => $note], 'key' => $key, 'at' => $at->min(now())]);
 
             if ($now->state === 'on' && $pain !== null && $pain >= $now->stop_at) {
+                $first = $now->alert === null;
                 $now->update(['alert' => ['day' => $day, 'pain' => $pain, 'exercise' => $one->about['title']], 'alert_at' => now()]);
                 $this->book->wrote('therapy', $now->patient, "Pain {$pain} with: {$one->about['title']}", null);
+                $first && $this->tellTherapist($now);
             }
         });
+    }
+
+    /** Once, until somebody has looked. The words say nothing about whom or what. */
+    private function tellTherapist(TherapyPlan $plan): void
+    {
+        $one = StaffMember::query()->where('status', 'active')->find($plan->made_by);
+        $people = $one !== null && $one->may(Ability::GiveTherapy) ? [$one] : StaffMember::query()->where('status', 'active')->get()->filter(fn (StaffMember $m): bool => $m->may(Ability::GiveTherapy))->all();
+        $centre = Centre::query()->whereKey($plan->getAttribute('centre_id'))->firstOrFail();
+
+        foreach ($people as $person) {
+            $this->messenger->toStaff('care_now', ['centre' => $this->looks->of($centre)->messageName(), 'link' => route('centre.therapy')], $person->phone);
+        }
     }
 
     /** @return Collection<int, TherapyExercise> */

@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Baby, LockKeyhole, MapPinned, BookHeart, CalendarHeart, CalendarPlus, Dumbbell, Glasses, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone, Smile, TestTubes } from 'lucide-react';
+import { ArrowLeft, Baby, Bug, ShieldAlert, LockKeyhole, MapPinned, BookHeart, CalendarHeart, CalendarPlus, Dumbbell, Glasses, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone, Smile, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -13,7 +13,7 @@ import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/Patien
 import { cardLooks } from '@/kit/special';
 import { Button, Card, IconBox, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, ...frame }: CentreFrame & { specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab' | 'counsel' | 'births' | 'rounds'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, apart, ...frame }: CentreFrame & { /** Null: does not look after infections here. */ apart: string[] | null; specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab' | 'counsel' | 'births' | 'rounds'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
@@ -45,10 +45,12 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             {frame.can.care && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/patients/${p.id}/care`)}>Vitals and treatment</Button>}
                             {frame.can.care && !p.unchecked && <Button quiet icon={BookHeart} onClick={() => router.visit(`/centre/patients/${p.id}/passport`)}>Health passport</Button>}
                             {frame.can.care && frame.new.includes('programmes') && <Button quiet icon={CalendarHeart} onClick={() => router.visit(`/centre/programmes/new/${p.id}`)}>Care programmes</Button>}
+                            {apart && <Button quiet icon={Bug} onClick={() => router.visit(`/centre/infections?patient=${p.id}`)}>Infection</Button>}
                             {frame.can.queue && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}
                             {frame.can.book && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
                         </div>
                     </section>
+                    {!!apart?.length && <p role="note" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-warn bg-[#fffaf0] p-4"><ShieldAlert size={24} aria-hidden className="shrink-0" /><span className="min-w-52 flex-1 break-words"><b className="block font-head text-lg">Keep apart from other patients</b>{apart.join(', ')}. Wear what your centre wears for it, and do not say it aloud at the desk.</span></p>}
                     {check && <WhoIsThis patient={p} check={check} />}
                     {code && <AppCode code={code} name={p.name} />}
                     {specialists.length > 0 && <Card title="Tests and specialists" className="mt-4"><ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">{specialists.map((s) => <li key={s.key} data-area={cardLooks[s.key]}><button type="button" onClick={() => router.visit(s.path)} className="flex h-full w-full items-center gap-3 rounded-2xl bg-k-tint p-3.5 text-left"><IconBox icon={{ teeth: Smile, eyes: Glasses, therapy: Dumbbell, lab: TestTubes, counsel: LockKeyhole, births: Baby, rounds: MapPinned }[s.key]} /><span className="min-w-0"><b className="block font-head text-lg">{s.title}</b><span className="break-words">{s.words}</span></span></button></li>)}</ul></Card>}
