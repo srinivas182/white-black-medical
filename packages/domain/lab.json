@@ -6,6 +6,13 @@
   "doorDays": 14,
   "openMinutes": 30,
   "mostTests": 20,
+  "readDays": 3,
+  "callMinutes": 30,
+  "ways": {
+    "said": "Said both without help",
+    "paper": "ID or other paper",
+    "other": "Somebody with them said it"
+  },
   "tubes": {
     "red": "Red tube",
     "gold": "Gold or yellow tube",

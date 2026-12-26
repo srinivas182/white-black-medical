@@ -1239,7 +1239,7 @@ test('care app: who takes samples checks the person, scans, and sends a bag', as
     await shot(page, 'care-samples');
     await page.getByRole('button', { name: /^Take.*Themba Ngcobo/ }).click();
     await page.getByRole('button', { name: /^The patient said: Themba Ngcobo/ }).click();
-    const born = async (d: string) => { await page.getByRole('textbox', { name: 'Day', exact: true }).fill(d); await page.getByLabel('Month').fill('9'); await page.getByLabel('Year').fill('1959'); await page.getByRole('button', { name: 'Check', exact: true }).click(); };
+    const born = async (d: string) => { await page.getByRole('textbox', { name: 'Day', exact: true }).fill(d); await page.getByLabel('Month').fill('9'); await page.getByLabel('Year').fill('1959'); await page.getByRole('button', { name: 'Said both without help' }).click(); await page.getByRole('button', { name: 'Check', exact: true }).click(); };
     await born('29');
     await expect(page.getByText('This is not the birth date in the file')).toBeVisible();
     await shot(page, 'care-samples-who');

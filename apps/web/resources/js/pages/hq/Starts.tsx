@@ -2,7 +2,7 @@ import type { StartBoard, StartRow } from '@bwm/domain/start';
 import { useForm } from '@inertiajs/react';
 import { CircleAlert, Clock, HeartPulse, PartyPopper, Sprout } from 'lucide-react';
 import { useState } from 'react';
-import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
+import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { day } from '@/kit/money';
 import { small, taken } from '@/kit/special';
@@ -49,7 +49,7 @@ export default function Starts({ board: b, ...frame }: HqFrame & { board: StartB
                 </Card>
                 <div className="grid gap-4">
                     <Card title="Where they stand" note="The next step of each centre that is not ready">{b.where.length ? <BarList rows={b.where} /> : <p>Nobody is on the way.</p>}</Card>
-                    <ChartCard title="Per week" note="Last 8 weeks" first="Week from" labels={b.weeks.labels} series={series}><ColumnChart label="Opened and ready per week" labels={b.weeks.labels} series={series} /></ChartCard>
+                    <ChartCard title="Per week" note="Last 8 weeks" first="Week from" labels={b.weeks.labels} series={series}><LineChart label="Opened and ready per week" labels={b.weeks.labels} series={series} /></ChartCard>
                 </div>
             </div>
         </HqShell>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Lab;
 
+use App\Activity\Activity;
 use App\Activity\ActivityLog;
 use App\Care\CareBook;
 use App\Centres\Centre;
@@ -25,10 +26,10 @@ final readonly class LabBook
 {
     public const string UPDATE = 'laboratory';
 
-    public function __construct(private LabRules $rules, private LabCode $codes, private ActivityLog $log) {}
+    public function __construct(private LabRules $rules, private LabCode $codes, private LabBench $bench, private ActivityLog $log) {}
 
     /**
-     * @param  array{tests: list<string>, reason: string, urgent: bool, in_app: bool, by: string, who: string, sure: bool, key: string}  $said
+     * @param  array{tests: list<string>, reason: string, urgent: bool, in_app: bool, by: string, who: string, sure: bool, key: string, talked?: bool}  $said
      * @return LabOrder|list<string> Tests that need a second look first
      */
     public function order(Patient $patient, array $said, Centre $centre, StaffMember $me): LabOrder|array
@@ -45,17 +46,25 @@ final readonly class LabBook
         $outside = $tests->contains(fn (LabTest $t): bool => ! $t->lab->own);
         $outside && $said['by'] === '' && throw ValidationException::withMessages(['by' => 'Name and sample go to another company. Ask first, then choose who said yes.']);
         $said['by'] !== '' && $said['by'] !== 'patient' && mb_strlen($said['who']) < 2 && throw ValidationException::withMessages(['who' => 'Write the name of who said yes.']);
+        $careful = $tests->where('careful', true);
+
+        // An HIV test, for example: the talk before it cannot be left out, and its name is not for a phone that lies on a table.
+        if ($careful->isNotEmpty()) {
+            ($said['talked'] ?? false) || throw ValidationException::withMessages(['talked' => 'Talk with the patient alone first. Then tick that the patient said yes to this test.']);
+            $said['in_app'] && throw ValidationException::withMessages(['in_app' => "Leave {$careful->pluck('name')->join(', ')} out of the app, or order it apart from the others."]);
+        }
+
         $doubts = $said['sure'] ? [] : $this->again($patient, $tests, Country::of($centre->country));
 
         if ($doubts !== []) {
             return $doubts;
         }
 
-        return DB::transaction(function () use ($patient, $said, $tests, $centre, $me): LabOrder {
+        return DB::transaction(function () use ($patient, $said, $tests, $careful, $centre, $me): LabOrder {
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["lab:{$centre->id}"]);
             $order = LabOrder::create([
                 'number' => (int) LabOrder::query()->max('number') + 1, 'patient_id' => $patient->id, 'urgent' => $said['urgent'], 'in_app' => $said['in_app'], 'ordered_by' => $me->id, 'key' => $said['key'],
-                'about' => ['reason' => $said['reason'], 'prepare' => array_values($tests->pluck('prepare')->filter()->unique()->all()), 'by' => $said['by'], 'who' => $said['who']],
+                'about' => ['reason' => $said['reason'], 'prepare' => array_values($tests->pluck('prepare')->filter()->unique()->all()), 'by' => $said['by'], 'who' => $said['who'], ...($careful->isEmpty() ? [] : ['talked' => $me->name])],
             ]);
             // Tests that fit into one tube share it. The shortest time counts.
             $tubes = $tests->groupBy(fn (LabTest $t): string => $t->alone ? $t->id : "{$t->lab_id}:{$t->tube}:{$t->keep}");
@@ -63,7 +72,7 @@ final readonly class LabBook
             foreach ($tubes as $together) {
                 $one = $together->firstOrFail();
                 $hours = $together->whereNotNull('hours')->min('hours');
-                $sample = LabSample::create(['order_id' => $order->id, 'patient_id' => $patient->id, 'lab_id' => $one->lab_id, 'tests' => array_values($together->pluck('name')->all()), 'tube' => $one->tube, 'keep' => $one->keep, 'hours' => $hours === null ? null : (int) $hours]);
+                $sample = LabSample::create(['order_id' => $order->id, 'patient_id' => $patient->id, 'lab_id' => $one->lab_id, 'tests' => array_values($together->pluck('name')->all()), 'test_ids' => array_values($together->modelKeys()), 'tube' => $one->tube, 'keep' => $one->keep, 'hours' => $hours === null ? null : (int) $hours]);
                 $this->wrote($sample, "Ordered, number {$order->number}".($said['urgent'] ? '. Urgent' : ''), $me->name);
             }
 
@@ -97,9 +106,10 @@ final readonly class LabBook
      * The person says name and birth date. Only then the tubes get a code. The page does not show the birth date before.
      *
      * @param  list<string>  $ids
+     * @param  string  $way  How the person was known: said, paper or other. Empty: an old app does not say it
      * @return bool Does the birth date fit?
      */
-    public function check(Patient $patient, string $born, array $ids, StaffMember $me): bool
+    public function check(Patient $patient, string $born, array $ids, StaffMember $me, string $way = ''): bool
     {
         // One list of labels per person: two taps at the same moment wait for each other.
         DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["labels:{$me->id}"]);
@@ -118,9 +128,13 @@ final readonly class LabBook
             return false;
         }
 
+        $said = $way === '' ? '' : ". {$this->rules->ways[$way]}";
+        // We cannot see if somebody really asked. But who had the birth date on the screen a moment ago is written down.
+        $open = Activity::query()->where('staff_member_id', $me->id)->whereIn('patient_id', $files)->where('created_at', '>', now()->subMinutes(10))->whereNot('action', 'like', 'lab.%')->exists() ? '. The file was open here a short time before' : '';
+
         foreach ($samples as $s) {
-            $s->update(['state' => 'label', 'checked_by' => $me->id, 'checked_at' => now(), ...$this->newCode($s)]);
-            $this->wrote($s, 'Name and birth date asked. Label '.$s->code, $me->name);
+            $s->update(['check_way' => $way === '' ? null : $way, 'state' => 'label', 'checked_by' => $me->id, 'checked_at' => now(), ...$this->newCode($s)]);
+            $this->wrote($s, "Name and birth date asked{$said}{$open}. Label {$s->code}", $me->name);
         }
 
         return true;
@@ -257,12 +271,14 @@ final readonly class LabBook
         $now->state === 'lost' && $now->settled && throw new Refusal('This tube was taken again already. Throw the old one away as the laboratory does.');
         $to === 'refused' && ! isset($this->rules->refusals[$refusal]) && throw ValidationException::withMessages(['refusal' => 'Choose why.']);
         $to === 'refused' && $refusal === 'other' && mb_strlen($words) < 3 && throw ValidationException::withMessages(['words' => 'Write what is wrong with it.']);
+        $to === 'refused' && $this->bench->gone($now);
         $late = $to === 'here' && $now->due_at?->isPast();
         $why = trim(($to === 'refused' && $refusal !== 'other' ? $this->rules->refusals[$refusal].'. ' : '').$words, ' .');
         $now->update(['state' => $to, 'refusal' => $to === 'refused' ? $refusal : null, 'problem' => $why === '' || $to === 'here' ? null : $why, 'here_at' => $to === 'here' ? now() : $now->here_at, 'ended_at' => $to === 'here' ? null : now()]);
         $this->wrote($now, match ($to) {
             'here' => 'The laboratory has it'.($late ? ', later than its handbook allows' : ''), 'refused' => 'Refused', default => 'Not found',
         }.($why === '' ? '' : ". {$why}"), $actor);
+        $to === 'here' && $this->bench->arrived($now, Centre::query()->whereKey($now->getAttribute('centre_id'))->sole());
         $this->close($now->bag_id);
 
         return $now;
@@ -292,7 +308,7 @@ final readonly class LabBook
     public function takeAgain(LabSample $sample, StaffMember $me): LabSample
     {
         $now = $this->unsolved($sample);
-        $new = LabSample::create([...$now->only(['order_id', 'patient_id', 'lab_id', 'tests', 'tube', 'keep', 'hours']), 'replaces_id' => $now->id]);
+        $new = LabSample::create([...$now->only(['order_id', 'patient_id', 'lab_id', 'tests', 'test_ids', 'tube', 'keep', 'hours']), 'replaces_id' => $now->id]);
         $now->update(['settled' => true]);
         $this->wrote($now, 'It is taken again', $me->name);
         $this->wrote($new, 'Has to be taken again. '.($now->state === 'lost' ? 'The first tube was not found' : 'The first tube was refused').($now->problem === null ? '' : ": {$now->problem}"), $me->name);

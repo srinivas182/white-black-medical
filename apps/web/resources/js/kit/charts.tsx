@@ -118,8 +118,8 @@ export function LineChart(props: ChartProps & { target?: { value: number; name: 
                         const line = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join('');
                         const last = s.values.length - 1;
                         const lastValue = s.values[last] ?? 0;
-                        // Two ends close together: the lower number goes under its line.
-                        const under = series.some((o, j) => j !== k && Math.abs(y(o.values[last] ?? 0) - y(lastValue)) < 24 && ((o.values[last] ?? 0) > lastValue || ((o.values[last] ?? 0) === lastValue && j < k)));
+                        // Two ends close together: the lower number goes under its line. So does a number that would leave the picture at the top.
+                        const under = y(lastValue) < 22 || series.some((o, j) => j !== k && Math.abs(y(o.values[last] ?? 0) - y(lastValue)) < 24 && ((o.values[last] ?? 0) > lastValue || ((o.values[last] ?? 0) === lastValue && j < k)));
                         return (
                             <g key={s.name}>
                                 {series.length === 1 && <path d={`${line}L${x(last)} ${y(from)}L${x(0)} ${y(from)}Z`} fill={chart[k]} opacity={0.1} />}

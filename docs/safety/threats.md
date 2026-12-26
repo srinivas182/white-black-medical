@@ -359,7 +359,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 353 | The helper in the browser keeps pages with patient data | It works for `/desk` only and keeps only its own files | Built, tested |
 | 354 | Cash of yesterday lands in today or in the next month | Written on the page of limits, the line shows both times | **Open: ask the accountant** |
 | 355 | A hostile script in the open desk reads the list | No outside scripts on this page, names are shown as text only, one day of data | Built. **A lock does not help while the desk is open.** Not tested by an outsider |
-| 356 | The blood of one patient in the tube of another | No label before name and birth date fit, one patient at a time, 30 minutes, the label on the tube is read | Built, tested. **Whoever has the file open can still type the birth date without asking** |
+| 356 | The blood of one patient in the tube of another | No label before name and birth date fit, one patient at a time, 30 minutes, the label on the tube is read. How the person was known is written down, and if the file was open here just before | Built, tested, more in 11E. **Whoever has the file open can still type the birth date without asking** |
 | 357 | Two labels with the same code | A new label ends the old one. A code can be on one tube only, the database refuses a second | Built, tested |
 | 358 | Labels of two tubes of one patient are swapped | The page says which tube the label belongs to | Built, tested. **Blood in the wrong colour is not seen** |
 | 359 | A tube gets lost and nobody notices | Every tube needs an answer. Late ones come up by themselves | Built, tested |
@@ -369,8 +369,8 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 363 | Somebody with the code says "received" or "refused" and it is not true | Name of who says it, each step in a list, the centre can call | **Partly open: we do not know who it is** |
 | 364 | Guessing codes of bags | Ten signs, limit for each address, an end after 14 days | Built |
 | 365 | Test names tell reception or family about an illness | Reception does not see them, not in the log, not on the label, in the app only with a tick, not kept on the phone | Built, tested |
-| 366 | An HIV test is ordered like any other | Nothing stops it. It has rules of its own | **Open: a lawyer has to read it** |
-| 367 | A refused sample is known, and nobody calls the patient | It stays on top of the list until somebody decides | Built. **No message goes out** |
+| 366 | An HIV test is ordered like any other | A mark for tests with rules of their own: a talk alone and a yes before, never in the app list, told in person before it is shown | Built, tested, 11E. **The age and who says yes for a child are not checked. A lawyer has to read it** |
+| 367 | A refused sample is known, and nobody calls the patient | It stays on top of the list until somebody decides. A message "please call us" goes out with one tick | Built, tested, 11E |
 | 368 | The sticker of a laboratory has a number that is used again after years | The page refuses it, and a new sticker is taken | Built, tested |
 | 369 | A phone in another time zone gives a wrong time for the bag | The app says in how many hours, the server counts. The website starts from the time of the centre | Built, tested in three time zones. Found by our own checks |
 | 370 | Somebody reads a locked phone and learns of an illness | Six fixed sentences without name, centre, day or kind. A test looks for forbidden words | Built, tested |
@@ -442,3 +442,22 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 432 | HQ learns about patients from the board | Only steps, a number of patients and an own note | Built, tested. **HQ people have to keep names out of the note** |
 | 433 | The app of a real patient lands on the system for looking around | Own address, yellow line on the screen, forgotten after a restart | Built, tested in a browser |
 | 434 | The system for looking around is filled up by strangers | 10 a minute for one address, a new database each night | **The nightly reset has to be set up with the server** |
+
+## Results of the laboratory, sprint 11E
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 435 | A wrong number is typed and goes out | A second person compares and releases. Hardly possible values need a second look | Built, tested. **Two people can make the same mistake** |
+| 436 | One person does both under two names | The account decides, each phone number is one person | Built. **Shared phones are not seen** |
+| 437 | The range of another age, sex or machine | Own ranges of the laboratory, never two for one person, "No range" is said | Built, tested. **A wrong copy is not seen** |
+| 438 | A result that cannot wait is not heard | On top until somebody has said it back, other colleagues after 30 minutes | Built, tested. **At night nobody may be there** |
+| 439 | "Told" is tapped without a call | Name, way and time are written down for ever | **Partly open: we cannot hear the call** |
+| 440 | A corrected number is not noticed, and the old one is used | The doctor gets a message, it is unread again, the old version stays visible | Built, tested |
+| 441 | The patient keeps a wrong result on the phone | The value goes away at the next look. Results do not stay on the phone | Built, tested. **A picture of the screen stays** |
+| 442 | A machine is wrong since yesterday and nobody knows | No result without a good check. A failed one brings back everything since the last good one | Built, tested. **A slow drift inside the limits is not seen** |
+| 443 | Somebody types what the control should show | The page asks for what the machine shows | Text only. **Open until machines are connected** |
+| 444 | A patient reads a hard result alone | A doctor writes the words. Could not wait, or rules of its own: told in person first | Built, tested |
+| 445 | A child or partner reads the result in the app | Only a file that is connected and may see all. Children from 12 years not in the account of a parent | As before. **Whoever holds the phone can read it** |
+| 446 | The switch goes off and results are gone | They can still be read | Built, tested |
+| 447 | A tube is refused after its result is out | Not possible, the result has to be corrected | Built, tested |
+| 448 | Reception or a collector reads results | They have no page and no number for it | Built, tested |
+

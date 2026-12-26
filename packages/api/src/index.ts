@@ -398,7 +398,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         answerRound: (centre: string, visit: string, said: Omit<RoundAnswer, 'visit' | 'name'> & { key: string; at: string }) => call<{ ok: boolean }>('POST', `/centres/${centre}/round/${visit}`, said),
         labBoard: (centre: string) => call<{ board: LabBoard }>('GET', `/centres/${centre}/tests`),
         labTake: (centre: string, patient: string) => call<{ page: TakePage }>('GET', `/centres/${centre}/tests/take/${patient}`),
-        labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[] }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),
+        labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[]; /** How the person was known. Since 2027.6. */ way?: string }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),
         labTaken: (centre: string, sample: string, code: string, sticker: boolean) => call<{ page: TakePage }>('POST', `/centres/${centre}/tests/samples/${sample}/taken`, { code, sticker }),
         labPack: (centre: string, bag: { key: string; samples: string[]; carrier: string; /** There at the latest in so many hours. */ hours: number }) => call<{ code: string; board: LabBoard }>('POST', `/centres/${centre}/tests/bags`, bag),
         /** The machines of the centre. Everybody can stop one. */

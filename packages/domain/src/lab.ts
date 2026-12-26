@@ -24,7 +24,7 @@ export interface LabBoard {
 }
 export interface SampleLine { id: number; words: string; by: string; at: string }
 export interface LabPlace { id: string; name: string; own: boolean; phone: string; active: boolean }
-export interface LabTest { id: string; name: string; labId: string; tube: Tube; keep: Keep; hours: number | null; prepare: string; alone: boolean; active: boolean; copied: string }
+export interface LabTest { id: string; name: string; labId: string; tube: Tube; keep: Keep; hours: number | null; prepare: string; alone: boolean; active: boolean; copied: string; /** Has rules of its own, such as an HIV test. */ careful?: boolean; /** Somebody wrote down what a result looks like. */ result?: boolean }
 export interface TakePage { patient: { id: string; name: string; file: number }; samples: SampleRow[]; /** My labels that are open now. */ open: { id: string; code: string; until: string }[]; born: string | null }
 export interface BagPage { id: string; lab: LabPlace; keep: Keep; carrier: string; sent: string; expected: string; late: boolean; code: string; samples: (SampleRow & { born: string })[] }
 export interface DoorTube { id: string; code: string; patient: string; born: string; tube: Tube; taken: string; late: boolean; state: SampleState; problem: string }

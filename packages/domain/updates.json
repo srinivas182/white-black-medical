@@ -133,6 +133,12 @@
       "law": "Somebody who works in a laboratory has read the steps and the reasons for refusing. A lawyer has read the yes of the patient for an outside laboratory."
     },
     {
+      "key": "lab-results", "title": "Results of your own laboratory", "since": "2027.6", "care": true, "where": "/centre/bench", "for": "tests",
+      "words": "One person types a result, another one releases it. What cannot wait stays on top until somebody has read it back. The patient sees a result only when a doctor says so.",
+      "back": "The pages are closed. Results that are out can still be read, also by patients who see them. Samples go on as before.",
+      "law": "Somebody who works in a laboratory has read the steps, the call for a result that cannot wait, and the check of a machine. A doctor has read what a patient sees. A lawyer has read the talk before an HIV test, and who may read a result."
+    },
+    {
       "key": "phone-notices", "title": "Messages on phones", "since": "2027.5", "care": false, "where": "/centre/messages", "for": "messages",
       "words": "Patients and colleagues with our app can get a notification in place of an SMS. It never says what it is about. Urgent ones go both ways, and what does not reach a phone goes out by SMS.",
       "back": "Everything goes by WhatsApp and SMS as before.",

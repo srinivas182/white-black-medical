@@ -8,7 +8,7 @@ import type { CentreFrame } from '@/kit/page';
 import { WordsForm } from '@/kit/special';
 import { Button, Card } from '@/kit/ui';
 
-interface Page { sample: SampleRow; lab: LabPlace; reason: string; order: number; newer: string | null; older: string | null; lines: SampleLine[]; may: { answer: boolean; take: boolean; order: boolean } }
+interface Page { sample: SampleRow; way: string; lab: LabPlace; reason: string; order: number; newer: string | null; older: string | null; lines: SampleLine[]; may: { answer: boolean; take: boolean; order: boolean } }
 
 /** The way of one tube, as four stops. A stop that is reached has a tick, so nobody depends on the colour. */
 function Way({ s }: { s: SampleRow }) {
@@ -19,6 +19,7 @@ function Way({ s }: { s: SampleRow }) {
 export default function TestsSample({ page: p, ...frame }: CentreFrame & { page: Page }) {
     const s = p.sample;
     const [off, setOff] = useState(false);
+    const [message, setMessage] = useState(false);
     const base = `/centre/tests/samples/${s.id}`;
     const waits = s.state === 'wait' || s.state === 'label';
     const unsolved = (s.state === 'refused' || s.state === 'lost') && !s.settled;
@@ -33,8 +34,8 @@ export default function TestsSample({ page: p, ...frame }: CentreFrame & { page:
             {s.state !== 'off' && <Way s={s} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid min-w-0 gap-4">
-                    <Card area="setup" title="The tube"><TubeWords s={s} /><dl className="mt-3 grid gap-2">{([['Kept', keepWords(s)], ['Why', p.reason], ['Ordered', `${when(s.ordered)}, ${s.by}, number ${p.order}`], ...(s.taken ? [['Taken', `${when(s.taken)}, ${s.takenBy}`]] : [])] as [string, string][]).map(([k, v]) => <div key={k}><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl></Card>
-                    {unsolved && p.may.take && <Card area="support" title="What now?"><div className="flex flex-wrap gap-2.5"><Button icon={RotateCcw} onClick={() => router.post(`${base}/again`)}>Take it again</Button>{p.may.order && !off && <Button quiet onClick={() => setOff(true)}>Not needed any more</Button>}</div>{off && <WordsForm path={`${base}/off`} label="Why not?" button="Not needed" onDone={() => setOff(false)} />}</Card>}
+                    <Card area="setup" title="The tube"><TubeWords s={s} /><dl className="mt-3 grid gap-2">{([['Kept', keepWords(s)], ['Why', p.reason], ['Ordered', `${when(s.ordered)}, ${s.by}, number ${p.order}`], ...(s.taken ? [['Taken', `${when(s.taken)}, ${s.takenBy}`]] : []), ...(p.way ? [['Who it is', p.way]] : [])] as [string, string][]).map(([k, v]) => <div key={k}><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl></Card>
+                    {unsolved && p.may.take && <Card area="support" title="What now?"><label className="mb-3 flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={message} onChange={(e) => setMessage(e.target.checked)} className="!size-6 !min-h-0 shrink-0" />Send the patient a message: please call us. It does not say why</label><div className="flex flex-wrap gap-2.5"><Button icon={RotateCcw} onClick={() => router.post(`${base}/again`, { message })}>Take it again</Button>{p.may.order && !off && <Button quiet onClick={() => setOff(true)}>Not needed any more</Button>}</div>{off && <WordsForm path={`${base}/off`} label="Why not?" button="Not needed" onDone={() => setOff(false)} />}</Card>}
                     {answers && <Card area="money" title={p.lab.own ? 'In our laboratory' : 'Did the laboratory call?'} note={p.lab.own ? 'Compare name and birth date with the tube' : 'Normally it answers by itself, with the code on the bag'}>{p.lab.phone && !p.lab.own && <p className="mb-3"><a href={`tel:${p.lab.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><Phone size={19} aria-hidden />{p.lab.phone}</a></p>}<AnswerTube path={`${base}/answer`} about={s.tests.join(', ')} askWho={!p.lab.own} may={may} /></Card>}
                     {waits && p.may.order && <Card title="Not needed?">{off ? <WordsForm path={`${base}/off`} label="Why not?" button="Cancel this sample" onDone={() => setOff(false)} /> : <Button quiet onClick={() => setOff(true)}>Cancel this sample</Button>}</Card>}
                     {(p.newer || p.older) && <div className="flex flex-wrap gap-2.5">{p.newer && <Button quiet onClick={() => router.visit(`/centre/tests/samples/${p.newer}`)}>Open the new tube</Button>}{p.older && <Button quiet onClick={() => router.visit(`/centre/tests/samples/${p.older}`)}>Open the first tube</Button>}</div>}

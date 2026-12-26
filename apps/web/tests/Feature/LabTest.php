@@ -73,7 +73,7 @@ beforeEach(function (): void {
     // Locked words can be read inside the centre only.
     $this->plain = fn (LabSample $s): object => (object) [...$s->only(['id', 'state', 'tube', 'tests', 'hours', 'code', 'sticker', 'old_codes', 'taken_at', 'due_at', 'problem', 'replaces_id'])];
     $this->tubes = fn (string $patient): array => ($this->in)(fn (): array => LabSample::query()->where('patient_id', $patient)->orderBy('created_at')->orderBy('id')->get()->map($this->plain)->all());
-    $this->check = fn (string $patient, string $born, ?array $ids = null, string $who = LAB_TAKER) => ($this->as)($who)->post("/centre/tests/take/{$patient}", ['born' => $born, 'name' => true, 'samples' => $ids ?? array_map(fn (object $s): string => $s->id, ($this->tubes)($patient))]);
+    $this->check = fn (string $patient, string $born, ?array $ids = null, string $who = LAB_TAKER) => ($this->as)($who)->post("/centre/tests/take/{$patient}", ['born' => $born, 'name' => true, 'way' => 'said', 'samples' => $ids ?? array_map(fn (object $s): string => $s->id, ($this->tubes)($patient))]);
     /** Orders and takes one tube. */
     $this->taken = function (string $patient, string $born, string $test): object {
         ($this->order)($patient, [$test], ['sure' => true])->assertSessionHas('message.kind', 'done');
