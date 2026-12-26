@@ -22,8 +22,8 @@ const therapyPocket: Pocket<MyTreatment, ExerciseTap> = {
     name: 'therapy',
     load: async (api) => (await api.myTreatment()).mine,
     send: (api, { link, plan, exercise, day, state, pain, note, key, at }) => api.tickExercise(link, plan, { exercise, day, state, pain, note, key, at }),
-    // Prices, glasses and names of tests do not stay on the phone.
-    keep: (page) => (page.therapy.length ? { ...page, plans: [], glasses: [], tests: [] } : null),
+    // Prices, glasses, tests and results do not stay on the phone.
+    keep: (page) => (page.therapy.length ? { ...page, plans: [], glasses: [], tests: [], results: [] } : null),
 };
 
 /** Plans, glasses and exercises. */

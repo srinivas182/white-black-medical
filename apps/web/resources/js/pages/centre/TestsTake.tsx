@@ -1,4 +1,5 @@
 import { labRules, shownSample, type SampleRow, type TakePage } from '@bwm/domain/lab';
+import { ways } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Check, Printer, RotateCcw, Sticker, UserCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -6,12 +7,12 @@ import { CentreShell } from '@/kit/CentreShell';
 import { keepWords, NothingYet, ScanTube, TubeWords } from '@/kit/lab';
 import type { CentreFrame } from '@/kit/page';
 import { day } from '@/kit/money';
-import { small, wrong } from '@/kit/special';
+import { Chips, small, wrong } from '@/kit/special';
 import { Button, Card, Field, Pill, Steps } from '@/kit/ui';
 
 /** First the person, then the label. The page never shows the birth date before the patient has said it. */
 function Who({ p, waiting }: { p: TakePage; waiting: SampleRow[] }) {
-    const form = useForm({ born: '', name: false as boolean, samples: waiting.map((s) => s.id) });
+    const form = useForm({ born: '', way: '', name: false as boolean, samples: waiting.map((s) => s.id) });
     const errors = form.errors as Record<string, string | undefined>;
     const toggle = (id: string) => form.setData('samples', form.data.samples.includes(id) ? form.data.samples.filter((s) => s !== id) : [...form.data.samples, id]);
     return (
@@ -20,6 +21,7 @@ function Who({ p, waiting }: { p: TakePage; waiting: SampleRow[] }) {
                 <p className="rounded-2xl bg-k-tint p-4 font-head text-xl font-bold">“What is your full name, and when were you born?”</p>
                 <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.name} onChange={(e) => { form.setData('name', e.target.checked); form.clearErrors('name'); }} className="!size-6 !min-h-0 shrink-0" />The patient said: {p.patient.name}</label>{wrong(errors.name)}</div>
                 <Field label="Birth date that the patient says" htmlFor="born" error={errors.born}><input id="born" type="date" className="sm:!w-64" value={form.data.born} onChange={(e) => { form.setData('born', e.target.value); form.clearErrors('born'); }} /></Field>
+                <Chips label="How do you know who it is?" options={Object.entries(ways) as [string, string][]} value={form.data.way} onPick={(k) => { form.setData('way', k); form.clearErrors('way'); }} error={errors.way} />
                 <fieldset><legend className="mb-1.5 font-semibold">What do you take now?</legend><ul className="grid gap-2">{waiting.map((s) => <li key={s.id}><label className="flex min-h-14 items-center gap-3 rounded-2xl border-[1.5px] border-line p-3"><input type="checkbox" checked={form.data.samples.includes(s.id)} onChange={() => toggle(s.id)} className="!size-6 !min-h-0 shrink-0" /><TubeWords s={s} /></label></li>)}</ul>{wrong(errors.samples)}</fieldset>
                 <Button type="submit" icon={UserCheck} className="min-h-14 sm:justify-self-start" disabled={form.processing}>Check and make the labels</Button>
             </form>

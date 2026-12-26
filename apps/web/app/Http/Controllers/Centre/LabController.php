@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Booking\BookingSettings;
+use App\Care\CareBook;
 use App\Country\Country;
+use App\Lab\BenchReport;
 use App\Lab\LabBag;
+use App\Lab\LabBench;
 use App\Lab\LabBook;
 use App\Lab\LabOrder;
 use App\Lab\LabPlace;
@@ -15,7 +19,10 @@ use App\Lab\LabRules;
 use App\Lab\LabSample;
 use App\Lab\LabSetup;
 use App\Lab\LabTest;
+use App\Look\Looks;
+use App\Messages\Messenger;
 use App\Patients\Patient;
+use App\Refusal;
 use App\Scripts\ScriptCode;
 use App\Updates\Updates;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -43,7 +50,12 @@ final class LabController extends CentreController
             return to_route('centre.tests.setup');
         }
 
-        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
+    }
+
+    private function readsResults(Request $request): bool
+    {
+        return $this->me($request)->may(Ability::OrderTests);
     }
 
     public function list(Request $request, LabReport $report): JsonResponse
@@ -68,7 +80,7 @@ final class LabController extends CentreController
     {
         $this->open($request, Ability::SetUpLab);
 
-        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true)]);
+        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true), 'results' => app(Updates::class)->has(LabBench::UPDATE, $this->centre($request))]);
     }
 
     public function place(Request $request, LabSetup $setup): RedirectResponse
@@ -85,11 +97,11 @@ final class LabController extends CentreController
         $this->open($request, Ability::SetUpLab);
         $said = $request->validate([
             'id' => ['nullable', 'uuid'], 'lab' => ['required', 'uuid'], 'name' => ['required', 'string', 'min:2', 'max:80'], 'tube' => ['required', Rule::in(array_keys($rules->tubes))], 'keep' => ['required', Rule::in(array_keys($rules->keeps))],
-            'hours' => ['nullable', 'integer', 'min:1', 'max:720'], 'prepare' => ['nullable', 'string', 'max:200'], 'alone' => ['boolean'], 'active' => ['boolean'], 'copied' => ['accepted'],
+            'hours' => ['nullable', 'integer', 'min:1', 'max:720'], 'prepare' => ['nullable', 'string', 'max:200'], 'alone' => ['boolean'], 'active' => ['boolean'], 'careful' => ['boolean'], 'copied' => ['accepted'],
         ], ['lab.*' => 'Choose the laboratory.', 'name.*' => 'Type the name as it stands in the handbook.', 'tube.*' => 'Choose the tube.', 'keep.*' => 'Choose how it is kept.', 'hours.*' => 'Type whole hours from 1 to 720, or leave it empty.', 'copied.*' => 'Compare it with the handbook, then tick the box.']);
         $setup->test(isset($said['id']) ? LabTest::query()->findOrFail((string) $said['id']) : null, [
             'lab_id' => $said['lab'], 'name' => str($said['name'])->squish()->toString(), 'tube' => $said['tube'], 'keep' => $said['keep'], 'hours' => isset($said['hours']) ? (int) $said['hours'] : null,
-            'prepare' => str($said['prepare'] ?? '')->squish()->toString(), 'alone' => $request->boolean('alone'), 'active' => $request->boolean('active', true),
+            'prepare' => str($said['prepare'] ?? '')->squish()->toString(), 'alone' => $request->boolean('alone'), 'active' => $request->boolean('active', true), 'careful' => $request->boolean('careful'),
         ], $this->country($request), $this->me($request));
 
         return back()->with('message', $this->done('Saved', 'It counts for new orders. Old orders stay as they were.'));
@@ -101,7 +113,7 @@ final class LabController extends CentreController
         // A collector works from the list of samples, and opens no files.
         $this->allow($request, Ability::SeePatients);
 
-        return Inertia::render('centre/TestsPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'doubts' => $request->session()->get('doubts', [])]);
+        return Inertia::render('centre/TestsPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'results' => $this->readsResults($request) ? app(BenchReport::class)->results(CareBook::files($this->who($request)), $this->country($request)) : [], 'doubts' => $request->session()->get('doubts', [])]);
     }
 
     public function order(Request $request, LabBook $book, LabRules $rules): RedirectResponse
@@ -109,10 +121,10 @@ final class LabController extends CentreController
         $this->open($request, Ability::OrderTests);
         $said = $request->validate([
             'key' => ['required', 'uuid'], 'tests' => ['required', 'array', 'min:1', "max:{$rules->mostTests}"], 'tests.*' => ['uuid'], 'reason' => ['required', 'string', 'min:3', 'max:300'], 'urgent' => ['boolean'], 'in_app' => ['boolean'],
-            'by' => ['nullable', Rule::in(['patient', 'parent', 'carer'])], 'who' => ['nullable', 'string', 'max:80'], 'sure' => ['boolean'],
+            'by' => ['nullable', Rule::in(['patient', 'parent', 'carer'])], 'who' => ['nullable', 'string', 'max:80'], 'sure' => ['boolean'], 'talked' => ['boolean'],
         ], ['tests.*' => "Choose from 1 to {$rules->mostTests} tests.", 'reason.*' => 'Write why. The laboratory reads it.', 'by.*' => 'Choose who said yes.']);
         $patient = $this->who($request);
-        $made = $book->order($patient, ['tests' => array_values($said['tests']), 'reason' => str($said['reason'])->squish()->toString(), 'urgent' => $request->boolean('urgent'), 'in_app' => $request->boolean('in_app'), 'by' => $said['by'] ?? '', 'who' => str($said['who'] ?? '')->squish()->toString(), 'sure' => $request->boolean('sure'), 'key' => $said['key']], $this->centre($request), $this->me($request));
+        $made = $book->order($patient, ['tests' => array_values($said['tests']), 'reason' => str($said['reason'])->squish()->toString(), 'urgent' => $request->boolean('urgent'), 'in_app' => $request->boolean('in_app'), 'by' => $said['by'] ?? '', 'who' => str($said['who'] ?? '')->squish()->toString(), 'sure' => $request->boolean('sure'), 'talked' => $request->boolean('talked'), 'key' => $said['key']], $this->centre($request), $this->me($request));
 
         return $made instanceof LabOrder
             ? to_route('centre.tests.patient', $patient->id)->with('message', $this->done("Order {$made->number} is written down", 'It stands on the list of samples to take.'))
@@ -150,9 +162,10 @@ final class LabController extends CentreController
     private function checked(Request $request, LabBook $book): bool
     {
         $this->open($request, Ability::TakeSamples);
-        $said = $request->validate(['born' => ['required', 'date_format:Y-m-d'], 'name' => ['accepted'], 'samples' => ['required', 'array', 'min:1', 'max:40'], 'samples.*' => ['uuid']], ['born.*' => 'Type the birth date that the patient says.', 'name.*' => 'Let the patient say the name, then tick the box.', 'samples.*' => 'Choose what you take now.']);
+        $said = $request->validate(['born' => ['required', 'date_format:Y-m-d'], 'name' => ['accepted'], 'samples' => ['required', 'array', 'min:1', 'max:40'], 'samples.*' => ['uuid'], 'way' => ['nullable', Rule::in(array_keys(app(LabRules::class)->ways))]], ['born.*' => 'Type the birth date that the patient says.', 'name.*' => 'Let the patient say the name, then tick the box.', 'samples.*' => 'Choose what you take now.', 'way.*' => 'Choose how you know who it is.']);
+        $request->is('api/*') || isset($said['way']) || throw ValidationException::withMessages(['way' => 'Choose how you know who it is.']);
 
-        return $book->check($this->who($request), $said['born'], array_values($said['samples']), $this->me($request));
+        return $book->check($this->who($request), $said['born'], array_values($said['samples']), $this->me($request), $said['way'] ?? '');
     }
 
     /** All open labels of this patient. One label for each page of the printer. */
@@ -225,12 +238,21 @@ final class LabController extends CentreController
         return back()->with('message', $this->done(['here' => 'Received', 'refused' => 'Refused', 'lost' => 'Written down as not found'][$said['to']], $said['to'] === 'here' ? 'With your name and the time.' : 'Now decide: take it again, or not.'));
     }
 
-    public function again(Request $request, LabBook $book): RedirectResponse
+    public function again(Request $request, LabBook $book, Messenger $messenger, Looks $looks): RedirectResponse
     {
         $this->open($request, Ability::TakeSamples);
         $new = $book->takeAgain($this->tube($request), $this->me($request));
+        $phone = (string) BookingSettings::current()->phone;
 
-        return to_route('centre.tests.sample', $new->id)->with('message', $this->done('It is on the list again', 'Call the patient. We send no message about it.'));
+        // The words do not say that it is about a sample.
+        if ($request->boolean('message')) {
+            $phone === '' && throw new Refusal('Your centre has no phone number yet. The owner writes it under Online booking. Call the patient yourself now.');
+            $messenger->toPatient('come_again', ['centre' => $looks->of($this->centre($request))->messageName(), 'number' => $phone], $new->patient()->withoutGlobalScope('real')->firstOrFail());
+
+            return to_route('centre.tests.sample', $new->id)->with('message', $this->done('On the list again, and a message is sent', 'It asks the patient to call you. It does not say why.'));
+        }
+
+        return to_route('centre.tests.sample', $new->id)->with('message', $this->done('It is on the list again', 'Call the patient. No message was sent.'));
     }
 
     public function off(Request $request, LabBook $book): RedirectResponse

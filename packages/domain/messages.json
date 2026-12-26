@@ -45,6 +45,8 @@
   { "key": "visit_person", "own": true, "title": "Another person sees the patient", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your visit on {day} at {time} stays. Another person of our team sees you. Questions? Please call us." },
   { "key": "cover_asked", "title": "You take over from a colleague", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: you take over work of a colleague from {day}. See what it is: {link}" },
   { "key": "leave_answer", "title": "Answer about days off", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is an answer about your days off. Please open it: {link}" },
+  { "key": "result_now", "title": "A laboratory result waits for a doctor", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{centre}: a result needs you now. Please open it: {link}" },
+  { "key": "come_again", "title": "Please call us", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we would like to see you once more. Please call us on {number}." },
   { "key": "leave_asked", "title": "Somebody asks for days off", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks for days off. Please answer: {link}" },
   { "key": "training_ends", "title": "Training to do again", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a training of yours is good until {day}. Please do it again before that. See which one: {link}" },
   { "key": "call_waits", "title": "A call back waits", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: somebody waits for your call. Please open it: {link}" },

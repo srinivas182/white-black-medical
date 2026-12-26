@@ -50,6 +50,12 @@ enum Ability
     case TakeSamples;
     /** Says for the own laboratory that a sample is there, or refuses it. */
     case ReceiveSamples;
+    /** Types what a machine shows, and checks the machine. */
+    case TypeResults;
+    /** Compares what somebody else typed, and lets it out. */
+    case ReleaseResults;
+    /** Lets the patient see a result, with own words beside it. */
+    case ShowResults;
     /** Laboratories, and what their handbook says about each test. */
     case SetUpLab;
     /** Where each sample is, with the names of the tests. */
@@ -161,6 +167,9 @@ enum Ability
             self::TakeSamples => self::SAMPLES,
             self::ReceiveSamples => ['doctor-and-solo-gp', 'nurse', ...self::LAB],
             self::SeeSamples => [...self::SAMPLES, ...self::LAB],
+            self::TypeResults => ['lab-technologist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse'],
+            self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
+            self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.

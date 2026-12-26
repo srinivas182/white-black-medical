@@ -8,7 +8,7 @@ Started 26 December 2026. Five parts, each its own pull request.
 | 2 | Counsellor, midwife and health worker: notes with an extra lock, birth and baby, home visits without signal (roles 23, 28, 29) | **Done. Closed until a counsellor, a midwife, a nurse and a lawyer have read it** |
 | 3 | HR and call centre: days off with somebody who takes over, papers, training, last day, calls and call-backs (roles 14, 17) | **Done. A labour lawyer and a lawyer have to read it before real use** |
 | 4 | Easy start: bring in the old list, setup guide, practice, new centres at HQ, a look around for the stores (role 4) | **Done on our side. A real old list, a contract for keeping data, and hosting of the system for looking around are needed** |
-| 5 | Laboratory work list and results (role 31) | Next |
+| 5 | Laboratory work list, results, calls, checks of machines (role 31) | **Done. Closed until a laboratory, a doctor and a lawyer have read it** |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -253,3 +253,62 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | [Fullscript](https://support.fullscript.com/articles/practice-patient/) | One marked practice patient in each new account | We have a whole practice centre with bills and visits |
 
 **Our score, own judgement, minimum 9:** bringing in patients 9, doubles 9, taking back 9, practice 9, privacy of the list 9, look 9. **Below our minimum:** visits, bills and notes of the old system **0**, somebody who does it for you **0**, a real old list **0**, a new centre that has done it in a day **0**, languages **1**.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Ranges and limits | Each laboratory copies its own and ticks that it compared. **We deliver none** | A list of ours: a range of another machine can be wrong here |
+| No range for this age or sex | The page says "No range for this person" | Show nothing: everybody thinks that all is well |
+| Who releases | Never the person who typed | A tick by the same person |
+| Somebody works alone | Types it a second time without seeing the first. The line says so for ever | Not possible: a doctor with an own small laboratory could not work |
+| A slip of the finger | "Hardly possible" limits of the laboratory. Then a second look and a tick | Refuse it: rare values are real |
+| Corrections | A new version with a reason, also checked by a second person. The database lets nobody change or delete a version | Change the number |
+| What cannot wait | On top of the list until a person has **said patient and value back**, or the doctor has opened it. "Not reached" does not close it. After 30 minutes (our choice) other colleagues who order tests see it | A message alone: nobody knows if somebody read it |
+| The message to the doctor | "A result needs you now". No name, no test, no value | |
+| Nobody reads a result | After 3 days (our choice) the colleagues see it too, and at once when the doctor has left | It stays in one inbox |
+| When the patient sees it | After a doctor has written what it means. What could not wait, and tests such as HIV, only after the patient heard it in person | At once: numbers without words frighten |
+| A result that was shown is corrected or in doubt | The value goes away and the app says "looked at again". The doctor has to show the new one | Swap the number silently |
+| Checks of a machine | Values of the control against the limits on its paper. No good check, no result | A tick "checked" |
+| A check fails | Everything typed since the last good check goes back or needs a second look | Only from now on |
+| New limits | The machine needs a new check | |
+| HIV test and others with rules of their own (366) | A mark that the laboratory sets. Before the order: a talk alone and a yes. Never in the app list | A list of ours of which tests these are |
+| Did somebody really ask for the birth date (356) | We cannot know. We write down how the person was known, and if the file was open here in the ten minutes before | Hide birth dates in files: they are needed for care |
+| A sample has to be taken again (367) | A message "please call us", if somebody ticks it. It does not say why | Automatic: a frightened patient at midnight |
+
+## Part 5 in short
+**Laboratory** (technologist, pathologist, quality lead; doctor, clinical associate and nurse in a small centre): work, calls, second looks, machines, tests per day, middle time from tube to result. **One test:** type, compare and release, send back, correct, call, every version. **Machines and checks:** controls, last 30 checks as a line, close it. **What a result looks like:** values, words, ranges by sex and age, limits for a call. **Tests, for whoever ordered:** "Results for you", one result, read, show to the patient. **Patient (website and app):** words of the doctor first, then the numbers.
+
+**Switch:** `lab-results`. Off: the laboratory pages are closed. What is out can still be read, also by the patient.
+**Database, only added:** lab_machines, lab_machine_checks, lab_works, lab_results, lab_result_lines; columns on lab_tests and lab_samples. Values, names of tests and all words are locked. **API v1, added:** `results` in `/me/treatment`, `way` when a person is checked. **Messages, added:** result_now, come_again.
+**Demo:** `demo:centre ... --results=PHONE` (phone of a technologist). All ranges and values are invented.
+
+**Limits:** **only the own laboratory. Results of an outside laboratory do not come in by themselves and cannot be typed here.** No machine is connected: a person types. No formulas, no pictures, no microbiology with several stages, no pathology report. A check looks at limits only, not at a slow drift (Westgard rules). No printed report. Not in the care app. A tube that came in before the switch was on makes no work. Results do not stand in the passport that is shared with others. No price, no bill.
+
+**Not proven:** no technologist, pathologist or doctor has used it. No real tube, machine, scanner or printer. **Nobody has looked at it for SANAS or ISO 15189, and we do not say that it fits.**
+
+## The law and the rules, for part 5
+Read on 26 December 2026. **A laboratory and a lawyer have to check our reading.** We did not buy ISO 15189 and have read only about it.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Somebody has to hear about a critical result as soon as it matters | [Survey in Cape Town, on ISO 15189](https://www.scielo.org.za/pdf/sajcc/v41n3/07.pdf) | Call, read back, time |
+| Results are reviewed by an authorised person before they go out | [Spanish society, on ISO 15189:2012](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10197272/) | A second person |
+| A check that the result was copied right | [WHO, checklist for laboratories](https://extranet.who.int/lqsi/checklist/14) | Compare and tick, or type twice |
+| HIV test: a talk before and after. A child can say yes alone from 12 years (Children's Act, 130 and 132) | [SA Journal of HIV Medicine](https://sajhivmed.org.za/index.php/hivmed/article/view/49/68) | A talk before is asked, told in person after. **The page does not check the age or who says yes for a child** |
+
+**To ask:** is a tick for the talk enough? Who may read an HIV result in the centre? How long are versions and checks kept? May a nurse release in a small centre? (Now she may not.)
+
+## Leaders, part 5
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| InterSystems TrakCare Lab at the [NHLS](https://www.scielo.org.za/pdf/sajcc/v41n3/07.pdf), South Africa | The public laboratories of the country. Critical results mostly by phone | **Far ahead: machines, volume, every kind of test** |
+| [Study at Tygerberg hospital](https://scielo.org.za/pdf/ajlm/v13n1/20.pdf) | About a third of critical results were not used within 24 hours | Why ours stays open until somebody says it back |
+| [SENAITE](https://pypi.org/project/senaite-core), open program | Verification, ranges, instruments. A failed control [takes back results that wait for release](https://scrutinizer-ci.com/g/senaite/senaite.core/inspections/dba5e640-c083-4850-8c77-f5a34a570069/code-structure/py-module/bika.lims.browser.workflow.analysis) | **Ahead: instruments, worksheets, years of use.** In that piece of code we saw nothing about results that are out already |
+
+**Our score, own judgement, minimum 9:** two people 9, nothing overwritten 9, calls 9, looking back after a failed check 9, patient after the doctor 9, look 9. **Below our minimum:** connected machines **0**, results from outside laboratories **0**, printed report **0**, special kinds of tests **1**, drift of a machine **2**, read by a laboratory **0**, languages **1**.
+
+# Sprint 11 as a whole
+**Finished:** all five parts are built, tested and merged. A list of 2,000 made-up patients comes in with an error list.
+**Not finished:** the apps are not in the stores (accounts, lawyer and the system for looking around are missing), and no professional has read parts 2, 3 and 5. Nobody has gone from sign-up to a first patient in one day.

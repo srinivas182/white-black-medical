@@ -20,6 +20,8 @@ use Illuminate\Support\Carbon;
  * @property string $patient_id
  * @property string $lab_id
  * @property list<string> $tests
+ * @property ?list<string> $test_ids Null: ordered before 2027.6
+ * @property ?string $check_way said, paper or other
  * @property string $tube
  * @property string $keep
  * @property ?int $hours
@@ -51,9 +53,9 @@ final class LabSample extends Model
 
     protected $table = 'lab_samples';
 
-    protected $fillable = ['order_id', 'patient_id', 'lab_id', 'tests', 'tube', 'keep', 'hours', 'state', 'code', 'sticker', 'old_codes', 'checked_by', 'checked_at', 'taken_by', 'taken_at', 'due_at', 'bag_id', 'here_at', 'refusal', 'problem', 'ended_at', 'settled', 'replaces_id'];
+    protected $fillable = ['order_id', 'patient_id', 'lab_id', 'tests', 'test_ids', 'check_way', 'tube', 'keep', 'hours', 'state', 'code', 'sticker', 'old_codes', 'checked_by', 'checked_at', 'taken_by', 'taken_at', 'due_at', 'bag_id', 'here_at', 'refusal', 'problem', 'ended_at', 'settled', 'replaces_id'];
 
-    protected $attributes = ['state' => 'wait', 'old_codes' => '[]', 'sticker' => false, 'settled' => false];
+    protected $attributes = ['state' => 'wait', 'old_codes' => '[]', 'test_ids' => null, 'check_way' => null, 'sticker' => false, 'settled' => false];
 
     /** The laboratory wanted it before now. */
     public function isLate(int $waitDays): bool
@@ -68,7 +70,7 @@ final class LabSample extends Model
 
     protected function casts(): array
     {
-        return ['tests' => LockedByCentre::class, 'problem' => LockedByCentre::class, 'old_codes' => 'array', 'sticker' => 'boolean', 'settled' => 'boolean', 'hours' => 'integer', 'checked_at' => 'datetime', 'taken_at' => 'datetime', 'due_at' => 'datetime', 'here_at' => 'datetime', 'ended_at' => 'datetime'];
+        return ['tests' => LockedByCentre::class, 'problem' => LockedByCentre::class, 'old_codes' => 'array', 'test_ids' => 'array', 'sticker' => 'boolean', 'settled' => 'boolean', 'hours' => 'integer', 'checked_at' => 'datetime', 'taken_at' => 'datetime', 'due_at' => 'datetime', 'here_at' => 'datetime', 'ended_at' => 'datetime'];
     }
 
     /** @return BelongsTo<LabOrder, $this> */

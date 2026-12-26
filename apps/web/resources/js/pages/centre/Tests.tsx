@@ -1,11 +1,13 @@
 import { newKey } from '@bwm/domain/bill';
 import { keeps, loads, needs, pickSamples, plusHours, toTake, type LabBoard, type Load, type SampleFilter } from '@bwm/domain/lab';
+import { readDays, type WorkRow } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
 import { BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
 import { keepWords, NothingYet, ScanTube, StatePill, TubeWords, when } from '@/kit/lab';
+import { Letters } from '@/kit/results';
 import { List } from '@/kit/List';
 import type { CentreFrame } from '@/kit/page';
 import { chip } from '@/kit/passport';
@@ -36,7 +38,7 @@ function Pack({ l, now }: { l: Load; now: string }) {
     );
 }
 
-export default function Tests({ board: b, ...frame }: CentreFrame & { board: LabBoard }) {
+export default function Tests({ board: b, letters, ...frame }: CentreFrame & { board: LabBoard; letters: WorkRow[] | null }) {
     const waiting = toTake(b.rows);
     const wait = b.rows.filter(needs).length;
     const [only, setOnly] = useState<SampleFilter>(wait ? 'you' : 'all');
@@ -55,6 +57,7 @@ export default function Tests({ board: b, ...frame }: CentreFrame & { board: Lab
                 { area: 'day', icon: Syringe, value: String(n.wait), label: 'To take' }, { area: 'setup', icon: Truck, value: String(n.moving), label: 'On the way' },
                 { area: 'support', icon: Clock, value: String(n.late), label: 'Late' }, { area: 'store', icon: CircleAlert, value: String(n.problems), label: 'Refused or lost' },
             ]} />
+            {letters !== null && letters.length > 0 && <Card area="money" title="Results for you" note={`What you asked for. After ${readDays} days without an answer, colleagues see it too`} className="mt-4"><Letters rows={letters} /></Card>}
             <Card title="Which tube is this?" className="mt-4"><ScanTube id="find" path="/centre/tests/find" label="Code" hint="scan it, or type it" button="Look" /></Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card area="day" title="To take" note="Urgent first, then who waits longest">{waiting.length ? <ul className="grid gap-2.5">{waiting.slice(0, 40).map((t) => <li key={t.patientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{t.patient}</b> {t.urgent && <Pill area="support" icon={CircleAlert}>Urgent</Pill>}<p className="text-mute">File {t.file}, {t.tubes} {t.tubes === 1 ? 'tube' : 'tubes'}, ordered {when(t.since)}</p></div>{b.may.take && <Button icon={Syringe} className={small} aria-label={`Take samples of ${t.patient}`} onClick={() => router.visit(`/centre/tests/take/${t.patientId}`)}>Take</Button>}</li>)}</ul> : <NothingYet>Nobody has to give a sample.</NothingYet>}</Card>

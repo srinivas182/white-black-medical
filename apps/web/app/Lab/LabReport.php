@@ -125,7 +125,7 @@ final readonly class LabReport
 
         return [
             'labs' => array_values($labs->map($this->lab(...))->all()),
-            'tests' => array_values(LabTest::query()->whereIn('lab_id', $labs->modelKeys())->when(! $all, fn ($q) => $q->where('active', true))->orderByDesc('active')->orderBy('name')->get()->map(fn (LabTest $t): array => [...$t->only(['id', 'name', 'tube', 'keep', 'hours', 'prepare', 'alone', 'active']), 'labId' => $t->lab_id, 'copied' => Carbon::parse($t->copied_on)->format('j M Y').', '.$names->get($t->copied_by)])->all()),
+            'tests' => array_values(LabTest::query()->whereIn('lab_id', $labs->modelKeys())->when(! $all, fn ($q) => $q->where('active', true))->orderByDesc('active')->orderBy('name')->get()->map(fn (LabTest $t): array => [...$t->only(['id', 'name', 'tube', 'keep', 'hours', 'prepare', 'alone', 'active', 'careful']), 'result' => $t->parts !== null, 'labId' => $t->lab_id, 'copied' => Carbon::parse($t->copied_on)->format('j M Y').', '.$names->get($t->copied_by)])->all()),
         ];
     }
 
@@ -160,7 +160,7 @@ final readonly class LabReport
         $takes = $me->may(Ability::TakeSamples);
 
         return [
-            'sample' => $row, 'lab' => $this->lab($sample->lab), 'reason' => $sample->order->about['reason'], 'order' => $sample->order->number, 'newer' => $new, 'older' => $sample->replaces_id,
+            'sample' => $row, 'lab' => $this->lab($sample->lab), 'way' => $sample->check_way === null ? '' : $this->rules->ways[$sample->check_way], 'reason' => $sample->order->about['reason'], 'order' => $sample->order->number, 'newer' => $new, 'older' => $sample->replaces_id,
             'lines' => array_values(LabLine::query()->where('sample_id', $sample->id)->orderByDesc('id')->get()->map(fn (LabLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $this->time($l->created_at, $country)])->all()),
             'may' => ['answer' => $sample->lab->own ? $receives : $takes || $receives, 'take' => $takes, 'order' => $me->may(Ability::OrderTests)],
         ];

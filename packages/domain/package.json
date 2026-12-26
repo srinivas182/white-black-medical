@@ -25,6 +25,7 @@
     "./home-care": "./src/home-care.ts",
     "./desk": "./src/desk.ts",
     "./lab": "./src/lab.ts",
+    "./lab-results": "./src/lab-results.ts",
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
     "./people-care": "./src/people-care.ts",

@@ -27,7 +27,7 @@ function PlaceForm({ old, onDone }: { old: LabPlace | null; onDone: () => void }
 }
 
 function TestForm({ old, labs, onDone }: { old: LabTest | null; labs: LabPlace[]; onDone: () => void }) {
-    const form = useForm({ id: old?.id ?? null, lab: old?.labId ?? (labs.length === 1 ? labs[0]!.id : ''), name: old?.name ?? '', tube: (old?.tube ?? '') as Tube | '', keep: (old?.keep ?? '') as Keep | '', hours: old?.hours ? String(old.hours) : '', prepare: old?.prepare ?? '', alone: old?.alone ?? false, active: old?.active ?? true, copied: false as boolean });
+    const form = useForm({ id: old?.id ?? null, lab: old?.labId ?? (labs.length === 1 ? labs[0]!.id : ''), name: old?.name ?? '', tube: (old?.tube ?? '') as Tube | '', keep: (old?.keep ?? '') as Keep | '', hours: old?.hours ? String(old.hours) : '', prepare: old?.prepare ?? '', alone: old?.alone ?? false, careful: old?.careful ?? false, active: old?.active ?? true, copied: false as boolean });
     const errors = form.errors as Record<string, string | undefined>;
     return (
         <form noValidate className="grid gap-4 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post('/centre/tests/setup/tests', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
@@ -41,6 +41,7 @@ function TestForm({ old, labs, onDone }: { old: LabTest | null; labs: LabPlace[]
                 <Field label="What the patient does before" unit="if something" htmlFor="test-prepare" error={errors.prepare}><input id="test-prepare" maxLength={200} placeholder="Eat nothing for 8 hours" value={form.data.prepare} onChange={(e) => { form.setData('prepare', e.target.value); form.clearErrors('prepare'); }} /></Field>
             </div>
             <Tick on={form.data.alone} set={(v) => form.setData('alone', v)}>Needs a tube of its own</Tick>
+            <Tick on={form.data.careful} set={(v) => form.setData('careful', v)}>Has rules of its own, such as an HIV test: talk before, tell in person</Tick>
             {old && <Tick on={form.data.active} set={(v) => form.setData('active', v)}>Can be ordered</Tick>}
             <div><Tick on={form.data.copied} set={(v) => { form.setData('copied', v); form.clearErrors('copied'); }}>I have compared this with the handbook</Tick>{wrong(errors.copied)}</div>
             <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Save the test</Button></div>
@@ -48,7 +49,7 @@ function TestForm({ old, labs, onDone }: { old: LabTest | null; labs: LabPlace[]
     );
 }
 
-export default function TestsSetup({ labs, tests, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[] }) {
+export default function TestsSetup({ labs, tests, results, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[]; results: boolean }) {
     const [place, setPlace] = useState<LabPlace | 'new' | null>(null);
     const [test, setTest] = useState<LabTest | 'new' | null>(null);
     const working = labs.filter((l) => l.active);
@@ -64,13 +65,14 @@ export default function TestsSetup({ labs, tests, ...frame }: CentreFrame & { la
             {working.length > 0 && <Card area="money" title="Tests" className="mt-4" action={test === null ? <Button icon={Plus} className={small} onClick={() => setTest('new')}>Add a test</Button> : undefined}>
                 {test !== null && <div className="mb-3"><TestForm key={test === 'new' ? 'new' : test.id} old={test === 'new' ? null : test} labs={working} onDone={() => setTest(null)} /></div>}
                 <List rows={tests} id={(t) => t.id} caption="Tests" empty="No test yet." columns={[
-                    { title: 'Test', cell: (t) => <span className="flex min-w-0 items-center gap-3"><Cap tube={t.tube} /><span className="min-w-0"><b className="font-head text-lg break-words">{t.name}</b><span className="block text-mute break-words">{labOf(t.labId)}</span></span></span> },
+                    { title: 'Test', cell: (t) => <span className="flex min-w-0 items-center gap-3"><Cap tube={t.tube} /><span className="min-w-0"><b className="font-head text-lg break-words">{t.name}</b><span className="block text-mute break-words">{labOf(t.labId)}{t.careful && '. Rules of its own'}</span></span></span> },
                     { title: 'Tube', cell: (t) => <span>{tubes[t.tube]}{t.alone && ', alone'}<span className="block text-mute">{keeps[t.keep]}</span></span> },
                     { title: 'Within', cell: (t) => (t.hours ? `${t.hours} hours` : 'No limit') },
                     { title: 'Compared', cell: (t) => (t.active ? <span className="break-words">{t.copied}</span> : <Pill area="control">Not ordered now</Pill>) },
-                    { title: '', right: true, cell: (t) => <Button quiet className={small} aria-label={`Change ${t.name}`} onClick={() => { setTest(t); window.scrollTo(0, 0); }}>Change</Button> },
+                    { title: '', right: true, cell: (t) => <span className="flex flex-wrap justify-end gap-2">{results && labs.find((l) => l.id === t.labId)?.own && <Button quiet={t.result} className={small} aria-label={`Result of ${t.name}`} onClick={() => router.visit(`/centre/bench/tests/${t.id}`)}>{t.result ? 'Result' : 'Describe the result'}</Button>}<Button quiet className={small} aria-label={`Change ${t.name}`} onClick={() => { setTest(t); window.scrollTo(0, 0); }}>Change</Button></span> },
                 ]} />
             </Card>}
+            {results && labs.some((l) => l.own) && <div className="mt-4"><Button quiet onClick={() => router.visit('/centre/bench/machines')}>Machines of our laboratory</Button></div>}
         </CentreShell>
     );
 }

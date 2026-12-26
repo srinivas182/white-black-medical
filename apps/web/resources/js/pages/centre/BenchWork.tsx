@@ -1,0 +1,108 @@
+import { shownSample, tubes } from '@bwm/domain/lab';
+import { nextStep, rangeWords, type WorkPage } from '@bwm/domain/lab-results';
+import { router, useForm } from '@inertiajs/react';
+import { ArrowLeft, Check, ClipboardCheck, Phone, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { CentreShell } from '@/kit/CentreShell';
+import { Cap, when } from '@/kit/lab';
+import { day } from '@/kit/money';
+import type { CentreFrame } from '@/kit/page';
+import { Values } from '@/kit/results';
+import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
+import { Button, Card, Field, Pill } from '@/kit/ui';
+
+type Errors = Record<string, string | undefined>;
+
+/** One field for each value. The range of this person stands beside it, so a slip of the finger is seen at once. */
+function Fields({ p, data, set, errors }: { p: WorkPage; data: Record<string, string>; set: (key: string, value: string) => void; errors: Errors }) {
+    return <>{p.parts.map((x) => x.kind === 'pick'
+        ? <Chips key={x.key} label={x.name} options={x.words.map((w) => [w, w])} value={data[x.key] ?? ''} onPick={(w) => set(x.key, w)} error={errors[`values.${x.key}`]} />
+        : <Field key={x.key} label={x.name} unit={[x.unit, x.none ? 'no range for this person' : rangeWords(x) && `range ${rangeWords(x)}`].filter(Boolean).join(', ')} htmlFor={`v-${x.key}`} error={errors[`values.${x.key}`]}>
+            <input id={`v-${x.key}`} inputMode={x.kind === 'number' ? 'decimal' : undefined} maxLength={x.kind === 'number' ? 12 : 500} autoComplete="off" className={x.kind === 'number' ? 'font-head !text-xl !font-bold sm:!w-52' : ''} value={data[x.key] ?? ''} onChange={(e) => set(x.key, e.target.value)} /></Field>)}</>;
+}
+
+function Type({ p, corrects, onBack }: { p: WorkPage; corrects: boolean; onBack?: () => void }) {
+    const old = corrects ? p.versions.find((v) => v.counts) : undefined;
+    const form = useForm({ seen: p.row.version, values: Object.fromEntries(p.parts.map((x) => [x.key, old?.values.find((v) => v.key === x.key)?.value ?? ''])) as Record<string, string>, words: '', reason: '', sure: false as boolean });
+    const errors = form.errors as Errors;
+    const set = (key: string, value: string) => { form.setData('values', { ...form.data.values, [key]: value }); form.clearErrors(`values.${key}` as 'values'); };
+    return (
+        <Card area="day" title={corrects ? 'Correct the result' : 'What does the machine show?'} note="Compare name and code on the tube first">
+            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/type`, { preserveScroll: 'errors' }); }}>
+                <Fields p={p} data={form.data.values} set={set} errors={errors} />
+                {Object.values(errors).some((t) => t?.includes('hardly possible')) && <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-[#fff1cf] px-3.5 font-semibold"><input type="checkbox" checked={form.data.sure} onChange={(e) => form.setData('sure', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />I looked at the machine again. It is right</label>}
+                {corrects && <Field label="Why is it corrected?" unit="the doctor reads it" htmlFor="reason" error={errors.reason}><input id="reason" maxLength={300} autoComplete="off" value={form.data.reason} onChange={(e) => { form.setData('reason', e.target.value); form.clearErrors('reason'); }} /></Field>}
+                <Field label="Words for the doctor" unit="if it helps, for example: a little clotted" htmlFor="words" error={errors.words}><input id="words" maxLength={500} autoComplete="off" value={form.data.words} onChange={(e) => form.setData('words', e.target.value)} /></Field>
+                <div className="flex flex-wrap gap-2.5">{onBack && <Button quiet onClick={onBack}>Back</Button>}<Button type="submit" className="min-h-14 flex-1 sm:flex-none" disabled={form.processing}>Give it to a second person</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+function Release({ p }: { p: WorkPage }) {
+    const now = p.versions[0]!;
+    const [back, setBack] = useState(false);
+    const form = useForm({ seen: p.row.version, values: {} as Record<string, string>, compared: false as boolean });
+    const errors = form.errors as Errors;
+    return (
+        <Card area="money" title={p.blind ? 'Type it a second time' : 'Compare, then release'} note={p.blind ? 'Nobody else is here who may release. So look at the machine again, not at your notes' : `Typed by ${now.by}, ${when(now.at)}`}>
+            {!p.blind && <><Values values={now.values} before={p.before} />{now.words && <p className="mt-3 break-words"><b>Words for the doctor:</b> {now.words}</p>}{now.reason && <p className="mt-1 break-words"><b>Correction:</b> {now.reason}</p>}{p.before && <p className="mt-2 text-mute">Before: {when(p.before.at)}. A big jump can be a mixed-up tube.</p>}</>}
+            <form noValidate className="mt-4 grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/release`, { preserveScroll: 'errors' }); }}>
+                {p.blind && <Fields p={p} data={form.data.values} set={(k, v) => { form.setData('values', { ...form.data.values, [k]: v }); form.clearErrors(`values.${k}` as 'values'); }} errors={errors} />}
+                <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.compared} onChange={(e) => { form.setData('compared', e.target.checked); form.clearErrors('compared'); }} className="!size-6 !min-h-0 shrink-0" />Name, tube and values are the same as on the machine</label>{wrong(errors.compared)}</div>
+                <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="min-h-14 max-sm:w-full" disabled={form.processing}>Release it</Button>{!back && <Button quiet icon={RotateCcw} className="max-sm:w-full" onClick={() => setBack(true)}>Something is wrong</Button>}</div>
+            </form>
+            {back && <WordsForm path={`/centre/bench/${p.row.id}/back`} label="What is wrong?" button="Send it back" more={{ seen: p.row.version }} onDone={() => setBack(false)} />}
+        </Card>
+    );
+}
+
+export function Tell({ p }: { p: WorkPage }) {
+    const form = useForm({ who: '', how: 'phone' as 'phone' | 'here', reached: true as boolean, read_back: false as boolean });
+    const errors = form.errors as Errors;
+    const send = (reached: boolean) => { form.transform((d) => ({ ...d, reached, read_back: reached && d.read_back })); form.post(`/centre/bench/${p.row.id}/told`, { preserveScroll: 'errors', onSuccess: (r) => { if (taken(r)) form.reset(); } }); };
+    return (
+        <section role="alert" className="mb-4 rounded-3xl border-2 border-bad bg-[#fff5f6] p-5">
+            <h2 className="flex items-center gap-2 text-2xl"><Phone aria-hidden />Call now</h2><p className="mt-1 text-lg">This cannot wait. Say who the patient is and the value, and let the other person say both back.</p>
+            <ul className="mt-3 flex flex-wrap gap-2.5">{p.doctors.slice(0, 4).map((d) => <li key={d.name + d.phone}><a href={`tel:${d.phone}`} onClick={() => form.setData('who', d.name)} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-line bg-white px-4 font-head font-bold"><Phone size={19} aria-hidden />{d.name}</a></li>)}</ul>
+            <form noValidate className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); send(true); }}>
+                <Field label="Who did you speak to?" htmlFor="told-who" error={errors.who}><input id="told-who" maxLength={80} autoComplete="off" value={form.data.who} onChange={(e) => { form.setData('who', e.target.value); form.clearErrors('who'); }} /></Field>
+                <Chips label="How?" options={[['phone', 'By phone'], ['here', 'In person']]} value={form.data.how} onPick={(k) => form.setData('how', k)} />
+                <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.read_back} onChange={(e) => { form.setData('read_back', e.target.checked); form.clearErrors('read_back'); }} className="!size-6 !min-h-0 shrink-0" />The person said patient and value back to me</label>{wrong(errors.read_back)}</div>
+                <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} disabled={form.processing}>Told</Button><Button quiet disabled={form.processing} onClick={() => send(false)}>Not reached</Button></div>
+            </form>
+        </section>
+    );
+}
+
+export default function BenchWork({ page: p, ...frame }: CentreFrame & { page: WorkPage }) {
+    const r = p.row;
+    const [correct, setCorrect] = useState(false);
+    const [sure, setSure] = useState(false);
+    const s = nextStep(r);
+    const out = p.versions.find((v) => v.counts);
+    const typing = p.may.type && r.state === 'todo' && !r.corrects;
+    return (
+        <CentreShell at="bench" title="One test" frame={frame}>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/bench')}>Laboratory</Button><Button quiet onClick={() => router.visit(`/centre/tests/samples/${r.sampleId}`)}>The tube</Button></div>
+            {r.call === 'open' && p.may.tell && <Tell p={p} />}
+            <section className="hero mb-4 flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><Cap tube={r.tube} /><div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{r.test}</h2><p className="mt-1 text-lg break-words">{r.patient}, born {day(p.born)}</p><p className="font-semibold">{tubes[r.tube]}, {shownSample(r.code, r.sticker)}</p><div className="mt-3 flex flex-wrap gap-2"><Pill area={s.area}>{s.words}</Pill>{r.urgent && <Pill area="support">Urgent</Pill>}</div></div></section>
+            {r.doubt && <section className="mb-4 rounded-3xl bg-[#fff1cf] p-4"><p className="text-lg"><b>The next check of the machine failed.</b> Test the tube again and correct the result, or write why it is right. The patient sees no value until then.</p>{p.may.sure && (sure ? <WordsForm path={`/centre/bench/${r.id}/sure`} label="Why is it right?" button="It stays" onDone={() => setSure(false)} /> : <Button quiet className="mt-3" onClick={() => setSure(true)}>It is right</Button>)}</section>}
+            {r.held && <p className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 text-lg"><span className="min-w-52 flex-1"><b>{p.machine?.name} has no good check now.</b> Nobody can type a result before.</span><Button onClick={() => router.visit('/centre/bench/machines')}>Check the machine</Button></p>}
+            <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+                <div className="grid min-w-0 gap-4">
+                    {typing && !r.held && (p.parts.length ? <Type p={p} corrects={false} /> : <p className="rounded-3xl bg-[#fff1cf] p-4"><b>Nobody has written down what a result of this test looks like.</b> Your laboratory does it once, under Tests, Laboratories and tests.</p>)}
+                    {r.state === 'typed' && (p.may.release ? <Release p={p} /> : <Card area="centres" title="Waits for a second person" note="Whoever typed it cannot release it">{p.versions[0] && p.versions[0].values.length > 0 && <Values values={p.versions[0].values} />}</Card>)}
+                    {out && <Card area="money" title="The result that counts" note={`Version ${out.version}, typed by ${out.by}. Out ${r.out ? when(r.out) : ''}`}><Values values={out.values} />{out.words && <p className="mt-3 break-words">{out.words}</p>}{out.reason && <p className="mt-2 break-words"><b>Corrected because:</b> {out.reason}</p>}<p className="mt-3 text-mute">{r.seen ? `Read: ${when(r.seen.slice(0, 16))}${r.seen.slice(16)}` : `${r.orderedBy} has not read it yet`}</p>
+                        {p.may.type && !correct && r.state !== 'typed' && !r.held && <Button quiet icon={ClipboardCheck} className={`${small} mt-3`} onClick={() => setCorrect(true)}>{r.state === 'todo' ? 'Type the correction' : 'Correct it'}</Button>}</Card>}
+                    {correct && out && <Type p={p} corrects onBack={() => setCorrect(false)} />}
+                    {p.versions.length > 1 && <Card title="Every version" note="Nothing is thrown away">{p.versions.filter((v) => v.values.length).map((v) => <details key={v.id} className="border-b border-line py-2 last:border-0"><summary className="min-h-11 cursor-pointer py-2 font-semibold">Version {v.version}, {when(v.at)}, {v.by}{v.counts ? ' (counts)' : ''}</summary><Values values={v.values} />{v.reason && <p className="mt-2 break-words">Why: {v.reason}</p>}</details>)}</Card>}
+                </div>
+                <div className="grid min-w-0 gap-4">
+                    <Card title="About it"><dl className="grid gap-2">{([['Why it was asked', p.reason], ['Asked by', r.orderedBy], ...(p.taken ? [['Taken', when(p.taken)]] : []), ['In the laboratory', when(r.came)], ...(p.machine ? [['Machine', p.machine.name]] : [])] as [string, string][]).map(([k, v]) => <div key={k}><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl></Card>
+                    <Card title="What happened" note="Nobody can change these lines">{p.lines.length ? <ul className="grid gap-2">{p.lines.map((l) => <li key={l.id} className="border-b border-line pb-2 break-words last:border-0">{l.words}<span className="block text-mute">{when(l.at)}, {l.by}</span></li>)}</ul> : <p>Nothing yet.</p>}</Card>
+                </div>
+            </div>
+        </CentreShell>
+    );
+}

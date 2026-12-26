@@ -1,3 +1,4 @@
+import { rangeWords } from '@bwm/domain/lab-results';
 import { patientSays } from '@bwm/domain/lab';
 import { exerciseWords, isFor, lensWords, orderWords, power, tickOf, withDone, type EyeSaid, type Exercise, type ExerciseState, type MyDentalPlan, type MyTherapy } from '@bwm/domain/specialists';
 import { areas } from '@bwm/design';
@@ -62,7 +63,7 @@ export default function Treatment() {
     const todo = therapy.filter((t) => !t.stopped).flatMap((t) => t.exercises.filter((e) => isFor(e, today) && !tickOf(t, e.id, today))).length;
     const asks = m?.plans.filter((p) => p.mayAnswer).length ?? 0;
     const hurts = therapy.some((t) => t.stopped);
-    const nothing = m && !m.tests?.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
+    const nothing = m && !m.tests?.length && !m.results?.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
     return (
         <Screen under="Plans, tests, glasses and exercises" title="My treatment" busy={mine.busy} again={mine.again} message={mine.told ?? (mine.offline ? { kind: 'stopped', title: 'No internet now', text: 'Go on. We keep each tap and send it later.' } : null)}>
             {mine.waiting.length > 0 && <View accessible style={{ flexDirection: 'row', gap: 10, backgroundColor: '#e7ebff', borderRadius: 18, padding: 13 }}><Send size={20} /><T look="strong" style={{ flex: 1 }}>{`${mine.waiting.length} ${mine.waiting.length === 1 ? 'tap waits' : 'taps wait'} for internet`}</T></View>}
@@ -77,6 +78,14 @@ export default function Treatment() {
                 </Card>
             ))}
             {m?.plans.map((p) => <Plan key={p.id} p={p} onAnswer={(yes) => void mine.run(() => api.answerPlan(p.link, p.id, yes, p.total))} />)}
+            {m?.results?.map((r) => (
+                <Card key={r.id} title={`${r.test}, ${r.who}`} note={`${r.centre}, ${dayText(r.day)}`}>
+                    {r.again ? <T look="strong">This result is looked at again. Your centre calls you if something changes.</T> : <>
+                        <T look="strong">{r.advice}</T><T look="mute">{r.by}</T>
+                        {r.values.map((v, i) => <View key={i} style={box}><T look="head">{v.name}</T><T>{`${v.value} ${v.unit}`.trim()}</T>{rangeWords(v) !== '' && <T look="mute">{`Usual here: ${rangeWords(v)}`}</T>}</View>)}
+                    </>}
+                </Card>
+            ))}
             {m?.tests?.map((t) => (
                 <Card key={t.id} title={`Tests, ${t.who}`} note={`${t.centre}, ${dayText(t.ordered)}`}>
                     {t.prepare.length > 0 && t.tests.some((x) => x.state === 'wait' || x.state === 'label') && <T look="strong">{`Before the sample: ${t.prepare.join('. ')}`}</T>}

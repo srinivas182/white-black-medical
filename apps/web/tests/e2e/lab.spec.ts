@@ -57,6 +57,7 @@ test('a sample goes from the order to the laboratory, one is refused, and it is 
     await expect(page.getByText('1984')).toHaveCount(0);
     await page.getByLabel('The patient said: Karabo Mahlangu').check();
     await page.getByLabel('Birth date that the patient says').fill('1984-02-12');
+    await press(page, 'Said both without help');
     await press(page, 'Check and make the labels');
     await expect(page.getByRole('alert').filter({ hasText: 'This is not the birth date in the file' })).toBeVisible();
     await looksRight(page, 'lab-who');

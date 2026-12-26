@@ -6,6 +6,7 @@ use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BankController;
+use App\Http\Controllers\Centre\BenchController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
@@ -450,6 +451,12 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
                 Route::get('/', [LabController::class, 'index'])->name('tests');
+                Route::get('/results/{work}', [BenchController::class, 'result'])->whereUuid('work')->name('tests.result');
+
+                foreach (['seen', 'show', 'hide'] as $what) {
+                    Route::post("/results/{work}/{$what}", [BenchController::class, $what])->whereUuid('work');
+                }
+
                 Route::post('/find', [LabController::class, 'find']);
                 Route::get('/setup', [LabController::class, 'setup'])->name('tests.setup');
                 Route::post('/setup/places', [LabController::class, 'place']);
@@ -507,6 +514,20 @@ Route::middleware('auth')->group(function (): void {
 
                 foreach (['columns' => 'columns', 'save' => 'save', 'throw' => 'throwAway', 'undo' => 'undo'] as $path => $what) {
                     Route::post("/{import}/{$path}", [ImportController::class, $what]);
+                }
+            });
+            Route::whereUuid(['work', 'machine', 'test'])->prefix('/bench')->group(function (): void {
+                Route::get('/', [BenchController::class, 'index'])->name('bench');
+                Route::get('/machines', [BenchController::class, 'machines'])->name('bench.machines');
+                Route::post('/machines', [BenchController::class, 'saveMachine']);
+                Route::post('/machines/{machine}/check', [BenchController::class, 'check']);
+                Route::post('/machines/{machine}/close', [BenchController::class, 'close']);
+                Route::get('/tests/{test}', [BenchController::class, 'test'])->name('bench.test');
+                Route::post('/tests/{test}', [BenchController::class, 'saveTest']);
+                Route::get('/{work}', [BenchController::class, 'work'])->name('bench.work');
+
+                foreach (['type', 'release', 'back', 'told', 'sure'] as $what) {
+                    Route::post("/{work}/{$what}", [BenchController::class, $what]);
                 }
             });
             Route::get('/mine', [WorkController::class, 'mine'])->name('mine');

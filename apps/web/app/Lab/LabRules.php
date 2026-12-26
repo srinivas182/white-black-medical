@@ -16,6 +16,13 @@ final readonly class LabRules
     /** @var array<string, string> */
     public array $refusals;
 
+    /** @var array<string, string> How a person was known */
+    public array $ways;
+
+    public int $readDays;
+
+    public int $callMinutes;
+
     public int $labelMinutes;
 
     public int $waitDays;
@@ -34,6 +41,9 @@ final readonly class LabRules
         $this->tubes = $data['tubes'];
         $this->keeps = $data['keeps'];
         $this->refusals = $data['refusals'];
+        $this->ways = $data['ways'];
+        $this->readDays = $data['readDays'];
+        $this->callMinutes = $data['callMinutes'];
         $this->labelMinutes = $data['labelMinutes'];
         $this->waitDays = $data['waitDays'];
         $this->repeatDays = $data['repeatDays'];
