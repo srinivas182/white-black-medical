@@ -9,7 +9,7 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 
 type Payer = 'cash' | 'medical_aid';
 interface Props extends CentreFrame {
-    visit: { id: string; service: string; person: string; /** Written down by the care team in this visit. */ done: Record<string, number> } | null;
+    visit: { id: string; service: string; person: string; /** Written down by the care team in this visit. */ done: Record<string, number>; /** From a plan the patient said yes to, one price for each time. */ agreed: Record<string, number[]> } | null;
     patient: { id: string; name: string; number: number; payer: Payer; medicalAid: string | null };
     doctors: { id: string; name: string }[];
     services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
@@ -22,7 +22,10 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
     const { data, errors } = form;
     const price = (s: Props['services'][number]) => s.prices[data.payer][data.doctor] ?? s.prices[data.payer][''] ?? null;
     const chosen = services.filter((s) => (count[s.id] ?? 0) > 0);
-    const before = chosen.reduce((sum, s) => sum + (price(s) ?? 0) * count[s.id]!, 0);
+    // The server does the same: see app/Teeth/AgreedPrices.php.
+    const agreed = (s: Props['services'][number]) => (data.payer === patient.payer ? visit?.agreed[s.id] ?? [] : []);
+    const sum = (s: Props['services'][number]) => { const plan = agreed(s).slice(0, count[s.id] ?? 0); return plan.reduce((a, b) => a + b, 0) + ((count[s.id] ?? 0) - plan.length) * (price(s) ?? 0); };
+    const before = chosen.reduce((all, s) => all + sum(s), 0);
     const discount = readDiscount(data.discount, before);
     const total = before - (discount ?? 0);
     const must = (discount ?? 0) > 0 && (discount! * 100) / before > freeDiscount;
@@ -44,7 +47,7 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
                             const n = count[s.id] ?? 0;
                             return (
                                 <li key={s.id} className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${n ? 'border-k bg-k-tint' : 'border-line'}`}>
-                                    <span className="min-w-0 flex-1"><b className="font-head text-lg">{s.name}</b><span className="block text-mute">{p === null ? 'No price yet' : money(p)}</span></span>
+                                    <span className="min-w-0 flex-1"><b className="font-head text-lg">{s.name}</b><span className="block text-mute">{p === null ? 'No price yet' : money(p)}</span>{agreed(s).length > 0 && n > 0 && <span className="block font-semibold">{agreed(s).slice(0, n).every((a) => a === p) ? 'As in the plan' : `Agreed in the plan: ${[...new Set(agreed(s).slice(0, n))].map(money).join(', ')}`}</span>}</span>
                                     {p !== null && (n === 0
                                         ? <Button quiet icon={Plus} className="!px-3.5" onClick={() => change(s.id, 1)} aria-label={`Add ${s.name}`} />
                                         : <span className="flex items-center gap-1.5"><Button quiet icon={Minus} className="!px-3" onClick={() => change(s.id, -1)} aria-label={`One ${s.name} less`} /><b className="num min-w-6 text-center text-xl" aria-live="polite">{n}</b><Button quiet icon={Plus} className="!px-3" onClick={() => change(s.id, 1)} aria-label={`One ${s.name} more`} /></span>)}

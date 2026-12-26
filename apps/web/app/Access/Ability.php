@@ -67,6 +67,16 @@ enum Ability
     case KeepMachines;
     /** Counted groups, never names. What a report may count hangs on the other abilities too: see ReportDesk. */
     case SeeReports;
+    /** Costs, the file of the bank and the months: see Months for the update switch. */
+    case SeeFinance;
+    /** Say yes to a cost that somebody else wrote. A practice manager up to the limit for buying: see Costs. */
+    case ApproveCosts;
+    /** What each doctor gets. Not for a practice manager: it is the pay of a colleague. */
+    case SeeShares;
+    /** What is agreed with a doctor. */
+    case SetShares;
+    /** Open a closed month again, with a reason. */
+    case OpenMonths;
     case LetHqIn;
     /** Everybody who works here. */
     case ReportIncident;
@@ -99,9 +109,10 @@ enum Ability
         }
 
         return array_intersect($roles, match ($this) {
-            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary, self::ApproveBuying => ['centre-owner', 'practice-manager'],
-            self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage, self::SetBuyLimit => ['centre-owner'],
-            self::SeeAllDrawers, self::SeeIncome, self::KeepSafe, self::PayOrders => ['centre-owner', 'practice-manager', 'centre-finance'],
+            self::ManageTeam, self::SeeActivity, self::ManagePrices, self::ApproveDiscounts, self::CorrectBills, self::AgreeToDrawers, self::GiveMoneyBack, self::AgreeToMoneyChange, self::AskForPackage, self::LetHqIn, self::SeeMessages, self::PlanDiary, self::ApproveBuying, self::ApproveCosts => ['centre-owner', 'practice-manager'],
+            self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage, self::SetBuyLimit, self::SetShares, self::OpenMonths => ['centre-owner'],
+            self::SeeAllDrawers, self::SeeIncome, self::KeepSafe, self::PayOrders, self::SeeFinance => ['centre-owner', 'practice-manager', 'centre-finance'],
+            self::SeeShares => ['centre-owner', 'centre-finance'],
             self::MakeBills => [...self::DESK, 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
             self::SeeDiary, self::BookVisits, self::SeeQueue, self::SeeOnline => [...self::DESK, ...self::CARE],

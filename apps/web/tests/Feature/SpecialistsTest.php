@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Bills\Bill;
+use App\Bills\BillLine;
 use App\Bills\BillSettings;
 use App\Booking\CareLink;
 use App\Care\CareBook;
@@ -437,4 +439,30 @@ it('opens only for the right role, the right centre, and when the update is on',
 
     expect(($this->mine)($account))->toMatchArray(['plans' => [], 'glasses' => [], 'therapy' => []]);
     expect(($this->props)(($this->me)()->get('/centre'))['special'])->toBe(['teeth' => null, 'eyes' => null, 'therapy' => null]);
+});
+
+it('bills what the patient said yes to, also after the price went up', function (): void {
+    $p = ($this->patient)();
+    $plan = ($this->plan)($p, [($this->item)(36, 'filling', 'Filling', ['O']), ($this->item)(37, 'filling', 'Filling', ['O'])]);
+    ($this->agree)($plan);
+    ($this->in)(fn () => app(PriceBook::class)->set(Service::query()->where('name', 'Filling')->sole(), Payer::Cash, 90_000, '2027-06-08', null, $this->za, StaffMember::query()->oldest()->firstOrFail()));
+    $this->travelTo(new DateTimeImmutable('2027-06-08 10:00', new DateTimeZone('Africa/Johannesburg')));
+    $filling = ($this->service)('Filling');
+    $visit = ($this->in)(fn (): string => Visit::create(['patient_id' => $p, 'staff_member_id' => StaffMember::query()->oldest()->firstOrFail()->id, 'service_id' => $filling, 'starts_at' => now(), 'ends_at' => now()->addMinutes(30), 'state' => 'inside', 'key' => ($this->key)(), 'booked_by' => StaffMember::query()->oldest()->firstOrFail()->id])->id);
+
+    foreach (($this->mouth)($p)['plans'][0]['items'] as $i => $item) {
+        ($this->me)()->post("/centre/teeth/plans/{$plan['id']}/items/{$item['id']}/done", ['tooth' => 36 + $i, 'looked' => true, 'key' => ($this->key)()])->assertSessionHas('message.kind', 'done');
+    }
+
+    $page = ($this->props)(at($this, SPEC_DESK, $this->centre)->get("/centre/patients/{$p}/bill?visit={$visit}"));
+    expect($page['visit']['agreed'])->toBe([$filling => [78_000, 78_000]]);
+    // Three were done: two of the plan, and one more at the price of today.
+    $bill = fn (int $expected) => at($this, SPEC_DESK, $this->centre)->from('/centre/bills')->post("/centre/patients/{$p}/bill", ['key' => ($this->key)(), 'payer' => 'cash', 'lines' => [['service' => $filling, 'quantity' => 3]], 'visit' => $visit, 'expected' => $expected]);
+    $bill(270_000)->assertSessionHas('message.kind', 'stopped');
+    $bill(246_000);
+    expect(($this->in)(fn (): array => BillLine::query()->orderBy('id')->get(['quantity', 'price_cents'])->map(fn (BillLine $l): array => [$l->quantity, $l->price_cents])->all()))->toBe([[2, 78_000], [1, 90_000]]);
+
+    // A second bill for this visit takes the price list.
+    $bill(270_000);
+    expect(($this->in)(fn (): int => Bill::query()->max('total_cents')))->toBe(270_000);
 });

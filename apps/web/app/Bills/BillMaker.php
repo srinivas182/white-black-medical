@@ -17,6 +17,7 @@ use App\Prices\PriceList;
 use App\Prices\Service;
 use App\Prices\VatSettings;
 use App\Refusal;
+use App\Teeth\AgreedPrices;
 use App\Tenancy\CentreContext;
 use App\VisitPackages\PatientPackage;
 use Illuminate\Support\Facades\DB;
@@ -148,12 +149,17 @@ final readonly class BillMaker
         $prices = PriceList::load();
         $vat = VatSettings::current();
         $services = Service::query()->whereIn('id', array_column($draft->lines, 'service'))->where('offered', true)->get()->keyBy('id');
+        $visit = $draft->visit === null ? null : Visit::query()->where('patient_id', $patient->id)->find($draft->visit);
+        $agreed = AgreedPrices::of($visit, $patient, $payer);
         $lines = [];
 
         foreach ($draft->lines as ['service' => $id, 'quantity' => $quantity]) {
             $service = $services->get($id) ?? throw new Refusal('A service on this bill is no longer offered. Start again.');
-            $price = $prices->on($day, $id, $payer, $doctor?->id) ?? throw new Refusal("{$service->name} has no {$payer->label()} yet. The owner sets it under Prices.");
-            $lines[] = ['service_id' => $id, 'name' => $service->name, 'quantity' => $quantity, 'price_cents' => $price, 'vat_kind' => $service->vat_kind, 'vat_rate' => $vat->rateFor($service, $country->vatRateOn($day))];
+
+            foreach (AgreedPrices::parts($quantity, $agreed[$id] ?? []) as $part) {
+                $price = $part['price'] ?? $prices->on($day, $id, $payer, $doctor?->id) ?? throw new Refusal("{$service->name} has no {$payer->label()} yet. The owner sets it under Prices.");
+                $lines[] = ['service_id' => $id, 'name' => $service->name, 'quantity' => $part['quantity'], 'price_cents' => $price, 'vat_kind' => $service->vat_kind, 'vat_rate' => $vat->rateFor($service, $country->vatRateOn($day))];
+            }
         }
 
         $amounts = array_map(fn (array $l): int => $l['price_cents'] * $l['quantity'], $lines);

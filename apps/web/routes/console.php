@@ -20,6 +20,7 @@ Schedule::command('safety:watch')->dailyAt('08:30')->timezone('Africa/Johannesbu
 Schedule::command('machines:watch')->dailyAt('09:15')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('care:remind')->dailyAt('10:20')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('reports:watch')->dailyAt('06:40')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+Schedule::command('finance:watch')->dailyAt('05:20')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();
 Schedule::command('ways:forget')->dailyAt('03:50')->onOneServer();
 Schedule::command('talks:forget')->dailyAt('04:00')->onOneServer();

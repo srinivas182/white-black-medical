@@ -1,0 +1,31 @@
+{
+  "about": "Words and limits of the money pages of a centre. We calculate and compare. We never pay anybody and never touch a bank account.",
+  "costs": {
+    "kinds": {
+      "rent": "Rent and rooms",
+      "wages": "Wages, one sum",
+      "locum": "Doctors for a day",
+      "laboratory": "Laboratory",
+      "stock": "Medicine and supplies",
+      "machines": "Machines and repairs",
+      "power": "Power, water, internet",
+      "office": "Office and software",
+      "insurance": "Insurance",
+      "tax": "Tax and licences",
+      "bank": "Bank and card fees",
+      "other": "Something else"
+    },
+    "mostRepeats": 30
+  },
+  "bank": {
+    "mostBytes": 2000000,
+    "mostLines": 5000,
+    "oldestDays": 1100,
+    "daysBefore": 45,
+    "daysAfter": 14,
+    "batchDays": 7,
+    "mostFeePercent": 6
+  },
+  "shares": { "basis": { "paid": "On what was paid", "billed": "On what was billed" } },
+  "months": 12
+}

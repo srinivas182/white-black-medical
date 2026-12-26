@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Country\Country;
+use App\Files\Table;
 use App\Reports\CentreReport;
 use App\Reports\HqCount;
 use App\Reports\HqReport;
@@ -82,10 +83,8 @@ final class ReportsController extends CentreController
 
         $lines[] = ['All', $money($a['total']), $money($a['before'])];
         $a['small'] > 0 && $lines[] = [$a['small'] === 1 ? 'One group is too small and is left out' : "{$a['small']} groups are too small and are left out"];
-        $text = implode("\r\n", array_map(fn (array $line): string => implode(',', array_map(self::cell(...), $line)), $lines))."\r\n";
 
-        // The mark at the start tells Excel that the letters are UTF-8.
-        return response("\u{FEFF}".$text, 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="report-'.$q->measure.'-'.$q->split.'-'.$a['to'].'.csv"', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return Table::download($lines, "report-{$q->measure}-{$q->split}-{$a['to']}");
     }
 
     /** The browser prints by itself. The page tells us, so it stands in the activity. */
@@ -160,14 +159,6 @@ final class ReportsController extends CentreController
     private function filters(Question $q, array $words): string
     {
         return $q->filters === [] ? 'None' : implode(', ', array_map(fn (string $key, string $value): string => array_column($words[$key], 'name', 'value')[$value] ?? 'Not known', array_keys($q->filters), $q->filters));
-    }
-
-    /** A program for tables runs a cell that begins like a sum. A quote in front stops that. */
-    private static function cell(string $value): string
-    {
-        $value = preg_match('/^[=+\-@\t\r]/', $value) === 1 && ! is_numeric($value) ? "'{$value}" : $value;
-
-        return '"'.str_replace('"', '""', $value).'"';
     }
 
     private function open(Request $request, Ability $ability = Ability::SeeReports): void

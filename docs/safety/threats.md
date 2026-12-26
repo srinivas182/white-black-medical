@@ -319,7 +319,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 313 | The wrong tooth is treated | The chart names each tooth in words too. Before "done" the dentist types the number again, and a wrong number stops it | Built, tested. It cannot see the mouth |
 | 314 | Three ways to number teeth, and a letter from elsewhere is read wrong | One way (FDI) everywhere, with the two others beside it for reading only | Built, tested |
 | 315 | Somebody deletes a finding after a mistake | The database lets nobody change or delete a line. A mistake is taken back with a second line and a reason | Built, tested |
-| 316 | The patient says yes to one price and pays another | The price stands still when the plan is shown. A yes counts only for the total on the screen | Built, tested. **The bill still takes the price list of its day. The page warns, the desk has to correct** |
+| 316 | The patient says yes to one price and pays another | The price stands still when the plan is shown. A yes counts only for the total on the screen | Built, tested. The bill takes the price of the plan since sprint 10, part 3 |
 | 317 | A yes in the app is taken for everything the law asks | The page has other ways, risks and price, and says "ask first". The dentist still has to explain | **Open: a lawyer has to say if it is enough** |
 | 318 | A parent says yes for a child who can decide alone, or reads the plan | From 12 years on it stands in no account of somebody else. At the desk a reason is needed | Built, tested |
 | 319 | Plus and minus change places in a prescription for glasses | The sign is a button of its own, a number without a sign is refused, and the page asks when it looks strange | Built, tested. Our limits are a draft |
@@ -333,3 +333,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 327 | Prices, plans or glasses stay on a phone | Only exercises are kept for use without internet, and they go when somebody signs out | Built. Not tested on a real phone |
 | 328 | A yes or no without internet is lost, and the patient thinks it was sent | It is never kept for later. The page says that it did not arrive | Built, tested |
 | 329 | A hygienist does work that only a dentist may do | The name stands at each line. Both have the same role in our program | **Open: the centre has to look after it** |
+| 330 | A colleague or manager sees what a doctor earns | Own right for shares: owner and finance only. A doctor sees the own one. The activity names no amounts | Built, tested |
+| 331 | Somebody writes a cost and says yes to it alone | Another person says yes, with a limit. Only the owner may do both | Built, tested. **In a practice with one owner nobody checks the owner** |
+| 332 | A finished month changes later | The database refuses new lines with a day in it, whatever program tries. Amounts and days cannot be changed | Built, tested |
+| 333 | A payment slips in while the month closes | Bills, payments and closing wait for each other | Built. Not tested with real load |
+| 334 | The same bank file twice, or OFX and CSV of the same days | A mark for each line. Two equal amounts of one day are counted | Built, tested |
+| 335 | The file of a private or wrong account | A new account needs a tick. Without a number in the file we cannot know | **Partly open** |
+| 336 | Names and numbers of patients in bank files | The file is not kept, words are locked, long numbers cut to four digits | Built, tested |
+| 337 | A wrong match hides missing money | "Sure" needs one single fit. A person taps. Undo stays in the list. A fee is limited to 6% | Built, tested. **A person can still accept a wrong fee** |
+| 338 | Own deposit confirmed by the same person | The rule of the safe counts here too | Built, tested |
+| 339 | A name or a cost runs as a sum in Excel | A quote in front, also for wide signs. Excel can still differ | Built, tested |
+| 340 | Shares that break the rules on fees | Words on the page, and the switch asks for a lawyer first | **Open: a lawyer has to read it** |
+| 341 | Someone takes our sheet for a tax return | Each page and paper says what it is not | Built. **An accountant has to read it** |
