@@ -43,7 +43,7 @@ final class SignInController extends Controller
         // The answer is the same for a known and an unknown number.
         $request->session()->put('sign_in_phone', (string) $phone);
 
-        return to_route('sign-in')->with('test_code', $codes->send($phone));
+        return to_route('sign-in')->with('test_code', $codes->send($phone, is_string($lang = $request->session()->get('language')) ? $lang : null));
     }
 
     public function check(Request $request, SignInCodes $codes, AccountEvents $events): RedirectResponse
@@ -63,6 +63,9 @@ final class SignInController extends Controller
 
         $account = Account::forPhone($phone);
         $account->verified_at ?? $account->update(['verified_at' => now()]);
+        // Chosen on this page a moment ago: that is the newest wish.
+        $lang = $request->session()->get('language');
+        is_string($lang) && $account->forceFill(['language' => $lang === 'en' ? null : $lang])->save();
 
         Auth::login($account);
         $request->session()->regenerate();

@@ -13,9 +13,9 @@ final readonly class MessageCodeSender implements CodeSender
 {
     public function __construct(private Messenger $messenger, private Connections $connections) {}
 
-    public function send(Phone $phone, string $code): ?string
+    public function send(Phone $phone, string $code, ?string $lang = null): ?string
     {
-        $sent = $this->messenger->code($phone, $code);
+        $sent = $this->messenger->code($phone, $code, $lang);
         $onScreen = config()->boolean('platform.demo') && ! app()->isProduction();
 
         if ($sent && ! ($onScreen && $this->onlyTest())) {

@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { ApiError, type Message, type Relation } from '@bwm/api';
 import { Button, Choice, Field, Screen, T, useLoad, useSession } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -47,15 +48,15 @@ function PersonForm({ id }: { id?: string }) {
     };
 
     return (
-        <Screen under="Less than a minute" title={person ? `Correct ${person.first_name}` : first ? 'Tell us who you are' : 'Add a person'} message={message}>
-            <T look="strong">Who is it?</T>
+        <Screen under={t`Less than a minute`} title={person ? t`Correct ${person.first_name}` : first ? t`Tell us who you are` : t`Add a person`} message={message}>
+            <T look="strong">{t`Who is it?`}</T>
             <View style={{ gap: 9 }}>
-                {(Object.keys(relations) as Relation[]).filter((r) => first || r !== 'self' || person?.relation === 'self').map((r) => <Choice key={r} title={relations[r].title} icon={relations[r].icon} area={relations[r].area} on={relation === r} onPress={() => choose(r)} />)}
+                {(Object.keys(relations) as Relation[]).filter((r) => first || r !== 'self' || person?.relation === 'self').map((r) => <Choice key={r} title={say(relations[r].title)} icon={relations[r].icon} area={relations[r].area} on={relation === r} onPress={() => choose(r)} />)}
             </View>
-            <Field label="First name" value={form.first} onChangeText={set('first')} error={errors.first_name} autoComplete="off" />
-            <Field label="Last name" value={form.last} onChangeText={set('last')} error={errors.last_name} autoComplete="off" />
-            <DateBoxes label="Birth date" value={form} onChange={(change) => setForm((f) => ({ ...f, ...change }))} error={errors.birth_date} />
-            <Button icon={Check} label="Save this person" onPress={save} busy={busy} />
+            <Field label={t`First name`} value={form.first} onChangeText={set('first')} error={errors.first_name} autoComplete="off" />
+            <Field label={t`Last name`} value={form.last} onChangeText={set('last')} error={errors.last_name} autoComplete="off" />
+            <DateBoxes label={t`Birth date`} value={form} onChange={(change) => setForm((f) => ({ ...f, ...change }))} error={errors.birth_date} />
+            <Button icon={Check} label={t`Save this person`} onPress={save} busy={busy} />
         </Screen>
     );
 }

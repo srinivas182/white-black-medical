@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import type { HistoryLine, SpecialBoard, SpecialPatient, SpecialRow } from '@bwm/domain/specialists';
 import { router, useForm } from '@inertiajs/react';
@@ -27,8 +28,8 @@ export function Chips<K extends string>({ label, options, value, onPick, error, 
 /** 0 to 10, each big enough for a finger. */
 export function PainRow({ label, value, onPick, error }: { label: string; value: number | null; onPick: (n: number | null) => void; error?: string }) {
     return (
-        <fieldset><legend className="mb-1.5 font-semibold">{label} <span className="font-normal text-mute">(0 is none, 10 is the worst)</span></legend>
-            <div className="flex flex-wrap gap-2">{Array.from({ length: 11 }, (_, n) => <button key={n} type="button" aria-label={`Pain ${n}`} aria-pressed={value === n} onClick={() => onPick(value === n ? null : n)} className={`size-12 rounded-xl border-2 font-bold ${value === n ? 'border-k bg-k text-white' : 'border-line'}`}>{n}</button>)}</div>{wrong(error)}</fieldset>
+        <fieldset><legend className="mb-1.5 font-semibold">{label} <span className="font-normal text-mute">{t`(0 is none, 10 is the worst)`}</span></legend>
+            <div className="flex flex-wrap gap-2">{Array.from({ length: 11 }, (_, n) => <button key={n} type="button" aria-label={t`Pain ${n}`} aria-pressed={value === n} onClick={() => onPick(value === n ? null : n)} className={`size-12 rounded-xl border-2 font-bold ${value === n ? 'border-k bg-k text-white' : 'border-line'}`}>{n}</button>)}</div>{wrong(error)}</fieldset>
     );
 }
 

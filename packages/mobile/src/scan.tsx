@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { ScanLine } from './icons';
 import { Button, Field, T } from './parts';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -20,8 +21,8 @@ export function Scan({ label, hint, value, error, onChange, onCode }: { label: s
     return (
         <View style={{ gap: 10 }}>
             {open && <View style={{ height: 240, borderRadius: 24, overflow: 'hidden' }}><CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: [...kinds] }} onBarcodeScanned={({ data }) => { if (seen.current) return; seen.current = true; setOpen(false); onCode(data); }} /></View>}
-            {Platform.OS !== 'web' && <Button quiet={open} icon={ScanLine} label={open ? 'Close the camera' : 'Scan with the camera'} onPress={() => (open ? setOpen(false) : void start())} />}
-            {no && <T>The camera is not allowed. Open the settings of this phone to change it, or type the number.</T>}
+            {Platform.OS !== 'web' && <Button quiet={open} icon={ScanLine} label={open ? t`Close the camera` : t`Scan with the camera`} onPress={() => (open ? setOpen(false) : void start())} />}
+            {no && <T>{t`The camera is not allowed. Open the settings of this phone to change it, or type the number.`}</T>}
             <Field label={label} value={value} onChangeText={onChange} error={error} autoCapitalize="characters" autoCorrect={false} autoComplete="off" placeholder={hint} maxLength={200} returnKeyType="done" onSubmitEditing={() => value.trim() && onCode(value)} />
         </View>
     );

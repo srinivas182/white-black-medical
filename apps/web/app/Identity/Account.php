@@ -26,6 +26,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $session_round
  * @property ?Carbon $new_owner_asked_at
  * @property ?Carbon $parked_at
+ * @property ?string $language Of the pages for patients. Null: English
  * @property ?Carbon $leave_on Deleted by the person. Erased after this time
  */
 final class Account extends Model implements AuthenticatableContract
@@ -35,7 +36,7 @@ final class Account extends Model implements AuthenticatableContract
 
     protected $fillable = ['phone_index', 'phone', 'verified_at', 'new_owner_asked_at'];
 
-    protected $attributes = ['session_round' => 1, 'new_owner_asked_at' => null, 'parked_at' => null, 'leave_on' => null];
+    protected $attributes = ['session_round' => 1, 'new_owner_asked_at' => null, 'parked_at' => null, 'leave_on' => null, 'language' => null];
 
     protected $hidden = ['phone_index', 'phone', 'authenticator_secret', 'recovery_codes', 'remember_token'];
 

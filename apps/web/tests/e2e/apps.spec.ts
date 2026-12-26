@@ -1431,3 +1431,34 @@ test('both apps: look around with made-up people, without a phone number', async
         await expect(page.getByLabel('Phone number')).toBeVisible();
     }
 });
+
+test('patient app: isiZulu from the first screen on, also without internet, and back to English', async ({ page }) => {
+    test.setTimeout(90_000);
+    execFileSync('php', ['artisan', 'demo:languages']);
+    await page.goto('http://localhost:8091');
+    await press(page, 'isiZulu');
+    await expect(page.getByText('Ukunakekelwa kwakho, endaweni eyodwa')).toBeVisible();
+    await shot(page, 'patient-language');
+    await page.getByLabel('Inombolo yocingo').fill(number());
+    await press(page, 'Ngithumelele ikhodi');
+    await page.getByLabel('Ikhodi', { exact: true }).fill(await page.getByTestId('code').innerText());
+    await press(page, 'Ngena');
+    await press(page, 'Qala');
+    await page.getByLabel('Igama').fill('Lerato');
+    await page.getByLabel('Isibongo').fill('Khumalo');
+    await page.getByRole('textbox', { name: 'Usuku', exact: true }).fill('14');
+    await page.getByLabel('Inyanga').fill('3');
+    await page.getByLabel('Unyaka').fill('1992');
+    await press(page, 'Londoloza lo muntu');
+    // With a name inside: our own words change, hers stay.
+    await expect(page.getByText('U-Lerato wengeziwe')).toBeVisible();
+    await shot(page, 'patient-language-home');
+    // The texts stay on the phone, so it opens in the same language when the server cannot be reached.
+    await page.route('**/api/v1/words**', (route) => route.abort());
+    await page.reload();
+    await expect(page.getByText('Ukunakekelwa kwakho, endaweni eyodwa')).toBeVisible();
+    await page.unroute('**/api/v1/words**');
+    await page.reload();
+    await press(page, 'English');
+    await expect(page.getByText('Your care, in one place')).toBeVisible();
+});

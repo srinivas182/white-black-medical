@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { areas, type Area } from '@bwm/design';
 import { Check, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
@@ -12,7 +13,7 @@ const path = (n: number): string => {
 /** The sign of the product: one petal per job. A finished job turns gold and gets a tick. */
 export function Flower({ petals, now, value, caption, className = '' }: { petals: Petal[]; now?: number; value: string; caption: string; className?: string }) {
     const id = useId();
-    const summary = petals.map((p, i) => `${p.label}: ${p.done ? 'done' : i === now ? 'now' : 'open'}`).join(', ');
+    const summary = petals.map((p, i) => `${say(p.label)}: ${p.done ? t`done` : i === now ? t`now` : t`open`}`).join(', ');
     return (
         <div className={className}>
         <svg viewBox="-178 -178 356 356" role="img" aria-label={`${value} ${caption}. ${summary}`} className="block w-full">

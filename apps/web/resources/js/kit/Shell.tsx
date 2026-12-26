@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { ownColours, type Area } from '@bwm/design';
 import type { HelpAnswer } from '@bwm/domain/help';
 import { Head, Link, router } from '@inertiajs/react';
@@ -32,12 +33,12 @@ export const signOut = (): void => { void cleanDesk().finally(() => router.post(
 interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, askAt, brand = 'Black and White Medicals', look, demo = false, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, askAt, brand = t`Black and White Medicals`, look, demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
     const main = useRef<HTMLElement>(null);
-    const [elsewhere, change] = demo ? ['/demo', 'Change role'] : ['/start', 'Change place'];
+    const [elsewhere, change] = demo ? ['/demo', t`Change role`] : ['/start', t`Change place`];
 
     useEffect(() => { document.documentElement.dataset.text = large ? 'large' : 'normal'; }, [large]);
 
@@ -53,50 +54,51 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     return (
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
-            <nav aria-label="Main menu" style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
+            <a href="#page" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:!rounded-2xl focus:bg-white focus:px-5 focus:py-3 focus:font-head focus:text-lg focus:font-bold focus:shadow-xl">{t`Skip the menu`}</a>
+            <nav aria-label={t`Main menu`} style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
                 <div className={`mb-4 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
                 {menu.map((m) => (
-                    <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={m.label} title={closed ? m.label : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
+                    <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={say(m.label)} title={closed ? say(m.label) : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
                         <span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>
-                        {!closed && m.label}
+                        {!closed && say(m.label)}
                         {!!m.count && <span className={`grid h-6 min-w-6 place-items-center rounded-full bg-bad px-1.5 text-sm text-white ${closed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'}`}>{m.count}</span>}
                     </button>
                 ))}
                 <div className="mt-auto grid gap-1">
                     <Link href={elsewhere} className={small} aria-label={change}><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && change}</Link>
-                    {demo ? <button type="button" className={small} onClick={startAgain} aria-label="Start the test day again"><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && 'Start day again'}</button>
-                        : <button type="button" className={small} onClick={signOut} aria-label="Sign out"><LogOut size={20} aria-hidden className="shrink-0" />{!closed && 'Sign out'}</button>}
-                    <button type="button" className={small} onClick={toggleMenu} aria-expanded={!closed} aria-label={closed ? 'Open menu' : 'Close menu'}>{closed ? <PanelLeftOpen size={20} aria-hidden className="shrink-0" /> : <PanelLeftClose size={20} aria-hidden className="shrink-0" />}{!closed && 'Close menu'}</button>
+                    {demo ? <button type="button" className={small} onClick={startAgain} aria-label={t`Start the test day again`}><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && t`Start day again`}</button>
+                        : <button type="button" className={small} onClick={signOut} aria-label={t`Sign out`}><LogOut size={20} aria-hidden className="shrink-0" />{!closed && t`Sign out`}</button>}
+                    <button type="button" className={small} onClick={toggleMenu} aria-expanded={!closed} aria-label={closed ? t`Open menu` : t`Close menu`}>{closed ? <PanelLeftOpen size={20} aria-hidden className="shrink-0" /> : <PanelLeftClose size={20} aria-hidden className="shrink-0" />}{!closed && t`Close menu`}</button>
                 </div>
             </nav>
 
-            <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 print:p-0 outline-none lg:px-8 lg:pt-6 lg:pb-28">
+            <main ref={main} id="page" tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 print:p-0 outline-none lg:px-8 lg:pt-6 lg:pb-28">
                 {look?.logo && <p className="mb-2.5 flex items-center gap-2.5 font-semibold lg:hidden"><OwnLogo logo={look.logo} className="h-9 max-w-28 !p-0" /><span className="min-w-0 break-words">{brand}</span></p>}
                 <header className="mb-4 flex items-center gap-2.5 print:hidden">
                     <h1 className="min-w-0 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="mb-0.5 block font-sans text-base font-normal text-mute">{place && <span className="max-lg:hidden">{place}, </span>}{under}</span>{title}</h1>
                     <Link href={elsewhere} aria-label={change} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f1f4fa] lg:hidden"><ArrowLeftRight size={21} aria-hidden /></Link>
-                    <button type="button" aria-pressed={large} aria-label="Larger text" onClick={toggleText} className={`grid size-11 shrink-0 place-items-center rounded-full ${large ? 'bg-k text-white' : 'bg-[#f1f4fa]'}`}><ALargeSmall size={24} aria-hidden /></button>
-                    <span role="img" aria-label={`Signed in as ${person}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-head font-bold text-white">{person.replace('Dr ', '').split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
+                    <button type="button" aria-pressed={large} aria-label={t`Larger text`} onClick={toggleText} className={`grid size-11 shrink-0 place-items-center rounded-full ${large ? 'bg-k text-white' : 'bg-[#f1f4fa]'}`}><ALargeSmall size={24} aria-hidden /></button>
+                    <span role="img" aria-label={t`Signed in as ${person}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-head font-bold text-white">{person.replace('Dr ', '').split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
                 </header>
                 {children}
             </main>
 
-            <dialog ref={more} aria-label="More menus" className="mx-auto mt-auto w-full max-w-lg rounded-t-3xl p-5 backdrop:bg-[#16203a80]">
-                <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">More</h2><button type="button" aria-label="Close" onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
-                <nav aria-label="More menus" className="grid gap-2">
-                    {hidden.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{m.label}</button>)}
+            <dialog ref={more} aria-label={t`More menus`} className="mx-auto mt-auto w-full max-w-lg rounded-t-3xl p-5 backdrop:bg-[#16203a80]">
+                <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">{t`More`}</h2><button type="button" aria-label={t`Close`} onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
+                <nav aria-label={t`More menus`} className="grid gap-2">
+                    {hidden.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{say(m.label)}</button>)}
                 </nav>
             </dialog>
-            <nav aria-label="Main menu" className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+            <nav aria-label={t`Main menu`} className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
                 {shown.map((m) => (
                     <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => open(m.key)} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
                         <span className={`relative grid h-8 w-12 place-items-center rounded-xl ${m.key === at ? 'bg-k text-white' : 'text-k'}`}><m.icon size={22} aria-hidden />{!!m.count && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-xs text-white">{m.count}</span>}</span>
-                        <span className={m.key === at ? 'text-ink' : 'text-mute'}>{m.label}</span>
+                        <span className={m.key === at ? 'text-ink' : 'text-mute'}>{say(m.label)}</span>
                     </button>
                 ))}
                 {hidden.length > 0 && (
                     <button type="button" aria-haspopup="dialog" onClick={() => more.current?.showModal()} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
-                        <span className={`grid h-8 w-12 place-items-center rounded-xl ${inMore ? 'bg-k text-white' : 'text-mute'}`}><Ellipsis size={22} aria-hidden /></span><span className={inMore ? 'text-ink' : 'text-mute'}>More</span>
+                        <span className={`grid h-8 w-12 place-items-center rounded-xl ${inMore ? 'bg-k text-white' : 'text-mute'}`}><Ellipsis size={22} aria-hidden /></span><span className={inMore ? 'text-ink' : 'text-mute'}>{t`More`}</span>
                     </button>
                 )}
             </nav>

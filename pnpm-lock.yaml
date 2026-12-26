@@ -386,6 +386,9 @@ importers:
 
   packages/domain:
     devDependencies:
+      '@babel/parser':
+        specifier: ^7.28.0
+        version: 7.29.21
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

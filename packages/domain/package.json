@@ -29,6 +29,7 @@
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
     "./people-care": "./src/people-care.ts",
+    "./words": "./src/words.ts",
     "./start": "./src/start.ts",
     "./people-work": "./src/people-work.ts",
     "./shelf": "./src/shelf.ts",
@@ -44,10 +45,12 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "words": "node scripts/words.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@babel/parser": "^7.28.0"
   }
 }

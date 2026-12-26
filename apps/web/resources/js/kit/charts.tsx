@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { chart, ink } from '@bwm/design';
 import { Table2, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
@@ -71,7 +72,7 @@ function Frame({ labels, series, format = String, axis = format, label, scale, c
     const every = Math.ceil(n / Math.max(1, Math.floor((w - left - pad.right) / 46)));
     return (
         <div ref={ref} className="relative w-full">
-            <svg width={w} height={H} className="block max-w-full" role="img" tabIndex={0} aria-label={`${label}. Use the left and right arrow keys to read each value.`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={keys}>
+            <svg width={w} height={H} className="block max-w-full" role="img" tabIndex={0} aria-label={t`${label}. Use the left and right arrow keys to read each value.`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={keys}>
                 {scale.map((t) => (
                     <g key={t}>
                         <line x1={left} x2={w - pad.right} y1={y(t)} y2={y(t)} stroke={ink.line} />
@@ -193,14 +194,14 @@ export function ChartCard({ title, note, labels, series, format = String, childr
     const [table, setTable] = useState(false);
     return (
         <Card title={title} note={note} className={className} action={
-            <Button quiet icon={table ? TrendingUp : Table2} className="!min-h-11 !px-3 !text-base" onClick={() => setTable(!table)} aria-label={`${title}: show ${table ? 'chart' : 'table'}`}>
-                {table ? 'Chart' : 'Table'}
+            <Button quiet icon={table ? TrendingUp : Table2} className="!min-h-11 !px-3 !text-base" onClick={() => setTable(!table)} aria-label={table ? t`${title}: show chart` : t`${title}: show table`}>
+                {table ? t`Chart` : t`Table`}
             </Button>
         }>
             {series.length > 1 && !table && <Legend names={series.map((s) => s.name)} />}
             {table ? (
                 <table className="w-full tabular-nums">
-                    <thead><tr className="border-b-[1.5px] border-line text-left"><th className="py-2 pr-2">{first}</th>{series.map((s) => <th key={s.name} className="py-2 text-right">{s.name}</th>)}</tr></thead>
+                    <thead><tr className="border-b-[1.5px] border-line text-left"><th className="py-2 pr-2">{say(first)}</th>{series.map((s) => <th key={s.name} className="py-2 text-right">{s.name}</th>)}</tr></thead>
                     <tbody>{labels.map((l, i) => <tr key={l} className="border-b border-line"><td className="py-1.5 pr-2">{l}</td>{series.map((s) => <td key={s.name} className="text-right">{format(s.values[i] ?? 0)}</td>)}</tr>)}</tbody>
                 </table>
             ) : children}
