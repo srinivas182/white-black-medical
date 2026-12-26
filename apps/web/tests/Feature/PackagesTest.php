@@ -187,7 +187,7 @@ it('never closes without a warning, also when nobody ran the scheduler', functio
 
 it('gives thirty days of notice before a new price', function (): void {
     ($this->price)('package:solo-gp', '600', '2027-01-10')->assertSessionHas('message.kind', 'done');
-    ($this->price)('package:solo-gp', '700', '2027-02-01')->assertSessionHas('message.text', 'Choose 9 Feb 2027 or later, so centres hear of it in time.');
+    ($this->price)('package:solo-gp', '700', '2027-02-01')->assertSessionHas('message.text', 'Choose 9 Feb 2027 or later, so everybody who pays hears of it in time.');
     ($this->price)('package:solo-gp', '700', '2027-03-01')->assertSessionHas('message.kind', 'done');
     ($this->hq)()->get('/hq/packages')->assertInertia(fn (AssertableInertia $p) => $p->where('packages.0.price.cents', 60000)->where('packages.0.price.next.cents', 70000));
     ($this->price)('module:claims', '10', '2027-03-01')->assertSessionHas('message.kind', 'stopped');

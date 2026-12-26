@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Packages;
 
-use App\Centres\Centre;
 use App\Country\Country;
 use App\Files\Table;
 use App\Finance\MoneyCheck;
@@ -23,6 +22,9 @@ final readonly class HqMoney
 
     /** What an invoice still is, after its credit note and its payments. */
     private const string OPEN = 'i.total_cents + coalesce((select c.total_cents from hq_invoices c where c.corrects_id = i.id), 0) - coalesce((select sum(p.amount_cents) from hq_invoice_payments p where p.invoice_id = i.id), 0)';
+
+    /** Who an invoice is for: a centre or a vendor. */
+    private const string WHO = '(select id, name from centres union all select id, name from vendors) c';
 
     public function __construct(private Updates $updates) {}
 
@@ -73,15 +75,15 @@ final readonly class HqMoney
     public function table(Country $country): array
     {
         $from = $country->today()->startOfMonth()->subMonthsNoOverflow(11)->toDateString();
-        $names = Centre::query()->pluck('name', 'id');
-        $rows = [['Invoices of HQ', "From {$from}", "Amounts in {$country->currency}"], [], ['Kind', 'Day', 'Number', 'Centre', 'Amount with VAT', 'VAT in it']];
+        $names = DB::table(DB::raw(self::WHO))->pluck('name', 'id');
+        $rows = [['Invoices of HQ', "From {$from}", "Amounts in {$country->currency}"], [], ['Kind', 'Day', 'Number', 'Centre or vendor', 'Amount with VAT', 'VAT in it']];
 
-        foreach (Invoice::query()->toBase()->where('day', '>=', $from)->orderBy('number')->get(['number', 'day', 'corrects_id', 'for_centre_id', 'total_cents', 'vat_cents']) as $i) {
-            $rows[] = [$i->corrects_id === null ? 'Invoice' : 'Credit note', (string) $i->day, (string) $i->number, (string) ($names[$i->for_centre_id] ?? ''), Table::money((int) $i->total_cents), Table::money((int) $i->vat_cents)];
+        foreach (Invoice::query()->toBase()->where('day', '>=', $from)->orderBy('number')->get(['number', 'day', 'corrects_id', 'for_centre_id', 'vendor_id', 'total_cents', 'vat_cents']) as $i) {
+            $rows[] = [$i->corrects_id === null ? 'Invoice' : 'Credit note', (string) $i->day, (string) $i->number, (string) ($names[$i->for_centre_id ?? $i->vendor_id] ?? ''), Table::money((int) $i->total_cents), Table::money((int) $i->vat_cents)];
         }
 
-        foreach (DB::table('hq_invoice_payments as p')->join('hq_invoices as i', 'i.id', '=', 'p.invoice_id')->where('p.day', '>=', $from)->orderBy('p.day')->orderBy('p.created_at')->get(['p.day', 'p.amount_cents', 'i.number', 'i.for_centre_id']) as $p) {
-            $rows[] = [$p->amount_cents < 0 ? 'Money back' : 'Payment', (string) $p->day, (string) $p->number, (string) ($names[$p->for_centre_id] ?? ''), Table::money((int) $p->amount_cents), ''];
+        foreach (DB::table('hq_invoice_payments as p')->join('hq_invoices as i', 'i.id', '=', 'p.invoice_id')->where('p.day', '>=', $from)->orderBy('p.day')->orderBy('p.created_at')->get(['p.day', 'p.amount_cents', 'i.number', 'i.for_centre_id', 'i.vendor_id']) as $p) {
+            $rows[] = [$p->amount_cents < 0 ? 'Money back' : 'Payment', (string) $p->day, (string) $p->number, (string) ($names[$p->for_centre_id ?? $p->vendor_id] ?? ''), Table::money((int) $p->amount_cents), ''];
         }
 
         return $rows;
@@ -122,14 +124,15 @@ final readonly class HqMoney
     {
         $first = $today->copy()->startOfMonth()->toDateString();
         $rows = DB::select("select c.id, c.name from centre_accounts a join centres c on c.id = a.for_centre_id where c.status = 'active' and c.practice_of is null and a.billed_from <= ? and not exists (select 1 from hq_invoices i where i.for_centre_id = c.id and i.month = ? and i.corrects_id is null and not exists (select 1 from hq_invoices n where n.corrects_id = i.id)) order by c.name", [$first, $first]);
+        $vendors = DB::select("select v.id, v.name from vendor_terms t join vendors v on v.id = t.vendor_id where v.stage = 'active' and t.billed_from <= ? and v.decided_at < ? and not exists (select 1 from hq_invoices i where i.vendor_id = v.id and i.month = ? and i.corrects_id is null and not exists (select 1 from hq_invoices n where n.corrects_id = i.id)) order by v.name", [$first, $today->copy()->startOfMonth()->utc(), $first]);
 
-        return $this->part('billed', 'Invoices of this month', 'Every centre that pays has one', $this->each($rows, fn (stdClass $c): array => $this->row($c->id, (string) $c->name, 'No invoice for '.$today->format('F').'.', 0, 'Tap "Make invoices now". Is something missing, such as the beds? It says so.', "/hq/centres/{$c->id}")));
+        return $this->part('billed', 'Invoices of this month', 'Every centre and every vendor that pays has one', [...$this->each($rows, fn (stdClass $c): array => $this->row($c->id, (string) $c->name, 'No invoice for '.$today->format('F').'.', 0, 'Tap "Make invoices now". Is something missing, such as the beds? It says so.', "/hq/centres/{$c->id}")), ...$this->each($vendors, fn (stdClass $v): array => $this->row($v->id, (string) $v->name, 'No invoice for '.$today->format('F').'.', 0, 'Tap "Make invoices now".', "/hq/invoices/vendors/{$v->id}"))]);
     }
 
     /** @return array<string, mixed> */
     private function giveBack(): array
     {
-        $rows = DB::select('select x.id, x.number, x.open, c.name from (select i.id, i.number, i.for_centre_id, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join centres c on c.id = x.for_centre_id where x.open < 0 order by x.number');
+        $rows = DB::select('select x.id, x.number, x.open, c.name from (select i.id, i.number, i.for_centre_id, i.vendor_id, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join '.self::WHO.' on c.id = coalesce(x.for_centre_id, x.vendor_id) where x.open < 0 order by x.number');
 
         return $this->part('back', 'Money to give back', 'Paid more than the invoice, or paid and then taken back', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'We hold money that is not ours.', (int) $i->open, 'Send it back at the bank, then write it down on the invoice.', "/hq/invoices/{$i->id}")));
     }
@@ -137,7 +140,7 @@ final readonly class HqMoney
     /** @return array<string, mixed> */
     private function twice(): array
     {
-        $rows = DB::select('select p.id, p.amount_cents, p.day, p.written_by, i.id as invoice, i.number, c.name from hq_invoice_payments p join hq_invoices i on i.id = p.invoice_id join centres c on c.id = i.for_centre_id
+        $rows = DB::select('select p.id, p.amount_cents, p.day, p.written_by, i.id as invoice, i.number, c.name from hq_invoice_payments p join hq_invoices i on i.id = p.invoice_id join '.self::WHO.' on c.id = coalesce(i.for_centre_id, i.vendor_id)
             where p.amount_cents > 0 and not exists (select 1 from hq_invoice_payments u where u.undoes_id = p.id)
             and exists (select 1 from hq_invoice_payments o where o.invoice_id = p.invoice_id and o.amount_cents = p.amount_cents and (o.created_at, o.id) < (p.created_at, p.id) and p.day - o.day between -'.self::TWICE_DAYS.' and '.self::TWICE_DAYS.' and not exists (select 1 from hq_invoice_payments u where u.undoes_id = o.id))
             order by p.day desc limit 200');
@@ -148,9 +151,9 @@ final readonly class HqMoney
     /** @return array<string, mixed> */
     private function late(Carbon $today): array
     {
-        $rows = DB::select('select x.id, x.number, x.due_day, x.open, c.name from (select i.*, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join centres c on c.id = x.for_centre_id where x.open > 0 and x.due_day < ? order by x.due_day, x.number', [$today->toDateString()]);
+        $rows = DB::select('select x.id, x.number, x.due_day, x.open, c.name from (select i.*, '.self::OPEN.' as open from hq_invoices i where i.corrects_id is null) x join '.self::WHO.' on c.id = coalesce(x.for_centre_id, x.vendor_id) where x.open > 0 and x.due_day < ? order by x.due_day, x.number', [$today->toDateString()]);
 
-        return $this->part('late', 'Late invoices', 'Add-ons close after a warning. Patient files never do', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'To pay until '.Carbon::parse($i->due_day)->format('j M').'.', (int) $i->open, 'Call them. You can give more time on the page of the centre.', "/hq/invoices/{$i->id}")));
+        return $this->part('late', 'Late invoices', 'Add-ons of a centre close after a warning. Patient files and shops never do by themselves', $this->each($rows, fn (stdClass $i): array => $this->row($i->id, "{$i->name}, invoice {$i->number}", 'To pay until '.Carbon::parse($i->due_day)->format('j M').'.', (int) $i->open, 'Call them. You can give a centre more time on its page.', "/hq/invoices/{$i->id}")));
     }
 
     /** @return array<string, mixed> */

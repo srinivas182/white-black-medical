@@ -6,8 +6,8 @@ Started 26 December 2026. Five parts, each its own pull request. **Nothing is li
 |---|---|---|
 | 1 | App release: website first, phone apps later, help inside the apps, watch the first bookings | **Done on our side. No app is in a store, no hosting, no real booking** |
 | 2 | The first 10 centres: training on site, daily fixes, list of feedback (role 4) | **Done on our side. No centre has been trained, there are no real centres** |
-| 3 | The first vendors and branches (roles 6 and 7) | Next |
-| 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | |
+| 3 | The first vendors and branches (roles 6 and 7) | **Done on our side. No real vendor, no real order** |
+| 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | Next |
 | 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | |
 
 ## Choices in part 1
@@ -129,3 +129,52 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 One or two trainers. Dates of the pilot centre. An hour with a receptionist, a nurse and a doctor to read the sheets. A yes to our repair times: 8 hours only works when somebody is there in the evening and at weekends.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| What a vendor pays | **A price per month: R999 for the shop, R299 for each open branch after the first.** With VAT. Our examples, HQ changes them under Packages | A part of each sale: fixed decision, we take none |
+| Numbers of invoices | One row for centres and vendors together, without holes | Two rows |
+| The month in which a shop opens, or opens again | Free | Sums for a part of a month |
+| A shop that HQ has closed | No invoice | |
+| **A vendor pays late** | Three messages (after 1, 8 and 15 days). **Nothing closes by itself.** A person of HQ talks to the vendor and can close the shop. The owner has to say if this is right | Close it after a warning, as with add-ons of a centre: then centres lose their supplier |
+| A new price | 30 days before, as for centres | |
+| "In time" | Before the time that the vendor promised. On the promised day or before | One time for all |
+| Aims | 95 of 100 answered in time, 90 on the day, 98 with nothing wrong. **Our own numbers** | |
+| When we judge | From 5 orders on. The newest 50 of each vendor, so who gets better stands better | From the first order |
+| What HQ sees | Numbers of each vendor. **No centre, no goods** | |
+| Before the first real order | A trial order with six steps, also sending back and money back. Each try is kept | Trust that it works |
+| Who sees the aims | The vendor its own, HQ all. Centres do not | Stars in the store: a few orders say nothing |
+
+## Part 3 in short
+**HQ, First orders** (vendor manager, order and delivery manager, super admin): four goals (3 vendors, 3 branches, 50 orders, 5 solved returns), three aims, which vendor needs a call and why, the trial order, per week, why goods go back.
+**HQ, Invoices and Packages** (finance, super admin): vendors with their first month, prices for vendors, invoices, payments, credit notes and the money check for both.
+**Vendor, Our package** (admins only): what to pay, what it is made of, invoices to print, address for the invoice, how the own orders go.
+
+**Database, only added:** `vendor_terms`, `vendor_invoice_tells`, `vendor_trials`, `hq_invoices.vendor_id`. The centre of an invoice may be empty now, and the database checks that exactly one of the two is filled. **API:** nothing new. **Switch:** `vendor-package`. HQ cannot bill a vendor before it has the page. **Demo:** `demo:vendor-package`.
+
+**Limits:** we believe the day on which the centre said "it is here". Public holidays are not known. No online payment of invoices. The invoice counts the branches of the day on which it is made. A shop without any branch pays the same as one with one. The trial order is a list that a person ticks, not a robot. The list shows the 40 newest shops, older ones by name.
+
+**Not proven:** **no vendor has paid, sold or sent anything.** Nobody has said that R999 is a good price. An accountant has not read the invoice.
+
+## The law and the rules, for part 3
+Read on 26 December 2026. An accountant has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| A tax invoice names both sides with address and VAT number, has a number, a day, what and how much, and the VAT | [SARS](https://www.sars.gov.za/businesses-and-employers/government/tax-invoices/), [VAT Act, section 20](https://www.acts.co.za/value-/20__tax_invoices) | All of it stands there. HQ sees when the address of a vendor is missing |
+| More than R5 000: a full tax invoice. Up to that, a short one is enough | [SARS](https://www.sars.gov.za/?p=294) | Ours always has the full form |
+| Within 21 days | [SARS, note 83](https://www.sars.gov.za/legal-intr-in-83-application-of-sections-207-and-215) | Made on the first morning of the month |
+
+## Leaders, part 3
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Takealot](https://smesouthafrica.co.za/how-to-become-a-seller-on-takealot/), South Africa | A price per month and a part of each sale | **Far ahead: buyers and warehouses.** We take no part of a sale |
+| [Amazon](https://m.media-amazon.com/images/G/09/jpmplegal/G200205250_EN.pdf) | Fewer than 1 of 100 orders with a fault, else a shop can lose its account | Far ahead in numbers and tools. We call first, and judge nobody on four orders |
+
+**Our score, own judgement, minimum 9:** invoices for vendors 9, one money check for all 9, who needs a call 9, trial order with a return 9, look 9. **Below our minimum:** real vendors **0**, real orders **0**, prices that somebody has agreed to **0**, invoice read by an accountant **0**.
+
+## What we need from others, for part 3
+Three vendors who want to begin, each with one branch and somebody who drives. **A yes to the prices, and to "nothing closes by itself".** The accountant. An agreement with vendors, written by a lawyer.

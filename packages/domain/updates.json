@@ -224,6 +224,11 @@
       "key": "first-weeks", "title": "First weeks", "since": "2027.6", "care": false, "where": "/centre/help", "for": "all",
       "words": "My day shows when somebody comes to train you. In the first month it asks how the day went. Help shows what we repaired because somebody told us.",
       "back": "My day does not ask any more. Trainings that are planned still take place, and Help goes on as before."
+    },
+    {
+      "key": "vendor-package", "title": "Package of a vendor", "since": "2027.6", "care": false, "who": "vendor", "where": "/vendor/package", "for": "store",
+      "words": "What your shop costs, your invoices to print, and how your orders go against our aims. We take nothing from what you sell.",
+      "back": "The page is closed for vendors without an invoice. Who has one can still open and print it."
     }
   ]
 }

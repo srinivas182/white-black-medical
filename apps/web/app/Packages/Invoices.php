@@ -66,45 +66,55 @@ final readonly class Invoices
     public function make(Centre $centre): ?Invoice
     {
         $country = Country::of($centre->country);
-        $today = $country->today();
-        $first = $today->copy()->startOfMonth()->toDateString();
+        $first = $country->today()->startOfMonth()->toDateString();
         $account = DB::table('centre_accounts')->where('for_centre_id', $centre->id)->first();
 
         if ($account === null || $account->billed_from === null || $account->billed_from > $first) {
             return null;
         }
 
-        return DB::transaction(function () use ($centre, $country, $today, $first, $account): ?Invoice {
+        return DB::transaction(function () use ($centre, $country, $first, $account): ?Invoice {
+            $sum = $this->sum($centre, $first);
+            $invoice = $this->issue(['for_centre_id' => $centre->id], $first, $country, ['name' => $account->name ?? $centre->name, 'address' => $account->address, 'vat' => $account->vat_number], $sum['lines'], $sum['missing'] === null ? null : "{$centre->name}: {$sum['missing']}");
+            $invoice !== null && $this->tell($centre, $invoice, $country);
+
+            return $invoice;
+        });
+    }
+
+    /**
+     * Writes the invoice of one month, for a centre or for a vendor. All of them share one row of numbers.
+     *
+     * @param  array{for_centre_id: string}|array{vendor_id: string}  $owner
+     * @param  array{name: string, address: ?string, vat: ?string}  $to
+     * @param  list<array{title: string, units: int, unit: string, price: int, amount: int}>  $lines
+     * @return ?Invoice Null: billed already, or nothing to bill
+     */
+    public function issue(array $owner, string $first, Country $country, array $to, array $lines, ?string $missing = null): ?Invoice
+    {
+        return DB::transaction(function () use ($owner, $first, $country, $to, $lines, $missing): ?Invoice {
             // One after the other, so the numbers have no holes.
             DB::select("select pg_advisory_xact_lock(hashtext('hq-invoices'))");
 
-            if (Invoice::query()->where(['for_centre_id' => $centre->id, 'month' => $first])->whereNull('corrects_id')->whereDoesntHave('creditNote')->exists()) {
+            if (Invoice::query()->where([...$owner, 'month' => $first])->whereNull('corrects_id')->whereDoesntHave('creditNote')->exists()) {
                 return null;
             }
 
             $company = DB::table('hq_company')->first() ?? throw new Refusal('First fill in the details of our company.');
-            $sum = $this->sum($centre, $first);
+            $missing === null || throw new Refusal($missing);
+            $total = array_sum(array_column($lines, 'amount'));
 
-            if ($sum['missing'] !== null) {
-                throw new Refusal("{$centre->name}: {$sum['missing']}");
-            }
-
-            if ($sum['total'] === 0) {
+            if ($total === 0) {
                 return null;
             }
 
+            $today = $country->today();
             $rate = $company->vat_number === null ? 0 : $country->vatRateOn($today->toDateString());
-            $invoice = Invoice::create([
-                'number' => (int) Invoice::query()->max('number') + 1, 'for_centre_id' => $centre->id, 'month' => $first, 'day' => $today->toDateString(), 'due_day' => $today->copy()->addDays(self::DUE_DAYS)->toDateString(),
-                'total_cents' => $sum['total'], 'vat_cents' => Money::vatInside($sum['total'], $rate),
-                'details' => [
-                    'from' => ['name' => $company->name, 'address' => $company->address, 'vat' => $company->vat_number, 'bank' => $company->bank_details],
-                    'to' => ['name' => $account->name ?? $centre->name, 'address' => $account->address, 'vat' => $account->vat_number], 'lines' => $sum['lines'], 'vatRate' => $rate,
-                ],
-            ]);
-            $this->tell($centre, $invoice, $country);
 
-            return $invoice;
+            return Invoice::create([
+                ...$owner, 'number' => (int) Invoice::query()->max('number') + 1, 'month' => $first, 'day' => $today->toDateString(), 'due_day' => $today->copy()->addDays(self::DUE_DAYS)->toDateString(), 'total_cents' => $total, 'vat_cents' => Money::vatInside($total, $rate),
+                'details' => ['from' => ['name' => $company->name, 'address' => $company->address, 'vat' => $company->vat_number, 'bank' => $company->bank_details], 'to' => $to, 'lines' => $lines, 'vatRate' => $rate],
+            ]);
         });
     }
 
@@ -119,7 +129,7 @@ final readonly class Invoices
 
         $today = $country->today()->toDateString();
         $note = Invoice::create([
-            'number' => (int) Invoice::query()->max('number') + 1, 'corrects_id' => $invoice->id, 'for_centre_id' => $invoice->for_centre_id, 'month' => $invoice->month, 'day' => $today, 'due_day' => $today,
+            'number' => (int) Invoice::query()->max('number') + 1, 'corrects_id' => $invoice->id, 'for_centre_id' => $invoice->for_centre_id, 'vendor_id' => $invoice->vendor_id, 'month' => $invoice->month, 'day' => $today, 'due_day' => $today,
             'total_cents' => -$invoice->total_cents, 'vat_cents' => -$invoice->vat_cents, 'details' => [...$invoice->details, 'reason' => $reason],
         ]);
         $this->log->hq($by, 'invoice.credited', ['number' => (string) $invoice->number, 'why' => $reason]);

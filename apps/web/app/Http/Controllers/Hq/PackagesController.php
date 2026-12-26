@@ -28,7 +28,7 @@ final class PackagesController extends HqController
     public function price(Request $request, PriceBook $prices): RedirectResponse
     {
         $this->allow($request, HqAbility::SetPackages);
-        $data = $request->validate(['item' => ['required', 'string', 'max:60', 'regex:/^(package|module):[a-z-]+$/'], 'price' => ['required', 'string', 'max:20'], 'from' => ['required', 'date_format:Y-m-d']], ['price.*' => 'Type the price.', 'from.*' => 'Choose the first day.', 'item.*' => 'Choose what you sell.']);
+        $data = $request->validate(['item' => ['required', 'string', 'max:60', 'regex:/^(package|module|vendor):[a-z-]+$/'], 'price' => ['required', 'string', 'max:20'], 'from' => ['required', 'date_format:Y-m-d']], ['price.*' => 'Type the price.', 'from.*' => 'Choose the first day.', 'item.*' => 'Choose what you sell.']);
 
         try {
             $cents = Money::parse($data['price']);

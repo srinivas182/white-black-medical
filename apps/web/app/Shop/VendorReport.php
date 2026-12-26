@@ -6,6 +6,8 @@ namespace App\Shop;
 
 use App\Access\RoleBook;
 use App\Buying\Order;
+use App\Packages\Invoice;
+use App\Packages\VendorInvoices;
 use App\Updates\Updates;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,15 @@ final readonly class VendorReport
     {
         $v = $me->vendor;
 
-        return ['new' => $this->updates->of($v), 'shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'key' => $me->role, 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
+        return ['new' => $this->news($v, $me), 'shop' => ['id' => $v->id, 'name' => $v->name, 'stage' => $v->stage, 'reason' => $v->reason], 'me' => ['id' => $me->id, 'name' => $me->name, 'role' => $this->roles->title($me->role), 'key' => $me->role, 'admin' => $me->isAdmin(), 'branch' => $me->branch === null ? null : ['id' => $me->branch->id, 'name' => $me->branch->name]]];
+    }
+
+    /** @return list<string> Who has an invoice keeps the page for it, also when the function goes back */
+    private function news(Vendor $v, VendorMember $me): array
+    {
+        $new = $this->updates->of($v);
+
+        return $me->isAdmin() && ! in_array(VendorInvoices::UPDATE, $new, true) && Invoice::query()->where('vendor_id', $v->id)->exists() ? [...$new, VendorInvoices::UPDATE] : $new;
     }
 
     /** @return array<string, mixed> */

@@ -21,9 +21,18 @@ export interface PackageOfCentre {
     account: { billedFrom: string | null; beds: number | null; name: string; address: string; vat: string };
 }
 
+export interface PackageOfVendor {
+    invoices: InvoiceLine[]; next: { lines: SumLine[]; total: number; from: string; billed: boolean }; account: { billedFrom: string | null; name: string; address: string; vat: string };
+    prices: { title: string; what: string; unit: string; cents: number; standard: boolean; next: { cents: number; from: string } | null }[];
+}
+/** What a month is made of. */
+export function SumLines({ lines, total }: { lines: SumLine[]; total: number }) {
+    return <><ul className="grid gap-2.5">{lines.map((l) => <li key={l.title} className="flex justify-between gap-4 border-b border-line pb-2.5"><span><b>{l.title}</b><span className="block text-mute">{units(l)} × {money(l.price)}</span></span><span className="tabular-nums">{money(l.amount)}</span></li>)}</ul><p className="mt-3 flex items-baseline justify-between"><b className="text-lg">Total</b><b className="num text-2xl">{money(total)}</b></p></>;
+}
+
 const looks: Record<InvoiceLine['state'], [Area, LucideIcon, string]> = { open: ['day', Hourglass, 'Open'], late: ['store', CircleAlert, 'Late'], paid: ['money', Check, 'Paid'], cancelled: ['control', Ban, 'Taken back'], give_back: ['store', Undo2, 'Give money back'], credit: ['control', Undo2, 'Credit note'] };
 export const InvoicePill = ({ state }: { state: InvoiceLine['state'] }) => <Pill area={looks[state][0]} icon={looks[state][1]}>{looks[state][2]}</Pill>;
-export const units = (l: SumLine) => `${l.units} ${l.unit}${l.units === 1 ? '' : 's'}`;
+export const units = (l: SumLine) => `${l.units} ${l.units === 1 ? l.unit : l.unit === 'branch' ? 'branches' : `${l.unit}s`}`;
 
 /** Says what is late, what will happen, and what never happens. */
 export function LateNotice({ late: l, onOpen }: { late: LateInvoice; onOpen?: () => void }) {

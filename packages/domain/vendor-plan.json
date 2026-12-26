@@ -1,0 +1,37 @@
+{
+  "about": "What HQ sells to a vendor, what the first orders have to show, and the order that is tried before centres buy. Prices per month with VAT inside, examples of our own. HQ changes them under Packages.",
+  "items": [
+    { "key": "store", "title": "Shop in the store", "what": "Products, orders, deliveries, returns, service and prices for one centre. With one place that sends goods.", "price": 99900, "unit": "shop" },
+    { "key": "branch", "title": "One more branch", "what": "Each open branch after the first one.", "price": 29900, "unit": "branch" }
+  ],
+  "tellDays": [1, 8, 15],
+  "goals": [
+    { "key": "vendors", "title": "Vendors that sell", "of": 3 },
+    { "key": "branches", "title": "Branches that send", "of": 3 },
+    { "key": "orders", "title": "Orders that arrived", "of": 50 },
+    { "key": "returns", "title": "Returns that are solved", "of": 5 }
+  ],
+  "aims": [
+    { "key": "answered", "title": "Answered in time", "aim": 95, "what": "A yes or a no before the time that the vendor promised" },
+    { "key": "arrived", "title": "Arrived on the day", "aim": 90, "what": "On the promised day, or before" },
+    { "key": "clean", "title": "Nothing wrong with it", "aim": 98, "what": "Not broken, not wrong, nothing missing, no fault" }
+  ],
+  "quietDays": 14,
+  "trial": [
+    { "key": "order", "title": "Order", "what": "A test centre orders something small. The message arrives at the vendor." },
+    { "key": "yes", "title": "Yes", "what": "The vendor says yes with a day, and the test centre sees it." },
+    { "key": "send", "title": "Send", "what": "Pack it, with the right batch and a label. It goes on the road." },
+    { "key": "receive", "title": "Hand over", "what": "Code at the door, and the certificate if it is a machine." },
+    { "key": "back", "title": "Send it back", "what": "The test centre says that something is broken. The vendor answers and fetches it." },
+    { "key": "money", "title": "Money back", "what": "The vendor sends the money back at its bank, and the test centre sees it on its statement." }
+  ],
+  "trouble": {
+    "money": { "title": "Nobody can pay", "todo": "The admin chooses a way to pay, under Getting paid." },
+    "product": { "title": "No product in the store", "todo": "Is a licence missing, or does a product wait for our yes?" },
+    "trial": { "title": "The trial order is not finished", "todo": "Do it together, before the first real centre buys." },
+    "answer": { "title": "Answers too late", "todo": "Call. Does somebody look at the orders each day? A second person helps." },
+    "late": { "title": "Goods arrive late", "todo": "Ask for a longer time in the store. A true long time is better than a short wrong one." },
+    "faults": { "title": "Too much is wrong", "todo": "Look which product it is, and take it out until it is clear." },
+    "quiet": { "title": "No order yet", "todo": "Compare price and days with others. Is the photo good?" }
+  }
+}

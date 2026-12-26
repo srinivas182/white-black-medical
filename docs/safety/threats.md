@@ -544,3 +544,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 530 | Words on the list tell other centres something about one centre | The form says "no names" | **Partly: a person writes it, nobody checks it** |
 | 531 | A danger for patients is put on the list as "small" | Help and Safety stay apart: a danger is written under Safety | **Partly: HQ has to see the difference** |
 | 532 | Finishing one line sends hundreds of messages by mistake | The form says how many people get it before the tap | Built, tested. **A message cannot be taken back** |
+| 533 | A vendor gets an invoice that belongs to somebody else | Exactly one owner, checked by the database. Each vendor finds only its own | Built, tested |
+| 534 | Two invoices with one number, or a hole | One lock and one row for centres and vendors | Built, tested |
+| 535 | A shop closes because of an invoice, and centres get no goods | Nothing closes by itself | Built, tested. **The owner has to decide if it stays so** |
+| 536 | HQ learns who buys what | Numbers per vendor. A test looks that no name of a centre is on the page | Built, tested. **With one centre only, the number says who it was** |
+| 537 | A vendor is judged by bad luck | Nobody is judged under 5 orders, and nothing happens by itself | Built, tested |
+| 538 | A vendor says the goods were in time, and they were not | The centre says when they came, not the vendor | Built. **With a code at the door both agree** |
+| 539 | The trial is ticked and was never done | Name, day and words stand there, nobody can delete them | **Partly: we believe people** |
+| 540 | Somebody of HQ writes well about the own company | Not possible with the same phone number | Built, tested |

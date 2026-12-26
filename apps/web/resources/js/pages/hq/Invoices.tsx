@@ -11,8 +11,8 @@ import { Button, Card, Field } from '@/kit/ui';
 
 interface Company { name: string; address: string; vat: string; bank: string }
 interface Props extends HqFrame {
-    invoices: (InvoiceLine & { centre: string })[]; onlyOpen: boolean; mayCheck: boolean; company: Company | null; months: { labels: string[]; billed: number[]; paid: number[] };
-    numbers: { billed: number; count: number; open: number; late: number; lateCount: number; billing: number };
+    invoices: (InvoiceLine & { centre: string; vendor: boolean })[]; shops: { id: string; name: string; town: string; billed_from: string | null }[]; onlyOpen: boolean; mayCheck: boolean; company: Company | null; months: { labels: string[]; billed: number[]; paid: number[] };
+    numbers: { billed: number; count: number; open: number; late: number; lateCount: number; billing: number; shops: number };
 }
 
 function CompanyForm({ company }: { company: Company | null }) {
@@ -28,7 +28,7 @@ function CompanyForm({ company }: { company: Company | null }) {
     );
 }
 
-export default function Invoices({ invoices, onlyOpen, mayCheck, company, numbers: n, months, ...frame }: Props) {
+export default function Invoices({ invoices, onlyOpen, mayCheck, company, shops, numbers: n, months, ...frame }: Props) {
     const [busy, setBusy] = useState(false);
     const rand = (v: number) => money(Math.round(v * 100));
     const series = [{ name: 'Billed', values: months.billed.map((v) => v / 100) }, { name: 'Paid', values: months.paid.map((v) => v / 100) }];
@@ -43,13 +43,19 @@ export default function Invoices({ invoices, onlyOpen, mayCheck, company, number
                 { area: 'money', icon: ReceiptText, value: money(n.billed), label: 'Billed this month', note: `${n.count} ${n.count === 1 ? 'invoice' : 'invoices'}` },
                 { area: 'day', icon: Hourglass, value: money(n.open), label: 'Still open' },
                 { area: 'store', icon: CircleAlert, value: money(n.late), label: 'Late', note: 'After the last day to pay' },
-                { area: 'centres', icon: Building2, value: String(n.billing), label: 'Centres that pay', note: 'With a first month' },
+                { area: 'centres', icon: Building2, value: String(n.billing), label: 'Centres that pay', note: `And ${n.shops} ${n.shops === 1 ? 'vendor' : 'vendors'}` },
             ]} />
             <Card title={onlyOpen ? 'Open invoices' : 'Newest invoices'} className="mt-4" action={<Button quiet className="!min-h-11 !px-3 !text-base" onClick={() => router.visit(onlyOpen ? '/hq/invoices' : '/hq/invoices?open=1', { preserveScroll: true })}>{onlyOpen ? 'Show all' : 'Only open'}</Button>}>
                 <List rows={invoices} id={(i) => i.id} caption="Invoices" empty={onlyOpen ? 'Nothing is open.' : 'No invoice yet. Open a centre and choose its first month.'} columns={[
-                    { title: 'Centre', cell: (i) => <b className="font-head text-lg">{i.centre}</b> }, { title: 'Month', cell: (i) => i.month }, { title: 'Number', cell: (i) => i.number }, { title: 'Pay until', cell: (i) => day(i.due) },
+                    { title: 'For', cell: (i) => <span><b className="font-head text-lg">{i.centre}</b>{i.vendor && <span className="block text-mute">Vendor</span>}</span> }, { title: 'Month', cell: (i) => i.month }, { title: 'Number', cell: (i) => i.number }, { title: 'Pay until', cell: (i) => day(i.due) },
                     { title: 'Open', right: true, cell: (i) => money(i.open) }, { title: 'State', cell: (i) => <InvoicePill state={i.state} /> },
                     { title: '', right: true, cell: (i) => <Button quiet className="!min-h-11" onClick={() => router.visit(`/hq/invoices/${i.id}`)} aria-label={`Open invoice ${i.number}`}>Open</Button> },
+                ]} />
+            </Card>
+            <Card title="Vendors" note="They pay for their shop. We take nothing from what they sell" className="mt-4">
+                <List rows={shops} id={(s) => s.id} caption="Vendors" empty="No shop is open yet." columns={[
+                    { title: 'Vendor', cell: (s) => <span><b className="font-head text-lg">{s.name}</b><span className="block text-mute">{s.town}</span></span> }, { title: 'First invoice', cell: (s) => (s.billed_from ? day(s.billed_from) : 'Not billed') },
+                    { title: '', right: true, cell: (s) => <Button quiet className="!min-h-11" onClick={() => router.visit(`/hq/invoices/vendors/${s.id}`)} aria-label={`Open the package of ${s.name}`}>Open</Button> },
                 ]} />
             </Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">

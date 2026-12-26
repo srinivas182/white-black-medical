@@ -11,12 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * What a centre owes HQ for one month. Never changed: a mistake gets a credit note.
+ * What a centre or a vendor owes HQ for one month. Never changed: a mistake gets a credit note.
  *
  * @property string $id
  * @property int $number
  * @property ?string $corrects_id
- * @property string $for_centre_id
+ * @property ?string $for_centre_id
+ * @property ?string $vendor_id One of the two is filled
  * @property string $month
  * @property string $day
  * @property string $due_day
@@ -33,7 +34,7 @@ final class Invoice extends Model
 
     protected $table = 'hq_invoices';
 
-    protected $fillable = ['number', 'corrects_id', 'for_centre_id', 'month', 'day', 'due_day', 'total_cents', 'vat_cents', 'details'];
+    protected $fillable = ['number', 'corrects_id', 'for_centre_id', 'vendor_id', 'month', 'day', 'due_day', 'total_cents', 'vat_cents', 'details'];
 
     protected $attributes = ['corrects_id' => null];
 

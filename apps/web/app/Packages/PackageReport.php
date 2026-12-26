@@ -8,13 +8,14 @@ use App\Access\RoleBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Shop\Vendor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Packages and invoices in the shape that screens need, for HQ and for the centre. */
 final readonly class PackageReport
 {
-    public function __construct(private Overdue $overdue, private PriceBook $prices, private RoleBook $book, private Invoices $invoices, private HqMoney $money) {}
+    public function __construct(private Overdue $overdue, private PriceBook $prices, private RoleBook $book, private Invoices $invoices, private HqMoney $money, private VendorPlan $plan, private VendorInvoices $vendors) {}
 
     /**
      * What HQ sells.
@@ -30,6 +31,7 @@ final readonly class PackageReport
 
         return [
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], 'per' => $p['per'], 'price' => $price("package:{$p['key']}"), 'modules' => $this->prices->modulesOf($p['key']), 'centres' => (int) ($perPackage[$p['key']] ?? 0)], $this->book->packages()),
+            'vendors' => array_values(array_map(fn (array $i): array => ['key' => $i['key'], 'title' => $i['title'], 'what' => $i['what'], 'per' => $i['unit'], 'price' => $price("vendor:{$i['key']}")], $this->plan->items)), 'shops' => Vendor::query()->where('stage', 'active')->count(),
             'modules' => array_map(fn (array $m): array => ['key' => $m['key'], 'title' => $m['title'], 'what' => $m['what'], 'built' => $m['built'], 'always' => $m['always'], 'price' => $m['built'] && ! $m['always'] ? $price("module:{$m['key']}") : null, 'centres' => (int) ($perAddon[$m['key']] ?? 0)], $this->book->modules()),
         ];
     }
@@ -81,15 +83,34 @@ final readonly class PackageReport
         $paid = 'coalesce((select sum(p.amount_cents) from hq_invoice_payments p where p.invoice_id = hq_invoices.id), 0)';
         $shown = Invoice::query()->whereNull('corrects_id')->with(['payments', 'creditNote'])->when($onlyOpen, fn ($q) => $q->whereRaw("total_cents + coalesce((select c.total_cents from hq_invoices c where c.corrects_id = hq_invoices.id), 0) <> {$paid}"))->orderByDesc('number')->limit(50)->get();
         $day = $today->toDateString();
-        $names = Centre::query()->whereIn('id', $shown->pluck('for_centre_id'))->pluck('name', 'id');
+        $names = Centre::query()->whereIn('id', $shown->pluck('for_centre_id')->filter())->pluck('name', 'id')->union(Vendor::query()->whereIn('id', $shown->pluck('vendor_id')->filter())->pluck('name', 'id'));
         $sums = $this->money->months(array_map(fn (Carbon $m): string => $m->toDateString(), $months));
         $company = DB::table('hq_company')->first();
 
         return [
-            'invoices' => $shown->map(fn (Invoice $i): array => [...$this->line($i, $day), 'centre' => $names[$i->for_centre_id] ?? ''])->values()->all(),
-            'numbers' => [...$this->money->numbers($country), 'billing' => DB::table('centre_accounts')->whereNotNull('billed_from')->count()],
+            'invoices' => $shown->map(fn (Invoice $i): array => [...$this->line($i, $day), 'centre' => $names[$i->for_centre_id ?? $i->vendor_id] ?? '', 'vendor' => $i->vendor_id !== null])->values()->all(),
+            'numbers' => [...$this->money->numbers($country), 'billing' => DB::table('centre_accounts')->whereNotNull('billed_from')->count(), 'shops' => DB::table('vendor_terms')->whereNotNull('billed_from')->count()],
+            // Open shops: who pays, and from when. Who does not pay yet stands first.
+            'shops' => array_values(DB::table('vendors as v')->leftJoin('vendor_terms as t', 't.vendor_id', '=', 'v.id')->where('v.stage', 'active')->orderByRaw('t.billed_from is not null')->orderBy('v.name')->limit(100)->get(['v.id', 'v.name', 'v.town', 't.billed_from'])->all()),
             'months' => ['labels' => array_map(fn (Carbon $m): string => $m->format('M'), $months), ...$sums],
             'company' => $company === null ? null : ['name' => $company->name, 'address' => $company->address, 'vat' => $company->vat_number ?? '', 'bank' => $company->bank_details],
+        ];
+    }
+
+    /** @return array<string, mixed> What one vendor pays, for HQ and for the vendor */
+    public function ofVendor(Vendor $vendor): array
+    {
+        $country = Country::of($vendor->country);
+        $today = $country->today();
+        $terms = DB::table('vendor_terms')->where('vendor_id', $vendor->id)->first();
+        $next = $today->copy()->startOfMonth()->addMonth();
+        $from = $terms?->billed_from;
+
+        return [
+            'next' => [...$this->vendors->sum($vendor, $next->toDateString()), 'from' => $next->toDateString(), 'billed' => $from !== null && $from <= $next->toDateString()],
+            'account' => ['billedFrom' => $from, 'name' => $vendor->company, 'address' => $terms->address ?? '', 'vat' => $vendor->vat_number ?? ''],
+            'prices' => array_values(array_map(fn (array $i): array => ['title' => $i['title'], 'what' => $i['what'], 'unit' => $i['unit'], ...$this->prices->price("vendor:{$i['key']}", $today->toDateString()), 'next' => $this->prices->next("vendor:{$i['key']}", $today->toDateString())], $this->plan->items)),
+            'invoices' => Invoice::query()->where('vendor_id', $vendor->id)->whereNull('corrects_id')->with(['payments', 'creditNote'])->orderByDesc('number')->limit(24)->get()->map(fn (Invoice $i): array => $this->line($i, $today->toDateString()))->all(),
         ];
     }
 
