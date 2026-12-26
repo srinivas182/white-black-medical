@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { openMap } from '../map';
-import { Scan } from '../scan';
+import { Scan } from '@bwm/mobile/scan';
 import { useStep } from '../step';
 import { useSteps } from '../steps';
 import { Row, Stop, Tag } from '../tag';

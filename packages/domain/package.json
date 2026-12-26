@@ -24,6 +24,7 @@
     "./programmes": "./src/programmes.ts",
     "./home-care": "./src/home-care.ts",
     "./desk": "./src/desk.ts",
+    "./lab": "./src/lab.ts",
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
     "./shelf": "./src/shelf.ts",

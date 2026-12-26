@@ -1,12 +1,15 @@
-import { Button, Field, T } from '@bwm/mobile';
-import { ScanLine } from '@bwm/mobile/icons';
+import { ScanLine } from './icons';
+import { Button, Field, T } from './parts';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 const kinds = ['datamatrix', 'qr', 'code128', 'ean13', 'ean8', 'code39', 'itf14', 'pdf417'] as const;
 
-/** The camera reads the code on a box. Typing always works too: a camera breaks, a label gets wet. */
+/**
+ * The camera reads the code on a box or a tube. Only for apps with expo-camera, so it has a path of its own: @bwm/mobile/scan.
+ * Typing always works too: a camera breaks, a label gets wet.
+ */
 export function Scan({ label, hint, value, error, onChange, onCode }: { label: string; hint?: string; value: string; error?: string; onChange: (text: string) => void; onCode: (code: string) => void }) {
     const [may, ask] = useCameraPermissions();
     const [open, setOpen] = useState(false);

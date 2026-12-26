@@ -36,6 +36,16 @@ enum Ability
     case TestEyes;
     /** Goals, sessions and exercises. */
     case GiveTherapy;
+    /** Asks for tests of the laboratory. */
+    case OrderTests;
+    /** Asks the patient for name and birth date, labels and takes samples, packs a bag. */
+    case TakeSamples;
+    /** Says for the own laboratory that a sample is there, or refuses it. */
+    case ReceiveSamples;
+    /** Laboratories, and what their handbook says about each test. */
+    case SetUpLab;
+    /** Where each sample is, with the names of the tests. */
+    case SeeSamples;
     case SeeScripts;
     /** Writes and signs prescriptions. Nurses with a permit and dentists come later: the law gives each own limits. */
     case Prescribe;
@@ -90,6 +100,10 @@ enum Ability
         'allied-health-therapist', 'counsellor-psychologist-or-social-worker', 'community-health-worker',
     ];
 
+    private const array SAMPLES = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'sample-collector', 'lab-technologist'];
+
+    private const array LAB = ['sample-collector', 'lab-technologist', 'pathologist', 'laboratory-quality-lead'];
+
     /** The module this belongs to. Null: every package has it. */
     public function module(): ?string
     {
@@ -123,6 +137,11 @@ enum Ability
             self::TreatTeeth => ['dentist-and-oral-hygienist'],
             self::TestEyes => ['optometrist'],
             self::GiveTherapy => ['allied-health-therapist'],
+            self::OrderTests => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
+            self::TakeSamples => self::SAMPLES,
+            self::ReceiveSamples => ['doctor-and-solo-gp', 'nurse', ...self::LAB],
+            self::SeeSamples => [...self::SAMPLES, ...self::LAB],
+            self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],

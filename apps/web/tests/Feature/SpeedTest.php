@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Bills\Bill;
 use App\Centres\Centre;
 use App\Diary\Visit;
+use App\Lab\LabBag;
+use App\Lab\LabSample;
 use App\Patients\Patient;
 use App\Tenancy\CentreContext;
 use Illuminate\Routing\Route;
@@ -15,10 +17,10 @@ const FAST_OWNER = '0821291001';
 /** A page that asks for each line again gets slow with a big centre. The number of questions shows it, long before a clock does. */
 it('opens every page of a full centre with few questions to the database, and within a second', function (): void {
     config(['platform.demo' => true]);
-    $this->artisan('demo:centre', ['phone' => FAST_OWNER, 'name' => 'Fast', '--finance' => '', '--desk' => ''])->assertSuccessful();
+    $this->artisan('demo:centre', ['phone' => FAST_OWNER, 'name' => 'Fast', '--finance' => '', '--desk' => '', '--tests' => ''])->assertSuccessful();
     app()->forgetScopedInstances();
     $centre = Centre::query()->where('name', 'Fast')->sole();
-    $ids = app(CentreContext::class)->run($centre->id, fn (): array => ['{patient}' => Patient::query()->oldest()->firstOrFail()->id, '{visit}' => Visit::query()->where('state', 'booked')->firstOrFail()->id, '{bill}' => Bill::query()->firstOrFail()->id]);
+    $ids = app(CentreContext::class)->run($centre->id, fn (): array => ['{patient}' => Patient::query()->oldest()->firstOrFail()->id, '{visit}' => Visit::query()->where('state', 'booked')->firstOrFail()->id, '{bill}' => Bill::query()->firstOrFail()->id, '{sample}' => LabSample::query()->firstOrFail()->id, '{bag}' => LabBag::query()->firstOrFail()->id]);
     $slow = [];
     $seen = 0;
 

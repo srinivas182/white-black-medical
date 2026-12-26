@@ -113,3 +113,5 @@ export { default as FileCheck } from 'lucide-react-native/icons/file-check';
 export { default as CalendarHeart } from 'lucide-react-native/icons/calendar-heart';
 export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
 export { default as CircleStop } from 'lucide-react-native/icons/circle-stop';
+export { default as TestTubes } from 'lucide-react-native/icons/test-tubes';
+export { default as UserCheck } from 'lucide-react-native/icons/user-check';

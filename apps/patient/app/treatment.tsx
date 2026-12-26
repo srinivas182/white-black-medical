@@ -1,3 +1,4 @@
+import { patientSays } from '@bwm/domain/lab';
 import { exerciseWords, isFor, lensWords, orderWords, power, tickOf, withDone, type EyeSaid, type Exercise, type ExerciseState, type MyDentalPlan, type MyTherapy } from '@bwm/domain/specialists';
 import { areas } from '@bwm/design';
 import { Button, Card, Field, Panel, Screen, T, dayText, useSession } from '@bwm/mobile';
@@ -61,9 +62,9 @@ export default function Treatment() {
     const todo = therapy.filter((t) => !t.stopped).flatMap((t) => t.exercises.filter((e) => isFor(e, today) && !tickOf(t, e.id, today))).length;
     const asks = m?.plans.filter((p) => p.mayAnswer).length ?? 0;
     const hurts = therapy.some((t) => t.stopped);
-    const nothing = m && !m.plans.length && !m.glasses.length && !m.therapy.length;
+    const nothing = m && !m.tests?.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
     return (
-        <Screen under="Plans, glasses and exercises" title="My treatment" busy={mine.busy} again={mine.again} message={mine.told ?? (mine.offline ? { kind: 'stopped', title: 'No internet now', text: 'Go on. We keep each tap and send it later.' } : null)}>
+        <Screen under="Plans, tests, glasses and exercises" title="My treatment" busy={mine.busy} again={mine.again} message={mine.told ?? (mine.offline ? { kind: 'stopped', title: 'No internet now', text: 'Go on. We keep each tap and send it later.' } : null)}>
             {mine.waiting.length > 0 && <View accessible style={{ flexDirection: 'row', gap: 10, backgroundColor: '#e7ebff', borderRadius: 18, padding: 13 }}><Send size={20} /><T look="strong" style={{ flex: 1 }}>{`${mine.waiting.length} ${mine.waiting.length === 1 ? 'tap waits' : 'taps wait'} for internet`}</T></View>}
             {mine.refused.map((w) => <Card key={w.key} title="This was not taken" note={w.no ?? ''}><Button quiet label="I have read it" onPress={() => { mine.drop(w.key); }} /></Card>)}
             {m && <Panel area="money"><T look="title">{hurts ? 'Rest now, and call' : asks ? 'A plan waits for your answer' : todo ? `${todo} ${todo === 1 ? 'exercise' : 'exercises'} for today` : nothing ? 'Nothing here yet' : 'All done for today'}</T><T style={{ fontSize: 18 }}>{hurts ? 'Your exercises are closed until your therapist has looked.' : asks ? 'Take your time. Read it, ask, then answer.' : nothing ? 'When your centre makes a plan, glasses or exercises for you, they stand here.' : 'Go at your own speed.'}</T></Panel>}
@@ -76,6 +77,13 @@ export default function Treatment() {
                 </Card>
             ))}
             {m?.plans.map((p) => <Plan key={p.id} p={p} onAnswer={(yes) => void mine.run(() => api.answerPlan(p.link, p.id, yes, p.total))} />)}
+            {m?.tests?.map((t) => (
+                <Card key={t.id} title={`Tests, ${t.who}`} note={`${t.centre}, ${dayText(t.ordered)}`}>
+                    {t.prepare.length > 0 && t.tests.some((x) => x.state === 'wait' || x.state === 'label') && <T look="strong">{`Before the sample: ${t.prepare.join('. ')}`}</T>}
+                    {t.tests.map((x, i) => <View key={i}><T look="head">{x.names.join(', ')}</T><T>{patientSays[x.state]}</T></View>)}
+                    <T look="mute">Results do not show here yet. Ask your centre.</T>
+                </Card>
+            ))}
             {m?.glasses.map((g) => (
                 <Card key={g.id} title={`Glasses, ${g.who}`} note={`${g.centre}. Good until ${dayText(g.paper.until)}`}>
                     {g.order && <T look="strong">{g.order.state === 'ready' ? 'They are ready. Come and collect them.' : g.order.state === 'collected' ? 'You have them.' : g.order.state === 'here' ? 'They are here. We measure them first.' : `${orderWords[g.order.state]}. They should come on ${dayText(g.order.due)}.`}</T>}

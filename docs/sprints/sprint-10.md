@@ -10,7 +10,7 @@ Started 26 December 2026. Five parts, each its own pull request.
 | 2 | Dentist, optometrist, therapist: tooth chart, eye test and glasses, exercises and progress (roles 25, 26, 27) | **Done. Closed until three professionals and a lawyer have answered** |
 | 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | **Done. Closed until an accountant and a lawyer have answered** |
 | 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | **Done. A lawyer has to read what is kept on a computer** |
-| 5 | Laboratory start: orders and labels, tracking of samples (role 30) | Next |
+| 5 | Laboratory start: orders and labels, tracking of samples (role 30) | **Done. Somebody from a laboratory and a lawyer have to read it** |
 
 **Finished when** reception works 2 hours without internet, and no record is lost or double. **From others:** the content of the programmes, approved by advisers.
 
@@ -208,6 +208,8 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 **Our score, own judgement, minimum 9:** shares add up 9, statement that the doctor agrees to 9, closed month 9, who sees what 9, same file twice 9, look 9. **Below our minimum:** real files of banks **5**, checked by an accountant **0**, link to accounting programs **2**, medical aid paid short **3**, payroll **0**, care app for finance **0**, message about a statement **0**. Plan and bill the same price: from 5 to **9**.
 
+# Part 4: reception without internet
+
 ## Choices in part 4
 | Question | Chosen | Also possible |
 |---|---|---|
@@ -253,3 +255,67 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 A [guide for clinics in South Africa](https://pabau.com/wp-content/uploads/2026/02/choosing-right-clinic-software-south-africa-ebook.pdf) tells buyers to look for work without internet. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) warns that what a browser keeps can be read by whoever has the computer: therefore the lock.
 
 **Our score, own judgement, minimum 9:** nothing double 9, nothing lost 9 by test, conflicts 9, least data 9, words and look 9, speed of our own pages 9. **Below our minimum:** a real break of the line **0**, other browsers **2**, doctors without internet **0**, care app for reception **0**, real network speed **3**, lock tested by an outsider **0**.
+
+# Part 5: laboratory start
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which test needs which tube | The centre copies it from the handbook of its laboratory, and ticks that it compared. **We deliver no list** | A list of ours: a wrong tube means a second needle, and we are no laboratory |
+| When there is a label | **Only after the patient has said name and birth date.** Before that a tube has no code. The page does not show the birth date | Print all labels in the morning: carrying labels of several patients is how tubes get mixed up |
+| Labels of two patients | Not possible. One person holds the labels of one patient, for 30 minutes | A warning |
+| Is it the right tube | The label on the full tube is read by a scanner, or its last four signs are typed | A tick |
+| New label | The old one stops counting at once, and the page knows it when somebody uses it | Print the same again: then it can be on two tubes |
+| On the label | Name, birth date, code, tube, how to keep it. **Never the test** | The test: many hands hold a tube |
+| No printer | The sticker of the laboratory counts too, with name and birth date written by hand | |
+| Bars | Code 128, drawn by our own program and read back by another one | QR: many scanners in laboratories read only bars |
+| Tests in one tube | Same laboratory, tube and way to keep it. The shortest time counts | One tube for each test: more blood |
+| Same test again | Within 14 days (our choice) the page asks first | Block it: often it is right |
+| Yes of the patient | For an outside laboratory always, with who said it | |
+| Outside laboratory | Opens a page with the code on the paper, without an account, for half an hour. It sees one bag and what stands on the tubes | An account for each laboratory: nobody would do it |
+| All received | Only with the counted number of tubes | One tap: then nobody counts |
+| Refused or lost | Stays on the list until a person decides: take again, or not needed | Order again by itself |
+| Late | After the time of the handbook, after the time of the bag, or when nobody took it for 3 days (our choice) | |
+| Who came back most often | Reasons only, no names of colleagues | A list of people: then mistakes are hidden |
+
+## Part 5 in short
+**Tests:** what needs somebody, who gives a sample, bags to pack and on the way, every tube, why samples come back. **Patient:** order, and all orders. **Take:** who, label, read. **One sample:** its way, and lines that nobody can change. **Bag:** paper with a picture code, answers tube by tube. **`/lab`:** the page for the outside laboratory. **Care app:** list, check, scan with the camera, hand over a bag. **Patient (website and app):** what to do before, and where the sample is, only if the care team ticks it. Names of tests do not stay on the phone.
+
+**Who:** doctor, clinical associate, nurse, midwife and dentist order. They, paramedics, sample collectors and technologists take. Reception and an owner without a care role see no test. A collector opens no patient file.
+**Switch:** `laboratory`. Off: pages closed, but a laboratory can still answer for a bag on the way.
+**Database, only added:** lab_places, lab_tests, lab_orders, lab_bags, lab_samples, lab_lines (nobody can change a line), lab_doors. Names of tests are locked with the key of the centre. **API v1, added:** `/centres/{centre}/tests...`, and `tests` in `/me/treatment`.
+**Demo:** `demo:centre ... --tests=PHONE` (the phone of a sample collector). Its tubes and times are invented.
+
+**Limits:** **no results**, they come with sprint 11E and later. No connection to a laboratory: nothing is sent, the paper goes along. Many laboratories want their own form as well. A laboratory with its own package can not yet take in orders of doctors from outside. The roles of a laboratory are only in the packages for laboratories and hospitals: in a centre a nurse or doctor takes the samples. No price of a test. No order in which tubes are filled. Nobody measures how warm a bag was. No message to the patient when a sample was refused: the centre calls. Taking needs internet. No list of codes such as LOINC, and no ICD-10. The care app does not order, receive or refuse. A page before "Take" can show the birth date to those who may open files.
+
+**Not proven:** no nurse, collector or laboratory has used it. **The bars were read by a program from a picture, never by a real scanner from a printed label.** The camera of the care app was not tested on a phone. No label printer was used. The numbers in the previews are invented.
+
+## The law, for part 5
+**A lawyer has to check our reading.** We looked for guidance on the steps, not for a full reading of the law.
+
+| Rule or advice | Where | What we did |
+|---|---|---|
+| At least two marks of a person, better three, one of them the full name | [European group for work before the test (EFLM)](https://www.degruyterbrill.com/document/doi/10.1515/cclm-2015-1089/html) | Full name and birth date, asked openly |
+| Label after the blood is taken, with the patient present, as the American standard says | The same article, on CLSI H3-A6 | The label exists only after the check, and counts when the full tube is read |
+| POPIA: health information is a special kind | Read for part 4 | Least on the label, yes for an outside laboratory, tests locked |
+
+**To ask:** is one tick and a name enough as a yes, also for an HIV test, which has rules of its own? Until then a centre uses its own paper for it.
+
+## Leaders, part 5
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [GoodX](https://learning.goodx.co.za/mod/page/view.php?id=3302), South Africa | Sends orders to Ampath, Lancet, PathCare and others, and gets results back | **Far ahead: connected, with results** |
+| [Ampath Pro](https://apps.apple.com/mw/app/id1299017896?l=en-gb), South Africa | Doctors order and read results on the phone | **Ahead: orders and results of a real laboratory** |
+| [NHLS, NOEST](https://www.sanews.gov.za/node/86200), South Africa | Since November 2026 a trial at two places in Gauteng: order, follow, results | Ahead: real patients, public laboratory |
+| [Epic Rover, as Northwell uses it](https://labs.northwell.edu/epic/tips/uploads/documents/ROVER_PHLEBOTOMY_SOP.pdf), USA | Scans the patient, prints labels at the bed, one patient at a time | Ahead: wristband scan, printer on the belt. The same idea |
+| Studies | [Johannesburg: about 4% of samples not tested or reviewed, and nearly 6% refused](https://www.scielo.org.za/j/phcfm/a/4Lhfy7Hk8tS8GwP5CtBZQfx/?lang=en). [Carrying several labels into a room was the main cause of wrong labels in one hospital](https://www.zebra.com/content/dam/zebra_new_ia/en-us/solutions-verticals/vertical-solutions/healthcare/white-paper/bedside-specimen-labeling-white-paper-en-us.pdf), says a maker of label printers | Why every tube needs an answer, and why nobody holds labels of two patients |
+
+What we did not find on these pages: a label that cannot exist before the check, and a laboratory that answers without an account.
+
+**Our score, own judgement, minimum 9:** right person and tube 9 by rule and test, no sample forgotten 9, answer without an account 9, least data 9, look 9. **Below our minimum:** results **0**, connection to laboratories **0**, checked by a laboratory **0**, real scanner and printer **2**, a laboratory as its own customer **3**, taking without internet **0**.
+
+# Sprint 10 as a whole
+**Finished:** all five parts are built, tested and merged. Reception works for two hours without internet in a test on a moved clock, and nothing is lost or double.
+**Not finished:** nobody outside has used it. The programmes, the three professions, finance, the desk computer and the laboratory each wait for a person who has to read them. Until then they are for practice only.

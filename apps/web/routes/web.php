@@ -18,6 +18,7 @@ use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\IncomeController;
+use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
@@ -66,6 +67,7 @@ use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
+use App\Http\Controllers\LabDoorController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
@@ -143,6 +145,13 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::post('/rx/give', [PharmacyController::class, 'give']);
     Route::post('/rx/ask', [PharmacyController::class, 'ask']);
     Route::post('/rx/close', [PharmacyController::class, 'close']);
+    // An outside laboratory types the code of a bag. See App\Lab\LabDoor.
+    Route::get('/lab', [LabDoorController::class, 'show'])->name('lab');
+    Route::get('/lab/{code}', [LabDoorController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('lab.scan');
+    Route::post('/lab/open', [LabDoorController::class, 'open']);
+    Route::post('/lab/answer', [LabDoorController::class, 'answer']);
+    Route::post('/lab/all', [LabDoorController::class, 'all']);
+    Route::post('/lab/close', [LabDoorController::class, 'close']);
 });
 
 // A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
@@ -412,6 +421,28 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
                 Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
                 Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
+                Route::get('/', [LabController::class, 'index'])->name('tests');
+                Route::post('/find', [LabController::class, 'find']);
+                Route::get('/setup', [LabController::class, 'setup'])->name('tests.setup');
+                Route::post('/setup/places', [LabController::class, 'place']);
+                Route::post('/setup/tests', [LabController::class, 'test']);
+                Route::get('/patients/{patient}', [LabController::class, 'patient'])->name('tests.patient');
+                Route::post('/patients/{patient}', [LabController::class, 'order']);
+                Route::get('/take/{patient}', [LabController::class, 'take'])->name('tests.take');
+                Route::post('/take/{patient}', [LabController::class, 'check']);
+                Route::get('/take/{patient}/labels', [LabController::class, 'labels'])->name('tests.labels');
+                Route::post('/take/{patient}/back', [LabController::class, 'putBack']);
+                Route::post('/bags', [LabController::class, 'pack']);
+                Route::get('/bags/{bag}', [LabController::class, 'bag'])->name('tests.bag');
+                Route::get('/bags/{bag}/paper', [LabController::class, 'paper']);
+                Route::post('/bags/{bag}/here', [LabController::class, 'allHere']);
+                Route::get('/samples/{sample}', [LabController::class, 'sample'])->name('tests.sample');
+
+                foreach (['label' => 'relabel', 'taken' => 'taken', 'answer' => 'answer', 'again' => 'again', 'off' => 'off'] as $path => $what) {
+                    Route::post("/samples/{sample}/{$path}", [LabController::class, $what]);
+                }
             });
             Route::whereUuid(['patient', 'plan', 'session', 'exercise'])->prefix('/therapy')->group(function (): void {
                 Route::get('/', [TherapyController::class, 'index'])->name('therapy');

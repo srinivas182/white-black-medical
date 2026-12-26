@@ -34,6 +34,14 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Read the label on a tube.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Only when you tap it: writes down once where a step was done, for example at a home visit.",

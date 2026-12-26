@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
@@ -193,6 +194,13 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::get('/steps', [WaysController::class, 'boardInApp']);
             Route::get('/programmes', [ProgrammesController::class, 'list']);
             Route::post('/programmes/{plan}/call', [ProgrammesController::class, 'callInApp'])->whereUuid('plan');
+            Route::whereUuid(['patient', 'sample'])->prefix('/tests')->group(function (): void {
+                Route::get('/', [LabController::class, 'list']);
+                Route::get('/take/{patient}', [LabController::class, 'takeInApp']);
+                Route::post('/take/{patient}', [LabController::class, 'checkInApp']);
+                Route::post('/samples/{sample}/taken', [LabController::class, 'takenInApp']);
+                Route::post('/bags', [LabController::class, 'packInApp']);
+            });
             Route::get('/machines', [MachinesController::class, 'list']);
             Route::post('/machines/{machine}/out', [MachinesController::class, 'stopInApp'])->whereUuid('machine');
             Route::whereUuid(['give', 'pull', 'person'])->whereNumber('move')->prefix('/shelf')->group(function (): void {

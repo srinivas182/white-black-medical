@@ -1,0 +1,40 @@
+{
+  "about": "Orders of tests, labels and where a sample is. Which test needs which tube, how warm and how fast is NOT here: each centre copies that from the handbook of its laboratory. No code lists such as LOINC: they need a look at the licence first.",
+  "labelMinutes": 30,
+  "waitDays": 3,
+  "repeatDays": 14,
+  "doorDays": 14,
+  "openMinutes": 30,
+  "mostTests": 20,
+  "tubes": {
+    "red": "Red tube",
+    "gold": "Gold or yellow tube",
+    "blue": "Light blue tube",
+    "green": "Green tube",
+    "purple": "Purple tube",
+    "grey": "Grey tube",
+    "pink": "Pink tube",
+    "black": "Black tube",
+    "urine": "Urine cup",
+    "stool": "Stool cup",
+    "swab": "Swab",
+    "other": "Other cup or tube"
+  },
+  "keeps": {
+    "room": "Room temperature",
+    "cold": "In the cool box",
+    "ice": "On ice",
+    "frozen": "Frozen"
+  },
+  "refusals": {
+    "label": "No label, or it cannot be read",
+    "person": "Name or birth date does not fit",
+    "tube": "Wrong tube",
+    "little": "Too little in it",
+    "clot": "Clotted, or the blood cells are broken",
+    "leak": "Broken or leaking",
+    "late": "Too old",
+    "warm": "Not kept as it should be",
+    "other": "Something else"
+  }
+}

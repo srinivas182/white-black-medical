@@ -125,6 +125,12 @@
       "words": "Reception goes on when the internet is gone: who arrives, people without appointment, cash with a paper receipt. It is sent by itself later, and nothing arrives twice.",
       "back": "Computers forget the list of the day. What still waits on a computer can be sent all the same.",
       "law": "A lawyer has read what is kept on a computer of the centre for one day, and how it is locked."
+    },
+    {
+      "key": "laboratory", "title": "Tests and samples", "since": "2027.4", "care": true, "where": "/centre/tests", "for": "tests",
+      "words": "Order tests, label the tube at the side of the patient, and see where each sample is: taken, on the way, at the laboratory, refused or lost.",
+      "back": "The pages are closed. What was written down stays. A laboratory can still answer for a bag that is on the way.",
+      "law": "Somebody who works in a laboratory has read the steps and the reasons for refusing. A lawyer has read the yes of the patient for an outside laboratory."
     }
   ]
 }

@@ -1,4 +1,5 @@
 import data from '../specialists.json' with { type: 'json' };
+import type { MyTests } from './lab';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
 
@@ -101,7 +102,7 @@ export const isFor = (e: Pick<Exercise, 'days' | 'until'>, day: string): boolean
 export interface MyDentalPlan { id: string; link: string; who: string; centre: string; phone: string | null; title: string; state: DentalPlanState; total: number; until: string | null; other: string; risks: string; mayAnswer: boolean; items: { id: string; step: number; what: string; words: string; price: number; done: string | null }[] }
 export interface MyGlasses { id: string; who: string; centre: string; paper: GlassesPaper; signed: GlassesScript['signed']; order: { state: OrderState; due: string } | null }
 export interface MyTherapy { id: string; link: string; who: string; centre: string; phone: string | null; title: string; goal: string; done: number; planned: number; stopAt: number; exercises: Exercise[]; ticks: ExerciseTick[]; stopped: boolean }
-export interface MyTreatment { today: string; lateDays: number; emergency: { title: string; number: string }[]; plans: MyDentalPlan[]; glasses: MyGlasses[]; therapy: MyTherapy[] }
+export interface MyTreatment { today: string; lateDays: number; emergency: { title: string; number: string }[]; plans: MyDentalPlan[]; glasses: MyGlasses[]; therapy: MyTherapy[]; /** Added in 2027.4. */ tests?: MyTests[] }
 
 /** What waits on the phone is laid over what the server knew. The last tap of a day counts. */
 export function withDone(t: MyTherapy, waiting: ExerciseTick[]): MyTherapy {

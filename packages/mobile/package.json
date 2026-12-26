@@ -2,7 +2,7 @@
   "name": "@bwm/mobile",
   "version": "0.1.0",
   "private": true,
-  "exports": { ".": "./src/index.ts", "./icons": "./src/icons.ts" },
+  "exports": { ".": "./src/index.ts", "./icons": "./src/icons.ts", "./scan": "./src/scan.tsx" },
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
   "dependencies": {
     "@bwm/api": "workspace:*",
@@ -12,11 +12,12 @@
     "@expo-google-fonts/gabarito": "^0.4.2"
   },
   "peerDependencies": {
-    "expo-font": "*", "expo-linear-gradient": "*", "expo-linking": "*", "expo-router": "*", "expo-secure-store": "*",
+    "expo-camera": "*", "expo-font": "*", "expo-linear-gradient": "*", "expo-linking": "*", "expo-router": "*", "expo-secure-store": "*",
     "lucide-react-native": "*", "react": "*", "react-native": "*", "react-native-safe-area-context": "*", "react-native-svg": "*"
   },
+  "peerDependenciesMeta": { "expo-camera": { "optional": true } },
   "devDependencies": {
-    "@types/react": "~19.3.0", "expo": "~58.1.5", "expo-font": "~58.0.12", "expo-linear-gradient": "~58.0.4", "expo-linking": "~58.0.18", "expo-router": "~58.1.2", "expo-secure-store": "~58.0.4",
+    "@types/react": "~19.3.0", "expo": "~58.1.5", "expo-camera": "~58.0.15", "expo-font": "~58.0.12", "expo-linear-gradient": "~58.0.4", "expo-linking": "~58.0.18", "expo-router": "~58.1.2", "expo-secure-store": "~58.0.4",
     "lucide-react-native": "^1.96.0", "react": "19.3.0", "react-native": "0.88.2", "react-native-safe-area-context": "~5.11.1", "react-native-svg": "15.16.0", "typescript": "^7.1.2"
   }
 }

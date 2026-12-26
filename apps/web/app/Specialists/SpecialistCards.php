@@ -10,6 +10,8 @@ use App\Country\Country;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeTest;
 use App\Eyes\GlassesScript;
+use App\Lab\LabBook;
+use App\Lab\LabReport;
 use App\Patients\Patient;
 use App\Teeth\DentalPlan;
 use App\Teeth\ToothBook;
@@ -21,7 +23,7 @@ use Illuminate\Support\Carbon;
 /** One card each in the file of a patient, for everybody who may read notes. */
 final readonly class SpecialistCards
 {
-    public function __construct(private Updates $updates, private ToothBook $teeth) {}
+    public function __construct(private Updates $updates, private ToothBook $teeth, private LabReport $lab) {}
 
     /** @return list<array{key: string, title: string, words: string, path: string}> */
     public function of(Patient $patient, Centre $centre): array
@@ -47,6 +49,10 @@ final readonly class SpecialistCards
             $on = TherapyPlan::query()->whereIn('patient_id', $files)->where('state', 'on')->latest()->get();
             $first = $on->first();
             $cards[] = ['key' => 'therapy', 'title' => 'Therapy', 'words' => $first === null ? 'No plan now' : "Goal: {$first->about['goal']}", 'path' => $on->count() === 1 && $first !== null ? "/centre/therapy/{$first->id}" : "/centre/therapy/new/{$patient->id}"];
+        }
+
+        if ($this->updates->has(LabBook::UPDATE, $centre)) {
+            $cards[] = $this->lab->card($patient);
         }
 
         return $cards;

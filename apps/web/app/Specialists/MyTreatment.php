@@ -11,6 +11,8 @@ use App\Country\Country;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeReport;
 use App\Identity\Account;
+use App\Lab\LabBook;
+use App\Lab\LabReport;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Teeth\DentalPlan;
@@ -25,13 +27,13 @@ use Illuminate\Support\Carbon;
 /** Plans with a price, glasses and exercises, for the account of a patient. Nothing of a child from 12 years on in the account of a parent. */
 final readonly class MyTreatment
 {
-    public function __construct(private LinkedFiles $files, private Updates $updates, private SpecialistRules $rules, private ToothReport $teeth, private EyeReport $eyes, private TherapyReport $therapy, private ToothBook $plans, private TherapyBook $exercises) {}
+    public function __construct(private LinkedFiles $files, private Updates $updates, private SpecialistRules $rules, private ToothReport $teeth, private EyeReport $eyes, private TherapyReport $therapy, private LabReport $lab, private ToothBook $plans, private TherapyBook $exercises) {}
 
     /** @return array<string, mixed> */
     public function page(Account $account): array
     {
         $country = Country::of(config()->string('platform.country'));
-        $all = ['plans' => [], 'glasses' => [], 'therapy' => []];
+        $all = ['plans' => [], 'glasses' => [], 'therapy' => [], 'tests' => []];
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
             if (! $link->seesAll()) {
@@ -48,6 +50,7 @@ final readonly class MyTreatment
                 $here = Country::of($centre->country);
                 $this->updates->has(ToothBook::UPDATE, $centre) && array_push($all['plans'], ...$this->teeth->mine($link, $patient, $centre, $here));
                 $this->updates->has(EyeBook::UPDATE, $centre) && array_push($all['glasses'], ...$this->eyes->mine($link, $patient, $centre, $here));
+                $this->updates->has(LabBook::UPDATE, $centre) && array_push($all['tests'], ...$this->lab->mine($link, $patient, $centre, $here));
                 $this->updates->has(TherapyBook::UPDATE, $centre) && array_push($all['therapy'], ...$this->therapy->mine($link, $patient, $centre, $here));
             });
         }
