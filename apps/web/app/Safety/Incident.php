@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $reported_by Null: without a name
  * @property string $stage open, working or closed
  * @property ?string $learned
+ * @property list<string> $causes Keys of quality.json
  * @property ?Carbon $closed_at
  * @property Carbon $created_at
  */
@@ -33,13 +34,13 @@ final class Incident extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['number', 'kind', 'harm', 'level', 'words', 'place', 'day', 'patient_id', 'reported_by', 'stage', 'learned', 'closed_at'];
+    protected $fillable = ['number', 'kind', 'harm', 'level', 'words', 'place', 'day', 'patient_id', 'reported_by', 'stage', 'learned', 'causes', 'closed_at'];
 
-    protected $attributes = ['patient_id' => null, 'reported_by' => null, 'stage' => 'open', 'learned' => null, 'closed_at' => null];
+    protected $attributes = ['patient_id' => null, 'reported_by' => null, 'stage' => 'open', 'learned' => null, 'causes' => '[]', 'closed_at' => null];
 
     protected function casts(): array
     {
-        return ['words' => LockedByCentre::class, 'place' => LockedByCentre::class, 'learned' => LockedByCentre::class, 'number' => 'integer', 'level' => 'integer', 'closed_at' => 'datetime'];
+        return ['words' => LockedByCentre::class, 'place' => LockedByCentre::class, 'learned' => LockedByCentre::class, 'causes' => 'array', 'number' => 'integer', 'level' => 'integer', 'closed_at' => 'datetime'];
     }
 
     /** @return HasMany<IncidentStep, $this> */

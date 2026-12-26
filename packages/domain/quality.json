@@ -1,0 +1,40 @@
+{
+  "about": "What went wrong and what we learned, looking around, and infections. A centre writes its own lines and its own list of infections: we deliver no medical list. A quality lead has to read the words here.",
+  "causes": {
+    "talk": "Something was not said or not handed over",
+    "rush": "Too little time or too few people",
+    "know": "Somebody did not know how",
+    "paper": "A paper, label or screen was not clear",
+    "tool": "A machine or thing did not work or was not there",
+    "room": "The room or the way there",
+    "rule": "There was no rule, or it did not fit",
+    "patient": "Something about the illness or the person",
+    "other": "Something else"
+  },
+  "seenBeforeDays": 365,
+  "helpedAfterDays": 30,
+  "lineMost": 30,
+  "every": { "1": "Each day", "7": "Each week", "14": "Every 2 weeks", "30": "Each month", "90": "Every 3 months" },
+  "goodFrom": 80,
+  "hands": [
+    { "key": "before", "text": "Before touching a patient" },
+    { "key": "clean", "text": "Before a clean procedure" },
+    { "key": "fluid", "text": "After a risk of blood or body fluid" },
+    { "key": "after", "text": "After touching a patient" },
+    { "key": "around", "text": "After touching the things around a patient" }
+  ],
+  "start": {
+    "hands": { "name": "Clean hands", "every": 30 },
+    "room": { "name": "Treatment room", "every": 7, "lines": ["Soap, water and paper towels are there", "Hand rub stands where care happens", "The box for needles is closed and not too full", "Surfaces are clean", "Waste is in the right bin", "Nothing on the shelf is past its date"] },
+    "tools": { "name": "Cleaning of tools", "every": 7, "lines": ["Used tools are kept apart from clean ones", "The steriliser had its test today", "Packs are closed, dry and have a date"] }
+  },
+  "infection": {
+    "leastDefault": 2,
+    "daysDefault": 14,
+    "compareTimes": 6,
+    "moreThan": 2,
+    "report": { "0": "No", "24": "Within 24 hours", "168": "Within 7 days" },
+    "link": "https://www.nicd.ac.za/nmc-overview/",
+    "from": { "here": "Probably here", "outside": "Outside", "unknown": "Nobody knows" }
+  }
+}

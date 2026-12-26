@@ -10,6 +10,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Look\Looks;
 use App\Messages\Messenger;
+use App\Quality\QualityTask;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Carbon;
@@ -81,6 +82,10 @@ final readonly class IncidentDesk
 
         if ($incident->steps()->whereNull('done_at')->exists()) {
             throw new Refusal('Some steps are not done yet. Finish them first.');
+        }
+
+        if (QualityTask::query()->where('incident_id', $incident->id)->whereNull('done_at')->exists()) {
+            throw new Refusal('A colleague still has something to do for this. Wait for it, or mark it as done.');
         }
 
         $incident->update(['stage' => 'closed', 'learned' => $learned, 'closed_at' => now()]);

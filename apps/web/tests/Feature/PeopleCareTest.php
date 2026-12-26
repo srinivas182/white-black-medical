@@ -265,6 +265,9 @@ it('keeps a sign of danger on top until somebody has answered it', function (): 
     // The mother too: neither of the two disappears.
     $look('mother', ['fits']);
     expect($file()['alert'])->toMatchArray(['name' => 'Amo and Zanele', 'now' => true, 'signs' => ['Yellow skin', 'Fits']]);
+    // A sign that cannot wait calls the others, once, and never says about whom.
+    $sent = ($this->in)(fn (): array => CentreMessage::query()->where('template', 'care_now')->get()->map(fn (CentreMessage $m): array => [$m->phone, $m->values])->all());
+    expect(array_unique(array_column($sent, 0)))->toHaveCount(count($sent))->and($sent)->not->toBeEmpty()->and(json_encode($sent))->not->toContain('Zanele');
     expect(($this->props)(($this->as)(PC_MIDWIFE)->get('/centre/births'))['board']['numbers']['danger'])->toBe(1);
     ($this->as)(PC_MIDWIFE)->post("/centre/births/{$birth}/answered", ['words' => 'Ambulance has both'])->assertSessionHas('message.kind', 'done');
     expect($file()['alert'])->toBeNull();

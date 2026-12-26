@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Births;
 
+use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
+use App\Look\Looks;
+use App\Messages\Messenger;
 use App\Patients\DoublesFound;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
@@ -29,7 +32,7 @@ final readonly class BirthBook
 {
     public const string UPDATE = 'births';
 
-    public function __construct(private PeopleCareRules $rules, private SpecialistBook $book, private PatientBook $patients, private ProgrammeBook $programmes) {}
+    public function __construct(private PeopleCareRules $rules, private SpecialistBook $book, private PatientBook $patients, private ProgrammeBook $programmes, private Messenger $messenger, private Looks $looks) {}
 
     /**
      * @param  array{time: string, place: string, way: string, weeks: int, loss: ?int, words: string}  $about
@@ -91,18 +94,30 @@ final readonly class BirthBook
             if ($body['signs'] !== []) {
                 $signs = $this->rules->signs($one !== null);
                 // Signs of the other one that nobody has answered stay on the page.
+                $quiet = $now->alert === null || ! $now->alert['now'];
                 $before = $now->alert !== null && $now->alert['who'] !== ($one->id ?? 'mother') ? $now->alert : null;
                 $words = array_map(fn (string $s): string => $signs[$s], $body['signs']);
                 $now->update(['alert' => [
                     'who' => $one->id ?? 'mother', 'name' => $before === null ? $name : "{$before['name']} and {$name}", 'signs' => [...($before['signs'] ?? []), ...$words],
                     'now' => ($before['now'] ?? false) || array_intersect($body['signs'], array_keys($rules['now'])) !== [], 'day' => $day,
                 ]]);
+                $quiet && ($now->alert['now'] ?? false) && $this->callHelp($now, $me);
             }
 
             $this->book->wrote('birth', $now->patient, "Looked at {$name}: ".$this->moment($moment).($body['signs'] === [] ? '' : '. A sign of danger'), $me);
 
             return $body['signs'] !== [];
         });
+    }
+
+    /** A sign that cannot wait. Every midwife and doctor here hears that something is on the list, not about whom. */
+    private function callHelp(Birth $birth, StaffMember $me): void
+    {
+        $centre = Centre::query()->whereKey($birth->getAttribute('centre_id'))->firstOrFail();
+
+        foreach (StaffMember::query()->where('status', 'active')->whereKeyNot($me->id)->get()->filter(fn (StaffMember $m): bool => array_intersect($m->roles, ['midwife', 'doctor-and-solo-gp']) !== []) as $person) {
+            $this->messenger->toStaff('care_now', ['centre' => $this->looks->of($centre)->messageName(), 'link' => route('centre.births')], $person->phone);
+        }
     }
 
     public function takeBack(Birth $birth, string $id, string $why, StaffMember $me): void
