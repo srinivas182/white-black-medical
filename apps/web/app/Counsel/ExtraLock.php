@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Counsel;
+
+use App\Centres\StaffMember;
+use App\Identity\Account;
+use App\Identity\SecondStep;
+use App\Refusal;
+use App\Specialists\PeopleCareRules;
+use Closure;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\DB;
+
+/** The extra lock of the notes of a counsellor: a code of the authenticator, again, and only for some quiet minutes. */
+final readonly class ExtraLock
+{
+    private const string KEY = 'counsel_open';
+
+    public function __construct(private SecondStep $codes, private PeopleCareRules $rules) {}
+
+    public function open(Account $account, StaffMember $me, string $code, Session $session): void
+    {
+        $this->codes->check($account, $code) || throw new Refusal('The code is not right, or it was used a moment ago. Wait for the next one in the app and type it.');
+        $session->put(self::KEY, ['who' => $me->id, 'at' => now()->getTimestamp()]);
+    }
+
+    public function close(Session $session): void
+    {
+        $session->forget(self::KEY);
+    }
+
+    /** Each page counts as a sign of life. Whoever has written for a long time does not lose the words: saving has half an hour more. */
+    public function isOpen(StaffMember $me, Session $session, bool $saves = false): bool
+    {
+        $open = $session->get(self::KEY);
+
+        if (! is_array($open) || ($open['who'] ?? '') !== $me->id || now()->getTimestamp() - (int) ($open['at'] ?? 0) > ($this->minutes() + ($saves ? 30 : 0)) * 60) {
+            $this->close($session);
+
+            return false;
+        }
+
+        $session->put(self::KEY, ['who' => $me->id, 'at' => now()->getTimestamp()]);
+
+        return true;
+    }
+
+    public function minutes(): int
+    {
+        return (int) $this->rules->counsel['quietMinutes'];
+    }
+
+    /**
+     * Tells the database who reads. Only in here it gives the notes back.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function inside(StaffMember $me, Closure $work): mixed
+    {
+        return DB::transaction(function () use ($me, $work): mixed {
+            DB::select("select set_config('app.counsel', ?, true)", [$me->id]);
+            $result = $work();
+            // The transaction around it goes on.
+            DB::select("select set_config('app.counsel', '', true)");
+
+            return $result;
+        });
+    }
+}

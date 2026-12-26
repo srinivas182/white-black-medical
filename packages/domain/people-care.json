@@ -1,0 +1,58 @@
+{
+  "about": "Counsellor, midwife and home visits. Own words. Lists are a draft until a professional has read them. Nothing here judges a patient: a person ticks what a person sees.",
+  "counsel": {
+    "quietMinutes": 10,
+    "longestDoorDays": 90,
+    "contacts": { "reached": "We talked", "not": "Not reached", "other": "Spoke with somebody the patient named", "came": "Came by" },
+    "helpLines": [
+      { "title": "Suicide Crisis Helpline, day and night", "number": "0800 567 567" },
+      { "title": "LifeLine, somebody to talk to", "number": "0861 322 322" },
+      { "title": "Violence at home, Command Centre", "number": "0800 428 428" },
+      { "title": "Childline", "number": "116" }
+    ],
+    "helpFrom": "https://www.sadag.org/ and https://www.unicef.org/southafrica/your-mental-health-matters, read on 26 December 2026"
+  },
+  "births": {
+    "showDays": 60,
+    "paperDays": 30,
+    "ways": { "vaginal": "Vaginal birth", "helped": "Vaginal birth with vacuum or forceps", "caesarean": "Caesarean" },
+    "places": { "here": "In this centre", "hospital": "In a hospital", "clinic": "In another clinic", "home": "At home", "road": "On the way" },
+    "moments": [
+      { "key": "first", "title": "First day", "from": 0, "until": 1 },
+      { "key": "week", "title": "Day 3 to 6", "from": 3, "until": 6 },
+      { "key": "six", "title": "Week 6", "from": 42, "until": 56 }
+    ],
+    "mother": {
+      "items": { "bleeding": "Bleeding", "womb": "Womb, pressed from outside", "wound": "Wound or stitches", "legs": "Legs: swollen, red, painful", "breasts": "Breasts and nipples", "water": "Passes water", "feeling": "How she feels, sleeps and copes" },
+      "now": { "blood": "Bleeds a lot, or more and more", "fits": "Fits", "breath": "Breathes fast or with difficulty", "weak": "Fever, and too weak to get up", "belly": "Strong pain in the belly" },
+      "soon": { "fever": "Fever, or feels ill", "breast": "Breast red, swollen or painful", "urine": "Urine leaks, or it hurts", "smell": "Pain below, or bleeding that smells", "sad": "Very sad, afraid, or thinks of hurting herself or the baby" }
+    },
+    "baby": {
+      "items": { "feeds": "Drinks well", "breathing": "Breathing", "colour": "Colour of the skin", "cord": "Cord", "eyes": "Eyes", "nappies": "Wet nappies", "warm": "Warm" },
+      "now": { "breath": "Breathes with difficulty", "fits": "Fits", "temp": "Fever, or feels cold", "blood": "Bleeds", "loose": "Runny stomach", "none": "Does not drink at all" },
+      "soon": { "less": "Drinks less than 5 times in 24 hours, or with difficulty", "yellow": "Yellow skin", "eyes": "Pus from the eyes, or spots with pus", "cord": "Cord red, or with pus" }
+    },
+    "loss": [
+      "Say the name of the baby, if the parents gave one.",
+      "Ask if they want to see and hold the baby, now or later. A no is fine too, and can change.",
+      "Offer something to keep: a hand or foot print, a lock of hair, a photo.",
+      "Ask who should be with them, and who is at home in the first days.",
+      "Say that milk can still come, and what helps.",
+      "Give a day for the next talk. Offer a counsellor.",
+      "Explain the papers for Home Affairs, and who helps with them."
+    ],
+    "sources": [
+      { "title": "National Department of Health, Normal postpartum care, 20 March 2024", "link": "https://knowledgehub.health.gov.za/system/files/2024-04/NORMAL%20POSTPARTUM%20CARE%20PPT%20J%20MAHUNTSI%2020%20MARCH.pdf" },
+      { "title": "Bettercare South Africa, Perinatal palliative care", "link": "https://bettercare.co.za/perinatal-palliative-care/05-key-considerations-perinatal-palliative-care.html" }
+    ]
+  },
+  "rounds": {
+    "aheadDays": 30,
+    "keepHours": 14,
+    "lateDays": 3,
+    "mostTasks": 8,
+    "tasks": { "talk": "Ask how it goes, and listen", "medicine": "Ask if the medicine is taken as the clinic said", "count": "Look how much medicine is left", "booklet": "Look into the Road to Health booklet", "invite": "Ask to come to the clinic", "teach": "Explain what the clinic asked to explain", "help": "Help with moving, washing or eating", "home": "Look if the home is safe: falls, water, food" },
+    "states": { "done": "Visit done", "away": "Nobody there", "no": "Did not want a visit" },
+    "needs": { "none": "All is well", "soon": "The clinic has to look at it this week", "now": "Somebody is needed now" }
+  }
+}

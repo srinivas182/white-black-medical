@@ -438,7 +438,7 @@ it('opens only for the right role, the right centre, and when the update is on',
     }
 
     expect(($this->mine)($account))->toMatchArray(['plans' => [], 'glasses' => [], 'therapy' => []]);
-    expect(($this->props)(($this->me)()->get('/centre'))['special'])->toBe(['teeth' => null, 'eyes' => null, 'therapy' => null]);
+    expect(($this->props)(($this->me)()->get('/centre'))['special'])->toBe(['teeth' => null, 'eyes' => null, 'counsel' => null, 'births' => null, 'rounds' => null, 'therapy' => null]);
 });
 
 it('bills what the patient said yes to, also after the price went up', function (): void {

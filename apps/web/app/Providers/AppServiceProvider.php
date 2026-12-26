@@ -42,6 +42,7 @@ use App\Security\KeyVault;
 use App\Sharing\ShareRules;
 use App\Shelf\ShelfRules;
 use App\Shop\StoreRules;
+use App\Specialists\PeopleCareRules;
 use App\Specialists\SpecialistRules;
 use App\Support\HelpReport;
 use App\Talks\TalkRules;
@@ -96,6 +97,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
         $this->app->singleton(ProgrammeRules::class, fn (): ProgrammeRules => new ProgrammeRules(base_path('../../packages/domain/programmes.json')));
         $this->app->bind(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));
+        $this->app->singleton(PeopleCareRules::class, fn (): PeopleCareRules => new PeopleCareRules(base_path('../../packages/domain/people-care.json')));
         $this->app->singleton(SpecialistRules::class, fn (): SpecialistRules => new SpecialistRules(base_path('../../packages/domain/specialists.json')));
         $this->app->singleton(ReportRules::class, fn (): ReportRules => new ReportRules(base_path('../../packages/domain/reports.json')));
         $this->app->singleton(ShelfRules::class, fn (): ShelfRules => new ShelfRules(base_path('../../packages/domain/shelf.json')));

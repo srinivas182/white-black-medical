@@ -33,6 +33,7 @@ use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
+use App\Http\Controllers\Centre\RoundsController;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\TalksController;
@@ -203,6 +204,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/visits/{visit}/step', [DiaryController::class, 'step'])->whereUuid('visit');
             Route::post('/visits/{visit}/cancel', [DiaryController::class, 'cancel'])->whereUuid('visit');
             Route::get('/steps', [WaysController::class, 'boardInApp']);
+            Route::get('/round', [RoundsController::class, 'pack']);
+            Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/programmes', [ProgrammesController::class, 'list']);
             Route::post('/programmes/{plan}/call', [ProgrammesController::class, 'callInApp'])->whereUuid('plan');
             Route::whereUuid(['patient', 'sample'])->prefix('/tests')->group(function (): void {

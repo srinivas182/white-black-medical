@@ -27,6 +27,7 @@
     "./lab": "./src/lab.ts",
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
+    "./people-care": "./src/people-care.ts",
     "./shelf": "./src/shelf.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

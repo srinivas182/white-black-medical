@@ -1,14 +1,14 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Smile, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench } from 'lucide-react';
+import { Baby, LockKeyhole, MapPinned, Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Smile, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DeskBar } from './offline';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'home' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'counsel' | 'births' | 'rounds' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', counsel: '/centre/counsel', births: '/centre/births', rounds: '/centre/rounds', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -34,6 +34,9 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.lab != null ? [{ key: 'tests', label: 'Tests', icon: TestTubes, area: 'setup', count: frame.lab } as const] : []),
         ...(frame.special.teeth != null ? [{ key: 'teeth', label: 'Teeth', icon: Smile, area: 'centres', count: frame.special.teeth } as const] : []),
         ...(frame.special.eyes != null ? [{ key: 'eyes', label: 'Eyes', icon: Glasses, area: 'setup', count: frame.special.eyes } as const] : []),
+        ...(frame.special.counsel != null ? [{ key: 'counsel', label: 'Private talks', icon: LockKeyhole, area: 'support', count: frame.special.counsel } as const] : []),
+        ...(frame.special.births != null ? [{ key: 'births', label: 'Mothers', icon: Baby, area: 'day', count: frame.special.births } as const] : []),
+        ...(frame.special.rounds != null ? [{ key: 'rounds', label: 'Home visits', icon: MapPinned, area: 'control', count: frame.special.rounds } as const] : []),
         ...(frame.special.therapy != null ? [{ key: 'therapy', label: 'Therapy', icon: Dumbbell, area: 'money', count: frame.special.therapy } as const] : []),
         ...(frame.overdue != null ? [{ key: 'programmes', label: 'Programmes', icon: CalendarHeart, area: 'support', count: frame.overdue } as const] : []),
         ...(frame.talks != null ? [{ key: 'talks', label: 'Ask others', icon: MessagesSquare, area: 'support', count: frame.talks } as const] : []),

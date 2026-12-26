@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
+import { Baby, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -36,6 +36,20 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'lab.setup': { icon: TestTubes, area: 'day', say: (d) => `changed the list of tests: ${d.what}` },
     'eyes.read': { icon: Glasses, area: 'centres', say: (d) => `looked at the eye tests of ${d.person}` },
     'eyes.wrote': { icon: Glasses, area: 'money', say: (d) => `wrote something about the eyes of ${d.person}` },
+    'counsel.began': { icon: LockKeyhole, area: 'support', say: (d) => `began a private file of the counsellor for ${d.person}` },
+    'counsel.talked': { icon: LockKeyhole, area: 'support', say: (d) => `wrote down a talk with ${d.person}` },
+    'counsel.read': { icon: LockKeyhole, area: 'centres', say: (d) => `opened the extra lock for ${d.person}` },
+    'counsel.safety': { icon: LockKeyhole, area: 'day', say: (d) => `saved a safety plan with ${d.person}` },
+    'counsel.shared': { icon: LockKeyhole, area: 'money', say: (d) => `shared a safety plan with the care team: ${d.person} said yes` },
+    'counsel.shared_without': { icon: LockKeyhole, area: 'control', say: (d) => `shared a safety plan of ${d.person} with the care team without a yes. The reason stands in the plan` },
+    'counsel_plan.read': { icon: LockKeyhole, area: 'centres', say: (d) => `looked for a safety plan of ${d.person}` },
+    'counsel.let_in': { icon: LockKeyhole, area: 'day', say: (d) => `let ${d.colleague} read the private file of ${d.person}` },
+    'counsel.shut_out': { icon: LockKeyhole, area: 'control', say: (d) => `closed the private file of ${d.person} for ${d.colleague}` },
+    'counsel.handed_over': { icon: LockKeyhole, area: 'day', say: (d) => `handed the private file of ${d.person} over to ${d.colleague}` },
+    'counsel.ended': { icon: LockKeyhole, area: 'control', say: (d) => `closed the private file of ${d.person}` },
+    'birth.read': { icon: Baby, area: 'centres', say: (d) => `looked at the birth page of ${d.person}` },
+    'birth.wrote': { icon: Baby, area: 'money', say: (d) => `wrote something on the birth page of ${d.person}` },
+    'rounds.wrote': { icon: MapPinned, area: 'money', say: (d) => `wrote something about a visit at the home of ${d.person}` },
     'therapy.read': { icon: Dumbbell, area: 'centres', say: (d) => `looked at the therapy of ${d.person}` },
     'therapy.wrote': { icon: Dumbbell, area: 'money', say: (d) => `wrote something about the therapy of ${d.person}` },
     'plan.started': { icon: CalendarHeart, area: 'support', say: (d) => `put ${d.person} on a care programme` },

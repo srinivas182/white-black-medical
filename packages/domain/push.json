@@ -32,6 +32,7 @@
     "note_asked": { "group": "work-now", "open": "/", "also": true },
     "incident_serious": { "group": "work-now", "open": "/safety", "also": true },
     "safety_notice": { "group": "work-now", "open": "/safety", "also": true },
+    "round_now": { "group": "work-now", "open": "/", "also": true },
     "talk_team": { "group": "work", "open": "/talks" },
     "talk_answer": { "group": "work", "open": "/talks" },
     "machine_due": { "group": "work", "open": "/machines" },
