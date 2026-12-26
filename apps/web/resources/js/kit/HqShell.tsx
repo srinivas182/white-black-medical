@@ -1,14 +1,14 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Building2, DoorOpen, GraduationCap, Hammer, Inbox, Languages, LifeBuoy, LockKeyhole, MessageSquareText, Package, Plus, ReceiptText, Rocket, Settings, ShieldCheck, Sprout, Store, TrendingUp, Truck } from 'lucide-react';
+import { Building2, DoorOpen, GraduationCap, Hammer, PackageCheck, Inbox, Languages, LifeBuoy, LockKeyhole, MessageSquareText, Package, Plus, ReceiptText, Rocket, Settings, ShieldCheck, Sprout, Store, TrendingUp, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Notice } from './ui';
 
 export interface HqFrame { me: { name: string; role: string }; mayOpen: boolean; openLaunch: number; openTraining: number; openFixes: number; mayWords: boolean; openStarts: number; maySeeRequests: boolean; maySet: boolean; maySeeInvoices: boolean; mayStore: boolean; mayHelp: boolean; openHelp: number; openRequests: number; openStore: number; maySafety: boolean; openSafety: number; mayProtect: boolean; openProtect: number; mayMove: boolean; openLate: number; mayUpdate: boolean; openUpdates: number; mayTrends: boolean }
-type Key = 'training' | 'fixes' | 'launch' | 'starts' | 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'late' | 'updates' | 'trends' | 'safety' | 'protection' | 'messages' | 'settings' | 'words';
-const paths: Record<Key, string> = { training: '/hq/training', fixes: '/hq/fixes', launch: '/hq/launch', starts: '/hq/starts', help: '/hq/help', words: '/hq/words', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', late: '/hq/late', updates: '/hq/updates', trends: '/hq/trends', safety: '/hq/safety', protection: '/hq/protection', messages: '/hq/messages', settings: '/hq/settings' };
+type Key = 'first' | 'training' | 'fixes' | 'launch' | 'starts' | 'help' | 'requests' | 'list' | 'new' | 'packages' | 'invoices' | 'store' | 'late' | 'updates' | 'trends' | 'safety' | 'protection' | 'messages' | 'settings' | 'words';
+const paths: Record<Key, string> = { first: '/hq/first-orders', training: '/hq/training', fixes: '/hq/fixes', launch: '/hq/launch', starts: '/hq/starts', help: '/hq/help', words: '/hq/words', requests: '/hq/requests', list: '/hq', new: '/hq?new=1', packages: '/hq/packages', invoices: '/hq/invoices', store: '/hq/store', late: '/hq/late', updates: '/hq/updates', trends: '/hq/trends', safety: '/hq/safety', protection: '/hq/protection', messages: '/hq/messages', settings: '/hq/settings' };
 
 /** The frame of HQ. A page can handle a menu step itself with go. */
 export function HqShell({ at, title, frame, go, children }: { at: Key; title: string; frame: HqFrame; go?: (key: Key) => boolean; children: ReactNode }) {
@@ -22,6 +22,7 @@ export function HqShell({ at, title, frame, go, children }: { at: Key; title: st
         ...(frame.maySeeInvoices ? [{ key: 'invoices', label: 'Invoices', icon: ReceiptText, area: 'money' } as const, { key: 'packages', label: 'Packages', icon: Package, area: 'day' } as const] : []),
         ...(frame.mayHelp ? [{ key: 'help', label: 'Help', icon: LifeBuoy, area: 'support', count: frame.openHelp } as const, { key: 'fixes', label: 'Fixes', icon: Hammer, area: 'money', count: frame.openFixes } as const] : []),
         ...(frame.mayStore ? [{ key: 'store', label: 'Store', icon: Store, area: 'store', count: frame.openStore } as const] : []),
+        ...(frame.mayStore || frame.mayMove ? [{ key: 'first', label: 'First orders', icon: PackageCheck, area: 'money' } as const] : []),
         ...(frame.mayMove ? [{ key: 'late', label: 'Late orders', icon: Truck, area: 'day', count: frame.openLate } as const] : []),
         ...(frame.mayTrends ? [{ key: 'trends', label: 'Trends', icon: TrendingUp, area: 'support' } as const] : []),
         ...(frame.maySafety ? [{ key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.openSafety } as const] : []),

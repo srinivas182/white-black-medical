@@ -52,7 +52,7 @@ final readonly class DemoDelivery
             $ended = now()->subDays($ago);
             $delivery->items()->update(['given' => 1]);
             $delivery->update(['stage' => 'done', 'ended_at' => $ended, 'heard_at' => $ended, 'left_at' => $ended->copy()->subHour(), 'packed_at' => $ended->copy()->subHours(3), 'proof' => $i % 6 === 0 ? 'centre' : 'code', 'receiver' => 'Nomsa Dlamini', 'code' => null, 'trips' => $i % 5 === 1 ? 2 : 1, 'why' => $i % 5 === 1 ? ['nobody', 'nobody', 'address', 'refused'][intdiv($i, 5)] : null]);
-            $order->forceFill(['stage' => 'received', 'received_at' => $ended, 'sent_at' => $ended->copy()->subHour(), 'created_at' => $ended->copy()->subDays(2), 'pay_state' => 'paid', 'deliver_by' => $ended->toDateString()])->save();
+            $order->forceFill(['stage' => 'received', 'received_at' => $ended, 'sent_at' => $ended->copy()->subHour(), 'created_at' => $ended->copy()->subDays(2), 'pay_state' => 'paid', 'deliver_by' => $ended->copy()->setTimezone('Africa/Johannesburg')->toDateString()])->save();
         }
 
         // Machines first: one planned for today, one without a day.

@@ -16,8 +16,10 @@ use App\Packages\Invoices;
 use App\Packages\Overdue;
 use App\Packages\PackageReport;
 use App\Packages\Subscription;
+use App\Packages\VendorInvoices;
 use App\Prices\Money;
 use App\Refusal;
+use App\Shop\Vendor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as File;
@@ -39,7 +41,7 @@ final class InvoicesController extends HqController
         return Inertia::render('hq/Invoices', [...$this->frame($request), ...$report->invoices($this->country(), $open), 'onlyOpen' => $open, 'mayCheck' => $money->on()]);
     }
 
-    public function make(Request $request, Invoices $invoices): RedirectResponse
+    public function make(Request $request, Invoices $invoices, VendorInvoices $shops): RedirectResponse
     {
         $this->allow($request, HqAbility::HandleInvoices);
         $made = 0;
@@ -48,6 +50,14 @@ final class InvoicesController extends HqController
         foreach (Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->lazyById(200) as $centre) {
             try {
                 $invoices->make($centre) === null ?: $made++;
+            } catch (Refusal $refusal) {
+                $words = $refusal->getMessage();
+            }
+        }
+
+        foreach (Vendor::query()->where('stage', 'active')->lazyById(200) as $vendor) {
+            try {
+                $shops->make($vendor) === null ?: $made++;
             } catch (Refusal $refusal) {
                 $words = $refusal->getMessage();
             }
@@ -106,7 +116,7 @@ final class InvoicesController extends HqController
 
         DB::transaction(fn () => $invoices->pay(Invoice::query()->findOrFail($invoice), $cents, $data['day'], $data['note'] ?? null, $data['key'], $this->country(), $this->me($request), $request->boolean('more')));
 
-        return to_route('hq.invoice', $invoice)->with('message', $this->done('The payment is written down', 'The centre sees it too.'));
+        return to_route('hq.invoice', $invoice)->with('message', $this->done('The payment is written down', 'The other side sees it too.'));
     }
 
     public function giveBack(Request $request, string $invoice, Invoices $invoices): RedirectResponse
@@ -122,7 +132,7 @@ final class InvoicesController extends HqController
 
         DB::transaction(fn () => $invoices->giveBack(Invoice::query()->findOrFail($invoice), $cents, $data['day'], $data['key'], $this->country(), $this->me($request)));
 
-        return to_route('hq.invoice', $invoice)->with('message', $this->done('Written down', 'The centre sees it too.'));
+        return to_route('hq.invoice', $invoice)->with('message', $this->done('Written down', 'The other side sees it too.'));
     }
 
     public function check(Request $request, HqMoney $money): Response
@@ -160,16 +170,33 @@ final class InvoicesController extends HqController
         return to_route('hq.invoice', $invoice)->with('message', $this->done('The invoice is taken back', "Credit note {$note->number} stands next to it."));
     }
 
+    public function vendor(Request $request, string $vendor, PackageReport $report): Response
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $found = Vendor::query()->whereIn('stage', ['active', 'paused'])->findOrFail($vendor);
+
+        return Inertia::render('hq/VendorPackage', [...$this->frame($request), 'vendor' => ['id' => $found->id, 'name' => $found->name, 'town' => $found->town, 'stage' => $found->stage], ...$report->ofVendor($found), 'months' => $this->months()]);
+    }
+
+    /** From which month a vendor pays. */
+    public function vendorTerms(Request $request, string $vendor, VendorInvoices $shops): RedirectResponse
+    {
+        $this->allow($request, HqAbility::HandleInvoices);
+        $from = $request->validate(['from' => ['nullable', 'date_format:Y-m-d', 'regex:/-01$/']], ['from.*' => 'Choose a month.'])['from'] ?? null;
+        $shops->terms(Vendor::query()->whereIn('stage', ['active', 'paused'])->findOrFail($vendor), $from, $this->me($request));
+
+        return to_route('hq.invoices.vendor', $vendor)->with('message', $this->done('Saved', $from !== null ? 'The first invoice comes at the start of that month.' : 'This vendor gets no invoices.'));
+    }
+
     public function centre(Request $request, string $centre, PackageReport $report): Response
     {
         $this->allow($request, HqAbility::HandleInvoices);
         $found = Centre::query()->findOrFail($centre);
-        $first = $this->country()->today()->startOfMonth();
 
         return Inertia::render('hq/Centre', [
             ...$this->frame($request), 'centre' => ['id' => $found->id, 'name' => $found->name, 'opened' => $found->created_at->format('j M Y')], ...$report->ofCentre($found, null),
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title']], $this->roles->packages()),
-            'months' => array_map(fn (int $i): array => ['day' => $first->copy()->addMonths($i)->toDateString(), 'title' => $first->copy()->addMonths($i)->format('F Y')], range(0, 12)), 'maySell' => $this->me($request)->may(HqAbility::SetPackages),
+            'months' => $this->months(), 'maySell' => $this->me($request)->may(HqAbility::SetPackages),
         ]);
     }
 
@@ -193,6 +220,14 @@ final class InvoicesController extends HqController
         DB::transaction(fn () => $subscription->changePackage($found, $package, $this->me($request)));
 
         return to_route('hq.centre', $found->id)->with('message', $this->done('The package is changed', 'It counts at once. The next invoice uses the new price.'));
+    }
+
+    /** @return list<array{day: string, title: string}> */
+    private function months(): array
+    {
+        $first = $this->country()->today()->startOfMonth();
+
+        return array_map(fn (int $i): array => ['day' => $first->copy()->addMonths($i)->toDateString(), 'title' => $first->copy()->addMonths($i)->format('F Y')], range(0, 12));
     }
 
     private function reason(Request $request): string

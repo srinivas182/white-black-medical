@@ -19,14 +19,16 @@ final readonly class PriceBook
     /** A centre that pays already hears of a new price this many days before. */
     public const int NOTICE_DAYS = 30;
 
-    public function __construct(private RoleBook $book, private ActivityLog $log) {}
+    public function __construct(private RoleBook $book, private ActivityLog $log, private VendorPlan $plan) {}
 
     /** @return array{cents: int, standard: bool} Standard: the price from packages/domain, which HQ has not changed. */
     public function price(string $item, string $day): array
     {
         $set = DB::table('hq_prices')->where('item', $item)->where('from_day', '<=', $day)->orderByDesc('from_day')->orderByDesc('id')->value('price_cents');
         [$kind, $key] = explode(':', $item, 2);
-        $standard = $kind === 'package' ? $this->book->package($key)['price'] : ($this->book->module($key)['price'] ?? 0);
+        $standard = match ($kind) {
+            'package' => $this->book->package($key)['price'], 'vendor' => $this->plan->items[$key]['price'], default => $this->book->module($key)['price'] ?? 0
+        };
 
         return $set === null ? ['cents' => $standard, 'standard' => true] : ['cents' => (int) $set, 'standard' => false];
     }
@@ -46,7 +48,7 @@ final readonly class PriceBook
         $earliest = $this->earliest($item, $today);
 
         if ($from < $earliest->toDateString()) {
-            throw new Refusal("Choose {$earliest->format('j M Y')} or later, so centres hear of it in time.");
+            throw new Refusal("Choose {$earliest->format('j M Y')} or later, so everybody who pays hears of it in time.");
         }
 
         DB::table('hq_prices')->insert(['item' => $item, 'price_cents' => $cents, 'from_day' => $from, 'set_by' => $by->name, 'created_at' => now()]);
@@ -56,7 +58,7 @@ final readonly class PriceBook
     /** The first change of a standard price may start today, as long as nobody pays yet. After that centres get notice. */
     public function earliest(string $item, Carbon $today): Carbon
     {
-        $nobodyPays = ! DB::table('centre_accounts')->where('billed_from', '<=', $today->toDateString())->exists();
+        $nobodyPays = ! DB::table(str_starts_with($item, 'vendor:') ? 'vendor_terms' : 'centre_accounts')->where('billed_from', '<=', $today->toDateString())->exists();
 
         return $nobodyPays && $this->price($item, $today->toDateString())['standard'] ? $today : $today->copy()->addDays(self::NOTICE_DAYS);
     }
@@ -96,7 +98,9 @@ final readonly class PriceBook
     {
         [$kind, $key] = explode(':', $item, 2);
 
-        return $kind === 'package' ? $this->book->packageTitle($key) : ($this->book->module($key)['title'] ?? $key);
+        return match ($kind) {
+            'package' => $this->book->packageTitle($key), 'vendor' => $this->plan->items[$key]['title'] ?? $key, default => $this->book->module($key)['title'] ?? $key
+        };
     }
 
     private function checkItem(string $item): void
@@ -104,7 +108,7 @@ final readonly class PriceBook
         [$kind, $key] = [...explode(':', $item, 2), ''];
 
         match ($kind) {
-            'package' => $this->book->package($key), 'module' => $this->checkModule($key), default => throw new Refusal('This cannot be sold.')
+            'package' => $this->book->package($key), 'module' => $this->checkModule($key), 'vendor' => isset($this->plan->items[$key]) || throw new Refusal('This cannot be sold.'), default => throw new Refusal('This cannot be sold.')
         };
     }
 }

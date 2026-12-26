@@ -10,6 +10,7 @@ interface Price { cents: number; standard: boolean; next: { cents: number; from:
 interface Props extends HqFrame {
     maySell: boolean;
     packages: { key: string; title: string; per: string; price: Price; modules: string[]; centres: number }[];
+    vendors: { key: string; title: string; what: string; per: string; price: Price }[]; shops: number;
     modules: { key: string; title: string; what: string; built: boolean; always: boolean; price: Price | null; centres: number }[];
 }
 const icons: Record<string, LucideIcon> = { 'solo-gp': Stethoscope, centre: Building2, diagnostics: FlaskConical, hospital: Hospital };
@@ -22,15 +23,15 @@ function PriceForm({ price, onDone }: { price: Price; onDone: () => void }) {
         <form noValidate onSubmit={(e) => { e.preventDefault(); form.post('/hq/packages/prices', { preserveScroll: true, onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') onDone(); } }); }} className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5">
             <Field label="Price per month" unit="rand, VAT inside" htmlFor={`p-${price.item}`} error={form.errors.price}><input id={`p-${price.item}`} inputMode="decimal" autoComplete="off" value={form.data.price} onChange={(e) => form.setData('price', e.target.value)} /></Field>
             <Field label="From" htmlFor={`f-${price.item}`} error={form.errors.from}><input id={`f-${price.item}`} type="date" min={least} value={form.data.from} onChange={(e) => form.setData('from', e.target.value)} /></Field>
-            <p className="text-mute">Centres that pay already hear of a new price 30 days before.</p>
+            <p className="text-mute">Who pays already hears of a new price 30 days before.</p>
             <div className="flex flex-wrap gap-2.5 *:flex-auto"><Button quiet onClick={onDone}>Back</Button><Button type="submit" icon={Check} disabled={form.processing}>Save the price</Button></div>
         </form>
     );
 }
 
-export default function Packages({ packages, modules, maySell, ...frame }: Props) {
+export default function Packages({ packages, modules, vendors, shops, maySell, ...frame }: Props) {
     const [editing, setEditing] = useState<string | null>(null);
-    const examples = [...packages.map((p) => p.price), ...modules.flatMap((m) => (m.price ? [m.price] : []))].filter((p) => p.standard).length;
+    const examples = [...packages.map((p) => p.price), ...vendors.map((v) => v.price), ...modules.flatMap((m) => (m.price ? [m.price] : []))].filter((p) => p.standard).length;
     const show = (price: Price, unit: string, name: string) => (
         <>
             <p className="flex flex-wrap items-baseline gap-2"><b className="num text-3xl">{money(price.cents)}</b><span>per {unit} and month</span>{price.standard && <Pill area="day">Standard price</Pill>}</p>
@@ -60,6 +61,9 @@ export default function Packages({ packages, modules, maySell, ...frame }: Props
                     </Card>
                 ))}
             </div>
+            <h2 className="mt-6 mb-1 text-2xl">For vendors</h2>
+            <p className="mb-3 text-mute">{shops} {shops === 1 ? 'shop is' : 'shops are'} open. We take nothing from what they sell.</p>
+            <div className="grid items-start gap-4 sm:grid-cols-2">{vendors.map((v) => <Card key={v.key} area="store" title={v.title} note={v.what}>{show(v.price, v.per, v.title)}</Card>)}</div>
             <h2 className="mt-6 mb-3 text-2xl">Add-ons</h2>
             <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {modules.filter((m) => m.price).map((m) => <Card key={m.key} title={m.title} note={m.what}>{show(m.price!, 'centre', m.title)}</Card>)}

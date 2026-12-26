@@ -42,6 +42,7 @@ export default function Vendor({ vendor: v, ...frame }: HqFrame & { vendor: Full
         <HqShell at="store" title={`Vendor ${v.number}`} frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{v.name}</h2><p className="mt-2"><VendorPill stage={v.stage} /></p>{v.reason && <p className="mt-2">{v.reason}</p>}</div>
+                {frame.maySeeInvoices && (v.stage === 'active' || v.stage === 'paused') && <Button quiet className="max-sm:w-full" onClick={() => router.visit(`/hq/invoices/vendors/${v.id}`)}>Package and invoices</Button>}
                 <Button quiet className="max-sm:w-full" onClick={() => router.visit('/hq/store')}>Whole store</Button>
             </section>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
