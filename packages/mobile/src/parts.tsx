@@ -30,11 +30,11 @@ export function IconBox({ icon: Icon, area, size = 44 }: { icon: LucideIcon; are
     return <LinearGradient colors={[c.light, c.base]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[box.icon, { width: size, height: size }]}><Icon size={size * 0.52} color="#fff" /></LinearGradient>;
 }
 
-export function Button({ label, onPress, icon: Icon, quiet, busy, area }: { label: string; onPress: () => void; icon?: LucideIcon; quiet?: boolean; busy?: boolean; area?: Area }) {
+export function Button({ label, about, onPress, icon: Icon, quiet, busy, area }: { label: string; /** Only read aloud, when many buttons have the same word. */ about?: string; onPress: () => void; icon?: LucideIcon; quiet?: boolean; busy?: boolean; area?: Area }) {
     const c = useArea(area);
     const colour = quiet ? ink.text : '#fff';
     return (
-        <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!busy, busy: !!busy }} disabled={busy} onPress={onPress} style={({ pressed }) => [box.button, quiet ? box.quiet : { backgroundColor: c.base }, (pressed || busy) && { opacity: 0.6 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={about ? `${label}: ${about}` : label} accessibilityState={{ disabled: !!busy, busy: !!busy }} disabled={busy} onPress={onPress} style={({ pressed }) => [box.button, quiet ? box.quiet : { backgroundColor: c.base }, (pressed || busy) && { opacity: 0.6 }]}>
             {Icon && <Icon size={21} color={colour} />}
             <T look="head" style={{ color: colour, fontSize: 18, flexShrink: 1, textAlign: 'center' }}>{busy ? 'One moment' : label}</T>
         </Pressable>

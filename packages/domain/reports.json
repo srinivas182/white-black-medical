@@ -40,6 +40,7 @@
     { "key": "missedShare", "title": "Share that did not come", "about": "Of all visits that were finished or missed, how many were missed. To the nearest 5 percent.", "unit": "percent", "needs": "SeeReports", "area": "store", "splits": ["week", "month", "weekday", "hour", "how"] },
     { "key": "wait", "title": "Waiting time", "about": "Minutes from the arrival until the patient was called in, on average.", "unit": "minutes", "needs": "SeeReports", "area": "day", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "person"] },
     { "key": "inside", "title": "Time in the room", "about": "Minutes from being called in until the visit was finished, on average.", "unit": "minutes", "needs": "SeeReports", "area": "control", "splits": ["day", "week", "month", "weekday", "hour", "how", "service", "person"] },
+    { "key": "inTime", "title": "Care in time", "about": "Of the steps of care programmes whose time was over, how many were done in time. To the nearest 5 percent.", "unit": "percent", "needs": "SeeReports", "of": "programmes", "area": "money", "splits": ["month"] },
     { "key": "billed", "title": "Billed", "about": "What was asked for, with VAT. Cancelled bills are taken out on the day they were cancelled.", "unit": "money", "needs": "SeeIncome", "area": "money", "splits": ["day", "week", "month", "weekday", "service", "age", "sex", "payer", "person"] },
     { "key": "received", "title": "Received", "about": "Money that came in, on the day it came. Money given back is taken out.", "unit": "money", "needs": "SeeIncome", "area": "money", "splits": ["day", "week", "month", "weekday", "way", "payer", "person"] },
     { "key": "messages", "title": "Messages", "about": "Messages that left the centre, to patients and to the team. Tests count too.", "unit": "things", "needs": "SeeMessages", "area": "support", "splits": ["day", "week", "month", "weekday", "state"] },
@@ -56,6 +57,7 @@
     { "key": "new", "title": "Do new patients find us?", "measure": "new", "split": "month", "period": "year" },
     { "key": "income", "title": "What comes in?", "measure": "received", "split": "month", "period": "year" },
     { "key": "ways", "title": "How is it paid?", "measure": "received", "split": "way", "period": "quarter" },
+    { "key": "inTime", "title": "Do patients get care in time?", "measure": "inTime", "split": "month", "period": "year" },
     { "key": "messages", "title": "Do messages arrive?", "measure": "messages", "split": "state", "period": "month" },
     { "key": "thrown", "title": "Do we throw much away?", "measure": "thrown", "split": "month", "period": "year" },
     { "key": "stops", "title": "How often do machines stop?", "measure": "stops", "split": "month", "period": "year" }

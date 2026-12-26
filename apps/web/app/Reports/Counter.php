@@ -89,6 +89,8 @@ final class Counter
             'messages' => [$this->only(CentreMessage::query()->toBase()->from('messages as t'), 't.created_at', $from, $to), "(t.created_at at time zone current_setting('app.zone'))", 'null', 'count(*)', '0'],
             'thrown' => [$this->only(ShelfMove::query()->toBase()->from('shelf_moves as t')->where('t.kind', 'waste'), 't.created_at', $from, $to), "(t.created_at at time zone current_setting('app.zone'))", 'null', 'count(*)', '0'],
             'stops' => [$this->only(MachineLine::query()->toBase()->from('machine_lines as t')->where('t.kind', 'out'), 't.created_at', $from, $to), "(t.created_at at time zone current_setting('app.zone'))", 'null', 'count(*)', '0'],
+            // Steps that a person left out or that never began are not counted. What is still open is not in time.
+            'inTime' => [DB::table('care_plan_steps as s')->whereBetween('s.late_on', $days)->where('s.late_on', '<', $country->today()->toDateString())->whereIn('s.state', ['open', 'done'])->whereRaw('s.late_on >= s.created_at::date'), 's.late_on', 's.patient_id', 'count(*)', 'count(*) filter (where s.done_on <= s.late_on)'],
             default => $this->visits($q->measure, $from, $to),
         };
         $joins = in_array($q->split, ['sex', 'payer'], true) || isset($q->filters['sex']) || isset($q->filters['payer']);

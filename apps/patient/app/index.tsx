@@ -2,7 +2,7 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Baby, CalendarCheck, CalendarDays, CalendarPlus, FileText, Pencil, Plus, Users } from '@bwm/mobile/icons';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, FileText, Pencil, Plus, Users } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -37,6 +37,8 @@ export default function Home() {
                             <Pencil size={20} color={areas[relations[p.relation].area].base} />
                         </Pressable>
                     ))}
+                    {people.length > 0 && <Button quiet icon={CalendarHeart} label="What comes next" onPress={() => router.navigate('/next')} />}
+                    <Button quiet icon={HandHeart} label="Help at home" onPress={() => router.navigate('/home-care')} />
                     {people.length > 0 && <Button quiet icon={Plus} label="Add a person" onPress={() => router.navigate('/add')} />}
                 </>
             )}

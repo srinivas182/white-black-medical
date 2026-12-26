@@ -14,11 +14,13 @@ use App\Care\WarningLevels;
 use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
+use App\HomeCare\HomeCare;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
 use App\Look\Looks;
 use App\Machines\MachineRules;
+use App\Messages\Messenger;
 use App\Messages\PrivateWords;
 use App\Messages\Templates;
 use App\NoteHelp\HelpRules;
@@ -26,6 +28,7 @@ use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
+use App\Programmes\ProgrammeRules;
 use App\Reports\ReportRules;
 use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
@@ -80,6 +83,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
+        $this->app->singleton(ProgrammeRules::class, fn (): ProgrammeRules => new ProgrammeRules(base_path('../../packages/domain/programmes.json')));
+        $this->app->bind(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));
         $this->app->singleton(ReportRules::class, fn (): ReportRules => new ReportRules(base_path('../../packages/domain/reports.json')));
         $this->app->singleton(ShelfRules::class, fn (): ShelfRules => new ShelfRules(base_path('../../packages/domain/shelf.json')));
         $this->app->singleton(WayRules::class, fn (): WayRules => new WayRules(base_path('../../packages/domain/way.json')));
@@ -109,6 +114,7 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('shop-photos', fn (Request $request): Limit => Limit::perHour(300)->by('shop-photos:'.$request->user()?->getAuthIdentifier()));
         // A pharmacy without an account: by address, and each code has its own limit too, see PharmacyDoor.
         RateLimiter::for('pharmacy', fn (Request $request): Limit => Limit::perMinute(app()->isProduction() ? 30 : 1000)->by('pharmacy:'.$request->ip()));
+        RateLimiter::for('home', fn (Request $request): Limit => Limit::perHour(20)->by('home:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('share', fn (Request $request): Limit => Limit::perHour(30)->by('share:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('help', fn (Request $request): Limit => Limit::perHour(40)->by('help:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('note-help', fn (Request $request): Limit => Limit::perHour(60)->by('note-help:'.$request->user()?->getAuthIdentifier()));

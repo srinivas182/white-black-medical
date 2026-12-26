@@ -27,6 +27,7 @@ use App\Connections\CentreConnection;
 use App\Country\Country;
 use App\Demo\DemoAhead;
 use App\Demo\DemoNotes;
+use App\Demo\DemoProgrammes;
 use App\Demo\DemoReports;
 use App\Demo\DemoScripts;
 use App\Demo\DemoShelf;
@@ -55,7 +56,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--talks : With questions between doctors} {--reports : With many patients and visits of the last 14 months} {--shelf : With an own shelf and dispensary} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--talks : With questions between doctors} {--reports : With many patients and visits of the last 14 months} {--programmes : With patients on care programmes} {--family= : With programmes, and a mother with this phone number who sees the one of her baby} {--shelf : With an own shelf and dispensary} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -153,6 +154,7 @@ final class MakeDemoCentre extends Command
         $this->option('talks') && app(DemoTalks::class)->fill($owner, $centre);
         $this->option('scripts') && app(DemoScripts::class)->fill($centre, $owner, $country);
         $this->option('reports') && app(DemoReports::class)->fill($centre, $owner, $country);
+        ($this->option('programmes') || is_string($this->option('family'))) && app(DemoProgrammes::class)->fill($centre, $owner, $country, (string) $this->option('family'));
         $this->option('shelf') && app(DemoShelf::class)->fill($centre, $owner, $country);
     }
 

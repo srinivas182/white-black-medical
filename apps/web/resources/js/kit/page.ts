@@ -18,6 +18,7 @@ export interface CentreFrame {
     /** Questions of colleagues, and answers to mine. Null: not here. */ talks: number | null;
     /** What waits on the own shelf. Null: not here. */ shelf: number | null;
     /** Machines that need somebody. Null: not here. */ machines: number | null;
+    /** Patients of a care programme who are late. Null: not here. */ overdue: number | null;
     /** Patients in the online waiting room. */ online: number;
     /** Patients who want the rest of a package back. Null: no packages here. */ owed: number | null;
 }

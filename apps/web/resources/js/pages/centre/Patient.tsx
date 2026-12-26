@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, BookHeart, CalendarPlus, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone } from 'lucide-react';
+import { ArrowLeft, BookHeart, CalendarHeart, CalendarPlus, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -43,6 +43,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             <Button quiet icon={MessageSquareWarning} onClick={() => router.visit(`/centre/safety/report?patient=${p.id}`)}>Something went wrong</Button>
                             {frame.can.care && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/patients/${p.id}/care`)}>Vitals and treatment</Button>}
                             {frame.can.care && !p.unchecked && <Button quiet icon={BookHeart} onClick={() => router.visit(`/centre/patients/${p.id}/passport`)}>Health passport</Button>}
+                            {frame.can.care && frame.new.includes('programmes') && <Button quiet icon={CalendarHeart} onClick={() => router.visit(`/centre/programmes/new/${p.id}`)}>Care programmes</Button>}
                             {frame.can.queue && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}
                             {frame.can.book && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
                         </div>

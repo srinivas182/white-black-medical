@@ -18,6 +18,8 @@ use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
 use App\Patients\Patient;
 use App\Prices\ServicePrice;
+use App\Programmes\ProgrammeBook;
+use App\Programmes\ProgrammeReport;
 use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
 use App\Shelf\ShelfBook;
@@ -61,6 +63,8 @@ final readonly class CentreHome
             'shelf' => $me->may(Ability::SeeShelf) && $this->updates->has(ShelfBook::UPDATE, $centre) ? app(ShelfReport::class)->waiting($centre, $me) : null,
             // Machines that need somebody. Null: not here.
             'machines' => $me->may(Ability::SeeMachines) && $this->updates->has(MachineBook::UPDATE, $centre) ? app(MachineReport::class)->waiting($centre, $me) : null,
+            // Patients of a care programme who are late. Null: not here.
+            'overdue' => $me->may(Ability::GiveCare) && $this->updates->has(ProgrammeBook::UPDATE, $centre) ? app(ProgrammeReport::class)->waiting($centre) : null,
             // Patients in the online waiting room.
             'online' => $me->may(Ability::SeeOnline) ? $this->online->waiting() : 0,
         ];
