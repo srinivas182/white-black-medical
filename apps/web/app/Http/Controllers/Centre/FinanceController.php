@@ -12,6 +12,7 @@ use App\Finance\CentreCost;
 use App\Finance\Costs;
 use App\Finance\FinanceReport;
 use App\Finance\FinanceRules;
+use App\Finance\MoneyCheck;
 use App\Finance\Months;
 use App\Http\Controllers\Vendor\DeliveriesController;
 use App\Look\Looks;
@@ -112,6 +113,14 @@ final class FinanceController extends CentreController
         return $this->toCosts($cost)->with('message', $this->done('Put in the costs', "{$cost->about['name']} counts in ".Months::title(Months::of($cost->day)).'.'));
     }
 
+    public function returnCost(Request $request, Costs $costs): RedirectResponse
+    {
+        $this->open($request);
+        $cost = $costs->fromReturn($this->named($request, 'return'), $this->centre($request), $this->me($request));
+
+        return $this->toCosts($cost)->with('message', $this->done('Put in the costs', 'The costs are lower by this amount.'));
+    }
+
     public function stopRepeat(Request $request, Costs $costs): RedirectResponse
     {
         $this->open($request);
@@ -120,11 +129,15 @@ final class FinanceController extends CentreController
         return back()->with('message', $this->done('It does not come back', 'What is written down already stays.'));
     }
 
-    public function monthPage(Request $request, Months $months): Response
+    public function monthPage(Request $request, Months $months, MoneyCheck $check): Response
     {
         $this->open($request);
+        $month = $this->month($request, true);
+        $page = $months->page($month, $this->centre($request), $this->me($request));
+        $n = $page['ended'] && $page['closed'] === null && $check->on($this->centre($request)) ? $check->open($month, $this->centre($request)) : 0;
+        $n === 0 || $page['checks'][] = ['title' => $n === 1 ? 'One thing of the money check is open' : "{$n} things of the money check are open", 'text' => 'You can close. But look first: after closing, a correction goes into the next month.', 'must' => false, 'path' => "/centre/finance/check?month={$month}"];
 
-        return Inertia::render('centre/FinanceMonth', [...$this->frame($request), 'page' => $months->page($this->month($request, true), $this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/FinanceMonth', [...$this->frame($request), 'page' => $page]);
     }
 
     public function closeMonth(Request $request, Months $months): RedirectResponse

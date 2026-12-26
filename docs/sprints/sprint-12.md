@@ -6,8 +6,8 @@ Started 26 December 2026. Five parts, each its own pull request. **There is no p
 |---|---|---|
 | 1 | Languages for patients, checked by native speakers. Screen reader and keyboard | **Done on our side. isiZulu is a first try that nobody has checked** |
 | 2 | Fixes for the clinic, what went wrong and what we learned, infection watch (role 19) | **Done. Closed until a quality lead has read the words** |
-| 3 | Money tests: bank and cash match, refunds, returns, vendors (role 8) | Next |
-| 4 | Security and load test, putting a backup back (role 9) | |
+| 3 | Money tests: bank and cash match, refunds, returns, vendors (role 8) | **Done with made-up money. Ten real days are missing, there is no pilot centre** |
+| 4 | Security and load test, putting a backup back (role 9) | Next |
 | 5 | Pathologist: sign with words, urgent result confirmed, normal ones in groups (role 32) | |
 
 ## Choices in part 1
@@ -114,3 +114,66 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | WHO [observation form](https://depts.washington.edu/edgh/app-ipc/web/project-resources/SSI/hh_observation_form.pdf) | Moments and actions on paper | Same idea, the sum is made by itself |
 
 **Our score, own judgement, minimum 9:** from a report to a change that is checked 9, lessons without names 9, rounds 9, privacy of infections 9, reminder to report 9, look 9. **Below our minimum:** outbreak work (contacts, rooms, laboratory) **2**, care app **0**, photos **0**, used by a quality lead **0**.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where the check stands | A page under Finance for the centre, a page under Invoices for HQ | A report by e-mail: then nobody has the next step at hand |
+| What a line needs | An amount, a person, a day and a next step | Only a red number |
+| When a line goes away | When it is solved, or when **somebody else** wrote down what was found. The amount never changes | A button "all good" |
+| Who may write that | Everybody with Finance, but not the person who wrote the money down. A practice of one person may do it alone | The owner only |
+| When a payment is missing at the bank | 7 days after it, and only for days that a file of the bank covers (our choice) | At once: then half of the list is wrong |
+| Money that was paid by card and goes back in cash | Possible with a reason, and somebody else looks at it | Forbidden: then nobody writes it down |
+| A bill of a vendor that is paid in parts | The rest stays open. Never more than the bill | Only whole bills, as before |
+| Several bills, one transfer | All open bills of one vendor, less what went back, are suggested together. A person taps | Match it without a person |
+| Paid twice? | Same amount, same name, within 10 days. We ask, we do not claim | Block it: we do not see the bank before it is paid |
+| A drawer with less than its cash for change | The safe goes down by that amount, because it is filled up from there. **This changes an earlier rule of ours** | As before: count it as zero, and the safe is wrong |
+| Money that HQ gets twice | Written down with a tick, then "give back" | Refused, as before: then the money stood nowhere |
+
+## Part 3 in short
+**Money check of a centre:** green or not, seven parts (drawers, safe, payments at the bank, lines of the bank, money given back, vendors and costs, the sums), how much of the money was seen, days with exact cash one after the other, a list to print and a file for the accountant without names of patients.
+**Money check of HQ:** centres without an invoice, money to give back, written down twice, late with its age, numbers without holes, and a table per month for the tax report. HQ earns only with packages and add-ons.
+**A made-up month with known answers** runs as a test: 10 days of cash and cards, a fee, a deposit, a medical aid, rent, an order with torn goods. It has to be green to the cent. Then **ten mistakes** are put in, and each has to be found with its amount and person.
+
+## Mistakes that we found in our own program
+| Mistake | What could happen | Now |
+|---|---|---|
+| Money given back in cash **and** online for the same bill | The patient gets it twice | Never more than the centre holds, over all ways |
+| The centre paid between asking and the yes of the vendor | "Taken off what is to pay", and the money of the centre was gone | The vendor has to give it back |
+| Goods went back after the order was a cost | Costs and VAT too high | One tap makes a cost with a minus |
+| Goods came off before paying | The cost was the full price, and no line of the bank fitted | The cost is what is really paid |
+| A payment was undone although the bank shows it | The bank had money that no bill knew | Not possible while it is matched |
+| A payment undone on a later day | The two lines of the bank fitted to nothing | Both can be matched |
+| A drawer with less than its cash for change | The safe showed too much | Counted right |
+| HQ: paid, then taken back, older than six months | It was gone from the list of open invoices | Stays until it went back |
+| HQ: sums on the page counted at most 2,000 invoices | Too low with many centres | Counted over all |
+| HQ: a centre paid twice | It could not be written down | Written down, then given back |
+
+**Switch:** `money_check` (needs `finance`). Off: the pages are closed, a bill is paid in one piece again, no question for another way. The mistakes above stay fixed.
+**Database, only added:** money_answers, `centre_costs.return_id`, `centre_costs.less`. One rule is looser: a cost may stand on several lines of the bank. **Demo:** `demo:centre ... --finance=`.
+
+**Limits:** we are not connected to a bank, so a file that is missing or changed hides things. What nobody wrote down and the bank does not show (cash that never got a bill) is not found. Two mistakes that cancel each other are not found. The VAT in goods that went back is shared out evenly over the order. An order that was paid and then cancelled is not in the costs, so its two lines are written down as "something else". **HQ makes no invoices for vendors yet, only for centres.** HQ has no file of its own bank, payments are typed in. Not in the care app.
+
+**Not proven:** **no real cash-up, no real bank file, no real refund. The goal "exact cash-up 10 days in a row" is reached only by a made-up centre in a test.** No accountant has looked at it.
+
+## The law and the rules, for part 3
+Read on 26 December 2026. An accountant and a lawyer have to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Keep records five years after the return was sent, longer while it is late or in dispute | [SARS](https://www.sars.gov.za/businesses-and-employers/small-businesses-taxpayers/starting-a-business-and-tax/record-keeping/) | Nothing about money can be deleted |
+| Electronic records outside South Africa need a yes of SARS | Same page | One more reason for servers in Cape Town |
+| Goods that go back need a credit note, and the buyer lowers the VAT that it takes back (VAT Act, section 21) | [SARS note 56](https://www.sars.gov.za/lapd-intr-in-2012-56-recipient-created-tax-invoices-credit-debit-notes), [ruling 65](https://www.sars.gov.za/legal-intr-r-bgr-65-value-added-tax-treatment-of-rounding-difference-in-cash-transactions) | A cost with a minus and its VAT. The number of the credit note stands on it |
+| Broken goods within six months: the buyer chooses repair, new or money (Consumer Protection Act, section 56) | [Comment of a law firm](https://www.cliffedekkerhofmeyr.com/en/news/publications/2026/South-Africa/Corporate-Commercial/corporate-commercial-15-april-the-rights-of-consumers-to-safe-good-quality-goods-and-the-case-of-avura-motors) | As built in sprint 9. **To ask: does it protect a big centre as a buyer?** |
+| Money of a card goes back to the same card | [American Express, South Africa](https://www.americanexpress.com/content/dam/amex/za/network/documents/Amex_Fraud%20eBrochure_V14.pdf) | Another way needs a reason and a second person. **The contract of the card machine counts** |
+
+## Leaders, part 3
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Xero](https://www.xero.com/za/accounting-software/reconcile-bank-transactions), South Africa | Connected to the bank, rules, matches by itself | **Far ahead: the bank comes by itself.** We saw no cash drawers and no patient bills on that page |
+| [QuickBooks](https://quickbooks.intuit.com/learn-support/en-us/help-article/statement-reconciliation/fix-issues-end-reconciliation-quickbooks-online/L3mZimyAb_US_en_US) | Compares with the statement, help pages for what does not fit | Ahead in accounting. The search for a difference is a list of steps for the person |
+| [GoodX](https://goodx.co.za/?p=472), South Africa | Cash-up without showing the amount, a manager signs, electronic remittances of medical aids | **Ahead: remittances of medical aids.** We found no page that joins drawer, bank and vendor |
+
+**Our score, own judgement, minimum 9:** finds what does not fit 9, next step and person 9, money given back 9, vendors 9, HQ invoices 9, look 9. **Below our minimum:** joined to a bank **0**, remittances of medical aids **0** (sprint 14), invoices for vendors **0**, used with real money **0**.

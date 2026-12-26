@@ -26,6 +26,18 @@
     "batchDays": 7,
     "mostFeePercent": 6
   },
+  "check": {
+    "limits": { "shown": 30, "bankDays": 7, "fileDays": 10, "depositDays": 3, "refundDays": 5, "twiceDays": 10, "floatDays": 35, "exactDays": 10 },
+    "parts": [
+      { "key": "drawers", "title": "Cash drawers", "what": "Every drawer is counted, and every difference has an answer" },
+      { "key": "safe", "title": "Safe and deposits", "what": "What left the safe arrived at the bank" },
+      { "key": "bank", "title": "Payments at the bank", "what": "Card, transfer, medical aid and online money really came" },
+      { "key": "lines", "title": "Lines of the bank", "what": "Every line has a payment or a cost" },
+      { "key": "refunds", "title": "Money given back", "what": "The right amount, once, the way it came" },
+      { "key": "store", "title": "Vendors and costs", "what": "Paid once, in time, and money back for goods that went back" },
+      { "key": "sums", "title": "The sums", "what": "We calculate everything a second time" }
+    ]
+  },
   "shares": { "basis": { "paid": "On what was paid", "billed": "On what was billed" } },
   "months": 12
 }

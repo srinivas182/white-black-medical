@@ -120,16 +120,16 @@ it('is for the owner, practice manager and finance only', function (): void {
 it('follows the cash from the drawer over the safe to the bank', function (): void {
     ($this->drawer)(152_000);
     ($this->drawer)(80_000, 50_000, 'waiting');
-    // Still being counted, and one with too little change: nothing goes to the safe.
+    // Still being counted: nothing goes to the safe. One has R100 less than its change: that is filled up out of the safe.
     ($this->drawer)(90_000, 50_000, 'counted');
     ($this->drawer)(40_000);
-    expect(($this->vault)()['balance'])->toBe(132_000);
+    expect(($this->vault)()['balance'])->toBe(122_000);
     ($this->safe)('bank', '1000')->assertSessionHasErrors(['note' => 'Type the number on the deposit slip.']);
-    ($this->safe)('bank', '1 500', 'DEP 1')->assertSessionHas('message.text', 'There should be only R1 320 in the safe. Is there more? Count the safe first.');
+    ($this->safe)('bank', '1 500', 'DEP 1')->assertSessionHas('message.text', 'There should be only R1 220 in the safe. Is there more? Count the safe first.');
     ($this->safe)('bank', '1000', 'DEP 1')->assertSessionHas('message.kind', 'done');
     ($this->safe)('out', '120', 'Change for Monday')->assertSessionHas('message.kind', 'done');
     $vault = ($this->vault)();
-    expect($vault['balance'])->toBe(20_000)->and($vault['numbers'])->toMatchArray(['onTheWay' => 100_000, 'onTheWayCount' => 1, 'late' => 0, 'banked' => 100_000]);
+    expect($vault['balance'])->toBe(10_000)->and($vault['numbers'])->toMatchArray(['onTheWay' => 100_000, 'onTheWayCount' => 1, 'late' => 0, 'banked' => 100_000]);
     expect(json_encode(inIncome($this->centre, fn () => DB::table('safe_moves')->get())))->not->toContain('DEP 1');
 });
 

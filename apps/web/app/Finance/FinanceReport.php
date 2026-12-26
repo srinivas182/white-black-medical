@@ -31,9 +31,12 @@ final readonly class FinanceReport
         $costs = $this->counted()->toBase()->where('day', '>=', $months[0])->selectRaw("to_char(day, 'YYYY-MM-01') as month, sum(cents) as cents")->groupBy('month')->pluck('cents', 'month');
         $open = $this->counted()->toBase()->whereNull('paid_on')->selectRaw('coalesce(sum(cents), 0) as cents, count(*) as n, count(*) filter (where due_on < ?) as late', [$today->toDateString()])->first();
 
+        // Parts of a bill that the bank shows already.
+        $parts = -(int) BankMatch::query()->where('kind', 'cost')->whereNull('undone_at')->whereIn('target_id', $this->counted()->whereNull('paid_on')->select('id'))->sum('cents');
+
         return [
             'title' => Months::title($now), 'received' => $sheet['received'], 'costs' => $sheet['costs'], 'shares' => $sees ? $sheet['shares'] : null, 'left' => $sees ? $sheet['left'] : null, 'kinds' => array_slice($sheet['kinds'], 0, 6),
-            'toPay' => (int) ($open->cents ?? 0), 'toPayCount' => (int) ($open->n ?? 0), 'late' => (int) ($open->late ?? 0), 'asks' => $this->asks(), 'lines' => $this->lines(),
+            'toPay' => (int) ($open->cents ?? 0) - $parts, 'toPayCount' => (int) ($open->n ?? 0), 'late' => (int) ($open->late ?? 0), 'asks' => $this->asks(), 'lines' => $this->lines(),
             'doctors' => $sees ? $this->doctors() : null, 'before' => ['month' => $before, 'title' => Months::title($before), 'closed' => $this->months->isClosed($before)], 'lastFile' => BankFile::query()->max('to_on'),
             'months' => ['labels' => array_map(fn (string $m): string => Carbon::parse($m)->format('M'), $months), 'received' => array_map(fn (string $m): int => (int) ($received[$m] ?? 0), $months), 'costs' => array_map(fn (string $m): int => (int) ($costs[$m] ?? 0), $months)],
         ];

@@ -7,9 +7,9 @@ export const basisWords = data.shares.basis;
 
 export type CostState = 'asked' | 'open' | 'late' | 'paid' | 'refused' | 'cancelled';
 export const costStates: Record<CostState, string> = { asked: 'Waits for a yes', open: 'To pay', late: 'Late', paid: 'Paid', refused: 'Refused', cancelled: 'Taken out' };
-export interface Cost { id: string; kind: CostKind; name: string; from: string; cents: number; vat: number; day: string; due: string; state: CostState; paid: string | null; by: string; yes: string | null; photo: boolean; words: string; mine: boolean; repeats: boolean; store: number | null; locked: boolean }
+export interface Cost { id: string; kind: CostKind; name: string; from: string; cents: number; /** What the bank shows already, while the rest is open. */ part: number; vat: number; day: string; due: string; state: CostState; paid: string | null; by: string; yes: string | null; photo: boolean; words: string; mine: boolean; repeats: boolean; store: number | null; locked: boolean }
 export interface Repeat { id: string; kind: CostKind; name: string; from: string; cents: number; dayOfMonth: number; until: string | null }
-export interface CostPage { costs: Cost[]; month: string; months: MonthChoice[]; repeats: Repeat[]; store: { id: string; number: number; vendor: string; cents: number; day: string }[]; total: number; toPay: number; late: number; asks: number; kinds: { name: string; value: number }[]; mayApprove: boolean; vat: boolean }
+export interface CostPage { costs: Cost[]; month: string; months: MonthChoice[]; repeats: Repeat[]; store: { id: string; number: number; vendor: string; cents: number; day: string }[]; /** Money back of vendors that is not in the costs. */ back: { id: string; number: number; vendor: string; cents: number; day: string }[]; total: number; toPay: number; late: number; asks: number; kinds: { name: string; value: number }[]; mayApprove: boolean; vat: boolean }
 export interface MonthChoice { month: string; title: string; closed: boolean }
 
 export type SuggestKind = 'payments' | 'deposit' | 'cost' | 'statement' | 'bill';
@@ -27,6 +27,23 @@ export interface DoctorRow { id: string; name: string; terms: ShareTerms | null;
 export interface MonthSheet { received: number; ways: { name: string; value: number }[]; billed: number; credited: number; vatOut: number; vatIn: number; costs: number; kinds: { name: string; value: number }[]; shares: number; left: number; bills: number; doctors: { name: string; value: number }[] }
 export interface Check { title: string; text: string; must: boolean; path: string | null }
 export interface MonthPage { month: string; title: string; months: MonthChoice[]; ended: boolean; closed: { by: string; at: string } | null; sheet: MonthSheet; checks: Check[]; history: { kind: 'closed' | 'opened'; by: string; at: string; words: string }[]; mayOpen: boolean; mayClose: boolean; why: string }
+
+/** Money check: fits, look at it, or open. */
+export type CheckState = 'ok' | 'look' | 'wrong';
+export const checkParts = data.check.parts;
+export const checkLimits = data.check.limits;
+export interface MoneyItem { target: string; title: string; text: string; cents: number; name: string; day: string; next: string; path: string | null; hard: boolean; answer: { id: string; by: string; words: string; day: string } | null; mayAnswer: boolean; own: boolean }
+export interface MoneyPart { key: string; title: string; what: string; state: CheckState; open: number; more: number; moreCents: number; items: MoneyItem[] }
+export interface ExactDays { inRow: number; goal: number; days: { day: string; difference: number; right: boolean }[] }
+export interface MoneyCheckPage { month: string; title: string; months: MonthChoice[]; until: string; closed: boolean; parts: MoneyPart[]; open: number; amount: number; ways: { name: string; cents: number; seen: number }[]; exact: ExactDays; sums: { title: string; n: number; wrong: number }[] }
+
+/** Does what was chosen fit to a line of the bank? The server decides the same way (app/Finance/BankDesk.php). */
+export function fits(bank: number, rests: number[], parts: boolean): 'yes' | 'part' | 'no' {
+    const sum = rests.reduce((a, r) => a + r, 0);
+    if (rests.length === 0) return 'no';
+    if (sum === -bank) return 'yes';
+    return parts && rests.length === 1 && Math.sign(sum) === Math.sign(-bank) && Math.abs(bank) < Math.abs(sum) ? 'part' : 'no';
+}
 
 /** What a doctor gets of one line, in cents. The server does the same sum (app/Finance/ShareMath.php). */
 export function shareOf(base: number, rate: { percent?: number | null; cents?: number | null }, quantity = 1): number {

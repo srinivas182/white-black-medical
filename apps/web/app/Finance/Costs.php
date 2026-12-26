@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Buying\BuySettings;
 use App\Buying\Order;
+use App\Buying\OrderReturn;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -20,7 +21,7 @@ use Illuminate\Support\Carbon;
 /** What the centre has to pay. We write it down. The centre pays at its own bank. */
 final readonly class Costs
 {
-    public function __construct(private ActivityLog $log, private Months $months, private FinanceRules $rules, private Proofs $proofs) {}
+    public function __construct(private ActivityLog $log, private Months $months, private FinanceRules $rules, private Proofs $proofs, private StoreMoney $store) {}
 
     /** @param  array{kind: string, name: string, from: string, words: string, cents: int, vat: int, day: string, due: string, repeats: bool, key: string}  $said */
     public function add(array $said, ?string $photo, Country $country, StaffMember $by, ?string $paidOn = null): CentreCost
@@ -116,13 +117,33 @@ final readonly class Costs
     {
         $this->months->alone();
         $country = Country::of($centre->country);
-        $order = $this->months->storeOrders($centre)->with('vendor')->find($orderId) ?? throw new Refusal('This order is in the costs already.');
+        $order = $this->months->storeOrders($centre)->with(['vendor', 'returns'])->find($orderId) ?? throw new Refusal('This order is in the costs already.');
         $came = $order->received_at?->copy()->setTimezone($country->timezone) ?? throw new Refusal('This order did not come yet.');
         // Is its month closed, then it counts today.
         $day = $this->months->isClosed($came->toDateString()) ? $country->today()->toDateString() : $came->toDateString();
+        // Goods that went back before anything was paid are off this amount already.
+        $less = $order->returns->filter(fn (OrderReturn $r): bool => $r->off && in_array($r->stage, StoreMoney::AGREED, true));
+        $off = min($order->total_cents, (int) $less->sum('amount_cents'));
         $cost = CentreCost::create([
-            'kind' => 'stock', 'about' => ['name' => "Order {$order->number}", 'from' => $order->vendor->name, 'words' => $order->invoice ?? ''], 'cents' => $order->total_cents, 'vat_cents' => $order->vat_cents ?? 0, 'day' => $day,
+            'kind' => 'stock', 'about' => ['name' => "Order {$order->number}", 'from' => $order->vendor->name, 'words' => $order->invoice ?? ''], 'cents' => $order->total_cents - $off, 'vat_cents' => ($order->vat_cents ?? 0) - StoreMoney::vatOf($order, $off), 'less' => $less->isEmpty() ? null : array_values($less->modelKeys()), 'day' => $day,
             'due_on' => $came->copy()->addDays($order->pay_way === 'later' ? $order->pay_days : 0)->toDateString(), 'paid_on' => $order->pay_state === 'paid' ? $day : null, 'approved_by' => $by->id, 'approved_at' => now(), 'made_by' => $by->id, 'order_id' => $order->id, 'key' => (string) str()->uuid(),
+        ]);
+        $this->log->centre($by, 'cost.written', $this->facts($cost, $country));
+
+        return $cost;
+    }
+
+    /** Goods went back after the order was a cost. So a cost with a minus stands next to it. */
+    public function fromReturn(string $returnId, Centre $centre, StaffMember $by): CentreCost
+    {
+        $this->months->alone();
+        $country = Country::of($centre->country);
+        $return = $this->store->back($centre)->firstWhere('id', $returnId) ?? throw new Refusal('This is in the costs already.');
+        $order = $return->order;
+        $today = $country->today()->toDateString();
+        $cost = CentreCost::create([
+            'kind' => 'stock', 'about' => ['name' => "Money back, order {$order->number}", 'from' => $order->vendor->name, 'words' => $return->credit_note === null ? '' : "Credit note {$return->credit_note}"], 'cents' => -$return->amount_cents, 'vat_cents' => -StoreMoney::vatOf($order, $return->amount_cents),
+            'day' => $today, 'due_on' => $today, 'approved_by' => $by->id, 'approved_at' => now(), 'made_by' => $by->id, 'return_id' => $return->id, 'key' => (string) str()->uuid(),
         ]);
         $this->log->centre($by, 'cost.written', $this->facts($cost, $country));
 
@@ -177,19 +198,21 @@ final readonly class Costs
         $names = StaffMember::query()->get()->mapWithKeys(fn (StaffMember $m): array => [$m->id => $m->name]);
         $orders = Order::ofCentre($centre->id)->whereKey($rows->pluck('order_id')->filter())->pluck('number', 'id');
         $live = $repeats->pluck('id');
+        $parts = CentreCost::parts(array_values($rows->modelKeys()));
         $counts = $rows->filter(fn (CentreCost $c): bool => Months::of($c->day) === $month && $c->ended === null && $c->approved_by !== null);
         $open = $rows->filter(fn (CentreCost $c): bool => in_array($c->state($today), ['open', 'late'], true));
 
         return [
             'costs' => array_values($rows->map(fn (CentreCost $c): array => [
-                'id' => $c->id, 'kind' => $c->kind, 'name' => $c->about['name'], 'from' => $c->about['from'], 'cents' => $c->cents, 'vat' => $c->vat_cents, 'day' => $c->day, 'due' => $c->due_on, 'state' => $c->state($today), 'paid' => $c->paid_on,
+                'id' => $c->id, 'kind' => $c->kind, 'name' => $c->about['name'], 'from' => $c->about['from'], 'cents' => $c->cents, 'part' => $c->paid_on === null ? $parts[$c->id] : 0, 'vat' => $c->vat_cents, 'day' => $c->day, 'due' => $c->due_on, 'state' => $c->state($today), 'paid' => $c->paid_on,
                 'by' => $names[$c->made_by] ?? '', 'yes' => $c->approved_by === null ? null : ($names[$c->approved_by] ?? ''), 'photo' => $c->photo, 'words' => implode('. ', array_filter([$c->about['words'], $c->ended_because ?? ''])), 'mine' => $c->approved_by === null && $c->ended === null && $this->mayApprove($c, $me),
                 'repeats' => $c->repeat_id !== null && $live->contains($c->repeat_id), 'store' => $c->order_id === null ? null : ($orders[$c->order_id] ?? null), 'locked' => in_array(Months::of($c->day), $closed, true),
             ])->all()),
             'month' => $month, 'months' => $this->months->choices($country),
             'repeats' => array_values($repeats->map(fn (CostRepeat $r): array => ['id' => $r->id, 'kind' => $r->kind, 'name' => $r->about['name'], 'from' => $r->about['from'], 'cents' => $r->cents, 'dayOfMonth' => $r->day_of_month, 'until' => $r->until])->all()),
             'store' => array_values($this->months->storeOrders($centre)->with('vendor')->orderByDesc('received_at')->limit(20)->get()->map(fn (Order $o): array => ['id' => $o->id, 'number' => $o->number, 'vendor' => $o->vendor->name, 'cents' => $o->total_cents, 'day' => (string) $o->received_at?->copy()->setTimezone($country->timezone)->toDateString()])->all()),
-            'total' => (int) $counts->sum('cents'), 'toPay' => (int) $open->sum('cents'), 'late' => $open->filter(fn (CentreCost $c): bool => $c->due_on < $today)->count(), 'asks' => $rows->filter(fn (CentreCost $c): bool => $c->state($today) === 'asked')->count(),
+            'back' => array_map(fn (OrderReturn $r): array => ['id' => $r->id, 'number' => $r->order->number, 'vendor' => $r->order->vendor->name, 'cents' => $r->amount_cents, 'day' => $r->updated_at->copy()->setTimezone($country->timezone)->toDateString()], array_values($this->store->back($centre)->all())),
+            'total' => (int) $counts->sum('cents'), 'toPay' => (int) $open->sum(fn (CentreCost $c): int => $c->cents - $parts[$c->id]), 'late' => $open->filter(fn (CentreCost $c): bool => $c->due_on < $today)->count(), 'asks' => $rows->filter(fn (CentreCost $c): bool => $c->state($today) === 'asked')->count(),
             'kinds' => array_values($counts->groupBy('kind')->map(fn ($of, string $kind): array => ['name' => $this->rules->kinds[$kind] ?? $kind, 'value' => (int) $of->sum('cents')])->sortByDesc('value')->all()),
             'mayApprove' => $me->may(Ability::ApproveCosts), 'vat' => VatSettings::current()->registered,
         ];

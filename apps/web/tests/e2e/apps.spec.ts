@@ -330,8 +330,11 @@ test('care app: queue, urgent first, call and done; the patient follows on the p
     await expect(page.getByText('Number 3', { exact: true })).toBeVisible();
     await shot(page, 'care-queue');
     await patient.getByRole('tab', { name: 'Home' }).click();
+    await expect(patient).toHaveURL('http://localhost:8091/');
     await patient.getByRole('tab', { name: 'Visits' }).click();
-    await patient.getByRole('button', { name: /^Open the visit of Nomsa/ }).filter({ hasText: 'Arrived' }).click();
+    const here = patient.getByRole('button', { name: /^Open the visit of Nomsa/ }).filter({ hasText: 'Arrived' });
+    await here.waitFor({ timeout: 15_000 }).catch(async () => { throw new Error(`No visit that has arrived. The phone shows ${patient.url()}: ${await patient.locator('body').innerText()}`); });
+    await here.click();
     await expect(patient.getByText('You are next')).toBeVisible();
     await shot(patient, 'patient-queue');
     await press(page, 'Call number 3');

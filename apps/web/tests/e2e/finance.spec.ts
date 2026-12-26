@@ -124,6 +124,70 @@ test('the owner looks after costs, the bank, the shares, and closes a month', as
     await expect(done(page)).toContainText('is open again');
 });
 
+test('the money check says what does not fit, and somebody writes why', async ({ page }) => {
+    test.setTimeout(240_000);
+    const owner = number();
+    const centre = `Check ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--finance=']);
+    await enter(page, owner, centre);
+    await menu(page, 'Finance');
+    await part(page, 'Money check');
+    await expect(page.getByText(/of 10 days in a row$/)).toBeVisible();
+    // The deposit of five days ago can be of the month before.
+    if (await page.getByText('A deposit was not seen at the bank').count() === 0) await press(page, 'Month before');
+    await expect(page.getByText('A deposit was not seen at the bank')).toBeVisible({ timeout: 15_000 });
+    await looksRight(page, 'money-check');
+    const open = page.getByRole('heading', { name: /do(es)? not fit$/ });
+    const before = await open.innerText();
+    await press(page, /^I looked at it: A deposit was not seen at the bank/);
+    await press(page, 'Write it down');
+    await expect(page.getByText('Write what you found, up to 200 letters.')).toBeVisible();
+    await page.getByLabel('What did you find?').fill('The bank was closed. It goes there tomorrow.');
+    await press(page, 'Write it down');
+    await expect(done(page)).toContainText('Written down');
+    await expect(open).not.toHaveText(before);
+    await expect(page.getByText('The bank was closed. It goes there tomorrow.')).toHaveCount(1);
+    await press(page, 'Written down and seen: show table');
+    await expect(page.getByRole('columnheader', { name: 'Not yet' })).toBeVisible();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'As a file' }).click()]);
+    const text = readFileSync(await file.path(), 'utf8');
+    expect(text).toContain('It goes there tomorrow');
+    expect(text).not.toContain('Khumalo');
+    await press(page, 'Print the list');
+    await expect(page.getByRole('heading', { name: 'Money check', exact: true })).toBeVisible();
+    await looksRight(page, 'money-check-paper');
+    await press(page, 'Back');
+    await expect(page.getByRole('navigation', { name: 'Parts of finance' })).toBeVisible();
+    await page.getByText('Safe and deposits').click();
+    await press(page, /^Open again: A deposit was not seen/);
+    await expect(done(page)).toContainText('It is open again');
+
+    // A bill in two parts: the bank shows R40 of R90.
+    await part(page, 'Costs');
+    await press(page, 'Write down a cost');
+    await press(page, 'Insurance');
+    await page.getByLabel(/^Amount/).fill('90');
+    await page.getByLabel(/^From whom/).fill('Shield Cover');
+    await press(page, 'Save the cost');
+    await expect(done(page)).toContainText('Written down');
+    await part(page, 'Bank');
+    await press(page, 'Read a file');
+    const now = new Date(Date.now() + 2 * 3_600_000).toISOString().slice(0, 10);
+    await page.getByLabel(/^File of your bank/).setInputFiles({ name: 'bank.csv', mimeType: 'text/csv', buffer: Buffer.from(`Account Number,62000004417\nDate,Description,Amount\n${now},SHIELD PART ONE,-40.00\n`) });
+    await press(page, 'Read the file');
+    await expect(done(page)).toContainText('One new line');
+    const line = page.getByRole('listitem').filter({ hasText: 'SHIELD PART ONE' }).first();
+    await line.getByRole('button', { name: /^Choose by hand/ }).click();
+    await line.getByRole('checkbox', { name: /Shield Cover/ }).check();
+    await expect(line.getByText('A part. R50 stays open.')).toBeVisible();
+    await looksRight(page, 'finance-bank-part');
+    await line.getByRole('button', { name: 'It is a part' }).click();
+    await expect(done(page)).toContainText('Matched');
+    await part(page, 'Costs');
+    await press(page, 'Open Insurance, R90');
+    await expect(page.getByText('R40 is paid, R50 is open')).toBeVisible();
+});
+
 test('the owner reads a bank file and agrees a share', async ({ page }) => {
     test.setTimeout(180_000);
     const owner = number();

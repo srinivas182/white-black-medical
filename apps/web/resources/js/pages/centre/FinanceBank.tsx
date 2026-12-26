@@ -1,4 +1,4 @@
-import { costKinds, type BankLine, type BankPage, type CostKind } from '@bwm/domain/finance';
+import { costKinds, fits, type BankLine, type BankPage, type CostKind } from '@bwm/domain/finance';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowDownLeft, ArrowUpRight, Check, FileUp, Landmark, Sparkles } from 'lucide-react';
 import { useState } from 'react';
@@ -30,12 +30,16 @@ function ReadFile({ onDone }: { onDone: () => void }) {
 }
 
 /** Choose payments by hand and see at once if they add up. */
-function ByHand({ line: l, choices, onBack }: { line: BankLine; choices: Choices; onBack: () => void }) {
+function ByHand({ line: l, choices, parts, onBack }: { line: BankLine; choices: Choices; /** May a bill be paid in parts? */ parts: boolean; onBack: () => void }) {
     const [ids, setIds] = useState<string[]>([]);
     const [way, setWay] = useState<'payments' | 'cost' | 'new' | 'other'>(l.cents > 0 ? 'payments' : 'cost');
     const form = useForm<{ kind: CostKind | ''; name: string }>({ kind: /\b(fee|fees|charge|charges)\b/i.test(l.words) ? 'bank' : '', name: '' });
     const sum = choices.payments.filter((p) => ids.includes(p.id)).reduce((a, p) => a + p.cents, 0);
     const rest = sum - l.cents;
+    const [costs, setCosts] = useState<string[]>([]);
+    const chosen = choices.costs.filter((c) => costs.includes(c.id)).map((c) => c.cents);
+    const open = chosen.reduce((a, c) => a + c, 0);
+    const fit = fits(l.cents, chosen, parts);
     const ways: [typeof way, string][] = [['payments', 'Payments'], ['cost', 'A cost that is there'], ['new', l.cents < 0 ? 'A new cost' : 'Money back for a cost'], ['other', 'Something else']];
     return (
         <div className="mt-3 rounded-2xl bg-k-tint p-3.5">
@@ -47,8 +51,9 @@ function ByHand({ line: l, choices, onBack }: { line: BankLine; choices: Choices
                 <div className="mt-3 flex flex-wrap gap-2.5"><Button quiet onClick={onBack}>Back</Button><Button icon={Check} disabled={ids.length === 0} onClick={() => send(l.id, 'match', { kind: 'payments', ids })}>These are it</Button></div>
             </>}
             {way === 'cost' && <>
-                {choices.costs.length === 0 ? <p>No open costs. Choose "{ways[2]![1]}".</p> : <ul className="grid max-h-80 gap-1.5 overflow-y-auto">{choices.costs.map((c) => <li key={c.id}><button type="button" onClick={() => send(l.id, 'match', { kind: 'cost', ids: [c.id] })} className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-white px-3 py-1.5 text-left"><span className="min-w-0 flex-1 break-words">{c.title}<span className="block text-mute">{day(c.day)}</span></span><b className="whitespace-nowrap tabular-nums">{money(c.cents)}</b></button></li>)}</ul>}
-                <Button quiet className="mt-3" onClick={onBack}>Back</Button>
+                {choices.costs.length === 0 ? <p>No open costs. Choose "{ways[2]![1]}".</p> : <ul className="grid max-h-80 gap-1.5 overflow-y-auto">{choices.costs.map((c) => <li key={c.id}><label className="flex min-h-12 items-center gap-3 font-normal rounded-xl bg-white px-3 py-1.5"><input type="checkbox" className="!size-6 shrink-0" checked={costs.includes(c.id)} onChange={(x) => setCosts((o) => (x.target.checked ? [...o, c.id] : o.filter((i) => i !== c.id)))} /><span className="min-w-0 flex-1 break-words">{c.title}<span className="block text-mute">{day(c.day)}</span></span><b className="whitespace-nowrap">{money(c.cents)}</b></label></li>)}</ul>}
+                <p className="mt-3 font-semibold" aria-live="polite">{costs.length === 0 ? `The bank says ${money(l.cents)}.` : fit === 'yes' ? 'It adds up.' : fit === 'part' ? `A part. ${money(open + l.cents)} stays open.` : `Chosen: ${money(open)}. The bank says ${money(-l.cents)}.`}</p>
+                <div className="mt-3 flex flex-wrap gap-2.5"><Button quiet onClick={onBack}>Back</Button><Button icon={Check} disabled={fit === 'no'} onClick={() => send(l.id, 'match', { kind: 'cost', ids: costs })}>{fit === 'part' ? 'It is a part' : 'That is what we paid'}</Button></div>
             </>}
             {way === 'new' && <form noValidate className="grid gap-3" onSubmit={(x) => { x.preventDefault(); form.post(`/centre/finance/bank/${l.id}/cost`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onBack(); } }); }}>
                 <Field label="What is it for?" htmlFor="kind" error={form.errors.kind}><select id="kind" value={form.data.kind} onChange={(x) => form.setData('kind', x.target.value as CostKind)}><option value="">Choose</option>{Object.entries(costKinds).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
@@ -61,7 +66,7 @@ function ByHand({ line: l, choices, onBack }: { line: BankLine; choices: Choices
     );
 }
 
-function Line({ line: l, choices }: { line: BankLine; choices: Choices }) {
+function Line({ line: l, choices, parts }: { line: BankLine; choices: Choices; parts: boolean }) {
     const [hand, setHand] = useState(false);
     const Icon = l.cents > 0 ? ArrowDownLeft : ArrowUpRight;
     const label = `${money(l.cents)} on ${day(l.day)}`;
@@ -83,7 +88,7 @@ function Line({ line: l, choices }: { line: BankLine; choices: Choices }) {
                 {l.suggestions.length === 0 && <p className="text-mute">We found nothing that fits.</p>}
                 <Button quiet className={`${small} justify-self-start`} aria-label={`Choose by hand: ${label}`} onClick={() => setHand(true)}>Choose by hand</Button>
             </div>}
-            {!l.match && hand && <ByHand line={l} choices={choices} onBack={() => setHand(false)} />}
+            {!l.match && hand && <ByHand line={l} choices={choices} parts={parts} onBack={() => setHand(false)} />}
         </li>
     );
 }
@@ -108,7 +113,7 @@ export default function FinanceBank({ bank: b, ...frame }: Props) {
             <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
                 <Card title="Lines of the bank" note={b.only === 'open' && n.open > b.lines.length ? `The newest ${b.lines.length} of ${n.open}` : b.only === 'done' ? 'The last match first' : 'The newest first'}>
                     <div role="group" aria-label="Which lines" className="mb-3 flex flex-wrap gap-2">{([['open', 'Without a match'], ['done', 'Done']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={b.only === k} className={chip(b.only === k)} onClick={() => router.get('/centre/finance/bank', k === 'done' ? { only: k } : {}, { preserveScroll: true })}>{t}</button>)}</div>
-                    {b.lines.length === 0 ? <p className="rounded-2xl bg-k-tint p-4">{b.files.length === 0 ? 'No file yet.' : b.only === 'open' ? 'Nothing waits. Well done.' : 'Nothing is matched yet.'}</p> : <ul className="grid gap-2.5" aria-label="Lines of the bank">{b.lines.map((l) => <Line key={l.id} line={l} choices={b.choices} />)}</ul>}
+                    {b.lines.length === 0 ? <p className="rounded-2xl bg-k-tint p-4">{b.files.length === 0 ? 'No file yet.' : b.only === 'open' ? 'Nothing waits. Well done.' : 'Nothing is matched yet.'}</p> : <ul className="grid gap-2.5" aria-label="Lines of the bank">{b.lines.map((l) => <Line key={l.id} line={l} choices={b.choices} parts={frame.new.includes('money_check')} />)}</ul>}
                 </Card>
                 <div className="grid gap-4">
                     {b.files.length > 0 && <>

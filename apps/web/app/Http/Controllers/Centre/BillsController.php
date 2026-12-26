@@ -14,6 +14,7 @@ use App\Bills\BillSettings;
 use App\Bills\CashDesk;
 use App\Bills\Payment;
 use App\Country\Country;
+use App\Finance\MoneyCheck;
 use App\Http\Requests\BillRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Http\Requests\RefundRequest;
@@ -116,10 +117,17 @@ final class BillsController extends CentreController
     }
 
     /** The centre gave money back in cash, by card or by bank transfer. We only write it down. */
-    public function handBack(PaymentRequest $request, string $bill, CashDesk $desk): RedirectResponse
+    public function handBack(PaymentRequest $request, string $bill, CashDesk $desk, MoneyCheck $check): RedirectResponse
     {
         $this->allow($request, Ability::CorrectBills);
-        $desk->handBack(Bill::query()->findOrFail($bill), $request->way(), $request->cents(), 'Given back', $request->string('key')->toString(), $this->country($request), $this->me($request));
+        $found = Bill::query()->findOrFail($bill);
+        $why = str($request->validate(['why' => ['nullable', 'string', 'max:200']], ['why.*' => 'Write why, up to 200 letters.'])['why'] ?? '')->squish()->toString();
+
+        if ($why === '' && $check->on($this->centre($request)) && $request->cents() > CashDesk::sameWay($found, $request->way())) {
+            return back()->withErrors(['why' => 'The money came in another way. Give it back the same way, or write why not. Somebody else will look at it.']);
+        }
+
+        $desk->handBack($found, $request->way(), $request->cents(), $why === '' ? 'Given back' : "Given back another way: {$why}", $request->string('key')->toString(), $this->country($request), $this->me($request));
 
         return to_route('centre.bill', $bill)->with('message', $this->done('Written down', 'The bill shows what went back.'));
     }

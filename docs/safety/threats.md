@@ -340,7 +340,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 334 | The same bank file twice, or OFX and CSV of the same days | A mark for each line. Two equal amounts of one day are counted | Built, tested |
 | 335 | The file of a private or wrong account | A new account needs a tick. Without a number in the file we cannot know | **Partly open** |
 | 336 | Names and numbers of patients in bank files | The file is not kept, words are locked, long numbers cut to four digits | Built, tested |
-| 337 | A wrong match hides missing money | "Sure" needs one single fit. A person taps. Undo stays in the list. A fee is limited to 6% | Built, tested. **A person can still accept a wrong fee** |
+| 337 | A wrong match hides missing money | "Sure" needs one single fit. A person taps. Undo stays in the list. A fee is limited to 6% | Built, tested. The Money check shows what is left over (12C). **A person can still accept a wrong fee** |
 | 338 | Own deposit confirmed by the same person | The rule of the safe counts here too | Built, tested |
 | 339 | A name or a cost runs as a sum in Excel | A quote in front, also for wide signs. Excel can still differ | Built, tested |
 | 340 | Shares that break the rules on fees | Words on the page, and the switch asks for a lawyer first | **Open: a lawyer has to read it** |
@@ -481,3 +481,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 467 | A change is written down and never done | A person, a day, red when late. The report cannot be closed before | Built, tested |
 | 468 | A change is done and does not help | After 30 days the lead is asked. No means: a new task | Built, tested |
 | 469 | Our examples are taken for the inspection list of the OHSC | The page says that they are not | Built. **A quality lead has to read them** |
+| 470 | Money goes back twice, once by hand and once online | Never more than the centre holds for the bill, what is on its way counts already | Built, tested |
+| 471 | Paid by card, taken out in cash by a colleague | Needs a reason. It stands in the Money check until somebody else has looked | Built, tested. **Two people together can still do it** |
+| 472 | Somebody ticks off the own mistake | Not possible for money that this person wrote down. Name, words and amount stay | Built, tested. **A practice of one person is alone** |
+| 473 | A line is ticked off and the amount changes later | The answer counts for this amount only | Built, tested |
+| 474 | Cash for change gets less every day | A smaller amount than the day before is shown with the name | Built, tested |
+| 475 | A vendor is paid twice | Same amount and name within 10 days is shown. A finished bill takes no second line | Built, tested. **Seen after it happened: we are not in the bank** |
+| 476 | A payment is undone to hide it, although the money came | Not possible while the bank shows it. Undone later than the same day, both lines have to be found | Built, tested. **Cash without a bill is not found** |
+| 477 | Goods went back and the costs and VAT stay too high | Shown until the money back is in the costs | Built, tested. **VAT is shared out evenly, the credit note counts** |
+| 478 | The list for the accountant holds names of patients | Only numbers of bills. The words of the bank stay on the page of the bank | Built, tested. **What somebody types as an answer can hold a name** |
+| 479 | People trust the green sign too much | The page says what it compares, and until which day | Built. **Two mistakes that cancel each other stay hidden** |
+| 480 | HQ keeps money of a centre that paid too much | It is written down, stays open and is shown until it went back | Built, tested |
+| 481 | An invoice of HQ is missing and nobody notices | Centres without an invoice for this month are listed | Built, tested. **HQ makes no invoices for vendors yet** |

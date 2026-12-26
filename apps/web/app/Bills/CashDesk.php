@@ -7,6 +7,8 @@ namespace App\Bills;
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Finance\BankMatch;
+use App\Online\Refunds;
 use App\Prices\Money;
 use App\Refusal;
 
@@ -66,10 +68,12 @@ final readonly class CashDesk
             return $known;
         }
 
-        $owed = -$bill->refresh()->open();
+        // What is on its way back online counts already. Else the same money goes back twice.
+        $coming = Refunds::coming($bill->id);
+        $owed = -$bill->refresh()->open() - $coming;
 
         if ($owed <= 0 || $way === PayWay::Online || $way === PayWay::MedicalAid) {
-            throw new Refusal($owed <= 0 ? 'There is nothing to give back on this bill.' : 'Choose cash, card or bank transfer.');
+            throw new Refusal($owed <= 0 ? ($coming > 0 ? 'The money of this bill is on its way back online already.' : 'There is nothing to give back on this bill.') : 'Choose cash, card or bank transfer.');
         }
 
         if ($cents < 1 || $cents > $owed) {
@@ -97,7 +101,30 @@ final readonly class CashDesk
             throw new Refusal('Money was given back for this bill already. Undo that line first.');
         }
 
+        if (BankMatch::query()->where(['kind' => 'payment', 'target_id' => $payment->id])->whereNull('undone_at')->exists()) {
+            throw new Refusal('The bank shows this money, so it was there. Does it go back? Take the bill back first, then write down what you give. Was the match wrong? Undo it at the bank first.');
+        }
+
+        // Another way of the same bill can have given it back in the meantime.
+        if ($payment->amount_cents > 0 && $payment->amount_cents > self::held($payment->bill_id) - Refunds::coming($payment->bill_id)) {
+            throw new Refusal('This money went back already.');
+        }
+
         return $this->write(Bill::query()->findOrFail($payment->bill_id), $payment->way, -$payment->amount_cents, $payment->id, $reason, (string) str()->uuid(), $this->drawers->forUndoing($payment, $by), $country, $by);
+    }
+
+    /** What the centre holds for this bill now, over all ways. Nobody can give back more. */
+    public static function held(string $billId): int
+    {
+        return (int) Payment::query()->where('bill_id', $billId)->sum('amount_cents');
+    }
+
+    /** Which money of this bill goes back this way without another word. A medical aid and a payment service have no drawer: that goes by transfer. */
+    public static function sameWay(Bill $bill, PayWay $way): int
+    {
+        $ways = $way === PayWay::BankTransfer ? [PayWay::BankTransfer, PayWay::MedicalAid, PayWay::Online] : [$way];
+
+        return max(0, (int) $bill->payments()->whereIn('way', $ways)->sum('amount_cents'));
     }
 
     private function write(Bill $bill, PayWay $way, int $cents, ?string $undoes, ?string $note, string $key, ?string $drawer, Country $country, ?StaffMember $by): Payment

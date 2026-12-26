@@ -2,7 +2,7 @@ import type { Area } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { costKinds, costStates, type Cost, type CostKind, type CostPage, type CostState } from '@bwm/domain/finance';
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, Camera, Check, Hourglass, Plus, Repeat2, Store, X } from 'lucide-react';
+import { Banknote, Camera, Check, Hourglass, Plus, Repeat2, Store, Undo2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { Closed, FinanceShell, MonthPick } from '@/kit/finance';
@@ -87,6 +87,7 @@ export default function FinanceCosts({ page: p, today, ...frame }: Props) {
                     <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
                         <div>
                             <p className="num text-4xl">{money(one.cents)}</p>
+                            {one.part !== 0 && <p className="font-semibold">{money(one.part)} is paid, {money(one.cents - one.part)} is open</p>}
                             <p className="mt-2 flex flex-wrap items-center gap-2"><Pill area={looks[one.state]}>{costStates[one.state]}</Pill>{one.locked && <Closed />}</p>
                             <p className="mt-2">Bill of {day(one.day)}, pay until {day(one.due)}.{one.paid && ` Paid on ${day(one.paid)}.`}{one.vat !== 0 && ` VAT in it: ${money(one.vat)}.`}</p>
                             <p className="text-mute">Written by {one.by}.{one.yes ? ` Yes of ${one.yes}.` : ''}{one.store ? ` Order ${one.store} from the store.` : ''}{one.repeats ? ' Comes back every month.' : ''}</p>
@@ -110,12 +111,13 @@ export default function FinanceCosts({ page: p, today, ...frame }: Props) {
                     <List rows={rows} id={(c) => c.id} caption="Costs" empty={p.costs.length ? 'Nothing here. Good.' : 'No costs yet. Write down the first one, such as the rent.'} columns={[
                         { title: 'What', cell: (c) => <span className={c.state === 'cancelled' || c.state === 'refused' ? 'line-through' : ''}><b className="font-head text-lg break-words">{c.name}</b><span className="block break-words text-mute">{[c.from, day(c.day)].filter(Boolean).join(', ')}</span></span> },
                         { title: 'State', cell: (c) => <Pill area={looks[c.state]}>{costStates[c.state]}</Pill> },
-                        { title: 'Amount', right: true, cell: (c) => <b className="whitespace-nowrap">{money(c.cents)}</b> },
+                        { title: 'Amount', right: true, cell: (c) => <><b className="whitespace-nowrap">{money(c.cents)}</b>{c.part !== 0 && <span className="block text-mute">{money(c.cents - c.part)} open</span>}</> },
                         { title: '', right: true, cell: (c) => <Button quiet className={small} aria-label={`Open ${c.name}, ${money(c.cents)}`} onClick={() => { show(c); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Open</Button> },
                     ]} />
                 </Card>
                 <div className="grid items-start gap-4 lg:max-2xl:grid-cols-2">
                     <Card title="What it was for" note={title}>{p.kinds.length ? <BarList rows={p.kinds} format={money} /> : <p>No costs with a yes in this month.</p>}</Card>
+                    {p.back.length > 0 && <Card title="Money back from vendors" note="Goods went back. One tap makes the costs lower"><ul className="grid gap-2.5">{p.back.map((o) => <li key={o.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3"><Undo2 size={22} aria-hidden /><span className="min-w-0 flex-1"><b className="block break-words">{o.vendor}</b><span className="text-mute">Order {o.number}, {money(o.cents)}</span></span><Button quiet className={small} aria-label={`Put the money back of order ${o.number} in the costs`} onClick={() => post(`/returns/${o.id}`)}>Put in</Button></li>)}</ul></Card>}
                     {p.store.length > 0 && <Card title="From the store" note="These goods came. One tap puts them in the costs"><ul className="grid gap-2.5">{p.store.map((o) => <li key={o.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3"><Store size={22} aria-hidden /><span className="min-w-0 flex-1"><b className="block break-words">{o.vendor}</b><span className="text-mute">Order {o.number}, {money(o.cents)}</span></span><Button quiet className={small} aria-label={`Put order ${o.number} in the costs`} onClick={() => post(`/store/${o.id}`)}>Put in</Button></li>)}</ul></Card>}
                     {p.repeats.length > 0 && <Card title="Every month" note="Written down by itself on its day"><ul className="grid gap-2.5">{p.repeats.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3"><Repeat2 size={22} aria-hidden /><span className="min-w-0 flex-1"><b className="block break-words">{r.name}</b><span className="text-mute">{money(r.cents)}, on day {r.dayOfMonth}</span></span><Button quiet className={small} aria-label={`Stop ${r.name}`} onClick={() => post(`/repeats/${r.id}/stop`)}>Stop</Button></li>)}</ul></Card>}
                 </div>
