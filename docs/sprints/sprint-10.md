@@ -8,8 +8,8 @@ Started 26 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | Care programmes: pregnancy, after the birth, vaccines, blood pressure, blood sugar. Kind reminders. A list for who helps at home (roles 22, 53) | **Done. Closed until an adviser and a lawyer have answered** |
 | 2 | Dentist, optometrist, therapist: tooth chart, eye test and glasses, exercises and progress (roles 25, 26, 27) | **Done. Closed until three professionals and a lawyer have answered** |
-| 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | Next |
-| 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | Open |
+| 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | **Done. Closed until an accountant and a lawyer have answered** |
+| 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | Next |
 | 5 | Laboratory start: orders and labels, tracking of samples (role 30) | Open |
 
 **Finished when** reception works 2 hours without internet, and no record is lost or double. **From others:** the content of the programmes, approved by advisers.
@@ -151,3 +151,59 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 What we did not find on these pages: the number of the tooth typed again before "done", a question when plus and minus look strange, and exercises that close by themselves at a limit of the therapist.
 
 **Our score, own judgement, minimum 9:** right tooth 9, plan with price and yes 9, plus and minus 9, orders until collected 9, exercises without internet 9, stop at pain 9, look 9. **Below our minimum:** content checked by the professions **3**, pictures and X-rays **0**, gum chart **0**, library of exercises **1**, care app for the three **0**, plan and bill always the same **5**, contact lenses **0**.
+
+# Part 3: centre finance
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Do we pay | Never. We calculate and compare. The centre pays at its own bank | Payment files for the bank: later, and only with a second yes |
+| Connection to the bank | None. A person downloads a file (OFX or CSV). We read it once and do not keep it | A live connection: contract and cost, and somebody else sees the account |
+| Share of a doctor | Percent, or rand each time, for all or per service. On what was paid, or on what was billed. Plus or minus a fixed amount per month | Steps, such as more after R100 000: later |
+| Which rule counts | The one of the day of the bill, also for its payments and its credit note | The day of the payment: then a change counts some bills twice or never |
+| VAT | Taken off before the share | Share with VAT: that money belongs to the tax office |
+| Cents | Whole cents, rounded half up. Payments in parts always add up to the share of the whole bill | |
+| Bill that nobody pays | On "paid": no share. On "billed": a credit note takes the share back | |
+| Who sees a share | The owner, finance, and the doctor of it. **Not a practice manager** | Everybody in the office |
+| Statement | A picture of that moment, with bill numbers and no names of patients. The doctor says yes or asks. A change makes a new version | A list that changes silently |
+| Yes to a cost | The owner. A practice manager up to the limit for buying, and never for an own cost. Finance never | One person writes and says yes |
+| Wages | One sum. The page asks not to write names | Payroll: a program of its own |
+| Same file twice | Nothing double: day, amount, and a count of equal amounts on that day are the mark, so OFX and CSV of the same days fit too | The number of the bank: at one bank it is not unique |
+| "Sure" | Only one thing fits, close in days, and a name, number or word agrees. A person still taps | By itself |
+| Card fee | Up to 6% less is offered as a fee, never as sure. It becomes a cost | |
+| Closed month | The database itself refuses any bill, payment, cost, deposit or statement with a day in it. A correction goes into the next month | A warning |
+| Open again | Only the owner, with a reason. Both lines stay for ever | |
+| Price of a plan | **Now on the bill**, for as many times as it was in the plan. More, a second bill or another payer takes the price list | |
+
+## Part 3 in short
+**In one look:** what is left, what waits, received and costs of six months. **Costs:** photo, yes, paid, every month by itself, orders of the store with one tap. **Bank:** read a file, match all sure ones, choose by hand, undo. **Doctors:** what is agreed, statement, questions. **Month:** what is missing, close, file and paper for the accountant. **My share:** only for the doctor.
+
+**Switch:** `finance`. Off: the pages are closed, a closed month stays closed.
+**Database, only added:** closed_months, cost_repeats, centre_costs, bank_files, bank_lines, bank_matches, share_terms, share_extras, doctor_statements. An amount or a day can never be changed. Names, words and shares are locked with the key of the centre. The amounts of costs and bank lines are not: the program adds them up.
+**Demo:** `demo:centre ... --finance=PHONE` (the phone of the second doctor).
+
+**Limits:** no payroll, no tax return, no ledger, no link to Xero or Sage: a CSV file only. No payment file. No live bank. Two accounts work, but are shown as one list. A file without an account number is taken as the main account: we cannot see if it is another one. Bank files are tested with made-up examples in the ways that banks are known to write, **not with a real file of a bank**. The words of a bank line stay as long as the line, with long numbers cut to four digits. Statements bring no message on the phone. Shares and costs are not in the care app. A medical aid that pays less than billed is matched by hand; claims come later. Costs are in rand only.
+
+**Not proven:** no centre, doctor or accountant has used it. **No accountant and no lawyer has read it.** The numbers in the previews are invented.
+
+## The law, for part 3
+**A lawyer and an accountant have to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| No sharing of fees with somebody who did not take a fitting part in the service, and no commission | [HPCSA booklet 19, June 2024](https://hpcsa.co.za/Content/upload/professional_practice/ethics/Booklet_19_Guidelines_on_matters_relating_to_ethical_billing_prcatices_June_2024.pdf) | Shares only for the care team, on the bills that carry their name. The page says: ask a lawyer |
+| Sharing between practitioners in teams: **proposed** in 2023. We did not find that it is in force | [Board Notice 510 of 2023](https://www.gov.za/sites/default/files/gcis_document/202311/49720bn510.pdf) | We do not lean on it |
+| A percentage of the fees for rooms and help can tempt to treat too much. A fixed amount is the other way | [HPCSA, speech and hearing board](https://www.hpcsa-blogs.co.za/?p=5697) | A fixed amount for rooms and help is a choice of its own |
+| Employee or independent decides about tax on pay | [SARS note 17](https://www.sars.gov.za/lapd-intr-in-2012-17-employees-tax-independent-contractors) | The statement says: no payslip, no tax invoice |
+| Records are kept for five years after the return | [SARS](https://www.sars.gov.za/allpages/record-keeping/) | Nothing is deleted, and nothing can be |
+
+## Leaders, part 3
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Xero](https://www.xero.com/accounting-software/bank-reconciliation) | Live bank lines, certain matches by itself | **Far ahead: connected banks, full books, millions of users** |
+| [Cubiko](https://www.cubiko.com.au/solutions/practice-fees/), Australia | Shares per practitioner on billings or receipts, limits, payment files | Ahead: steps, payment files, real practices |
+| [GoodX](https://goodx.co.za), South Africa | Books and medical aid payments in the practice program | **Ahead: claims and medical aid payments by itself** |
+
+**Our score, own judgement, minimum 9:** shares add up 9, statement that the doctor agrees to 9, closed month 9, who sees what 9, same file twice 9, look 9. **Below our minimum:** real files of banks **5**, checked by an accountant **0**, link to accounting programs **2**, medical aid paid short **3**, payroll **0**, care app for finance **0**, message about a statement **0**. Plan and bill the same price: from 5 to **9**.

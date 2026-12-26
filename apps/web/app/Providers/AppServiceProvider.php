@@ -14,6 +14,8 @@ use App\Care\WarningLevels;
 use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
+use App\Finance\FinanceRules;
+use App\Finance\Shares;
 use App\HomeCare\HomeCare;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
@@ -66,6 +68,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Modules::class);
         $this->app->scoped(Looks::class);
         $this->app->scoped(Updates::class);
+        $this->app->scoped(Shares::class);
+        $this->app->singleton(FinanceRules::class, fn (): FinanceRules => new FinanceRules(base_path('../../packages/domain/finance.json')));
         $this->app->singleton(UpdateRules::class, fn (): UpdateRules => new UpdateRules(base_path('../../packages/domain/updates.json')));
         $this->app->singleton(RoleBook::class, fn (): RoleBook => new RoleBook(base_path('../../packages/domain')));
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
@@ -109,6 +113,7 @@ final class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($this->app->isProduction());
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('bank-file', fn (Request $request): Limit => Limit::perHour(40)->by('bank-file:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('own-visits', fn (Request $request): Limit => Limit::perHour(30)->by('visits:'.$request->user()?->getAuthIdentifier()));
         // The page asks every three seconds, and one account can have two pages open.
         RateLimiter::for('room', fn (Request $request): Limit => Limit::perMinute(120)->by('room:'.$request->user()?->getAuthIdentifier()));

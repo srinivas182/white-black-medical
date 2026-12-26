@@ -113,6 +113,12 @@
       "words": "A goal with a number, sessions, exercises for home and progress. The patient ticks exercises in the app, also without internet.",
       "back": "The pages are closed, and patients see no exercises.",
       "law": "A physiotherapist has read what the app says when pain gets worse."
+    },
+    {
+      "key": "finance", "title": "Finance", "since": "2027.4", "care": false, "where": "/centre/finance", "for": "finance",
+      "words": "Costs with a yes, the file of your bank compared with your payments, the share of each doctor with a statement, and a month that can be closed. We calculate. You pay.",
+      "back": "The pages are closed. A closed month stays closed, and what was written down stays.",
+      "law": "An accountant has read how shares, VAT and the closed month are worked out. A lawyer has read the shares of doctors next to the rules of the HPCSA on sharing fees."
     }
   ]
 }

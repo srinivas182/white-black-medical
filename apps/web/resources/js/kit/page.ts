@@ -11,7 +11,7 @@ export interface CentreFrame {
     /** HQ asks to look inside, or looks now. */
     support: { id: string; who: string; state: 'asked' | 'open'; areas: string[]; until: string | null; mayStop: boolean } | null;
     me: { id: string; name: string; roles: string[] };
-    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; scripts: boolean; prescribe: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean; reports: boolean };
+    can: { team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue: boolean; online: boolean; scripts: boolean; prescribe: boolean; care: boolean; notes: boolean; income: boolean; messages: boolean; connect: boolean; package: boolean; store: boolean; reports: boolean; shares: boolean };
     /** Keys of new functions that this centre has now. */ new: string[];
     /** What waits for this person under Safety. */ safety: number;
     /** Questions of pharmacies. */ asks: number;
@@ -20,6 +20,8 @@ export interface CentreFrame {
     /** Machines that need somebody. Null: not here. */ machines: number | null;
     /** Patients of a care programme who are late. Null: not here. */ overdue: number | null;
     /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { teeth: number | null; eyes: number | null; therapy: number | null };
+    /** What waits in Finance. Null: not here. */ finance: number | null;
+    /** Statements that wait for this doctor. Null: nothing agreed here. */ myShare: number | null;
     /** Patients in the online waiting room. */ online: number;
     /** Patients who want the rest of a package back. Null: no packages here. */ owed: number | null;
 }
