@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\Booking\CareLink;
 use App\Booking\LinkedFiles;
 use App\Care\CareBook;
+use App\Care\WhoSaidYes;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -125,7 +126,7 @@ final readonly class ProgrammeReport
         $age = (int) Carbon::parse($patient->birth_date)->age;
 
         return [
-            'patient' => $this->who($patient), 'young' => $age < ProgrammeBook::ADULT_YES_FROM, 'on' => array_values($on), 'plans' => $this->of($patient, $centre), 'approved' => $this->rules->approved(), 'version' => $this->rules->version(),
+            'patient' => $this->who($patient), 'young' => $age < WhoSaidYes::FROM, 'on' => array_values($on), 'plans' => $this->of($patient, $centre), 'approved' => $this->rules->approved(), 'version' => $this->rules->version(),
             'kinds' => array_values(array_map(fn (array $k): array => [
                 'key' => $k['key'], 'title' => $k['title'], 'area' => $k['area'], 'base' => $k['base'], 'about' => $k['about'], 'remind' => $k['remind'], 'app' => $k['app'], 'sources' => $k['sources'],
                 'steps' => array_map(fn (array $s): string => $s['title'], $k['steps'] ?? []), 'tasks' => array_map(fn (array $t): array => ['key' => $t['key'], 'title' => $t['title'], 'months' => $t['months'], 'first' => $t['first']], $k['tasks'] ?? []),

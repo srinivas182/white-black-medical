@@ -30,6 +30,12 @@ enum Ability
     /** The story of a patient with the notes. */
     case ReadNotes;
     case WriteNotes;
+    /** The chart of teeth and plans with a price. A dentist or a hygienist: the centre decides who does what. */
+    case TreatTeeth;
+    /** Eye tests, prescriptions for glasses, orders. */
+    case TestEyes;
+    /** Goals, sessions and exercises. */
+    case GiveTherapy;
     case SeeScripts;
     /** Writes and signs prescriptions. Nurses with a permit and dentists come later: the law gives each own limits. */
     case Prescribe;
@@ -103,6 +109,9 @@ enum Ability
             self::ReadVisitForms, self::GiveCare => self::CARE,
             // A community health worker sees vitals and treatment, not what a doctor or counsellor thinks.
             self::Prescribe => ['doctor-and-solo-gp'],
+            self::TreatTeeth => ['dentist-and-oral-hygienist'],
+            self::TestEyes => ['optometrist'],
+            self::GiveTherapy => ['allied-health-therapist'],
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],

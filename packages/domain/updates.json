@@ -95,6 +95,24 @@
       "words": "Patients give somebody who helps at home a list for each day. That person ticks what is done, and sees nothing else.",
       "back": "Nobody can make a new list. Lists that somebody works with go on until their last day.",
       "law": "A lawyer has read what a person who helps at home may see, and how a patient says yes and stops it."
+    },
+    {
+      "key": "teeth", "title": "Teeth", "since": "2027.4", "care": true, "where": "/centre/teeth", "for": "teeth",
+      "words": "A chart of each tooth, and a plan in steps with its price. The patient reads it and says yes or no, at the desk or in the app.",
+      "back": "The pages are closed. What was written down stays, and patients see no plan.",
+      "law": "A dentist has read the words of the chart. A lawyer has read how a patient says yes to a plan and its price in the app."
+    },
+    {
+      "key": "eyes", "title": "Eyes and glasses", "since": "2027.4", "care": true, "where": "/centre/eyes", "for": "eyes",
+      "words": "Eye test, prescription for glasses with a second look at plus and minus, and orders from the first day until the patient collects them.",
+      "back": "The pages are closed. Prescriptions on paper stay good.",
+      "law": "An optometrist has read the limits and the second look. A lawyer has compared the prescription with Board Notice 373 of 2022."
+    },
+    {
+      "key": "therapy", "title": "Therapy", "since": "2027.4", "care": true, "where": "/centre/therapy", "for": "therapy",
+      "words": "A goal with a number, sessions, exercises for home and progress. The patient ticks exercises in the app, also without internet.",
+      "back": "The pages are closed, and patients see no exercises.",
+      "law": "A physiotherapist has read what the app says when pain gets worse."
     }
   ]
 }

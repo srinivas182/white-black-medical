@@ -1189,3 +1189,35 @@ test('care app: who is late, and what came of a call', async ({ page }) => {
     await press(page, 'Write it down');
     await expect(page.getByText(/Last call: We spoke/)).toBeVisible();
 });
+
+test('patient app: a plan, glasses, and exercises without internet', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [owner, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App treat ${owner.slice(4)}`, `--treated=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await press(page, 'My treatment');
+    await expect(page.getByText('A plan waits for your answer')).toBeVisible();
+    await shot(page, 'patient-treatment');
+    // A yes is never kept for later.
+    await page.route('**/api/v1/**', (r) => r.abort());
+    await press(page, 'Yes, I want this');
+    await press(page, 'Yes, I am sure');
+    await expect(page.getByText('This was not sent')).toBeVisible();
+    // A tap is.
+    await press(page, 'Write down: Slow bend');
+    await page.getByRole('button', { name: 'Pain 7' }).click();
+    await press(page, 'A part of it');
+    await expect(page.getByText('1 tap waits for internet')).toBeVisible();
+    await expect(page.getByText('Stop the exercises now')).toBeVisible();
+    await shot(page, 'patient-exercises-offline');
+    await page.unroute('**/api/v1/**');
+    await press(page, 'Yes, I want this');
+    await press(page, 'Yes, I am sure');
+    await expect(page.getByText(/You said yes/)).toBeVisible();
+    await expect(page.getByText(/for internet/)).toHaveCount(0, { timeout: 30_000 });
+});

@@ -16,6 +16,7 @@ use App\Passport\Papers;
 use App\Passport\Passport;
 use App\Refusal;
 use App\Sharing\ShareReport;
+use App\Specialists\MyTreatment;
 use Illuminate\Support\Facades\RateLimiter;
 
 /** Everything the platform keeps about an account. New tables with data of a person are added here in the same sprint. */
@@ -52,6 +53,7 @@ final readonly class MyData
             'visits' => $this->visits->export($account),
             'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
+            'treatment' => array_diff_key(app(MyTreatment::class)->page($account), ['today' => 0, 'lateDays' => 0, 'emergency' => 0]),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',

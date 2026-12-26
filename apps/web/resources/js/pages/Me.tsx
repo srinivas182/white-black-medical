@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Flower } from '@/kit/Flower';
 import { AskedBar } from '@/kit/asked';
@@ -69,7 +69,7 @@ export default function Me({ people, visits, records, asked }: { people: Person[
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{look[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
-                    <div className="mt-4 flex flex-wrap gap-2.5">{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>Book another visit</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>What comes next</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>Help at home</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>Add a person</Button></div>
+                    <div className="mt-4 flex flex-wrap gap-2.5">{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>Book another visit</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>What comes next</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>My treatment</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>Help at home</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>Add a person</Button></div>
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />Names and birth dates are stored locked.</p>
                 </>
             )}

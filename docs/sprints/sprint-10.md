@@ -7,8 +7,8 @@ Started 26 December 2026. Five parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Care programmes: pregnancy, after the birth, vaccines, blood pressure, blood sugar. Kind reminders. A list for who helps at home (roles 22, 53) | **Done. Closed until an adviser and a lawyer have answered** |
-| 2 | Dentist, optometrist, therapist: tooth chart, eye test and glasses, exercises and progress (roles 25, 26, 27) | Next |
-| 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | Open |
+| 2 | Dentist, optometrist, therapist: tooth chart, eye test and glasses, exercises and progress (roles 25, 26, 27) | **Done. Closed until three professionals and a lawyer have answered** |
+| 3 | Centre finance: shares of doctors, costs and bank matching, close the month (role 16) | Next |
 | 4 | Works without internet: reception, no double entries, each page under 1 second (role 13) | Open |
 | 5 | Laboratory start: orders and labels, tracking of samples (role 30) | Open |
 
@@ -85,3 +85,69 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 What we did not find on these pages: one tap that silences also the booked visits after a loss, and a paper of the government behind each day on the page.
 
 **Our score, own judgement, minimum 9:** nobody is forgotten 9, silence after a loss 9, privacy on a shared phone 9, vaccines with batch and catch-up 9 for the rules in the paper, list at home without internet 9, look 9. **Below our minimum:** medical content **3** (no adviser has read it), number of programmes **5**, medicines at home **4** (nobody checks them), advice for mothers **1**, care app **6** (calls only), growth chart **0**.
+
+# Part 2: dentist, optometrist, therapist
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Three programs or one | One way of working: a page with what waits, a file per patient, lines that nobody can change. Three switches, so a centre opens only what it needs | Three programs: three times the learning |
+| Number of a tooth | FDI (11 to 48, milk teeth 51 to 85), the international way. The words "lower left, first big back tooth" always beside it | Letters or American numbers: shown for reading only |
+| Chart on a phone | One corner of the mouth at a time, four teeth in a row, each big enough for a finger | All 32 in one row: 20 pixels each |
+| A mistake in the chart | A second line takes it back, with a reason. The first stays, crossed out | Delete: forbidden for a patient record |
+| A tooth that is missing, moved, or not through | Own words for each. On a missing tooth only an implant, a bridge or a denture can follow | |
+| Done | The dentist types the number of the tooth again and ticks. The chart changes by itself | One tap |
+| A filling on one side | Settles decay on that side only | All of the tooth |
+| Price of a plan | From the own price list. Stands still for 30 days (our choice) when it is shown | Type a price by hand: then plan and bill never fit |
+| Yes | To all of the plan. In the app or at the desk, with who and when. No thing without a price can be shown | Yes to parts: later |
+| The bill | What is done goes to the bill of the visit by itself, at the price list of that day | |
+| Plus and minus | Two buttons beside the number. Without one of them it is not saved | A minus typed in the box: easily forgotten |
+| Strange numbers | The page asks "is this right?", and keeps that it asked. It never says what a patient needs | Block: sometimes one eye really is plus and the other minus |
+| How long glasses are good | 3, 6 or 12 months from the test, never a full year | |
+| Contact lenses | **Not in this part.** They need another test and other numbers | |
+| Order of glasses | We write it down. We send nothing to a laboratory | A connection: later, under Settings |
+| Goal of a therapy | One number with a unit, chosen by the therapist: degrees, minutes, words | Known questionnaires: many need a licence |
+| Pain | The therapist sets the limit for each patient. We only compare | A limit of ours: we are no therapists |
+| Exercises | Only words of the therapist. No library, no films, no advice of ours | A library with films: licence and cost |
+| Code lists | None. Dental codes, tariff codes and ICD-10 need a licence first | |
+
+## Part 2 in short
+**Dentist, Teeth:** who said yes and has no visit, who waits, what is agreed in rand, work per month. **File:** chart, plan by visits with other ways, risks and price, paper to sign, all lines.
+**Optometrist, Eyes:** orders that are late or wait to be measured, tests per month. **File:** newest test, second look, prescription on paper or with the signature service, orders, how the eyes change.
+**Therapist, Therapy:** pain at home first, who is quiet for a week, who has no visit. **File:** way to the goal, sessions, exercises, what came from home.
+**Patient (website and app), My treatment:** the plan with its price and a yes or no, exercises for today **also without internet**, glasses with the day they come.
+**File of the patient:** one card each, for everybody who may read notes.
+
+**Switches:** `teeth`, `eyes`, `therapy`. Off: pages closed, and the patient sees nothing of it.
+**Database, only added:** specialist_lines, tooth_marks, eye_tests, therapy_sessions, therapy_ticks (nobody can change a line of these five), dental_plans, dental_items, glasses_scripts, glasses_orders, therapy_plans, therapy_exercises. **API v1, added:** `/me/treatment`, a yes or no to a plan, a tap on an exercise. **Messages, added:** `plan_offer`, `order_here`. **My data:** plans, glasses and exercises are in the download.
+
+**Limits:** no pictures (X-ray, photos), no gum chart, no braces. The centre works on the website: nothing of it is in the care app. A hygienist and a dentist have the same rights. The plan does not know medical aid limits. The bill takes the price list of its day, not the price of the plan. No price for glasses. No contact lenses, no eye pressure or pictures of the eye. An optician elsewhere cannot check a prescription by code. The therapist gets no message about pain. Exercises have no pictures. Reports do not count this yet. All words are in English.
+
+**Not proven:** no dentist, optometrist, therapist or patient has used it. No real phone was used. **Nobody of the three professions has read the words, limits and questions.** The numbers in the previews are invented.
+
+**Demo:** `demo:centre ... --specialists`, `demo:centre ... --treated=PHONE`.
+
+## The law, for part 2
+**A lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Before treatment, a patient hears the choices with their benefits, risks and costs, and may refuse | [National Health Act, section 6](https://www.acts.co.za/national-health/6__user_to_have_full_knowledge) | Other ways, risks and price are fields that cannot stay empty |
+| Plan, consent and treatment belong in the record | [Record keeping for dentists, on HPCSA booklet 9](https://journals.assaf.org.za/index.php/sadj/article/download/21202/23545/131088) | Who said yes, how and when. Nobody can change a line |
+| A prescription for glasses names strength, lens, distance for each eye, heights and extras, and is less than one year old. **The rule is written for sales online. We use it for all** | [Board Notice 373 of 2022](https://www.gov.za/sites/default/files/gcis_document/202212/47632bn373.pdf) | Without these there is no prescription |
+| Glasses are given out on a signed prescription of an optometrist or doctor | [The same notice](https://www.gov.za/sites/default/files/gcis_document/202212/47632bn373.pdf) | Printed and signed by hand, or with the signature service |
+
+## Leaders, part 2
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [XDENT](https://cgm.com/za-xdent) and [GoodX](https://goodx.co.za/?p=805), South Africa | Tooth chart (XDENT in 3D), plans, claims to medical aids | **Ahead: claims, real dentists, 3D** |
+| [Dentally](https://dentally.com/en-nz/dental-software-features/clinical), United Kingdom | Plans with ready templates, signed on a tablet or in the portal | Ahead: templates, gum chart, pictures |
+| [Acuitas 3](https://sourceforge.net/software/product/OpticMate), Ireland | Eye exams, dispensing, stock and shop online | Ahead: frames in stock, web shop |
+| [Physitrack](https://www.physitrack.com/en-nz/physiapp-patient-experience), United Kingdom | Exercises with films, reminders, pain and progress | **Far ahead: films, reminders, very many users** |
+| Studies | [Wrong teeth are the most common serious mistake in dentistry](https://pmc.ncbi.nlm.nih.gov/articles/PMC8514230). [About one third of glasses were not made as prescribed](https://doaj.org/article/9b63b7a65da34a26b3dd3d91d0c2de92), in one group of patients | Why the number is typed twice, and why glasses are measured |
+
+What we did not find on these pages: the number of the tooth typed again before "done", a question when plus and minus look strange, and exercises that close by themselves at a limit of the therapist.
+
+**Our score, own judgement, minimum 9:** right tooth 9, plan with price and yes 9, plus and minus 9, orders until collected 9, exercises without internet 9, stop at pain 9, look 9. **Below our minimum:** content checked by the professions **3**, pictures and X-rays **0**, gum chart **0**, library of exercises **1**, care app for the three **0**, plan and bill always the same **5**, contact lenses **0**.

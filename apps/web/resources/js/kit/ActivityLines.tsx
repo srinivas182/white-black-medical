@@ -1,11 +1,17 @@
 import type { Area } from '@bwm/design';
-import { Boxes, CalendarHeart, ChartColumn, ShieldAlert, Footprints, Languages, MessagesSquare, ScrollText, ShieldCheck, ShoppingBasket, Video, BadgeCheck, BookHeart, NotebookPen, BadgePercent, BadgeX, Banknote, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock, DoorClosed, DoorOpen, Globe, Landmark, Package, Vault, Eye, FileX2, HeartPulse, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, Monitor, Siren, Palette, Pencil, Plug, PlugZap, Send, Percent, ReceiptText, Settings, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Wallet, CircleOff, type LucideIcon, Printer, Rocket, Wrench } from 'lucide-react';
+import { BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, Wrench } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
 export interface Line { id: number; actor: string; action: string; details: Record<string, string>; at: string }
 
 const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<string, string>) => string }> = {
+    'teeth.read': { icon: Smile, area: 'centres', say: (d) => `looked at the teeth of ${d.person}` },
+    'teeth.wrote': { icon: Smile, area: 'money', say: (d) => `wrote something about the teeth of ${d.person}` },
+    'eyes.read': { icon: Glasses, area: 'centres', say: (d) => `looked at the eye tests of ${d.person}` },
+    'eyes.wrote': { icon: Glasses, area: 'money', say: (d) => `wrote something about the eyes of ${d.person}` },
+    'therapy.read': { icon: Dumbbell, area: 'centres', say: (d) => `looked at the therapy of ${d.person}` },
+    'therapy.wrote': { icon: Dumbbell, area: 'money', say: (d) => `wrote something about the therapy of ${d.person}` },
     'plan.started': { icon: CalendarHeart, area: 'support', say: (d) => `put ${d.person} on a care programme` },
     'plan.read': { icon: CalendarHeart, area: 'centres', say: (d) => `looked at a care programme of ${d.person}` },
     'plan.done': { icon: CalendarHeart, area: 'money', say: (d) => `wrote down a step of the care programme of ${d.person}` },

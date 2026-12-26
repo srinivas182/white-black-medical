@@ -1,13 +1,13 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Footprints, HeartPulse, History, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Store, Sun, TrendingUp, Users, Video, Wallet, Wrench } from 'lucide-react';
+import { Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HeartPulse, History, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, Settings, ShieldCheck, Smile, Store, Sun, TrendingUp, Users, Video, Wallet, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'home' | 'online' | 'queue' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'home' | 'online' | 'queue' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'teeth' | 'eyes' | 'therapy' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { home: '/centre', online: '/centre/online', queue: '/centre/queue', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -30,6 +30,9 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.diary ? [{ key: 'diary', label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
         ...(frame.can.diary && frame.new.includes('own-steps') ? [{ key: 'steps', label: 'Steps', icon: Footprints, area: 'day' } as const] : []),
         ...(frame.can.patients ? [{ key: 'patients', label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
+        ...(frame.special.teeth != null ? [{ key: 'teeth', label: 'Teeth', icon: Smile, area: 'centres', count: frame.special.teeth } as const] : []),
+        ...(frame.special.eyes != null ? [{ key: 'eyes', label: 'Eyes', icon: Glasses, area: 'setup', count: frame.special.eyes } as const] : []),
+        ...(frame.special.therapy != null ? [{ key: 'therapy', label: 'Therapy', icon: Dumbbell, area: 'money', count: frame.special.therapy } as const] : []),
         ...(frame.overdue != null ? [{ key: 'programmes', label: 'Programmes', icon: CalendarHeart, area: 'support', count: frame.overdue } as const] : []),
         ...(frame.talks != null ? [{ key: 'talks', label: 'Ask others', icon: MessagesSquare, area: 'support', count: frame.talks } as const] : []),
         ...(frame.can.scripts ? [{ key: 'scripts', label: 'Prescriptions', icon: PillIcon, area: 'money', count: frame.asks } as const] : []),

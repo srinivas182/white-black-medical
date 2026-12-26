@@ -40,6 +40,7 @@ use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
+use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
@@ -69,6 +70,11 @@ Route::prefix('v1')->name('api.')->group(function (): void {
             Route::post('/me/people', [MeController::class, 'add']);
             Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
             Route::get('/me/care', [HomeCareController::class, 'careInApp']);
+            Route::whereUuid(['link', 'plan'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
+                Route::get('/', [TreatmentController::class, 'list']);
+                Route::post('/{link}/plans/{plan}', [TreatmentController::class, 'answer']);
+                Route::post('/{link}/therapy/{plan}', [TreatmentController::class, 'tick']);
+            });
             Route::whereUuid('help')->prefix('/me/home')->group(function (): void {
                 Route::get('/', [HomeCareController::class, 'list']);
                 Route::post('/', [HomeCareController::class, 'store'])->middleware('throttle:home');

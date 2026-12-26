@@ -23,6 +23,7 @@
     "./reports": "./src/reports.ts",
     "./programmes": "./src/programmes.ts",
     "./home-care": "./src/home-care.ts",
+    "./specialists": "./src/specialists.ts",
     "./shelf": "./src/shelf.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

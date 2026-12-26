@@ -13,6 +13,7 @@ use App\Http\Requests\PatientRequest;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientReport;
+use App\Specialists\SpecialistCards;
 use App\VisitPackages\PackageDesk;
 use App\VisitPackages\PackageReport;
 use Illuminate\Http\RedirectResponse;
@@ -60,6 +61,7 @@ final class PatientsController extends CentreController
             'patient' => $report->full($file),
             'packages' => $this->me($request)->may(Ability::SeeBills) && ($sold = app(PackageDesk::class))->known($centre) ? ['mine' => app(PackageReport::class)->ofPatient($file, $centre), 'offers' => $sold->sells($centre) && ! $file->unchecked && $this->me($request)->may(Ability::MakeBills) ? app(PackageReport::class)->offers($centre, true) : []] : null,
             'check' => $this->me($request)->may(Ability::RegisterPatients) ? $check->open($file) : null,
+            'specialists' => $this->me($request)->may(Ability::ReadNotes) ? app(SpecialistCards::class)->of($file, $centre) : [],
             'code' => $request->session()->get('code'),
             'medicalAids' => Country::of($centre->country)->medicalAids,
             'doubles' => $request->session()->get('doubles'),
