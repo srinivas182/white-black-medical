@@ -1,0 +1,19 @@
+{
+  "about": "The desk without internet. Only today, only what reception needs, locked on the computer. The server decides again when the internet is back.",
+  "minutes": 3,
+  "codeLeast": 8,
+  "rounds": 600000,
+  "tries": 5,
+  "mostWaiting": 400,
+  "oldestDays": 3,
+  "lost": "Thrown away, the code was lost",
+  "kinds": {
+    "arrive": "Has arrived",
+    "inside": "Went in",
+    "done": "Visit is done",
+    "gone": "Did not come",
+    "walkin": "Came without appointment",
+    "cash": "Paid cash",
+    "wish": "Wants an appointment"
+  }
+}

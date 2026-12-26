@@ -345,3 +345,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 339 | A name or a cost runs as a sum in Excel | A quote in front, also for wide signs. Excel can still differ | Built, tested |
 | 340 | Shares that break the rules on fees | Words on the page, and the switch asks for a lawyer first | **Open: a lawyer has to read it** |
 | 341 | Someone takes our sheet for a tax return | Each page and paper says what it is not | Built. **An accountant has to read it** |
+| 342 | A stolen computer shows the patients of today | Only today, locked with a code of the person, slow to guess, gone after the day. The page asks for a lock of the whole disk | Built, tested. **With much computing a weak code can be guessed** |
+| 343 | Somebody else at the same computer | Locks after 15 minutes, a code for each person, sign-out deletes the list | Built, tested. **Within the 15 minutes it is open** |
+| 344 | A tap counts twice, or two windows send it together | One key per tap, a lock in the database, bill and payment have keys that come from it | Built. Twice after each other is tested, at the same moment is not |
+| 345 | Two files for one person hide an allergy | The server compares, a person decides. A file number counts only with the birth date | Built, tested. **A person can still choose wrong** |
+| 346 | Cash taken without internet is kept back | Papers with running numbers, no quiet take back, "solved by hand" needs words and stays for ever | Built, tested. **Cash without a paper is not seen by any program** |
+| 347 | Clearing the browser, or a broken computer, loses what waits | A warning on the page and the number that waits. We ask the browser to keep it | **Open: it cannot be prevented** |
+| 348 | The code is lost while something waits | It can only be thrown away, with a line in the list. The papers help | Built, tested |
+| 349 | Somebody lost the right, or left, in the meantime | The server asks for the right again at each tap, and for the same person | Built, tested |
+| 350 | A wrong clock changes the order or the day | Corrected with the time of the server, never later than now, never before the step in front | Built, tested |
+| 351 | An old program stays in the browser after an update | A new mark with each build. The server still takes the old taps | Built. Update over a real break not tested |
+| 352 | A sign-in page of another network is taken for ours | Our page carries a mark, anything else is not kept | Built |
+| 353 | The helper in the browser keeps pages with patient data | It works for `/desk` only and keeps only its own files | Built, tested |
+| 354 | Cash of yesterday lands in today or in the next month | Written on the page of limits, the line shows both times | **Open: ask the accountant** |
+| 355 | A hostile script in the open desk reads the list | No outside scripts on this page, names are shown as text only, one day of data | Built. **A lock does not help while the desk is open.** Not tested by an outsider |

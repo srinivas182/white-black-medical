@@ -9,6 +9,7 @@ use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
+use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
 use App\Http\Controllers\Centre\EyesController;
@@ -47,6 +48,7 @@ use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
@@ -148,6 +150,12 @@ Route::get('/looks/{centre}/{mark}.png', LogoController::class)->whereUuid('cent
 
 // Photos of products are public. The address never changes and cannot be guessed.
 Route::get('/shop/photos/{photo}.jpg', ShopPhotoController::class)->whereUuid('photo')->withoutMiddleware('web')->middleware('throttle:1200,1');
+
+// The desk without internet. The page is the same for everybody and holds no data, so it needs no session.
+Route::withoutMiddleware('web')->middleware('throttle:600,1')->group(function (): void {
+    Route::get('/desk', [DeskPageController::class, 'page']);
+    Route::get('/desk-helper.js', [DeskPageController::class, 'helper']);
+});
 
 // The television in the waiting room. Nobody is signed in: it is known by its own cookie.
 Route::get('/screen', [ScreenController::class, 'show'])->middleware('throttle:60,1');
@@ -541,6 +549,10 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/notes', [CentreRooms::class, 'notes'])->withoutMiddleware('throttle:room')->middleware('throttle:call-notes');
                 Route::post('/door', [CentreRooms::class, 'door']);
             });
+            Route::get('/desk', [DeskController::class, 'index'])->name('desk');
+            Route::get('/desk/pack', [DeskController::class, 'pack'])->middleware('throttle:desk');
+            Route::post('/desk/taps', [DeskController::class, 'take'])->middleware('throttle:desk');
+            Route::post('/desk/by-hand', [DeskController::class, 'byHand'])->middleware('throttle:desk');
             Route::get('/queue', [QueueController::class, 'index'])->name('queue');
             Route::post('/queue/screens', [QueueController::class, 'connect'])->middleware('throttle:20,1');
             Route::delete('/queue/screens/{screen}', [QueueController::class, 'endScreen'])->whereUuid('screen');

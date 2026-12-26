@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: ['resources/css/app.css', 'resources/js/app.tsx'], refresh: true }),
+        laravel({ input: ['resources/css/app.css', 'resources/js/app.tsx', 'resources/js/desk.tsx'], refresh: true }),
         react(),
         tailwindcss(),
     ],

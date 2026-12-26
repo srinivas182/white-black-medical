@@ -5,6 +5,7 @@ import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, PanelLeftClose, PanelLef
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
 import { AskMe } from './AskMe';
+import { cleanDesk } from './offline';
 import { OwnLogo, type OwnLook } from './look';
 import { Button } from './ui';
 
@@ -25,7 +26,8 @@ export function Logo({ size = 40 }: { size?: number }) {
     return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0"><rect width="32" height="32" rx="10" fill="#fff" /><path d="M16 0h6a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-6z" fill="#3d4866" /><path d="M13 7h3v18h-3v-6H7v-6h6z" fill="#16203a" /><path d="M16 7h3v6h6v6h-6v6h-3z" fill="#fff" /></svg>;
 }
 
-export const signOut = (): void => router.post('/sign-out');
+/** The list of the day leaves this computer too. What still waits to be sent stays, locked. */
+export const signOut = (): void => { void cleanDesk().finally(() => router.post('/sign-out')); };
 
 interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
