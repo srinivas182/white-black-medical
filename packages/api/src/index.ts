@@ -184,16 +184,28 @@ export class ApiError extends Error {
     get signedOut(): boolean { return this.status === 401; }
     /** This phone has to type the birth date first. */
     get needsBirthDate(): boolean { return this.code === 'birth_date'; }
+    /** The app is older than HQ allows. */
+    get tooOld(): boolean { return this.code === 'update'; }
     get needsSecondStep(): boolean { return this.code === 'second_step'; }
 }
 
 const failed = (title: string, text: string): Message => ({ kind: 'failed', title, text });
 
-export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch }
+export interface StoreLinks { ios: string; android: string }
+export interface NoticeGroup { key: string; title: string; about: string; always: boolean }
+export type AppName = 'patient' | 'care';
+export interface MyAccountPage {
+    notices: { ready: boolean; on: boolean; off: string[]; quiet: boolean; groups: NoticeGroup[] };
+    /** on: erased on this day. why: not possible yet, in words. born: asks the birth date. */
+    leave: { on: string | null; why: string | null; born: boolean; days: number };
+    pages: { privacy: string; support: string };
+}
+
+export interface ApiOptions { address: string; token: () => string | null; /** Milliseconds before a slow call is given up. */ patience?: number; send?: typeof fetch; /** Name and version, such as patient/1.2.0. */ app?: string; onOld?: (store: StoreLinks) => void }
 
 const helpAt = (centre?: string): string => (centre ? `/centres/${centre}/help` : '/me/help');
 
-export function createApi({ address, token, patience = 15_000, send = fetch }: ApiOptions) {
+export function createApi({ address, token, patience = 15_000, send = fetch, app, onOld }: ApiOptions) {
     async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object, wait = patience): Promise<T> {
         const key = token();
         const stop = new AbortController();
@@ -204,7 +216,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
                 method,
                 signal: stop.signal,
                 // A file goes as it is: the phone writes the border between the parts itself.
-                headers: { Accept: 'application/json', ...(body && !(body instanceof FormData) && { 'Content-Type': 'application/json' }), ...(key && { Authorization: `Bearer ${key}` }) },
+                headers: { Accept: 'application/json', ...(body && !(body instanceof FormData) && { 'Content-Type': 'application/json' }), ...(key && { Authorization: `Bearer ${key}` }), ...(app && { 'X-App': app }) },
                 body: body instanceof FormData ? body : body && JSON.stringify(body),
             });
         } catch {
@@ -214,13 +226,14 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         }
 
         if (response.status === 204) return undefined as T;
-        const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string; doubles?: Double[] } | null;
+        const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string; doubles?: Double[]; store?: StoreLinks } | null;
         if (response.ok && data) return data as T;
 
         if (response.status === 422 && data?.errors) {
             const fields = Object.fromEntries(Object.entries(data.errors).map(([k, v]) => [k, v[0] ?? '']));
             throw new ApiError(422, { kind: 'stopped', title: 'Check one thing', text: Object.values(fields)[0] ?? '' }, fields);
         }
+        if (response.status === 426 && data?.store) onOld?.(data.store);
         if (response.status === 401) throw new ApiError(401, { kind: 'stopped', title: 'Sign in again', text: 'Your sign-in on this phone has ended.' });
         if (response.status === 429) throw new ApiError(429, { kind: 'stopped', title: 'One moment', text: 'That was very often. Try again in a minute.' });
         if (data?.message && typeof data.message === 'object') throw new ApiError(response.status, data.message, {}, data.code, data.doubles);
@@ -236,6 +249,16 @@ export function createApi({ address, token, patience = 15_000, send = fetch }: A
         people: () => call<{ people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
+        /** Pages of ours that open without a sign-in. */
+        page: (path: '/privacy' | '/support') => `${address}${path}`,
+        account: (app: AppName) => call<MyAccountPage>('GET', `/me/account?app=${app}`),
+        /** address: only when notifications are turned on. */
+        keepPush: (push: { app: AppName; address?: string; off: string[]; quiet: boolean }) => call<MyAccountPage>('PUT', '/me/push', push),
+        dropPush: (app: AppName) => call<MyAccountPage>('DELETE', `/me/push?app=${app}`),
+        testPush: () => call<{ sent: boolean }>('POST', '/me/push/test', {}),
+        whereTo: (note: string) => call<{ open: string }>('GET', `/me/push/${encodeURIComponent(note)}`),
+        leave: (born: string | null, sure: boolean) => call<{ days: number }>('POST', '/me/leave', { born, sure }),
+        stay: (app: AppName) => call<MyAccountPage>('DELETE', `/me/leave?app=${app}`),
         privacy: () => call<Privacy>('GET', '/me/privacy'),
         answer: (person: string, purpose: string, answer: boolean, asked: boolean) => call<Privacy>('POST', '/me/privacy/answers', { person, purpose, answer, asked }),
         endPhone: (id: number) => call<Privacy>('DELETE', `/me/privacy/phones/${id}`),

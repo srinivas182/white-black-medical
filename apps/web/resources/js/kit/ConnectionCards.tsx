@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Check, CircleAlert, Globe, Mail, MessageCircle, MessageSquareText, Pencil, Pill as PillIcon, Plug, PlugZap, Power, Signature, Video, type LucideIcon } from 'lucide-react';
+import { BellRing, Check, CircleAlert, Globe, Mail, MessageCircle, MessageSquareText, Pencil, Pill as PillIcon, Plug, PlugZap, Power, Signature, Video, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Choice, Field, IconBox, Pill } from './ui';
 
@@ -10,7 +10,7 @@ export interface ConnectionKind {
     connected: { service: string; title: string; active: boolean; shares: boolean; values: Record<string, string>; testedAt: string | null; testOk: boolean | null; testNote: string | null; practice: boolean; hook: { address: string; word: string | null } | null } | null;
 }
 
-const looks: Record<string, [LucideIcon, Area]> = { sms: [MessageSquareText, 'support'], whatsapp: [MessageCircle, 'money'], email: [Mail, 'centres'], online: [Globe, 'day'], call: [Video, 'money'], sign: [Signature, 'centres'], medicines: [PillIcon, 'store'] };
+const looks: Record<string, [LucideIcon, Area]> = { push: [BellRing, 'day'], sms: [MessageSquareText, 'support'], whatsapp: [MessageCircle, 'money'], email: [Mail, 'centres'], online: [Globe, 'day'], call: [Video, 'money'], sign: [Signature, 'centres'], medicines: [PillIcon, 'store'] };
 export const works = (c: ConnectionKind) => !!c.connected?.active && c.connected.testOk === true;
 
 function State({ c }: { c: ConnectionKind }) {

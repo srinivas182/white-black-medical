@@ -28,6 +28,15 @@ describe('api', () => {
         expect((await error(slow.people())).shown.title).toBe('No connection');
     });
 
+    it('says which app it is, and hears when it is too old', async () => {
+        const seen: { init?: RequestInit } = {};
+        let store = '';
+        const old = createApi({ address: 'https://x', token: () => null, app: 'patient/1.0.0', onOld: (s) => { store = s.ios; }, send: (async (_: string, init: RequestInit) => { seen.init = init; return new Response(JSON.stringify({ code: 'update', store: { ios: 'https://apps.apple.com/a', android: '' }, message: { kind: 'stopped', title: 'This app is too old', text: '' } }), { status: 426 }); }) as typeof fetch });
+        expect((await error(old.people())).tooOld).toBe(true);
+        expect(store).toBe('https://apps.apple.com/a');
+        expect(seen.init?.headers).toMatchObject({ 'X-App': 'patient/1.0.0' });
+    });
+
     it('accepts an empty answer', async () => {
         expect(await server(204, null).signOut()).toBeUndefined();
     });

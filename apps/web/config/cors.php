@@ -8,7 +8,7 @@ return [
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE'],
     'allowed_origins' => array_filter(explode(',', (string) env('CORS_ORIGINS', ''))),
     'allowed_origins_patterns' => [],
-    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type'],
+    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-App'],
     'exposed_headers' => [],
     'max_age' => 600,
     'supports_credentials' => false,

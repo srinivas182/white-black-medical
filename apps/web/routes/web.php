@@ -50,6 +50,7 @@ use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
+use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
@@ -69,9 +70,11 @@ use App\Http\Controllers\Identity\StartController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LabDoorController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
+use App\Http\Controllers\Patient\LeaveController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
@@ -121,6 +124,11 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 });
 
 Route::redirect('/', '/start');
+
+// Everybody can read these. The stores link to them.
+Route::get('/privacy', [OpenPagesController::class, 'privacy'])->name('privacy');
+Route::get('/support', [OpenPagesController::class, 'support'])->name('support');
+Route::get('/delete-account', [OpenPagesController::class, 'delete'])->name('delete-account');
 
 Route::get('/join', [JoinController::class, 'show'])->name('join');
 Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:join');
@@ -216,6 +224,9 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/door', [PatientRoomPages::class, 'door']);
             });
         });
+        Route::get('/me/leave', [LeaveController::class, 'show'])->name('me.leave');
+        Route::post('/me/leave', [LeaveController::class, 'store'])->middleware('throttle:connect');
+        Route::delete('/me/leave', [LeaveController::class, 'stay']);
         Route::get('/me/privacy', [PrivacyController::class, 'index'])->name('me.privacy');
         Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
@@ -840,6 +851,9 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/invoices/{invoice}/credit', [InvoicesController::class, 'credit'])->whereUuid('invoice');
             Route::get('/messages', [HqSettings::class, 'messages'])->name('messages');
             Route::get('/settings', [HqSettings::class, 'index'])->name('settings');
+            Route::get('/apps', [AppsController::class, 'index'])->name('apps');
+            Route::post('/apps/contact', [AppsController::class, 'contact']);
+            Route::post('/apps/{app}', [AppsController::class, 'save'])->whereIn('app', ['patient', 'care', 'delivery']);
             Route::put('/settings/connections/{kind}', [HqSettings::class, 'save'])->whereAlpha('kind');
             Route::post('/settings/connections/{kind}/test', [HqSettings::class, 'test'])->whereAlpha('kind')->middleware('throttle:10,60');
             Route::post('/settings/connections/{kind}/turn', [HqSettings::class, 'turn'])->whereAlpha('kind');

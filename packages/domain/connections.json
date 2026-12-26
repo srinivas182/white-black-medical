@@ -223,5 +223,24 @@
     "title": "Drafts of notes (AI)",
     "what": "Turns speech into a draft of a note. It gets the sound, and no name or file number from us. First decide where it may process health data. No service is chosen yet.",
     "services": []
+  },
+  {
+    "kind": "push",
+    "title": "Messages on phones",
+    "what": "Notifications of our apps. They cost nothing, and never say what it is about. Without them everything goes by WhatsApp and SMS as before.",
+    "hqOnly": true,
+    "services": [
+      {
+        "key": "expo",
+        "title": "Expo push service",
+        "fields": [
+          {
+            "key": "token",
+            "label": "Access token of the Expo account",
+            "secret": true
+          }
+        ]
+      }
+    ]
   }
 ]

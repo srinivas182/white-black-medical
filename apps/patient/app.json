@@ -8,11 +8,29 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.blackandwhitemedicals.patient"
+      "bundleIdentifier": "com.blackandwhitemedicals.patient",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.blackandwhitemedicals.patient",
-      "allowBackup": false
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/front.png",
+        "monochromeImage": "./assets/front.png",
+        "backgroundColor": "#16203a"
+      },
+      "softwareKeyboardLayoutMode": "resize",
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -20,7 +38,12 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-image-picker",
         {
@@ -28,7 +51,23 @@
           "cameraPermission": "Take a photo for your health passport or for your doctor.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/front.png",
+          "imageWidth": 220,
+          "backgroundColor": "#16203a"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notice.png",
+          "color": "#16203a"
+        }
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

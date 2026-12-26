@@ -373,3 +373,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 367 | A refused sample is known, and nobody calls the patient | It stays on top of the list until somebody decides | Built. **No message goes out** |
 | 368 | The sticker of a laboratory has a number that is used again after years | The page refuses it, and a new sticker is taken | Built, tested |
 | 369 | A phone in another time zone gives a wrong time for the bag | The app says in how many hours, the server counts. The website starts from the time of the centre | Built, tested in three time zones. Found by our own checks |
+| 370 | Somebody reads a locked phone and learns of an illness | Six fixed sentences without name, centre, day or kind. A test looks for forbidden words | Built, tested |
+| 371 | Apple, Google or Expo see who is a patient | Neutral words, a random number, no page. They still see that our app sent something, and when | **Partly open: a lawyer has to say if this is allowed** |
+| 372 | A notification is swiped away and a visit is missed | Reminders and cancelled visits go by SMS too | Built, tested |
+| 373 | The phone is off or the app is gone, and nobody knows | We ask for the receipt after 15 minutes. No good news for 2 hours: SMS | Built, tested with the made-up service only |
+| 374 | The next person on a phone gets notifications of the one before | One phone, one person, the last who signed in. The address goes with the sign-in | Built, tested |
+| 375 | Signed out without internet, notifications go on | The phone takes itself off at Apple or Google | Built. **Not proven on a phone** |
+| 376 | A thief deletes the account | Birth date again, an SMS, 7 days to come back | Built, tested. **Who has the phone and knows the birth date can do it** |
+| 377 | A mistake in the program erases somebody | Only a function of the database can erase, and only an account that asked, after the time | Built, tested |
+| 378 | The account goes and a centre has no owner | Not possible for the only owner | Built, tested |
+| 379 | People think that the file at the centre is gone too | Said before the last tap, on the open page and in the privacy text | Built |
+| 380 | A backup is put back and brings erased people back | Nothing yet. The list of erased accounts has no names | **Open: a list with locked numbers, kept as long as a backup** |
+| 381 | HQ stops an app that people still need | The page says how many phones it stops, asks for a tick, and signing out always works | Built, tested |
+| 382 | A false store link leads to a false app | Only pages of the App Store and Google Play | Built, tested |
+| 383 | A fixed code for the people of the stores becomes a back door | There is none | **Open: comes with the practice mode, 11D** |
+| 384 | The privacy page says something that is not true or not allowed | It says that it is a draft | **Open: a lawyer** |
+| 385 | Somebody sends a foreign address as the address of a phone | Only the form that Expo uses. The service refuses others | Built, tested |
+| 386 | The key for notifications gets out, and somebody writes to all patients | Kept locked in HQ, never in an app or a file. Addresses are locked too | Built, tested. **Turn the key in Expo if in doubt** |

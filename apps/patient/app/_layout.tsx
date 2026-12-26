@@ -1,11 +1,13 @@
-import { Frame, SessionProvider, SignIn, SignOutGuard, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
+import { Frame, SessionProvider, SignIn, UpdateGate, SignOutGuard, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { CalendarDays, HeartPulse, House, ShieldCheck, UserPlus } from '@bwm/mobile/icons';
+import { forgetNotices, useNoticeTaps } from '@bwm/mobile/account';
 import { BirthDate } from '../birth-date';
 import { forget } from '../pocket';
 import { pockets, somethingWaits } from '../waiting';
+import config from '../app.json';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const menu: MenuItem[] = [
@@ -16,15 +18,18 @@ const menu: MenuItem[] = [
     { path: '/privacy', label: 'Privacy', icon: ShieldCheck, area: 'control' },
 ];
 
+/** Every place that a notification may open has a screen in the menu. */
+function Taps() { useNoticeTaps((path) => menu.some((m) => m.path === path || m.also?.includes(path)) || path === '/help'); return null; }
+
 function Gate() {
     const { state } = useSession();
     const router = useRouter();
     // Whoever signs in next on this phone must not find the list of somebody else.
-    useEffect(() => { if (state === 'out') pockets.forEach(forget); }, [state]);
+    useEffect(() => { if (state === 'out') { pockets.forEach(forget); void forgetNotices(); } }, [state]);
     /** Taps that wait would be lost. */
     const mayGo = () => { const waits = pockets.find(somethingWaits); if (waits) router.navigate(waits === 'home' ? '/home-care' : '/treatment'); return !waits; };
     if (state === 'opening') return null;
-    return state === 'out' ? <SignIn welcome="Your care, in one place" /> : <SignOutGuard value={mayGo}><BirthDate><Frame menu={menu}><Slot /></Frame></BirthDate></SignOutGuard>;
+    return state === 'out' ? <SignIn welcome="Your care, in one place" /> : <SignOutGuard value={mayGo}><BirthDate><Taps /><Frame menu={menu}><Slot /></Frame></BirthDate></SignOutGuard>;
 }
 
 export default function Layout() {
@@ -32,7 +37,7 @@ export default function Layout() {
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" />
-            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}><Gate /></SessionProvider>
+            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} app={`patient/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
         </SafeAreaProvider>
     );
 }

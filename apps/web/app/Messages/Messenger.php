@@ -10,6 +10,8 @@ use App\Connections\SendFailed;
 use App\Country\Country;
 use App\Identity\Phone;
 use App\Patients\Patient;
+use App\Push\PushDesk;
+use App\Push\PushRules;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Carbon;
@@ -19,7 +21,7 @@ final readonly class Messenger
 {
     private const int TRIES = 3;
 
-    public function __construct(private Templates $templates, private Connections $connections, private Catalogue $catalogue, private CentreContext $context) {}
+    public function __construct(private Templates $templates, private Connections $connections, private Catalogue $catalogue, private CentreContext $context, private PushDesk $push, private PushRules $pushRules) {}
 
     /** @param  array<string, string>  $values */
     public function toStaff(string $template, array $values, string $phone): Message
@@ -97,6 +99,23 @@ final readonly class Messenger
 
         while ($ways !== []) {
             $way = array_shift($ways);
+
+            if ($way === 'push') {
+                try {
+                    if ($this->push->send($message, $this->place($message))) {
+                        $message->update(['state' => 'sent', 'way' => 'push', 'ways' => $ways, 'reason' => null, 'tries' => $message->tries + 1, 'sent_at' => now()]);
+
+                        return;
+                    }
+
+                    $words = 'No phone took it.';
+                } catch (SendFailed $failed) {
+                    $words = $failed->getMessage();
+                }
+
+                continue;
+            }
+
             $connection = $this->connections->ready($way, $message instanceof HqMessage);
 
             if ($connection === null) {
@@ -113,6 +132,13 @@ final readonly class Messenger
                 $words = $failed->getMessage();
                 $failed->later && $later[] = $way;
             }
+        }
+
+        // The SMS went out next to it. A phone without the app is no failure that somebody has to look at.
+        if ($message->ways === ['push']) {
+            $message->delete();
+
+            return;
         }
 
         $again = $later !== [] && $message->tries + 1 < self::TRIES;
@@ -132,11 +158,17 @@ final readonly class Messenger
             return;
         }
 
+        if ($message->way === 'push' && $message->ways === []) {
+            $message->delete();
+
+            return;
+        }
+
         if ($message->state !== 'sent') {
             return;
         }
 
-        $message->update(['state' => $message->ways === [] ? 'failed' : 'waiting', 'reason' => 'It did not arrive by '.($message->way === 'whatsapp' ? 'WhatsApp' : $message->way).'.']);
+        $message->update(['state' => $message->ways === [] ? 'failed' : 'waiting', 'reason' => 'It did not arrive by '.(MessageReport::WAYS[(string) $message->way] ?? $message->way).'.']);
 
         if ($message->ways !== []) {
             SendMessage::dispatch($this->place($message), $message->id)->afterCommit();
@@ -166,17 +198,25 @@ final readonly class Messenger
         return $message instanceof HqMessage ? null : $this->context->currentCentreId();
     }
 
-    /** @param  array<string, string>  $values */
-    private function put(Message $message, string $template, array $values, string $phone): Message
+    /**
+     * @param  array<string, string>  $values
+     * @param  ?list<string>  $only  These ways, and no others
+     */
+    private function put(Message $message, string $template, array $values, string $phone, ?array $only = null): Message
     {
         $info = $this->templates->get($template);
         $this->templates->letter($template, $values, $phone, own: $message->ownText());
         // HQ can write to somebody while a centre is open. It stays a message of HQ, with the connection of HQ.
         $ofHq = $message instanceof HqMessage;
-        $connected = array_filter($info['ways'], fn (string $way): bool => $this->connections->ready($way, $ofHq) !== null) !== [];
+        $push = $only === null && $this->push->fits($template, $phone);
+        $also = $push && $this->pushRules->also($template);
+        $twin = $also ? $message->replicate() : null;
+        // In place of an SMS. If no phone takes it, or the receipt says so later, the other ways follow.
+        $ways = $only ?? [...($push && ! $also ? ['push'] : []), ...$info['ways']];
+        $connected = array_filter($ways, fn (string $way): bool => $way === 'push' || $this->connections->ready($way, $ofHq) !== null) !== [];
         $after = self::after($info['kind'], now(), Country::of(config()->string('platform.country')));
         $message->fill([
-            'template' => $template, 'phone' => $phone, 'values' => $values, 'ways' => $info['ways'], 'send_after' => $after,
+            'template' => $template, 'phone' => $phone, 'values' => $values, 'ways' => $ways, 'send_after' => $after,
             'state' => $connected ? 'waiting' : (config()->boolean('platform.demo') && ! app()->isProduction() ? 'test' : 'failed'),
             'reason' => $connected ? null : 'No service is connected.',
         ])->save();
@@ -184,6 +224,8 @@ final readonly class Messenger
         if ($connected) {
             SendMessage::dispatch($this->place($message), $message->id)->delay($after)->afterCommit();
         }
+
+        $twin === null || $this->put($twin, $template, $values, $phone, ['push']);
 
         return $message;
     }

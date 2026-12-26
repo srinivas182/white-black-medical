@@ -24,3 +24,5 @@ Schedule::command('finance:watch')->dailyAt('05:20')->timezone('Africa/Johannesb
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();
 Schedule::command('ways:forget')->dailyAt('03:50')->onOneServer();
 Schedule::command('talks:forget')->dailyAt('04:00')->onOneServer();
+Schedule::command('push:receipts')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('accounts:erase')->hourly()->withoutOverlapping()->onOneServer();

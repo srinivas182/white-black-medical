@@ -20,6 +20,7 @@ final readonly class LaunchList
         'pilot' => ['Pilot centre is agreed', 'Centre, dates, and staff who test.'],
         'apps' => ['App accounts are in the name of the joint venture', 'Expo, Apple and Google. They are needed to build the apps, so they cannot be typed in here.'],
         'doctor' => ['Practising doctor advises us', 'For danger levels and medicine rules.'],
+        'stores' => ['Both stores have our answers', 'Data safety, health declaration, age, privacy page read by a lawyer. The texts are ready in docs/stores.'],
     ];
 
     public function __construct(private ActivityLog $log) {}

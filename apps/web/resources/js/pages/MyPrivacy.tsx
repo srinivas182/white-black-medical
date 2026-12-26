@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Bell, Check, Download, FileJson, FileText, History, LogOut, Megaphone, NotebookPen, PieChart, ShieldCheck, Smartphone, X, type LucideIcon } from 'lucide-react';
+import { Bell, Check, Download, FileJson, FileText, History, LogOut, Megaphone, NotebookPen, PieChart, ShieldCheck, Smartphone, Trash2, X, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Flower } from '@/kit/Flower';
 import { useMessage } from '@/kit/page';
@@ -81,6 +81,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
                         <Button quiet icon={LogOut} className="w-full" onClick={() => router.post('/me/privacy/sign-out-everywhere', {}, { preserveScroll: true })}>Sign out everywhere else</Button>
                         <p className="mt-2 text-mute">Lost your phone? Tap this first.</p>
                     </Card>
+                    <Card title="Delete my account" note="Closed at once, erased a week later"><Button quiet icon={Trash2} className="w-full" onClick={() => router.visit('/me/leave')}>See what happens</Button></Card>
                 </div>
                 <Card title="What happened" note="Nobody can change or delete a line in the app">
                     <ul className="grid gap-3">{history.map((h) => <li key={h.id} className="border-b border-line pb-2.5 last:border-0 last:pb-0">{h.text}<span className="block text-mute">{h.at}</span></li>)}</ul>

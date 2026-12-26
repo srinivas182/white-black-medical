@@ -13,7 +13,7 @@ final readonly class MessageReport
 {
     private const string ZONE = 'Africa/Johannesburg';
 
-    public const array WAYS = ['whatsapp' => 'WhatsApp', 'sms' => 'SMS', 'email' => 'Email'];
+    public const array WAYS = ['push' => 'Notification', 'whatsapp' => 'WhatsApp', 'sms' => 'SMS', 'email' => 'Email'];
 
     public function __construct(private Templates $templates) {}
 

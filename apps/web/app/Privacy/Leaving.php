@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Privacy;
+
+use App\Centres\StaffMember;
+use App\Centres\Team;
+use App\Delivery\CrewMember;
+use App\HomeCare\HomeCare;
+use App\Identity\Account;
+use App\Identity\FrontDoor;
+use App\Identity\HqMember;
+use App\Messages\HqMessage;
+use App\Messages\Messenger;
+use App\Passport\Papers;
+use App\Refusal;
+use App\Sharing\Sharing;
+use App\Shop\VendorMember;
+use App\Tenancy\CentreContext;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Somebody deletes the own account. It closes at once, and is erased a week later. The week is for a thief with the phone in the
+ * hand, and for people who change their mind. The files at medical centres stay: they belong to the centre, and it has to keep them.
+ */
+final readonly class Leaving
+{
+    public const int DAYS = 7;
+
+    public const int MESSAGE_DAYS = 90;
+
+    public function __construct(private AccountEvents $events, private FrontDoor $door, private Sharing $sharing, private CentreContext $context, private Messenger $messenger) {}
+
+    /** Why it is not possible now, in words. Null: it is. */
+    public function blocked(Account $account): ?string
+    {
+        if (HqMember::query()->where('account_id', $account->id)->exists()) {
+            return 'You work at HQ with this number. Ask a colleague at HQ to stop that access first.';
+        }
+
+        if (VendorMember::query()->where(['account_id' => $account->id, 'status' => 'active'])->exists() || CrewMember::query()->where(['account_id' => $account->id, 'status' => 'active'])->exists()) {
+            return 'You work for a shop with this number. Ask the shop to stop that access first.';
+        }
+
+        foreach ($this->centres($account) as $id) {
+            $alone = $this->context->run($id, function () use ($account): bool {
+                $owners = StaffMember::query()->where('status', 'active')->whereJsonContains('roles', 'centre-owner')->pluck('account_id');
+
+                return $owners->contains($account->id) && $owners->unique()->count() === 1;
+            });
+
+            if ($alone) {
+                return 'You are the only owner of a centre. Make somebody else an owner first, or ask us to close the centre: open Help.';
+            }
+        }
+
+        return null;
+    }
+
+    /** @param  string  $born  Typed again, so a phone that lies open is not enough */
+    public function ask(Account $account, string $born): void
+    {
+        $why = $this->blocked($account);
+        $why === null || throw new Refusal($why);
+        $this->door->hasLock($account) && $this->door->open($account, $born);
+
+        DB::transaction(function () use ($account): void {
+            $now = Account::query()->lockForUpdate()->findOrFail($account->id);
+
+            if ($now->leave_on !== null) {
+                return;
+            }
+
+            foreach ($this->centres($now) as $id) {
+                $this->context->run($id, fn () => app(Team::class)->leave($now));
+            }
+
+            $this->sharing->stopAll($now);
+            app(HomeCare::class)->stopAll($now);
+            $on = now()->addDays(self::DAYS);
+            $now->forceFill(['leave_on' => $on, 'session_round' => $now->session_round + 1])->save();
+            $now->tokens()->delete();
+            $this->events->add($now, 'leave_asked');
+            $this->messenger->fromHq('account_leaves', ['day' => $on->copy()->setTimezone('Africa/Johannesburg')->format('j F'), 'link' => route('sign-in')], $now->phone, 'account');
+        });
+    }
+
+    /** Signed in again within the week, and wants to stay. */
+    public function keep(Account $account): void
+    {
+        Account::query()->whereKey($account->id)->whereNotNull('leave_on')->update(['leave_on' => null]) === 1 && $this->events->add($account, 'leave_stopped');
+    }
+
+    /** The list of what HQ sent has a locked phone number in each line, also of people who are erased. */
+    public function clearOldMessages(): int
+    {
+        return (int) HqMessage::query()->where('created_at', '<', now()->subDays(self::MESSAGE_DAYS))->limit(5000)->delete();
+    }
+
+    /** @return int How many accounts are gone */
+    public function eraseDue(): int
+    {
+        $gone = 0;
+
+        foreach (Account::query()->whereNotNull('leave_on')->where('leave_on', '<=', now())->oldest('leave_on')->limit(500)->pluck('id') as $id) {
+            $this->erase((string) $id);
+            $gone++;
+        }
+
+        return $gone;
+    }
+
+    private function erase(string $id): void
+    {
+        $account = Account::query()->findOrFail($id);
+        // The last message, as long as we still know the number.
+        $this->messenger->fromHq('account_gone', ['link' => route('support')], $account->phone, 'account');
+        app(Papers::class)->eraseAll($account);
+        DB::select('select erase_account(?, ?)', [$account->id, Crypt::encryptString('')]);
+    }
+
+    /** @return list<string> */
+    private function centres(Account $account): array
+    {
+        return array_values(DB::table('workplaces')->where('account_id', $account->id)->pluck('centre_id')->map(strval(...))->all());
+    }
+}

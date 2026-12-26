@@ -36,6 +36,13 @@ final readonly class KnowThePerson
             self::markOpen($request, $account);
         }
 
+        // Deleted, and signed in again within the week: one question first.
+        if ($account->leave_on !== null && ! $request->is('me/leave')) {
+            return $request->is('api/*')
+                ? response()->json(['code' => 'leaving', 'message' => ['kind' => 'stopped', 'title' => 'This account is deleted soon', 'text' => 'Under Privacy you can keep it.']], 403)
+                : redirect()->route('me.leave');
+        }
+
         // Whoever still uses the pages is not gone.
         $account->new_owner_asked_at === null || app(NewOwner::class)->stop($account);
 
