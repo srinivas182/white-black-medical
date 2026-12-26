@@ -53,6 +53,8 @@ use App\Tenancy\CentreContext;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
 use App\Ways\WayRules;
+use App\Words\Languages;
+use App\Words\WordRules;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Connection;
@@ -75,6 +77,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Modules::class);
         $this->app->scoped(Looks::class);
         $this->app->scoped(Updates::class);
+        $this->app->scoped(Languages::class);
         $this->app->scoped(Shares::class);
         $this->app->singleton(DeskRules::class, fn (): DeskRules => new DeskRules(base_path('../../packages/domain/desk.json')));
         $this->app->singleton(FinanceRules::class, fn (): FinanceRules => new FinanceRules(base_path('../../packages/domain/finance.json')));
@@ -83,6 +86,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ConsentBook::class, fn (Application $app): ConsentBook => new ConsentBook(base_path('../../packages/domain/consents.json'), $app->make(AccountEvents::class)));
         $this->app->bind(CodeSender::class, MessageCodeSender::class);
         $this->app->singleton(Templates::class, fn (): Templates => new Templates(base_path('../../packages/domain/messages.json')));
+        $this->app->singleton(WordRules::class, fn (): WordRules => new WordRules(base_path('../../packages/domain/words')));
         $this->app->singleton(PrivateWords::class, fn (): PrivateWords => new PrivateWords(base_path('../../packages/domain/private-words.json')));
         $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
         $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));

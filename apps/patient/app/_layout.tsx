@@ -6,10 +6,13 @@ import { StatusBar } from 'expo-status-bar';
 import { CalendarDays, HeartPulse, House, ShieldCheck, UserPlus } from '@bwm/mobile/icons';
 import { forgetNotices, useNoticeTaps } from '@bwm/mobile/account';
 import { BirthDate } from '../birth-date';
-import { forget } from '../pocket';
+import { forget, read, write } from '../pocket';
 import { pockets, somethingWaits } from '../waiting';
 import config from '../app.json';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+/** The texts of the chosen language. Nothing about a person, so they stay when somebody signs out. */
+const shelf = { read: () => read<{ lang: string; texts: Record<string, string> }>('words'), write: (kept: object | null) => { if (kept) write('words', kept); else forget('words'); } };
 
 const menu: MenuItem[] = [
     { path: '/', also: ['/home-care'], label: 'Home', icon: House, area: 'day' },
@@ -38,7 +41,7 @@ export default function Layout() {
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" />
-            <SessionProvider address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} lookAddress={process.env.EXPO_PUBLIC_LOOK_URL ?? (process.env.EXPO_PUBLIC_API_URL ? undefined : 'http://localhost:8000')} app={`patient/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
+            <SessionProvider shelf={shelf} address={process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'} lookAddress={process.env.EXPO_PUBLIC_LOOK_URL ?? (process.env.EXPO_PUBLIC_API_URL ? undefined : 'http://localhost:8000')} app={`patient/${config.expo.version}`}><UpdateGate><Gate /></UpdateGate></SessionProvider>
         </SafeAreaProvider>
     );
 }

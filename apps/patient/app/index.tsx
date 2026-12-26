@@ -1,7 +1,7 @@
 import { say, t } from '@bwm/domain/words';
 import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
-import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad } from '@bwm/mobile';
+import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, FileText, ListChecks, Pencil, Plus, Users } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
@@ -42,6 +42,7 @@ export default function Home() {
                     {people.length > 0 && <Button quiet icon={ListChecks} label={t`My treatment`} onPress={() => router.navigate('/treatment')} />}
                     <Button quiet icon={HandHeart} label={t`Help at home`} onPress={() => router.navigate('/home-care')} />
                     {people.length > 0 && <Button quiet icon={Plus} label={t`Add a person`} onPress={() => router.navigate('/add')} />}
+                    <LanguageChoice />
                 </>
             )}
             {!data && message && <Button label={t`Try again`} onPress={() => void again()} />}

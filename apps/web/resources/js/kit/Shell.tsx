@@ -54,6 +54,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     return (
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
+            <a href="#page" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:!rounded-2xl focus:bg-white focus:px-5 focus:py-3 focus:font-head focus:text-lg focus:font-bold focus:shadow-xl">{t`Skip the menu`}</a>
             <nav aria-label={t`Main menu`} style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
                 <div className={`mb-4 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
                 {menu.map((m) => (
@@ -71,7 +72,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
                 </div>
             </nav>
 
-            <main ref={main} tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 print:p-0 outline-none lg:px-8 lg:pt-6 lg:pb-28">
+            <main ref={main} id="page" tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 flex-1 px-4 pt-4 pb-44 print:p-0 outline-none lg:px-8 lg:pt-6 lg:pb-28">
                 {look?.logo && <p className="mb-2.5 flex items-center gap-2.5 font-semibold lg:hidden"><OwnLogo logo={look.logo} className="h-9 max-w-28 !p-0" /><span className="min-w-0 break-words">{brand}</span></p>}
                 <header className="mb-4 flex items-center gap-2.5 print:hidden">
                     <h1 className="min-w-0 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="mb-0.5 block font-sans text-base font-normal text-mute">{place && <span className="max-lg:hidden">{place}, </span>}{under}</span>{title}</h1>

@@ -3,6 +3,7 @@ import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
 import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Flower } from '@/kit/Flower';
 import { AskedBar } from '@/kit/asked';
 import { myHelp, myHelpAt, myMenu, myPaths, shortDay, type MyKey, type MyVisit } from '@/kit/MyShell';
@@ -71,6 +72,7 @@ export default function Me({ people, visits, records, asked }: { people: Person[
                         {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={t`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{say(look[p.relation].title)}, {p.age} {p.age === 1 ? t`year` : t`years`}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
                     <div className="mt-4 flex flex-wrap gap-2.5">{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
+                    <LanguageChoice inside />
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`Names and birth dates are stored locked.`}</p>
                 </>
             )}

@@ -1,4 +1,4 @@
-import { say as sayIt } from '@bwm/domain/words';
+import { say as sayIt, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { packagePoints, packageStates, type PackageLine, type PackageOffer, type PackageState } from '@bwm/domain/package';
@@ -13,7 +13,7 @@ export function PackagePill({ state }: { state: PackageState }) { return <Pill a
 
 /** One dot per visit: full means still there. */
 export function Dots({ left, visits }: { left: number; visits: number }) {
-    return <span role="img" aria-label={`${left} of ${visits} visits left`} className="flex flex-wrap gap-1.5">{Array.from({ length: visits }, (_, i) => <span key={i} className={`size-5 rounded-full border-2 border-k ${i < left ? 'bg-k' : 'bg-white'}`} />)}</span>;
+    return <span role="img" aria-label={t`${left} of ${visits} visits left`} className="flex flex-wrap gap-1.5">{Array.from({ length: visits }, (_, i) => <span key={i} className={`size-5 rounded-full border-2 border-k ${i < left ? 'bg-k' : 'bg-white'}`} />)}</span>;
 }
 
 /** What the patient has to know before paying ahead. */

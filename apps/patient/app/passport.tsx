@@ -1,4 +1,4 @@
-import { say as sayIt, t } from '@bwm/domain/words';
+import { said, say as sayIt, t } from '@bwm/domain/words';
 import { ApiError, type Message } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
 import { byMonth, entryKinds, missingWords, paperKinds, setsOf, type Entry, type EntryKind, type PaperKind, type PassportPage } from '@bwm/domain/passport';
@@ -82,7 +82,7 @@ function PaperForm({ who, send, busy, onBack }: { who: string; send: Send; busy:
             <Button quiet={!!photo} icon={Camera} label={photo ? t`Take another photo` : t`Take a photo`} onPress={() => void take('camera')} />
             <Button quiet label={t`Choose from my photos`} onPress={() => void take('album')} />
             {errors.picture && <T look="strong" accessibilityRole="alert" style={{ color: '#c81c37' }}>{errors.picture}</T>}
-            <Chips name={t`What is it?`} options={Object.fromEntries(Object.entries(paperKinds).map(([k, v]) => [k, sayIt(v)])) as Record<PaperKind, string>} value={f.kind} onChange={(kind) => setF((o) => ({ ...o, kind }))} />
+            <Chips name={t`What is it?`} options={said(paperKinds)} value={f.kind} onChange={(kind) => setF((o) => ({ ...o, kind }))} />
             <Field label={t`Short name`} value={f.title} onChangeText={(title) => { setF((o) => ({ ...o, title })); setErrors({}); }} error={errors.title} maxLength={80} placeholder={t`Blood test`} autoComplete="off" />
             <DateBoxes label={t`Day on the paper`} value={f} onChange={(c) => setF((o) => ({ ...o, ...c }))} error={errors.day} />
             <T look="mute">{t`Locked, and only you can open it. We take out the place where the photo was taken.`}</T>

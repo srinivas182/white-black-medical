@@ -80,7 +80,7 @@ export default function Online({ visit: v, room: first }: { visit: MyVisit; room
         ask: [tr`Read this first`, tr`It takes one minute. Then you wait here, not in a queue.`],
         waits: [room.there ? tr`${room.doctor} sees that you are here` : tr`You are in the waiting room`, tr`Your time is ${v.time}. Leave this page open. You can write already.`],
         open: [room.want === 'chat' ? tr`${room.doctor} is in the chat` : tr`${room.doctor} is ready for you`, room.want === 'chat' ? tr`Write below. The answer comes here.` : room.calls ? tr`Tap the green button to talk.` : tr`The doctor calls your phone. You can write here too.`],
-        over: [tr`The visit is finished`, room.ended ? after[room.ended] : tr`Thank you.`],
+        over: [tr`The visit is finished`, room.ended ? sayIt(after[room.ended]) : tr`Thank you.`],
         closed: [tr`This visit is closed`, tr`The time is over, or it was cancelled. Book a new time, or call the centre.`],
     };
     const talks = room.state === 'open' && room.calls && room.want !== null && room.want !== 'chat';

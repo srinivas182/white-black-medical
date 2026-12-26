@@ -1,4 +1,4 @@
-import { t } from '@bwm/domain/words';
+import { said, t } from '@bwm/domain/words';
 import { newKey } from '@bwm/domain/bill';
 import { readIdNumber } from '@bwm/domain/id-number';
 import { waitMinutes, type FreeNow } from '@bwm/domain/package';
@@ -82,9 +82,9 @@ export default function Book({ centre, family, services, people, service, staff,
                     {first && (service || atOnce) && (
                         <Card title={t`${name} is new here`} note={t`Only this once. The centre needs it for the file.`} className="lg:p-7">
                             <div className="grid gap-5">
-                                <Chips name={t`Kind of ID`} options={idKinds} value={data.id_kind} onChange={(v) => change({ id_kind: v, id_number: '' })} />
+                                <Chips name={t`Kind of ID`} options={said(idKinds)} value={data.id_kind} onChange={(v) => change({ id_kind: v, id_number: '' })} />
                                 {data.id_kind !== 'none' && <Field label={data.id_kind === 'za' ? t`ID number` : t`Passport number`} htmlFor="id_number" error={errors.id_number}><input {...text('id_number')} inputMode={data.id_kind === 'za' ? 'numeric' : 'text'} className="!text-xl" onChange={(e) => { const found = data.id_kind === 'za' ? readIdNumber(e.target.value) : null; change({ id_number: e.target.value, ...(found && { sex: found.sex }) }); }} /></Field>}
-                                <Chips name={t`Sex`} options={sexes} value={data.sex} onChange={(v) => change({ sex: v })} error={errors.sex} />
+                                <Chips name={t`Sex`} options={said(sexes)} value={data.sex} onChange={(v) => change({ sex: v })} error={errors.sex} />
                                 <Chips name={t`Who pays?`} options={{ cash: t`We pay ourselves`, medical_aid: t`Medical aid` }} value={data.payer} onChange={(v) => change({ payer: v })} error={errors.payer} />
                                 <Chips name={t`May the centre send reminders to your phone?`} options={{ yes: t`Yes, send`, no: t`No, do not` }} value={data.messages} onChange={(v) => change({ messages: v })} />
                                 {data.payer === 'medical_aid' && (

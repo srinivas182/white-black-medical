@@ -1,0 +1,13 @@
+[
+  { "key": "door", "title": "Sign in", "core": true, "careful": false },
+  { "key": "home", "title": "Home and menus", "core": true, "careful": false },
+  { "key": "visits", "title": "Visits and booking", "core": true, "careful": false },
+  { "key": "messages", "title": "Messages by SMS and WhatsApp", "core": false, "careful": false },
+  { "key": "help", "title": "Help", "core": false, "careful": false },
+  { "key": "packages", "title": "Visits paid ahead", "core": false, "careful": false },
+  { "key": "privacy", "title": "Privacy and consent", "core": false, "careful": true },
+  { "key": "share", "title": "Share with a doctor", "core": false, "careful": true },
+  { "key": "passport", "title": "Health passport", "core": false, "careful": true },
+  { "key": "online", "title": "Online visit", "core": false, "careful": true },
+  { "key": "treatment", "title": "Treatment and care at home", "core": false, "careful": true }
+]

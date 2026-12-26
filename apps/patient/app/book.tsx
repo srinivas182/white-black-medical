@@ -1,4 +1,4 @@
-import { t } from '@bwm/domain/words';
+import { said, t } from '@bwm/domain/words';
 import { ApiError, type Message, type MyVisitFile } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
@@ -102,9 +102,9 @@ function Form({ centre, old, first }: { centre: string; old?: MyVisitFile; first
                     </View></>}
                     {isNew && (
                         <Card title={t`${person!.name.split(' ')[0]} is new here`} note={t`Only this once. The centre needs it for the file.`}>
-                            <Chips name={t`Kind of ID`} options={idKinds} value={form.id_kind} onChange={(k) => set({ id_kind: k, id_number: '' })} />
+                            <Chips name={t`Kind of ID`} options={said(idKinds)} value={form.id_kind} onChange={(k) => set({ id_kind: k, id_number: '' })} />
                             {form.id_kind !== 'none' && <Field big label={form.id_kind === 'za' ? t`ID number` : t`Passport number`} value={form.id_number} onChangeText={(v) => { const found = form.id_kind === 'za' ? readIdNumber(v) : null; set({ id_number: v, ...(found && { sex: found.sex }) }); }} error={errors.id_number} keyboardType={form.id_kind === 'za' ? 'number-pad' : 'default'} autoComplete="off" />}
-                            <Chips name={t`Sex`} options={sexes} value={form.sex} onChange={(k) => set({ sex: k })} error={errors.sex} />
+                            <Chips name={t`Sex`} options={said(sexes)} value={form.sex} onChange={(k) => set({ sex: k })} error={errors.sex} />
                             <Chips name={t`Who pays?`} options={{ cash: t`We pay ourselves`, medical_aid: t`Medical aid` }} value={form.payer} onChange={(k) => set({ payer: k })} error={errors.payer} />
                             <Chips name={t`May the centre send reminders to your phone?`} options={{ yes: t`Yes, send`, no: t`No, do not` }} value={form.messages} onChange={(k) => set({ messages: k })} />
                             {form.payer === 'medical_aid' && (

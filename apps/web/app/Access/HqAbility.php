@@ -22,11 +22,13 @@ enum HqAbility
     case HandleUpdates;
     /** Numbers over many centres. */
     case SeeTrends;
+    /** Our texts in other languages. */
+    case CheckWords;
 
     public function allowed(string $role): bool
     {
         return in_array($role, match ($this) {
-            self::OpenCentres => ['hq-super-admin', 'hq-onboarding-and-training'],
+            self::OpenCentres, self::CheckWords => ['hq-super-admin', 'hq-onboarding-and-training'],
             self::ManageSettings, self::SetWarningLevels => ['hq-super-admin'],
             self::SetPackages, self::HandleUpdates => ['hq-super-admin'],
             self::SeeTrends => ['hq-super-admin', 'hq-data-analyst'],

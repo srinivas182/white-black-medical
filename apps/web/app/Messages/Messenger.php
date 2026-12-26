@@ -15,6 +15,7 @@ use App\Push\PushRules;
 use App\Refusal;
 use App\Start\PracticeGate;
 use App\Tenancy\CentreContext;
+use App\Words\Languages;
 use Illuminate\Support\Carbon;
 
 /** Everything that is sent to a person goes through here. */
@@ -22,7 +23,7 @@ final readonly class Messenger
 {
     private const int TRIES = 3;
 
-    public function __construct(private Templates $templates, private Connections $connections, private Catalogue $catalogue, private CentreContext $context, private PushDesk $push, private PushRules $pushRules) {}
+    public function __construct(private Templates $templates, private Connections $connections, private Catalogue $catalogue, private CentreContext $context, private PushDesk $push, private PushRules $pushRules, private Languages $languages) {}
 
     /** @param  array<string, string>  $values */
     public function toStaff(string $template, array $values, string $phone): Message
@@ -48,7 +49,10 @@ final readonly class Messenger
 
         $own = MessageText::query()->where('template', $template)->value('text');
 
-        return $this->put(new CentreMessage(['patient_id' => $patient->id, 'own_text' => is_string($own) ? $own : null]), $template, $values, $patient->phone);
+        // The own words of a centre win. A centre writes them for its own patients.
+        $own = is_string($own) ? $own : $this->languages->letter($this->templates->get($template)['text'], $patient->phone);
+
+        return $this->put(new CentreMessage(['patient_id' => $patient->id, 'own_text' => $own]), $template, $values, $patient->phone);
     }
 
     /** @param  array<string, string>  $values */
@@ -58,9 +62,9 @@ final readonly class Messenger
     }
 
     /** Sent while the person waits. The code itself is never kept. Returns false when no service is connected. */
-    public function code(Phone $phone, string $code): bool
+    public function code(Phone $phone, string $code, ?string $lang = null): bool
     {
-        $letter = $this->templates->letter('sign_in_code', ['code' => $code], (string) $phone);
+        $letter = $this->templates->letter('sign_in_code', ['code' => $code], (string) $phone, own: $this->languages->letter($this->templates->get('sign_in_code')['text'], (string) $phone, $lang));
         $words = null;
 
         foreach ($this->templates->get('sign_in_code')['ways'] as $way) {

@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { KeyRound, MessageSquareText, Smartphone } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Door, OpenLinks } from '@/kit/Door';
+import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Button, Field } from '@/kit/ui';
 
 export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string | null; minutes: number; testCode: string | null }) {
@@ -14,6 +15,7 @@ export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string |
     if (!sentTo) {
         return (
             <Door icon={Smartphone} title={t`Sign in`} text={t`Type your phone number. We send you a code. No password to remember.`}>
+                <LanguageChoice />
                 <form onSubmit={send} noValidate className="grid gap-4">
                     <Field label={t`Phone number`} htmlFor="phone" error={phone.errors.phone}>
                         <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder="082 123 4567" className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} />

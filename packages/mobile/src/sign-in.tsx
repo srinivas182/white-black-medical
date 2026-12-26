@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Field, IconBox, Notice, Panel, T } from './parts';
+import { LanguageChoice } from './language';
 import { useSession } from './session';
 
 /** The frame before somebody is inside. */
@@ -23,7 +24,7 @@ export function Door({ icon, title, text, message, children }: { icon: LucideIco
 
 /** Phone number, then the code. The same for all apps. */
 export function SignIn({ welcome }: { welcome: string }) {
-    const { api, signIn, ended, look } = useSession();
+    const { api, signIn, ended, look, words } = useSession();
     const [phone, setPhone] = useState('');
     const [code, setCode] = useState('');
     const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null } | null>(null);
@@ -38,12 +39,13 @@ export function SignIn({ welcome }: { welcome: string }) {
             if (Object.keys(e.fields).length) setErrors(e.fields); else setMessage(e.shown);
         } finally { setBusy(false); }
     };
-    const send = () => step(async () => { setSent(await api.sendCode(phone)); setCode(''); });
-    const check = () => step(async () => { const { token } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview'); await signIn(token); });
+    const send = () => step(async () => { setSent(await api.sendCode(phone, words?.lang)); setCode(''); });
+    const check = () => step(async () => { const { token, language } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview', words && words.lang !== 'en' ? words.lang : undefined); await signIn(token, language); });
 
     if (!sent) {
         return (
             <Door icon={Smartphone} title={welcome} text={t`Type your phone number. We send you a code. No password to remember.`} message={message}>
+                <LanguageChoice />
                 <Field big label={t`Phone number`} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
                 <Button label={t`Send me a code`} onPress={send} busy={busy} />
                 {look && <Button quiet icon={Eye} label={t`Look around with made-up people`} onPress={() => step(look)} busy={busy} />}

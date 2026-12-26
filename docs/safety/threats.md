@@ -460,4 +460,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 446 | The switch goes off and results are gone | They can still be read | Built, tested |
 | 447 | A tube is refused after its result is out | Not possible, the result has to be corrected | Built, tested |
 | 448 | Reception or a collector reads results | They have no page and no number for it | Built, tested |
-
+| 449 | A patient reads a wrong translation about health or consent | Two different native speakers have to read it. Until then it stays English. Drafts are shown on test systems only | Built, tested. **The page trusts the names that HQ types** |
+| 450 | A name, day or number gets lost in a translation | The blanks have to be the same as in the English, on the page and in the table | Built, tested |
+| 451 | The English changes and the old translation says something else | Another English is another text. The old one is shown to HQ as a help, never to a patient | Built, tested |
+| 452 | Somebody approves a thousand texts with one tap | One text at a time, with a name and a tick. A table that comes back is always a draft | Built, tested |
+| 453 | Somebody says later that they never checked it | A list that the database does not let anybody change or delete | Built, tested |
+| 454 | A page half in isiZulu is read aloud with a wrong voice | The page says that it is isiZulu only when 90% of all texts are | Built, tested. **A mixed page is still read with an English voice** |
+| 455 | Somebody gets stuck in a language and finds no way back | English stands first in the choice, in its own word, on the sign-in page and at home | Built, tested |
+| 456 | A translated text brings code into the page | Marks of a page are taken out, and texts are only ever shown as text | Built, tested |
+| 457 | A message does not go out because of a language | Any trouble with the language sends the English text | Built. WhatsApp stays English until Meta has approved the text |
+| 458 | The language tells others who somebody is | It is kept with the account only. A centre and HQ do not see it | Built. **Whoever reads the SMS sees the language** |
