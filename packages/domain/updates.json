@@ -137,6 +137,24 @@
       "words": "Patients and colleagues with our app can get a notification in place of an SMS. It never says what it is about. Urgent ones go both ways, and what does not reach a phone goes out by SMS.",
       "back": "Everything goes by WhatsApp and SMS as before.",
       "law": "A lawyer has read that these notifications pass through Expo, Apple and Google outside South Africa, with words that say nothing about the person."
+    },
+    {
+      "key": "counsel", "title": "Counsellor", "since": "2027.5", "care": true, "where": "/centre/counsel", "for": "counsel",
+      "words": "Notes with an extra lock: only the counsellor opens them, and whom the patient allows. A safety plan, and nobody forgets to call.",
+      "back": "The pages are closed. What was written down stays, locked.",
+      "law": "A counsellor or psychologist has read the pages. A lawyer has read who may open the notes, and when a safety plan may be shared without a yes."
+    },
+    {
+      "key": "births", "title": "Mothers and babies", "since": "2027.5", "care": true, "where": "/centre/births", "for": "births",
+      "words": "Write down a birth. Mother and baby get files that belong together, with checks on the first day, on day 3 to 6 and in week 6.",
+      "back": "The pages are closed. The files of mother and baby stay.",
+      "law": "A midwife or doctor has read the checks and the signs of danger, and has said yes in writing."
+    },
+    {
+      "key": "rounds", "title": "Home visits", "since": "2027.5", "care": true, "where": "/centre/rounds", "for": "rounds",
+      "words": "Plan visits at home. The health worker has the list on the phone, also without internet, and calls for help with one tap.",
+      "back": "Nobody can plan a visit. What still waits on a phone can be sent all the same.",
+      "law": "A nurse who leads health workers has read the tasks. A lawyer has read what a phone keeps for one day, and how it is locked."
     }
   ]
 }

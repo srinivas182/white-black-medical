@@ -36,6 +36,14 @@ enum Ability
     case TestEyes;
     /** Goals, sessions and exercises. */
     case GiveTherapy;
+    /** Private files with an extra lock. Not even an owner opens them. */
+    case Counsel;
+    /** Writes down births, and looks at mother and baby. */
+    case CareForBirths;
+    /** Goes to homes, and sees the own list. */
+    case GoRound;
+    /** Sends somebody to a home, and answers what comes back. */
+    case PlanRounds;
     /** Asks for tests of the laboratory. */
     case OrderTests;
     /** Asks the patient for name and birth date, labels and takes samples, packs a bag. */
@@ -137,6 +145,10 @@ enum Ability
             self::TreatTeeth => ['dentist-and-oral-hygienist'],
             self::TestEyes => ['optometrist'],
             self::GiveTherapy => ['allied-health-therapist'],
+            self::Counsel => ['counsellor-psychologist-or-social-worker'],
+            self::CareForBirths => ['midwife', 'nurse', 'doctor-and-solo-gp', 'clinical-associate'],
+            self::PlanRounds => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
+            self::GoRound => ['community-health-worker', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
             self::OrderTests => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
             self::TakeSamples => self::SAMPLES,
             self::ReceiveSamples => ['doctor-and-solo-gp', 'nurse', ...self::LAB],

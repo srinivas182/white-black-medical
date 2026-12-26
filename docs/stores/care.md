@@ -44,6 +44,8 @@ Work of a clinic and its records, for professionals. **Not:** medical device, di
 | Place, while in use | at the tap on "write down where I am" |
 | Notifications | at the tap on "Turn on notifications" |
 
+**Kept on the phone:** the list of home visits of one day (name, age, address, phone, why, tasks), locked with AES, the key in the safe of the phone. Gone at midnight or at sign-out. *Apple asks about encryption at each upload. We answered "only the usual kind". Read the question again on that day, because the app now locks a file itself.*
+
 Taken out: microphone, all photos, files, place in the background, movement, Face ID, windows over other apps.
 
 ## For the person who checks it

@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Specialists;
 
+use App\Births\BirthBook;
+use App\Births\BirthReport;
 use App\Care\CareBook;
 use App\Centres\Centre;
+use App\Centres\StaffMember;
+use App\Counsel\CounselBook;
+use App\Counsel\CounselReport;
 use App\Country\Country;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeTest;
@@ -13,6 +18,8 @@ use App\Eyes\GlassesScript;
 use App\Lab\LabBook;
 use App\Lab\LabReport;
 use App\Patients\Patient;
+use App\Rounds\RoundBook;
+use App\Rounds\RoundReport;
 use App\Teeth\DentalPlan;
 use App\Teeth\ToothBook;
 use App\Therapy\TherapyBook;
@@ -26,7 +33,7 @@ final readonly class SpecialistCards
     public function __construct(private Updates $updates, private ToothBook $teeth, private LabReport $lab) {}
 
     /** @return list<array{key: string, title: string, words: string, path: string}> */
-    public function of(Patient $patient, Centre $centre): array
+    public function of(Patient $patient, Centre $centre, StaffMember $me): array
     {
         $files = CareBook::files($patient);
         $today = Country::of($centre->country)->today()->toDateString();
@@ -55,6 +62,12 @@ final readonly class SpecialistCards
             $cards[] = $this->lab->card($patient);
         }
 
-        return $cards;
+        $more = [
+            $this->updates->has(CounselBook::UPDATE, $centre) ? app(CounselReport::class)->card($patient, $centre, $me) : null,
+            $this->updates->has(BirthBook::UPDATE, $centre) ? app(BirthReport::class)->card($patient, $me) : null,
+            $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->card($patient, $me) : null,
+        ];
+
+        return [...$cards, ...array_values(array_filter($more))];
     }
 }

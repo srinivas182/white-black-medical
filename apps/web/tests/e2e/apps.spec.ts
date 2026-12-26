@@ -1326,6 +1326,52 @@ test('an app that is too old shows the way to the new one', async ({ page }) => 
     await shot(page, 'patient-old');
 });
 
+test('care app: home visits without internet, kept locked, sent later', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [owner, walker] = [number(), number()];
+    const centre = `Homes ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--people=${walker}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, walker);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Home visits, 3 open');
+    await expect(page.getByText('3 visits today')).toBeVisible();
+    await shot(page, 'care-round');
+    // What lies on the phone says nothing.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('bwm-round') ?? '')).not.toBe('');
+    expect(await page.evaluate(() => atob(localStorage.getItem('bwm-round')!))).not.toMatch(/Sithole|Mahlangu|Joseph/);
+
+    // The road has no internet. The app is opened again there.
+    await page.route('**/api/v1/**', (r) => r.abort());
+    await page.getByRole('tab', { name: 'My day' }).click();
+    await press(page, 'Change workplace');
+    await press(page, 'My home visits, without internet');
+    await expect(page.getByText('No internet. Go on', { exact: false })).toBeVisible();
+    await press(page, 'Write down the visit: Gogo Maria Sithole');
+    await press(page, 'Save this visit');
+    await expect(page.getByText('Say for each task if you did it.')).toBeVisible();
+    for (const b of await page.getByRole('button', { name: 'Yes', exact: true }).all()) await b.click();
+    await press(page, 'Somebody is needed now');
+    await page.getByLabel('What did you see and hear?').fill('She fell and cannot get up');
+    await shot(page, 'care-round-answer');
+    await press(page, 'Save this visit');
+    await expect(page.getByText('Now call')).toBeVisible();
+    await expect(page.getByText('1 visit waits to be sent')).toBeVisible();
+    await shot(page, 'care-round-now');
+    await press(page, 'I have called');
+    await expect(page.getByText('2 visits today')).toBeVisible();
+
+    // Back in town: it goes out by itself, once.
+    await page.unroute('**/api/v1/**');
+    await expect(page.getByText('1 visit waits to be sent')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByText('No internet. Go on', { exact: false })).toHaveCount(0);
+    const lines = execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::query()->where('name', '${centre}')->sole(); echo app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => App\\Rounds\\Round::query()->where('need', 'now')->withCount('lines')->get()->map(fn ($r) => $r->state.$r->lines_count)->implode(','));`]).toString().trim();
+    expect(lines).toBe('done1');
+});
+
 /** Pictures for the stores: STORE_PICTURES=folder npx playwright test --project=apps -g "pictures for the stores". Invented people only. */
 test('pictures for the stores', async ({ browser }) => {
     test.skip(!process.env.STORE_PICTURES, 'Only when somebody wants new pictures');

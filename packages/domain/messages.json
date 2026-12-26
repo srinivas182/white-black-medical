@@ -41,6 +41,7 @@
   { "key": "note_asked", "title": "A note waits for the signature of a doctor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague needs you for a patient now. Please open it: {link}" },
   { "key": "interpreter_asked", "title": "An interpreter is asked", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks you to interpret in a call now. You need only this phone or a computer. Open it here: {link}" },
   { "key": "talk_team", "title": "A colleague asks for advice now", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks for your advice now. Please open it: {link}" },
+  { "key": "round_now", "title": "Help is needed at a home visit", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{centre}: somebody on a home visit needs you now. Please open it: {link}" },
   { "key": "talk_answer", "title": "There is an answer", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is an answer to your question. Please open it: {link}" },
   { "key": "talk_outside", "title": "A doctor elsewhere is asked", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks for your advice as a doctor. Open it until {day}. You need your registration number: {link}" },
   { "key": "safety_notice", "title": "Safety notice", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is a safety notice for you, number {number}. Please open it today: {link}" },

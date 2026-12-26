@@ -3,6 +3,7 @@ import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { CrewHome, CrewPlace, DrivingDay, Errand, MachineJob, PickFile, PickRow, WorkJob } from '@bwm/domain/delivery';
+import type { RoundAnswer, RoundPack } from '@bwm/domain/people-care';
 import type { LabBoard, TakePage } from '@bwm/domain/lab';
 import type { MachineBoard } from '@bwm/domain/machines';
 import type { HomePage, Tick } from '@bwm/domain/home-care';
@@ -48,7 +49,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -390,6 +391,9 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         programmes: (centre: string) => call<{ board: PlanBoard }>('GET', `/centres/${centre}/programmes`),
         calledPlan: (centre: string, id: string, result: string, words: string) => call<{ board: PlanBoard }>('POST', `/centres/${centre}/programmes/${id}/call`, { result, words }),
         /** Samples: who gives one, what is on the way, and what went wrong. */
+        /** Home visits of today, for a phone without internet. */
+        round: (centre: string) => call<{ pack: RoundPack }>('GET', `/centres/${centre}/round`),
+        answerRound: (centre: string, visit: string, said: Omit<RoundAnswer, 'visit' | 'name'> & { key: string; at: string }) => call<{ ok: boolean }>('POST', `/centres/${centre}/round/${visit}`, said),
         labBoard: (centre: string) => call<{ board: LabBoard }>('GET', `/centres/${centre}/tests`),
         labTake: (centre: string, patient: string) => call<{ page: TakePage }>('GET', `/centres/${centre}/tests/take/${patient}`),
         labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[] }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),

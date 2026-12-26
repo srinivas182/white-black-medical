@@ -8,7 +8,11 @@ use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Activity\ActivityReport;
 use App\Bills\BillSettings;
+use App\Births\BirthBook;
+use App\Births\BirthReport;
 use App\Calls\OnlineReport;
+use App\Counsel\CounselBook;
+use App\Counsel\CounselReport;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Eyes\EyeBook;
@@ -27,6 +31,8 @@ use App\Patients\Patient;
 use App\Prices\ServicePrice;
 use App\Programmes\ProgrammeBook;
 use App\Programmes\ProgrammeReport;
+use App\Rounds\RoundBook;
+use App\Rounds\RoundReport;
 use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
 use App\Shelf\ShelfBook;
@@ -80,6 +86,9 @@ final readonly class CentreHome
             'special' => [
                 'teeth' => $me->may(Ability::TreatTeeth) && $this->updates->has(ToothBook::UPDATE, $centre) ? app(ToothReport::class)->waiting($centre) : null,
                 'eyes' => $me->may(Ability::TestEyes) && $this->updates->has(EyeBook::UPDATE, $centre) ? app(EyeReport::class)->waiting($centre) : null,
+                'counsel' => $me->may(Ability::Counsel) && $this->updates->has(CounselBook::UPDATE, $centre) ? app(CounselReport::class)->waiting($centre, $me) : null,
+                'births' => $me->may(Ability::CareForBirths) && $this->updates->has(BirthBook::UPDATE, $centre) ? app(BirthReport::class)->waiting() : null,
+                'rounds' => $me->may(Ability::GoRound) && $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->waiting($centre, $me) : null,
                 'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
             ],
             // Samples that need somebody. Null: not here.

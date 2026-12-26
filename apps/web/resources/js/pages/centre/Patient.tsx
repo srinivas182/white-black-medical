@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, BookHeart, CalendarHeart, CalendarPlus, Dumbbell, Glasses, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone, Smile, TestTubes } from 'lucide-react';
+import { ArrowLeft, Baby, LockKeyhole, MapPinned, BookHeart, CalendarHeart, CalendarPlus, Dumbbell, Glasses, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone, Smile, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -13,7 +13,7 @@ import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/Patien
 import { cardLooks } from '@/kit/special';
 import { Button, Card, IconBox, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, ...frame }: CentreFrame & { specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, ...frame }: CentreFrame & { specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab' | 'counsel' | 'births' | 'rounds'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
@@ -51,7 +51,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                     </section>
                     {check && <WhoIsThis patient={p} check={check} />}
                     {code && <AppCode code={code} name={p.name} />}
-                    {specialists.length > 0 && <Card title="Tests and specialists" className="mt-4"><ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">{specialists.map((s) => <li key={s.key} data-area={cardLooks[s.key]}><button type="button" onClick={() => router.visit(s.path)} className="flex h-full w-full items-center gap-3 rounded-2xl bg-k-tint p-3.5 text-left"><IconBox icon={{ teeth: Smile, eyes: Glasses, therapy: Dumbbell, lab: TestTubes }[s.key]} /><span className="min-w-0"><b className="block font-head text-lg">{s.title}</b><span className="break-words">{s.words}</span></span></button></li>)}</ul></Card>}
+                    {specialists.length > 0 && <Card title="Tests and specialists" className="mt-4"><ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">{specialists.map((s) => <li key={s.key} data-area={cardLooks[s.key]}><button type="button" onClick={() => router.visit(s.path)} className="flex h-full w-full items-center gap-3 rounded-2xl bg-k-tint p-3.5 text-left"><IconBox icon={{ teeth: Smile, eyes: Glasses, therapy: Dumbbell, lab: TestTubes, counsel: LockKeyhole, births: Baby, rounds: MapPinned }[s.key]} /><span className="min-w-0"><b className="block font-head text-lg">{s.title}</b><span className="break-words">{s.words}</span></span></button></li>)}</ul></Card>}
                     {visits && <Card title="Visits" className="mt-4"><VisitList visits={visits} show="day" empty="No visits yet." /></Card>}
                     {packages && <PatientPackages patient={p.id} name={p.name} {...packages} maySell={frame.can.makeBills} />}
                     {bills && <Card title="Bills" className="mt-4"><BillList bills={bills} withPatient={false} empty="No bills yet." /></Card>}

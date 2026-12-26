@@ -7,8 +7,10 @@ use App\Http\Controllers\CallController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BillsController;
+use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
+use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
 use App\Http\Controllers\Centre\ReportsController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
+use App\Http\Controllers\Centre\RoundsController;
 use App\Http\Controllers\Centre\SafetyController as CentreSafety;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
@@ -453,6 +456,41 @@ Route::middleware('auth')->group(function (): void {
 
                 foreach (['label' => 'relabel', 'taken' => 'taken', 'answer' => 'answer', 'again' => 'again', 'off' => 'off'] as $path => $what) {
                     Route::post("/samples/{sample}/{$path}", [LabController::class, $what]);
+                }
+            });
+            Route::whereUuid(['patient', 'room', 'door'])->prefix('/counsel')->group(function (): void {
+                Route::get('/', [CounselController::class, 'index'])->name('counsel');
+                Route::post('/awake', [CounselController::class, 'awake']);
+                Route::post('/close', [CounselController::class, 'close']);
+                Route::get('/new/{patient}', [CounselController::class, 'create']);
+                Route::post('/new/{patient}', [CounselController::class, 'store']);
+                Route::get('/patients/{patient}/safety', [CounselController::class, 'shared']);
+                Route::get('/{room}', [CounselController::class, 'show'])->name('counsel.file');
+                Route::get('/{room}/lock', [CounselController::class, 'lock'])->name('counsel.lock');
+                Route::post('/{room}/lock', [CounselController::class, 'unlock']);
+                Route::post('/{room}/doors/{door}/shut', [CounselController::class, 'shut']);
+
+                foreach (['talk' => 'talk', 'contact' => 'contact', 'safety' => 'safety', 'doors' => 'letIn', 'hand-over' => 'handOver', 'end' => 'end'] as $path => $what) {
+                    Route::post("/{room}/{$path}", [CounselController::class, $what]);
+                }
+            });
+            Route::whereUuid(['patient', 'birth', 'check'])->prefix('/births')->group(function (): void {
+                Route::get('/', [BirthsController::class, 'index'])->name('births');
+                Route::get('/new/{patient}', [BirthsController::class, 'create']);
+                Route::post('/new/{patient}', [BirthsController::class, 'store']);
+                Route::get('/{birth}', [BirthsController::class, 'show'])->name('birth');
+                Route::post('/{birth}/checks', [BirthsController::class, 'check']);
+                Route::post('/{birth}/checks/{check}/back', [BirthsController::class, 'takeBack']);
+                Route::post('/{birth}/answered', [BirthsController::class, 'answered']);
+                Route::post('/{birth}/died', [BirthsController::class, 'died']);
+            });
+            Route::whereUuid(['patient', 'round'])->prefix('/rounds')->group(function (): void {
+                Route::get('/', [RoundsController::class, 'index'])->name('rounds');
+                Route::get('/new/{patient}', [RoundsController::class, 'create']);
+                Route::post('/new/{patient}', [RoundsController::class, 'store']);
+
+                foreach (['move', 'off', 'seen'] as $what) {
+                    Route::post("/{round}/{$what}", [RoundsController::class, $what]);
                 }
             });
             Route::whereUuid(['patient', 'plan', 'session', 'exercise'])->prefix('/therapy')->group(function (): void {

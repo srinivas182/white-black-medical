@@ -390,3 +390,22 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 384 | The privacy page says something that is not true or not allowed | It says that it is a draft | **Open: a lawyer** |
 | 385 | Somebody sends a foreign address as the address of a phone | Only the form that Expo uses. The service refuses others | Built, tested |
 | 386 | The key for notifications gets out, and somebody writes to all patients | Kept locked in HQ, never in an app or a file. Addresses are locked too | Built, tested. **Turn the key in Expo if in doubt** |
+| 387 | A colleague or the owner reads what somebody told the counsellor | A new code for 10 quiet minutes, and a rule in the database that asks who reads | Built, tested, also against the table itself |
+| 388 | Somebody who runs the server reads the notes | The words are locked, but with the key of the centre | **Partly open: an own key per counsellor would help, and then a lost key is a lost file** |
+| 389 | The counsellor goes away from an open screen | It closes after 10 quiet minutes, and with one tap | Built, tested. **10 minutes are long in an open office** |
+| 390 | A long note is lost because the lock closed | Typing keeps it open, saving has half an hour more | Built, tested |
+| 391 | The log or a message says that somebody has a problem | The log says that there was a talk, never what. No message is sent at all | Built, tested. **That there are talks is known to the care team and the owner** |
+| 392 | Somebody is in danger, and nobody calls | With a safety plan there is always a next day, and it comes up | Built, tested. **Nobody is told when the counsellor is ill: comes with 11C, leave with cover** |
+| 393 | A plan is shared, taken back, and still read | Only the plan that counts now is open, by a rule in the database | Built, tested |
+| 394 | A counsellor has gone and a patient in danger is not found | Nothing yet but the hand-over before | **Open: lawyer and owner** |
+| 395 | A partner reads the safety plan on the phone of the patient | It is not in the app | Built. **Paper can be found too** |
+| 396 | A help number is wrong or old | Taken from two public pages on 26 December 2026 | **Open: call each one before going live** |
+| 397 | Baby and mother are mixed up, or twins | Own files, names in every line, one answer for each | Built, tested |
+| 398 | A sign of danger is ticked and nobody acts | Stays on top, with numbers to call, until somebody writes what was done | Built, tested. **No message goes out** |
+| 399 | The list of signs is too short or wrong | From a paper of the Department, shortened. Marked as a draft | **Open: a midwife or doctor** |
+| 400 | Parents get a message about vaccines after their baby has died | Messages stop, programmes end, visits send no reminder | Built, tested. **The programme of the pregnancy is ended by a person** |
+| 401 | The phone of a health worker is stolen | One day of visits, locked, key in the safe of the phone, gone at midnight | Built. **Not proven on a phone. Whoever knows the PIN of the phone can read it** |
+| 402 | A cry for help stays on a phone without internet | The numbers to call stand on the screen at once, and it says that nobody has it yet | Built, tested |
+| 403 | An answer is sent twice, or by the next person on that phone | A key for each answer, and only the same person sends it | Built, tested |
+| 404 | The clock of the phone is wrong | The list ends all the same, and a time in the future becomes now | Built, tested |
+| 405 | A health worker goes to somebody who is dangerous, or alone | A line "careful", shown on top | **Open: no alarm button, nobody sees that somebody did not come back** |
