@@ -57,8 +57,11 @@ export async function menu(page: Page, name: string) {
     const item = page.getByRole('navigation').getByRole('button', { name }).filter({ visible: true });
     const more = page.getByRole('button', { name: 'More', exact: true });
     await expect(item.or(more).first()).toBeVisible();
-    if (!(await item.count()) && (await more.isVisible())) await more.click();
-    await item.click();
+    // A page that is still on its way closes the sheet again. Then a person taps More once more, and so do we.
+    await expect(async () => {
+        if (!(await item.count()) && (await more.isVisible())) await more.click();
+        await item.click({ timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
 }
 
 /** The desk of the demo centre makes a code, so a patient can connect a file. */
