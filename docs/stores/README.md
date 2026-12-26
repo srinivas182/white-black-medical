@@ -38,7 +38,7 @@ A small server of its own, never a copy of the live one, no real person in it. S
 
 Words for the person who checks: *"Tap 'Look around with made-up people' on the first screen. No account and no code is needed. Everything you see is invented."*
 
-The delivery app has no such button yet. **Before it goes to a store, it needs one.**
+All three apps have the button. In the delivery app the visitor packs, drives and sets up machines for an invented vendor.
 
 ## Pictures
 `docs/stores/pictures`: four for each app and store, invented people only. New ones: `STORE_PICTURES=folder npx playwright test --project=apps -g "pictures for the stores"`. They come from the browser preview. **Compare sizes with the page of the store on the day of the upload, and take them again on a real phone if a store wants that.**

@@ -16,7 +16,7 @@ final class LookAroundController extends Controller
     public function __invoke(Request $request, LookAround $look): JsonResponse
     {
         abort_unless(LookAround::isOpen(), 404);
-        $app = $request->validate(['app' => ['required', Rule::in(['patient', 'care'])]])['app'];
+        $app = $request->validate(['app' => ['required', Rule::in(['patient', 'care', 'delivery'])]])['app'];
 
         return response()->json(['token' => $look->token($app)]);
     }

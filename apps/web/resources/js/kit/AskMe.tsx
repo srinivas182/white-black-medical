@@ -1,8 +1,8 @@
 import { say, t } from '@bwm/domain/words';
-import { emergency, findHelp, soundsIll, type HelpAnswer } from '@bwm/domain/help';
+import { emergency, findHelp, helpHere, soundsIll, type HelpAnswer } from '@bwm/domain/help';
 import { router, usePage } from '@inertiajs/react';
 import { MessageCircleQuestionMark, Search, UserRound, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Button } from './ui';
 
 /** Where the person is, without IDs: a part with a number in it is left out. */
@@ -32,7 +32,9 @@ function Answers({ help, askAt, unread, onClose }: { help: HelpAnswer[]; askAt?:
     const [open, setOpen] = useState<string | null>(null);
     const [typed, setTyped] = useState('');
     const field = useId();
-    const found = findHelp(help, typed);
+    // Nothing typed yet: first what belongs to this page.
+    const near = typed.trim() ? [] : helpHere(help, window.location.pathname, 'web');
+    const found = [...near, ...findHelp(help, typed).filter((h) => !near.includes(h))];
     const go = (path: string) => { box.current?.close(); router.visit(path); };
     useEffect(() => { box.current?.showModal(); }, []);
     return (
@@ -44,12 +46,14 @@ function Answers({ help, askAt, unread, onClose }: { help: HelpAnswer[]; askAt?:
                 {soundsIll(typed) && <EmergencyNumbers />}
                 {found.length === 0 && <p className="px-1">{t`I have no answer for this. Try one other word${askAt ? t`, or ask a person` : ''}.`}</p>}
             </div>
+            {near.length > 0 && <h3 className="px-1 text-lg">{t`About this page`}</h3>}
             <ul className="mt-2 grid gap-2">
-                {found.map((h) => (
-                    <li key={h.question} className="rounded-2xl border-[1.5px] border-line">
+                {found.map((h, i) => (<Fragment key={h.question}>
+                    {near.length > 0 && i === near.length && <li><h3 className="mt-2 px-1 text-lg">{t`Other questions`}</h3></li>}
+                    <li className="rounded-2xl border-[1.5px] border-line">
                         <button type="button" aria-expanded={open === h.question} onClick={() => setOpen(open === h.question ? null : h.question)} className="min-h-12 w-full px-4 py-2 text-left font-semibold">{say(h.question)}</button>
-                        {open === h.question && <div className="grid gap-3 px-4 pb-3.5"><p>{say(h.answer)}</p>{h.web && <Button quiet className="justify-self-start" onClick={() => go(h.web!)}>{t`Take me there`}</Button>}</div>}
-                    </li>
+                        {open === h.question && <div className="grid gap-3 px-4 pb-3.5"><p>{say(h.answer)}</p>{h.web && h.web !== window.location.pathname && <Button quiet className="justify-self-start" onClick={() => go(h.web!)}>{t`Take me there`}</Button>}</div>}
+                    </li></Fragment>
                 ))}
             </ul>
             {askAt && <Button quiet icon={UserRound} className="mt-3 w-full" onClick={() => go(`${askAt}?page=${here()}`)}>{t`Ask a person`}</Button>}

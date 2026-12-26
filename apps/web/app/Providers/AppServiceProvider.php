@@ -22,6 +22,7 @@ use App\Identity\AppToken;
 use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
 use App\Lab\LabRules;
+use App\Launch\LaunchRules;
 use App\Look\Looks;
 use App\Machines\MachineRules;
 use App\Messages\Messenger;
@@ -101,6 +102,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
+        $this->app->singleton(LaunchRules::class, fn (): LaunchRules => new LaunchRules(base_path('../../packages/domain/launch.json')));
         $this->app->singleton(ProtectionRules::class, fn (): ProtectionRules => new ProtectionRules(base_path('../../packages/domain/protection.json')));
         $this->app->singleton(TalkRules::class, fn (): TalkRules => new TalkRules(base_path('../../packages/domain/talk.json')));
         $this->app->singleton(PushRules::class, fn (): PushRules => new PushRules(base_path('../../packages/domain/push.json')));

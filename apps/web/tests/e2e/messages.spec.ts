@@ -55,7 +55,7 @@ test('HQ sees what is missing before going live', async ({ page }) => {
     await setUpSecondStep(page);
     await page.getByRole('button', { name: /^HQ/ }).click();
     await menu(page, 'Settings');
-    await expect(page.getByText('Accountant checked bills and VAT')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open Launch' })).toBeVisible();
     await looksRight(page, 'hq-settings');
     await menu(page, 'Messages');
     await expect(page.getByRole('heading', { name: 'Newest messages' })).toBeVisible();

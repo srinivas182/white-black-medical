@@ -1,0 +1,45 @@
+{
+  "about": "Three doors on the way to real people. The numbers are our own choice. Who ticks what stands on the page with name and day.",
+  "yes": 2,
+  "pilotCentres": 1,
+  "appsAfterDays": 3,
+  "quietDays": 3,
+  "doors": [
+    { "key": "pilot", "title": "The first centre", "note": "One centre, beside its old system.", "open": "One centre can be opened.", "shut": "No centre can be opened." },
+    { "key": "web", "title": "The website for all centres", "note": "After the pilot. Centres and patients use the website.", "open": "Centres can be opened.", "shut": "No more centres after the first one." },
+    { "key": "apps", "title": "The phone apps", "note": "Some days after the website, so there is one new thing at a time.", "open": "The page “Get the app” shows the links to the stores.", "shut": "The page “Get the app” says: soon." }
+  ],
+  "checks": [
+    { "key": "sms", "door": "pilot", "auto": true, "title": "SMS works", "note": "Without it nobody can sign in." },
+    { "key": "vault", "door": "pilot", "auto": true, "title": "Keys of centres are locked outside our server", "note": "Comes with the hosting account." },
+    { "key": "backup", "door": "pilot", "auto": true, "title": "A backup was put back and compared", "note": "Within the last 31 days, and a backup each night. See Safety." },
+    { "key": "server", "door": "pilot", "auto": true, "title": "All settings of the server are safe", "note": "See Protection, This server." },
+    { "key": "outside", "door": "pilot", "auto": true, "title": "An outside company has tested the security", "note": "Written down under Protection, Practices, and it went well." },
+    { "key": "breach", "door": "pilot", "auto": true, "title": "No breach is open", "note": "See Protection." },
+    { "key": "contact", "door": "pilot", "auto": true, "title": "People can reach us", "note": "Email and phone, under Settings, Phone apps." },
+    { "key": "lawyer", "door": "pilot", "auto": false, "title": "Health lawyer checked the consent words", "note": "Also the privacy page, from what age a child decides, and how long we keep things." },
+    { "key": "contract", "door": "pilot", "auto": false, "title": "The contract about data is signed", "note": "Between the centre and us (POPIA, section 21)." },
+    { "key": "doctor", "door": "pilot", "auto": false, "title": "Practising doctor has read what gives care", "note": "Danger levels, medicine rules, results, and the list of threats." },
+    { "key": "pilot", "door": "pilot", "auto": false, "title": "Pilot centre is agreed", "note": "Centre, dates, and staff who test." },
+    { "key": "phone", "door": "pilot", "auto": false, "title": "Somebody answers the phone", "note": "Who, from when to when, and who comes after that person." },
+    { "key": "paper", "door": "pilot", "auto": false, "title": "The way back is practised", "note": "Lists on paper, and the old system still works." },
+    { "key": "cash", "door": "web", "auto": false, "title": "The cash was exact 10 days in a row", "note": "At the pilot centre, with real money. See its Money check." },
+    { "key": "accountant", "door": "web", "auto": false, "title": "Accountant checked bills and VAT", "note": "Tax invoice, credit note, VAT per service." },
+    { "key": "whatsapp", "door": "web", "auto": true, "title": "WhatsApp works", "note": "Meta approves each text first." },
+    { "key": "quiet", "door": "web", "auto": true, "title": "Three quiet days", "note": "No booking failed on our side, and nobody waits who cannot work." },
+    { "key": "trained", "door": "web", "auto": false, "title": "The help team is trained", "note": "Each one has answered five questions in the practice centre." },
+    { "key": "days", "door": "apps", "auto": true, "title": "The website is open for three days", "note": "One new thing at a time." },
+    { "key": "apps", "door": "apps", "auto": false, "title": "App accounts are in the name of the joint venture", "note": "Expo, Apple and Google. They are needed to build the apps, so they cannot be typed in here." },
+    { "key": "stores", "door": "apps", "auto": false, "title": "Both stores have said yes", "note": "Data safety, health declaration, age. The texts are ready in docs/stores." },
+    { "key": "phones", "door": "apps", "auto": false, "title": "Tested on real phones", "note": "One Android and one iPhone, also an old one with little room." },
+    { "key": "links", "door": "apps", "auto": true, "title": "The links to the stores are written down", "note": "Patient app and care app, under Settings, Phone apps." }
+  ],
+  "trouble": {
+    "failed": { "title": "A booking failed on our side", "todo": "Ours to repair. Tell the technical team now, then call the centre." },
+    "unsent": { "title": "Messages do not arrive", "todo": "Often the service has no credit, or a key is wrong. Ask them to open Messages." },
+    "none": { "title": "People find no free time", "todo": "Ask for more hours: Diary, Online booking." },
+    "drop": { "title": "Many look and few book", "todo": "Book a visit together on the phone, and see where it stops." },
+    "closed": { "title": "Online booking is closed", "todo": "Ask why. Did somebody close it by mistake?" },
+    "quiet": { "title": "Nobody has booked yet", "todo": "Do patients know the address? A sign at the desk helps." }
+  }
+}

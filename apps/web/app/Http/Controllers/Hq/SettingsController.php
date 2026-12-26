@@ -11,7 +11,7 @@ use App\Connections\Catalogue;
 use App\Connections\Connections;
 use App\Connections\HqConnection;
 use App\Http\Controllers\HandlesConnections;
-use App\Launch\LaunchList;
+use App\Launch\LaunchGate;
 use App\Messages\HqMessage;
 use App\Messages\MessageReport;
 use App\Messages\Templates;
@@ -29,11 +29,11 @@ final class SettingsController extends HqController
         parent::__construct($roles);
     }
 
-    public function index(Request $request, Connections $connections, LaunchList $launch): Response
+    public function index(Request $request, Connections $connections, LaunchGate $gate): Response
     {
         $this->allow($request, HqAbility::ManageSettings);
 
-        return Inertia::render('hq/Settings', [...$this->frame($request), 'connections' => $connections->overview(), 'launch' => $launch->all()]);
+        return Inertia::render('hq/Settings', [...$this->frame($request), 'connections' => $connections->overview(), 'doors' => $gate->page($request, $this->me($request))['doors']]);
     }
 
     public function save(Request $request, string $kind, Connections $connections, Catalogue $catalogue): RedirectResponse
@@ -74,15 +74,6 @@ final class SettingsController extends HqController
         $this->log->hq($this->me($request), $shared ? 'connection.shared' : 'connection.not_shared', ['service' => $kind]);
 
         return to_route('hq.settings')->with('message', $shared ? $this->done('Centres can use it', 'HQ pays for what they send.') : $this->done('Only HQ uses it now', 'Each centre connects its own service.'));
-    }
-
-    public function launch(Request $request, string $check, LaunchList $launch): RedirectResponse
-    {
-        $this->allow($request, HqAbility::ManageSettings);
-        $data = $request->validate(['done' => ['required', 'boolean'], 'note' => ['required_if:done,true,1', 'nullable', 'string', 'max:300']], ['note.*' => 'Write who confirmed it, and when.']);
-        $launch->mark($check, (bool) $data['done'], trim($data['note'] ?? ''), $this->me($request));
-
-        return to_route('hq.settings')->with('message', $data['done'] ? $this->done('Ticked', 'Your name and today are kept with it.') : $this->done('Taken back', 'It is open again.'));
     }
 
     public function messages(Request $request, MessageReport $report): Response

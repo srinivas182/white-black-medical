@@ -35,7 +35,7 @@ const NOBODY = '0192f000-0000-7000-8000-000000000000';
 /** Open for everybody, with the reason. A new one has to be written here, by a person who thought about it. */
 const OPEN = [
     '/' => 'goes to the sign-in', 'sign-in' => 'the door', 'sign-in/code' => 'the door', 'up' => 'the hosting looks if we live', 'sanctum/csrf-cookie' => 'a mark for forms',
-    'privacy' => 'words for everybody', 'support' => 'words for everybody', 'delete-account' => 'the stores want it open', 'join' => 'a new centre asks', 'sell' => 'a new vendor asks', 'language' => 'the choice of a language', 'words/{lang}' => 'our texts',
+    'privacy' => 'words for everybody', 'support' => 'words for everybody', 'get-the-app' => 'words for everybody', 'delete-account' => 'the stores want it open', 'join' => 'a new centre asks', 'sell' => 'a new vendor asks', 'language' => 'the choice of a language', 'words/{lang}' => 'our texts',
     'desk' => 'an empty page that works without internet, the data stay locked on the computer', 'desk-helper.js' => 'part of it',
     'looks/{centre}/{mark}.png' => 'logos', 'shop/photos/{photo}.jpg' => 'photos of products', 'pay/{word}' => 'a secret word in the link', 'screen' => 'a code for the screen in the waiting room', 'screen/state' => 'the same',
     'advice' => 'a doctor outside, with a code and a phone number', 'rx' => 'a pharmacy, with a code', 'lab' => 'a laboratory, with a code', 'call' => 'a link to one call', 'interpreter/{code}' => 'a link to one call',

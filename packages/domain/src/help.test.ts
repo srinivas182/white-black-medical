@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { answers, emergency, findHelp, soundsIll, waited } from './help';
+import { answers, emergency, findHelp, helpHere, soundsIll, waited } from './help';
 
 const first = (kind: keyof typeof answers, typed: string) => findHelp(answers[kind], typed)[0]?.question;
 
@@ -27,4 +27,13 @@ it('gives phone numbers when somebody types about health', () => {
 
 it('says how long somebody waits', () => {
     expect([waited(0), waited(1), waited(59), waited(95), waited(3000)]).toEqual(['under a minute', '1 minute', '59 minutes', '1 hour', '2 days']);
+});
+
+it('answers first what belongs to the page', () => {
+    expect(helpHere(answers.me, '/me/book/0199', 'web').map((a) => a.question)).toContain('How do I book for my child?');
+    expect(helpHere(answers.centre, '/cash', 'app').map((a) => a.question)).toEqual(['The cash does not match']);
+    expect(helpHere(answers.hq, '/hq/launch', 'web')[0]?.question).toBe('How do we go live?');
+    // The first page of HQ is not the answer to every page of HQ.
+    expect(helpHere(answers.hq, '/hq/packages', 'web')).toEqual([]);
+    expect(helpHere(answers.me, '/me/elsewhere', 'web')).toEqual([]);
 });

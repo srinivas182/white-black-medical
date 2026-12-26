@@ -25,6 +25,16 @@ export function findHelp(list: HelpAnswer[], typed: string): HelpAnswer[] {
         .filter((r) => r.points > 1).sort((x, y) => y.points - x.points).slice(0, 4).map((r) => r.a);
 }
 
+/** Answers about the page where somebody stands: the closest page first. Nothing fits: none. */
+export function helpHere(list: HelpAnswer[], at: string, where: 'web' | 'app'): HelpAnswer[] {
+    const page = at.split('?')[0]!;
+    return list
+        .map((a) => ({ a, path: a[where]?.split('?')[0] ?? '' }))
+        // The first page of an area fits everywhere, so it only counts when somebody stands on it.
+        .filter(({ path }) => path !== '' && (page === path || (path.split('/').length > (where === 'web' ? 2 : 1) && page.startsWith(`${path}/`))))
+        .sort((x, y) => y.path.length - x.path.length).slice(0, 3).map(({ a }) => a);
+}
+
 const ill = /\b(chest pain|heart attack|stroke|bleed\w*|unconscious|not breathing|can ?not breathe|can'?t breathe|chok\w*|overdose|poison\w*|seizure\w*|fits|suicid\w*|kill myself|hurt myself|end my life|collapsed|fainted|labour|snake ?bite|burnt?|accident|pain|fever|dizzy|vomit\w*|dose|dosage|pregnan\w*|symptoms?|rash|swollen|infect\w*)\b/i;
 /** Somebody types about health. Then the phone numbers come before any answer. It only looks for words: it judges nothing. */
 export const soundsIll = (typed: string): boolean => ill.test(typed);

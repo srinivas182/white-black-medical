@@ -253,7 +253,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         words: (lang: string) => call<{ lang: string; version: string; texts: Record<string, string> }>('GET', `/words/${lang}`),
         chooseLanguage: (language: string) => call<{ language: string }>('PUT', '/me/language', { language }),
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
-        lookAround: (which: 'patient' | 'care') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
+        lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
         people: () => call<{ people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),

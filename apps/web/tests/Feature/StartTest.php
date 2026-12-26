@@ -328,9 +328,14 @@ it('has a door without a code only on the system for looking around', function (
     app()['env'] = 'production';
     expect(LookAround::isOpen())->toBeFalse();
     app()['env'] = 'testing';
-    $this->postJson('/api/v1/look-around', ['app' => 'delivery'])->assertUnprocessable();
+    $this->postJson('/api/v1/look-around', ['app' => 'vendor'])->assertUnprocessable();
     $token = $this->postJson('/api/v1/look-around', ['app' => 'patient'])->assertOk()->json('token');
     $this->withToken($token)->getJson('/api/v1/me/people')->assertOk();
+    app('auth')->forgetGuards();
+    $crew = $this->postJson('/api/v1/look-around', ['app' => 'delivery'])->assertOk()->json('token');
+    app()->forgetScopedInstances();
+    app('auth')->forgetGuards();
+    $this->withToken($crew)->getJson('/api/v1/crew')->assertOk()->assertJsonCount(1, 'places');
 });
 
 it('has hours for practice from the first minute', function (): void {

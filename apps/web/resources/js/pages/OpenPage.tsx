@@ -1,9 +1,9 @@
-import { CircleHelp, Mail, Phone, ShieldCheck, Trash2, type LucideIcon } from 'lucide-react';
+import { CircleHelp, Download, Mail, Phone, ShieldCheck, Smartphone, Trash2, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Door, OpenLinks } from '@/kit/Door';
 import { Card } from '@/kit/ui';
 
-interface Props { page: 'privacy' | 'support' | 'delete'; contact: { email: string; phone: string }; emergency: { title: string; number: string }[]; days: number }
+interface Props { page: 'privacy' | 'support' | 'delete' | 'app'; /** Null: not in the stores yet. */ apps: Record<'patient' | 'care', { ios: string; android: string }> | null; contact: { email: string; phone: string }; emergency: { title: string; number: string }[]; days: number }
 
 const List = ({ rows }: { rows: ReactNode[] }) => <ul className="grid list-disc gap-1.5 pl-5">{rows.map((r, i) => <li key={i}>{r}</li>)}</ul>;
 
@@ -23,15 +23,30 @@ function PrivacyText({ days }: { days: number }) {
     );
 }
 
-export default function OpenPage({ page, contact, emergency, days }: Props) {
+const homes = [['patient', 'For patients', 'Visits, passport, medicine and bills, for the whole family.'], ['care', 'For people who work in a centre', 'My day, patients and notes in your pocket.']] as const;
+const store = 'inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-k px-5 font-head text-lg font-bold text-white';
+function GetApp({ apps }: Pick<Props, 'apps'>) {
+    return (
+        <div className="grid gap-4">
+            {apps ? homes.map(([key, title, note]) => <Card key={key} title={title} note={note}><div className="flex flex-wrap gap-2.5"><a className={store} href={apps[key].android} rel="noreferrer"><Download size={20} aria-hidden />Android</a><a className={store} href={apps[key].ios} rel="noreferrer"><Download size={20} aria-hidden />iPhone</a></div></Card>)
+                : <Card title="Put this page on your phone"><ol className="grid list-decimal gap-1.5 pl-5"><li>Open the menu of your browser.</li><li>Tap “Add to home screen”.</li><li>It opens like an app.</li></ol></Card>}
+            <Card title="Take care"><p>Our app comes only from the App Store and Google Play. We never send you a file to install, and never ask for your code.</p></Card>
+            <a href="/me/book" className={apps ? 'inline-flex min-h-11 items-center font-semibold underline underline-offset-4' : store}>Go on without the app</a>
+        </div>
+    );
+}
+
+export default function OpenPage({ page, contact, emergency, days, apps }: Props) {
     const look: Record<Props['page'], [LucideIcon, string, string]> = {
         privacy: [ShieldCheck, 'Your privacy', 'In simple words. The same for the website and the apps.'],
         support: [CircleHelp, 'Support', 'We help with the app. For your health, ask your centre.'],
+        app: apps ? [Smartphone, 'Get the app', 'The website and the app show the same. Take what you like.'] : [Smartphone, 'The app comes soon', 'You need no app. All of it works here, on the phone you have.'],
         delete: [Trash2, 'Delete my account', `It closes at once and is erased after ${days} days.`],
     };
     const [icon, title, text] = look[page];
     return (
         <Door icon={icon} title={title} text={text}>
+            {page === 'app' && <GetApp apps={apps} />}
             {page === 'privacy' && <PrivacyText days={days} />}
             {page === 'support' && (
                 <div className="grid gap-4">
@@ -57,7 +72,7 @@ export default function OpenPage({ page, contact, emergency, days }: Props) {
                     <Card title="You changed your mind?"><p>Sign in within {days} days and tap “Keep my account”.</p></Card>
                 </div>
             )}
-            <OpenLinks not={page === 'delete' ? '/delete-account' : `/${page}`} />
+            <OpenLinks not={{ delete: '/delete-account', app: '/get-the-app', privacy: '/privacy', support: '/support' }[page]} />
             <a href="/sign-in" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Sign in</a>
         </Door>
     );
