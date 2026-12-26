@@ -1,7 +1,7 @@
 import { longFor, machineWords, nextStep, pickWork, type BenchBoard, type WorkFilter } from '@bwm/domain/lab-results';
 import { shownSample } from '@bwm/domain/lab';
 import { router } from '@inertiajs/react';
-import { BookOpenCheck, ClipboardCheck, Clock, FlaskConical, Gauge, PhoneCall, TestTubes } from 'lucide-react';
+import { BookOpenCheck, ClipboardCheck, Clock, FlaskConical, Gauge, PenLine, PhoneCall, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, LineChart } from '@/kit/charts';
@@ -28,6 +28,7 @@ export default function Bench({ board: b, ...frame }: CentreFrame & { board: Ben
                     <p className="mt-1 text-lg">{n.calls ? 'It stays here until somebody has said it back to you.' : shut.length ? 'Before that nobody can type a result for it.' : 'Urgent first, then who waits longest.'}</p></div>
                 {n.calls === 0 && shut.length > 0 ? <Button icon={Gauge} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/bench/machines')}>Check the machine</Button> : first && <Button icon={n.calls ? PhoneCall : FlaskConical} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/bench/${first.id}`)}>{n.calls ? 'Call now' : 'Start with the first'}</Button>}
             </section>
+            {b.may.release && frame.new.includes('signing') && <section className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><PenLine aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>{n.typed ? `${n.typed} ${n.typed === 1 ? 'waits' : 'wait'} for a signature.` : 'Nothing waits for a signature.'}</b> Usual ones can be signed together.</p><Button quiet={n.typed === 0} icon={PenLine} className="max-sm:w-full" onClick={() => router.visit('/centre/bench/sign')}>Sign results</Button></section>}
             {b.missing > 0 && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4"><BookOpenCheck aria-hidden className="shrink-0" /><p className="min-w-60 flex-1"><b>{b.missing} {b.missing === 1 ? 'test has' : 'tests have'} no description of the result.</b> Your laboratory writes down values and ranges once. We never fill them in.</p>{b.may.setUp && <Button onClick={() => router.visit('/centre/tests/setup')}>Write them down</Button>}</div>}
             <Tiles tiles={[
                 { area: 'day', icon: TestTubes, value: String(n.todo), label: 'To test', note: n.late ? `${n.late} late` : 'None is late' }, { area: 'centres', icon: ClipboardCheck, value: String(n.typed), label: 'To check', note: 'By a second person' },

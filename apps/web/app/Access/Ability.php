@@ -57,6 +57,8 @@ enum Ability
     /** Lets the patient see a result, with own words beside it. */
     case ShowResults;
     /** Laboratories, and what their handbook says about each test. */
+    /** The signature of a pathologist, for tests where the laboratory wants one. */
+    case SignResults;
     case SetUpLab;
     /** Where each sample is, with the names of the tests. */
     case SeeSamples;
@@ -173,6 +175,7 @@ enum Ability
             self::SeeSamples => [...self::SAMPLES, ...self::LAB],
             self::TypeResults => ['lab-technologist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse'],
             self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
+            self::SignResults => ['pathologist'],
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),

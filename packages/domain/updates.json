@@ -213,6 +213,12 @@
       "words": "For HQ: is the server set up safely, was a backup put back, is a breach open and what is the next step, and who of HQ may do what.",
       "back": "The page is closed. What was written down stays. Safety goes on as before.",
       "law": "A lawyer has read the steps after a breach."
+    },
+    {
+      "key": "signing", "title": "Signing results", "since": "2027.6", "care": true, "where": "/centre/bench/sign", "for": "tests",
+      "words": "One page for the pathologist: usual results of one test signed together, everything else one by one, words for the doctor, and an alarm when nobody confirms a result that cannot wait.",
+      "back": "The page is closed, and a test does not wait for a pathologist any more: a second person releases it as before. Signatures and words stay.",
+      "law": "A pathologist has read the page and the reasons for signing one by one. The laboratory has written down which tests may be signed together."
     }
   ]
 }

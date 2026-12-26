@@ -511,3 +511,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 497 | Many centres at once make the program slow | Measured with 300 centres. Four slow places are repaired | **Small machine, only reading. Not measured on the hosting** |
 | 498 | One very big centre makes it slow for its neighbours | 30 000 patients: every page under half a second | Built, measured |
 | 499 | We test our own work and miss what we did not think of | Written down as a practice that is due | **Open: an outside company, before the first real patient** |
+| 500 | A dangerous value is signed together with usual ones | Twelve reasons keep it out, and the server looks at each one again when somebody signs | Built, tested, also with a page that lies |
+| 501 | Somebody ticks twenty lines without reading | No "select all", at most 20, every value stands there | Built. **We cannot see if somebody reads** |
+| 502 | A tube was mixed up and the value is inside the range | The value before stands beside it. The laboratory can set how far is too far | Built, tested. **Nothing is found when nobody sets it, or when there is no value before** |
+| 503 | A result that cannot wait waits for a signature | A second person releases it, and the signature comes later | Built, tested |
+| 504 | The doctor believes that an unsigned result is signed | "The pathologist has not signed it yet" stands on top | Built, tested |
+| 505 | Nobody confirms a result that cannot wait | After 30 minutes all doctors and pathologists get a message | Built, tested. **Needs a real SMS service. Once only: after that people have to look** |
+| 506 | Too many alarms, and nobody listens | Once for each result, at most ten people | Built, tested |
+| 507 | Somebody signs the own typing | Not possible in a group and not later. Alone only when typed twice blind | Built, tested |
+| 508 | Words of the pathologist are changed later | The program has no right to change a signature. More words are a new line | Built, tested |
+| 509 | New words, and the doctor has read the result already | It stands on the list of the doctor as new | Built, tested. **No message goes out for that** |
+| 510 | A ready sentence is put under the wrong result | It can be read and changed before signing | Built. **A person has to read it** |
+| 511 | Somebody signs whose registration has ended | The number is missing, and the page says so. Nobody is locked out | Built, tested. **We do not ask the HPCSA** |
+| 512 | The last pathologist leaves, and tests wait for a signature | Results that cannot wait still go out. The laboratory can change who signs | Built. **Nobody gets a warning about it** |
+| 513 | "Compared with the machine" is ticked and not true | A second person, and the check of the machine | **Open until machines are connected** |

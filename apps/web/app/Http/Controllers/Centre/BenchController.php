@@ -13,6 +13,7 @@ use App\Lab\LabSetup;
 use App\Lab\LabTest;
 use App\Lab\LabWork;
 use App\Lab\MachineDesk;
+use App\Lab\Signatures;
 use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,12 +50,12 @@ final class BenchController extends CentreController
     public function release(Request $request, LabBench $bench): RedirectResponse
     {
         $this->open($request, Ability::ReleaseResults);
-        $said = $request->validate(['seen' => ['required', 'integer', 'min:1'], 'values' => ['array', 'max:40'], 'values.*' => ['nullable', 'string', 'max:500'], 'compared' => ['accepted']], ['compared.*' => 'Compare name, tube and values with the machine, then tick the box.']);
-        $work = $bench->release($this->one($request), $said['values'] ?? [], (int) $said['seen'], $this->centre($request), $this->me($request));
+        $said = $request->validate(['seen' => ['required', 'integer', 'min:1'], 'values' => ['array', 'max:40'], 'values.*' => ['nullable', 'string', 'max:500'], 'compared' => ['accepted'], 'comment' => ['nullable', 'string', 'max:500'], 'now' => ['boolean']], ['comment.*' => 'Use at most 500 letters.', 'compared.*' => 'Compare name, tube and values with the machine, then tick the box.']);
+        $work = $bench->release($this->one($request), $said['values'] ?? [], (int) $said['seen'], $this->centre($request), $this->me($request), $this->plain($said['comment'] ?? ''), $request->boolean('now'));
 
         return $work->call === 'open'
             ? to_route('centre.bench.work', $work->id)->with('message', $this->done('Released. Now call', 'Somebody has to hear this at once. Write down who.'))
-            : to_route('centre.bench')->with('message', $this->done('Released', 'The person who asked can read it now.'));
+            : to_route(app(Signatures::class)->on($this->centre($request)) ? 'centre.bench.sign' : 'centre.bench')->with('message', $this->done('Released', 'The person who asked can read it now.'));
     }
 
     public function back(Request $request, LabBench $bench): RedirectResponse
@@ -169,8 +170,9 @@ final class BenchController extends CentreController
         $this->open($request, Ability::SetUpLab);
         $test = LabTest::query()->with('lab')->findOrFail($this->named($request, 'test'));
         abort_unless($test->lab->own, 404);
+        $signing = app(Signatures::class)->on($this->centre($request)) ? ['signer' => $test->signer, 'grouped' => $test->grouped] : null;
 
-        return Inertia::render('centre/BenchTest', [...$this->frame($request), 'test' => [...$test->only(['id', 'name', 'careful']), 'parts' => $test->parts ?? [], 'machine' => $test->machine_id, 'minutes' => $test->ready_minutes], 'choices' => array_values(LabMachine::query()->where('active', true)->orderBy('name')->get()->map(fn (LabMachine $m): array => $m->only(['id', 'name']))->all())]);
+        return Inertia::render('centre/BenchTest', [...$this->frame($request), 'test' => [...$test->only(['id', 'name', 'careful']), 'parts' => $test->parts ?? [], 'machine' => $test->machine_id, 'minutes' => $test->ready_minutes, 'signing' => $signing], 'choices' => array_values(LabMachine::query()->where('active', true)->orderBy('name')->get()->map(fn (LabMachine $m): array => $m->only(['id', 'name']))->all())]);
     }
 
     public function saveTest(Request $request, LabSetup $setup): RedirectResponse
@@ -181,12 +183,13 @@ final class BenchController extends CentreController
         $number = ['nullable', 'string', 'regex:/^-?\d{1,7}([.,]\d{1,4})?$/'];
         $said = $request->validate([
             'machine' => ['nullable', 'uuid'], 'minutes' => ['nullable', 'integer', 'min:5', 'max:43200'], 'copied' => ['accepted'], 'parts' => ['required', 'array', 'min:1', 'max:40'],
-            'parts.*.key' => ['nullable', 'uuid'], 'parts.*.name' => ['required', 'string', 'max:80'], 'parts.*.unit' => ['nullable', 'string', 'max:20'], 'parts.*.kind' => ['required', Rule::in(['number', 'pick', 'words'])], 'parts.*.least' => $number, 'parts.*.most' => $number,
+            'parts.*.key' => ['nullable', 'uuid'], 'parts.*.name' => ['required', 'string', 'max:80'], 'parts.*.unit' => ['nullable', 'string', 'max:20'], 'parts.*.kind' => ['required', Rule::in(['number', 'pick', 'words'])], 'parts.*.least' => $number, 'parts.*.jump' => ['nullable', 'integer', 'min:1', 'max:1000'], 'signer' => ['nullable', Rule::in(['any', 'pathologist'])], 'grouped' => ['boolean'],
+            'parts.*.most' => $number,
             'parts.*.words' => ['array', 'max:12'], 'parts.*.words.*.word' => ['required', 'string', 'max:60'], 'parts.*.words.*.flag' => ['nullable', Rule::in(['odd', 'call'])],
             'parts.*.ranges' => ['array', 'max:12'], 'parts.*.ranges.*.sex' => ['required', Rule::in(['any', 'female', 'male'])], 'parts.*.ranges.*.from' => ['nullable', 'integer', 'min:0', 'max:120'], 'parts.*.ranges.*.to' => ['nullable', 'integer', 'min:0', 'max:120'],
             'parts.*.ranges.*.low' => $number, 'parts.*.ranges.*.high' => $number, 'parts.*.ranges.*.callLow' => $number, 'parts.*.ranges.*.callHigh' => $number,
-        ], ['copied.*' => 'Compare it with the papers of your laboratory, then tick the box.', 'minutes.*' => 'Type whole minutes, 5 or more, or leave it empty.', 'parts.required' => 'Add at least one value.', 'parts.*.name.*' => 'Type the name of this value.', 'parts.*.words.*' => 'Type the word.', 'parts.*' => 'Type numbers such as 4.5.']);
-        $setup->parts($test, array_values($said['parts']), isset($said['minutes']) ? (int) $said['minutes'] : null, $said['machine'] ?? null, Country::of($this->centre($request)->country), $this->me($request));
+        ], ['copied.*' => 'Compare it with the papers of your laboratory, then tick the box.', 'minutes.*' => 'Type whole minutes, 5 or more, or leave it empty.', 'parts.required' => 'Add at least one value.', 'parts.*.name.*' => 'Type the name of this value.', 'parts.*.words.*' => 'Type the word.', 'parts.*.jump.*' => 'Type whole percent from 1 to 1000, or leave it empty.', 'parts.*' => 'Type numbers such as 4.5.']);
+        $setup->parts($test, array_values($said['parts']), isset($said['minutes']) ? (int) $said['minutes'] : null, $said['machine'] ?? null, Country::of($this->centre($request)->country), $this->me($request), app(Signatures::class)->on($this->centre($request)) && isset($said['signer']) ? ['signer' => $said['signer'], 'grouped' => $request->boolean('grouped')] : null);
 
         return to_route('centre.tests.setup')->with('message', $this->done('Saved', 'It counts from the next result on. Old results keep their ranges.'));
     }

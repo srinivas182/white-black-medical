@@ -44,6 +44,8 @@ use Illuminate\Support\Carbon;
  * @property ?string $shown_by
  * @property ?Carbon $shown_at
  * @property ?string $advice
+ * @property string $sign open, done or empty: see LabSigning
+ * @property ?Carbon $raised_at Nobody confirmed it in time
  * @property LabSample $sample
  * @property Patient $patient
  */
@@ -53,13 +55,13 @@ final class LabWork extends Model
 
     protected $table = 'lab_works';
 
-    protected $fillable = ['sample_id', 'patient_id', 'test_id', 'test', 'machine_id', 'ordered_by', 'urgent', 'careful', 'state', 'came_at', 'due_at', 'version', 'result_id', 'typed_by', 'typed_at', 'released_id', 'released_at', 'first_out_at', 'flag', 'call', 'called_at', 'doubt', 'seen_by', 'seen_at', 'shown_id', 'shown_by', 'shown_at', 'advice'];
+    protected $fillable = ['sample_id', 'patient_id', 'test_id', 'test', 'machine_id', 'ordered_by', 'urgent', 'careful', 'state', 'came_at', 'due_at', 'version', 'result_id', 'typed_by', 'typed_at', 'released_id', 'released_at', 'first_out_at', 'flag', 'call', 'called_at', 'doubt', 'seen_by', 'seen_at', 'shown_id', 'shown_by', 'shown_at', 'advice', 'sign', 'raised_at'];
 
-    protected $attributes = ['state' => 'todo', 'version' => 0, 'flag' => '', 'call' => '', 'doubt' => false];
+    protected $attributes = ['state' => 'todo', 'version' => 0, 'flag' => '', 'call' => '', 'doubt' => false, 'sign' => ''];
 
     protected function casts(): array
     {
-        return ['test' => LockedByCentre::class, 'advice' => LockedByCentre::class, 'urgent' => 'boolean', 'careful' => 'boolean', 'doubt' => 'boolean', 'version' => 'integer', 'came_at' => 'datetime', 'due_at' => 'datetime', 'typed_at' => 'datetime', 'released_at' => 'datetime', 'first_out_at' => 'datetime', 'called_at' => 'datetime', 'seen_at' => 'datetime', 'shown_at' => 'datetime'];
+        return ['test' => LockedByCentre::class, 'advice' => LockedByCentre::class, 'urgent' => 'boolean', 'careful' => 'boolean', 'doubt' => 'boolean', 'version' => 'integer', 'came_at' => 'datetime', 'due_at' => 'datetime', 'typed_at' => 'datetime', 'released_at' => 'datetime', 'first_out_at' => 'datetime', 'called_at' => 'datetime', 'seen_at' => 'datetime', 'shown_at' => 'datetime', 'raised_at' => 'datetime'];
     }
 
     /** @return BelongsTo<LabSample, $this> */

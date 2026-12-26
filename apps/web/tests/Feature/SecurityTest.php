@@ -229,6 +229,7 @@ it('never opens anything of another centre, not with the right number either', f
     config(['platform.demo' => true]);
     $this->artisan('demo:centre', ['phone' => SEC_OWNER, 'name' => 'Theirs', '--finance' => '', '--scripts' => true, '--talks' => true, '--steps' => true, '--specialists' => true])->assertSuccessful();
     $this->artisan('demo:centre', ['phone' => '0821400009', 'name' => 'Theirs too', '--quality' => '0821400077', '--tests' => '', '--late' => true, '--shelf' => true])->assertSuccessful();
+    $this->artisan('demo:centre', ['phone' => '0821400008', 'name' => 'Theirs as well', '--sign' => '0821400088'])->assertSuccessful();
     $theirs = Centre::query()->orderBy('created_at')->get();
     $this->artisan('demo:shop', ['phone' => '0831400001', 'name' => 'Shop'])->assertSuccessful();
     ($this->allOn)();
@@ -247,7 +248,7 @@ it('never opens anything of another centre, not with the right number either', f
     $roles = array_column(array_filter(json_decode((string) file_get_contents(base_path('../../packages/domain/roles.json')), true), fn (array $r): bool => in_array($r['group'], ['centre', 'care-team', 'laboratory', 'hospital'], true)), 'key');
     $in($mine, fn () => DB::table('staff_members')->update(['roles' => json_encode($roles), 'status' => 'active']));
 
-    $tables = ['patient' => 'patients', 'visit' => 'visits', 'order' => 'orders', 'help' => 'help_requests', 'plan' => 'care_plans', 'talk' => 'talks', 'bill' => 'bills', 'product' => 'products', 'machine' => 'centre_machines', 'room' => 'rooms', 'member' => 'staff_members', 'person' => 'staff_members', 'place' => 'queue_places', 'drawer' => 'drawers', 'script' => 'prescriptions', 'incident' => 'incidents', 'note' => 'notes', 'buy' => 'buy_requests', 'sample' => 'lab_samples', 'bag' => 'lab_bags', 'invoice' => 'hq_invoices', 'item' => 'shelf_items', 'stock' => 'shelf_stock', 'cost' => 'centre_costs', 'service' => 'services', 'list' => 'quality_lists', 'statement' => 'doctor_statements', 'test' => 'lab_tests', 'payment' => 'payments', 'infection' => 'infections', 'lesson' => 'lessons', 'task' => 'quality_tasks', 'way' => 'ways', 'line' => 'bank_lines', 'repeat' => 'cost_repeats', 'set' => 'vital_signs', 'treatment' => 'treatments'];
+    $tables = ['patient' => 'patients', 'visit' => 'visits', 'order' => 'orders', 'help' => 'help_requests', 'plan' => 'care_plans', 'talk' => 'talks', 'bill' => 'bills', 'product' => 'products', 'machine' => 'centre_machines', 'room' => 'rooms', 'member' => 'staff_members', 'person' => 'staff_members', 'place' => 'queue_places', 'drawer' => 'drawers', 'script' => 'prescriptions', 'incident' => 'incidents', 'note' => 'notes', 'buy' => 'buy_requests', 'sample' => 'lab_samples', 'work' => 'lab_works', 'phrase' => 'lab_phrases', 'bag' => 'lab_bags', 'invoice' => 'hq_invoices', 'item' => 'shelf_items', 'stock' => 'shelf_stock', 'cost' => 'centre_costs', 'service' => 'services', 'list' => 'quality_lists', 'statement' => 'doctor_statements', 'test' => 'lab_tests', 'payment' => 'payments', 'infection' => 'infections', 'lesson' => 'lessons', 'task' => 'quality_tasks', 'way' => 'ways', 'line' => 'bank_lines', 'repeat' => 'cost_repeats', 'set' => 'vital_signs', 'treatment' => 'treatments'];
     $ids = [];
 
     foreach ($tables as $name => $table) {

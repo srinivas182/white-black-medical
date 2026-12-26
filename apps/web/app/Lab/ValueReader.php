@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
  * Puts a typed value beside the range that the laboratory wrote down. It compares numbers and says nothing about an illness.
  *
  * @phpstan-type Range array{sex: string, from: int, to: ?int, low: string, high: string, callLow: string, callHigh: string}
- * @phpstan-type Part array{key: string, name: string, unit: string, kind: string, words: list<array{word: string, flag: string}>, ranges: list<Range>, least: string, most: string}
+ * @phpstan-type Part array{key: string, name: string, unit: string, kind: string, words: list<array{word: string, flag: string}>, ranges: list<Range>, least: string, most: string, jump?: string}
  * @phpstan-type Value array{key: string, name: string, unit: string, kind: string, value: string, low: string, high: string, flag: string}
  */
 final readonly class ValueReader

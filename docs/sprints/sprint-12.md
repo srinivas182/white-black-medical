@@ -8,7 +8,7 @@ Started 26 December 2026. Five parts, each its own pull request. **There is no p
 | 2 | Fixes for the clinic, what went wrong and what we learned, infection watch (role 19) | **Done. Closed until a quality lead has read the words** |
 | 3 | Money tests: bank and cash match, refunds, returns, vendors (role 8) | **Done with made-up money. Ten real days are missing, there is no pilot centre** |
 | 4 | Security and load test, putting a backup back (role 9) | **Done on our own machine. A test by an outside company is missing, and there is no hosting yet** |
-| 5 | Pathologist: sign with words, urgent result confirmed, normal ones in groups (role 32) | Next |
+| 5 | Pathologist: sign with words, urgent result confirmed, normal ones in groups (role 32) | **Done on our side. No pathologist has read it** |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -226,3 +226,67 @@ Sources: [Fact sheet on security compromises](https://inforegulator.org.za/wp-co
 | Putting a backup back | 9 | Up to 24 hours can be lost until there is hosting |
 | Speed with many centres | 9 | Small machine, only reading |
 | Proof from outside | **3** | **Below our minimum. No outside test, no certificate. It cannot be done by us** |
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which tests may be signed together | Each laboratory says it, test by test. **At the start: none** | All that are inside the range |
+| What is "as usual" | The program finds twelve reasons for signing alone: outside the range, no range, far from the last one, words with it, typed again, own rules such as HIV, machine without a good check, and others | A person decides: tired eyes miss one |
+| The page says "as usual" | The server looks at each one again at the moment of signing. What changed is left out | Believe the page |
+| How many together | 20 (our choice), one kind of test | As many as there are |
+| Ticks | None is set beforehand, every value stands on the page | "Select all": then nobody reads |
+| Far from the last one | In percent, written by the laboratory. Empty: we do not judge | A number of ours |
+| Who signs | "Every second person", or "only a pathologist". The laboratory decides per test | Always a pathologist: small laboratories have none |
+| It cannot wait and no pathologist is there | A second person releases it and calls. The doctor sees "not signed yet", the pathologist signs later | Wait for the signature: dangerous |
+| Limits do not see the danger | The pathologist can say "this cannot wait" | Only the limits count |
+| Nobody confirms it | After 30 minutes a message goes to all doctors and pathologists, once, at most ten people. It stays on top | Every five minutes: then people switch it off |
+| Words for the doctor | Under the signature. More words later are a new line, and the doctor has to read it again | Change the old ones |
+| Ready sentences | The laboratory writes its own. **We deliver none** | A list of ours: that would be medical advice |
+| Number of the HPCSA | Stands under the signature when it is valid. When not, the page says that | Lock the person out: then nobody can sign at night |
+| AI | **None on this page.** Nothing is suggested, nothing signs by itself | A draft of the words: later, and only when a pathologist wants it |
+
+## Part 5 in short
+**Sign results** (everybody who may release; the pathologist sees all): not confirmed on top, then one by one with the reason, then groups. Four numbers, signed per day, why one by one, ready sentences. **One test:** a good look with the reason, words, "this cannot wait", sign. **The doctor:** words and name under the values, "not signed yet". **The laboratory:** who signs, together or not, how far from the last one.
+
+**Switch:** `signing` (needs `lab-results`). Off: a second person releases as before, no test waits for a pathologist. Signatures and words stay.
+**Database, only added:** lab_signs, lab_phrases, `lab_tests.signer`, `lab_tests.grouped`, `lab_works.sign`, `lab_works.raised_at`. **Every five minutes:** `results:watch`. **Demo:** `demo:centre ... --sign=PHONE` (phone of a pathologist).
+
+**Limits:** one signature for each test, not for a whole report of a patient. No tissue, no pictures, no bone marrow, no microbiology in stages. No second opinion of another pathologist. No printed report. Not in the care app. "Compared with the list of the machine" is a tick: no machine is connected. The signature is a name, a time and a line that nobody can change. **It is not an advanced electronic signature.** In a group the words have to be added later, one by one.
+
+**Not proven:** no pathologist, technologist or doctor has used it. All values are invented. No real message went out at night.
+
+## The law and the rules, for part 5
+Read on 26 December 2026. **A pathologist, a laboratory and a lawyer have to check our reading.** We did not buy ISO 15189.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Trained and authorised people review results before they go out. Automatic release needs written and approved rules | [Spanish society, on ISO 15189:2012](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10197272/) | Nothing goes out by itself. The laboratory writes down which tests go together |
+| A person who may act hears about a critical result as soon as it matters (7.4.1.3 of the edition of 2022) | [European Accreditation, course](https://www.sas.admin.ch/dam/sas/de/dokumente/Wie%20wird%20meine%20Stelle%20akkreditiert/Gesetzliche%20Grundlagen/ea15189_kap7.pdf.download.pdf/EA%20LC%20TTT%20ISO%2015189%20-%20Chapter%207.pdf) | Call, read back, alarm after 30 minutes |
+| Accreditation is voluntary in South Africa | [Review of accredited laboratories](https://scite.ai/authors/k-bhowan-3v4GpK) | We do not say that a centre is accredited |
+| Tests from which a doctor makes a diagnosis belong to the profession of medical technology | [Regulation of 2 July 2004](https://www.gov.za/sites/default/files/gcis_document/201409/26497b0.pdf) | A technologist may release, unless the laboratory wants a pathologist |
+
+**To ask:** **we found no rule in South Africa that says which tests a pathologist has to sign.** Is there one of the HPCSA, SANAS or the medical aids? Is a name with a time enough as a signature? How long are signatures kept?
+
+## Leaders, part 5
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Epic Beaker](https://pmc.ncbi.nlm.nih.gov/articles/PMC4763507), USA | Laboratory inside the patient file. Rules release many results without a person | **Far ahead: machines, automatic release, tissue.** On the pages that we read we saw no reason beside each result |
+| [InterSystems TrakCare at Tygerberg hospital](https://pmc.ncbi.nlm.nih.gov/articles/PMC11447589/), South Africa | Doctors confirm critical results in the system. 68.6% within 24 hours | Why ours raises an alarm after 30 minutes |
+| [Read back at the same hospital](https://www.pubmed.gov/19225027/) | 51 mistakes in 472 calls were found by saying it back | Why "told" needs it |
+| [Ampath](https://ampath.co.za/quality-assurance), South Africa | All laboratories accredited | **Far ahead: accredited, and used by real doctors** |
+
+**Our score, own judgement, minimum 9:** nothing special slips into a group 9.5, what cannot wait 9, words and signature 9, reason beside each 9, look 9. **Below our minimum:** connected machines **0**, tissue and pictures **0**, printed report **0**, read by a pathologist **0**, advanced signature **0**.
+
+# Sprint 12 as a whole
+**Built and tested:** all five parts.
+
+| Finished when | Reached? |
+|---|---|
+| No open safety problem | **No.** None is open in the program that we know of and could repair. Open in the list of threats: the words that professionals have to read, and the points marked "Open" |
+| No open high security problem | **Not proven.** Our own tests find none. No outside company has looked |
+| Exact cash-up, 10 days in a row | **No.** Only with a made-up month. There is no pilot centre |
+| Demo: 10 normal working days at the pilot centre | **No.** There is no pilot centre |
+
+So this sprint is finished on our side, and **the pilot itself has not taken place.** Wave 1 may not go live before these four are reached.
