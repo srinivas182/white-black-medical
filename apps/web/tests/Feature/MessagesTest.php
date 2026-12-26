@@ -205,10 +205,12 @@ it('lets only the owner and the super admin touch connections', function (): voi
 
 it('keeps the list before going live, with names', function (): void {
     hqMember('hq-super-admin', HEAD);
-    at($this, HEAD)->post('/hq/settings/launch/accountant', ['done' => true, 'note' => ''])->assertSessionHasErrors('note');
-    at($this, HEAD)->post('/hq/settings/launch/accountant', ['done' => true, 'note' => 'Mr Botha, 5 January'])->assertSessionHas('message.kind', 'done');
-    at($this, HEAD)->post('/hq/settings/launch/sms', ['done' => true, 'note' => 'I say so'])->assertNotFound();
-    at($this, HEAD)->get('/hq/settings')->assertInertia(fn (AssertableInertia $p) => $p->where('launch.0.done', false)->where('launch.4.done', true)->where('launch.4.note', 'Mr Botha, 5 January'));
+    at($this, HEAD)->post('/hq/launch/checks/accountant', ['done' => true, 'note' => ''])->assertSessionHasErrors('note');
+    at($this, HEAD)->post('/hq/launch/checks/accountant', ['done' => true, 'note' => 'Mr Botha, 5 January'])->assertSessionHas('message.kind', 'done');
+    at($this, HEAD)->post('/hq/launch/checks/sms', ['done' => true, 'note' => 'I say so'])->assertNotFound();
+    $checks = array_column(at($this, HEAD)->get('/hq/launch')->viewData('page')['props']['page']['checks'], null, 'key');
+    expect($checks['sms']['done'])->toBeFalse()->and($checks['accountant'])->toMatchArray(['done' => true, 'note' => 'Mr Botha, 5 January']);
+    at($this, HEAD)->get('/hq/settings')->assertInertia(fn (AssertableInertia $p) => $p->where('doors.1.done', 1));
 });
 
 it('sends no reminder without a yes', function (): void {

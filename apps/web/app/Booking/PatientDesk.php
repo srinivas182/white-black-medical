@@ -26,9 +26,13 @@ use App\Privacy\ConsentBook;
 use App\Queue\PatientQueue;
 use App\Refusal;
 use App\Tenancy\CentreContext;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Throwable;
 
 /** Booking by the patient, for website and app. Each step runs inside one centre and sees only the files of this account. */
 final readonly class PatientDesk
@@ -38,7 +42,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls, private AvailableNow $now) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls, private AvailableNow $now, private BookingWatch $watch) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -79,6 +83,11 @@ final readonly class PatientDesk
                 $days[] = ['day' => $d->toDateString(), 'name' => $d->format('D'), 'number' => $d->format('j M'), 'free' => count($free)];
             }
 
+            if ($visitId === null) {
+                $this->watch->seen($account, $centre, 'opened');
+                $service === null || $this->watch->seen($account, $centre, array_sum(array_column($days, 'free')) > 0 ? 'times' : 'none');
+            }
+
             return [
                 'centre' => ['id' => $centre->id, 'name' => ($look = $this->looks->of($centre))->name(), 'look' => $look->front(), 'town' => $this->places->town($centre), 'phone' => $settings->phone],
                 'family' => array_values($account->people()->oldest()->orderBy('id')->get()->map(fn (Person $p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}", 'first' => ! in_array($p->id, $known, true)])->all()),
@@ -100,13 +109,31 @@ final readonly class PatientDesk
         $centre = $this->places->open($centreId);
         $person = $account->people()->findOrFail($personId);
 
+        try {
+            [$made, $new] = $this->write($account, $centre, $person, $wish, $details, $key, $atOnce);
+        } catch (Throwable $e) {
+            // Counted outside the work that was undone, so the number stays.
+            $e instanceof Refusal && $this->watch->count($centre, 'refused');
+            $e instanceof Refusal || $e instanceof ValidationException || $e instanceof HttpExceptionInterface || $e instanceof ModelNotFoundException || $this->watch->count($centre, 'failed');
+
+            throw $e;
+        }
+
+        $new && $this->watch->count($centre, 'booked');
+
+        return $made;
+    }
+
+    /** @return array{array{link: string, id: string}, bool} The address, and if it is a new visit */
+    private function write(Account $account, Centre $centre, Person $person, BookingWish $wish, ?PatientDetails $details, string $key, bool $atOnce): array
+    {
         return $this->context->run($centre->id, function () use ($account, $centre, $person, $wish, $details, $key, $atOnce): array {
             // Two taps, or two phones of one family, come after each other.
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["booking:{$centre->id}:{$person->id}"]);
             $link = CareLink::query()->where(['person_id' => $person->id, 'for_centre_id' => $centre->id])->first();
 
             if ($link !== null && Visit::query()->where(['key' => $key, 'link_id' => $link->id])->exists()) {
-                return $this->address($link, $key);
+                return [$this->address($link, $key), false];
             }
 
             if ($link === null) {
@@ -133,7 +160,7 @@ final readonly class PatientDesk
 
             $this->events->add($account, 'visit_booked', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
-            return $this->address($link, $key);
+            return [$this->address($link, $key), true];
         });
     }
 

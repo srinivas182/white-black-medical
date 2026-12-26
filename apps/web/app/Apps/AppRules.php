@@ -32,6 +32,20 @@ final readonly class AppRules
         return $rule === null || version_compare($version, $rule->oldest, '>=') ? null : ['ios' => (string) $rule->ios_link, 'android' => (string) $rule->android_link];
     }
 
+    /** @param  list<string>  $apps */
+    public function areLinked(array $apps): bool
+    {
+        return DB::table('app_rules')->whereIn('app', $apps)->where('ios_link', '<>', '')->where('android_link', '<>', '')->count() === count($apps);
+    }
+
+    /** @return array{ios: string, android: string} */
+    public function links(string $app): array
+    {
+        $rule = DB::table('app_rules')->where('app', $app)->first(['ios_link', 'android_link']);
+
+        return ['ios' => (string) $rule?->ios_link, 'android' => (string) $rule?->android_link];
+    }
+
     /** @return array{email: string, phone: string} */
     public function contact(): array
     {

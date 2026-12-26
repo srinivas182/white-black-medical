@@ -58,7 +58,7 @@ export function Screen({ under, title, message = null, busy, again, children }: 
         <ScrollView keyboardShouldPersistTaps="handled" refreshControl={again && <RefreshControl refreshing={false} onRefresh={again} />} contentContainerStyle={{ padding: 16, paddingTop: edge.top + 14, paddingBottom: 30, gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ flex: 1 }}><T look="mute">{under}</T><T look="title" style={{ fontSize: 28, lineHeight: 32 }}>{title}</T></View>
-                {at !== '/help' && <Pressable accessibilityRole="button" accessibilityLabel={t`Help`} onPress={() => router.navigate('/help' as '/')} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: ink.menu, alignItems: 'center', justifyContent: 'center' }}><CircleQuestionMark size={23} color="#fff" /></Pressable>}
+                {at !== '/help' && <Pressable accessibilityRole="button" accessibilityLabel={t`Help`} onPress={() => router.navigate({ pathname: '/help' as '/', params: { from: at } })} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: ink.menu, alignItems: 'center', justifyContent: 'center' }}><CircleQuestionMark size={23} color="#fff" /></Pressable>}
                 <Pressable accessibilityRole="button" accessibilityLabel={t`Sign out`} onPress={() => { if (mayGo()) void signOut(); }} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#f1f4fa', alignItems: 'center', justifyContent: 'center' }}><LogOut size={21} color={ink.text} /></Pressable>
             </View>
             <Notice message={message} />

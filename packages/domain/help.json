@@ -262,7 +262,9 @@
         "question": "Who signs the note of a clinical associate?",
         "answer": "A doctor of your centre signs it too. The note stands on the first page of the doctor, who signs or sends it back with a few words.",
         "words": "supervise countersign second signature associate"
-      }
+      },
+      {"question": "Can patients book by themselves?", "answer": "Yes, when online booking is open and the diary has free hours. Look at your own page as a patient does: try to book. If you see no time, they see none.", "words": "online booking website open closed diary hours", "web": "/centre/diary/plan"},
+      {"question": "What do we tell patients on the first day?", "answer": "Put a sign on the desk with your address on the website. Book one visit together with the first patients on their own phone. Keep the paper list for a week.", "words": "start launch sign poster first day", "web": "/centre/start"}
     ],
     "vendor": [
       {
@@ -436,7 +438,9 @@
         "question": "Does a computer listen to my visit?",
         "answer": "Only when you say yes, each time. It helps to write the note. The doctor checks every word and signs. The sound is not kept. You can say no, and your care is the same.",
         "words": "ai record listen privacy"
-      }
+      },
+      {"question": "There is no free time", "answer": "Choose another day, or another doctor, or \"Anybody\". If nothing is free for weeks, call the centre: some times are kept for people who call.", "words": "full slot appointment book none", "web": "/me/book", "app": "/places"},
+      {"question": "Do I need the app?", "answer": "No. The website shows the same on every phone. The app is for people who like it, and it comes only from the App Store and Google Play.", "words": "download install store website", "web": "/get-the-app"}
     ],
     "hq": [
       {
@@ -506,7 +510,10 @@
         "answer": "Open Updates, open the function and tap Take it back. From the next page on no centre has it. Nothing that people typed is lost.",
         "words": "back rollback stop update error",
         "web": "/hq/updates"
-      }
+      },
+      {"question": "How do we go live?", "answer": "Three doors come after each other: the first centre, the website, the phone apps. A door opens when its list is true and two super admins have said yes.", "words": "launch start live yes sign door", "web": "/hq/launch"},
+      {"question": "We must stop", "answer": "Open Launch and tap Stop at the door. One person is enough. Centres that are open go on. For a fault that harms people, write a notice under Safety too.", "words": "stop launch halt danger fault", "web": "/hq/launch"},
+      {"question": "Patients cannot book at a new centre", "answer": "Launch, First days, says where people stop: no free time, messages that do not arrive, or a fault on our side. Call the centre and book one visit together.", "words": "booking first days centre patients", "web": "/hq/launch"}
     ]
   }
 }

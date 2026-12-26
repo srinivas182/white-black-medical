@@ -27,6 +27,11 @@ final readonly class ProtectionReport
         return array_sum(array_column($this->breaches(), 'open')) + $this->due($this->drills());
     }
 
+    public function hasOpenBreach(): bool
+    {
+        return array_sum(array_column($this->breaches(), 'open')) > 0;
+    }
+
     /** @return array<string, mixed> */
     public function page(Request $request): array
     {

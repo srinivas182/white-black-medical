@@ -68,6 +68,7 @@ use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
+use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
@@ -145,6 +146,7 @@ Route::redirect('/', '/start');
 // Everybody can read these. The stores link to them.
 Route::get('/privacy', [OpenPagesController::class, 'privacy'])->name('privacy');
 Route::get('/support', [OpenPagesController::class, 'support'])->name('support');
+Route::get('/get-the-app', [OpenPagesController::class, 'app'])->name('get-the-app');
 Route::get('/delete-account', [OpenPagesController::class, 'delete'])->name('delete-account');
 
 Route::get('/join', [JoinController::class, 'show'])->name('join');
@@ -1035,7 +1037,10 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/levels', [LevelsController::class, 'approve']);
             Route::post('/settings/levels/test', [LevelsController::class, 'test']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
-            Route::post('/settings/launch/{check}', [HqSettings::class, 'launch'])->whereAlpha('check');
+            Route::get('/launch', [LaunchController::class, 'index'])->name('launch');
+            Route::post('/launch/checks/{check}', [LaunchController::class, 'check'])->whereAlpha('check');
+            Route::post('/launch/{door}/yes', [LaunchController::class, 'yes'])->whereIn('door', ['pilot', 'web', 'apps'])->middleware('throttle:10,1');
+            Route::post('/launch/{door}/stop', [LaunchController::class, 'stop'])->whereIn('door', ['pilot', 'web', 'apps'])->middleware('throttle:10,1');
             Route::get('/help', [HqHelp::class, 'index'])->name('help');
             Route::get('/help/{help}', [HqHelp::class, 'show'])->whereUuid('help')->name('help.show');
             Route::post('/help/{help}/answer', [HqHelp::class, 'answer'])->whereUuid('help');

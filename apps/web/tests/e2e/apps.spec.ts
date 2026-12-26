@@ -1434,9 +1434,9 @@ test('pictures for the stores', async ({ browser }) => {
     }
 });
 
-test('both apps: look around with made-up people, without a phone number', async ({ page }) => {
+test('all three apps: look around with made-up people, without a phone number', async ({ page }) => {
     test.setTimeout(120_000);
-    for (const [port, name] of [[8091, 'patient'], [8092, 'care']] as const) {
+    for (const [port, name] of [[8091, 'patient'], [8092, 'care'], [8093, 'delivery']] as const) {
         await page.goto(`http://localhost:${port}`);
         await shot(page, `${name}-look-door`);
         await press(page, 'Look around with made-up people');

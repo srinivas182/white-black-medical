@@ -1,9 +1,9 @@
 import { say, t } from '@bwm/domain/words';
 import { ApiError, type Message } from '@bwm/api';
 import { areas, ink, type Area } from '@bwm/design';
-import { emergency, findHelp, soundsIll, waited, type HelpAnswer, type HelpLine, type HelpPage } from '@bwm/domain/help';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { emergency, findHelp, helpHere, soundsIll, waited, type HelpAnswer, type HelpLine, type HelpPage } from '@bwm/domain/help';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Fragment, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Screen } from './frame';
 import { CheckCheck, Clock, MailOpen, Phone, Send, Siren, UserRound, type LucideIcon } from './icons';
@@ -29,7 +29,10 @@ export function HelpScreen({ answers, centre, under }: { answers: HelpAnswer[]; 
     const [form, setForm] = useState({ topic: '', words: '', urgent: false });
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [sending, setSending] = useState(false);
-    const found = findHelp(answers, typed);
+    // Nothing typed yet: first what belongs to the page where Help was opened.
+    const { from = '' } = useLocalSearchParams<{ from?: string }>();
+    const near = typed.trim() ? [] : helpHere(answers, from, 'app');
+    const found = [...near, ...findHelp(answers, typed).filter((h) => !near.includes(h))];
     const thread = data?.thread;
     const step = async (work: () => Promise<HelpPage>, title?: string, text = '') => {
         setSending(true); setErrors({}); setMessage(null);
@@ -71,11 +74,13 @@ export function HelpScreen({ answers, centre, under }: { answers: HelpAnswer[]; 
                     {!centre && <Emergency />}
                     <Field label={t`Type your question`} maxLength={120} value={typed} onChangeText={(t) => { setTyped(t); setOpen(null); }} placeholder={t`For example: lost phone`} returnKeyType="search" />
                     {found.length === 0 && <T>{t`I have no answer for this. Try one other word, or ask a person.`}</T>}
-                    {found.map((h) => (
-                        <View key={h.question} style={{ borderRadius: 20, borderWidth: 1.5, borderColor: ink.line, overflow: 'hidden' }}>
-                            <Pressable accessibilityRole="button" accessibilityLabel={h.question} accessibilityState={{ expanded: open === h.question }} onPress={() => setOpen(open === h.question ? null : h.question)} style={{ minHeight: 52, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' }}><T look="strong">{h.question}</T></Pressable>
-                            {open === h.question && <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 12 }}><T>{h.answer}</T>{h.app && <Button quiet label={t`Take me there`} onPress={() => router.navigate(h.app as '/')} />}</View>}
-                        </View>
+                    {near.length > 0 && <T look="head">{t`About this page`}</T>}
+                    {found.map((h, i) => (<Fragment key={h.question}>
+                        {near.length > 0 && i === near.length && <T look="head">{t`Other questions`}</T>}
+                        <View style={{ borderRadius: 20, borderWidth: 1.5, borderColor: ink.line, overflow: 'hidden' }}>
+                            <Pressable accessibilityRole="button" accessibilityLabel={say(h.question)} accessibilityState={{ expanded: open === h.question }} onPress={() => setOpen(open === h.question ? null : h.question)} style={{ minHeight: 52, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' }}><T look="strong">{say(h.question)}</T></Pressable>
+                            {open === h.question && <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 12 }}><T>{say(h.answer)}</T>{h.app && h.app !== from && <Button quiet label={t`Take me there`} onPress={() => router.navigate(h.app as '/')} />}</View>}
+                        </View></Fragment>
                     ))}
                     {data && <Button icon={UserRound} label={t`Ask a person`} onPress={() => { setMessage(null); setAsk(true); }} />}
                     {data && data.requests.length > 0 && (

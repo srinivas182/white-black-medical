@@ -527,3 +527,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 513 | "Compared with the machine" is ticked and not true | A second person, and the check of the machine | **Open until machines are connected** |
 | 514 | An app asks the server without end, and stops it for everybody | A test counts what each app asks on its first page | Built, tested. **It happened: from part 1 of sprint 12 until now, on test systems only** |
 | 515 | The phone of a helper stands in another time zone, and the list shows the wrong day | The day of the phone counts | **Open: somebody who helps from abroad sees another day** |
+| 516 | Somebody opens the live system too early or by mistake | Three doors, a list, and two different people | Built, tested |
+| 517 | One person signs twice, or with a second account | The same person cannot say yes twice | Built, tested. **Two accounts of one person are not found** |
+| 518 | Points are ticked and are not true | Name, day and words stand there. 11 points are checked by the platform | **Partly: we believe people for 12 points** |
+| 519 | A yes or a stop is changed later | The program has no right to change or delete it | Built, tested |
+| 520 | Something on the list breaks after going live | The page says it in red | Built, tested. **No message goes out, somebody has to look** |
+| 521 | A stop leaves patients without their centre | Centres that are open go on | Built, tested |
+| 522 | Booking does not work in a new centre and nobody notices | Counted, and the centre stands on top with the reason | Built, tested. **Faults before the page of the centre are not seen** |
+| 523 | Counting becomes watching people | Only numbers per centre and day. The mark against counting twice is scrambled and ends after a day | Built, tested |
+| 524 | A false app with our name | The page says: only from the stores, never a file | Built. **Nobody searches the stores for copies yet** |
+| 525 | A bad version of an app is on many phones | Steps of the stores, and "too old" in HQ | Written down. **Not tried with a real store** |

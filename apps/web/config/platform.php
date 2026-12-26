@@ -16,6 +16,11 @@ return [
     'look_around' => (bool) env('PLATFORM_LOOK_AROUND', false),
 
     /*
+     | Going live needs the yes of two people of HQ, page Launch. Only the live system asks for it.
+     */
+    'launch_gate' => (bool) env('PLATFORM_LAUNCH_GATE', env('APP_ENV') === 'production'),
+
+    /*
      | The cell this installation serves. A cell holds about 1,000 centres.
      | See docs/decisions/0003-separate-centres.md
      */

@@ -73,7 +73,7 @@ export function SessionProvider({ address, app, lookAddress, shelf, children }: 
         },
         looking,
         look: !lookAddress ? null : async () => {
-            const { token: made } = await createApi({ address: lookAddress, app, token: () => null }).lookAround(app.startsWith('care') ? 'care' : 'patient');
+            const { token: made } = await createApi({ address: lookAddress, app, token: () => null }).lookAround(app.startsWith('care') ? 'care' : app.startsWith('delivery') ? 'delivery' : 'patient');
             setEnded(null); setLooking(true);
             // Not into the safe of the phone: after a restart the app is the real one again.
             token.current = made; setState('in');

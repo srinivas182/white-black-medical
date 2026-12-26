@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Booking\BookingWatch;
 use App\Centres\Centre;
 use App\Moving\ImportBook;
 use App\Start\StartGuide;
@@ -15,7 +16,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 #[Signature('starts:watch')]
-#[Description('See how far new centres are, and throw away old lists that nobody finished')]
+#[Description('See how far new centres are and how booking goes, and throw away old lists that nobody finished')]
 final class WatchStarts extends Command
 {
     public function handle(CentreContext $context, StartRules $rules): int
@@ -27,7 +28,10 @@ final class WatchStarts extends Command
                 $gone += $context->run($centre->id, fn (): int => app(ImportBook::class)->forgetOld());
 
                 if ($centre->created_at->gte(now()->subDays($rules->watchDays))) {
-                    $context->run($centre->id, fn () => app(StartGuide::class)->look($centre));
+                    $context->run($centre->id, function () use ($centre): void {
+                        app(StartGuide::class)->look($centre);
+                        app(BookingWatch::class)->look($centre);
+                    });
                     $seen++;
                 }
             } catch (Throwable $e) {
