@@ -92,6 +92,14 @@ it('shows free times per day, with who is free', function (): void {
     });
 });
 
+it('does not offer a time when the patient is somewhere else, also not with another doctor', function (): void {
+    ($this->book)($this->nomsa);
+    $times = fn (string $path): array => array_column(at($this, LEAD, $this->centre)->get($path)->viewData('page')['props']['times']['2027-01-07'], 'time');
+    expect($times("/centre/patients/{$this->nomsa}/visit?service={$this->service}&day=2027-01-07"))->not->toContain('10:00')->toContain('10:15')
+        // Moving this very visit: its own time does not count.
+        ->and($times('/centre/visits/'.($this->last)()->id.'/move?day=2027-01-07'))->toContain('10:00');
+});
+
 it('moves and cancels with a reason, and frees the old time', function (): void {
     ($this->book)($this->nomsa);
     $id = ($this->last)()->id;

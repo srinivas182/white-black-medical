@@ -95,6 +95,12 @@ enum Ability
     case SetShares;
     /** Open a closed month again, with a reason. */
     case OpenMonths;
+    /** Days off, first and last day, training and papers of the team. No pay. */
+    case LookAfterPeople;
+    /** Takes calls, checks who it is, books by phone. */
+    case AnswerCalls;
+    /** Calls back: a desk sees all, the care team only what is theirs. */
+    case SeeCalls;
     case LetHqIn;
     /** Everybody who works here. */
     case ReportIncident;
@@ -163,6 +169,9 @@ enum Ability
             self::SeeMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead', ...self::CARE],
             self::KeepMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead'],
             self::SeeReports => ['centre-owner', 'practice-manager', 'centre-finance', 'quality-lead'],
+            self::LookAfterPeople => ['centre-owner', 'practice-manager', 'human-resources'],
+            self::AnswerCalls => [...self::DESK, 'call-centre-agent'],
+            self::SeeCalls => [...self::DESK, 'call-centre-agent', ...self::CARE],
             self::HandleSafety => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

@@ -205,5 +205,6 @@ test('delivery app: bring a loan machine, take the broken one to the workshop', 
     await shot(page, 'workshop');
     await press(page, 'I take it with me');
     await expect(page.getByRole('button', { name: /^Repair: Steriliser 23 litres/ })).toHaveCount(0);
-    expect(php(`echo App\\Service\\ServiceJob::query()->where('stage', 'away')->where('centre_name', 'Loan Clinic')->latest('number')->first()->proof;`)).toBe('code');
+    // The button also goes while the phone is still sending.
+    await expect.poll(() => php(`echo App\\Service\\ServiceJob::query()->where('stage', 'away')->where('centre_name', 'Loan Clinic')->latest('number')->first()?->proof;`), { timeout: 15_000 }).toBe('code');
 });

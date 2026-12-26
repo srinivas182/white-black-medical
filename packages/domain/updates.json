@@ -155,6 +155,18 @@
       "words": "Plan visits at home. The health worker has the list on the phone, also without internet, and calls for help with one tap.",
       "back": "Nobody can plan a visit. What still waits on a phone can be sent all the same.",
       "law": "A nurse who leads health workers has read the tasks. A lawyer has read what a phone keeps for one day, and how it is locked."
+    },
+    {
+      "key": "staff", "title": "People at work", "since": "2027.5", "care": false, "where": "/centre/work", "for": "staff",
+      "words": "Ask for days off and get an answer. The work of somebody who is away goes to a colleague, line by line. Registrations and training with a day.",
+      "back": "The pages are closed. Days away stay in the diary, and access still ends on the last day of somebody who leaves.",
+      "law": "A labour lawyer has read the days of leave, what we keep about staff, and for how long."
+    },
+    {
+      "key": "phone-desk", "title": "Calls and call-backs", "since": "2027.5", "care": false, "where": "/centre/calls", "for": "calls",
+      "words": "First check who is calling, then help. Book, move or cancel during the call, and nobody who waits for a call back is forgotten.",
+      "back": "The pages are closed. Visits that were booked stay.",
+      "law": "A lawyer has read how we check who is calling, and how long calls are kept."
     }
   ]
 }

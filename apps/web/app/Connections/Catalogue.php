@@ -10,6 +10,7 @@ use App\Connections\Services\Clickatell;
 use App\Connections\Services\CloudSignatures;
 use App\Connections\Services\ExpoPush;
 use App\Connections\Services\LiveKit;
+use App\Connections\Services\MissedCalls;
 use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
 use App\Connections\Services\TestCalls;
@@ -111,6 +112,15 @@ final class Catalogue
         return match (true) {
             $key === 'test' && $this->demo => new TestPush,
             $key === 'expo' => app(ExpoPush::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    public function phones(string $key): PhoneService
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => new MissedCalls(true),
+            $key === 'call_hook' => new MissedCalls,
             default => throw new Refusal('This service cannot be connected.'),
         };
     }

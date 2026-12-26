@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\BuyingController;
+use App\Http\Controllers\Api\CallHookController;
 use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\CentreHelpController;
@@ -349,5 +350,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
 Route::get('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hello'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->name('hooks.whatsapp');
 Route::post('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hear'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->middleware('throttle:600,1');
 
+// Called by the phone service of a centre, for a missed call. The signature is checked inside.
+Route::post('/hooks/calls/{centre}/{hook}', CallHookController::class)->whereUuid(['centre', 'hook'])->middleware('throttle:600,1')->name('hooks.calls');
 // Called by the payment service of a centre. The signature is checked inside.
 Route::post('/hooks/payments/{centre}/{hook}', PaymentHookController::class)->whereUuid(['centre', 'hook'])->middleware('throttle:600,1')->name('hooks.payments');

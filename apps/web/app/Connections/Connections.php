@@ -109,6 +109,7 @@ final readonly class Connections
                 $connection->kind === 'call' => $this->catalogue->calls($connection->service)->test($connection->keys),
                 $connection->kind === 'sign' => $this->catalogue->signatures($connection->service)->test($connection->keys),
                 $connection->kind === 'medicines' => $this->catalogue->checks($connection->service)->test($connection->keys),
+                $connection->kind === 'phone' => $this->catalogue->phones($connection->service)->test($connection->keys),
                 $connection->kind === 'notes' => $this->catalogue->notes($connection->service)->test($connection->keys),
                 // Asks after a number that does not exist. Only the key is tested, nobody gets anything.
                 $connection->kind === 'push' => $this->catalogue->push($connection->service)->receipts($connection->keys, ['00000000-0000-0000-0000-000000000000']),
@@ -141,7 +142,7 @@ final readonly class Connections
                 'values' => collect($offer['fields'])->mapWithKeys(fn (array $f): array => [$f['key'] => $f['secret'] ? '' : ($c->keys[$f['key']] ?? '')])->all(),
                 'testedAt' => $c->tested_at?->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,
                 'practice' => $c->kind === 'online' && $this->catalogue->payments($c->service)->isPractice($c->keys),
-                'hook' => $c->kind === 'online' ? ['address' => route('hooks.payments', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null),
+                'hook' => $c->kind === 'phone' ? ['address' => route('hooks.calls', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'online' ? ['address' => route('hooks.payments', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null)),
             ]];
         }, $this->catalogue->kinds($this->context->currentCentreId() === null));
     }

@@ -28,6 +28,8 @@ use App\Machines\MachineReport;
 use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
 use App\Patients\Patient;
+use App\PhoneDesk\PhoneBook;
+use App\PhoneDesk\PhoneReport;
 use App\Prices\ServicePrice;
 use App\Programmes\ProgrammeBook;
 use App\Programmes\ProgrammeReport;
@@ -37,6 +39,8 @@ use App\Safety\SafetyReport;
 use App\Scripts\ScriptReport;
 use App\Shelf\ShelfBook;
 use App\Shelf\ShelfReport;
+use App\Staff\LeaveDesk;
+use App\Staff\WorkReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
 use App\Talks\TalkDesk;
@@ -55,7 +59,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -91,6 +95,10 @@ final readonly class CentreHome
                 'rounds' => $me->may(Ability::GoRound) && $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->waiting($centre, $me) : null,
                 'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
             ],
+            // Days off that wait for an answer. Null: does not look after people, or not here.
+            'leaveAsks' => $me->may(Ability::LookAfterPeople) && $this->updates->has(LeaveDesk::UPDATE, $centre) ? app(WorkReport::class)->waiting() : null,
+            // People who wait for a call back today. Null: not here.
+            'callsWait' => $me->may(Ability::SeeCalls) && $this->updates->has(PhoneBook::UPDATE, $centre) ? app(PhoneReport::class)->waiting($centre, $me) : null,
             // Samples that need somebody. Null: not here.
             'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) : null,
             // What waits in Finance, and statements that wait for a doctor. Null: not here.

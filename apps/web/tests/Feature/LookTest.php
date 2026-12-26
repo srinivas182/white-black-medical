@@ -191,7 +191,7 @@ it('refuses a text that tells too much, misses a blank, or hides a link', functi
     }
 
     ($this->write)('visit_booked', "Hello from {centre}.\n See you {day},   {time}. Medical aid card? Bring it. Call 011 555 0100.")->assertSessionHasNoErrors();
-    ($this->go)('get', 'texts')->assertInertia(fn (AssertableInertia $p) => $p->has('texts', 9)->where('texts.2.own', 'Hello from {centre}. See you {day}, {time}. Medical aid card? Bring it. Call 011 555 0100.'));
+    ($this->go)('get', 'texts')->assertInertia(fn (AssertableInertia $p) => $p->has('texts', 10)->where('texts.2.own', 'Hello from {centre}. See you {day}, {time}. Medical aid card? Bring it. Call 011 555 0100.'));
 
     // Codes and warnings about money stay ours.
     foreach (['sign_in_code', 'money_change', 'nothing'] as $key) {
