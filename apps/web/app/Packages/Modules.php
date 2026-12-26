@@ -27,6 +27,9 @@ final class Modules
     /** @return list<string> */
     public function of(Centre $centre): array
     {
+        // A practice centre has what the real one has.
+        $centre = $centre->practice_of === null ? $centre : Centre::query()->findOrFail($centre->practice_of);
+
         return array_values(array_unique([...$this->book->modulesOf($centre->package), ...$this->addons($centre)]));
     }
 

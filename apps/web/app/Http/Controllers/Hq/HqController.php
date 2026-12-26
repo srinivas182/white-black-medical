@@ -12,6 +12,7 @@ use App\Identity\HqMember;
 use App\Joining\JoinRequest;
 use App\Safety\NoticeReport;
 use App\Shop\StoreReport;
+use App\Start\StartReport;
 use App\Support\HelpRequest;
 use App\Updates\UpdateReport;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayUpdate: bool, openUpdates: int, mayTrends: bool} */
+    /** @return array{me: array{name: string, role: string}, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayUpdate: bool, openUpdates: int, mayTrends: bool} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -49,6 +50,7 @@ abstract class HqController extends Controller
             'mayMove' => $moves = $me->may(HqAbility::MoveOrders), 'openLate' => $moves ? app(LateReport::class)->waiting() : 0,
             'maySafety' => $safety = $me->may(HqAbility::HandleSafety), 'openSafety' => $safety ? app(NoticeReport::class)->waiting() : 0,
             'mayUpdate' => $updates = $me->may(HqAbility::HandleUpdates), 'openUpdates' => $updates ? app(UpdateReport::class)->waiting() : 0,
+            'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
             'mayTrends' => $me->may(HqAbility::SeeTrends),
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
         ];

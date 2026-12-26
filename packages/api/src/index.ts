@@ -246,6 +246,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         picture: (path: string) => (path.startsWith('/looks/') || path.startsWith('/shop/photos/') ? `${address}${path}` : undefined),
         sendCode: (phone: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone }),
         checkCode: (phone: string, code: string, device: string) => call<{ token: string }>('POST', '/sign-in/code', { phone, code, device }),
+        /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
+        lookAround: (which: 'patient' | 'care') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
         people: () => call<{ people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),

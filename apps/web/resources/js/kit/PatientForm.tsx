@@ -6,7 +6,7 @@ import { Button, Card, Choice, Field, IconBox } from './ui';
 
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile {
-    id: string; number: number; name: string; firstName: string; lastName: string; birthDate: string; age: number; sex: string;
+    id: string; number: number; /** The number in the list that was brought in. */ oldNumber?: string | null; name: string; firstName: string; lastName: string; birthDate: string; age: number; sex: string;
     idKind: string; idNumber: string | null; phone: string | null; payer: string; medicalAid: MedicalAid | null; since: string; messages: 'yes' | 'no' | 'stop' | null; app: boolean;
 }
 interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }

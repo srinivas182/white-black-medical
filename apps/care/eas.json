@@ -1,7 +1,7 @@
 {
   "cli": { "appVersionSource": "remote" },
   "build": {
-    "test": { "distribution": "internal", "channel": "test", "env": { "EXPO_PUBLIC_API_URL": "https://test.example.invalid" } },
-    "live": { "autoIncrement": true, "channel": "live", "env": { "EXPO_PUBLIC_API_URL": "https://api.example.invalid" } }
+    "test": { "distribution": "internal", "channel": "test", "env": { "EXPO_PUBLIC_API_URL": "https://test.example.invalid", "EXPO_PUBLIC_LOOK_URL": "https://look.example.invalid" } },
+    "live": { "autoIncrement": true, "channel": "live", "env": { "EXPO_PUBLIC_API_URL": "https://api.example.invalid", "EXPO_PUBLIC_LOOK_URL": "https://look.example.invalid" } }
   }
 }

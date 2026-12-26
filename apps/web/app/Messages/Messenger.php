@@ -13,6 +13,7 @@ use App\Patients\Patient;
 use App\Push\PushDesk;
 use App\Push\PushRules;
 use App\Refusal;
+use App\Start\PracticeGate;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Carbon;
 
@@ -208,7 +209,8 @@ final readonly class Messenger
         $this->templates->letter($template, $values, $phone, own: $message->ownText());
         // HQ can write to somebody while a centre is open. It stays a message of HQ, with the connection of HQ.
         $ofHq = $message instanceof HqMessage;
-        $push = $only === null && $this->push->fits($template, $phone);
+        $practice = ! $ofHq && app(PracticeGate::class)->isHere();
+        $push = $only === null && ! $practice && $this->push->fits($template, $phone);
         $also = $push && $this->pushRules->also($template);
         $twin = $also ? $message->replicate() : null;
         // In place of an SMS. If no phone takes it, or the receipt says so later, the other ways follow.
@@ -217,11 +219,11 @@ final readonly class Messenger
         $after = self::after($info['kind'], now(), Country::of(config()->string('platform.country')));
         $message->fill([
             'template' => $template, 'phone' => $phone, 'values' => $values, 'ways' => $ways, 'send_after' => $after,
-            'state' => $connected ? 'waiting' : (config()->boolean('platform.demo') && ! app()->isProduction() ? 'test' : 'failed'),
-            'reason' => $connected ? null : 'No service is connected.',
+            'state' => $practice ? 'test' : ($connected ? 'waiting' : (config()->boolean('platform.demo') && ! app()->isProduction() ? 'test' : 'failed')),
+            'reason' => $practice ? 'Practice. Nothing is sent.' : ($connected ? null : 'No service is connected.'),
         ])->save();
 
-        if ($connected) {
+        if ($connected && ! $practice) {
             SendMessage::dispatch($this->place($message), $message->id)->delay($after)->afterCommit();
         }
 

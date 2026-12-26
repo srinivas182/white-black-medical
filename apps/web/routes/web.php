@@ -19,6 +19,7 @@ use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\ImportController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LookController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PhoneCallsController;
+use App\Http\Controllers\Centre\PracticeDoorController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\QueueController;
@@ -43,6 +45,7 @@ use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\SharesController;
 use App\Http\Controllers\Centre\ShelfController;
+use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TeamController;
@@ -66,6 +69,7 @@ use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
+use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
@@ -108,6 +112,7 @@ use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ServiceController;
 use App\Http\Controllers\Vendor\ShopController;
 use App\Http\Middleware\CallPage;
+use App\Http\Middleware\ClosedInPractice;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
@@ -287,12 +292,17 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(RequireSecondStep::class)->group(function (): void {
         Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
 
-        // Outside the centre on purpose: see SharedPassportController.
-        Route::get('/centre/patients/{patient}/passport', [SharedPassportController::class, 'show'])->whereUuid('patient')->name('shared.passport');
-        Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
-        Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->whereUuid(['patient', 'paper']);
+        // Outside the centre on purpose: one request works for one centre only.
+        Route::post('/practice/enter', [PracticeDoorController::class, 'enter'])->middleware('throttle:20,1');
+        Route::post('/practice/fresh', [PracticeDoorController::class, 'fresh'])->middleware('throttle:10,1');
+        Route::post('/practice/leave', [PracticeDoorController::class, 'leave']);
 
-        Route::middleware([CountForUpdates::class, EnterCentre::class])->prefix('centre')->name('centre.')->group(function (): void {
+        // Outside the centre on purpose: see SharedPassportController.
+        Route::get('/centre/patients/{patient}/passport', [SharedPassportController::class, 'show'])->middleware(ClosedInPractice::class)->whereUuid('patient')->name('shared.passport');
+        Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
+        Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->middleware(ClosedInPractice::class)->whereUuid(['patient', 'paper']);
+
+        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
@@ -485,6 +495,19 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{birth}/checks/{check}/back', [BirthsController::class, 'takeBack']);
                 Route::post('/{birth}/answered', [BirthsController::class, 'answered']);
                 Route::post('/{birth}/died', [BirthsController::class, 'died']);
+            });
+            Route::get('/start', [CentreStartController::class, 'guide'])->name('start');
+            Route::post('/start/{step}', [CentreStartController::class, 'skip'])->whereAlpha('step');
+            Route::get('/practice', [CentreStartController::class, 'practice'])->name('practice');
+            Route::whereUuid('import')->prefix('/import')->group(function (): void {
+                Route::get('/', [ImportController::class, 'index'])->name('import');
+                Route::post('/', [ImportController::class, 'store'])->middleware('throttle:10,1');
+                Route::get('/{import}', [ImportController::class, 'show'])->name('import.show');
+                Route::get('/{import}/problems', [ImportController::class, 'problems']);
+
+                foreach (['columns' => 'columns', 'save' => 'save', 'throw' => 'throwAway', 'undo' => 'undo'] as $path => $what) {
+                    Route::post("/{import}/{$path}", [ImportController::class, $what]);
+                }
             });
             Route::get('/mine', [WorkController::class, 'mine'])->name('mine');
             Route::whereUuid(['member', 'leave', 'training', 'line', 'paper'])->prefix('/work')->group(function (): void {
@@ -900,6 +923,8 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
+            Route::get('/starts', [StartsController::class, 'index'])->name('starts');
+            Route::post('/starts/{centre}', [StartsController::class, 'note'])->whereUuid('centre');
             Route::post('/centres/{centre}/invite-again', [CentresController::class, 'inviteAgain'])->whereUuid('centre');
             Route::get('/centres/{centre}', [InvoicesController::class, 'centre'])->whereUuid('centre')->name('centre');
             Route::put('/centres/{centre}/terms', [InvoicesController::class, 'terms'])->whereUuid('centre');

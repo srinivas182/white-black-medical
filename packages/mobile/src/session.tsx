@@ -14,15 +14,16 @@ const safe = {
     },
 };
 
-interface Session { api: Api; state: 'opening' | 'out' | 'in'; signIn: (token: string) => Promise<void>; signOut: () => Promise<void>; ended: Message | null; /** This app is too old. Where the new one is. */ old: StoreLinks | null }
+interface Session { api: Api; state: 'opening' | 'out' | 'in'; signIn: (token: string) => Promise<void>; signOut: () => Promise<void>; /** Made-up people on another system. Null: this app was built without it. */ look: null | (() => Promise<void>); /** Somebody looks around now. */ looking: boolean; ended: Message | null; /** This app is too old. Where the new one is. */ old: StoreLinks | null }
 const SessionContext = createContext<Session | null>(null);
 
-export function SessionProvider({ address, app, children }: { address: string; /** Name and version, such as patient/1.2.0. */ app: string; children: ReactNode }) {
+export function SessionProvider({ address, app, lookAddress, children }: { address: string; /** The system with made-up people. It is never the live one. */ lookAddress?: string; /** Name and version, such as patient/1.2.0. */ app: string; children: ReactNode }) {
     const token = useRef<string | null>(null);
     const [state, setState] = useState<Session['state']>('opening');
     const [ended, setEnded] = useState<Message | null>(null);
     const [old, setOld] = useState<StoreLinks | null>(null);
-    const api = useMemo(() => createApi({ address, app, token: () => token.current, onOld: setOld }), [address, app]);
+    const [looking, setLooking] = useState(false);
+    const api = useMemo(() => createApi({ address: looking && lookAddress ? lookAddress : address, app, token: () => token.current, onOld: setOld }), [address, app, looking, lookAddress]);
 
     useEffect(() => {
         void safe.read().catch(() => null).then((saved) => { token.current = saved; setState(saved ? 'in' : 'out'); });
@@ -37,8 +38,16 @@ export function SessionProvider({ address, app, children }: { address: string; /
             const call = api.signOut().catch((e: unknown) => { if (e instanceof ApiError && e.signedOut) setEnded(e.shown); });
             await Promise.race([call, new Promise((r) => setTimeout(r, 3000))]);
             await keep(null);
+            setLooking(false);
         },
-    }), [api, state, ended, old, keep]);
+        looking,
+        look: !lookAddress ? null : async () => {
+            const { token: made } = await createApi({ address: lookAddress, app, token: () => null }).lookAround(app.startsWith('care') ? 'care' : 'patient');
+            setEnded(null); setLooking(true);
+            // Not into the safe of the phone: after a restart the app is the real one again.
+            token.current = made; setState('in');
+        },
+    }), [api, state, ended, old, keep, looking, lookAddress, app]);
 
     return <SessionContext value={value}>{children}</SessionContext>;
 }

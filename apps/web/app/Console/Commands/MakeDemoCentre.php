@@ -36,6 +36,7 @@ use App\Demo\DemoReports;
 use App\Demo\DemoScripts;
 use App\Demo\DemoShelf;
 use App\Demo\DemoSpecialists;
+use App\Demo\DemoStart;
 use App\Demo\DemoSteps;
 use App\Demo\DemoTalks;
 use App\Demo\DemoWork;
@@ -62,7 +63,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /** A centre with made-up people and prices, for demos and browser tests. */
-#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--talks : With questions between doctors} {--reports : With many patients and visits of the last 14 months} {--specialists : A dentist, an optometrist and a therapist with patients} {--treated= : Phone of a patient who sees the plan, glasses and exercises} {--work= : With days off, trainings and calls. Phone of a call-centre agent, can be empty} {--people= : Counsellor, births and home visits. The phone of a health worker, or empty} {--tests= : With tests and samples on the way. The phone of a person who takes samples} {--desk= : A full morning for the desk without internet. The phone of a second person at reception} {--finance= : With costs, a bank file and shares. The phone of a doctor who sees the own share} {--programmes : With patients on care programmes} {--family= : With programmes, and a mother with this phone number who sees the one of her baby} {--shelf : With an own shelf and dispensary} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
+#[Signature('demo:centre {phone : Phone of the owner} {name=Sunrise Medical Centre} {--empty : Without services} {--online : With the test service for online payment} {--look : With an own logo and colour} {--history : With bills of the last two months} {--late : An invoice of HQ is late and the add-ons are closed} {--scripts : With prescriptions and the test services for signature and medicine check} {--helped : With drafts by the computer, a clinical associate and a note that waits for a doctor} {--steps : With own steps for a visit, and people on the way} {--talks : With questions between doctors} {--reports : With many patients and visits of the last 14 months} {--specialists : A dentist, an optometrist and a therapist with patients} {--treated= : Phone of a patient who sees the plan, glasses and exercises} {--work= : With days off, trainings and calls. Phone of a call-centre agent, can be empty} {--people= : Counsellor, births and home visits. The phone of a health worker, or empty} {--tests= : With tests and samples on the way. The phone of a person who takes samples} {--desk= : A full morning for the desk without internet. The phone of a second person at reception} {--finance= : With costs, a bank file and shares. The phone of a doctor who sees the own share} {--programmes : With patients on care programmes} {--family= : With programmes, and a mother with this phone number who sees the one of her baby} {--start : With the setup guide, bringing in a list and practice, and new centres for HQ} {--shelf : With an own shelf and dispensary} {--ahead : A solo doctor with online hours and visits paid ahead} {--call= : An online visit that begins now, for a patient with this phone number}')]
 #[Description('Open a made-up centre on a test system')]
 final class MakeDemoCentre extends Command
 {
@@ -81,6 +82,11 @@ final class MakeDemoCentre extends Command
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
             $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk, $drawers));
             $this->option('late') && $this->late($centre);
+
+            if ($this->option('start')) {
+                app(DemoStart::class)->fill($centre);
+                app(DemoStart::class)->board();
+            }
         });
         $this->components->info('The centre is ready. Sign in with the phone number of the owner.');
 

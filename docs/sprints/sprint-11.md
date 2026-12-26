@@ -7,8 +7,8 @@ Started 26 December 2026. Five parts, each its own pull request.
 | 1 | Apps to the stores: notifications, delete the account, open pages, version check, papers for the stores (roles 51 and 52) | **Done on our side. The accounts and a lawyer are needed** |
 | 2 | Counsellor, midwife and health worker: notes with an extra lock, birth and baby, home visits without signal (roles 23, 28, 29) | **Done. Closed until a counsellor, a midwife, a nurse and a lawyer have read it** |
 | 3 | HR and call centre: days off with somebody who takes over, papers, training, last day, calls and call-backs (roles 14, 17) | **Done. A labour lawyer and a lawyer have to read it before real use** |
-| 4 | Easy start and practice mode (role 4) | Next |
-| 5 | Laboratory work list and results (role 31) | |
+| 4 | Easy start: bring in the old list, setup guide, practice, new centres at HQ, a look around for the stores (role 4) | **Done on our side. A real old list, a contract for keeping data, and hosting of the system for looking around are needed** |
+| 5 | Laboratory work list and results (role 31) | Next |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -197,3 +197,59 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 | [HealthPartners](https://www.healthpartners.com/institute/wp-content/uploads/2018/10/verifying-patient-member-identity-over-the-phone.pdf), USA, rules for calls | Name and two more facts, never read them out, no word on what was wrong | Same rules, built in |
 
 **Our score, own judgement, minimum 9:** who takes over 9, privacy of staff 9, check of the caller 9, no call back forgotten 9, look 9. **Below our minimum:** real phone service **1**, shifts and hours **0**, pay **0** (on purpose), languages **1**, read by a lawyer **0**, used by an HR person or an agent **0**.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which file | CSV, up to 5,000 lines. Excel files are refused with the way to save them | Read Excel itself: one more program that opens files of strangers |
+| Which columns | We guess by the names, a person decides. Notes and illnesses have no place here | Take all: health words would land in the wrong field |
+| 03/04/1980 | If no day in the list says how it is written, a person has to say it | Guess: half of the birth dates wrong, and nobody sees it |
+| 01/02/27 | A mistake. It can be a baby or a great-grandmother | Guess the century |
+| Mistakes | The line stays out and says why. Correct it at home, bring the same list again, who is here already is left out | Correct on the screen, 200 times |
+| A wrong phone number | The patient is saved without it, and the line says so | Refuse the patient |
+| Doubles | Same ID number: left out. Same birth date and almost the same name: a person decides, line by line or all | Join them by itself: two people in one file is the worst mistake |
+| Messages to them | None before somebody has asked the patient | Take a yes from the old system: we cannot prove it |
+| The file | Never kept. Lines are locked with the key of the centre. A column that was left out is gone at the next step. All lines are gone at the end, or after 72 hours | Keep it for later |
+| Take back | 14 days. Files with a visit, a bill or a correction stay | Delete all of them: a visit would lose its patient |
+| Practice | A second centre with its own key. Commands, HQ, apps, store and invoices only know real centres | A mark "test" on a patient: one forgotten filter, and a made-up person stands in a bill |
+| What is open there | A list of what is allowed. Something new is closed until somebody has looked at it | A list of what is forbidden |
+| Begin anew | A new centre. The key of the old one is thrown away | Delete line by line |
+| Who tells HQ how far a centre is | The program looks what is there. HQ sees steps and one number | The centre fills in a list |
+| The stores want to look inside | **A system of its own, with made-up people.** The live one has no such door | A number with a fixed code on the live system: a back door |
+
+## Part 4 in short
+**Bring in your patients** (owner, practice manager): read, columns, look, save, take back. **Setup guide** (the same people): nine steps from the first sign-in to the first patient, two can be left out. **Practice** (everybody, website): eight exercises that tick themselves, begin anew, a yellow bar on each page and a sign on each paper. **New centres** (HQ: super admin, onboarding): who stands still for 5 days, at which step, a note, a day for the next call. **Look around** (patient and care app): a button on the first screen, made-up people, gone after a restart.
+
+**Switches:** `start-guide`, `import`, `practice`. Off: pages closed, patients who were brought in stay. HQ page is always there.
+**Database, only added:** centre_starts, patient_imports, patient_import_rows; `centres.practice_of`, `patients.old_number`. **Command:** `starts:watch`, each hour.
+**Settings on the server:** `PLATFORM_LOOK_AROUND`, only together with `PLATFORM_DEMO` and never in production. Apps: `EXPO_PUBLIC_LOOK_URL`; without it there is no button.
+**Demo:** `demo:centre ... --start`, with `--empty` for a new one.
+
+**Limits:** patients only, no visits, no bills, no notes of the old system. No address, no next of kin. One list at a time. 2,000 lines are tested, 5,000 are allowed. Practice is not in the apps. Closed there: prescriptions, store, tests, online visits, talks with others, passport, connections, team, reports. A role that changes counts in practice after going in again. The guide does not know a branch of a group from a single centre.
+
+**Not proven:** no real old list was read, only made-up ones. **"First patient in one day" is an aim, nobody has done it.** The system for looking around has no server yet, so no store has used it.
+
+## The law, for part 4
+Read on 26 December 2026. **A lawyer has to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| The centre is responsible for its files. Whoever keeps them for the centre needs a written contract (POPIA, sections 20 and 21) | [MJ Kotze](https://mjkinc.co.za/software-technology-law/healthtech-contracts), [Altron HealthTech](https://www.itweb.co.za/article/popia-deadline-looms-large-for-healthcare-practitioners/Gb3BwMW8jVbq2k6V) | A person says that these are patients of this centre. **The contract itself is not written** |
+| New rules for health information, published on 6 March 2026: secret, safe, and thrown away in a proper way | [Eversheds Sutherland](https://www.eversheds-sutherland.com/en/asia/insights/new-popia-regulations-processing-of-health-information), [Fasken](https://www.fasken.com/en/knowledge/2026/04/health-data-under-the-microscope-new-popia-regulations) | Lines are locked, and gone at the end. Backups keep them until the backup itself ends |
+| Apple: a demo account that works, or a full demo in the app | [Guideline 2.1](https://developer.apple.com/app-store/review/guidelines/) | A full demo, by one button |
+| Google: a way in that always works and needs no code by SMS | [Play Console help](https://support.google.com/googleplay/android-developer/answer/15748846) | The same button |
+
+**To ask:** is the tick enough, or must patients be told that their data moves? Who signs the contract for the centre?
+
+## Leaders, part 4
+From public pages, 26 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Cliniko](https://help.cliniko.com/en/articles/1023897-import-patients-into-cliniko) | CSV, columns are matched, and [a service that moves data](https://help.cliniko.com/en/articles/1023899-import-data-from-another-practice-management-system) from other programs | **Ahead: people who do it for you, for many programs** |
+| [Jane](https://jane.app/guide/basics-of-importing-to-jane) | Its team brings in patients, visits and notes. Doubles are looked for [afterwards](https://jane.app/guide/post-import-faqs) | **Far ahead: visits and notes too.** We show doubles before anything is saved |
+| [ACUBLISS](https://help.acubliss.app/en/articles/11089678-how-to-import-your-patient-information) | Shows lines with mistakes, doubles after the import | We show both before |
+| [Practice Better](https://help.practicebetter.io/hc/en-us/articles/12078215897755) | Matching with a table, list of earlier imports | About the same. We found nothing there about taking an import back |
+| [Fullscript](https://support.fullscript.com/articles/practice-patient/) | One marked practice patient in each new account | We have a whole practice centre with bills and visits |
+
+**Our score, own judgement, minimum 9:** bringing in patients 9, doubles 9, taking back 9, practice 9, privacy of the list 9, look 9. **Below our minimum:** visits, bills and notes of the old system **0**, somebody who does it for you **0**, a real old list **0**, a new centre that has done it in a day **0**, languages **1**.

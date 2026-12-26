@@ -1416,3 +1416,18 @@ test('pictures for the stores', async ({ browser }) => {
         }
     }
 });
+
+test('both apps: look around with made-up people, without a phone number', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const [port, name] of [[8091, 'patient'], [8092, 'care']] as const) {
+        await page.goto(`http://localhost:${port}`);
+        await shot(page, `${name}-look-door`);
+        await press(page, 'Look around with made-up people');
+        if (name === 'care') await page.getByRole('button', { name: /Example Medical Centre/ }).click({ timeout: 40_000 });
+        await expect(page.getByText('You are looking around. Nobody here is real.')).toBeVisible({ timeout: 40_000 });
+        await shot(page, `${name}-look`);
+        // After a restart the app is the real one again.
+        await page.reload();
+        await expect(page.getByLabel('Phone number')).toBeVisible();
+    }
+});

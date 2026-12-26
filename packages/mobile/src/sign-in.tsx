@@ -1,5 +1,5 @@
 import { ApiError, type Message } from '@bwm/api';
-import { KeyRound, MessageSquareText, Smartphone, type LucideIcon } from './icons';
+import { Eye, KeyRound, MessageSquareText, Smartphone, type LucideIcon } from './icons';
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +22,7 @@ export function Door({ icon, title, text, message, children }: { icon: LucideIco
 
 /** Phone number, then the code. The same for all apps. */
 export function SignIn({ welcome }: { welcome: string }) {
-    const { api, signIn, ended } = useSession();
+    const { api, signIn, ended, look } = useSession();
     const [phone, setPhone] = useState('');
     const [code, setCode] = useState('');
     const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null } | null>(null);
@@ -45,6 +45,7 @@ export function SignIn({ welcome }: { welcome: string }) {
             <Door icon={Smartphone} title={welcome} text="Type your phone number. We send you a code. No password to remember." message={message}>
                 <Field big label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
                 <Button label="Send me a code" onPress={send} busy={busy} />
+                {look && <Button quiet icon={Eye} label="Look around with made-up people" onPress={() => step(look)} busy={busy} />}
                 <T look="mute">This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{([['/privacy', 'Privacy'], ['/support', 'Support']] as const).map(([to, name]) => <Pressable key={to} accessibilityRole="link" accessibilityLabel={name} onPress={() => void Linking.openURL(api.page(to))} style={{ minHeight: 46, minWidth: 90, justifyContent: 'center' }}><T look="strong" style={{ textDecorationLine: 'underline' }}>{name}</T></Pressable>)}</View>
             </Door>

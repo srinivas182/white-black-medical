@@ -23,11 +23,13 @@ export function Frame({ menu, children }: { menu: MenuItem[]; children: ReactNod
     const at = usePathname();
     const router = useRouter();
     const edge = useSafeAreaInsets();
+    const { looking } = useSession();
     const open = menu.find((m) => m.path === at || m.also?.includes(at)) ?? menu[0];
     return (
         <AreaContext value={open?.area ?? 'day'}>
             <View style={{ flex: 1, backgroundColor: '#fff' }}>
                 <View style={{ flex: 1 }}>{children}</View>
+                {looking && <View style={{ backgroundColor: '#fff1cf', paddingVertical: 8, paddingHorizontal: 14 }}><T look="strong" maxFontSizeMultiplier={1.4} style={{ textAlign: 'center' }}>You are looking around. Nobody here is real.</T></View>}
                 <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: ink.line, paddingBottom: edge.bottom, backgroundColor: '#fff' }}>
                     {menu.map((m) => {
                         const on = m === open;

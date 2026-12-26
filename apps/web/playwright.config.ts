@@ -23,7 +23,7 @@ export default defineConfig({
         // Updates count for the whole program, so this one runs last and alone. To run only this: --project=alone --no-deps
         { name: 'alone', testMatch: 'updates.spec.ts', dependencies: ['phone', 'computer', 'laptop', 'small-phone', 'apps'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     ],
-    webServer: [{ command: 'QUEUE_CONNECTION=sync php artisan serve --port=8000 --no-reload', url: 'http://localhost:8000/up', reuseExistingServer: !process.env.CI },
+    webServer: [{ command: 'QUEUE_CONNECTION=sync PLATFORM_LOOK_AROUND=true php artisan serve --port=8000 --no-reload', url: 'http://localhost:8000/up', reuseExistingServer: !process.env.CI },
         ...(['patient', 'care', 'delivery'] as const).map((app, i) => ({ command: `php -S localhost:${8091 + i} -t ../${app}/dist-web`, url: `http://localhost:${8091 + i}`, reuseExistingServer: !process.env.CI })),
     ],
 });

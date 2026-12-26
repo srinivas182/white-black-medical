@@ -1,0 +1,50 @@
+{
+  "about": "Easy start: the steps of a new centre, exercises for practice, and the columns of an old list of patients. Own words.",
+  "steps": [
+    { "key": "team", "title": "Invite your team", "why": "Each person signs in with the own phone.", "button": "Invite someone", "path": "/centre/team?invite=1", "area": "support", "skip": false },
+    { "key": "prices", "title": "Set your prices", "why": "Begin with our list of services and change it.", "button": "Set your prices", "path": "/centre/prices", "area": "store", "skip": false },
+    { "key": "address", "title": "Address for your bills", "why": "It stands on each bill and receipt.", "button": "Add the address", "path": "/centre/bills?settings=1", "area": "control", "skip": false },
+    { "key": "hours", "title": "Working hours", "why": "Only times inside these hours can be booked.", "button": "Set the hours", "path": "/centre/diary/plan", "area": "day", "skip": false },
+    { "key": "messages", "title": "SMS or WhatsApp", "why": "For reminders and codes. You can work without it at first.", "button": "Connect it", "path": "/centre/settings", "area": "setup", "skip": true },
+    { "key": "practice", "title": "Practise with made-up patients", "why": "Try a whole visit. Nothing is real, and nothing is sent.", "button": "Go and practise", "path": "/centre/practice", "area": "day", "skip": true },
+    { "key": "patients", "title": "Bring in your patients", "why": "Take your old list along, or register the first one.", "button": "Bring in a list", "path": "/centre/import", "area": "centres", "skip": false },
+    { "key": "visit", "title": "Book the first visit", "why": "From the file of a patient, or in the diary.", "button": "Open patients", "path": "/centre/patients", "area": "money", "skip": false },
+    { "key": "seen", "title": "See the first patient", "why": "Arrived, inside, done. Then you are open.", "button": "Open the queue", "path": "/centre/queue", "area": "store", "skip": false }
+  ],
+  "stuckDays": 5,
+  "watchDays": 120,
+  "practice": {
+    "tasks": [
+      { "key": "register", "title": "Register a patient", "who": "Reception", "path": "/centre/patients?new=1", "actions": ["patient.registered"] },
+      { "key": "book", "title": "Book a visit", "who": "Reception", "path": "/centre/patients", "actions": ["visit.booked"] },
+      { "key": "move", "title": "Move or cancel a visit", "who": "Reception", "path": "/centre/diary", "actions": ["visit.moved", "visit.cancelled"] },
+      { "key": "arrive", "title": "Say that somebody has arrived", "who": "Reception", "path": "/centre/diary", "actions": ["visit.arrived"] },
+      { "key": "vitals", "title": "Measure blood pressure", "who": "Nurse", "path": "/centre/patients", "actions": ["care.measured"] },
+      { "key": "note", "title": "Write and sign a note", "who": "Doctor", "path": "/centre/patients", "actions": ["note.signed"] },
+      { "key": "bill", "title": "Make a bill", "who": "Desk", "path": "/centre/patients", "actions": ["bill.made"] },
+      { "key": "pay", "title": "Take a payment", "who": "Desk", "path": "/centre/bills", "actions": ["payment.received"] }
+    ],
+    "freshPerDay": 5
+  },
+  "import": {
+    "mostRows": 5000,
+    "mostBytes": 5000000,
+    "hoursKept": 72,
+    "undoDays": 14,
+    "fields": {
+      "first_name": { "title": "First name", "names": ["first name", "firstname", "name", "first names", "given name", "voornaam", "voorname", "noemnaam", "naam", "forename"] },
+      "last_name": { "title": "Last name", "names": ["last name", "lastname", "surname", "family name", "van"] },
+      "full_name": { "title": "First and last name in one", "names": ["full name", "fullname", "patient name", "patient", "client name", "volle naam"] },
+      "birth_date": { "title": "Birth date", "names": ["birth date", "birthdate", "date of birth", "dob", "d.o.b", "d.o.b.", "born", "geboortedatum", "geb datum"] },
+      "sex": { "title": "Sex", "names": ["sex", "gender", "m/f", "geslag"] },
+      "id_number": { "title": "South African ID number", "names": ["id number", "id no", "id no.", "id", "identity number", "sa id", "said", "rsa id", "id nommer", "idno", "id_number"] },
+      "passport": { "title": "Passport number", "names": ["passport", "passport number", "passport no", "paspoort"] },
+      "phone": { "title": "Phone number", "names": ["phone", "phone number", "cell", "cellphone", "cell phone", "cell number", "cell no", "mobile", "mobile number", "tel", "telephone", "selfoon", "contact number"] },
+      "scheme": { "title": "Medical aid", "names": ["medical aid", "scheme", "medical scheme", "medical aid name", "insurance", "mediese fonds", "medfonds"] },
+      "plan": { "title": "Plan of the medical aid", "names": ["plan", "option", "medical aid plan", "medical aid option", "scheme option"] },
+      "member": { "title": "Member number", "names": ["member number", "member no", "membership number", "medical aid number", "medical aid no", "scheme number", "lidnommer"] },
+      "dependant": { "title": "Dependant code", "names": ["dependant", "dependant code", "dependent", "dependent code", "dep code", "dep"] },
+      "old_number": { "title": "File number of the old system", "names": ["file number", "file no", "file", "patient number", "patient no", "account number", "account no", "acc no", "folder number", "old number", "lêernommer"] }
+    }
+  }
+}

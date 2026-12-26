@@ -16,6 +16,7 @@ final readonly class EnterCentre
 
     public static function choose(Request $request, string $centreId): void
     {
+        $request->session()->forget('practice_of');
         $request->session()->put('centre_id', $centreId);
         $request->session()->put('centre_is_new', true);
     }

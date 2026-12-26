@@ -28,7 +28,7 @@ final readonly class CentreDoor
      */
     public function enter(Request $request, ?string $centreId, bool $arriving, Closure $next): ?Response
     {
-        $centre = $centreId === null ? null : Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->find($centreId);
+        $centre = $centreId === null ? null : Centre::query()->where('cell', config()->string('platform.cell'))->whereIn('status', self::practises($request) ? ['active', 'practice'] : ['active'])->find($centreId);
 
         if ($centre === null) {
             return null;
@@ -62,6 +62,12 @@ final readonly class CentreDoor
         } catch (StepFailed $failed) {
             return $failed->response;
         }
+    }
+
+    /** Only on the website, and only after somebody went in through App\Start\Practice. The apps never see a practice centre. */
+    private static function practises(Request $request): bool
+    {
+        return $request->hasSession() && is_string($request->session()->get('practice_of'));
     }
 
     /** The first time: the invitation is used up. */

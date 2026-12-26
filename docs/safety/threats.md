@@ -386,7 +386,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 380 | A backup is put back and brings erased people back | Nothing yet. The list of erased accounts has no names | **Open: a list with locked numbers, kept as long as a backup** |
 | 381 | HQ stops an app that people still need | The page says how many phones it stops, asks for a tick, and signing out always works | Built, tested |
 | 382 | A false store link leads to a false app | Only pages of the App Store and Google Play | Built, tested |
-| 383 | A fixed code for the people of the stores becomes a back door | There is none | **Open: comes with the practice mode, 11D** |
+| 383 | A fixed code for the people of the stores becomes a back door | There is none. They look around on a system of its own with made-up people. The address needs two settings and never works in production | Built, tested, 11D. **The system has no server yet** |
 | 384 | The privacy page says something that is not true or not allowed | It says that it is a draft | **Open: a lawyer** |
 | 385 | Somebody sends a foreign address as the address of a phone | Only the form that Expo uses. The service refuses others | Built, tested |
 | 386 | The key for notifications gets out, and somebody writes to all patients | Kept locked in HQ, never in an app or a file. Addresses are locked too | Built, tested. **Turn the key in Expo if in doubt** |
@@ -425,3 +425,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 419 | False missed calls fill the list | Signature with a secret, one number is one line, a limit for each minute | Built, tested |
 | 420 | "It is about health", and nobody of the care team looks | A chosen colleague gets a message. The number stands in the menu | **Open: with nobody chosen, no message goes out** |
 | 421 | Voicemail is heard by the family | The page tells what to say: first name and number | Text only |
+
+## Easy start, sprint 11D
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 422 | Day and month are changed, and hundreds have a wrong birth date | The list has to prove how it is written, or a person says it. Examples stand next to the question | Built, tested |
+| 423 | One person gets two files, or two people get one | Same ID number is left out, almost the same name is for a person. Nothing is joined by itself | Built, tested |
+| 424 | A list with illnesses lies around | The file is not kept. Lines are locked, columns that were left out are gone at the next step, the rest after 72 hours | Built, tested |
+| 425 | Somebody brings in the list of another practice | Owner and practice manager only, a tick, the log says who, take back for 14 days | Built. **The program cannot know it** |
+| 426 | Taking back deletes a patient who has had a visit | Each table that names a patient is asked, also new ones. A changed file stays | Built, tested |
+| 427 | A formula in the list runs in Excel later | The list of mistakes has only line numbers and our own words | Built, tested |
+| 428 | A made-up patient gets a real bill or message | A centre of its own with another status. Messages are written down and not sent | Built, tested |
+| 429 | Somebody writes real care into practice | Yellow bar on each page, a sign on each paper, the name of the centre says it | Built. **A person can still do it. It cannot be moved over** |
+| 430 | A new function reaches real people from practice | What is allowed stands on a list. New is closed | Built, tested |
+| 431 | Somebody has left and still opens practice | The real team is asked at every request | Built, tested |
+| 432 | HQ learns about patients from the board | Only steps, a number of patients and an own note | Built, tested. **HQ people have to keep names out of the note** |
+| 433 | The app of a real patient lands on the system for looking around | Own address, yellow line on the screen, forgotten after a restart | Built, tested in a browser |
+| 434 | The system for looking around is filled up by strangers | 10 a minute for one address, a new database each night | **The nightly reset has to be set up with the server** |

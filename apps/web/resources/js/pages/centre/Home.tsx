@@ -1,6 +1,7 @@
 import type { WaitingCheck } from '@bwm/domain/ai-note';
+import type { Guide } from '@bwm/domain/start';
 import { router } from '@inertiajs/react';
-import { CalendarDays, Check, ChevronRight, HeartPulse, History, MailOpen, NotebookPen, Package, ReceiptText, ShieldCheck, Signature, Siren, UserPlus, Users, Wallet } from 'lucide-react';
+import { CalendarDays, Check, Footprints, GraduationCap, ChevronRight, HeartPulse, History, MailOpen, NotebookPen, Package, ReceiptText, ShieldCheck, Signature, Siren, UserPlus, Users, Wallet } from 'lucide-react';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -12,7 +13,7 @@ import { Tiles, type Tile } from '@/kit/Tiles';
 import { Button, Card, IconBox, Pill } from '@/kit/ui';
 
 interface Props extends CentreFrame {
-    news: News[];
+    news: News[]; guide?: Guide | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
@@ -24,7 +25,7 @@ interface Props extends CentreFrame {
     drafts: { patient: string; name: string; at: string }[]; checks: WaitingCheck[];
 }
 
-export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, checks, news, ...frame }: Props) {
+export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, checks, news, guide, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -42,7 +43,9 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
         { icon: ReceiptText, area: 'control', title: 'Add your address for bills', why: 'Your bills need the address of the centre. Only the owner can add it.', button: 'Open bills', path: '/centre/bills?settings=1', done: hasAddress },
         { icon: HeartPulse, area: 'centres', title: 'Register the first patient', why: 'Register your first patient.', button: 'Register a patient', path: '/centre/patients?new=1', done: patients > 0 },
     ] as const;
-    const next = todo.find((t) => !t.done);
+    const old = todo.find((t) => !t.done);
+    const icons = { team: Users, prices: Wallet, address: ReceiptText, hours: CalendarDays, messages: MailOpen, practice: GraduationCap, patients: HeartPulse, visit: CalendarDays, seen: Check } as Record<string, typeof Users>;
+    const next = guide?.next ? { icon: icons[guide.next.key] ?? Check, why: guide.next.why, button: guide.next.button, path: '/centre/start' } : old;
     const tiles: Tile[] = [
         { area: 'support', icon: Users, value: String(team.active), label: 'People working', note: 'With access now' },
         frame.can.patients
@@ -55,15 +58,16 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
     ];
     return (
         <CentreShell at="home" title="My day" frame={frame}>
-            <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.` : next ? `${done} of 5 steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
+            <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.` : next ? `${guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
                 action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.diary && patients > 0 ? { label: 'Open the diary', icon: CalendarDays, run: () => router.visit('/centre/diary') } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
-                flower={<Flower petals={steps.map((s) => ({ ...s }))} now={steps.findIndex((s) => !('done' in s && s.done))} value={`${done} of 5`} caption="set-up steps done" />} />
+                flower={<Flower petals={guide ? guide.steps.map((s) => ({ icon: icons[s.key] ?? Check, label: s.title, area: s.area, done: s.done || s.skipped })) : steps.map((s) => ({ ...s }))} now={guide ? guide.steps.findIndex((s) => s.key === guide.next?.key) : steps.findIndex((s) => !('done' in s && s.done))} value={guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
             {checks.length > 0 && (
                 <Card area="support" title={checks[0]!.kind === 'sign' ? (checks.length === 1 ? 'One note waits for your signature' : `${checks.length} notes wait for your signature`) : checks.length === 1 ? 'A doctor asks for a change' : `Doctors ask for ${checks.length} changes`} note={checks[0]!.kind === 'sign' ? 'A clinical associate works under a doctor. Read it, then sign or send it back.' : 'Correct the note, then it goes back to the doctor.'} className="mt-4">
                     <ul className="grid gap-2.5 lg:grid-cols-2">{checks.map((c) => <li key={c.patient + c.at}><button type="button" onClick={() => router.visit(`/centre/patients/${c.patient}/story`)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={Signature} size={36} /><span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{c.name}</b><span className="block break-words text-mute">{c.who}, {c.at}</span>{c.words && <span className="block break-words">{c.words}</span>}{c.urgent && <Pill area="store" icon={Siren}>Cannot wait</Pill>}</span><ChevronRight aria-hidden className="shrink-0 text-k" /></button></li>)}</ul>
                 </Card>
             )}
+            {guide && <Card area="day" title="The way to your first patient" note={`${guide.done} of ${guide.of} steps are done`} className="mt-4"><div className="flex flex-wrap items-center gap-3"><p className="min-w-48 flex-1 text-lg"><b>{guide.next?.title}</b><span className="block">{guide.next?.why}</span></p><Button icon={Footprints} className="max-sm:w-full" onClick={() => router.visit('/centre/start')}>Open the guide</Button></div></Card>}
             {news.map((n) => <NewCard key={n.key} n={n} />)}
             {frame.safety > 0 && <Card area="support" title={frame.safety === 1 ? 'One thing waits under Safety' : `${frame.safety} things wait under Safety`} note="Notices, new incidents, or looks to ask about" className="mt-4"><Button icon={ShieldCheck} className="max-sm:w-full" onClick={() => router.visit('/centre/safety')}>Open Safety</Button></Card>}
             {drafts.length > 0 && (
@@ -71,7 +75,7 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
                     <ul className="grid gap-2.5 lg:grid-cols-2">{drafts.map((d) => <li key={d.patient}><button type="button" onClick={() => router.visit(`/centre/patients/${d.patient}/story`)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={NotebookPen} size={36} /><span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{d.name}</b><span className="text-mute">{d.at}</span></span><ChevronRight aria-hidden className="text-k" /></button></li>)}</ul>
                 </Card>
             )}
-            {frame.can.team && next && (
+            {!guide && frame.can.team && next && (
                 <Card title="Set up your centre" note="In any order. This list goes away when all is done." className="mt-4">
                     <ul className="grid gap-2.5 lg:grid-cols-2">
                         {todo.map((t) => (

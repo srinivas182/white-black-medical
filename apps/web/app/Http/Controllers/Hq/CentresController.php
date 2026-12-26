@@ -31,9 +31,9 @@ final class CentresController extends HqController
 
     public function index(Request $request): Response
     {
-        $perPackage = Centre::query()->selectRaw('package, count(*) as n')->groupBy('package')->toBase()->pluck('n', 'package');
+        $perPackage = Centre::query()->whereNull('practice_of')->selectRaw('package, count(*) as n')->groupBy('package')->toBase()->pluck('n', 'package');
         $weeks = array_map(fn (int $back): Carbon => now('Africa/Johannesburg')->startOfWeek()->subWeeks($back), range(7, 0));
-        $recent = Centre::query()->where('created_at', '>=', $weeks[0])->pluck('created_at');
+        $recent = Centre::query()->whereNull('practice_of')->where('created_at', '>=', $weeks[0])->pluck('created_at');
 
         $ends = DB::table('workplaces')->whereNotNull('invitation_ends_at')->whereIn('centre_id', Centre::query()->whereNull('first_opened_at')->select('id'))->groupBy('centre_id')->selectRaw('centre_id, max(invitation_ends_at) as ends')->pluck('ends', 'centre_id');
 
@@ -45,7 +45,7 @@ final class CentresController extends HqController
                 'labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks),
                 'values' => array_map(fn (Carbon $w): int => $recent->filter(fn (Carbon $c): bool => $c->betweenIncluded($w, $w->copy()->endOfWeek()))->count(), $weeks),
             ],
-            'centres' => Centre::query()->latest()->limit(50)->get()->map(fn (Centre $c): array => [
+            'centres' => Centre::query()->whereNull('practice_of')->latest()->limit(50)->get()->map(fn (Centre $c): array => [
                 'id' => $c->id, 'name' => $c->name, 'package' => $this->roles->packageTitle($c->package), 'cell' => $c->cell, 'opened' => $c->created_at->format('j M Y'),
                 // HQ knows only if somebody has come in, not who or what they do.
                 'state' => $c->first_opened_at !== null ? 'working' : (isset($ends[$c->id]) && now()->lt($ends[$c->id]) ? 'invited' : 'ended'),

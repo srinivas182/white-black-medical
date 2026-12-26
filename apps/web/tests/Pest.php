@@ -39,7 +39,7 @@ function at(TestCase $test, string $phone, ?Centre $centre = null): TestCase
     // A new request starts with a clean set of services, as in real life.
     app()->forgetScopedInstances();
     $account = Account::forPhone(Phone::from($phone));
-    $test->actingAs($account)->withSession(['second_step_at' => now()->getTimestamp(), 'centre_id' => $centre?->id, 'door_open' => $account->id]);
+    $test->actingAs($account)->withSession(['second_step_at' => now()->getTimestamp(), 'centre_id' => $centre?->id, 'practice_of' => null, 'door_open' => $account->id]);
 
     return $test;
 }
