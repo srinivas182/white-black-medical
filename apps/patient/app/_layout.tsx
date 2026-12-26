@@ -1,3 +1,4 @@
+import { t } from '@bwm/domain/words';
 import { Frame, SessionProvider, SignIn, UpdateGate, SignOutGuard, useDesignFonts, useSession, type MenuItem } from '@bwm/mobile';
 import { Slot, useRouter } from 'expo-router';
 import { useEffect } from 'react';
@@ -29,7 +30,7 @@ function Gate() {
     /** Taps that wait would be lost. */
     const mayGo = () => { const waits = pockets.find(somethingWaits); if (waits) router.navigate(waits === 'home' ? '/home-care' : '/treatment'); return !waits; };
     if (state === 'opening') return null;
-    return state === 'out' ? <SignIn welcome="Your care, in one place" /> : <SignOutGuard value={mayGo}><BirthDate><Taps /><Frame menu={menu}><Slot /></Frame></BirthDate></SignOutGuard>;
+    return state === 'out' ? <SignIn welcome={t`Your care, in one place`} /> : <SignOutGuard value={mayGo}><BirthDate><Taps /><Frame menu={menu}><Slot /></Frame></BirthDate></SignOutGuard>;
 }
 
 export default function Layout() {

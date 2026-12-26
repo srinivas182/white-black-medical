@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
 import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon } from 'lucide-react';
@@ -27,17 +28,17 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
         <Card className="lg:max-w-3xl lg:p-7">
             <form onSubmit={save} noValidate className="grid gap-5">
                 <div>
-                    <p className="mb-2 font-semibold">Who is it?</p>
-                    <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="Who is it?">
-                        {(Object.keys(look) as Relation[]).filter((r) => first || r !== 'self' || person?.relation === 'self').map((r) => <Choice key={r} on={form.data.relation === r} onPick={() => form.setData('relation', r)} title={look[r].title} icon={look[r].icon} area={look[r].area} />)}
+                    <p className="mb-2 font-semibold">{t`Who is it?`}</p>
+                    <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label={t`Who is it?`}>
+                        {(Object.keys(look) as Relation[]).filter((r) => first || r !== 'self' || person?.relation === 'self').map((r) => <Choice key={r} on={form.data.relation === r} onPick={() => form.setData('relation', r)} title={say(look[r].title)} icon={look[r].icon} area={look[r].area} />)}
                     </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="First name" htmlFor="first_name" error={form.errors.first_name}><input id="first_name" value={form.data.first_name} onChange={(e) => form.setData('first_name', e.target.value)} /></Field>
-                    <Field label="Last name" htmlFor="last_name" error={form.errors.last_name}><input id="last_name" value={form.data.last_name} onChange={(e) => form.setData('last_name', e.target.value)} /></Field>
-                    <Field label="Birth date" htmlFor="birth_date" error={form.errors.birth_date}><input id="birth_date" type="date" value={form.data.birth_date} onChange={(e) => form.setData('birth_date', e.target.value)} /></Field>
+                    <Field label={t`First name`} htmlFor="first_name" error={form.errors.first_name}><input id="first_name" value={form.data.first_name} onChange={(e) => form.setData('first_name', e.target.value)} /></Field>
+                    <Field label={t`Last name`} htmlFor="last_name" error={form.errors.last_name}><input id="last_name" value={form.data.last_name} onChange={(e) => form.setData('last_name', e.target.value)} /></Field>
+                    <Field label={t`Birth date`} htmlFor="birth_date" error={form.errors.birth_date}><input id="birth_date" type="date" value={form.data.birth_date} onChange={(e) => form.setData('birth_date', e.target.value)} /></Field>
                 </div>
-                <Button type="submit" className="sm:justify-self-start" disabled={form.processing}>Save this person</Button>
+                <Button type="submit" className="sm:justify-self-start" disabled={form.processing}>{t`Save this person`}</Button>
             </form>
         </Card>
     );
@@ -52,25 +53,25 @@ export default function Me({ people, visits, records, asked }: { people: Person[
     const me = people.find((p) => p.relation === 'self');
     const children = people.filter((p) => p.age < 18).length;
     return (
-        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? 'You'} help={myHelp} askAt={myHelpAt} under={at === 'home' ? 'Your care' : 'Takes less than a minute'} title={at === 'home' ? (me ? `Hello, ${me.name.split(' ')[0]}` : 'Hello') : person ? `Correct ${person.first_name}` : me ? 'Add a person' : 'Tell us who you are'}>
+        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? t`You`} help={myHelp} askAt={myHelpAt} under={at === 'home' ? t`Your care` : t`Takes less than a minute`} title={at === 'home' ? (me ? t`Hello, ${me.name.split(' ')[0]}` : t`Hello`) : person ? t`Correct ${person.first_name}` : me ? t`Add a person` : t`Tell us who you are`}>
             <Notice message={useMessage()} />
             {at === 'add' && <PersonForm key={person?.id ?? people.length} person={person} first={!me} onSaved={() => go('home')} />}
             {at === 'home' && (
                 <>
                     {asked > 0 && <AskedBar n={asked} />}
-                    <Welcome title={next ? `${next.who}: ${shortDay(next.day)}, ${next.time}` : 'Need a doctor?'} text={next ? `${next.staff} at ${next.centre}.` : 'Choose a free time for you or your family. No phone call.'} action={next ? { label: 'Open this visit', icon: CalendarCheck, run: () => router.visit(`/me/visits/${next.link}/${next.id}`) } : { label: 'Book a visit', icon: CalendarPlus, run: () => router.visit('/me/book') }}
-                        flower={<Flower petals={(Object.keys(look) as Relation[]).map((r) => ({ icon: look[r].icon, area: look[r].area, label: look[r].title, done: people.some((p) => p.relation === r) }))} value={String(people.length)} caption={people.length === 1 ? 'person' : 'people'} />} />
+                    <Welcome title={next ? `${next.who}: ${shortDay(next.day)}, ${next.time}` : t`Need a doctor?`} text={next ? t`${next.staff} at ${next.centre}.` : t`Choose a free time for you or your family. No phone call.`} action={next ? { label: t`Open this visit`, icon: CalendarCheck, run: () => router.visit(`/me/visits/${next.link}/${next.id}`) } : { label: t`Book a visit`, icon: CalendarPlus, run: () => router.visit('/me/book') }}
+                        flower={<Flower petals={(Object.keys(look) as Relation[]).map((r) => ({ icon: look[r].icon, area: look[r].area, label: say(look[r].title), done: people.some((p) => p.relation === r) }))} value={String(people.length)} caption={people.length === 1 ? t`person` : t`people`} />} />
                     <Tiles tiles={[
-                        { area: 'centres', icon: Users, value: String(people.length), label: 'People', note: 'Under your number' },
-                        { area: 'support', icon: Baby, value: String(children), label: 'Children', note: 'You decide for them' },
-                        { area: 'store', icon: CalendarDays, value: String(visits.length), label: 'Visits', note: visits.length ? 'Coming up' : 'None booked' },
-                        { area: 'control', icon: FileText, value: String(records), label: 'In your passport', note: records ? 'Written or added by you' : 'Add medicines and papers' },
+                        { area: 'centres', icon: Users, value: String(people.length), label: t`People`, note: t`Under your number` },
+                        { area: 'support', icon: Baby, value: String(children), label: t`Children`, note: t`You decide for them` },
+                        { area: 'store', icon: CalendarDays, value: String(visits.length), label: t`Visits`, note: visits.length ? t`Coming up` : t`None booked` },
+                        { area: 'control', icon: FileText, value: String(records), label: t`In your passport`, note: records ? t`Written or added by you` : t`Add medicines and papers` },
                     ]} />
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                        {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{look[p.relation].title}, {p.age} {p.age === 1 ? 'year' : 'years'}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
+                        {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={t`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{say(look[p.relation].title)}, {p.age} {p.age === 1 ? t`year` : t`years`}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
-                    <div className="mt-4 flex flex-wrap gap-2.5">{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>Book another visit</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>What comes next</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>My treatment</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>Help at home</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>Add a person</Button></div>
-                    <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />Names and birth dates are stored locked.</p>
+                    <div className="mt-4 flex flex-wrap gap-2.5">{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
+                    <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`Names and birth dates are stored locked.`}</p>
                 </>
             )}
         </Shell>

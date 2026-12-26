@@ -1,3 +1,4 @@
+import { say, t } from '@bwm/domain/words';
 import { Head } from '@inertiajs/react';
 import { Building2, HeartPulse, ShieldCheck, Smile, Stethoscope, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -17,7 +18,7 @@ const all: Petal[] = [
 const pages = [['/privacy', 'Privacy'], ['/support', 'Support'], ['/delete-account', 'Delete my account']] as const;
 /** Pages that need no sign-in. */
 export function OpenLinks({ not }: { not?: string }) {
-    return <nav aria-label="About us" className="mt-4 flex flex-wrap gap-x-5">{pages.filter(([to]) => to !== not).map(([to, name]) => <a key={to} href={to} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</a>)}</nav>;
+    return <nav aria-label={t`About us`} className="mt-4 flex flex-wrap gap-x-5">{pages.filter(([to]) => to !== not).map(([to, name]) => <a key={to} href={to} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{say(name)}</a>)}</nav>;
 }
 
 /** The frame before somebody is inside: sign-in, second step, choose a place. */
@@ -26,12 +27,12 @@ export function Door({ title, text, icon: Icon, children, step }: { title: strin
         <main data-area="centres" className="grid min-h-dvh lg:grid-cols-[1fr_1.15fr]">
             <Head title={title} />
             <div className="hero hidden flex-col justify-between p-10 lg:flex">
-                <div className="flex items-center gap-3 font-head text-xl font-bold"><Logo />Black and White Medicals</div>
-                <Flower petals={all} value="1" caption="number for the whole family" className="mx-auto w-96" />
-                <p className="font-head text-3xl font-bold">Your care, in one place.</p>
+                <div className="flex items-center gap-3 font-head text-xl font-bold"><Logo />{t`Black and White Medicals`}</div>
+                <Flower petals={all} value="1" caption={t`number for the whole family`} className="mx-auto w-96" />
+                <p className="font-head text-3xl font-bold">{t`Your care, in one place.`}</p>
             </div>
             <div className="mx-auto w-full max-w-xl self-center px-4 py-8 sm:px-8">
-                <div className="mb-8 flex items-center gap-3 font-head text-lg font-bold lg:hidden"><Logo />Black and White Medicals</div>
+                <div className="mb-8 flex items-center gap-3 font-head text-lg font-bold lg:hidden"><Logo />{t`Black and White Medicals`}</div>
                 <span className="vivid mb-4 grid size-14 place-items-center rounded-2xl text-white"><Icon size={30} aria-hidden /></span>
                 {step && <p className="mb-1 text-mute">{step}</p>}
                 <h1 className="text-4xl">{title}</h1>

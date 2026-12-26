@@ -1,3 +1,4 @@
+import { say as sayIt, t } from '@bwm/domain/words';
 import { areas, ink, type Area } from '@bwm/design';
 import { Check, type LucideIcon } from './icons';
 import { View } from 'react-native';
@@ -16,7 +17,7 @@ export function Flower({ petals, value, caption, size = 220 }: { petals: Petal[]
     const middle = size / 2;
     const far = (112 / 340) * size;
     return (
-        <View accessible accessibilityRole="image" accessibilityLabel={`${value} ${caption}. ${petals.map((p) => `${p.label}: ${p.done ? 'done' : 'open'}`).join(', ')}`} style={{ alignItems: 'center', gap: 4 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel={`${value} ${caption}. ${petals.map((p) => `${sayIt(p.label)}: ${p.done ? t`done` : t`open`}`).join(', ')}`} style={{ alignItems: 'center', gap: 4 }}>
             <View style={{ width: size, height: size }}>
                 <Svg width={size} height={size} viewBox="-170 -170 340 340">
                     <Defs>{petals.map((p, i) => <LinearGradient key={p.label} id={`petal${i}`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={areas[p.area].light} /><Stop offset="1" stopColor={areas[p.area].base} /></LinearGradient>)}</Defs>

@@ -1,3 +1,4 @@
+import { say } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { CircleAlert, Hand, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
@@ -65,8 +66,8 @@ export function Notice({ message, action }: { message: Message | null; action?: 
                     {message.kind === 'stopped' && <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn text-ink"><Hand size={24} aria-hidden /></span>}
                     {message.kind === 'failed' && <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bad text-white"><CircleAlert size={24} aria-hidden /></span>}
                     <div className="min-w-48 flex-1">
-                        <p className="font-head text-lg font-bold">{message.title}</p>
-                        <p>{message.text}</p>
+                        <p className="font-head text-lg font-bold">{say(message.title)}</p>
+                        <p>{say(message.text)}</p>
                     </div>
                     {action}
                 </div>
@@ -108,7 +109,7 @@ export function Field({ label, unit, children, htmlFor, error }: { label: string
                 {label} {unit && <span className="font-normal text-mute">({unit})</span>}
             </label>
             {children}
-            {error && <p role="alert" className="mt-1.5 flex items-start gap-1.5 font-semibold text-bad"><CircleAlert size={19} aria-hidden className="mt-0.5 shrink-0" />{error}</p>}
+            {error && <p role="alert" className="mt-1.5 flex items-start gap-1.5 font-semibold text-bad"><CircleAlert size={19} aria-hidden className="mt-0.5 shrink-0" />{say(error)}</p>}
         </div>
     );
 }
