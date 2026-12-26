@@ -8,6 +8,8 @@ use App\Access\HqAbility;
 use App\Access\RoleBook;
 use App\Booking\BookingWatch;
 use App\Buying\LateReport;
+use App\FirstWeeks\TrainingReport;
+use App\Fixes\FixReport;
 use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
@@ -38,7 +40,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, openLaunch: int, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayTrends: bool, mayWords: bool} */
+    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayTrends: bool, mayWords: bool} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -47,6 +49,7 @@ abstract class HqController extends Controller
 
         return [
             'me' => ['name' => $me->name, 'role' => $this->roles->title($me->role)],
+            'openTraining' => $me->may(HqAbility::OpenCentres) ? app(TrainingReport::class)->waiting() : 0, 'openFixes' => $me->may(HqAbility::HandleHelp) ? app(FixReport::class)->waiting() : 0,
             'openLaunch' => $me->may(HqAbility::OpenCentres) ? app(BookingWatch::class)->failures(3) : 0,
             'mayOpen' => $me->may(HqAbility::OpenCentres), 'maySeeRequests' => $sees, 'maySet' => $me->may(HqAbility::ManageSettings), 'maySeeInvoices' => $me->may(HqAbility::HandleInvoices),
             'mayHelp' => $help = $me->may(HqAbility::HandleHelp), 'openHelp' => $help ? HelpRequest::query()->where('stage', 'open')->count() : 0,

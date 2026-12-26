@@ -41,6 +41,9 @@ const pack = async (page: Page): Promise<Pack> => (await page.request.get('/cent
 
 test('two desks work for two hours without internet, and nothing is lost or double', async ({ page, browser }) => {
     test.setTimeout(300_000);
+    // The desk locks after a quarter of an hour, and at midnight the list of the day goes on purpose. So this needs a day that is not nearly over.
+    const [hour, minute] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Johannesburg' }).split(':').map(Number) as [number, number];
+    test.skip(hour === 23 && minute >= 30, 'The day is nearly over in South Africa.');
     const [owner, second] = [number(), number()];
     const centre = `Desk ${owner.slice(4)}`;
     execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--desk=${second}`]);

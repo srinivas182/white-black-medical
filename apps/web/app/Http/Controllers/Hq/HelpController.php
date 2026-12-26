@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Fixes\FixReport;
 use App\Refusal;
 use App\Support\HelpDesk;
 use App\Support\HelpReport;
@@ -32,7 +33,7 @@ final class HelpController extends HqController
     {
         $this->allow($request, HqAbility::HandleHelp);
 
-        return Inertia::render('hq/HelpRequest', [...$this->frame($request), 'request' => $report->forHq(HelpRequest::query()->findOrFail($help), $this->me($request)->id), 'areas' => SupportLook::AREAS, 'hours' => SupportLook::HOURS]);
+        return Inertia::render('hq/HelpRequest', [...$this->frame($request), 'request' => $report->forHq(HelpRequest::query()->findOrFail($help), $this->me($request)->id), ...app(FixReport::class)->forRequest(HelpRequest::query()->findOrFail($help)), 'areas' => SupportLook::AREAS, 'hours' => SupportLook::HOURS]);
     }
 
     public function answer(Request $request, string $help, HelpDesk $desk): RedirectResponse

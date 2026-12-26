@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\FirstWeeks\FirstWeeks;
+use App\Fixes\FixReport;
 use App\Http\Controllers\HandlesHelp;
 use App\Support\Asker;
 use App\Support\HelpReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +26,12 @@ final class HelpController extends CentreController
 
     public function index(Request $request): Response
     {
-        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), ...$this->helpPage($request)]);
+        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), ...$this->helpPage($request)]);
     }
 
     public function show(Request $request, string $help): Response
     {
-        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), ...$this->helpPage($request, $help)]);
+        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), ...$this->helpPage($request, $help)]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -74,6 +77,12 @@ final class HelpController extends CentreController
     private function looks(Request $request): array
     {
         return $this->me($request)->may(Ability::LetHqIn) ? array_values(SupportLook::query()->where('for_centre_id', $this->centre($request)->id)->latest()->orderByDesc('id')->limit(10)->get()->map(app(HelpReport::class)->look(...))->all()) : [];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function repaired(Request $request): array
+    {
+        return app(Updates::class)->has(FirstWeeks::UPDATE, $this->centre($request)) ? app(FixReport::class)->forCentre($this->centre($request)) : [];
     }
 
     private function look(Request $request, string $id): SupportLook

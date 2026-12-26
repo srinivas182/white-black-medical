@@ -264,7 +264,8 @@
         "words": "supervise countersign second signature associate"
       },
       {"question": "Can patients book by themselves?", "answer": "Yes, when online booking is open and the diary has free hours. Look at your own page as a patient does: try to book. If you see no time, they see none.", "words": "online booking website open closed diary hours", "web": "/centre/diary/plan"},
-      {"question": "What do we tell patients on the first day?", "answer": "Put a sign on the desk with your address on the website. Book one visit together with the first patients on their own phone. Keep the paper list for a week.", "words": "start launch sign poster first day", "web": "/centre/start"}
+      {"question": "What do we tell patients on the first day?", "answer": "Put a sign on the desk with your address on the website. Book one visit together with the first patients on their own phone. Keep the paper list for a week.", "words": "start launch sign poster first day", "web": "/centre/start"},
+      {"question": "Who trains our team?", "answer": "A person of HQ, at your centre or by video. My day shows the day, the time and what is shown. Book fewer patients for that time.", "words": "training trainer learn show teach course", "web": "/centre"}
     ],
     "vendor": [
       {
@@ -513,7 +514,9 @@
       },
       {"question": "How do we go live?", "answer": "Three doors come after each other: the first centre, the website, the phone apps. A door opens when its list is true and two super admins have said yes.", "words": "launch start live yes sign door", "web": "/hq/launch"},
       {"question": "We must stop", "answer": "Open Launch and tap Stop at the door. One person is enough. Centres that are open go on. For a fault that harms people, write a notice under Safety too.", "words": "stop launch halt danger fault", "web": "/hq/launch"},
-      {"question": "Patients cannot book at a new centre", "answer": "Launch, First days, says where people stop: no free time, messages that do not arrive, or a fault on our side. Call the centre and book one visit together.", "words": "booking first days centre patients", "web": "/hq/launch"}
+      {"question": "Patients cannot book at a new centre", "answer": "Launch, First days, says where people stop: no free time, messages that do not arrive, or a fault on our side. Call the centre and book one visit together.", "words": "booking first days centre patients", "web": "/hq/launch"},
+      {"question": "What do I bring to a training?", "answer": "Your phone. Open Training and the sheet of the centre: it says what to show and what to let them try. Tap for each topic how it went before you leave.", "words": "training sheet topics trainer visit", "web": "/hq/training"},
+      {"question": "Many people ask for the same thing", "answer": "Open one of the questions under Help and put it on the list. Put the others to the same line. When it is finished, all of them get a message by themselves.", "words": "fixes list same question repair bug", "web": "/hq/fixes"}
     ]
   }
 }

@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property ?Carbon $waiting_since
  * @property ?Carbon $first_answer_at
  * @property bool $unread
+ * @property ?string $fix_id On the list of what HQ repairs
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
