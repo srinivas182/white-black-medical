@@ -211,7 +211,7 @@ Three vendors who want to begin, each with one branch and somebody who drives. *
 
 | What | What we saw |
 |---|---|
-| New program from cell to cell | All three have it, one after the other, with new tables. On one of them we opened the sign-in page 378 times during that time: it always came |
+| New program from cell to cell | All three have it, one after the other, with new tables. On one of them we opened the sign-in page twice a second, before, during and after, 378 times: it always came |
 | A program that is broken on purpose | The test cell said no ten times, got the old program back, and works. **The other two never got it** |
 | One cell switched off | Both others had an alarm. That was about 7 minutes after its last sign of life |
 | Somebody works in the other cell | Was found there. Two others were rightly not found |
