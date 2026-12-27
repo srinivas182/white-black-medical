@@ -83,6 +83,8 @@ final readonly class OwnPartReport
             ->where(fn ($w) => $w->whereExists(fn ($q) => $q->selectRaw('1')->from('payments as x')->whereColumn('x.bill_id', 'b.id')->where('x.way', PayWay::MedicalAid->value)->groupBy('x.bill_id')->havingRaw('sum(x.amount_cents) > 0'))
                 // It pays nothing, and somebody here has read that.
                 ->orWhereExists(fn ($q) => $q->selectRaw('1')->from('claim_answers as a')->whereColumn('a.id', 'k.answer_id')->where('a.kind', 'none')->whereNotNull('a.confirmed_at')))
+            // While somebody asks the medical aid again, nobody asks the patient.
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('claim_appeals as l')->whereColumn('l.claim_id', 'k.id')->whereIn('l.state', ['draft', 'signed', 'given']))
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('own_parts as o')->whereColumn('o.bill_id', 'b.id')->whereNull('o.gone_at'))->orderBy('b.day')->limit(500)->pluck('b.id')->map(fn (mixed $id): string => (string) $id)->all());
     }
 

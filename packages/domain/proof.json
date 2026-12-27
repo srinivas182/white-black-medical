@@ -1,0 +1,32 @@
+{
+  "about": "Papers for one claim, letters to ask again, and the page for a medical aid that closes. No rule and no reason of a medical aid is made up here. A sentence about the law of one country names that country.",
+  "askDays": 14,
+  "answerDays": 30,
+  "firstDays": 30,
+  "doorDays": [7, 14, 30],
+  "openMinutes": 30,
+  "tries": 5,
+  "questionsMost": 3,
+  "mostDoors": 3,
+  "weeks": 8,
+  "days": 180,
+  "papers": {
+    "claim": { "title": "The claim again", "who": "desk", "health": false },
+    "bill": { "title": "The bill", "who": "desk", "health": false },
+    "report": { "title": "A short report of who treated", "who": "doctor", "health": true },
+    "result": { "title": "One test result", "who": "doctor", "health": true },
+    "script": { "title": "One prescription", "who": "doctor", "health": true }
+  },
+  "noWhys": { "not_there": "We do not have it", "too_much": "It is not needed for this question", "not_mine": "Another doctor or centre has it" },
+  "giveWays": { "page": "By the page that closes", "site": "On the website of the medical aid", "paper": "By post or email" },
+  "yesWays": { "paper": "Signed on paper", "here": "Said it here" },
+  "letter": [
+    { "key": "late", "country": "ZA", "title": "They answered too late", "words": "We sent you this claim on {sent}. You told us on {answered} that you do not pay all of it. That is {days} days later. Regulation 6 of the Medical Schemes Act gives you 30 days to say what is wrong and why. After that it is for you to show that the claim is wrong.", "not": "They answered within 30 days." },
+    { "key": "yes", "country": null, "title": "They said yes before", "words": "You said yes before the treatment. The number of your yes is {auth}.", "not": "No number of a yes stands on this claim." },
+    { "key": "member", "country": null, "title": "The person was a member", "words": "On {day} you told us that this person is a member. {reference}", "not": "Nobody asked the medical aid in the week before the visit." },
+    { "key": "minimum", "country": "ZA", "title": "It has to be paid by law", "words": "The person who treated has written that this belongs to the prescribed minimum benefits of the Medical Schemes Act. Please look at it by those rules.", "not": "The person who treated has not said so in a report." },
+    { "key": "report", "country": null, "title": "There is a report", "words": "The person who treated has written a short report about it. You got it on {day}.", "not": "No report was given to them." },
+    { "key": "codes", "country": null, "title": "The codes are confirmed", "words": "The person who treated has confirmed the codes on {day}.", "not": "The codes are not confirmed." }
+  ],
+  "council": { "ZA": { "name": "Council for Medical Schemes", "words": "We asked the medical aid to look again on {day}. {result} We ask you to look at it." } }
+}

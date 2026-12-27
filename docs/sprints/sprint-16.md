@@ -6,8 +6,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | Employers: group booking, fit for work without the illness, one invoice (role 65) | **Done on our side. No employer and no worker has used it** |
 | 2 | Better codes: suggest from the note, the doctor decides, teach by example (role 20) | **Done on our side. No doctor has used it, and no real list was loaded** |
-| 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | Next |
-| 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | |
+| 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | **Done on our side. No medical aid has used it** |
+| 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | Next |
 | 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | |
 
 **Finished when** an outside person sees only what was shared. **From others:** one medical aid willing to test the page.
@@ -130,3 +130,61 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 **A person who works with codes, one afternoon:** 100 made-up notes with the right codes, and the official list in our upload. **A doctor, one hour:** is the help quick enough between two patients? **A lawyer:** the list of the Department of Health inside our program, and booklet 19.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which papers | Only what the medical aid asked for: the claim, the bill, a short report, one test result, one prescription | The whole file or the note: never |
+| What is a paper | A copy of that moment. It does not change when the file changes | A link into the file: then more could be seen later |
+| Who releases | The desk: claim and bill. **The person who treated: everything about health, one by one** | |
+| Does the patient have to say yes | **Yes, for each question, after reading the paper.** The law may allow it without, see below | Without a yes: possible by the rules, but only after a lawyer says so |
+| The patient says no | Health papers stay, and an open page closes at once | |
+| Very private words | HIV, the mind, abuse and the like need an extra tick of the doctor | |
+| The page for the medical aid | One claim, one named person, 7, 14 or 30 days. **Link by email, code by phone.** Half an hour, then the code again | An account for each medical aid: later, with an agreement |
+| Wrong codes | After 5 the page closes for good | |
+| Who looked | Every opening, every paper and every wrong code. Desk and patient see it, nobody can change it | |
+| Questions back | On the same page, answered by the desk | |
+| The letter that asks again | **Only sentences that this claim proves**, with its days and numbers. Everything else is listed with the reason why not | An AI writes it: it can say things that are not true |
+| Who signs | A person who works with claims, after reading exactly this text | |
+| Money won back | Two numbers: what they said, and what somebody has seen in the account | One number: it would look better than it is |
+| Second no | A letter to the council of the country, once | |
+| While a letter is on its way | Nobody asks the patient for the rest | |
+| Switch | `proof-pack` | |
+
+## Part 3 in short
+**Desk:** what is asked, until when, what is missing, give by hand or by the page, letters, results. **Person who treated:** release or say why not. **Patient, website and app:** read, yes, no, stop, who looked. **Medical aid:** the page `/scheme`.
+**New page "Papers and letters":** what waits, given in time by week, letters won by medical aid and by reason, more money, questions.
+
+**Database, only added:** `claim_asks`, `claim_papers`, `claim_appeals`, `claim_doors`, `claim_door_links` (no name in it), `claim_looks` (nobody can change a line), `claim_questions`. **API v1, added:** `proof` and `decide` in `/me/money`, and `/me/money/{link}/{bill}/papers`. **Demo:** `demo:centre <phone> <name> --claims=<phone> --link --answers --money=<phone of a patient> --proof`
+
+**Found by our tests and by looking, and repaired:** the message to the patient was sent after the centre was closed in the program, and failed. The letter said "looked at the codes again", and that was not proven. Now it says only on which day they were confirmed.
+
+**Limits:** no photo or scan can be added, for example a letter of another doctor. No picture of an X-ray. Only one question at a time for each claim. The program does not send the email with the link: the desk copies it. Somebody can take a photo of the screen. The words of a paper are not checked by the program beyond a list. Not in the care app.
+
+**Not proven:** no medical aid, no desk and no patient has used it. No letter was sent.
+
+## The law and the rules, for part 3
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| The medical aid has 30 days to say what is wrong and why. Then 60 days to correct it. If it is late, it has to prove its view | [Medical Schemes Act, regulation 6](https://www.acts.co.za/medical-/r1262_6__manner_of_payment_of_benefits.php), [HPCSA](https://www.hpcsa-blogs.co.za/?p=2770) | A sentence in the letter, only when the days fit, and never ticked in advance. **Regulation 6 is about claims that are wrong. The appeal board has not used it when a claim was not called wrong** ([FAnews](https://www.fanews.co.za/article/healthcare/6/medical-schemes/1078/appeal-board-ruling-clarifies-application-of-section-59-2-of-the-medical-schemes-act/21540)). **To ask: when may we write it?** |
+| A medical aid may see records about treatment, within other laws. What it sees is confidential | [Regulation 15J](https://www.acts.co.za/medical/r1262_15j__general_provisions.php) | We give the smallest paper |
+| The council of doctors said in 2019 that this needs no consent of the patient first | [Mondaq about the HPCSA guide](https://www.mondaq.com/Article/823744) | **We ask all the same.** To ask: what must a doctor do when the patient says no? |
+| Only as much as needed, and better with consent | [Medical Protection Society](https://www.medicalprotection.org/southafrica/hub/record-keeping/sa-confidentiality-general-principles) | The same |
+| New rules since March 2026 for medical aids about health information: a duty to keep it secret, and safe keeping | [Government Gazette 54268](https://www.gov.za/sites/default/files/gcis_document/202603/54268gon7198.pdf) | The page says so to the reader |
+| First ask the medical aid, then the Council for Medical Schemes. The medical aid has 30 days there | [Bonitas about the steps](https://www.bonitas.co.za/?p=1178) | Two steps in this order. **To ask: may the centre complain, or only the member?** |
+
+## Leaders, part 3
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Waystar](https://www.waystar.com/powerful-ai-examining-results-of-waystar-altitudecreate-in-rcm/), United States | AI writes appeal letters, many at once. It says: 100 packs in 2 hours instead of 38 | **Far ahead: many letters at once, sends by itself, real results** |
+| [Undeny](https://www.capterra.co.za/software/1110434/Undeny) | AI drafts letters for each payer and follows the money | **Ahead: knows the payers.** No rating by users stands on that page yet |
+| Discovery and other medical aids, South Africa | Own forms for a [dispute](https://discovery.co.za/wcm/discoverycoza/assets/medical-aid/application-forms/2025/disputes-investigation-form.pdf) | The way today: each one has its own form |
+
+**Our score, own judgement, minimum 9:** only what was asked for 9, two people say yes before health papers leave 9, the patient sees who looked 9, the letter says only what is proven 9, look 9. **Below our minimum:** scans and pictures **0**, many letters at once **0**, used by a medical aid **0**.
+
+## What we need from others, for part 3
+**One medical aid:** a person who tries the page with made-up claims. **A lawyer for health law:** the three questions above. **A person who works with claims, one hour:** five real letters with the names covered. **The owner:** nothing.

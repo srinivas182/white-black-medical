@@ -27,7 +27,7 @@ const files = {
     online: [`${web}/pages/me/Online.tsx`, `${web}/kit/CallStage.tsx`, `${web}/kit/RoomChat.tsx`, `${web}/kit/interpreter.tsx`, `${app}/online.tsx`],
     treatment: [`${web}/pages/me/Treatment.tsx`, `${web}/pages/me/Results.tsx`, `${web}/pages/me/Result.tsx`, `${web}/kit/plain.tsx`, `${app}/results.tsx`, `${web}/kit/special.tsx`, `${app}/treatment.tsx`, `${web}/pages/me/HomeCare.tsx`, `${app}/home-care.tsx`, 'apps/patient/waiting.ts', 'packages/domain/src/home-care.ts', `${web}/pages/me/Care.tsx`, `${app}/next.tsx`, `${web}/kit/Health.tsx`],
     packages: [`${web}/pages/me/Packages.tsx`, `${web}/kit/packages.tsx`, `${app}/packages.tsx`],
-    money: [`${web}/pages/me/Money.tsx`, `${web}/pages/me/Bill.tsx`, `${web}/kit/ownMoney.tsx`, `${app}/money.tsx`, `${app}/bill.tsx`, 'apps/patient/cost.tsx', 'packages/domain/src/patient-money.ts'],
+    money: [`${web}/kit/proof.tsx`, 'packages/domain/src/proof.ts', `${web}/pages/me/Money.tsx`, `${web}/pages/me/Bill.tsx`, `${web}/kit/ownMoney.tsx`, `${app}/money.tsx`, `${app}/bill.tsx`, 'apps/patient/cost.tsx', 'packages/domain/src/patient-money.ts'],
     emergency: [`${web}/pages/me/Emergency.tsx`, `${app}/emergency.tsx`],
     help: [`${web}/pages/MyHelp.tsx`, `${web}/kit/help.tsx`, `${web}/kit/AskMe.tsx`, `${app}/help.tsx`, `${mobile}/help.tsx`],
 };
@@ -37,6 +37,7 @@ const lists = {
     treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
     share: { 'exchange.ts': ['kindWords', 'whatWords'], 'employers.ts': ['kindWords'] },
+    money: { 'proof.ts': ['paperKinds'] },
     emergency: { 'trips.ts': ['cardPoints'] },
     packages: { 'package.ts': ['packageStates'] },
 };

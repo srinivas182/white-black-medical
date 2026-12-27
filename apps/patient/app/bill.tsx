@@ -1,6 +1,7 @@
 import { ApiError, type Message } from '@bwm/api';
 import { newKey } from '@bwm/domain/bill';
 import { moneySteps, moneyStates } from '@bwm/domain/patient-money';
+import { doorState, lookWords, paperKinds, paperLines } from '@bwm/domain/proof';
 import { say, t } from '@bwm/domain/words';
 import { areas } from '@bwm/design';
 import { Button, Card, Field, Panel, Screen, T, dayText, useLoad, useSession } from '@bwm/mobile';
@@ -35,6 +36,7 @@ export default function Bill() {
         } finally { setWorking(false); }
     };
     const ask = () => attempt(async () => { key.current ||= newKey(); setData(await api.askBill(link, id, words.trim(), key.current)); key.current = ''; setWords(''); setOpen(false); setTold({ kind: 'done', title: t`Your question is at the desk`, text: t`The answer comes here, under the bill.` }); });
+    const papers = (ask: string, yes: boolean) => attempt(async () => { setData(await api.answerPapers(link, id, ask, yes)); setTold(yes ? { kind: 'done', title: t`Your yes is written down`, text: t`You can stop it here at any time.` } : { kind: 'done', title: t`Your no is written down`, text: t`The centre gives no papers about your health. If they were given already, the page is closed now.` }); });
     return (
         <Screen under={b ? `${b.who}, ${dayText(b.day)}, ${b.centre}` : t`My bills`} title={b ? t`Bill ${b.number}` : t`One moment`} busy={busy || working} again={again} message={told ?? message}>
             {b && s && <>
@@ -53,6 +55,16 @@ export default function Bill() {
                     <Line name={t`Whole bill`} amount={rands(b.total)} />
                     {b.payments.map((p) => <Line key={p.id} name={p.aid ? t`Paid by the medical aid` : t`Paid by you`} note={dayText(p.day)} amount={rands(p.amount)} />)}
                 </Card>
+                {b.proof && <Card title={t`Papers for your medical aid`} note={t`It asked for more about this claim. You decide.`}>
+                    {b.proof.asks.map((a) => <View key={a.id} style={{ gap: 10, borderRadius: 18, padding: 14, borderWidth: 1.5, borderColor: '#dfe3ee' }}>
+                        {a.papers.map((x) => <View key={x.kind}><T look="strong">{say(paperKinds[x.kind].title)}</T>{paperLines(x.kind, x.body).map((l, i) => <T key={i}>{l}</T>)}</View>)}
+                        <T look="strong">{a.agreed === 'yes' ? (a.given ? t`You said yes. Given on ${dayText(a.given)}.` : t`You said yes. The centre can give them now.`) : a.agreed === 'no' ? t`You said no. These papers stay at the centre.` : t`May the centre give these papers to your medical aid?`}</T>
+                        {a.agreed === null && <T look="mute">{t`Without them it may pay less. Then the centre asks you for the rest.`}</T>}
+                        {a.agreed !== 'yes' && !a.given && <Button label={t`Yes, they may`} busy={working} onPress={() => void papers(a.id, true)} />}
+                        {a.agreed !== 'no' && <Button quiet label={a.agreed === 'yes' ? t`Stop it` : t`No`} busy={working} onPress={() => void papers(a.id, false)} />}
+                    </View>)}
+                    {b.proof.doors.map((d) => <View key={d.id} style={{ borderRadius: 18, padding: 14, backgroundColor: areas.control.tint }}><T look="strong">{`${d.who}, ${d.company}`}</T><T>{doorState(d)}</T>{d.looks.length ? d.looks.slice(0, 20).map((l) => <T key={l.id} look="mute">{`${lookWords(l.what)}, ${dayText(l.at.slice(0, 10))}, ${l.at.slice(11)}`}</T>) : <T look="mute">{t`Nobody has looked yet.`}</T>}</View>)}
+                </Card>}
                 <Card title={t`Something is not clear?`} note={t`The desk answers questions about money.`}>
                     {b.talk.map((l) => <View key={l.id} accessible style={{ alignSelf: l.mine ? 'flex-end' : 'flex-start', maxWidth: '92%', borderRadius: 18, padding: 12, backgroundColor: l.mine ? '#e7ebff' : '#fff', borderWidth: 1.5, borderColor: '#dfe3ee' }}><T>{l.words}</T><T look="mute">{`${l.name}, ${dayText(l.at.slice(0, 10))}`}</T></View>)}
                     {open ? <><Field label={t`Your question`} value={words} onChangeText={setWords} maxLength={500} multiline /><Button icon={Send} label={t`Send my question`} busy={working} onPress={() => void ask()} /><Button quiet label={t`Back`} onPress={() => setOpen(false)} /></> : <Button quiet icon={MessageCircleQuestion} label={t`Ask about this bill`} onPress={() => setOpen(true)} />}

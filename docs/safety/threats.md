@@ -777,3 +777,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 739 | One mistake is repeated by all doctors | Own choices are shown only to the same doctor. An example has a name and can be taken out | Built, tested |
 | 740 | The numbers are used to press doctors | Names only for the owner, no ranking, few cases are no percentage | Built, tested. **What an owner does with it is not ours** |
 | 741 | An old list says that a code is valid | Days are read from the list, and each choice of before is checked again | Built, tested. **The centre has to load new lists** |
+| 742 | A medical aid gets more than it asked for | Only chosen kinds. The person who treated releases each one, and sees the question beside it | Built, tested. **A person can choose too much** |
+| 743 | Health papers leave without the patient | No way out before a yes to exactly these papers. A new text needs a new yes | Built, tested |
+| 744 | The link gets into wrong hands | It opens nothing without the code, and the code is told by phone. 5 wrong codes close it | Built, tested. **The desk can put both into one email** |
+| 745 | The page shows other claims or files | Copies only, listed by number. The door is asked again with each click | Built, tested |
+| 746 | Access stays open too long | A day at the end, half an hour for each opening, stop by desk, patient, switch or closed centre | Built, tested |
+| 747 | Somebody looked, and nobody knows | A line for each opening, paper and wrong code. The database lets nobody change it | Built, tested |
+| 748 | A reader takes photos or prints | The page says that it is secret, and whose name stands there | **Cannot be prevented** |
+| 749 | A letter says something untrue | Sentences only with facts of this claim. Signed is what was read | Built, tested. **Own words are not checked for truth** |
+| 750 | Something very private stands in a letter, a report or an answer | Known words are stopped. In a report the doctor can say that they are needed | Built, tested. **A list can miss a word** |
+| 751 | Money is counted that never came | Two numbers: promised, and seen in the account | Built, tested |
+| 752 | A patient says yes because of fear to pay | The page says that a no is allowed, and what can follow | Built. **Open for a lawyer: is this yes free?** |
+| 753 | Without a yes the centre breaks a duty to the medical aid | Written down, nothing goes out by itself | **Open: a lawyer has to say what then** |

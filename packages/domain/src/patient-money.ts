@@ -1,4 +1,5 @@
 import data from '../patient-money.json' with { type: 'json' };
+import type { MyProof } from './proof';
 import { t } from './words';
 
 type Area = 'centres' | 'day' | 'money' | 'support' | 'control' | 'setup' | 'store';
@@ -39,16 +40,17 @@ export function costWords(c: Cost, money: (cents: number) => string, day: (iso: 
 
 export interface MyBillRow {
     link: string; id: string; who: string; centre: string; number: number; day: string; total: number; /** To pay now by the patient. */ due: number; state: MoneyState; /** Paid by the medical aid. */ aid: number; /** There is a claim. */ byAid: boolean; scheme: string | null; sent: string | null;
-    part: { amount: number; why: string; words: string | null } | null; online: boolean; /** A question waits for the desk. */ asked: boolean; answered: boolean;
+    part: { amount: number; why: string; words: string | null } | null; online: boolean; /** A question waits for the desk. */ asked: boolean; answered: boolean; /** Papers for the medical aid wait for a yes or no. */ decide?: boolean;
 }
 export interface MyBill extends MyBillRow {
-    phone: string | null; lines: { name: string; quantity: number; amount: number }[]; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[];
+    phone: string | null; lines: { name: string; quantity: number; amount: number }[]; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[]; /** Papers for the medical aid. Null: nobody asked. */ proof?: MyProof | null;
 }
 export interface BillLine { id: number; mine: boolean; words: string; name: string; at: string }
 export interface MyBills { rows: MyBillRow[] }
 
 /** One line on top of the bills: what to do now. */
-export function moneyHead(rows: Pick<MyBillRow, 'due' | 'state'>[], money: (cents: number) => string): { title: string; note: string } {
+export function moneyHead(rows: Pick<MyBillRow, 'due' | 'state' | 'decide'>[], money: (cents: number) => string): { title: string; note: string } {
+    if (rows.some((r) => r.decide)) return { title: t`Read and decide`, note: t`Your medical aid asks for papers. Open the bill that is marked.` };
     const open = rows.filter((r) => r.due > 0);
     const sum = open.reduce((a, r) => a + r.due, 0);
     if (sum > 0) return { title: t`${money(sum)} to pay`, note: open.length === 1 ? t`One bill waits for you.` : t`${open.length} bills wait for you.` };

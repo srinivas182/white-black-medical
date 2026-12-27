@@ -15,7 +15,7 @@ function Row({ r }: { r: MyBillRow }) {
     return (
         <li data-area={s.area}><button type="button" onClick={() => router.visit(`/me/money/${r.link}/${r.id}`)} className="flex w-full flex-wrap items-start gap-4 rounded-3xl bg-k-tint p-4 text-left">
             <IconBox icon={r.due > 0 ? HandCoins : s.step === 3 ? CircleCheck : Hourglass} area={s.area} />
-            <span className="min-w-40 flex-1"><b className="block font-head text-xl break-words">{r.centre}</b><span className="block text-mute">{r.who}, {day(r.day)}, {t`bill ${r.number}`}</span><span className="mt-2 flex flex-wrap gap-2"><MoneyPill state={r.state} />{r.answered && <Pill area="support">{t`Answer`}</Pill>}{r.asked && <Pill area="day">{t`Asked`}</Pill>}</span></span>
+            <span className="min-w-40 flex-1"><b className="block font-head text-xl break-words">{r.centre}</b><span className="block text-mute">{r.who}, {day(r.day)}, {t`bill ${r.number}`}</span><span className="mt-2 flex flex-wrap gap-2"><MoneyPill state={r.state} />{r.decide && <Pill area="control">{t`Read and decide`}</Pill>}{r.answered && <Pill area="support">{t`Answer`}</Pill>}{r.asked && <Pill area="day">{t`Asked`}</Pill>}</span></span>
             <span className="text-right"><b className="num block text-2xl">{money(r.due > 0 ? r.due : r.total)}</b><span className="text-mute">{r.due > 0 ? (r.due < r.total ? t`of ${money(r.total)}` : t`to pay`) : t`whole bill`}</span></span>
         </button></li>
     );
