@@ -1,4 +1,5 @@
 import book from '../quality.json';
+import type { ChecksShort, Mark } from './checks';
 
 export type CauseKey = keyof typeof book.causes;
 export const causes = book.causes as Record<CauseKey, string>;
@@ -10,7 +11,7 @@ export const startLists = book.start;
 export const infectionStart = { least: book.infection.leastDefault, days: book.infection.daysDefault };
 export const lineMost = book.lineMost;
 
-export interface QualityTask { id: string; title: string; who: string; mine: boolean; due: string; late: boolean; from: string; about: 'incident' | 'infection' | 'round' | ''; incident: string | null; done: { by: string; note: string } | null; /** A month has gone: did it help? */ ask: boolean; helped: boolean | null }
+export interface QualityTask { id: string; title: string; who: string; mine: boolean; due: string; late: boolean; from: string; about: 'incident' | 'infection' | 'round' | 'risk' | ''; incident: string | null; done: { by: string; note: string } | null; /** A month has gone: did it help? */ ask: boolean; helped: boolean | null; /** A photo is asked for. */ photo: boolean; /** wait: somebody else has to look at it. */ look: '' | 'wait' | 'fine' | 'back'; mayLook: boolean; marks: Mark[]; lines: string[] }
 export interface TeamLesson { id: string; title: string; words: string; at: string; read: boolean; /** Only for the lead, and only how many. */ readers: number | null }
 export interface CheckListLine { id: string; name: string; kind: 'ticks' | 'hands'; every: number; active: boolean; last: string | null; place: string; percent: number | null; next: string; late: boolean }
 export interface CheckListFull { id: string; name: string; kind: 'ticks' | 'hands'; lines: { key: string; text: string }[]; every: number; active: boolean }
@@ -18,8 +19,9 @@ export interface Colleague { id: string; name: string }
 export interface QualityBoard {
     today: string; lead: boolean; looks: boolean; infections: boolean; tasks: QualityTask[]; lessons: TeamLesson[]; team: Colleague[]; people: number; lists: CheckListLine[];
     numbers: { mine: number; late: number; unread: number; rounds: number; alarms: number }; months: { labels: string[]; fine: number[] } | null; fails: { name: string; value: number; note: string }[]; causes: { name: string; value: number }[];
+    /** Null: the centre does not have checks and policies. */ checks: ChecksShort | null;
 }
-export interface RoundLine { id: string; place: string; at: string; by: string; good: number; seen: number; words: string; missing: string[] }
+export interface RoundLine { id: string; place: string; at: string; by: string; good: number; seen: number; words: string; missing: string[]; marks: Mark[]; no: { key: string; text: string }[] }
 export interface InfectionKindLine { id: string; name: string; least: number; days: number; report: number; active: boolean; now: number; usual: number; more: boolean }
 export interface InfectionRow {
     id: string; kind: string; who: 'patient' | 'staff' | 'visitor'; name: string; patient: string | null; began: string; sure: boolean; from: 'here' | 'outside' | 'unknown'; place: string; apart: boolean; words: string;

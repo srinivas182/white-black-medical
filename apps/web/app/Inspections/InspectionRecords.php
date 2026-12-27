@@ -6,6 +6,8 @@ namespace App\Inspections;
 
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Checks\PolicyReport;
+use App\Checks\Risk;
 use App\Country\Country;
 use App\LabQuality\LabFix;
 use App\LabQuality\LabMethod;
@@ -16,6 +18,7 @@ use App\Quality\CheckList;
 use App\Quality\CheckRound;
 use App\Quality\Infection;
 use App\Quality\InfectionKind;
+use App\Quality\QualityTask;
 use App\Safety\Incident;
 use App\Safety\IncidentStep;
 use App\Safety\PaperDesk;
@@ -55,6 +58,9 @@ final readonly class InspectionRecords
             'incidents' => [['Number', 'Day', 'What kind', 'Level, 1 is the worst', 'State', 'Steps done'], $this->incidents($i, $most)],
             'infections' => [['Kind', 'Began', 'Certain', 'Reported', 'Number of the report', 'Over'], $this->infections($i, $most, $day)],
             'rounds' => [['Day', 'List', 'Place', 'Good', 'By'], $this->rounds($from, $to, $most, $day, $name)],
+            'repairs' => [['Day', 'What', 'Until', 'Done', 'Looked at by'], QualityTask::query()->where(fn ($q) => $q->whereNotNull('round_id')->orWhereNotNull('risk_id'))->where('created_at', '>=', $from)->where('created_at', '<', $to)->orderByDesc('created_at')->orderByDesc('id')->limit($most)->get()->map(fn (QualityTask $t): array => [$day($t->created_at), $t->title, $t->due_on, $t->done_at === null ? 'Not yet' : $day($t->done_at), $name($t->looked_by)])->all()],
+            'policies' => [['Policy', 'Version', 'Counts until', 'Read by'], array_map(fn (array $r): array => [$r['name'], $r['number'] === null ? 'Not approved' : (string) $r['number'], (string) $r['until'], $r['number'] === null ? '' : count(array_intersect($r['must'], $r['has'])).' of '.count($r['must'])], app(PolicyReport::class)->rows($centre))],
+            'risks' => [['Number', 'What can go wrong', 'How high, 1 to 9', 'First', 'State', 'Look again'], Risk::query()->orderBy('number')->limit($most)->get()->map(fn (Risk $r): array => [(string) $r->number, $r->title, (string) ($r->likely * $r->bad), (string) $r->first, $r->state === 'open' ? 'Watched' : 'Over', $r->state === 'open' ? $r->look_on : ''])->all()],
             'lab' => [['What', 'Name', 'State', 'Day'], $this->lab($from, $to, $most, $day)],
             default => [['Who', 'Training', 'Day', 'Counts until'], Learned::query()->with('training')->where('gone', false)->orderByDesc('day')->orderBy('id')->limit($most)->get()->map(fn (Learned $l): array => [$name($l->staff_member_id), $l->training->title, $l->day, (string) $l->ends_on])->all()],
         };

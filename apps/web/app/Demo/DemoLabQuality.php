@@ -54,11 +54,14 @@ final readonly class DemoLabQuality
         for ($d = 55; $d >= 1; $d--) {
             $day = Carbon::now($zone)->subDays($d)->startOfDay();
 
-            if ($day->isSunday()) {
+            // The days with a story are always there, also when one falls on a weekend.
+            $story = in_array($d, [22, 16, 9, 3], true);
+
+            if ($day->isSunday() && ! $story) {
                 continue;
             }
 
-            foreach (range(1, $day->isSaturday() ? 2 : 5) as $i) {
+            foreach (range(1, $day->isWeekend() && ! $story ? 2 : 5) as $i) {
                 $name = ['Sugar', 'Kidney and salts', 'Blood count', 'Sugar', 'Kidney and salts'][($d + $i) % 5];
                 $test = $tests[$name];
                 $hour = [8, 9, 10, 11, 14][$i - 1];

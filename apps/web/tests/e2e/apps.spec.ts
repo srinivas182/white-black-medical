@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { usable } from './checks';
-import { appCode, codeOf, freeNow, number, paper } from './people';
+import { appCode, boxes, codeOf, freeNow, number, paper } from './people';
 
 /** Inside the apps the page itself scrolls in a box, so a tall screen shows all of it. */
 async function shot(page: Page, name: string) {
@@ -1874,4 +1874,57 @@ test('both apps: a patient asks for the next one, and the doctor asks to come fi
     await press(home, 'My prescriptions');
     await expect(home.getByText('Please come first')).toBeVisible();
     await home.close();
+});
+
+test('care app: a nurse walks without internet, and it is sent later', async ({ page, context }) => {
+    test.setTimeout(150_000);
+    const [owner, lead] = [number(), number()];
+    const centre = `App walks ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--quality=${lead}`, '--checks']);
+    await page.goto('http://localhost:8092');
+    await signIn(page, lead);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, /^Walks and policies/);
+    await expect(page.getByRole('button', { name: /Way out and store room/ })).toBeVisible();
+    await shot(page, 'care-walks');
+
+    // The line ends at the stairs to the cellar.
+    await context.setOffline(true);
+    await page.getByRole('button', { name: /Way out and store room/ }).click();
+    await page.getByLabel('Room or place').fill('Cellar');
+    const yes = page.getByRole('radio', { name: 'Yes' }).or(page.getByRole('button', { name: /Yes$/ }));
+    await expect(yes).toHaveCount(6);
+    for (const i of [0, 1, 2, 4]) await yes.nth(i).click();
+    await page.getByRole('radio', { name: 'No', exact: true }).or(page.getByRole('button', { name: /No$/ })).nth(3).click();
+    await page.getByLabel('What is wrong? No names').fill('Boxes stand in water');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), press(page, /^Take a photo/)]);
+    await chooser.setFiles(boxes(test.info().outputPath('boxes.jpg')));
+    await expect(page.getByLabel(/^Your photo: /)).toBeVisible();
+    await press(page, 'Save the walk');
+    await expect(page.getByText(/^1 point waits for an answer: /)).toBeVisible();
+    await yes.nth(5).click();
+    await press(page, 'Save the walk');
+    await expect(page.getByText('Look at the photos once more, and say so.')).toBeVisible();
+    await page.getByRole('radio', { name: 'Yes, I looked' }).or(page.getByRole('button', { name: /Yes, I looked/ })).click();
+    await shot(page, 'care-walk');
+    await press(page, 'Save the walk');
+    await expect(page.getByText('1 walk waits to be sent')).toBeVisible();
+    await expect(page.getByText(/^No internet. You can still walk/)).toBeVisible();
+    await shot(page, 'care-walk-offline');
+    // Nobody who copies the store of the phone can read it.
+    expect(await page.evaluate(() => localStorage.getItem('bwm-walks') ?? '')).not.toContain('water');
+    await context.setOffline(false);
+    await expect(page.getByText('The walk is saved')).toBeVisible({ timeout: 40_000 });
+    await expect(page.getByText('1 walk waits to be sent')).toHaveCount(0);
+
+    // A policy, read on the phone
+    await press(page, 'Example: when somebody is hurt by a needle');
+    await expect(page.getByText(/^Wash it at once/)).toBeVisible();
+    await shot(page, 'care-policy');
+    await page.getByRole('radio', { name: 'Yes' }).or(page.getByRole('button', { name: /Yes$/ })).click();
+    await press(page, 'I have read it');
+    await expect(page.getByRole('button', { name: 'Example: when somebody is hurt by a needle' })).toHaveCount(0);
 });

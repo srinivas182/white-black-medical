@@ -7,6 +7,10 @@ namespace App\Quality;
 use App\Access\Ability;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Checks\ChecksReport;
+use App\Checks\Marks;
+use App\Checks\PolicyReport;
+use App\Checks\TaskLine;
 use App\Country\Country;
 use App\Patients\Patient;
 use App\Safety\Incident;
@@ -30,7 +34,7 @@ final readonly class QualityReport
             $count += InfectionAlarm::query()->whereNull('over_at')->count() + QualityTask::query()->where('for_id', '<>', $me->id)->whereNull('done_at')->where('due_on', '<', $today)->count();
         }
 
-        return $count + ($me->may(Ability::SeeInfections) ? $this->toReport()->count() : 0);
+        return $count + app(ChecksReport::class)->waiting($centre, $me) + ($me->may(Ability::SeeInfections) ? $this->toReport()->count() : 0);
     }
 
     /** @return array<string, mixed> */
@@ -42,7 +46,7 @@ final readonly class QualityReport
         $lead = $me->may(Ability::HandleSafety);
         $looks = $me->may(Ability::LookAround);
         $names = $this->names();
-        $tasks = QualityTask::query()->where(fn ($q) => $q->whereNull('done_at')->orWhere(fn ($q) => $q->whereNull('helped')->where('ask_on', '<=', $day)))->when(! $lead, fn ($q) => $q->where('for_id', $me->id)->whereNull('done_at'))->orderBy('due_on')->orderBy('id')->limit(100)->get();
+        $tasks = QualityTask::query()->where(fn ($q) => $q->whereNull('done_at')->orWhere(fn ($q) => $q->whereNull('helped')->where('ask_on', '<=', $day))->orWhere('look', 'wait'))->when(! $lead, fn ($q) => $q->where('for_id', $me->id)->whereNull('done_at'))->orderBy('due_on')->orderBy('id')->limit(100)->get();
         $unread = $this->unread($me)->pluck('id')->all();
         $lessons = Lesson::query()->whereNull('gone_at')->where('created_at', '>', now()->subYear())->latest()->orderByDesc('id')->limit(20)->get();
         $readers = $lead ? LessonRead::query()->whereIn('lesson_id', $lessons->modelKeys())->toBase()->selectRaw('lesson_id, count(*) as n')->groupBy('lesson_id')->pluck('n', 'lesson_id') : collect();
@@ -50,7 +54,7 @@ final readonly class QualityReport
 
         return [
             'today' => $day, 'lead' => $lead, 'looks' => $looks, 'infections' => $lead || $me->may(Ability::SeeInfections),
-            'tasks' => array_values($tasks->map(fn (QualityTask $t): array => $this->task($t, $names, $day, $me))->all()),
+            'tasks' => $this->tasks($tasks, $names, $day, $me), 'checks' => app(ChecksReport::class)->short($centre, $me),
             'lessons' => array_values($lessons->map(fn (Lesson $l): array => ['id' => $l->id, 'title' => $l->title, 'words' => $l->words, 'at' => $this->day($l->created_at, $country), 'read' => ! in_array($l->id, $unread, true), 'readers' => $lead ? (int) ($readers[$l->id] ?? 0) : null])->all()),
             'team' => $lead ? $this->team() : [], 'people' => $lead ? count($this->team()) : 0,
             'lists' => $lists,
@@ -69,11 +73,14 @@ final readonly class QualityReport
     {
         $country = Country::of($centre->country);
         $names = $this->names();
+        $rounds = CheckRound::query()->where('list_id', $list->id)->latest()->orderByDesc('id')->limit(12)->get();
+        $marks = app(ChecksReport::class)->marksOf('round_id', $rounds->modelKeys());
 
         return [
-            'list' => ['id' => $list->id, 'name' => $list->name, 'kind' => $list->kind, 'lines' => $list->lines, 'every' => $list->every, 'active' => $list->active],
+            'photos' => app(Marks::class)->on($centre), 'list' => ['id' => $list->id, 'name' => $list->name, 'kind' => $list->kind, 'lines' => $list->lines, 'every' => $list->every, 'active' => $list->active],
             'places' => array_values(CheckRound::query()->where('list_id', $list->id)->where('created_at', '>', now()->subDays(180))->toBase()->distinct()->orderBy('place')->limit(12)->pluck('place')->all()),
-            'rounds' => array_values(CheckRound::query()->where('list_id', $list->id)->latest()->orderByDesc('id')->limit(12)->get()->map(fn (CheckRound $r): array => [
+            'rounds' => array_values($rounds->map(fn (CheckRound $r): array => [
+                'marks' => $marks->get($r->id, []), 'no' => array_values(array_map(fn (array $a): array => ['key' => $a['key'], 'text' => $a['text']], array_filter($r->answers, fn (array $a): bool => ($a['answer'] ?? '') === 'no'))),
                 'id' => $r->id, 'place' => $r->place, 'at' => $this->day($r->created_at, $country), 'by' => $names[$r->done_by] ?? '', 'good' => $r->good, 'seen' => $r->seen, 'words' => $r->words ?? '',
                 'missing' => array_values(array_map(fn (array $a): string => $a['text'].(isset($a['seen'], $a['good']) ? ": {$a['good']} of {$a['seen']}" : ''), array_filter($r->answers, fn (array $a): bool => ($a['answer'] ?? '') === 'no' || ($a['good'] ?? 0) < ($a['seen'] ?? 0)))),
             ])->all()),
@@ -131,7 +138,7 @@ final readonly class QualityReport
 
         return [
             'causes' => $incident->causes, 'team' => $this->team(),
-            'tasks' => array_values(QualityTask::query()->where('incident_id', $incident->id)->orderBy('due_on')->get()->map(fn (QualityTask $t): array => $this->task($t, $names, $day, $me))->all()),
+            'tasks' => $this->tasks(QualityTask::query()->where('incident_id', $incident->id)->orderBy('due_on')->orderBy('id')->get(), $names, $day, $me),
             'before' => ['kind' => $same->count(), 'same' => array_values($same->filter(fn (Incident $i): bool => array_intersect($i->causes, $incident->causes) !== [])->take(6)->map(fn (Incident $i): array => ['id' => $i->id, 'number' => $i->number, 'day' => $i->day, 'open' => $i->stage !== 'closed'])->all())],
             'lesson' => $lesson === null ? null : ['id' => $lesson->id, 'title' => $lesson->title],
         ];
@@ -207,6 +214,25 @@ final readonly class QualityReport
     }
 
     /**
+     * @param  Collection<int, QualityTask>  $tasks
+     * @param  Collection<string, string>  $names
+     * @return list<array<string, mixed>>
+     */
+    private function tasks(Collection $tasks, Collection $names, string $today, StaffMember $me): array
+    {
+        $ids = array_values($tasks->map(fn (QualityTask $t): string => $t->id)->all());
+        $marks = app(ChecksReport::class)->marksOf('task_id', $ids);
+        $lines = TaskLine::query()->whereIn('task_id', $ids)->orderBy('id')->get()->toBase()->groupBy('task_id');
+        $judges = $me->may(Ability::HandleSafety);
+        $alone = $judges && PolicyReport::alone($me);
+
+        return array_values($tasks->map(fn (QualityTask $t): array => [
+            ...$this->task($t, $names, $today, $me), 'photo' => $t->want_photo, 'look' => $t->look, 'mayLook' => $judges && $t->look === 'wait' && ($alone || $t->done_by !== $me->id), 'marks' => $marks->get($t->id, []),
+            'lines' => array_values(($lines->get($t->id) ?? collect())->map(fn (TaskLine $l): string => "{$l->words} ({$names->get($l->by_id)})")->all()),
+        ])->all());
+    }
+
+    /**
      * @param  Collection<string, string>  $names
      * @return array<string, mixed>
      */
@@ -214,9 +240,9 @@ final readonly class QualityReport
     {
         return [
             'id' => $t->id, 'title' => $t->title, 'who' => $names[$t->for_id] ?? '', 'mine' => $t->for_id === $me->id, 'due' => $t->due_on, 'late' => $t->done_at === null && $t->due_on < $today, 'from' => $names[$t->made_by] ?? '', 'about' => match (true) {
-                $t->incident_id !== null => 'incident', $t->alarm_id !== null => 'infection', $t->round_id !== null => 'round', default => ''
+                $t->incident_id !== null => 'incident', $t->alarm_id !== null => 'infection', $t->round_id !== null => 'round', $t->risk_id !== null => 'risk', default => ''
             },
-            'incident' => $me->may(Ability::HandleSafety) ? $t->incident_id : null, 'done' => $t->done_at === null ? null : ['by' => $names[$t->done_by] ?? '', 'note' => (string) $t->note], 'ask' => $t->done_at !== null && $t->helped === null && $t->ask_on !== null && $t->ask_on <= $today, 'helped' => $t->helped,
+            'incident' => $me->may(Ability::HandleSafety) ? $t->incident_id : null, 'done' => $t->done_at === null ? null : ['by' => $names[$t->done_by] ?? '', 'note' => (string) $t->note], 'ask' => $t->done_at !== null && $t->look !== 'wait' && $t->helped === null && $t->ask_on !== null && $t->ask_on <= $today, 'helped' => $t->helped,
         ];
     }
 

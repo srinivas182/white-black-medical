@@ -3,6 +3,7 @@
  * Add a line here when a screen needs a new icon.
  */
 export type { LucideIcon } from 'lucide-react-native';
+export { default as BookOpen } from 'lucide-react-native/icons/book-open';
 export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-right';
 export { default as Languages } from 'lucide-react-native/icons/languages';
 export { default as Baby } from 'lucide-react-native/icons/baby';

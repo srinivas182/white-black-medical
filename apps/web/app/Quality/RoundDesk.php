@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Quality;
 
 use App\Centres\StaffMember;
+use App\Checks\Marks;
+use App\Checks\Names;
 use App\Refusal;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** Lists of a centre, and rounds with them. */
 final readonly class RoundDesk
 {
-    public function __construct(private QualityRules $rules) {}
+    private const int KEPT_DAYS = 14;
+
+    public function __construct(private QualityRules $rules, private Marks $marks) {}
 
     /** @param  list<string>  $lines */
     public function list(?CheckList $old, string $name, string $kind, array $lines, int $every, bool $active): CheckList
@@ -33,8 +39,9 @@ final readonly class RoundDesk
     /**
      * @param  array<string, string>  $ticks  yes, no or none for each line
      * @param  array<string, array{seen: int, good: int}>  $counts
+     * @param  array<string, array{words: string, file: ?string}>  $points  Words and a photo for a line that is not fine
      */
-    public function round(CheckList $list, string $place, array $ticks, array $counts, string $words, string $key, StaffMember $me): CheckRound
+    public function round(CheckList $list, string $place, array $ticks, array $counts, string $words, string $key, StaffMember $me, array $points = [], ?Carbon $at = null): CheckRound
     {
         $first = CheckRound::query()->where('key', $key)->first();
 
@@ -66,6 +73,21 @@ final readonly class RoundDesk
 
         $seen === 0 && throw ValidationException::withMessages(['place' => 'Nothing was looked at. Then there is nothing to save.']);
 
-        return CheckRound::create(['list_id' => $list->id, 'place' => $place, 'answers' => $answers, 'words' => $words === '' ? null : $words, 'good' => $good, 'seen' => $seen, 'done_by' => $me->id, 'key' => $key]);
+        $points = array_intersect_key($points, array_flip(array_column(array_filter($answers, fn (array $a): bool => ($a['answer'] ?? '') === 'no'), 'key')));
+        $points === [] || Names::none(implode(' ', array_column($points, 'words')));
+        $photos = array_map(fn (array $p): ?string => $p['file'] === null ? null : $this->marks->draw($p['file']), $points);
+
+        // Walked without internet, sent later. A clock that is far off does not count.
+        $kept = $at !== null && $at->between(now()->subDays(self::KEPT_DAYS), now()->subMinutes(2));
+
+        return DB::transaction(function () use ($kept, $at, $list, $place, $answers, $words, $good, $seen, $me, $key, $points, $photos): CheckRound {
+            $round = CheckRound::create(['list_id' => $list->id, 'place' => $place, 'answers' => $answers, 'words' => $words === '' ? null : $words, 'good' => $good, 'seen' => $seen, 'done_by' => $me->id, 'key' => $key, 'created_at' => $kept ? $at : now(), 'sent_at' => $kept ? now() : null]);
+
+            foreach ($points as $line => $p) {
+                $this->marks->keep(['round_id' => $round->id, 'line' => (string) $line], $p['words'], $photos[$line], $me);
+            }
+
+            return $round;
+        });
     }
 }

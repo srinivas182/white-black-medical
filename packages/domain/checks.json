@@ -1,0 +1,15 @@
+{
+  "about": "Walks with photos, repairs that somebody else looks at, policies and risks. The numbers are our own choices. No line of any standard or inspection tool stands here: a centre writes or pastes its own.",
+  "photoMb": 12,
+  "photosMost": 12,
+  "policyMonths": 36,
+  "remindDays": 3,
+  "folderMonths": 6,
+  "folderDaysMost": 800,
+  "likely": ["Rarely", "Sometimes", "Often"],
+  "bad": ["A little", "Serious", "Very serious"],
+  "high": 6,
+  "middle": 3,
+  "again": { "30": "In a month", "90": "In 3 months", "180": "In half a year", "365": "In a year" },
+  "risks": { "open": "We watch it", "closed": "Over" }
+}

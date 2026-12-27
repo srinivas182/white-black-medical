@@ -31,11 +31,11 @@ test('a quality lead looks around, gives a task, tells the team and works on inf
     const lines = page.getByRole('group', { name: /./ }).filter({ has: page.getByRole('button', { name: 'Not here' }) });
     await expect(lines).toHaveCount(6);
     for (let i = 0; i < 5; i++) await lines.nth(i).getByRole('button', { name: i === 1 ? 'No' : 'Yes', exact: true }).click();
-    await press(page, 'Save the round');
+    await press(page, 'Save the walk');
     await expect(page.getByText('Say yes, no or not here.')).toBeVisible();
     await looksRight(page, 'quality-round');
     await lines.nth(5).getByRole('button', { name: 'Not here' }).click();
-    await press(page, 'Save the round');
+    await press(page, 'Save the walk');
     await expect(done(page)).toContainText('4 of 5 are fine');
     const round = page.getByTestId('round').first();
     await expect(round).toContainText('Room 4');
@@ -118,7 +118,7 @@ test('a lead makes a list of clean hands, and counts with the thumb', async ({ p
     await press(page, 'Before touching a patient: cleaned, one more');
     await expect(page.getByText('1 of 2 clean, 50%', { exact: false })).toBeVisible();
     await looksRight(page, 'quality-hands');
-    await press(page, 'Save the round');
+    await press(page, 'Save the walk');
     await expect(page.getByText('1 of 2 are fine')).toBeVisible();
     // Ready for the next place: everything at nothing again.
     await expect(page.getByRole('status', { name: 'Before touching a patient: moments' })).toHaveText('0');

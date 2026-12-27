@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Quality;
 
 use App\Centres\StaffMember;
+use App\Checks\Names;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Safety\Incident;
@@ -72,14 +73,6 @@ final readonly class LessonDesk
     private function noNames(string $text, ?Incident $incident): void
     {
         $patient = $incident?->patient_id === null ? null : Patient::query()->find($incident->patient_id);
-        $names = [...StaffMember::query()->pluck('name')->all(), ...($patient === null ? [] : [$patient->last_name, $patient->name()])];
-
-        foreach ($names as $name) {
-            $name = trim((string) preg_replace('/^(Dr|Prof|Sr|Sister|Mr|Mrs|Ms)\.? /i', '', (string) $name));
-
-            if (mb_strlen($name) > 2 && preg_match('/(?<!\pL)'.preg_quote($name, '/').'(?!\pL)/iu', $text) === 1) {
-                throw new Refusal("The name {$name} stands in it. Write it without names: what happened, not who.");
-            }
-        }
+        Names::none($text, $patient === null ? [] : [$patient->last_name, $patient->name()]);
     }
 }

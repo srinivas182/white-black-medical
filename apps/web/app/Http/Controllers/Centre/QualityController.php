@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Checks\ChecksRules;
+use App\Checks\Marks;
+use App\Checks\Risk;
 use App\Country\Country;
 use App\Patients\Patient;
 use App\Quality\CheckList;
@@ -19,8 +22,11 @@ use App\Quality\RoundDesk;
 use App\Quality\TaskDesk;
 use App\Safety\Incident;
 use App\Updates\Updates;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -67,14 +73,20 @@ final class QualityController extends CentreController
         return Inertia::render('centre/QualityRound', [...$this->frame($request), 'page' => $report->list(CheckList::query()->findOrFail($list), $this->centre($request)), 'lead' => $lead = $this->me($request)->may(Ability::HandleSafety), 'colleagues' => $lead ? $report->team() : []]);
     }
 
-    public function round(Request $request, string $list, RoundDesk $desk): RedirectResponse
+    public function round(Request $request, RoundDesk $desk): RedirectResponse|JsonResponse
     {
         $this->open($request, Ability::LookAround);
         $said = $request->validate([
-            'key' => ['required', 'uuid'], 'place' => ['required', 'string', 'max:60'], 'words' => ['nullable', 'string', 'max:1000'], 'ticks' => ['array', 'max:40'], 'ticks.*' => ['nullable', 'in:yes,no,none'],
-            'counts' => ['array', 'max:10'], 'counts.*.seen' => ['required', 'integer', 'between:0,200'], 'counts.*.good' => ['required', 'integer', 'between:0,200'],
-        ], ['place.*' => 'Say where you looked.', 'ticks.*' => 'Say yes, no or not here.', 'counts.*' => 'Count between 0 and 200.', 'words.*' => 'Use at most 1000 letters.']);
-        $made = $desk->round(CheckList::query()->findOrFail($list), $this->plain($said['place']), array_filter($said['ticks'] ?? [], is_string(...)), array_map(fn (array $c): array => ['seen' => (int) $c['seen'], 'good' => (int) $c['good']], $said['counts'] ?? []), trim($said['words'] ?? ''), $said['key'], $this->me($request));
+            'key' => ['required', 'uuid'], 'place' => ['required', 'string', 'max:60'], 'words' => ['nullable', 'string', 'max:1000'], 'ticks' => ['array', 'max:60'], 'ticks.*' => ['nullable', 'in:yes,no,none'],
+            'notes' => ['array', 'max:60'], 'notes.*' => ['nullable', 'string', 'max:200'], 'photos' => ['array', 'max:'.app(ChecksRules::class)->number('photosMost')], 'photos.*' => ['file', 'max:'.(1024 * app(ChecksRules::class)->number('photoMb'))], 'clear' => [$request->hasFile('photos') ? 'accepted' : 'nullable'],
+            'at' => ['nullable', 'date'], 'counts' => ['array', 'max:10'], 'counts.*.seen' => ['required', 'integer', 'between:0,200'], 'counts.*.good' => ['required', 'integer', 'between:0,200'],
+        ], ['place.*' => 'Say where you looked.', 'ticks.*' => 'Say yes, no or not here.', 'counts.*' => 'Count between 0 and 200.', 'words.*' => 'Use at most 1000 letters.', 'notes.*' => 'Use at most 200 letters.', 'photos.*' => 'This photo is too large. Take it again.', 'clear.*' => 'Look at each photo: no person, no name, no paper of a patient. Then tick this.']);
+        $list = $this->named($request, 'list');
+        $made = $desk->round(CheckList::query()->findOrFail($list), $this->plain($said['place']), array_filter($said['ticks'] ?? [], is_string(...)), array_map(fn (array $c): array => ['seen' => (int) $c['seen'], 'good' => (int) $c['good']], $said['counts'] ?? []), trim($said['words'] ?? ''), $said['key'], $this->me($request), $this->points($request, $said['notes'] ?? []), $request->is('api/*') && isset($said['at']) ? Carbon::parse($said['at']) : null);
+
+        if ($request->is('api/*')) {
+            return response()->json(['good' => $made->good, 'seen' => $made->seen]);
+        }
 
         return to_route('centre.quality.list', $list)->with('message', $this->done("{$made->good} of {$made->seen} are fine", $made->good === $made->seen ? 'Tell the team. It is good to hear.' : 'Give somebody a task for what was not fine.'));
     }
@@ -82,23 +94,32 @@ final class QualityController extends CentreController
     public function task(Request $request, TaskDesk $desk): RedirectResponse
     {
         $this->open($request, Ability::HandleSafety);
-        $said = $request->validate(['key' => ['required', 'uuid'], 'title' => ['required', 'string', 'min:3', 'max:300'], 'who' => ['required', 'uuid'], 'due' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$this->today($request)], 'about' => ['nullable', 'in:incident,round,alarm'], 'of' => ['nullable', 'required_with:about', 'uuid']], ['title.*' => 'Say what has to be done.', 'who.*' => 'Choose who does it.', 'due.*' => 'Choose a day from today on.']);
+        $said = $request->validate(['key' => ['required', 'uuid'], 'title' => ['required', 'string', 'min:3', 'max:300'], 'who' => ['required', 'uuid'], 'due' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$this->today($request)], 'about' => ['nullable', 'in:incident,round,alarm,risk'], 'of' => ['nullable', 'required_with:about', 'uuid'], 'line' => ['nullable', 'string', 'max:20'], 'photo' => ['boolean']], ['title.*' => 'Say what has to be done.', 'who.*' => 'Choose who does it.', 'due.*' => 'Choose a day from today on.']);
         $of = match ($said['about'] ?? null) {
             'incident' => ['incident_id' => Incident::query()->whereKey($said['of'])->firstOrFail()->id],
-            'round' => ['round_id' => CheckRound::query()->whereKey($said['of'])->firstOrFail()->id],
+            'round' => ['round_id' => CheckRound::query()->whereKey($said['of'])->firstOrFail()->id, ...(isset($said['line']) ? ['line' => $said['line']] : [])],
+            'risk' => ['risk_id' => Risk::query()->whereKey($said['of'])->firstOrFail()->id],
             'alarm' => ['alarm_id' => InfectionAlarm::query()->whereKey($said['of'])->firstOrFail()->id],
             default => [],
         };
+        app(Marks::class)->on($this->centre($request)) && $request->boolean('photo') && $of['want_photo'] = true;
         $desk->give($of, $this->plain($said['title']), $said['who'], $said['due'], $said['key'], $this->centre($request), $this->me($request));
 
         return back()->with('message', $this->done('The task is given', 'The colleague gets a message. It stands under Quality until it is done.'));
     }
 
-    public function taskDone(Request $request, string $task, TaskDesk $desk): RedirectResponse
+    public function taskDone(Request $request, TaskDesk $desk): RedirectResponse|JsonResponse
     {
         $this->open($request, Ability::ReportIncident);
-        $note = $this->plain($request->validate(['note' => ['required', 'string', 'min:3', 'max:500']], ['note.*' => 'Say in a few words what you did.'])['note']);
-        $desk->done($task, $note, $this->me($request)->may(Ability::HandleSafety), $this->centre($request), $this->me($request));
+        $with = app(Marks::class)->on($this->centre($request));
+        $said = $request->validate(['note' => ['required', 'string', 'min:3', 'max:500'], 'picture' => ['nullable', 'file', 'max:'.(1024 * app(ChecksRules::class)->number('photoMb'))], 'clear' => [$with && $request->hasFile('picture') ? 'accepted' : 'nullable']],
+            ['note.*' => 'Say in a few words what you did.', 'picture.*' => 'This photo is too large. Take it again.', 'clear.*' => 'Look at the photo: no person, no name, no paper of a patient. Then tick this.']);
+        $file = $with ? $request->file('picture') : null;
+        $desk->done($this->named($request, 'task'), $this->plain($said['note']), $this->me($request)->may(Ability::HandleSafety), $this->centre($request), $this->me($request), $file === null ? null : (string) $file->get());
+
+        if ($request->is('api/*')) {
+            return app(ChecksController::class)->pack($request);
+        }
 
         return back()->with('message', $this->done('Done', 'In a month we ask if it helped.'));
     }
@@ -202,6 +223,30 @@ final class QualityController extends CentreController
         $watch->closeAlarm($alarm, $words, $this->me($request));
 
         return to_route('centre.infections')->with('message', $this->done('Closed', 'A new one begins when there are more than usual again.'));
+    }
+
+    /**
+     * Words and a photo for each line, only when the centre has it.
+     *
+     * @param  array<array-key, mixed>  $notes
+     * @return array<string, array{words: string, file: ?string}>
+     */
+    private function points(Request $request, array $notes): array
+    {
+        if (! app(Marks::class)->on($this->centre($request))) {
+            return [];
+        }
+
+        $files = array_filter((array) $request->file('photos', []), fn (mixed $f): bool => $f instanceof UploadedFile);
+        $points = [];
+
+        foreach (array_unique([...array_keys($notes), ...array_keys($files)]) as $key) {
+            $words = is_string($notes[$key] ?? null) ? $this->plain($notes[$key]) : '';
+            $file = isset($files[$key]) ? (string) $files[$key]->get() : null;
+            $words === '' && $file === null || $points[(string) $key] = ['words' => $words, 'file' => $file];
+        }
+
+        return $points;
     }
 
     private function open(Request $request, Ability $ability): void

@@ -12,9 +12,9 @@
   "months": 6,
   "offices": {
     "ZA": {
-      "health": { "title": "Office of Health Standards Compliance", "law": "National Health Act, section 82", "answerDays": 20, "shows": ["licences", "machines", "incidents", "infections", "rounds", "training"] },
+      "health": { "title": "Office of Health Standards Compliance", "law": "National Health Act, section 82", "answerDays": 20, "shows": ["licences", "machines", "incidents", "infections", "rounds", "repairs", "policies", "risks", "training"] },
       "medicines": { "title": "South African Health Products Regulatory Authority", "law": "Medicines and Related Substances Act, section 28", "answerDays": null, "shows": ["licences", "medicines"] },
-      "labour": { "title": "Department of Employment and Labour", "law": "Occupational Health and Safety Act, section 29", "answerDays": null, "shows": ["training", "machines", "rounds"] },
+      "labour": { "title": "Department of Employment and Labour", "law": "Occupational Health and Safety Act, section 29", "answerDays": null, "shows": ["training", "machines", "rounds", "repairs", "policies", "risks"] },
       "privacy": { "title": "Information Regulator", "law": "Protection of Personal Information Act, section 89", "answerDays": null, "shows": ["training"] }
     }
   },
@@ -24,7 +24,10 @@
     "machines": { "title": "Machines", "about": "Last service, last check, in use or not" },
     "incidents": { "title": "Incidents", "about": "What kind, how bad, what was done. Without words about a patient" },
     "infections": { "title": "Infections", "about": "Kind and day, reported or not. Without who" },
-    "rounds": { "title": "Rounds for quality and hands", "about": "Where, when, and how much was good" },
+    "rounds": { "title": "Walks for quality and hands", "about": "Where, when, and how much was good" },
+    "repairs": { "title": "Repairs after walks", "about": "What was not fine, until when, done and looked at by whom" },
+    "policies": { "title": "Policies", "about": "Which version counts, until when, and how many have read it" },
+    "risks": { "title": "Risks", "about": "What can go wrong, how high, and when somebody looks again" },
     "lab": { "title": "Quality of the laboratory", "about": "Methods with their last day, and repairs" },
     "training": { "title": "Training of staff", "about": "Who learned what, and until when it counts" }
   },
