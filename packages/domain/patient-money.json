@@ -1,0 +1,28 @@
+{
+  "about": "What a patient pays. The program promises nothing: it shows the price of the centre and what the medical aid said. The desk decides the own part, and the patient reads one plain sentence for each bill.",
+  "rules": { "sureDays": 7, "lateDays": 30, "weeks": 8, "mostOpen": 3, "mostLines": 40 },
+  "why": {
+    "left": "The money at the medical aid is used up",
+    "price": "The medical aid pays less than this centre asks",
+    "rule": "The rules of the medical aid leave a part to you",
+    "no": "The medical aid does not pay for this",
+    "agreed": "We agreed it with you before"
+  },
+  "states": {
+    "pay": { "title": "To pay", "text": "Pay online, or at the desk.", "area": "store", "step": 2 },
+    "self": { "title": "You pay this one", "text": "No claim goes to the medical aid.", "area": "store", "step": 2 },
+    "yes": { "title": "We need your yes", "text": "The centre may send the claim only when you agree. Ask at the desk, or call. You pay nothing now.", "area": "day", "step": 0 },
+    "no": { "title": "You said no to the claim", "text": "Nothing goes to the medical aid. Talk to the desk about how you pay.", "area": "day", "step": 0 },
+    "prepare": { "title": "The centre prepares the claim", "text": "You do nothing now, and you pay nothing now.", "area": "centres", "step": 0 },
+    "back": { "title": "Sent back to the centre", "text": "The medical aid wants something corrected. The centre does that. You pay nothing now.", "area": "day", "step": 0 },
+    "way": { "title": "On its way to the medical aid", "text": "You do nothing now, and you pay nothing now.", "area": "centres", "step": 1 },
+    "with": { "title": "The medical aid has it", "text": "We wait for the answer. You pay nothing now.", "area": "centres", "step": 1 },
+    "rest": { "title": "The medical aid paid a part", "text": "The centre looks at the rest. You pay nothing before it tells you.", "area": "day", "step": 2 },
+    "own": { "title": "Your part", "text": "Pay online, or at the desk.", "area": "store", "step": 2 },
+    "done": { "title": "Your part is paid", "text": "The rest is between the centre and the medical aid.", "area": "money", "step": 3 },
+    "paid": { "title": "Paid", "text": "Nothing to do. Thank you.", "area": "money", "step": 3 },
+    "give_back": { "title": "You get money back", "text": "Ask at the desk how you get it.", "area": "money", "step": 3 },
+    "cancelled": { "title": "Cancelled", "text": "You do not have to pay this bill.", "area": "setup", "step": 3 }
+  },
+  "steps": ["Bill", "Sent", "Answer", "Settled"]
+}

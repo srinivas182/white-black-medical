@@ -7,7 +7,7 @@ import { money } from '@/kit/money';
 import { useMessage } from '@/kit/page';
 import { Button, Notice } from '@/kit/ui';
 
-interface Props { bill: null | { centre: string; /** Only when the centre shows itself with another name. */ registered: string | null; look: OwnLook; number: number; total: number; open: number; cancelled: boolean; possible: boolean; waits: boolean; practice: boolean; word: string }; back?: boolean }
+interface Props { bill: null | { centre: string; /** Only when the centre shows itself with another name. */ registered: string | null; look: OwnLook; number: number; total: number; open: number; /** Only the own part. */ part: boolean; /** The medical aid comes first. */ later: boolean; cancelled: boolean; possible: boolean; waits: boolean; practice: boolean; word: string }; back?: boolean }
 
 /** For the patient, without signing in. Only the centre and the amount: the link may be read by somebody else. */
 export default function Pay({ bill: b, back }: Props) {
@@ -24,10 +24,11 @@ export default function Pay({ bill: b, back }: Props) {
 
     const [title, text] = !b ? ['This link does not work any more', 'Ask your centre for a new one.']
         : b.cancelled ? ['This bill is cancelled', 'You do not have to pay it.']
+        : b.later ? ['Nothing to pay now', 'The medical aid looks at this bill first. The centre tells you if you pay a part.']
         : b.open === 0 ? ['Paid. Thank you', `Bill ${b.number} is paid in full.`]
         : waiting ? ['We wait for the answer', 'It can take a minute. Please do not pay a second time.']
-        : back ? ['Nothing was paid', 'You can try again, or pay at the centre.'] : [`${money(b.open)} to pay`, b.open < b.total ? `Of ${money(b.total)}. The rest is paid already.` : `Bill ${b.number}`];
-    const paid = !!b && b.open === 0 && !b.cancelled;
+        : back ? ['Nothing was paid', 'You can try again, or pay at the centre.'] : [`${money(b.open)} to pay`, b.part ? `Your part of bill ${b.number}, which is ${money(b.total)}.` : b.open < b.total ? `Of ${money(b.total)}. The rest is paid already.` : `Bill ${b.number}`];
+    const paid = !!b && b.open === 0 && !b.cancelled && !b.later;
     return (
         <main data-area="money" style={ownStyle(b?.look.colour)} className="mx-auto grid min-h-dvh w-full max-w-xl content-center px-4 py-8 sm:px-8">
             <Head title={b ? `Pay ${b.centre}` : 'Pay'} />

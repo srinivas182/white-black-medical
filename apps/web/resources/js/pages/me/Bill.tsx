@@ -1,0 +1,38 @@
+import { moneyStates, type MyBill } from '@bwm/domain/patient-money';
+import { say, t } from '@bwm/domain/words';
+import { router } from '@inertiajs/react';
+import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { day, money } from '@/kit/money';
+import { MyShell } from '@/kit/MyShell';
+import { AskDesk, ClaimSteps } from '@/kit/ownMoney';
+import { Button, Card } from '@/kit/ui';
+
+/** One bill: what to do now, where the claim is, and what stands on it. Never the code of the illness. */
+export default function Bill({ page: { bill: b } }: { page: { bill: MyBill } }) {
+    const [busy, setBusy] = useState(false);
+    const s = moneyStates[b.state];
+    const path = `/me/money/${b.link}/${b.id}`;
+    return (
+        <MyShell at="home" title={t`Bill ${b.number}`} under={`${b.who}, ${day(b.day)}, ${b.centre}`}>
+            <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/me/money')}>{t`My bills`}</Button></div>
+            <section data-area={s.area} className="rounded-3xl bg-k-tint p-5 lg:p-7">
+                <p className="text-lg font-semibold">{say(s.title)}</p><h2 className="num text-5xl">{money(b.due > 0 ? b.due : b.total)}</h2>
+                <p className="mt-2 text-lg">{say(s.text)}</p>
+                {b.part && <p className="mt-1 text-lg break-words"><b>{say(b.part.why)}.</b>{b.part.words && ` ${b.part.words}`}</p>}
+                {b.due > 0 && (b.online ? <><Button icon={CreditCard} className="mt-4 min-h-14 text-xl max-sm:w-full" disabled={busy} onClick={() => router.post(`${path}/pay`, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>{t`Pay ${money(b.due)}`}</Button>
+                    <p className="mt-3 flex items-start gap-2.5"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`The money goes straight to the centre. We never see your card.`}</p></> : <p className="mt-3 font-semibold">{t`This centre takes no payment online. Pay at the desk.`}</p>)}
+                {b.byAid && b.state !== 'cancelled' && <div className="mt-6"><ClaimSteps state={b.state} /></div>}
+            </section>
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                <Card title={t`What stands on it`}>
+                    <ul className="grid gap-2.5">{b.lines.map((l, i) => <li key={i} className="flex justify-between gap-3 border-b border-line pb-2.5"><span className="min-w-0 break-words">{l.name}{l.quantity > 1 && <span className="block text-mute">{t`${l.quantity} times`}</span>}</span><span className="tabular-nums">{money(l.amount)}</span></li>)}</ul>
+                    <p className="mt-3 flex justify-between gap-3 font-head text-xl font-bold"><span>{t`Whole bill`}</span><span className="num">{money(b.total)}</span></p>
+                    {b.payments.map((p) => <p key={p.id} className="mt-2 flex justify-between gap-3"><span>{p.aid ? t`Paid by the medical aid` : t`Paid by you`}<span className="block text-mute">{day(p.day)}</span></span><span className="tabular-nums">{money(-p.amount)}</span></p>)}
+                    {b.sent && <p className="mt-3 text-mute">{b.scheme ? t`Sent to ${b.scheme} on ${day(b.sent)}.` : t`Sent to the medical aid on ${day(b.sent)}.`}</p>}
+                </Card>
+                <AskDesk path={path} lines={b.talk} phone={b.phone} />
+            </div>
+        </MyShell>
+    );
+}

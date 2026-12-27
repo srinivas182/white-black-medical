@@ -1,6 +1,7 @@
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
+import type { Costs, MyBill, MyBills, VisitCosts } from '@bwm/domain/patient-money';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { CrewHome, CrewPlace, DrivingDay, Errand, MachineJob, PickFile, PickRow, WorkJob } from '@bwm/domain/delivery';
 import type { RoundAnswer, RoundPack } from '@bwm/domain/people-care';
@@ -154,7 +155,7 @@ export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | nul
 
 /** A visit of the family, in the patient app. */
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean; /** Seen from home. */ video?: boolean }
-export interface MyVisitFile extends MyVisit { staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; /** From the passport, to start the form with. */ own?: { medicines: string; allergies: string } | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
+export interface MyVisitFile extends MyVisit { /** The likely cost, and what was shown when booking. */ cost?: VisitCosts | null; /** The bill of this visit. */ bill?: string | null; staffId: string; serviceId: string; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; /** From the passport, to start the form with. */ own?: { medicines: string; allergies: string } | null; checkIn?: 'now' | 'early' | 'late' | 'desk' | null; queue?: { number: number; ahead: number; minutes: number; called: boolean; where: string | null } | null; emergency: { title: string; number: string }[] }
 export interface MyVisits { next: MyVisit[]; before: MyVisit[]; links: { id: string; centre: string; person: string; checked: boolean }[]; /** Visits paid ahead, or to buy. */ ahead?: boolean }
 export interface NewRecord { who: string; kind: 'medicine' | 'allergy'; name: string; how?: string; since?: string; from?: string; what?: string }
 export interface CarePage {
@@ -169,7 +170,7 @@ export interface BookingPlace { id: string; name: string; town: string; logo?: s
 export interface MyBooking {
     centre: BookingPlace & { phone: string; look?: OwnLook }; family: { id: string; name: string; /** Never been here. */ first: boolean }[]; services: { id: string; name: string; minutes: number }[]; people: { id: string; name: string }[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
-    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; /** Doctors who take a patient this minute. */ now?: FreeNow[];
+    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; /** Doctors who take a patient this minute. */ now?: FreeNow[]; /** The likely cost. Null or left out: this centre does not show it. */ costs?: Costs | null;
 }
 export interface MyWish { staff: string; /** Left out for a visit that starts now. */ day?: string; time?: string; now?: boolean; service?: string; key?: string; who?: string; reason?: string; sex?: string; id_kind?: string; id_number?: string; payer?: string; scheme?: string; member?: string; dependant?: string; /** May the centre send reminders? */ messages?: string }
 
@@ -259,7 +260,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -300,6 +301,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Plans with a price, glasses and exercises. */
         myTreatment: () => call<{ mine: MyTreatment }>('GET', '/me/treatment'),
         /** Results in plain words. Opening one is what the doctor sees as "opened". */
+        myMoney: () => call<{ mine: MyBills }>('GET', '/me/money'),
+        myBill: (link: string, bill: string) => call<{ page: { bill: MyBill } }>('GET', `/me/money/${link}/${bill}`),
+        askBill: (link: string, bill: string, words: string, key: string) => call<{ page: { bill: MyBill } }>('POST', `/me/money/${link}/${bill}/ask`, { words, key }),
+        /** The page to pay on. The money goes straight to the centre. */
+        payBill: (link: string, bill: string) => call<{ address: string }>('POST', `/me/money/${link}/${bill}/pay`, {}),
         myResults: () => call<{ mine: MyResults }>('GET', '/me/results'),
         myResult: (link: string, id: string) => call<{ page: MyResultPage }>('GET', `/me/results/${link}/${id}`),
         myPicture: (link: string, id: string) => call<{ page: { picture: MyPicture } }>('GET', `/me/pictures/${link}/${id}`),

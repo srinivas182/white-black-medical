@@ -35,6 +35,7 @@ use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\OrdersController as CentreOrders;
+use App\Http\Controllers\Centre\OwnPartController;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
@@ -104,6 +105,7 @@ use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\LeaveController;
+use App\Http\Controllers\Patient\MoneyController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
@@ -282,6 +284,12 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::whereUuid(['link', 'bill'])->prefix('/me/money')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [MoneyController::class, 'index'])->name('me.money');
+            Route::get('/{link}/{bill}', [MoneyController::class, 'show'])->name('me.bill');
+            Route::post('/{link}/{bill}/ask', [MoneyController::class, 'ask']);
+            Route::post('/{link}/{bill}/pay', [MoneyController::class, 'pay']);
+        });
         Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment')->name('me.picture');
         Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [ResultsController::class, 'index'])->name('me.results');
@@ -950,6 +958,10 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/bills/{bill}/cancel', [BillsController::class, 'cancel'])->whereUuid('bill');
             Route::post('/bills/{bill}/send', [BillsController::class, 'send'])->whereUuid('bill');
             Route::post('/bills/{bill}/hand-back', [BillsController::class, 'handBack'])->whereUuid('bill');
+            Route::get('/bills/own', [OwnPartController::class, 'index'])->name('own-parts');
+            Route::post('/bills/{bill}/own', [OwnPartController::class, 'store'])->whereUuid('bill');
+            Route::post('/bills/{bill}/own/back', [OwnPartController::class, 'destroy'])->whereUuid('bill');
+            Route::post('/bills/{bill}/answer', [OwnPartController::class, 'answer'])->whereUuid('bill');
             Route::post('/bills/{bill}/pay-link', [BillsController::class, 'payLink'])->whereUuid('bill')->middleware('throttle:60,1');
             Route::post('/bills/{bill}/online/{online}/back', [BillsController::class, 'giveBack'])->whereUuid(['bill', 'online']);
             Route::post('/refunds/{refund}', [BillsController::class, 'answerRefund'])->whereUuid('refund');

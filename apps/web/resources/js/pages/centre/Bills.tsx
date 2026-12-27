@@ -14,7 +14,7 @@ interface Waiting { id: string; patient: string; asker: string; discount: string
 interface Refund { id: string; amount: number; reason: string; asker: string; bill: string; number: number; patient: string }
 interface Props extends CentreFrame {
     refunds: Refund[]; changes: MoneyChange[];
-    bills: BillLine[]; waiting: Waiting[]; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
+    bills: BillLine[]; waiting: Waiting[]; /** Decisions and questions that wait. Null: not here. */ own: number | null; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
     numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
 }
 
@@ -36,7 +36,7 @@ function SettingsForm({ settings, onDone }: { settings: NonNullable<Props['setti
     );
 }
 
-export default function Bills({ bills, waiting, refunds, changes, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
+export default function Bills({ bills, waiting, refunds, changes, own, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
     const [setting, setSetting] = useState(() => new URLSearchParams(window.location.search).has('settings'));
     const [busy, setBusy] = useState(false);
     const answer = (id: string, yes: boolean) => router.post(`/centre/discounts/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
@@ -50,6 +50,7 @@ export default function Bills({ bills, waiting, refunds, changes, onlyOpen, mayA
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{n.openCount === 0 ? 'Everything is paid' : `${n.openCount} ${n.openCount === 1 ? 'bill is' : 'bills are'} still open`}</h2><p className="mt-1 text-lg">All money goes straight to your centre. Here you write it down.</p></div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
                     {frame.owed !== null && <Button quiet icon={Package} onClick={() => router.visit('/centre/visit-packages')}>Paid ahead{frame.owed > 0 && ` (${frame.owed})`}</Button>}
+                    {own !== null && <Button quiet icon={HandCoins} onClick={() => router.visit('/centre/bills/own')}>What patients pay{own > 0 && ` (${own})`}</Button>}
                     <Button quiet icon={Vault} onClick={() => router.visit('/centre/cash')}>Cash-up</Button>
                     {settings && <Button quiet icon={Settings} onClick={() => setSetting(true)}>Settings</Button>}
                     {frame.can.makeBills && <Button icon={UserRound} onClick={() => router.visit('/centre/patients')}>Choose a patient</Button>}

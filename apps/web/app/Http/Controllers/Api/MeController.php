@@ -8,6 +8,7 @@ use App\Centres\Workplaces;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PersonRequest;
 use App\Identity\Family;
+use App\OwnPart\MyMoney;
 use App\Passport\OwnRecords;
 use App\Plain\MyResults;
 use App\Sharing\Share;
@@ -18,7 +19,7 @@ final class MeController extends Controller
 {
     public function people(Request $request, Family $family, OwnRecords $records, MyResults $results): JsonResponse
     {
-        return response()->json(['results' => $results->news($this->account($request)), 'people' => $family->list($this->account($request)), 'records' => $records->count($this->account($request)), 'asked' => Share::waiting($this->account($request))]);
+        return response()->json(['results' => $results->news($this->account($request)), 'money' => app(MyMoney::class)->waits($this->account($request)), 'people' => $family->list($this->account($request)), 'records' => $records->count($this->account($request)), 'asked' => Share::waiting($this->account($request))]);
     }
 
     public function add(PersonRequest $request, Family $family): JsonResponse

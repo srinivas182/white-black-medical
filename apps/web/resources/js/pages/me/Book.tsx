@@ -2,7 +2,9 @@ import { said, t } from '@bwm/domain/words';
 import { newKey } from '@bwm/domain/bill';
 import { readIdNumber } from '@bwm/domain/id-number';
 import { waitMinutes, type FreeNow } from '@bwm/domain/package';
+import { costFor, type Costs } from '@bwm/domain/patient-money';
 import { addDays } from '@bwm/domain/visit';
+import { LikelyCost } from '@/kit/ownMoney';
 import { router, useForm } from '@inertiajs/react';
 import { CalendarCheck, Radio } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -17,11 +19,11 @@ interface Named { id: string; name: string }
 interface Props {
     centre: Named & { town: string; phone: string; look: OwnLook }; family: (Named & { /** Never been here. */ first: boolean })[]; services: (Named & { minutes: number })[]; people: Named[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
-    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; visit: (MyVisit & { serviceId: string }) | null; /** Doctors who take a patient this minute. */ now?: FreeNow[];
+    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; visit: (MyVisit & { serviceId: string }) | null; /** Doctors who take a patient this minute. */ now?: FreeNow[]; /** Null: this centre shows no costs. */ costs?: Costs | null;
 }
 const chip = (on: boolean) => `inline-flex min-h-12 items-center rounded-full border-2 px-4 text-left font-semibold ${on ? 'border-k bg-k text-white' : 'border-line hover:border-k-light'}`;
 
-export default function Book({ centre, family, services, people, service, staff, days, times, last, medicalAids, emergency, changeHours, visit, now = [] }: Props) {
+export default function Book({ centre, family, services, people, service, staff, days, times, last, medicalAids, emergency, changeHours, visit, now = [], costs }: Props) {
     const here = visit ? `/me/visits/${visit.link}/${visit.id}/move` : `/me/book/${centre.id}`;
     const [who, setWho] = useState(visit?.whoId ?? (family.length === 1 ? family[0]!.id : ''));
     const [picked, setPicked] = useState('');
@@ -36,7 +38,7 @@ export default function Book({ centre, family, services, people, service, staff,
     const load = (change: { service?: string; staff?: string; day?: string }) => {
         setAtOnce(null);
         setSlot(null);
-        router.get(here, { service: change.service ?? service ?? '', staff: change.staff ?? staff ?? '', ...(change.day && { day: change.day }) }, { preserveState: true, preserveScroll: true, replace: true, only: ['service', 'staff', 'days', 'times'] });
+        router.get(here, { service: change.service ?? service ?? '', staff: change.staff ?? staff ?? '', ...(change.day && { day: change.day }) }, { preserveState: true, preserveScroll: true, replace: true, only: ['service', 'staff', 'days', 'times', 'costs'] });
     };
     const change = (now: Partial<typeof data>) => { form.setData((d) => ({ ...d, ...now })); form.clearErrors(...(Object.keys(now) as (keyof typeof data)[])); };
     const text = (key: keyof typeof data) => ({ id: key, value: data[key], autoComplete: 'off', onChange: (e: { target: { value: string } }) => change({ [key]: e.target.value }) });
@@ -48,6 +50,8 @@ export default function Book({ centre, family, services, people, service, staff,
         const after = { preserveState: true, onSuccess: () => { setSlot(null); setAtOnce(null); } };
         if (visit) form.put(`/me/visits/${visit.link}/${visit.id}`, after); else form.post(here, after);
     };
+    const pays = first ? data.payer : who;
+    const cost = slot && pays ? costFor(costs, day, pays, slot.staff) : undefined;
     const name = person?.name.split(' ')[0] ?? '';
 
     return (
@@ -100,6 +104,7 @@ export default function Book({ centre, family, services, people, service, staff,
                 </div>
                 <div className="grid gap-4 lg:sticky lg:top-4">
                     {!visit && (service || atOnce) && <Card title={t`Anything to say?`} note={t`The desk can read this. You can leave it empty.`}><Field label={t`Why do you come?`} htmlFor="reason" error={errors.reason}><input {...text('reason')} /></Field></Card>}
+                    {cost !== undefined && !atOnce && <LikelyCost cost={cost} />}
                     <section className="hero rounded-3xl p-5" aria-live="polite">
                         <p className="font-head text-2xl font-bold">{atOnce ? t`Now` : slot ? `${shortDay(day)}, ${slot.time}` : service ? t`Choose a time` : t`Choose what it is for`}</p>
                         {slot && <p className="text-lg">{t`With ${people.find((p) => p.id === slot.staff)?.name}`}</p>}

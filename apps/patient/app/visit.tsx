@@ -3,12 +3,14 @@ import { ApiError, type Message, type MyVisitFile } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, visitStates, type Health } from '@bwm/domain/visit';
-import { Button, Card, Field, Panel, Screen, shortDay, T, useLoad, useSession } from '@bwm/mobile';
-import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, DoorOpen, Pencil, Video } from '@bwm/mobile/icons';
+import { Button, Card, Field, Panel, Screen, dayText, shortDay, T, useLoad, useSession } from '@bwm/mobile';
+import { Ban, CalendarClock, CalendarDays, CalendarPlus, Check, DoorOpen, Pencil, ReceiptText, Video } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { LikelyCost } from '../cost';
 import { Call, Emergency } from '../parts';
+import { rands } from '../rands';
 
 const keys = Object.keys(healthQuestions) as (keyof Health)[];
 const words: Record<string, Message> = {
@@ -69,6 +71,9 @@ function Open({ link, id, told }: { link: string; id: string; told?: string }) {
                         {!v.ahead && <Button icon={CalendarPlus} label={t`Book again`} onPress={() => router.push({ pathname: '/book', params: { centre: v.centreId } })} />}
                     </Panel>
                     {v.video && v.state !== 'cancelled' && v.state !== 'missed' && <Card title={t`You stay at home`} note={t`This visit is online: video, voice, or only writing. You choose.`}><Button icon={Video} label={v.state === 'done' ? t`Read what was written` : t`Go to the online waiting room`} onPress={() => router.push({ pathname: '/online', params: { link, id } })} /></Card>}
+                    {v.cost && <LikelyCost cost={v.cost.now} />}
+                    {v.cost?.told && v.cost.now && v.cost.told.most !== v.cost.now.most && <T look="mute">{t`When you booked on ${dayText(v.cost.told.on)}, it was up to ${rands(v.cost.told.most)}.`}</T>}
+                    {!!v.bill && <Button icon={ReceiptText} label={t`See the bill`} onPress={() => router.navigate({ pathname: '/bill', params: { link: v.link, id: v.bill! } })} />}
                     {v.queue && <InQueue place={v.queue} look={again} />}
                     {v.checkIn && v.checkIn !== 'now' && <Card title={say(checkInWords[v.checkIn])}>{null}</Card>}
                     {v.checkIn === 'now' && (

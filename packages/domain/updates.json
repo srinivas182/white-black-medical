@@ -265,6 +265,12 @@
       "words": "The radiologist sees what waits, urgent first, puts an older picture beside it, and writes or speaks the report. A finding that cannot wait goes to one doctor by name. A patient reads it when a doctor shows it.",
       "back": "The list and the page to write a report are closed. Signed reports can still be read, and what cannot wait still goes to a doctor.",
       "law": "A radiologist has gone through the steps. A licensed viewer or archive is in use, because our pages show pictures only to look at. A lawyer has read who may write a report about an ultrasound."
+    },
+    {
+      "key": "patient-money", "title": "What the patient pays", "since": "2027.7", "care": false, "where": "/centre/bills/own", "for": "bills",
+      "words": "Patients see the likely cost before they book, where each claim stands, and their own part. They pay it by link, straight to your account. While the medical aid still looks at a claim, nobody asks the patient for that money.",
+      "back": "Patients see no costs and no bills in the account any more. A link to pay asks for all that is open on the bill again, so look at own parts first.",
+      "law": "A lawyer has read the words around the likely cost and the own part. The centre has set its prices, and somebody at the desk knows for which illnesses the medical aid has to pay in full."
     }
   ]
 }

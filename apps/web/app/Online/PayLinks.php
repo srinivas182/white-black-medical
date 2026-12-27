@@ -6,6 +6,7 @@ namespace App\Online;
 
 use App\Bills\Bill;
 use App\Connections\Connections;
+use App\OwnPart\OwnMoney;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -20,11 +21,11 @@ final readonly class PayLinks
 {
     public const int DAYS = 60;
 
-    public function __construct(private Connections $connections, private CentreContext $context) {}
+    public function __construct(private Connections $connections, private CentreContext $context, private OwnMoney $money) {}
 
     public function possible(Bill $bill): bool
     {
-        return $bill->corrects_id === null && $bill->open() > 0 && $this->connections->forPayments() !== null;
+        return $bill->corrects_id === null && $bill->open() > 0 && $this->connections->forPayments() !== null && $this->money->due($bill) > 0;
     }
 
     /** A new link each time. We keep only a fingerprint, so an old one cannot be read from the database. */

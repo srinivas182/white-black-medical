@@ -42,9 +42,9 @@ it('compares blanks and never says 100% too early', () => {
     expect([share(999, 1000), share(1000, 1000), share(0, 0)]).toEqual([99, 100, 0]);
 });
 
-it('wants two people for every text about health, consent and sharing', () => {
+it('wants two people for every text about health, money, consent and sharing', () => {
     const careful = places.filter((p) => p.careful).map((p) => p.key);
-    expect(careful).toEqual(['privacy', 'share', 'passport', 'online', 'treatment']);
+    expect(careful).toEqual(['money', 'privacy', 'share', 'passport', 'online', 'treatment']);
     for (const w of list as { place: string; careful?: boolean }[]) expect(!!w.careful).toBe(careful.includes(w.place));
     expect(new Set(list.map((w) => w.id)).size).toBe(list.length);
 });

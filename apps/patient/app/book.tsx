@@ -10,6 +10,8 @@ import { CalendarCheck, Radio, Stethoscope } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { costFor } from '@bwm/domain/patient-money';
+import { LikelyCost } from '../cost';
 import { rands } from '../rands';
 import { Emergency } from '../parts';
 
@@ -48,6 +50,8 @@ function Form({ centre, old, first }: { centre: string; old?: MyVisitFile; first
     const isNew = !old && !!person?.first;
     const day = f.days.some((d) => d.day === picked) ? picked : (f.days.find((d) => d.free > 0)?.day ?? f.days[0]?.day ?? '');
     const open = f.times[day] ?? [];
+    const pays = isNew ? form.payer : who || old?.whoId || '';
+    const cost = slot && pays ? costFor(f.costs, day, pays, slot.staff) : undefined;
     const set = (now: Partial<typeof form>) => { setForm((x) => ({ ...x, ...now })); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in now)))); };
     const load = async (change: Wish, keep: Message | null = null) => {
         const next = { ...wish, ...change };
@@ -117,6 +121,7 @@ function Form({ centre, old, first }: { centre: string; old?: MyVisitFile; first
                         </Card>
                     )}
                     {!old && <Field label={t`Why do you come?`} value={form.reason} onChangeText={(v) => set({ reason: v })} placeholder={t`The desk can read this`} autoComplete="off" />}
+                    {cost !== undefined && !atOnce && <LikelyCost cost={cost} />}
                     <Panel>
                         <T look="title" accessibilityLiveRegion="polite">{atOnce ? t`Now` : slot ? `${shortDay(day)}, ${slot.time}` : t`Choose a time`}</T>
                         {atOnce && <T style={{ fontSize: 18 }}>{t`With ${atOnce.name}, ${rands(atOnce.price)}. If nobody comes in ${waitMinutes} minutes, it ends and costs nothing.`}</T>}

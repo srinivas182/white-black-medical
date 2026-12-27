@@ -35,6 +35,7 @@ use App\Messages\PrivateWords;
 use App\Messages\Templates;
 use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
+use App\OwnPart\OwnPartRules;
 use App\Packages\Modules;
 use App\Packages\VendorPlan;
 use App\Plain\PlainRules;
@@ -115,6 +116,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CodeBook::class);
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
+        $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));

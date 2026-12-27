@@ -1,0 +1,66 @@
+import data from '../patient-money.json' with { type: 'json' };
+import { t } from './words';
+
+type Area = 'centres' | 'day' | 'money' | 'support' | 'control' | 'setup' | 'store';
+export type MoneyState = keyof typeof data.states;
+export type OwnWhy = keyof typeof data.why;
+export const moneyRules = data.rules;
+export const ownWhys = data.why as Record<OwnWhy, string>;
+export const moneyStates = data.states as Record<MoneyState, { title: string; text: string; area: Area; step: number }>;
+export const moneySteps = data.steps;
+
+/** What a visit costs most likely. In cents. */
+export interface Cost { payer: 'cash' | 'medical_aid'; kind: 'cash' | 'ask' | 'enough' | 'part' | 'none' | 'no'; price: number; least: number; most: number; /** Day of the answer of the medical aid. */ said: string | null; /** What it has left, when it said a number. */ left: number | null }
+/** Day, then the person or "cash" and "medical_aid" for somebody new, then the doctor. Null: no price is set. */
+export type Costs = Record<string, Record<string, Record<string, Cost | null>>>;
+export interface VisitCosts { now: Cost | null; told: (Cost & { on: string }) | null }
+
+/** A day is in the list only when its prices differ, so an earlier one can count. */
+export function costFor(costs: Costs | null | undefined, day: string, who: string, staff: string): Cost | null | undefined {
+    if (!costs) return undefined;
+    const at = Object.keys(costs).sort().filter((d) => d <= day).pop();
+    return at === undefined ? undefined : costs[at]![who]?.[staff];
+}
+
+/** The amount in large letters, and one sentence that says where it comes from. */
+export function costWords(c: Cost, money: (cents: number) => string, day: (iso: string) => string): { amount: string; why: string } {
+    const amount = c.kind === 'enough' ? t`Most likely nothing` : c.kind === 'ask' ? t`Up to ${money(c.most)}` : c.least === c.most ? t`About ${money(c.most)}` : t`About ${money(c.least)}, at most ${money(c.most)}`;
+    const on = c.said ? day(c.said) : '';
+    const why = {
+        cash: () => t`The price of this centre when you pay yourself.`,
+        ask: () => t`We do not know yet what your medical aid pays.`,
+        enough: () => t`Your medical aid said on ${on} that there is enough left. If it pays less, you pay up to ${money(c.most)}.`,
+        part: () => (c.left === null ? t`Your medical aid said on ${on} that only a part is left.` : t`Your medical aid said on ${on} that ${money(c.left)} is left.`),
+        none: () => t`Your medical aid said on ${on} that nothing is left.`,
+        no: () => t`Your medical aid said on ${on} that this person is not a member now.`,
+    }[c.kind]();
+    return { amount, why };
+}
+
+export interface MyBillRow {
+    link: string; id: string; who: string; centre: string; number: number; day: string; total: number; /** To pay now by the patient. */ due: number; state: MoneyState; /** Paid by the medical aid. */ aid: number; /** There is a claim. */ byAid: boolean; scheme: string | null; sent: string | null;
+    part: { amount: number; why: string; words: string | null } | null; online: boolean; /** A question waits for the desk. */ asked: boolean; answered: boolean;
+}
+export interface MyBill extends MyBillRow {
+    phone: string | null; lines: { name: string; quantity: number; amount: number }[]; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[];
+}
+export interface BillLine { id: number; mine: boolean; words: string; name: string; at: string }
+export interface MyBills { rows: MyBillRow[] }
+
+/** One line on top of the bills: what to do now. */
+export function moneyHead(rows: Pick<MyBillRow, 'due' | 'state'>[], money: (cents: number) => string): { title: string; note: string } {
+    const open = rows.filter((r) => r.due > 0);
+    const sum = open.reduce((a, r) => a + r.due, 0);
+    if (sum > 0) return { title: t`${money(sum)} to pay`, note: open.length === 1 ? t`One bill waits for you.` : t`${open.length} bills wait for you.` };
+    if (rows.some((r) => r.state === 'yes')) return { title: t`The centre needs your yes`, note: t`Open the bill to see what it is about.` };
+    const waits = rows.some((r) => ['prepare', 'back', 'way', 'with', 'rest'].includes(r.state));
+    return waits ? { title: t`You pay nothing now`, note: t`The medical aid looks at it first.` } : { title: t`Everything is settled`, note: t`New bills come up here by themselves.` };
+}
+
+/** For the desk. */
+export interface OwnRow { id: string; number: number; day: string; patient: string; patientId: string; phone: string | null; total: number; aid: number; open: number; due: number; state: MoneyState; /** Since the own part was written down. */ days: number }
+export interface OwnPage {
+    rows: OwnRow[]; /** The medical aid paid a part, and nobody has decided the rest. */ rest: OwnRow[]; questions: (OwnRow & { words: string; name: string; at: string })[];
+    numbers: { open: number; count: number; rest: number; questions: number; late: number }; ages: { name: string; value: number }[]; weeks: { labels: string[]; asked: number[]; paid: number[] }; lateDays: number;
+}
+export interface OwnSide { due: number; state: MoneyState; aid: number; /** A claim runs. */ byAid: boolean; why: Record<OwnWhy, string>; part: { amount: number; why: string; words: string | null; by: string; on: string } | null; talk: BillLine[] }

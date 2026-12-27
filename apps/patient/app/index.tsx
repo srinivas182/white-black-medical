@@ -3,7 +3,7 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, FileText, ListChecks, Pencil, Plus, TestTubes, Users } from '@bwm/mobile/icons';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, FileText, ListChecks, Pencil, Plus, TestTubes, Users } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -19,6 +19,7 @@ export default function Home() {
             {data && (
                 <>
                     {!!data.asked && <AskedBar n={data.asked} />}
+                    {!!data.money && <Button icon={ReceiptText} label={data.money === 1 ? t`1 bill waits for you` : t`${data.money} bills wait for you`} onPress={() => router.navigate('/money')} />}
                     {!!data.results && <Button icon={TestTubes} label={data.results === 1 ? t`1 new result` : t`${data.results} new results`} onPress={() => router.navigate('/results')} />}
                     <Panel>
                         <T look="title">{next ? `${shortDay(next.day)}, ${next.time}` : people.length ? t`Need a doctor?` : t`Tell us who you are`}</T>
@@ -40,6 +41,7 @@ export default function Home() {
                         </Pressable>
                     ))}
                     {people.length > 0 && <Button quiet icon={CalendarHeart} label={t`What comes next`} onPress={() => router.navigate('/next')} />}
+                    {data.money === 0 && <Button quiet icon={ReceiptText} label={t`My bills`} onPress={() => router.navigate('/money')} />}
                     {data.results === 0 && <Button quiet icon={TestTubes} label={t`My results`} onPress={() => router.navigate('/results')} />}
                     {people.length > 0 && <Button quiet icon={ListChecks} label={t`My treatment`} onPress={() => router.navigate('/treatment')} />}
                     <Button quiet icon={HandHeart} label={t`Help at home`} onPress={() => router.navigate('/home-care')} />

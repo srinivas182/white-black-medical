@@ -17,9 +17,13 @@ use App\Diary\VisitState;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
+use App\OwnPart\LikelyCost;
+use App\OwnPart\OwnMoney;
 use App\Passport\OwnRecords;
+use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
+use App\Prices\PriceList;
 use App\Prices\Service;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
@@ -42,7 +46,7 @@ final readonly class PatientDesk
 
     private const int MOST = 4;
 
-    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls, private AvailableNow $now, private BookingWatch $watch) {}
+    public function __construct(private CentreContext $context, private Diary $diary, private FreeTimes $times, private PatientBook $patients, private ConsentBook $consents, private AccountEvents $events, private BookingPlaces $places, private PatientQueue $queue, private Looks $looks, private LinkedFiles $files, private OwnRecords $own, private CallRoom $calls, private AvailableNow $now, private BookingWatch $watch, private OwnMoney $money, private LikelyCost $cost) {}
 
     /**
      * What can be booked at a centre, and the free times of seven days.
@@ -52,7 +56,7 @@ final readonly class PatientDesk
     public function form(Account $account, string $centreId, ?string $serviceId, ?string $staffId, ?string $day, ?string $visitId = null): array
     {
         $centre = $this->places->open($centreId);
-        $links = CareLink::query()->where('for_centre_id', $centre->id)->whereIn('person_id', $account->people()->select('id'))->get();
+        $links = CareLink::query()->with('person')->where('for_centre_id', $centre->id)->whereIn('person_id', $account->people()->select('id'))->get();
         $known = $links->pluck('person_id')->all();
 
         return $this->context->run($centre->id, function () use ($account, $centre, $links, $known, $serviceId, $staffId, $day, $visitId): array {
@@ -95,6 +99,7 @@ final readonly class PatientDesk
                 'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
                 'service' => $service?->id, 'staff' => $staff?->id, 'days' => $days, 'times' => $times, 'last' => $last,
                 'now' => $visitId === null ? array_values(array_filter($this->now->who($centre), fn (array $w): bool => in_array($w['id'], $settings->people, true))) : [],
+                'costs' => $service === null || ! $this->money->on($centre) ? null : $this->costs($links, $people, $service, array_column($days, 'day'), $country),
                 'medicalAids' => $country->medicalAids, 'emergency' => $country->emergency, 'changeHours' => $settings->change_hours,
             ];
         });
@@ -158,6 +163,8 @@ final readonly class PatientDesk
                 $this->diary->book($wish, $link->patient_id, $key, $centre, null, $link->id);
             }
 
+            // An online visit at once shows its price in another way.
+            $atOnce || ! $this->money->on($centre) || $this->told($link, $key, $centre);
             $this->events->add($account, 'visit_booked', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
             return [$this->address($link, $key), true];
@@ -171,6 +178,7 @@ final readonly class PatientDesk
             $new = new BookingWish($visit->service_id, $wish->person, $wish->day, $wish->time, null, (string) $visit->reason);
             $this->check($new, $centre, $visit->id);
             $this->diary->move($visit, $new, 'Moved by the patient', $centre, null);
+            ! $this->money->on($centre) || $this->told($link, $visit->key, $centre);
             $this->events->add($account, 'visit_moved', ['person' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name()]);
         });
     }
@@ -277,6 +285,8 @@ final readonly class PatientDesk
             return [
                 ...$this->line($visit, $centre, $link), 'staffId' => $visit->staff_member_id, 'serviceId' => $visit->service_id, 'phone' => $settings->phone, 'town' => $this->places->town($centre), 'checked' => $link->checked_at !== null,
                 'mayChange' => $visit->state === VisitState::Booked && $visit->link_id === $link->id && $this->inTime($visit, $settings), 'changeHours' => $settings->change_hours,
+                'cost' => $this->money->on($centre) && in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true) ? $this->costOf($visit, $link, $centre) : null,
+                'bill' => $visit->bill_id !== null && $link->seesAll() && $this->money->on($centre) ? $visit->bill_id : null,
                 'checkIn' => $this->queue->checkIn($visit, $centre), 'queue' => $this->queue->place($visit, $centre),
                 'mayFill' => in_array($visit->state, [VisitState::Booked, VisitState::Arrived], true), 'health' => $form?->health, 'own' => $form === null ? $this->own->forForm($link->person_id) : null, 'emergency' => Country::of($centre->country)->emergency,
             ];
@@ -313,6 +323,50 @@ final readonly class PatientDesk
         $this->events->add($account, 'file_connected', ['person' => $person->first_name, 'centre' => $this->looks->of($centre)->name()]);
 
         return ['centre' => $this->looks->of($centre)->name(), 'all' => ! $person->keepsSecrets()];
+    }
+
+    /**
+     * For each person and each doctor. A day stands in it only when its prices differ from the first day.
+     *
+     * @param  Collection<int, CareLink>  $links
+     * @param  Collection<int, StaffMember>  $people
+     * @param  list<string>  $days
+     * @return array<string, array<string, array<string, ?array<string, mixed>>>> Day, person or "cash" and "medical_aid" for somebody new, doctor
+     */
+    private function costs(Collection $links, Collection $people, Service $service, array $days, Country $country): array
+    {
+        $prices = PriceList::load();
+        $files = Patient::query()->whereKey($links->pluck('patient_id')->all())->get()->keyBy('id');
+        $who = ['cash' => ['cash', null], 'medical_aid' => ['medical_aid', null]];
+
+        foreach ($links as $link) {
+            $file = $files->get($link->patient_id);
+            // What a medical aid said is shown only to whom the file is open.
+            $file === null || $who[$link->person_id] = [$file->payer, $link->seesAll() ? $this->cost->answer($file, $country) : null];
+        }
+
+        $out = [];
+
+        foreach ($days as $day) {
+            $of = array_map(fn (array $w): array => $people->mapWithKeys(fn (StaffMember $m): array => [$m->id => $this->cost->of($prices, $day, $service->id, $m->id, $w[0], $w[1])])->all(), $who);
+            $out === [] || $of !== reset($out) ? $out[$day] = $of : null;
+        }
+
+        return $out;
+    }
+
+    private function told(CareLink $link, string $key, Centre $centre): void
+    {
+        $visit = Visit::query()->where(['key' => $key, 'link_id' => $link->id])->sole();
+        $this->cost->keep($visit, Patient::query()->findOrFail($visit->patient_id), Country::of($centre->country), $link->seesAll());
+    }
+
+    /** @return array{now: ?array<string, mixed>, told: ?array<string, mixed>} */
+    private function costOf(Visit $visit, CareLink $link, Centre $centre): array
+    {
+        $country = Country::of($centre->country);
+
+        return ['now' => $this->cost->visit($visit, Patient::query()->findOrFail($visit->patient_id), $country, $link->seesAll()), 'told' => $this->cost->told($visit, $country)];
     }
 
     /** @return array{link: string, id: string} */

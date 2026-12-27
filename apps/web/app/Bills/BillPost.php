@@ -11,6 +11,7 @@ use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Online\PayLinks;
+use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Refusal;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\RateLimiter;
 /** Sends the amount of a bill to the patient. Never what was done. */
 final readonly class BillPost
 {
-    public function __construct(private Messenger $messenger, private ActivityLog $log, private PayLinks $links, private Looks $looks, private CentreContext $context) {}
+    public function __construct(private Messenger $messenger, private ActivityLog $log, private PayLinks $links, private Looks $looks, private CentreContext $context, private OwnMoney $money) {}
 
     public function send(Bill $bill, Country $country, StaffMember $by): void
     {
@@ -28,6 +29,8 @@ final readonly class BillPost
             throw new Refusal('This bill is cancelled, so it is not sent.');
         }
 
+        $due = $this->money->due($bill);
+        $due === 0 && $bill->open() > 0 && throw new Refusal('The patient has nothing to pay now. First the medical aid answers, then you write down the own part.');
         $limit = "bill-sent:{$bill->id}";
 
         if (RateLimiter::tooManyAttempts($limit, 1)) {
@@ -38,7 +41,7 @@ final readonly class BillPost
         $online = $this->links->possible($bill);
         $this->messenger->toPatient($online ? 'bill_pay' : 'bill', [
             'centre' => $this->looks->of(Centre::query()->findOrFail($this->context->requireCentreId()))->messageName(), 'number' => (string) $bill->number,
-            'total' => Money::text($bill->total_cents, $country->sign), 'open' => Money::text(max(0, $bill->open()), $country->sign),
+            'total' => Money::text($bill->total_cents, $country->sign), 'open' => Money::text($due, $country->sign),
             ...($online ? ['link' => $this->links->make($bill)] : []),
         ], $patient);
         RateLimiter::hit($limit, 300);
