@@ -92,6 +92,7 @@ export default function Share({ people, asked, open, old, looks, code }: SharePa
                             ))}</ul>
                         </Card>
                     </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><p className="min-w-56 flex-1"><b>{t`Other computer systems`}</b> {t`For example of a hospital. They read about you only when you say yes.`}</p><Button quiet onClick={() => router.visit('/me/systems')}>{t`Look and decide`}</Button></div>
                     <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit('/me/passport')}>{t`Back to my passport`}</Button>
                 </>
             )}

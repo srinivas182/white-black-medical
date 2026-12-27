@@ -283,6 +283,12 @@
       "words": "Send all finished claims with one tap. What the medical aid answers stands there in plain words, with the next step. You see each last day in time. Nothing is booked, and no patient is asked for money, before a person says yes.",
       "back": "The page with the answers is closed, and nothing is fetched any more. Answers and payments that were written down stay.",
       "law": "A person who works with claims has read the words for the four answers. A lawyer has read how the last days are counted."
+    },
+    {
+      "key": "exchange", "title": "Let other systems read", "since": "2027.7", "care": true, "where": "/centre/exchange", "for": "settings",
+      "words": "Another computer system, for example of a hospital, can read what you allow, in the standard FHIR. Only patients who said yes, only what they ticked, and only until the last day. You and the patient see each time that somebody read.",
+      "back": "No system reads anything any more. The list of what was read stays, and so does every yes and stop.",
+      "law": "A health lawyer has read the agreement with the other side, the words that a patient says yes to, and what stays out. Somebody from outside has tested the door."
     }
   ]
 }

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
+import { ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -140,6 +140,11 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'claim.codes': { icon: FileCheck2, area: 'day', say: (d) => `confirmed the codes of bill ${d.number}` },
     'claim.ready': { icon: FileCheck2, area: 'money', say: (d) => `finished the claim of bill ${d.number}` },
     'claim.sent': { icon: FileCheck2, area: 'centres', say: (d) => `sent the claim of bill ${d.number} through the link` },
+    'exchange.open': { icon: Waypoints, area: 'setup', say: (d) => `let ${d.name} read here` },
+    'exchange.key': { icon: Waypoints, area: 'setup', say: (d) => `made a new key for ${d.name}` },
+    'exchange.stop': { icon: Waypoints, area: 'support', say: (d) => `stopped ${d.name}` },
+    'exchange.yes': { icon: Waypoints, area: 'money', say: (d) => `wrote down that ${d.name} may read about ${d.person}` },
+    'exchange.no': { icon: Waypoints, area: 'store', say: (d) => `wrote down that ${d.name} may not read about ${d.person}` },
     'claim.answer': { icon: FileCheck2, area: 'day', say: (d) => `wrote down what the medical aid says about bill ${d.number}` },
     'claim.booked': { icon: FileCheck2, area: 'money', say: (d) => `read the answer of the medical aid to bill ${d.number}` },
     'claim.given': { icon: FileCheck2, area: 'centres', say: (d) => `wrote down that the claim of bill ${d.number} was sent` },

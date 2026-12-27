@@ -7,8 +7,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 1 | What the patient pays: likely cost before the visit, where the claim is, own part by link (role 51) | **Done on our side. No patient has used it, and no real money has moved** |
 | 2 | Paramedic and emergency summary: record with one hand, a reason to open, hand over once (role 24) | **Done on our side. No crew and no hospital has used it. Opening without a yes stays closed** |
 | 3 | Send and read answers: in groups, answers in plain words, deadlines (role 15) | **Done on our side. 20 test claims are sent and answered by our own switch. No real medical aid has answered** |
-| 4 | Health data exchange: FHIR, access for each outside system, a log of every exchange | Next |
-| 5 | Laboratory manager and quality: results on time, corrections, methods read by staff (roles 35, 36) | Open |
+| 4 | Health data exchange: FHIR, access for each outside system, a log of every exchange | **Done on our side. No real system has connected** |
+| 5 | Laboratory manager and quality: results on time, corrections, methods read by staff (roles 35, 36) | Next |
 
 **Finished when** clean claims pass the test of the switch. **From others:** the three main medical aids of the pilot, and test access to a claims switch.
 
@@ -180,3 +180,62 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 **A person who works with claims, two hours:** the four titles, the last days, and five real statements with the names covered. **A lawyer:** the three questions above. **The owner:** the letter to MediKredit (from sprint 14), because nothing here is real before a service is chosen.
+
+---
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which standard | **FHIR R4**, reading only | Writing too: then a mistake of another system lands in our files |
+| Who lets a system in | The owner of the centre, after a written agreement, for at most 12 months | HQ for everybody. **The data belong to the centre and its patients, not to us** |
+| Whose data goes out | **Only patients who said yes to this one system**, with a tick for each kind | Everybody, unless somebody says no |
+| Where does the patient say it | In the own account, website and app. Without a phone: at the desk, on paper or in words | Only on paper |
+| What tells more than it seems | Medicines and the free words of a doctor are never ticked by themselves, and marked | All ticked |
+| What never goes out | HIV tests, results that were not shown, closed notes, counselling, ID number, address, phone, money. Lines with words about HIV, the mind, abuse, birth and addiction | Send all, and mark it as private |
+| Does the other side hear that something was held back | No. That would already tell it | Say "something is missing" |
+| An allergy with such a word | **It goes out.** A missing allergy can kill | |
+| From 12 to 17 years | Nothing, not with a yes from before either. **A lawyer has to say who may say yes** | The parent decides |
+| How is a patient named | With a number that only this system gets. Two systems cannot compare their lists | Our own number or the ID number |
+| Codes | Our own words as text, with marks of our own. **No ICD-10, SNOMED or LOINC: no licence, and we do not guess** | Match by a computer |
+| The key | Shown once, only its fingerprint is kept. It gives a short key for 5 minutes | **A signed key pair is better, and what the standard prefers.** Before the first real system |
+| Where the data go | Only to systems that keep them in South Africa | Abroad: POPIA section 72, with a lawyer |
+| Switch | `exchange` | |
+
+## Part 4 in short
+**Settings, Systems that read here:** let one in, stop it, new key, four numbers, read and refused per day, what they read, why they got nothing and what to do. An example with an invented patient, made by the same program as a real answer.
+**Patient, website and app:** who wants to read and why, choose, stop, and each time that somebody read. Also in "all my data".
+**Desk:** the yes or stop of a patient without a phone, with words to say. **HQ, Data exchange:** numbers of today for each centre, no name of a system and no patient.
+**For another system:** `/api/fhir/r4/{centre}` with `metadata`, `.well-known/smart-configuration`, `token`, and Patient, Observation, AllergyIntolerance, Condition, MedicationRequest, DiagnosticReport.
+
+**Database, only added:** `exchange_systems`, `exchange_yeses`, `exchange_calls` (nobody can change a line), `exchange_states` (for HQ). **API v1, added:** `/me/systems`. **Demo:** `demo:centre <phone> <name> --letters=<phone of a patient> --exchange`
+
+**Checked:** 69 real answers of our demo went through a free checker for FHIR R4 (`fhir.resources` 6.5) without a mistake. It checks the shape, not if another system understands it.
+
+**Limits:** no writing, no papers or pictures (DocumentReference), no visits, no search by day. No codes, so a computer on the other side can show our words but not count with them. No ID number, so the other side matches by name and birth date. At most 500 lines of each kind. The list of words can miss something, also in isiZulu and Sesotho.
+
+**Not proven:** no real system has connected. Nobody from outside has tested the door.
+
+## The law and the rules, for part 4
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| The state wants one framework for exchange, in public and private health | [HNSF 2021, gazette of 21 October 2022](https://shop.acts.co.za/national-health-act-2003/n2667_notice_no__2667_of_2022.php) | FHIR. **We have not read all of it, and are not tested against it** |
+| Systems for patients must be tested for the framework | [Notice of 2014](https://www.gov.za/sites/default/files/gcis_document/201409/37583gen314.pdf), about the version before | **Open: who tests, and does it already count?** |
+| Health information is confidential, consent in writing | [National Health Act, section 14](https://source.acts.co.za/national-health-act-2003/14__confidentiality.php) | A yes for each system. **To ask: is a tap in the account "in writing"? Are spoken words enough?** |
+| Who works with data for the centre needs a written contract | [POPIA, section 21](https://www.dataguidance.com/opinion/south-africa-overview-vendor-privacy-contracts-0) | No system without the day of the agreement. **We have no text for it** |
+| New rules for health data since 6 March 2026, also about sending abroad | [Information Regulator](https://www.gov.za/sites/default/files/gcis_document/202603/54268gon7198.pdf) | Only in South Africa. **A lawyer has to say if the rest reaches us** |
+
+## Leaders, part 4
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| CareConnect, South Africa | Six large hospital groups and medical aids shared records, with FHIR, for [5.2 million patients in 2023](https://www.businesslive.co.za/amp/bd/national/health/2023-10-25-sas-first-health-information-exchange-careconnect-links-patient-records/). [**It was closed in 2024, and its records were destroyed**](https://www.lifehealthcare.co.za/news-and-info-hub/health-information-exchange-hie-has-been-terminated/) | There is no common place in private health now, as far as we found. **We copy nothing into a middle: each centre answers itself** |
+| [Epic](https://open.epic.com/Interface/FHIR), USA | Many more kinds of data, and over [500 apps that patients connected in 2025](https://open.epic.com/DesignOverview) | **Far ahead: real use, codes, writing** |
+| [SMART Backend Services](https://hl7.org/fhir/smart-app-launch/backend-services.html), the standard | Systems sign with a key pair | **Ahead of our key.** We take the simpler way of the same family for now |
+
+**Our score, own judgement, minimum 9:** no reading without a yes 9, stopped at once 9, the patient sees each time 9, plain words for the owner 9, look 9. **Below our minimum:** a real system connected **0**, codes that a computer understands **0**, signed keys **0**, tested by people from outside **0**.
+
+## What we need from others, for part 4
+**A health lawyer:** the agreement, the words of the yes, 12 to 17 years, abroad. **The owner:** is there a hospital or clinic near the pilot that wants to read? One is enough to begin. **The Department of Health:** who tests programs for the framework. **People who test security,** before the first real key.

@@ -1,3 +1,4 @@
+import type { MySystems } from '@bwm/domain/exchange';
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
@@ -361,6 +362,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
+        /** Other computer systems that want to read about the patient. */
+        systems: () => call<MySystems>('GET', '/me/systems'),
+        systemYes: (link: string, system: string, kinds: string[]) => call<MySystems>('POST', `/me/systems/${link}/${system}/yes`, { kinds }),
+        systemStop: (link: string, system: string) => call<MySystems>('POST', `/me/systems/${link}/${system}/stop`, {}),
         shares: () => call<SharePage>('GET', '/me/share'),
         /** The code comes back once, only here. */
         share: (share: NewShare) => call<SharePage & { code: string }>('POST', '/me/share', share),

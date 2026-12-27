@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { IdCard, ArrowLeft, Baby, BookHeart, Bug, CalendarHeart, CalendarPlus, ClipboardCheck, Dumbbell, Glasses, HeartPulse, ListPlus, LockKeyhole, MapPinned, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, ScanLine, ShieldAlert, Smartphone, Smile, TestTubes } from 'lucide-react';
+import { IdCard, ArrowLeft, Baby, BookHeart, Bug, CalendarHeart, CalendarPlus, ClipboardCheck, Dumbbell, Glasses, HeartPulse, ListPlus, LockKeyhole, MapPinned, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, ScanLine, ShieldAlert, Smartphone, Smile, TestTubes, Waypoints } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -45,6 +45,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             <Button quiet icon={MessageSquareWarning} onClick={() => router.visit(`/centre/safety/report?patient=${p.id}`)}>Something went wrong</Button>
                             {frame.can.care && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/patients/${p.id}/care`)}>Vitals and treatment</Button>}
                             {frame.can.care && !p.unchecked && <Button quiet icon={BookHeart} onClick={() => router.visit(`/centre/patients/${p.id}/passport`)}>Health passport</Button>}
+                            {frame.can.register && frame.new.includes('exchange') && !p.unchecked && <Button quiet icon={Waypoints} onClick={() => router.visit(`/centre/exchange/patients/${p.id}`)}>Other systems</Button>}
                             {frame.can.care && frame.new.includes('programmes') && <Button quiet icon={CalendarHeart} onClick={() => router.visit(`/centre/programmes/new/${p.id}`)}>Care programmes</Button>}
                             {apart && <Button quiet icon={Bug} onClick={() => router.visit(`/centre/infections?patient=${p.id}`)}>Infection</Button>}
                             {frame.can.queue && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}

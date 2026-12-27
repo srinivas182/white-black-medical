@@ -1708,3 +1708,28 @@ test('patient app: an emergency card', async ({ page }) => {
     await expect(page.getByText('The card has a new number')).toBeVisible();
     expect(await page.getByTestId('card-code').innerText()).not.toBe(before);
 });
+
+test('patient app: another computer system reads only after a yes', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [owner, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App swap ${owner.slice(4)}`, `--letters=${patient}`, '--exchange']);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await page.getByRole('tab', { name: 'Passport' }).click();
+    await press(page, 'Share with a doctor');
+    await press(page, 'Other computer systems');
+    await expect(page.getByText('1 other system can read about you')).toBeVisible();
+    await shot(page, 'patient-systems');
+    await press(page, 'Choose what they may read');
+    await expect(page.getByRole('checkbox', { name: 'Medicines' })).not.toBeChecked();
+    await shot(page, 'patient-systems-choose');
+    await press(page, 'I say yes');
+    await expect(page.getByText('You said yes')).toBeVisible();
+    await expect(page.getByText('2 other systems can read about you')).toBeVisible();
+    await page.getByRole('button', { name: 'Stop it now' }).first().click();
+    await expect(page.getByText('It is stopped')).toBeVisible();
+});

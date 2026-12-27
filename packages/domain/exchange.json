@@ -1,0 +1,23 @@
+{
+  "about": "What another computer system may read here, and how long. The words stand in src/exchange.ts. No code list of anybody else stands in this file.",
+  "kinds": {
+    "measured": { "own": false },
+    "results": { "own": false },
+    "allergies": { "own": false },
+    "medicines": { "own": true },
+    "conditions": { "own": true }
+  },
+  "tokenMinutes": 5,
+  "page": 50,
+  "mostRecords": 500,
+  "mostMonths": 12,
+  "slowMs": 2000,
+  "soonDays": 14,
+  "days": 14,
+  "youngFrom": 12,
+  "adultFrom": 18,
+  "held": {
+    "words": ["hiv", "aids", "arv", "arvs", "art", "prep", "pep", "vigs", "miv", "std", "stds", "sti", "stis", "abuse", "abused", "rape", "raped", "assault", "violence", "suicide", "suicidal", "termination", "addict", "drugs", "alcohol"],
+    "starts": ["antiretrovir", "depress", "anxiety", "bipolar", "schizo", "psychiat", "psychos", "psycholog", "self-harm", "overdos", "addict", "alcoholi", "abortion", "miscarr", "pregnan", "swanger", "syphil", "gonorr", "chlamyd", "herpes", "molest", "verkrag", "selfmoord", "ingculaz", "ngculaz", "ugawulayo"]
+  }
+}

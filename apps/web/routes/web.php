@@ -17,6 +17,7 @@ use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
+use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
 use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\FirstWeeksController;
@@ -76,6 +77,7 @@ use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\ClaimLinksController;
 use App\Http\Controllers\Hq\DisputesController;
+use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
 use App\Http\Controllers\Hq\FixesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
@@ -118,6 +120,7 @@ use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
+use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
@@ -282,6 +285,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::whereUuid(['link', 'system'])->prefix('/me/systems')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [SystemsController::class, 'index'])->name('me.systems');
+            Route::post('/{link}/{system}/yes', [SystemsController::class, 'yes']);
+            Route::post('/{link}/{system}/stop', [SystemsController::class, 'stop']);
+        });
         Route::get('/me/share', [PatientShare::class, 'index'])->name('me.share');
         Route::post('/me/share', [PatientShare::class, 'store'])->middleware('throttle:share');
         Route::post('/me/share/{share}/no', [PatientShare::class, 'no'])->whereUuid('share');
@@ -534,6 +542,17 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
                 Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
                 Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['system', 'patient'])->prefix('/exchange')->group(function (): void {
+                Route::get('/', [ExchangeController::class, 'index'])->name('exchange');
+                Route::post('/', [ExchangeController::class, 'store'])->middleware('throttle:20,1');
+                Route::get('/example', [ExchangeController::class, 'example'])->name('exchange.example');
+                Route::get('/patients/{patient}', [ExchangeController::class, 'patient'])->name('exchange.patient');
+                Route::post('/patients/{patient}/{system}/yes', [ExchangeController::class, 'yes']);
+                Route::post('/patients/{patient}/{system}/no', [ExchangeController::class, 'no']);
+                Route::get('/{system}', [ExchangeController::class, 'show'])->name('exchange.system');
+                Route::post('/{system}/key', [ExchangeController::class, 'key'])->middleware('throttle:20,1');
+                Route::post('/{system}/stop', [ExchangeController::class, 'stop']);
             });
             Route::whereUuid(['claim', 'patient', 'service', 'codes'])->prefix('/claims')->group(function (): void {
                 Route::get('/', [ClaimsController::class, 'index'])->name('claims');
@@ -1206,6 +1225,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/invoices/{invoice}/credit', [InvoicesController::class, 'credit'])->whereUuid('invoice');
             Route::get('/messages', [HqSettings::class, 'messages'])->name('messages');
             Route::get('/claims-links', ClaimLinksController::class)->name('claims-links');
+            Route::get('/exchange', HqExchange::class)->name('exchange');
             Route::get('/settings', [HqSettings::class, 'index'])->name('settings');
             Route::get('/apps', [AppsController::class, 'index'])->name('apps');
             Route::post('/apps/contact', [AppsController::class, 'contact']);

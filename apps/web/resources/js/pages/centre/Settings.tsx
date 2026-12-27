@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Building2, Check, ChevronRight, Landmark, MapPin, Package, MessageSquareText, Palette, Percent, PlugZap, type LucideIcon } from 'lucide-react';
+import { Building2, Check, ChevronRight, Landmark, MapPin, Package, MessageSquareText, Palette, Percent, PlugZap, Waypoints, type LucideIcon } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ConnectionCards, works, type ConnectionKind } from '@/kit/ConnectionCards';
 import { MoneyChanges, type MoneyChange } from '@/kit/MoneyChanges';
@@ -32,6 +32,7 @@ export default function Settings({ connections, ready, changes, pace, ...frame }
             <MoneyChanges changes={changes} />
             <h2 className="mt-6 mb-3 text-2xl">Connections</h2>
             <ConnectionCards connections={connections} base="/centre/settings" />
+            {frame.new.includes('exchange') && <Card title="Other systems" note="They read here. You decide who, and each patient decides too" className="mt-4"><Links of={[[Waypoints, 'Systems that read here', 'Let one in, stop it, and see each time it read', '/centre/exchange']]} /></Card>}
             <Card title="Your look and words" className="mt-4"><Links of={own} /></Card>
             <Card title="New functions" note="We give them to a few centres first. When do you want them?" className="mt-4">
                 <div role="group" aria-label="When do you get new functions?" className="grid gap-2.5 lg:grid-cols-3">{paces.map(([key, title, note]) => <Choice key={key} on={pace === key} title={title} note={note} onPick={() => pace !== key && router.put('/centre/settings/news', { pace: key }, { preserveScroll: true })} />)}</div>
