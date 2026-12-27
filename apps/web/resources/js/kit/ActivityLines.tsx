@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine } from 'lucide-react';
+import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -42,6 +42,7 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'imaging.table': { icon: ScanLine, area: 'support', say: (d) => `took the register of radiation of ${d.month} as a file` },
     'imaging.accepted': { icon: ScanLine, area: 'money', say: () => 'read and accepted the questions before a picture' },
     'lab.wrote': { icon: TestTubes, area: 'money', say: (d) => `ordered tests for ${d.person}` },
+    'result.shown': { icon: Smartphone, area: 'store', say: (d) => `let ${d.person} see a result` },
     'lab.result': { icon: TestTubes, area: 'setup', say: (d) => `opened a result of ${d.person}` },
     'lab.out': { icon: TestTubes, area: 'money', say: (d) => `released a result of ${d.person}` },
     'lab.good': { icon: TestTubes, area: 'money', say: (d) => `checked ${d.what}: it is right` },

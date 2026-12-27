@@ -12,6 +12,7 @@ import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFil
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
+import type { MyResultPage, MyResults } from '@bwm/domain/plain';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
 import type { NoteBody, StoryPage } from '@bwm/domain/note';
@@ -255,7 +256,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -295,6 +296,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         myCare: () => call<{ plans: MyPlan[] }>('GET', '/me/care'),
         /** Plans with a price, glasses and exercises. */
         myTreatment: () => call<{ mine: MyTreatment }>('GET', '/me/treatment'),
+        /** Results in plain words. Opening one is what the doctor sees as "opened". */
+        myResults: () => call<{ mine: MyResults }>('GET', '/me/results'),
+        myResult: (link: string, id: string) => call<{ page: MyResultPage }>('GET', `/me/results/${link}/${id}`),
+        askResult: (link: string, id: string, words: string, key: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/ask`, { words, key }),
+        clearResult: (link: string, id: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/clear`, {}),
+        /** Where the voice of the doctor is, with the key of this phone. A player loads it itself, so nothing is written to the phone by us. */
+        voiceOf: (link: string, id: string) => ({ uri: `${address}/api/v1/me/results/${link}/${id}/voice`, headers: { Accept: 'audio/*', ...(token() && { Authorization: `Bearer ${token()}` }), ...(app && { 'X-App': app }) } as Record<string, string> }),
         answerPlan: (link: string, plan: string, yes: boolean, total: number) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/plans/${plan}`, { yes, total }),
         tickExercise: (link: string, plan: string, tick: ExerciseTick) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/therapy/${plan}`, { ...tick }),
         /** Lists for who helps at home: the ones I gave, and the ones I got. */

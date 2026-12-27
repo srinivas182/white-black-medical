@@ -22,6 +22,8 @@ use App\Lab\LabTest;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
+use App\Plain\PlainDesk;
+use App\Plain\PlainReport;
 use App\Refusal;
 use App\Scripts\ScriptCode;
 use App\Updates\Updates;
@@ -50,7 +52,7 @@ final class LabController extends CentreController
             return to_route('centre.tests.setup');
         }
 
-        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
+        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
     }
 
     private function readsResults(Request $request): bool

@@ -59,7 +59,7 @@ export interface MachineCheck { id: number; kind: 'check' | 'closed'; ok: boolea
 export interface MachineFull extends MachineRow { levels: (Level & { key: string })[]; hours: number; active: boolean; checks: MachineCheck[]; trend: { key: string; labels: string[]; values: number[] }[] }
 export interface Range { sex: 'any' | 'female' | 'male'; from: number | null; to: number | null; low: string; high: string; callLow: string; callHigh: string }
 export interface Part { key?: string | null; name: string; unit: string; kind: PartKind; words: { word: string; flag: '' | 'odd' | 'call' }[]; ranges: Range[]; least: string; most: string; /** Percent away from the last one. */ jump?: string }
-export interface MyResult { id: string; who: string; centre: string; test: string; day: string; /** Being looked at again: no value is shown. */ again: boolean; advice: string; by: string; values: { name: string; value: string; unit: string; low: string; high: string }[] }
+export interface MyResult { id: string; /** It has a page of its own, in plain words. */ plain?: boolean; who: string; centre: string; test: string; day: string; /** Being looked at again: no value is shown. */ again: boolean; advice: string; by: string; values: { name: string; value: string; unit: string; low: string; high: string }[] }
 
 export const machineWords: Record<MachineState, [Area, string]> = { ready: ['money', 'Right'], due: ['day', 'Needs a check'], bad: ['support', 'Failed its check'], closed: ['support', 'Closed'] };
 

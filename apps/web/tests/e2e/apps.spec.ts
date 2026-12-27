@@ -1479,3 +1479,27 @@ test('patient app: isiZulu from the first screen on, also without internet, and 
     await press(page, 'English');
     await expect(page.getByText('Your care, in one place')).toBeVisible();
 });
+
+test('patient app: a result in plain words, a question, and it is clear', async ({ page }) => {
+    test.setTimeout(150_000);
+    const [owner, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App letters ${owner.slice(4)}`, `--letters=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await press(page, '1 new result');
+    await expect(page.getByText('1 result is new')).toBeVisible();
+    await shot(page, 'patient-results');
+    await page.getByRole('button', { name: /^Sugar, Zanele\. As it should be/ }).click();
+    await expect(page.getByText('Inside the usual range').first()).toBeVisible();
+    await press(page, 'I have a question');
+    await page.getByLabel('Your question').fill('Can I stop the tablets?');
+    await press(page, 'Send my question');
+    await expect(page.getByText('Can I stop the tablets?')).toBeVisible();
+    await press(page, 'Yes, it is clear');
+    await expect(page.getByText('You said that it is clear.')).toBeVisible();
+    await shot(page, 'patient-result');
+});

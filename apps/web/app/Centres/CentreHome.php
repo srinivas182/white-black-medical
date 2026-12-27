@@ -34,6 +34,8 @@ use App\Notes\NoteDraft;
 use App\Patients\Patient;
 use App\PhoneDesk\PhoneBook;
 use App\PhoneDesk\PhoneReport;
+use App\Plain\PlainDesk;
+use App\Plain\PlainReport;
 use App\Prices\ServicePrice;
 use App\Programmes\ProgrammeBook;
 use App\Programmes\ProgrammeReport;
@@ -110,7 +112,7 @@ final readonly class CentreHome
             // People who wait for a call back today. Null: not here.
             'callsWait' => $me->may(Ability::SeeCalls) && $this->updates->has(PhoneBook::UPDATE, $centre) ? app(PhoneReport::class)->waiting($centre, $me) : null,
             // Samples that need somebody. Null: not here.
-            'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) : null,
+            'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + ($me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null,
             // People who wait for a doctor, and urgent pictures without a time. Null: not here.
             'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() : 0) : null,
             // Work in the own laboratory. Null: not here.

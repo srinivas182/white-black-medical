@@ -30,8 +30,8 @@ final class SecurityHeaders
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // Camera and microphone only on the pages with a call, and only for this site.
         $call = $request->attributes->get(CallPage::class) === true;
-        // Speaking a note: only the microphone, only on this page, and only when somebody tapped it.
-        $listen = $request->routeIs('story') && $request->boolean('listen');
+        // Speaking a note, or some words for a patient: only the microphone, only on this page, and only when somebody tapped it.
+        $listen = $request->routeIs('story', 'centre.tests.result') && $request->boolean('listen');
         $headers->set('Permissions-Policy', $listen ? 'camera=(), microphone=(self), geolocation=()' : ($call ? 'camera=(self), microphone=(self), geolocation=()' : 'camera=(), microphone=(), geolocation='.($request->attributes->get(PlacePage::class) === true ? '(self)' : '()')));
 
         // The Vite dev server needs its own origin and inline code; every built version gets the strict rule.
@@ -46,6 +46,8 @@ final class SecurityHeaders
                 "frame-ancestors 'none'",
                 // The own service of a centre can have any name, so we cannot list it. Pictures and sound are locked before they leave.
                 ...($call ? ["connect-src 'self' wss: https:".(app()->isProduction() ? '' : ' ws://localhost:* http://localhost:*'), "media-src 'self' blob:", "worker-src 'self' blob:"] : []),
+                // To hear the own words before they go to the patient.
+                ...($listen && ! $call ? ["media-src 'self' blob:"] : []),
             ]));
         }
 

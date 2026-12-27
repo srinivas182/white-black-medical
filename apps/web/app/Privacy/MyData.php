@@ -14,6 +14,7 @@ use App\Passport\OwnRecord;
 use App\Passport\Paper;
 use App\Passport\Papers;
 use App\Passport\Passport;
+use App\Plain\MyResults;
 use App\Refusal;
 use App\Sharing\ShareReport;
 use App\Specialists\MyTreatment;
@@ -54,6 +55,7 @@ final readonly class MyData
             'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
             'treatment' => array_diff_key(app(MyTreatment::class)->page($account), ['today' => 0, 'lateDays' => 0, 'emergency' => 0]),
+            'results' => app(MyResults::class)->export($account),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',

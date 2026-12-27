@@ -17,7 +17,7 @@ const shelf = { read: () => read<{ lang: string; texts: Record<string, string> }
 const menu: MenuItem[] = [
     { path: '/', also: ['/home-care'], label: 'Home', icon: House, area: 'day' },
     { path: '/visits', also: ['/places', '/book', '/visit', '/online', '/packages', '/next'], label: 'Visits', icon: CalendarDays, area: 'centres' },
-    { path: '/passport', also: ['/share', '/scripts', '/treatment'], label: 'Passport', icon: HeartPulse, area: 'store' },
+    { path: '/passport', also: ['/share', '/scripts', '/treatment', '/results', '/result'], label: 'Passport', icon: HeartPulse, area: 'store' },
     { path: '/add', label: 'Add', icon: UserPlus, area: 'support' },
     { path: '/privacy', label: 'Privacy', icon: ShieldCheck, area: 'control' },
 ];
