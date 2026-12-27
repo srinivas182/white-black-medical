@@ -16,6 +16,7 @@ export interface ClaimBoard {
     may: { work: boolean; confirm: boolean; check: boolean; setup: boolean }; rows: ClaimRow[]; toCheck: ToCheck[]; older: number;
     numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; missing: { key: ProblemKey; count: number }[];
     weeks: { labels: string[]; made: number[]; ready: number[] }; setup: { number: boolean; codes: number; services: number; list: boolean }; /** Null: no link here. */ link: { works: boolean; waiting: number; lost: number } | null;
+    /** Null: answers are not read here. */ answers: { waiting: number; soon: number } | null;
 }
 export interface Check { id: number; day: string; way: keyof typeof data.checkWays; active: keyof typeof data.active; left: keyof typeof data.left; cents: number | null; reference: string; words: string; by: string }
 export interface MedicalAidPage {
@@ -28,6 +29,7 @@ export interface ClaimFile extends ClaimRow {
     aid: MedicalAidPage['aid']; member: string; check: Check | null; share: { aid: number; patient: number } | null; looked: ProblemKey[]; ready: { by: string; at: string } | null;
     given: { way: string; on: string; reference: string; by: string } | null; backUntil: string | null; closed: string; history: { id: number; words: string; by: string; at: string }[];
     may: { work: boolean; confirm: boolean; codes: boolean; check: boolean }; /** Of the person who treated, for this person only. */ note: string | null; before: Code[]; often: Code[]; hasList: boolean; link: { works: boolean; job: (LinkJob & { reason: string; cents: number | null }) | null } | null;
+    /** Null: answers are not read here, or it is not sent. */ answer: AnswerSide | null;
 }
 
 export const problemOf = (k: ProblemKey): { stop: boolean; who: Who; title: string; todo: string } => data.problems[k] as { stop: boolean; who: Who; title: string; todo: string };
@@ -64,7 +66,7 @@ export interface LinkJob { state: 'waiting' | 'done' | 'refused' | 'lost' | 'sto
 export interface LinkPage {
     works: boolean; state: 'works' | 'down' | 'off'; workedAt: string | null; downSince: string | null; numbers: { asked: number; sent: number; waiting: number; lost: number; ms: number | null };
     days: { labels: string[]; answered: number[]; silent: number[] }; open: (LinkJob & { kind: 'ask' | 'send'; patient: string; patientId: string; claimId: string | null })[];
-    log: { id: number; what: 'ask' | 'send' | 'status'; result: 'yes' | 'no' | 'new' | 'silent' | 'failed'; ms: number; at: string; patient: string }[];
+    log: { id: number; what: 'ask' | 'send' | 'status' | 'answer'; result: 'yes' | 'no' | 'new' | 'silent' | 'failed'; ms: number; at: string; patient: string }[];
 }
 export interface HqLinks { rows: { id: string; name: string; state: 'works' | 'down' | 'off'; service: string; workedAt: string | null; downSince: string | null; waiting: number; lost: number }[]; numbers: { works: number; down: number; off: number; waiting: number }; active: number }
 export const linkSays: Record<LinkPage['state'], { area: Area; words: string }> = { works: { area: 'money', words: 'Works' }, down: { area: 'store', words: 'No answer' }, off: { area: 'control', words: 'Not connected' } };
@@ -72,7 +74,37 @@ export const linkSays: Record<LinkPage['state'], { area: Area; words: string }> 
 export function callSays(c: Pick<LinkPage['log'][number], 'what' | 'result'>): string {
     if (c.result === 'silent') return 'No answer';
     if (c.result === 'failed') return 'The service refused our keys';
+    if (c.what === 'answer') return c.result === 'yes' ? 'Says what it pays' : 'Has not decided yet';
     if (c.what === 'ask') return c.result === 'yes' ? 'Is a member' : 'Not a member, or they could not say';
     return c.result === 'yes' ? 'The medical aid has the claim' : c.result === 'no' ? 'Claim refused' : 'It had not arrived, so it goes out again';
 }
 export const seconds = (ms: number): string => (ms < 950 ? 'under 1 s' : `${Math.round(ms / 1000)} s`);
+
+/** What a medical aid pays. The words and codes are theirs, the title is ours. */
+export type AnswerKind = keyof typeof data.answers.kinds;
+export type LastKind = keyof typeof data.answers.last;
+export interface AnswerLine { name: string; asked: number; cents: number; code: string; words: string }
+export interface Answer {
+    id: string; kind: AnswerKind; way: 'link' | 'hand'; day: string; /** Last day to ask again. */ until: string | null; cents: number; reference: string; words: string; lines: AnswerLine[]; /** Null: it came through the link. */ by: string | null;
+    confirmed: { by: string; at: string; cents: number } | null;
+}
+export interface AnswerSide { open: number; paid: number; today: string; /** The medical aid has to answer until then. */ due: string | null; now: (Answer & { suggest: number }) | null; before: Answer[] }
+interface SentRow { id: string; bill: number; billId: string; patient: string; scheme: string; day: string; cents: number }
+export type AnswerStep = 'needs' | 'read' | 'rest';
+export interface LastDay { claimId: string; bill: number; patient: string; scheme: string; kind: LastKind; day: string; days: number; cents: number }
+export interface LeftOver { id: string; bill: number; why: string }
+export interface AnswerBoard {
+    works: boolean; most: number; ready: (SentRow & { /** Null: it can go. */ why: string | null })[]; work: (SentRow & { kind: AnswerKind; said: number; reason: string; answered: string; open: number; step: AnswerStep })[]; last: LastDay[];
+    numbers: { waiting: number; waitingCents: number; work: number; soon: number; late: number; days: number | null }; weeks: { labels: string[]; asked: number[]; paid: number[] };
+    reasons: { name: string; value: number; note: string }[]; schemes: { name: string; value: number; note: string }[]; groups: { number: number; many: number; cents: number; at: string; arrived: number; refused: number; answered: number }[];
+}
+export const answerWords = data.answers.kinds as Record<AnswerKind, { title: string; todo: string }>;
+export const lastWords = data.answers.last as Record<LastKind, { title: string; todo: string }>;
+export const answerAreas: Record<AnswerKind, Area> = { paid: 'money', less: 'day', none: 'support', needs: 'store' };
+export const stepWords: Record<AnswerStep, { area: Area; words: string }> = { needs: { area: 'store', words: 'Send what they ask for' }, read: { area: 'day', words: 'Look at your account' }, rest: { area: 'support', words: 'Decide about the rest' } };
+/** The amount in one sentence: "Pays R 400 of R 500". */
+export const lineSays = (l: Pick<AnswerLine, 'asked' | 'cents'>, money: (cents: number) => string): string => (l.cents >= l.asked ? 'Paid in full' : l.cents === 0 ? 'Not paid' : `${money(l.cents)} of ${money(l.asked)}`);
+/** How close a last day is. The last day of the medical aid is no alarm before it is over. */
+export const lastArea = (r: Pick<LastDay, 'kind' | 'days'>): Area => (r.days <= data.answers.warnDays[1]! ? 'support' : r.days <= data.answers.warnDays[0]! ? 'day' : 'centres');
+/** What goes out with one tap: everything that can go, at most as many as one group holds. */
+export const canGo = (b: Pick<AnswerBoard, 'ready' | 'most'>): string[] => b.ready.filter((r) => r.why === null).slice(0, b.most).map((r) => r.id);

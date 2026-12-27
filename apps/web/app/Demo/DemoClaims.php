@@ -57,7 +57,7 @@ final readonly class DemoClaims
         /** @var array<string, Patient> $made */
         $made = [];
 
-        foreach ([['Thulani', 'Mabaso', '1969-02-11', 'male', 'Bonitas'], ['Priya', 'Naidoo', '1983-07-23', 'female', 'Discovery Health'], ['Annelise', 'Venter', '1957-12-05', 'female', 'GEMS'], ['Bheki', 'Cele', '1990-04-30', 'male', 'Momentum'], ['Grace', 'Molefe', '2001-10-08', 'female', 'Bestmed'], ['Willem', 'Fourie', '1974-01-19', 'male', 'Bonitas']] as $i => [$first, $last, $born, $sex, $scheme]) {
+        foreach ([['Thulani', 'Mabaso', '1969-02-11', 'male', 'Demo Scheme Blue'], ['Priya', 'Naidoo', '1983-07-23', 'female', 'Demo Scheme Green'], ['Annelise', 'Venter', '1957-12-05', 'female', 'Demo Scheme Red'], ['Bheki', 'Cele', '1990-04-30', 'male', 'Demo Scheme Gold'], ['Grace', 'Molefe', '2001-10-08', 'female', 'Demo Scheme White'], ['Willem', 'Fourie', '1974-01-19', 'male', 'Demo Scheme Blue']] as $i => [$first, $last, $born, $sex, $scheme]) {
             $made[$first] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555090'.$i, 'medical_aid', ['scheme' => $scheme, 'plan' => '', 'member' => (string) (52_000_100 + $i), 'dependant' => '0'.($i % 2)]), [], 40, $owner);
             $i === 4 || $this->desk->member($made[$first], "{$last} ".$first[0]);
             $i === 4 || $this->desk->agree($made[$first], true, $i % 2 === 0 ? 'paper' : 'here', $centre, $owner);

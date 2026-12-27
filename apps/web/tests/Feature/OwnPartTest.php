@@ -68,7 +68,7 @@ beforeEach(function (): void {
 it('says in one plain sentence what to pay and where each claim is', function (): void {
     $rows = collect(($this->rows)())->keyBy('state');
     expect($rows->keys()->sort()->values()->all())->toBe(['own', 'paid', 'with']);
-    expect($rows['own'])->toMatchArray(['who' => 'Nomvula', 'due' => 14500, 'online' => true, 'asked' => true, 'scheme' => 'Momentum']);
+    expect($rows['own'])->toMatchArray(['who' => 'Nomvula', 'due' => 14500, 'online' => true, 'asked' => true, 'scheme' => 'Demo Scheme Gold']);
     // The claim of the child is with the medical aid: nobody asks for money.
     expect($rows['with'])->toMatchArray(['who' => 'Thabiso', 'due' => 0, 'online' => false]);
     $page = at($this, MO_MOTHER)->get("/me/money/{$this->link}/{$this->own->id}")->assertOk();

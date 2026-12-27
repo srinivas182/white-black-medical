@@ -25,15 +25,16 @@ use Illuminate\Support\Carbon;
  * @property ?array<string, mixed> $answer
  * @property ?string $asked_by
  * @property ?Carbon $done_at
+ * @property ?string $batch_id Sent together with others
  * @property Carbon $created_at
  */
 final class LinkJob extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['kind', 'patient_id', 'claim_id', 'state', 'why', 'tries', 'next_at', 'note', 'answer', 'asked_by', 'done_at'];
+    protected $fillable = ['kind', 'patient_id', 'claim_id', 'state', 'why', 'tries', 'next_at', 'note', 'answer', 'asked_by', 'done_at', 'batch_id'];
 
-    protected $attributes = ['state' => 'waiting', 'claim_id' => null, 'tries' => 0, 'note' => null, 'answer' => null, 'asked_by' => null, 'done_at' => null];
+    protected $attributes = ['state' => 'waiting', 'claim_id' => null, 'tries' => 0, 'note' => null, 'answer' => null, 'asked_by' => null, 'done_at' => null, 'batch_id' => null];
 
     protected function casts(): array
     {

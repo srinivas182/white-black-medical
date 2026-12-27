@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $job_id
- * @property string $what ask, send or status
+ * @property string $what ask, send, status or answer
  * @property string $result yes, no, new, silent or failed
  * @property int $ms
  * @property Carbon $created_at

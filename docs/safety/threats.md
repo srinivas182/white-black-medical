@@ -715,3 +715,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 685 | A trip lands in the file of somebody else | The number of the file and the birth date both have to fit, and it goes into one file only | Built, tested |
 | 686 | The buttons are not what a crew needs | They are plain words, without a sorting system, a dose or a warning level | **Nobody who drives ambulances has read them** |
 | 687 | Turning the switch off leaves a patient without a handover | An open trip can still be written and handed over. A patient can still delete the card | Built, tested |
+
+## Answers of medical aids (sprint 15, part 3)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 688 | An answer books money that never came | An answer only proposes. A person types what is in the account and ticks that it was seen | Built, tested |
+| 689 | A patient is asked for the rest by itself | Nothing is set. Until somebody decides, the patient reads "you pay nothing before the centre tells you" | Built, tested |
+| 690 | A tap on "send" twice, or two people at once, sends a claim twice | Each claim is locked and has to be "ready". The second tap finds nothing | Built, tested |
+| 691 | A claim that is not right any more goes out in a group | Each one is checked again. What came up is named and stays here | Built, tested |
+| 692 | The same answer is counted twice | Each answer has a number that can exist once. Only the newest sending of a claim is asked about | Built, tested |
+| 693 | Somebody changes what the medical aid said | The program has no right to change it, only to add who has read it. The words are locked | Built, tested |
+| 694 | We give a code a wrong meaning | Our title comes from the amounts. Codes and reasons stand there as they came | Built. **No real answer seen** |
+| 695 | A last day is counted wrongly | We take the earlier reading everywhere | **A lawyer has not confirmed it** |
+| 696 | The warning tells somebody on the way about a patient | Only a number of claims and a link stand in it | Built |
+| 697 | A reason tells about an illness | It is stored locked, and only who works with claims sees it | Built, tested |
+| 698 | Turning the switch off loses answers | They stay, and nothing is fetched. Payments stay on the bill | Built, tested |

@@ -47,6 +47,7 @@
   { "key": "note_asked", "title": "A note waits for the signature of a doctor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague needs you for a patient now. Please open it: {link}" },
   { "key": "interpreter_asked", "title": "An interpreter is asked", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks you to interpret in a call now. You need only this phone or a computer. Open it here: {link}" },
   { "key": "talk_team", "title": "A colleague asks for advice now", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks for your advice now. Please open it: {link}" },
+  { "key": "claims_last", "title": "Claims that end soon", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: {count} of your claims end within {days} days. See which ones: {link}" },
   { "key": "round_now", "title": "Help is needed at a home visit", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{centre}: somebody on a home visit needs you now. Please open it: {link}" },
   { "key": "visit_person", "own": true, "title": "Another person sees the patient", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your visit on {day} at {time} stays. Another person of our team sees you. Questions? Please call us." },
   { "key": "cover_asked", "title": "You take over from a colleague", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: you take over work of a colleague from {day}. See what it is: {link}" },

@@ -66,7 +66,7 @@ jobs:
           composer install --no-interaction --prefer-dist --quiet
           php artisan test
 
-  # Three computers side by side: one alone took longer than 45 minutes.
+  # Four computers side by side: two sizes on one came close to 45 minutes.
   browser:
     name: browser (${{ matrix.part.name }})
     runs-on: ubuntu-latest
@@ -77,7 +77,8 @@ jobs:
         part:
           - { name: phone, run: "--project=phone --project=apps" }
           - { name: computer, run: "--project=computer" }
-          - { name: other-sizes, run: "--project=laptop --project=small-phone" }
+          - { name: laptop, run: "--project=laptop" }
+          - { name: small-phone, run: "--project=small-phone" }
     services:
       postgres:
         image: postgres:18

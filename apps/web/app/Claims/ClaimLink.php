@@ -28,7 +28,7 @@ final readonly class ClaimLink
 {
     public const string UPDATE = 'claims-link';
 
-    public function __construct(private Connections $connections, private Catalogue $catalogue, private ClaimRules $rules, private ClaimDesk $desk, private ClaimNumbers $numbers, private Updates $updates) {}
+    public function __construct(private Connections $connections, private Catalogue $catalogue, private ClaimRules $rules, private ClaimDesk $desk, private ClaimNumbers $numbers, private Updates $updates, private ClaimAnswers $answers) {}
 
     public function on(Centre $centre): bool
     {
@@ -90,11 +90,11 @@ final readonly class ClaimLink
     }
 
     /** A finished claim. The patient has agreed, or the claim would not be finished. */
-    public function send(string $id, Centre $centre, StaffMember $me): void
+    public function send(string $id, Centre $centre, StaffMember $me, ?string $batch = null): void
     {
         $this->mustWork($centre);
         $claim = $this->desk->leaves($id, $me);
-        $this->line('send', ClaimCheck::patients(collect([$claim]))[$claim->patient_id], $claim, 'tap', $centre, $me);
+        $this->line('send', ClaimCheck::patients(collect([$claim]))[$claim->patient_id], $claim, 'tap', $centre, $me, $batch);
     }
 
     /** No answer after all tries. With the same key, so asking again is safe. */
@@ -174,6 +174,36 @@ final readonly class ClaimLink
     public function due(): array
     {
         return array_values(LinkJob::query()->where('state', 'waiting')->where('next_at', '<=', now())->orderBy('next_at')->limit(200)->pluck('id')->all());
+    }
+
+    /** @return list<string> Claims that arrived, and nobody knows yet what is paid. Asked again after an hour */
+    public function awaiting(Centre $centre, bool $now = false): array
+    {
+        return ! $this->answers->on($centre) || ! $this->works($centre) ? [] : array_values(LinkJob::query()->join('claims as c', 'c.id', '=', 'link_jobs.claim_id')->where(['link_jobs.kind' => 'send', 'link_jobs.state' => 'done', 'c.state' => 'given'])->whereNull('c.answer_id')
+            // Sent a second time: only the newest one counts.
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('link_jobs as n')->whereColumn('n.claim_id', 'link_jobs.claim_id')->where('n.kind', 'send')->whereColumn('n.created_at', '>', 'link_jobs.created_at'))
+            ->when(! $now, fn ($q) => $q->where('link_jobs.next_at', '<=', now()))->orderBy('link_jobs.next_at')->limit(300)->pluck('link_jobs.id')->map(fn (mixed $id): string => (string) $id)->all());
+    }
+
+    /** What is paid? Asking twice changes nothing: the number of the answer makes it count once. */
+    public function outcome(string $id, Centre $centre): bool
+    {
+        $job = LinkJob::query()->lockForUpdate()->findOrFail($id);
+        $link = $this->works($centre) ? $this->connections->proven('claims') : null;
+
+        if ($link === null || $job->state !== 'done') {
+            return false;
+        }
+
+        $job->update(['next_at' => now()->addMinutes($this->rules->answers['lookMinutes'])]);
+
+        try {
+            $said = $this->timed($job, 'answer', fn (): ?array => $this->catalogue->claims($link->service)->outcome($link->keys, $job->id), fn (?array $a): string => $a === null ? 'new' : 'yes');
+        } catch (SendFailed) {
+            return false;
+        }
+
+        return $said !== null && $this->answers->fromLink((string) $job->claim_id, $said, "{$job->id}:{$said['number']}", $centre);
     }
 
     /** For HQ, also when nothing was sent for a long time. */
@@ -266,9 +296,9 @@ final readonly class ClaimLink
             && ! BenefitCheck::query()->where('patient_id', $patient->id)->where('day', '>=', $from)->get()->contains(fn (BenefitCheck $b): bool => $b->member === ClaimCheck::membership($aid));
     }
 
-    private function line(string $kind, Patient $patient, ?Claim $claim, string $why, Centre $centre, ?StaffMember $by): void
+    private function line(string $kind, Patient $patient, ?Claim $claim, string $why, Centre $centre, ?StaffMember $by, ?string $batch = null): void
     {
-        $job = LinkJob::create(['kind' => $kind, 'patient_id' => $patient->id, 'claim_id' => $claim?->id, 'why' => $why, 'next_at' => now(), 'asked_by' => $by?->id]);
+        $job = LinkJob::create(['batch_id' => $batch, 'kind' => $kind, 'patient_id' => $patient->id, 'claim_id' => $claim?->id, 'why' => $why, 'next_at' => now(), 'asked_by' => $by?->id]);
         CarryLinkJob::dispatch($centre->id, $job->id)->afterCommit();
     }
 

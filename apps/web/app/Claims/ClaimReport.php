@@ -21,13 +21,13 @@ use Illuminate\Support\Collection;
 /** What the pages of claims show. Codes only for who works with claims, and for the person who treated. */
 final readonly class ClaimReport
 {
-    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimDesk $desk, private CodeBook $codes, private ClaimNumbers $numbers, private LinkReport $link) {}
+    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimDesk $desk, private CodeBook $codes, private ClaimNumbers $numbers, private LinkReport $link, private AnswerReport $answers) {}
 
     /** The number in the menu: codes that wait for this person, and claims that somebody can work on. */
     public function waiting(StaffMember $me): int
     {
         return ($me->may(Ability::ConfirmCodes) ? Claim::query()->where(['state' => 'open', 'person_id' => $me->id])->whereNull('confirmed_at')->count() : 0)
-            + ($me->may(Ability::WorkClaims) ? Claim::query()->where('state', 'open')->whereNotNull('confirmed_at')->count() : 0);
+            + ($me->may(Ability::WorkClaims) ? Claim::query()->where('state', 'open')->whereNotNull('confirmed_at')->count() + $this->answers->waiting() : 0);
     }
 
     /** @return array<string, mixed> */
@@ -50,6 +50,8 @@ final readonly class ClaimReport
                 'doctor' => count(array_filter($open, fn (array $r): bool => ! $r['confirmed'])), 'repair' => count(array_filter($open, fn (array $r): bool => $r['confirmed'] && $has($r, true))),
                 'ready' => count(array_filter($rows, fn (array $r): bool => $r['state'] === 'ready')), 'soon' => count(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true) && $r['days'] <= $this->rules->soonDays)),
             ],
+            // Null: not here.
+            'answers' => $work ? $this->answers->short($centre) : null,
             'link' => $work || $check ? $this->link->short($centre) : null,
             'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
             'missing' => array_map(fn (int|string $k): array => ['key' => (string) $k, 'count' => $missing[$k]], array_slice(array_keys($missing), 0, 8)),
@@ -85,7 +87,7 @@ final readonly class ClaimReport
             'history' => array_values(ClaimLine::query()->where('claim_id', $claim->id)->latest('id')->get()->map(fn (ClaimLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $at($l->created_at)])->all()),
             'may' => ['work' => $me->may(Ability::WorkClaims), 'confirm' => $confirm, 'codes' => true, 'check' => $me->may(Ability::CheckBenefits)],
             'note' => $confirm && $me->may(Ability::ReadNotes) ? $this->thought($claim, $patient, $me) : null, 'before' => $confirm ? $this->before($claim, $patient) : [], 'often' => $confirm ? $this->often($me) : [], 'hasList' => $this->codes->now() !== null,
-            'link' => $this->link->sending($claim, $centre),
+            'link' => $this->link->sending($claim, $centre), 'answer' => $me->may(Ability::WorkClaims) ? $this->answers->of($claim, $centre) : null,
         ];
     }
 

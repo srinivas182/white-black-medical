@@ -140,6 +140,8 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'claim.codes': { icon: FileCheck2, area: 'day', say: (d) => `confirmed the codes of bill ${d.number}` },
     'claim.ready': { icon: FileCheck2, area: 'money', say: (d) => `finished the claim of bill ${d.number}` },
     'claim.sent': { icon: FileCheck2, area: 'centres', say: (d) => `sent the claim of bill ${d.number} through the link` },
+    'claim.answer': { icon: FileCheck2, area: 'day', say: (d) => `wrote down what the medical aid says about bill ${d.number}` },
+    'claim.booked': { icon: FileCheck2, area: 'money', say: (d) => `read the answer of the medical aid to bill ${d.number}` },
     'claim.given': { icon: FileCheck2, area: 'centres', say: (d) => `wrote down that the claim of bill ${d.number} was sent` },
     'claim.closed': { icon: FileCheck2, area: 'control', say: (d) => `decided that there is no claim for bill ${d.number}` },
     'claim.asked': { icon: FileCheck2, area: 'centres', say: (d) => `asked the medical aid of ${d.person}` },

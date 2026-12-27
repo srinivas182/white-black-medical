@@ -90,7 +90,7 @@ final readonly class OwnMoney
         }
 
         return ['due' => 0, 'state' => match (true) {
-            $aid > 0 => 'rest', $claim->state === 'given' => 'with', $claim->state === 'going' => 'way', $claim->state === 'ready' => 'prepare',
+            $aid > 0 => 'rest', in_array($claim->answer_kind, ['paid', 'less', 'none'], true) => 'answer', $claim->state === 'given' => 'with', $claim->state === 'going' => 'way', $claim->state === 'ready' => 'prepare',
             $agreed === false => 'no', $agreed === null => 'yes', $claim->back_until !== null => 'back', default => 'prepare',
         }, ...$all];
     }

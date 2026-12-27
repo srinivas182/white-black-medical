@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
+import { AnswerCard } from '@/kit/answers';
 import { ask } from '@/kit/ask';
 import { when } from '@/kit/lab';
 import { day, money } from '@/kit/money';
@@ -147,7 +148,8 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                     {open && (!c.may.confirm || c.confirmed) && <Problems key={c.problems.map((p) => p.key).join()} c={c} />}
                     {c.state === 'ready' && <Ready c={c} />}
                     {c.state === 'going' && <Going c={c} />}
-                    {c.state === 'given' && c.given && <Card area="centres" title={linked ? 'The medical aid has it' : 'Sent by hand'}><p>{c.given.way}, {day(c.given.on)}{!linked && `, by ${c.given.by}`}.{c.given.reference && ` Reference ${c.given.reference}.`}</p>{linked && c.link?.job && c.link.job.cents !== null && <p className="mt-2 rounded-2xl bg-k-tint p-3">They say they pay <b>{money(c.link.job.cents)}</b>{c.link.job.cents < c.cents && <>, the patient {money(c.cents - c.link.job.cents)}</>}. The money comes straight to your account.</p>}</Card>}
+                    {c.state === 'given' && c.given && <Card area="centres" title={linked ? 'The medical aid has it' : 'Sent by hand'}><p>{c.given.way}, {day(c.given.on)}{!linked && `, by ${c.given.by}`}.{c.given.reference && ` Reference ${c.given.reference}.`}</p>{linked && !c.answer?.now && c.link?.job && c.link.job.cents !== null && <p className="mt-2 rounded-2xl bg-k-tint p-3">They say they pay <b>{money(c.link.job.cents)}</b>{c.link.job.cents < c.cents && <>, the patient {money(c.cents - c.link.job.cents)}</>}. The money comes straight to your account.</p>}</Card>}
+                    {c.answer && <AnswerCard key={`${c.answer.now?.id}${c.answer.now?.confirmed?.at}`} c={c} a={c.answer} />}
                     {c.state === 'closed' && <Card title="No claim"><p>{c.closed}.</p></Card>}
                     {open && c.may.work && (c.needs.auth || c.needs.referral || c.auth || c.referral || more === 'extra') && <Extra key={`${c.auth}${c.authUntil}${c.referral}`} c={c} />}
                 </div>

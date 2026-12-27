@@ -18,6 +18,7 @@
     "way": { "title": "On its way to the medical aid", "text": "You do nothing now, and you pay nothing now.", "area": "centres", "step": 1 },
     "with": { "title": "The medical aid has it", "text": "We wait for the answer. You pay nothing now.", "area": "centres", "step": 1 },
     "rest": { "title": "The medical aid paid a part", "text": "The centre looks at the rest. You pay nothing before it tells you.", "area": "day", "step": 2 },
+    "answer": { "title": "The medical aid has answered", "text": "The centre looks at it. You pay nothing before it tells you.", "area": "day", "step": 2 },
     "own": { "title": "Your part", "text": "Pay online, or at the desk.", "area": "store", "step": 2 },
     "done": { "title": "Your part is paid", "text": "The rest is between the centre and the medical aid.", "area": "money", "step": 3 },
     "paid": { "title": "Paid", "text": "Nothing to do. Thank you.", "area": "money", "step": 3 },
