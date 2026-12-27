@@ -81,7 +81,7 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 | [Patient Access](https://support.patientaccess.com/repeat-medication/smart-pharmacy), England | Part yes, part no, message at each step | **Ahead: connected.** Says itself that a no can come without a reason |
 | [Amazon Pharmacy](https://pharmacy.amazon.com/how-it-works), USA | Packs by day and hour, tracking | **Far ahead: packing and delivery** |
 
-**Their gap, as far as their pages show:** the chains in South Africa start at the pharmacy and bind the patient to one shop; the doctor sees nothing afterwards. **Ours joins patient, doctor, any pharmacy and the door,** and a no always has a reason.
+**Their gap, as far as their pages show:** the shops in South Africa start at the pharmacy, at Clicks the patient collects repeats where he registered, and we found no page that shows the doctor what happened afterwards. **Ours joins patient, doctor, any pharmacy and the door,** and a no always has a reason.
 
 **Our score, own judgement, minimum 9:** a yes only with a signature 9, the right hand 9, privacy on the way 9, a reason for each no 9, reminder without a hint 9, look 9. **Below our minimum:** pharmacies connected **0**, stock and price **0**, routes **0**, delivery from the own dispensary **0**, used by anybody **0**.
 
