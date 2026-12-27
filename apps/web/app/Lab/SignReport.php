@@ -26,7 +26,7 @@ final readonly class SignReport
         $country = Country::of($centre->country);
         $signs = $me->may(Ability::SignResults);
         $works = LabWork::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real'), 'sample'])
-            ->where(fn ($q) => $q->where('state', 'typed')->orWhere('call', 'open')->orWhere(fn ($q) => $q->where('sign', 'open')->where('state', 'out')))
+            ->where(fn ($q) => $q->where(fn ($q) => $q->where('state', 'typed')->where('outside', false))->orWhere('call', 'open')->orWhere(fn ($q) => $q->where('sign', 'open')->where('state', 'out')))
             ->orderByRaw("call = 'open' desc, urgent desc, typed_at")->limit(200)->get();
         $names = StaffMember::query()->pluck('name', 'id');
         $tests = LabTest::query()->whereKey($works->pluck('test_id')->unique())->get()->keyBy('id');

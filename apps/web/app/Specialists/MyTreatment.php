@@ -6,7 +6,10 @@ namespace App\Specialists;
 
 use App\Booking\CareLink;
 use App\Booking\LinkedFiles;
+use App\Care\CareBook;
 use App\Centres\Centre;
+use App\Collecting\CollectReport;
+use App\Collecting\PickupDesk;
 use App\Country\Country;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeReport;
@@ -35,7 +38,7 @@ final readonly class MyTreatment
     public function page(Account $account): array
     {
         $country = Country::of(config()->string('platform.country'));
-        $all = ['plans' => [], 'glasses' => [], 'therapy' => [], 'tests' => [], 'results' => []];
+        $all = ['plans' => [], 'glasses' => [], 'therapy' => [], 'tests' => [], 'results' => [], 'visits' => []];
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
             if (! $link->seesAll()) {
@@ -53,6 +56,7 @@ final readonly class MyTreatment
                 $this->updates->has(ToothBook::UPDATE, $centre) && array_push($all['plans'], ...$this->teeth->mine($link, $patient, $centre, $here));
                 $this->updates->has(EyeBook::UPDATE, $centre) && array_push($all['glasses'], ...$this->eyes->mine($link, $patient, $centre, $here));
                 $this->updates->has(LabBook::UPDATE, $centre) && array_push($all['tests'], ...$this->lab->mine($link, $patient, $centre, $here));
+                array_push($all['visits'], ...app(CollectReport::class)->mine($link, $patient, $centre, $here));
                 // With plain words they have an own page.
                 $plain = $this->letters->on($centre);
                 array_push($all['results'], ...array_map(fn (array $r): array => [...$r, 'plain' => $plain], $this->bench->mine($link, $patient, $centre, $here)));
@@ -79,6 +83,14 @@ final readonly class MyTreatment
         $this->inside($account, $link, TherapyBook::UPDATE, function (Centre $centre, CareLink $link) use ($plan, $tick): void {
             $found = TherapyPlan::query()->where('patient_id', $link->patient_id)->findOrFail($plan);
             $this->exercises->tick($found, $tick['exercise'], $tick['day'], $tick['state'], $tick['pain'], $tick['note'], $tick['key'], $tick['at'], Country::of($centre->country));
+        });
+    }
+
+    /** Another time for the visit, please. */
+    public function wish(Account $account, string $link, string $pickup, string $words): void
+    {
+        $this->inside($account, $link, PickupDesk::UPDATE, function (Centre $centre, CareLink $link) use ($pickup, $words): void {
+            app(PickupDesk::class)->wish($pickup, CareBook::files(Patient::query()->findOrFail($link->patient_id)), $words);
         });
     }
 

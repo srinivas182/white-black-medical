@@ -34,7 +34,7 @@ const files = {
 /** Lists of ours that a page puts through say(). */
 const lists = {
     visits: { 'visit.ts': ['visitStates'], 'queue.ts': ['checkInWords'] },
-    treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
+    treatment: { 'collect.ts': ['mySays'], 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
     share: { 'inspect.ts': ['fileParts'], 'exchange.ts': ['kindWords', 'whatWords'], 'employers.ts': ['kindWords'] },
     money: { 'proof.ts': ['paperKinds'] },

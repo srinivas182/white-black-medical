@@ -1253,6 +1253,54 @@ test('patient app: a plan, glasses, and exercises without internet', async ({ pa
     await expect(page.getByText(/for internet/)).toHaveCount(0, { timeout: 30_000 });
 });
 
+test('both apps: a visit at home for samples, from the message to the bag', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const [owner, taker, mother] = [number(), number(), number()];
+    const centre = `App home ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--tests=${taker}`, `--outside=${mother}`]);
+    const patient = await (await browser.newContext()).newPage();
+    await patient.goto('http://localhost:8091');
+    await signIn(patient, mother);
+    await patient.getByLabel('Day').fill('21');
+    await patient.getByLabel('Month').fill('5');
+    await patient.getByLabel('Year').fill('1948');
+    await press(patient, 'Open');
+    await press(patient, 'My treatment');
+    await expect(patient.getByText('Kabelo Mokoena comes to: 4 Demo Street', { exact: false })).toBeVisible();
+    await shot(patient, 'patient-visit');
+    await press(patient, 'Another time, please');
+    await patient.getByLabel('When does it suit you?').fill('After 14:00 please');
+    await press(patient, 'Ask for it');
+    await expect(patient.getByText('You asked for another time: After 14:00 please', { exact: false })).toBeVisible();
+
+    await page.goto('http://localhost:8092');
+    await signIn(page, taker);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await page.getByRole('button', { name: /^Samples/ }).click();
+    await expect(page.getByText('Visits today')).toBeVisible();
+    await shot(page, 'care-visits');
+    await page.getByRole('button', { name: /^I am on my way/ }).click();
+    await expect(page.getByRole('button', { name: /^I am on my way/ })).toHaveCount(0);
+    await page.getByRole('button', { name: /^I am at the door/ }).click();
+    await expect(page.getByRole('button', { name: /^Take the samples/ })).toBeVisible();
+    await press(page, 'It does not work');
+    await press(page, 'Write it down');
+    await expect(page.getByText('Write why.', { exact: false })).toBeVisible();
+    await page.getByLabel('Why does it not work?').fill('No vein today');
+    await press(page, 'Write it down');
+    await expect(page.getByText('Could not be taken', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: /^Pack a bag.*cool box/ }).click();
+    await page.getByLabel('Who takes it along?').fill('Sipho');
+    await page.getByLabel('Degrees in the box').fill('4,5');
+    await press(page, 'It goes now');
+    await expect(page.getByText('Write this on the outside')).toBeVisible();
+    await expect(page.getByText('Put this inside the bag, on paper')).toBeVisible();
+    await shot(page, 'care-visit-bag');
+});
+
 test('care app: who takes samples checks the person, scans, and sends a bag', async ({ page }) => {
     test.setTimeout(150_000);
     const [owner, taker] = [number(), number()];

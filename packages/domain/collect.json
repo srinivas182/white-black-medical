@@ -1,0 +1,32 @@
+{
+  "about": "Samples from outside: visits, bags on the way, and results of other laboratories. How warm a bag may be is NOT here: the centre copies that from the handbook of its laboratory. The numbers below are our own choices.",
+  "aheadDays": 30,
+  "mostHours": 5,
+  "carryDays": 14,
+  "carryMinutes": 30,
+  "leastDegrees": -90,
+  "mostDegrees": 60,
+  "months": 6,
+  "states": {
+    "plan": "Planned",
+    "way": "On the way",
+    "door": "At the door",
+    "done": "Taken",
+    "away": "Nobody opened",
+    "no": "The person said no",
+    "cannot": "Could not be taken",
+    "off": "Cancelled"
+  },
+  "noTemp": {
+    "none": "No thermometer in the box",
+    "broken": "The thermometer does not work",
+    "closed": "The box may not be opened now"
+  },
+  "warmth": {
+    "ok": "Inside the limits",
+    "warm": "Too warm",
+    "cold": "Too cold",
+    "free": "No limits written down",
+    "blind": "Not measured"
+  }
+}

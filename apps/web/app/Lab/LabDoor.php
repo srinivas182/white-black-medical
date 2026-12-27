@@ -6,6 +6,8 @@ namespace App\Lab;
 
 use App\Booking\BookingSettings;
 use App\Centres\Centre;
+use App\Collecting\BagHand;
+use App\Collecting\CarryDesk;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Refusal;
@@ -34,7 +36,7 @@ final readonly class LabDoor
             $all = app(LabReport::class)->bag($bag, Country::of($centre->country));
 
             return [
-                'bag' => ['lab' => $bag->lab->name, 'centre' => app(Looks::class)->of($centre)->name(), 'phone' => (string) BookingSettings::current()->phone, 'keep' => $bag->keep, 'carrier' => $bag->carrier, 'sent' => $all['sent'],
+                'bag' => ['lab' => $bag->lab->name, 'centre' => app(Looks::class)->of($centre)->name(), 'phone' => (string) BookingSettings::current()->phone, 'keep' => $bag->keep, 'carrier' => $bag->carrier, 'sent' => $all['sent'], 'warm' => $bag->carry !== null && ! BagHand::query()->where(['bag_id' => $bag->id, 'step' => 'lab'])->exists(),
                     'tubes' => array_map(fn (array $r): array => ['id' => $r['id'], 'code' => $r['code'], 'patient' => $r['patient'], 'born' => $r['born'], 'tube' => $r['tube'], 'taken' => $r['taken'], 'late' => $r['late'], 'state' => $r['state'], 'problem' => $r['problem']], $all['samples'])],
                 'look' => app(Looks::class)->of($centre)->front(),
             ];
@@ -46,6 +48,15 @@ final readonly class LabDoor
         $this->inside($request, function (LabBag $bag) use ($sampleId, $to, $refusal, $words, $who): array {
             $sample = LabSample::query()->where('bag_id', $bag->id)->findOrFail($sampleId);
             app(LabBook::class)->answer($sample, $to, $refusal, $words, "{$bag->lab->name}: {$who}");
+
+            return [];
+        }) ?? throw new Refusal('The page was open for too long. Type the code again.');
+    }
+
+    public function warm(Request $request, string $who, ?float $degrees, ?string $noTemp, string $key): void
+    {
+        $this->inside($request, function (LabBag $bag) use ($who, $degrees, $noTemp, $key): array {
+            app(CarryDesk::class)->hand($bag->id, 'lab', '', "{$bag->lab->name}: {$who}", $degrees, $noTemp, $key, null);
 
             return [];
         }) ?? throw new Refusal('The page was open for too long. Type the code again.');

@@ -10,7 +10,7 @@ export const ways = data.ways as Record<'said' | 'paper' | 'other', string>;
 export const readDays = data.readDays;
 
 export interface WorkRow {
-    id: string; sampleId: string; patientId: string; patient: string; file: number; test: string; tube: Tube; code: string; sticker: boolean; urgent: boolean; careful: boolean; state: WorkState; version: number;
+    id: string; sampleId: string; patientId: string; patient: string; file: number; test: string; tube: Tube; code: string; sticker: boolean; urgent: boolean; careful: boolean; /** Another laboratory did it. */ outside?: boolean; state: WorkState; version: number;
     came: string; /** Minutes until it was out, or until now. */ waits: number; due: string | null; late: boolean; /** Its machine has no good check. */ held: boolean; typedBy: string; orderedBy: string; out: string | null;
     /** One is out, and a new one is being made. */ corrects: boolean; corrected: boolean; flag: '' | 'odd' | 'call'; call: '' | 'open' | 'done'; doubt: boolean; seen: string | null; /** open: out before the pathologist has signed. */ sign: '' | 'open' | 'done'; /** Nobody confirmed it in time. */ raised: boolean; /** Who has it now, while it cannot wait. */ holder: string; /** old: the patient saw one that does not count any more. */ shown: 'yes' | 'old' | null;
 }
@@ -20,10 +20,10 @@ export interface BenchBoard {
     days: { labels: string[]; came: number[]; out: number[] }; may: { type: boolean; release: boolean; setUp: boolean }; /** Tests without a description of the result. */ missing: number; /** Methods to read. Null: not here. */ methods: number | null;
 }
 export interface Value { key: string; name: string; unit: string; kind: PartKind; value: string; low: string; high: string; flag: Flag }
-export interface Version { id: string; version: number; /** Empty: typed by you, and you type it again. */ values: Value[]; words: string; reason: string; by: string; at: string; counts: boolean }
+export interface Version { id: string; version: number; /** Empty: typed by you, and you type it again. */ values: Value[]; words: string; reason: string; by: string; at: string; /** The report of another laboratory. */ paper?: { number: string; signed: string; day: string } | null; counts: boolean }
 export interface PartHere { key: string; name: string; unit: string; kind: PartKind; words: string[]; low: string; high: string; none: boolean }
 export interface WorkPage {
-    row: WorkRow; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
+    row: WorkRow; /** Which laboratory. */ lab?: string; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
     /** How this test is done here. */ methods: { id: string; name: string; number: number; read: boolean; over: boolean }[];
     signs: Sign[]; /** Only a pathologist may release this test. */ needs: boolean; /** Why it needs a good look. */ look: string[]; phrases: Phrase[];
     lines: { id: number; words: string; by: string; at: string }[]; doctors: { name: string; phone: string }[]; /** To whom it went, one after the other. */ hands: { name: string; why: string; at: string }[];

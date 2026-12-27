@@ -35,6 +35,14 @@ final class TreatmentController extends Controller
         return $request->is('api/*') ? $this->list($request, $mine) : to_route('me.treatment')->with('message', $request->boolean('yes') ? $this->done('You said yes', 'The centre sees it. Book the first visit when it suits you.') : $this->done('You said no', 'That is fine. Ask your dentist when you have questions.'));
     }
 
+    public function wish(Request $request, MyTreatment $mine): RedirectResponse|JsonResponse
+    {
+        $said = $request->validate(['words' => ['required', 'string', 'min:3', 'max:200']], ['words.*' => 'Write when it suits you.']);
+        $mine->wish($this->account($request), $this->named($request, 'link'), $this->named($request, 'pickup'), str($said['words'])->squish()->toString());
+
+        return $request->is('api/*') ? $this->list($request, $mine) : to_route('me.treatment')->with('message', $this->done('Your centre sees it', 'The visit stays as it is until they have answered.'));
+    }
+
     public function tick(Request $request, MyTreatment $mine): RedirectResponse|JsonResponse
     {
         $said = $request->validate(['exercise' => ['required', 'uuid'], 'day' => ['required', 'date_format:Y-m-d'], 'state' => ['required', Rule::in(['done', 'part', 'not'])], 'pain' => ['nullable', 'integer', 'between:0,10'], 'note' => ['nullable', 'string', 'max:300'], 'key' => ['required', 'uuid'], 'at' => ['nullable', 'date']], ['note.*' => 'Use at most 300 letters.']);

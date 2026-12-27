@@ -92,6 +92,8 @@ enum Ability
     case SetUpImages;
     /** The register that an inspector of radiation asks for. */
     case SeeImageRegister;
+    /** Plans who goes to a patient for samples. Sees how many tubes, never which tests. */
+    case PlanPickups;
     /** Lets an inspector in, and says who repairs what was found. */
     case KeepInspections;
     /** What inspectors see and found. */
@@ -226,6 +228,7 @@ enum Ability
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
             self::TeachCodes => ['doctor-and-solo-gp'],
             self::SeeCodeNumbers => ['centre-owner', 'practice-manager'],
+            self::PlanPickups => ['centre-owner', 'practice-manager', 'receptionist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'sample-collector', 'lab-or-imaging-manager'],
             self::KeepInspections => ['centre-owner', 'practice-manager'],
             self::SeeInspections => ['centre-owner', 'practice-manager', 'quality-lead', 'laboratory-quality-lead', 'lab-or-imaging-manager'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],

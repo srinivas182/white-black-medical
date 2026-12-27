@@ -1,7 +1,9 @@
+import { newKey } from '@bwm/domain/bill';
 import { keeps, plainSample, shownSample, tubes, type DoorBag } from '@bwm/domain/lab';
 import { Head, router, useForm } from '@inertiajs/react';
 import { KeyRound, LogOut, Phone, ShieldCheck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { Warm, warmSaid } from '@/kit/collect';
 import { MiniFlower } from '@/kit/Flower';
 import { AnswerTube, Cap, StatePill, when } from '@/kit/lab';
 import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
@@ -33,6 +35,12 @@ function Door({ code }: { code: string }) {
     );
 }
 
+function Arrived({ who }: { who: string }) {
+    const form = useForm({ key: newKey(), degrees: '', no_temp: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+    return <Card area="setup" title="First, the box"><form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ ...d, ...warmSaid(d), who }) as never); form.post('/lab/warm', { preserveScroll: 'errors' }); }}><Warm id="arrived" data={form.data} set={(m) => { form.setData((d) => ({ ...d, ...m })); form.clearErrors(); }} error={errors.degrees ?? errors.who} /><Button type="submit" disabled={form.processing}>Write it down</Button></form></Card>;
+}
+
 export default function Lab({ open, code, who: before }: { open: { bag: DoorBag; look: OwnLook } | null; code: string; who: string }) {
     const [who, setWho] = useState(before);
     const [scan, setScan] = useState('');
@@ -56,6 +64,7 @@ export default function Lab({ open, code, who: before }: { open: { bag: DoorBag;
                 </Card>
                 <div className="grid min-w-0 gap-4">
                     <Card area="day" title="You"><Field label="Your name" htmlFor="who" error={errors.who}><input id="who" maxLength={80} autoComplete="name" value={who} onChange={(e) => { setWho(e.target.value); all.clearErrors(); }} /></Field></Card>
+                    {b.warm && <Arrived who={who} />}
                     {left.length > 0 && <Card area="money" title="All are there and fine"><form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); all.transform((d) => ({ ...d, who })); all.post('/lab/all', { preserveScroll: 'errors' }); }}><Field label="Count the tubes. How many?" htmlFor="counted" error={errors.counted}><input id="counted" inputMode="numeric" maxLength={3} value={all.data.counted} onChange={(e) => { all.setData('counted', e.target.value.replace(/\D/g, '')); all.clearErrors('counted'); }} /></Field><Button type="submit" disabled={all.processing}>All received</Button></form></Card>}
                     {b.phone && <Card area="support" title="Call the centre"><a href={`tel:${b.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><Phone size={19} aria-hidden />{b.phone}</a></Card>}
                 </div>

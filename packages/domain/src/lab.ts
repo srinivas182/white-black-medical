@@ -28,7 +28,7 @@ export interface LabTest { id: string; name: string; labId: string; tube: Tube; 
 export interface TakePage { patient: { id: string; name: string; file: number }; samples: SampleRow[]; /** My labels that are open now. */ open: { id: string; code: string; until: string }[]; born: string | null }
 export interface BagPage { id: string; lab: LabPlace; keep: Keep; carrier: string; sent: string; expected: string; late: boolean; code: string; samples: (SampleRow & { born: string })[] }
 export interface DoorTube { id: string; code: string; patient: string; born: string; tube: Tube; taken: string; late: boolean; state: SampleState; problem: string }
-export interface DoorBag { lab: string; centre: string; phone: string; keep: Keep; carrier: string; sent: string; tubes: DoorTube[] }
+export interface DoorBag { lab: string; centre: string; phone: string; keep: Keep; carrier: string; sent: string; /** Nobody has measured it at the laboratory yet. */ warm?: boolean; tubes: DoorTube[] }
 export interface MyTests { id: string; link: string; who: string; centre: string; ordered: string; prepare: string[]; tests: { names: string[]; state: SampleState; lab: string }[] }
 
 export const sampleWords: Record<SampleState, string> = { wait: 'To take', label: 'Being taken', taken: 'Taken, still here', sent: 'On the way', here: 'At the laboratory', refused: 'Refused', lost: 'Not found', off: 'Cancelled' };

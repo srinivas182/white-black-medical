@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Collecting\OutsideResults;
 use App\Country\Country;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
@@ -46,7 +47,16 @@ final class BenchController extends CentreController
     {
         $this->open($request, Ability::TypeResults);
         $said = $request->validate(['seen' => ['required', 'integer', 'min:0'], 'values' => ['required', 'array', 'max:40'], 'values.*' => ['nullable', 'string', 'max:500'], 'words' => ['nullable', 'string', 'max:500'], 'reason' => ['nullable', 'string', 'max:300'], 'sure' => ['boolean']], ['words.*' => 'Use at most 500 letters.', 'reason.*' => 'Use at most 300 letters.']);
-        $bench->type($this->one($request), $said['values'], $this->plain($said['words'] ?? ''), $this->plain($said['reason'] ?? ''), $request->boolean('sure'), (int) $said['seen'], $this->me($request));
+        $outside = $this->one($request)->outside;
+        // From the paper of another laboratory: whose, which and of when.
+        $paper = ! $outside ? [] : $request->validate(['number' => ['required', 'string', 'min:2', 'max:60'], 'signed' => ['required', 'string', 'min:2', 'max:80'], 'day' => ['required', 'date_format:Y-m-d']], ['number.*' => 'Type the number of the report.', 'signed.*' => 'Type who signed it at the laboratory.', 'day.*' => 'Type the day of the report.']);
+        $work = $bench->type($this->one($request), $said['values'], $this->plain($said['words'] ?? ''), $this->plain($said['reason'] ?? ''), $request->boolean('sure'), (int) $said['seen'], $this->me($request));
+
+        if ($outside) {
+            app(OutsideResults::class)->paper($work, ['number' => $this->plain($paper['number']), 'signed' => $this->plain($paper['signed']), 'day' => $paper['day']], $this->centre($request));
+
+            return to_route('centre.collect')->with('message', $this->done('Typed', 'Give the paper to a second person now, who compares and releases it.'));
+        }
 
         return to_route('centre.bench')->with('message', $this->done('Typed', 'Nobody outside the laboratory sees it before a second person has released it.'));
     }
@@ -56,6 +66,10 @@ final class BenchController extends CentreController
         $this->open($request, Ability::ReleaseResults);
         $said = $request->validate(['seen' => ['required', 'integer', 'min:1'], 'values' => ['array', 'max:40'], 'values.*' => ['nullable', 'string', 'max:500'], 'compared' => ['accepted'], 'comment' => ['nullable', 'string', 'max:500'], 'now' => ['boolean']], ['comment.*' => 'Use at most 500 letters.', 'compared.*' => 'Compare name, tube and values with the machine, then tick the box.']);
         $work = $bench->release($this->one($request), $said['values'] ?? [], (int) $said['seen'], $this->centre($request), $this->me($request), $this->plain($said['comment'] ?? ''), $request->boolean('now'));
+
+        if ($work->outside && $work->call !== 'open') {
+            return to_route('centre.collect')->with('message', $this->done('Released', 'The person who asked can read it now.'));
+        }
 
         return $work->call === 'open'
             ? to_route('centre.bench.work', $work->id)->with('message', $this->done('Released. Now call', 'Somebody has to hear this at once. Write down who.'))
@@ -68,7 +82,7 @@ final class BenchController extends CentreController
         $said = $request->validate(['seen' => ['required', 'integer'], 'why' => ['required', 'string', 'min:3', 'max:200']], ['why.*' => 'Say what is wrong, in a few words.']);
         $bench->back($this->one($request), $this->plain($said['why']), (int) $said['seen'], $this->me($request));
 
-        return to_route('centre.bench')->with('message', $this->done('Sent back', 'It stands on the list of tests to do again.'));
+        return to_route($this->one($request)->outside ? 'centre.collect' : 'centre.bench')->with('message', $this->done('Sent back', 'It stands on the list of tests to do again.'));
     }
 
     public function told(Request $request, LabBench $bench): RedirectResponse
@@ -183,17 +197,17 @@ final class BenchController extends CentreController
     {
         $this->open($request, Ability::SetUpLab);
         $test = LabTest::query()->with('lab')->findOrFail($this->named($request, 'test'));
-        abort_unless($test->lab->own, 404);
-        $signing = app(Signatures::class)->on($this->centre($request)) ? ['signer' => $test->signer, 'grouped' => $test->grouped] : null;
+        abort_unless($test->lab->own || app(OutsideResults::class)->on($this->centre($request)), 404);
+        $signing = $test->lab->own && app(Signatures::class)->on($this->centre($request)) ? ['signer' => $test->signer, 'grouped' => $test->grouped] : null;
 
-        return Inertia::render('centre/BenchTest', [...$this->frame($request), 'test' => [...$test->only(['id', 'name', 'careful']), 'parts' => $test->parts ?? [], 'machine' => $test->machine_id, 'minutes' => $test->ready_minutes, 'signing' => $signing], 'choices' => array_values(LabMachine::query()->where('active', true)->orderBy('name')->get()->map(fn (LabMachine $m): array => $m->only(['id', 'name']))->all())]);
+        return Inertia::render('centre/BenchTest', [...$this->frame($request), 'test' => [...$test->only(['id', 'name', 'careful']), 'outside' => ! $test->lab->own, 'parts' => $test->parts ?? [], 'machine' => $test->machine_id, 'minutes' => $test->ready_minutes, 'signing' => $signing], 'choices' => array_values(LabMachine::query()->where('active', true)->orderBy('name')->get()->map(fn (LabMachine $m): array => $m->only(['id', 'name']))->all())]);
     }
 
     public function saveTest(Request $request, LabSetup $setup): RedirectResponse
     {
         $this->open($request, Ability::SetUpLab);
         $test = LabTest::query()->with('lab')->findOrFail($this->named($request, 'test'));
-        abort_unless($test->lab->own, 404);
+        abort_unless($test->lab->own || app(OutsideResults::class)->on($this->centre($request)), 404);
         $number = ['nullable', 'string', 'regex:/^-?\d{1,7}([.,]\d{1,4})?$/'];
         $said = $request->validate([
             'machine' => ['nullable', 'uuid'], 'minutes' => ['nullable', 'integer', 'min:5', 'max:43200'], 'copied' => ['accepted'], 'parts' => ['required', 'array', 'min:1', 'max:40'],
@@ -203,7 +217,7 @@ final class BenchController extends CentreController
             'parts.*.ranges' => ['array', 'max:12'], 'parts.*.ranges.*.sex' => ['required', Rule::in(['any', 'female', 'male'])], 'parts.*.ranges.*.from' => ['nullable', 'integer', 'min:0', 'max:120'], 'parts.*.ranges.*.to' => ['nullable', 'integer', 'min:0', 'max:120'],
             'parts.*.ranges.*.low' => $number, 'parts.*.ranges.*.high' => $number, 'parts.*.ranges.*.callLow' => $number, 'parts.*.ranges.*.callHigh' => $number,
         ], ['copied.*' => 'Compare it with the papers of your laboratory, then tick the box.', 'minutes.*' => 'Type whole minutes, 5 or more, or leave it empty.', 'parts.required' => 'Add at least one value.', 'parts.*.name.*' => 'Type the name of this value.', 'parts.*.words.*' => 'Type the word.', 'parts.*.jump.*' => 'Type whole percent from 1 to 1000, or leave it empty.', 'parts.*' => 'Type numbers such as 4.5.']);
-        $setup->parts($test, array_values($said['parts']), isset($said['minutes']) ? (int) $said['minutes'] : null, $said['machine'] ?? null, Country::of($this->centre($request)->country), $this->me($request), app(Signatures::class)->on($this->centre($request)) && isset($said['signer']) ? ['signer' => $said['signer'], 'grouped' => $request->boolean('grouped')] : null);
+        $setup->parts($test, array_values($said['parts']), isset($said['minutes']) ? (int) $said['minutes'] : null, $said['machine'] ?? null, Country::of($this->centre($request)->country), $this->me($request), $test->lab->own && app(Signatures::class)->on($this->centre($request)) && isset($said['signer']) ? ['signer' => $said['signer'], 'grouped' => $request->boolean('grouped')] : null);
 
         return to_route('centre.tests.setup')->with('message', $this->done('Saved', 'It counts from the next result on. Old results keep their ranges.'));
     }

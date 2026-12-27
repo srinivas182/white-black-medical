@@ -2,10 +2,11 @@ import { newKey } from '@bwm/domain/bill';
 import { keeps, loads, needs, pickSamples, plusHours, toTake, type LabBoard, type Load, type SampleFilter } from '@bwm/domain/lab';
 import { readDays, type WorkRow } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
-import { BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck, MessageCircleQuestion } from 'lucide-react';
+import { House, BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck, MessageCircleQuestion } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
+import { Warm, warmSaid } from '@/kit/collect';
 import { keepWords, NothingYet, ScanTube, StatePill, TubeWords, when } from '@/kit/lab';
 import { Letters } from '@/kit/results';
 import { List } from '@/kit/List';
@@ -15,30 +16,31 @@ import { small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
-function Pack({ l, now }: { l: Load; now: string }) {
+function Pack({ l, now, warm }: { l: Load; now: string; /** Ask how warm the box is. */ warm: boolean }) {
     const [open, setOpen] = useState(false);
     const due = l.rows.map((r) => r.due).filter((d): d is string => d !== null).sort()[0];
     const best = plusHours(now, 4).replace(' ', 'T');
-    const form = useForm({ key: newKey(), samples: l.rows.map((r) => r.id), carrier: '', expected: due && due.replace(' ', 'T') < best ? due.replace(' ', 'T') : best });
+    const form = useForm({ key: newKey(), samples: l.rows.map((r) => r.id), carrier: '', degrees: '', no_temp: '', expected: due && due.replace(' ', 'T') < best ? due.replace(' ', 'T') : best });
     const errors = form.errors as Record<string, string | undefined>;
     const toggle = (id: string) => form.setData('samples', form.data.samples.includes(id) ? form.data.samples.filter((s) => s !== id) : [...form.data.samples, id]);
     return (
         <li className="rounded-2xl border-[1.5px] border-line p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><b className="font-head text-lg break-words">{l.lab}</b><p>{l.rows.length} {l.rows.length === 1 ? 'tube' : 'tubes'}, {keeps[l.keep].toLowerCase()}{due && `. First one before ${when(due)}`}</p></div>{!open && <Button icon={Truck} className={small} aria-label={`Pack a bag for ${l.lab}, ${keeps[l.keep].toLowerCase()}`} onClick={() => setOpen(true)}>Pack a bag</Button>}</div>
-            {open && <form noValidate className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ ...d, expected: d.expected.replace('T', ' ') })); form.post('/centre/tests/bags'); }}>
+            {open && <form noValidate className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); form.transform(({ degrees, no_temp, ...d }) => ({ ...d, expected: d.expected.replace('T', ' '), ...(warm ? warmSaid({ degrees, no_temp }) : {}) }) as never); form.post('/centre/tests/bags'); }}>
                 <fieldset><legend className="mb-1.5 font-semibold">What goes in?</legend><ul className="grid gap-1.5">{l.rows.map((r) => <li key={r.id}><label className="flex min-h-12 items-center gap-3"><input type="checkbox" checked={form.data.samples.includes(r.id)} onChange={() => toggle(r.id)} className="!size-6 !min-h-0 shrink-0" /><span className="min-w-0 break-words"><b>{r.patient}</b>, {r.tests.join(', ')}</span></label></li>)}</ul></fieldset>
                 {errors.samples && <p role="alert" className="font-semibold text-bad">{errors.samples}</p>}
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Field label="Who takes it along?" htmlFor={`carrier-${l.key}`} error={errors.carrier}><input id={`carrier-${l.key}`} maxLength={80} autoComplete="off" value={form.data.carrier} onChange={(e) => { form.setData('carrier', e.target.value); form.clearErrors('carrier'); }} /></Field>
                     <Field label="There at the latest" htmlFor={`expected-${l.key}`} error={errors.expected}><input id={`expected-${l.key}`} type="datetime-local" value={form.data.expected} onChange={(e) => { form.setData('expected', e.target.value); form.clearErrors('expected'); }} /></Field>
                 </div>
+                {warm && <Warm id={`warm-${l.key}`} data={form.data} set={(m) => { form.setData((d) => ({ ...d, ...m })); form.clearErrors('degrees'); }} error={errors.degrees} />}
                 <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setOpen(false)}>Back</Button><Button type="submit" disabled={form.processing}>It goes now</Button></div>
             </form>}
         </li>
     );
 }
 
-export default function Tests({ board: b, letters, plain, ...frame }: CentreFrame & { board: LabBoard; /** Questions of patients about results. Null: not here, or no doctor. */ plain: number | null; letters: WorkRow[] | null }) {
+export default function Tests({ board: b, letters, plain, outside, ...frame }: CentreFrame & { board: LabBoard; /** Visits, bags and results from outside. */ outside: boolean; /** Questions of patients about results. Null: not here, or no doctor. */ plain: number | null; letters: WorkRow[] | null }) {
     const waiting = toTake(b.rows);
     const wait = b.rows.filter(needs).length;
     const [only, setOnly] = useState<SampleFilter>(wait ? 'you' : 'all');
@@ -58,12 +60,13 @@ export default function Tests({ board: b, letters, plain, ...frame }: CentreFram
                 { area: 'support', icon: Clock, value: String(n.late), label: 'Late' }, { area: 'store', icon: CircleAlert, value: String(n.problems), label: 'Refused or lost' },
             ]} />
             {plain !== null && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><MessageCircleQuestion aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>{plain === 0 ? 'No patient waits for you' : plain === 1 ? '1 patient waits for you' : `${plain} patients wait for you`}</b><span className="block text-base">Questions about results, and results that nobody opened</span></p><Button quiet={plain === 0} onClick={() => router.visit('/centre/tests/letters')}>Results and patients</Button></div>}
+            {outside && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><House aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>Samples from outside</b><span className="block text-base">Visits at home, bags on the way, results of other laboratories</span></p><Button quiet onClick={() => router.visit('/centre/collect')}>Open</Button></div>}
             {letters !== null && letters.length > 0 && <Card area="money" title="Results for you" note={`What you asked for. After ${readDays} days without an answer, colleagues see it too`} className="mt-4"><Letters rows={letters} /></Card>}
             <Card title="Which tube is this?" className="mt-4"><ScanTube id="find" path="/centre/tests/find" label="Code" hint="scan it, or type it" button="Look" /></Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card area="day" title="To take" note="Urgent first, then who waits longest">{waiting.length ? <ul className="grid gap-2.5">{waiting.slice(0, 40).map((t) => <li key={t.patientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{t.patient}</b> {t.urgent && <Pill area="support" icon={CircleAlert}>Urgent</Pill>}<p className="text-mute">File {t.file}, {t.tubes} {t.tubes === 1 ? 'tube' : 'tubes'}, ordered {when(t.since)}</p></div>{b.may.take && <Button icon={Syringe} className={small} aria-label={`Take samples of ${t.patient}`} onClick={() => router.visit(`/centre/tests/take/${t.patientId}`)}>Take</Button>}</li>)}</ul> : <NothingYet>Nobody has to give a sample.</NothingYet>}</Card>
                 <div className="grid min-w-0 gap-4">
-                    <Card area="centres" title="Ready to go" note="One bag for each laboratory, and warm and cold apart">{packs.length ? <ul className="grid gap-2.5">{packs.map((l) => (b.may.take ? <Pack key={`${l.key}:${l.rows.length}`} l={l} now={b.now} /> : <li key={l.key}>{l.lab}: {l.rows.length}</li>))}</ul> : <NothingYet>No tube waits for a bag.</NothingYet>}</Card>
+                    <Card area="centres" title="Ready to go" note="One bag for each laboratory, and warm and cold apart">{packs.length ? <ul className="grid gap-2.5">{packs.map((l) => (b.may.take ? <Pack key={`${l.key}:${l.rows.length}`} l={l} now={b.now} warm={outside} /> : <li key={l.key}>{l.lab}: {l.rows.length}</li>))}</ul> : <NothingYet>No tube waits for a bag.</NothingYet>}</Card>
                     <Card area="setup" title="Bags on the way">{b.bags.length ? <ul className="grid gap-2.5">{b.bags.map((g) => <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{g.lab}</b> {g.late && <Pill area="support" icon={Clock}>Late</Pill>}<p className="text-mute break-words">{g.carrier}, left {when(g.sent)}. {g.left} of {g.tubes} without an answer</p></div><Button quiet icon={PackageCheck} className={small} aria-label={`Open the bag for ${g.lab}, left ${when(g.sent)}`} onClick={() => router.visit(`/centre/tests/bags/${g.id}`)}>Open</Button></li>)}</ul> : <NothingYet>No bag is on the way.</NothingYet>}</Card>
                 </div>
             </div>

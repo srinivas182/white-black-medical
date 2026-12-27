@@ -1,9 +1,10 @@
+import { isOpen, mySays, type MyVisit } from '@bwm/domain/collect';
 import { say as sayIt, t as tr } from '@bwm/domain/words';
 import { newKey } from '@bwm/domain/bill';
 import { patientSays } from '@bwm/domain/lab';
 import { rangeWords } from '@bwm/domain/lab-results';
 import { exerciseWords, isFor, orderWords, planArea, planWords, tickOf, type Exercise, type ExerciseState, type MyDentalPlan, type MyTherapy, type MyTreatment } from '@bwm/domain/specialists';
-import { router } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Check, Dumbbell, FlaskConical, Glasses, HeartCrack, Phone, Smile } from 'lucide-react';
 import { useState } from 'react';
 import { GlassesArticle } from '@/kit/eyes';
@@ -43,6 +44,19 @@ function ExerciseLine({ t, e, today }: { t: MyTherapy; e: Exercise; today: strin
     );
 }
 
+/** Somebody comes to the home. Name and time, so nobody opens the door to a stranger. */
+function Comes({ v }: { v: MyVisit }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ words: '' });
+    return (
+        <Card area="setup" title={v.state === 'plan' ? tr`Somebody comes to ${v.who}` : sayIt(mySays[v.state])} note={v.centre}>
+            <p className="font-head text-2xl font-bold">{day(v.day)}</p><p className="text-lg">{tr`Between ${v.from} and ${v.until}`}</p><p className="mt-2 break-words">{tr`${v.comes} comes to: ${v.address}`}</p>
+            {isOpen(v) && <p className="mt-2 rounded-2xl bg-k-tint p-3.5">{tr`Ask for the card before you open. The person asks for name and birth date.`}</p>}
+            {v.wish ? <p className="mt-2 break-words">{tr`You asked for another time: ${v.wish}. Your centre answers.`}</p> : v.state === 'plan' && (open ? <form noValidate className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post(`/me/treatment/${v.link}/visits/${v.id}`, { preserveScroll: 'errors' }); }}><Field label={tr`When does it suit you?`} htmlFor={`wish-${v.id}`} error={form.errors.words}><input id={`wish-${v.id}`} maxLength={200} autoComplete="off" value={form.data.words} onChange={(e) => { form.setData('words', e.target.value); form.clearErrors(); }} /></Field><div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setOpen(false)}>{tr`Back`}</Button><Button type="submit" disabled={form.processing}>{tr`Ask for it`}</Button></div></form> : <Button quiet className="mt-3" onClick={() => setOpen(true)}>{tr`Another time, please`}</Button>)}
+        </Card>
+    );
+}
+
 export default function Treatment({ mine: m }: { mine: MyTreatment }) {
     const asks = m.plans.filter((p) => p.mayAnswer).length;
     const todo = m.therapy.filter((t) => !t.stopped).flatMap((t) => t.exercises.filter((e) => isFor(e, m.today) && !tickOf(t, e.id, m.today))).length;
@@ -51,13 +65,16 @@ export default function Treatment({ mine: m }: { mine: MyTreatment }) {
     // With plain words they have a page of their own.
     const results = (m.results ?? []).filter((r) => !r.plain);
     const plain = (m.results ?? []).length > results.length;
-    const nothing = !results.length && !plain && !tests.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
+    const visits = m.visits ?? [];
+    const coming = visits.some((v) => isOpen(v) && v.day === m.today);
+    const nothing = !visits.length && !results.length && !plain && !tests.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
     return (
         <MyShell at="passport" title={tr`My treatment`} under={tr`Plans, tests, glasses and exercises`}>
-            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{hurts ? tr`Rest now, and call` : asks ? tr`${asks} ${asks === 1 ? tr`plan waits` : tr`plans wait`} for your answer` : todo ? tr`${todo} ${todo === 1 ? tr`exercise` : tr`exercises`} for today` : nothing ? tr`Nothing here yet` : tr`All done for today`}</h2><p className="mt-1 text-lg">{hurts ? tr`Your exercises are closed until your therapist has looked.` : asks ? tr`Take your time. Read it, ask, then answer.` : nothing ? tr`When your centre makes a plan, glasses or exercises for you, they stand here.` : tr`Go at your own speed.`}</p></section>
+            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{hurts ? tr`Rest now, and call` : asks ? tr`${asks} ${asks === 1 ? tr`plan waits` : tr`plans wait`} for your answer` : todo ? tr`${todo} ${todo === 1 ? tr`exercise` : tr`exercises`} for today` : coming ? tr`Somebody comes to you today` : nothing ? tr`Nothing here yet` : tr`All done for today`}</h2><p className="mt-1 text-lg">{hurts ? tr`Your exercises are closed until your therapist has looked.` : asks ? tr`Take your time. Read it, ask, then answer.` : coming ? tr`Look below for the time and the name.` : nothing ? tr`When your centre makes a plan, glasses or exercises for you, they stand here.` : tr`Go at your own speed.`}</p></section>
             {plain && <div className="mt-4"><Button icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{tr`My results`}</Button></div>}
             {!nothing && <Tiles tiles={[{ area: 'centres', icon: Smile, value: String(m.plans.length), label: tr`Plans with a price` }, { area: 'day', icon: Check, value: String(asks), label: tr`Wait for you` }, { area: 'setup', icon: Glasses, value: String(m.glasses.length), label: tr`Glasses` }, { area: 'money', icon: Dumbbell, value: String(todo), label: tr`Exercises left today` }]} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                {visits.map((v) => <Comes key={v.id} v={v} />)}
                 {m.plans.map((p) => <PlanCard key={p.id} p={p} />)}
                 {m.therapy.map((t) => <Card key={t.id} area="money" title={`${t.title}, ${t.who}`} note={tr`${t.centre}. ${t.done} of ${t.planned} sessions`}>
                     <p className="mb-3 text-lg break-words">{tr`Goal:`}{' '}<b>{t.goal}</b></p>
