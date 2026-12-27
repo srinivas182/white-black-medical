@@ -229,6 +229,12 @@
       "key": "vendor-package", "title": "Package of a vendor", "since": "2027.6", "care": false, "who": "vendor", "where": "/vendor/package", "for": "store",
       "words": "What your shop costs, your invoices to print, and how your orders go against our aims. We take nothing from what you sell.",
       "back": "The page is closed for vendors without an invoice. Who has one can still open and print it."
+    },
+    {
+      "key": "imaging", "title": "X-ray and scans", "since": "2027.6", "care": true, "where": "/centre/imaging", "for": "all",
+      "words": "Order a picture, give it a time at the machine, ask the questions before somebody goes in, and write down dose and repeats. The register of radiation fills itself.",
+      "back": "The pages are closed. Orders, pictures and the register stay, and nobody can delete them.",
+      "law": "A radiographer or radiologist has read the questions and the steps. Somebody has checked the register against the code of practice of SAHPRA. A lawyer has said how long pictures are kept."
     }
   ]
 }

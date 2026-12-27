@@ -62,6 +62,20 @@ enum Ability
     case SetUpLab;
     /** Where each sample is, with the names of the tests. */
     case SeeSamples;
+    /** Lists of the machines that make pictures, with names and what is pictured. */
+    case SeeImages;
+    /** Asks for an X-ray or a scan. */
+    case OrderImages;
+    /** Gives a time at a machine, and says that somebody is here. */
+    case PlanImages;
+    /** Asks the questions, makes the picture, writes down the dose. With a beam or a magnet only registered people: see ImageSetup. */
+    case TakeImages;
+    /** After an answer that stops: go on, or not. */
+    case DecideImages;
+    /** Machines, kinds of pictures and questions. */
+    case SetUpImages;
+    /** The register that an inspector of radiation asks for. */
+    case SeeImageRegister;
     case SeeScripts;
     /** Writes and signs prescriptions. Nurses with a permit and dentists come later: the law gives each own limits. */
     case Prescribe;
@@ -130,6 +144,11 @@ enum Ability
 
     private const array SAMPLES = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'sample-collector', 'lab-technologist'];
 
+    private const array IMAGES = ['radiographer-or-sonographer', 'radiologist'];
+
+    /** The code of practice: a medical practitioner, or a registered health professional who has learned it. */
+    private const array ASK_IMAGES = ['doctor-and-solo-gp', 'clinical-associate', 'midwife', 'dentist-and-oral-hygienist'];
+
     private const array LAB = ['sample-collector', 'lab-technologist', 'pathologist', 'laboratory-quality-lead'];
 
     /** The module this belongs to. Null: every package has it. */
@@ -178,6 +197,13 @@ enum Ability
             self::SignResults => ['pathologist'],
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
+            self::OrderImages => self::ASK_IMAGES,
+            self::PlanImages => ['centre-owner', 'practice-manager', 'receptionist', 'lab-or-imaging-manager', ...self::IMAGES],
+            self::TakeImages => ['doctor-and-solo-gp', 'midwife', ...self::IMAGES],
+            self::DecideImages => ['doctor-and-solo-gp', 'radiologist'],
+            self::SeeImages => ['centre-owner', 'practice-manager', 'receptionist', 'nurse', 'lab-or-imaging-manager', ...self::ASK_IMAGES, ...self::IMAGES],
+            self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
+            self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],

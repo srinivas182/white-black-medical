@@ -20,6 +20,8 @@ use App\Eyes\EyeReport;
 use App\Finance\FinanceReport;
 use App\Finance\Months;
 use App\Finance\ShareDesk;
+use App\Imaging\ImageBook;
+use App\Imaging\ImageReport;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
 use App\Lab\LabBook;
@@ -65,7 +67,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -109,6 +111,8 @@ final readonly class CentreHome
             'callsWait' => $me->may(Ability::SeeCalls) && $this->updates->has(PhoneBook::UPDATE, $centre) ? app(PhoneReport::class)->waiting($centre, $me) : null,
             // Samples that need somebody. Null: not here.
             'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) : null,
+            // People who wait for a doctor, and urgent pictures without a time. Null: not here.
+            'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() : 0) : null,
             // Work in the own laboratory. Null: not here.
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
             // Tasks, lessons, infections and reports that wait for this person. Null: not here.
