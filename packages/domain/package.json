@@ -44,6 +44,7 @@
     "./follow": "./src/follow.ts",
     "./claims": "./src/claims.ts",
     "./exchange": "./src/exchange.ts",
+    "./lab-quality": "./src/lab-quality.ts",
     "./protection": "./src/protection.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

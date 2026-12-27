@@ -12,6 +12,8 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\FollowUps\ResultHands;
+use App\LabQuality\FixDesk;
+use App\LabQuality\MethodReport;
 use App\Patients\Patient;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -61,6 +63,8 @@ final readonly class BenchReport
             'now' => $this->time(now(), $country), 'rows' => array_values($rows), 'machines' => array_values($machines),
             'numbers' => ['todo' => (int) ($n->todo ?? 0), 'typed' => (int) ($n->typed ?? 0), 'calls' => (int) ($n->calls ?? 0), 'doubts' => (int) ($n->doubts ?? 0), 'late' => (int) ($n->late ?? 0), 'minutes' => isset($middle->minutes) ? (int) round((float) $middle->minutes) : null, 'told' => isset($told->minutes) ? (int) round((float) $told->minutes) : null],
             'days' => $this->days($country), 'may' => ['type' => $me->may(Ability::TypeResults), 'release' => $me->may(Ability::ReleaseResults), 'setUp' => $me->may(Ability::SetUpLab)],
+            // Methods that this person has not read. Null: not here.
+            'methods' => app(FixDesk::class)->on($centre) ? app(MethodReport::class)->unread($centre, $me) : null,
             'missing' => LabTest::query()->whereNull('parts')->where('active', true)->whereIn('lab_id', LabPlace::query()->where(['own' => true, 'active' => true])->select('id'))->count(),
         ];
     }
@@ -98,6 +102,7 @@ final readonly class BenchReport
             'parts' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => $p['name'], 'unit' => $p['unit'], 'kind' => $p['kind'], 'words' => array_column($p['words'], 'word'), 'low' => ($r = $this->reader->range($p, $patient, $on))['low'] ?? '', 'high' => $r['high'] ?? '', 'none' => $p['kind'] === 'number' && $r === null], $test->parts ?? []),
             'versions' => array_values($shown->map(fn (LabResult $r): array => ['id' => $r->id, 'version' => $r->version, 'values' => $blind && $r->id === $work->result_id ? [] : $r->values, 'words' => $blind && $r->id === $work->result_id ? '' : (string) $r->words, 'reason' => (string) $r->reason, 'by' => (string) ($names[$r->typed_by] ?? ''), 'at' => $this->time($r->created_at, $country), 'counts' => $r->id === $work->released_id])->all()),
             'signs' => array_values($signs->map(fn (LabSign $s): array => ['id' => $s->id, 'kind' => $s->kind, 'words' => (string) $s->words, 'name' => $s->name, 'paper' => (string) $s->paper, 'pathologist' => $s->pathologist, 'at' => $this->time($s->created_at, $country), 'counts' => $s->result_id === $work->released_id])->all()),
+            'methods' => app(FixDesk::class)->on($centre) && $inLab ? app(MethodReport::class)->forTest($work->test_id, $centre, $me) : [],
             'needs' => $needs, 'look' => array_map(fn (string $k): string => $this->rules->alone[$k], $alone), 'phrases' => $signing && $me->may(Ability::ReleaseResults) && ! $letter ? $this->signs->phrases() : [],
             'before' => $this->before($work, $patient, $country), 'advice' => (string) $work->advice, 'blind' => $blind,
             'lines' => array_values(LabResultLine::query()->where('work_id', $work->id)->orderByDesc('id')->get()->map(fn (LabResultLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $this->time($l->created_at, $country)])->all()),

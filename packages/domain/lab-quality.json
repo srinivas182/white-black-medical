@@ -1,0 +1,12 @@
+{
+  "about": "Quality of the own laboratory. No limit and no text of a standard stands here: a laboratory types its own times, and writes its own methods.",
+  "days": 30,
+  "weeks": 8,
+  "soonDays": 30,
+  "didDays": 90,
+  "methodMonths": 36,
+  "mostPdfMb": 10,
+  "slowFrom": 3,
+  "kinds": ["correction", "late", "machine", "sample", "other"],
+  "steps": ["open", "doing", "proof", "closed"]
+}

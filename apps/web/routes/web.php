@@ -29,6 +29,7 @@ use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LabController;
+use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
@@ -708,6 +709,24 @@ Route::middleware('auth')->group(function (): void {
                 foreach (['columns' => 'columns', 'save' => 'save', 'throw' => 'throwAway', 'undo' => 'undo'] as $path => $what) {
                     Route::post("/{import}/{$path}", [ImportController::class, $what]);
                 }
+            });
+            Route::whereUuid(['repair', 'guide', 'edition'])->prefix('/lab-quality')->name('lab-quality.')->group(function (): void {
+                Route::get('/', [LabQualityController::class, 'index'])->name('board');
+                Route::get('/paper', [LabQualityController::class, 'paper'])->name('paper');
+                Route::post('/repairs', [LabQualityController::class, 'open']);
+                Route::get('/repairs/{repair}', [LabQualityController::class, 'fix'])->name('fix');
+
+                foreach (['plan', 'proof', 'judge', 'hand'] as $what) {
+                    Route::post("/repairs/{repair}/{$what}", [LabQualityController::class, $what]);
+                }
+
+                Route::get('/methods', [LabQualityController::class, 'methods'])->name('methods');
+                Route::post('/methods', [LabQualityController::class, 'save'])->middleware('throttle:60,1');
+                Route::get('/methods/{guide}', [LabQualityController::class, 'method'])->name('method');
+                Route::post('/methods/{guide}/stop', [LabQualityController::class, 'stop']);
+                Route::get('/versions/{edition}/file', [LabQualityController::class, 'pdf']);
+                Route::post('/versions/{edition}/approve', [LabQualityController::class, 'approve']);
+                Route::post('/versions/{edition}/read', [LabQualityController::class, 'read']);
             });
             Route::whereUuid(['work', 'machine', 'test'])->prefix('/bench')->group(function (): void {
                 Route::get('/', [BenchController::class, 'index'])->name('bench');

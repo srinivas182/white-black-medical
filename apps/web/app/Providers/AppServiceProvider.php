@@ -30,6 +30,7 @@ use App\Identity\CodeSender;
 use App\Identity\MessageCodeSender;
 use App\Imaging\ImageRules;
 use App\Lab\LabRules;
+use App\LabQuality\LabQualityRules;
 use App\Launch\LaunchRules;
 use App\Look\Looks;
 use App\Machines\MachineRules;
@@ -116,6 +117,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
         $this->app->singleton(ExchangeRules::class, fn (): ExchangeRules => new ExchangeRules(base_path('../../packages/domain/exchange.json')));
         $this->app->singleton(Measuring::class, fn (): Measuring => new Measuring(base_path('../../packages/domain/vitals.json')));
         // Marks of our own begin with our own address.

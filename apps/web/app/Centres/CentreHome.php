@@ -31,6 +31,8 @@ use App\Lab\BenchReport;
 use App\Lab\LabBench;
 use App\Lab\LabBook;
 use App\Lab\LabReport;
+use App\LabQuality\FixDesk;
+use App\LabQuality\LabQualityReport;
 use App\Look\Looks;
 use App\Machines\MachineBook;
 use App\Machines\MachineReport;
@@ -76,7 +78,7 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, follow: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, labQuality: ?int, follow: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
     public function frame(Centre $centre, StaffMember $me): array
     {
         $look = $this->looks->of($centre);
@@ -128,6 +130,8 @@ final readonly class CentreHome
             // Codes that wait for this person, and claims to finish. Null: not here.
             'claims' => ($me->may(Ability::WorkClaims) || $me->may(Ability::ConfirmCodes) || $me->may(Ability::CheckBenefits)) && app(ClaimDesk::class)->on($centre) ? app(ClaimReport::class)->waiting($me) : null,
             // Work in the own laboratory. Null: not here.
+            // Late, waiting for a look, or over its day in the own laboratory. Null: not here.
+            'labQuality' => $me->may(Ability::KeepLab) && $this->updates->has(FixDesk::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(LabQualityReport::class)->waiting($centre) : null,
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
             // Tasks, lessons, infections and reports that wait for this person. Null: not here.
             'quality' => $this->updates->has(TaskDesk::UPDATE, $centre) ? app(QualityReport::class)->waiting($centre, $me) : null,
