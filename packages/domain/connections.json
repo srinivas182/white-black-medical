@@ -261,5 +261,10 @@
         ]
       }
     ]
+  },
+  {
+    "kind": "claims", "title": "Link to the medical aids", "centreOnly": true,
+    "what": "Asks a medical aid if somebody is a member and what is left, and takes claims there. It gets the code of the illness only with a claim, and only when the patient has agreed. The money goes from the medical aid straight to you. No service is chosen yet.",
+    "services": []
   }
 ]

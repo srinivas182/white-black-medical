@@ -115,6 +115,8 @@ final readonly class Connections
                 $connection->kind === 'call' => $this->catalogue->calls($connection->service)->test($connection->keys),
                 $connection->kind === 'sign' => $this->catalogue->signatures($connection->service)->test($connection->keys),
                 $connection->kind === 'medicines' => $this->catalogue->checks($connection->service)->test($connection->keys),
+                // Asks nothing about a patient.
+                $connection->kind === 'claims' => $this->catalogue->claims($connection->service)->test($connection->keys),
                 $connection->kind === 'phone' => $this->catalogue->phones($connection->service)->test($connection->keys),
                 $connection->kind === 'notes' => $this->catalogue->notes($connection->service)->test($connection->keys),
                 // Asks after a number that does not exist. Only the key is tested, nobody gets anything.

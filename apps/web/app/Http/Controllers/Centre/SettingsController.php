@@ -70,7 +70,7 @@ final class SettingsController extends CentreController
         [$connection, $ok] = $this->testConnection($request, $kind, $connections, $templates, $this->centre($request)->name, $this->me($request)->phone);
         $log->centre($this->me($request), $ok ? 'connection.works' : 'connection.fails', ['service' => $kind]);
 
-        return to_route('centre.settings')->with('message', $ok ? ($kind === 'online' ? $this->done('It works', 'Patients can pay online now. No money was moved for this test.') : $this->done('The test is sent', 'Look at your phone or mailbox.')) : ['kind' => 'failed', 'title' => 'The test did not work', 'text' => (string) $connection->test_note]);
+        return to_route('centre.settings')->with('message', $ok ? ($kind === 'online' ? $this->done('It works', 'Patients can pay online now. No money was moved for this test.') : (in_array($kind, ['sms', 'whatsapp', 'email'], true) ? $this->done('The test is sent', 'Look at your phone or mailbox.') : $this->done('It works', 'The service takes your keys.'))) : ['kind' => 'failed', 'title' => 'The test did not work', 'text' => (string) $connection->test_note]);
     }
 
     public function turn(Request $request, string $kind, Connections $connections, ActivityLog $log): RedirectResponse

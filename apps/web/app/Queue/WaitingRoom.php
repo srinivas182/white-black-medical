@@ -7,6 +7,7 @@ namespace App\Queue;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Claims\ClaimLink;
 use App\Country\Country;
 use App\Diary\Diary;
 use App\Diary\Room;
@@ -45,6 +46,7 @@ final readonly class WaitingRoom
         ]);
         $place = $this->book->give($visit, $country, $personId === null, false);
         $this->ways->begin($visit, $centre);
+        app(ClaimLink::class)->booked($patient, $visit, $centre, $by);
         $this->log->centre($by, 'queue.walk_in', ['person' => $patient->name(), 'number' => (string) $place->number], patientId: $patient->id);
         $urgency === Urgency::Normal || $this->urgent($place, $urgency, $because, $by);
 

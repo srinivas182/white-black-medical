@@ -7,8 +7,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 1 | Results in plain words: a doctor shows a result, with an own voice, and the patient can ask (role 51) | **Done on our side. No doctor and no patient has used it** |
 | 2 | Order tests from the note, result in the story, follow-up task (roles 20, 22) | **Done on our side. No doctor has used it** |
 | 3 | Prepare claims: benefit check, codes, check before sending (role 15) | **Done on our side. Nobody who works with claims has used it, and nothing is sent yet** |
-| 4 | Link to the claims switch, test side (role 1) | Next |
-| 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | |
+| 4 | Link to the claims switch, test side (role 1) | **Done on our side, with our own test switch. No real service is connected** |
+| 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | Next |
 
 **Finished when** an urgent result always reaches a named person. **From others:** test access to a claims switch, and a licensed viewer.
 
@@ -179,3 +179,60 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 **A person who works with claims, for two hours:** are the 28 checks right, what is missing? **The owner or a lawyer:** write to WHO about ICD-10 in a program that is sold. **A lawyer:** the words for the patient, children from 12, how the 4 months count. **The pilot centre:** its three main medical aids, and its own list of codes.
+
+---
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which service | **None yet.** One place in the program where any of them fits, with four steps: ask about a member, send, ask what became of it, test the keys | Build for one and hope for the contract |
+| Whose contract | Each centre its own, under Settings. The money goes straight to the centre | One contract of HQ. **The owner has to ask the service what it wants** |
+| How we test | A switch in our own program with invented answers. The last number of the membership decides which one | Wait for a test access |
+| When does it ask by itself | When somebody books for the next 3 days or walks in, and each morning for the next 3 days. An answer counts for 7 days | At each visit: more costs, maybe |
+| No answer | After 1, 5, 15, 60 and 240 minutes once more. Then a person decides | Try for ever |
+| After a broken line | **First ask what became of it, then send.** Always the same key | Send again: the medical aid may count it twice |
+| While it is on its way | Nobody can change it | Allow it |
+| Refused | Opens again by itself, with the reason and 60 days | A list of errors |
+| What HQ sees | Which links work, since when not, how many wait | Claims |
+| Switch | `claims-link`, needs `claims` | |
+
+## Part 4 in short
+**Settings:** a card "Link to the medical aids" with a test of the keys. On the live system it is hidden until a service is chosen.
+**Medical aid of a patient:** "Ask now", and the answer comes by itself. **Claim:** "Send it to the medical aid", then on its way, has it, refused or no answer. **Link:** what waits, answers per day, how long they take, the last ones.
+**HQ, Claims links:** which centres are connected and which line gives no answer.
+
+**Database, only added:** `link_jobs`, `link_calls` (nobody can change a line), `claim_links` (for HQ, nothing about people). **Commands:** `claims:carry` every 5 minutes, and with `--morning` at 06:20. **Demo:** `demo:centre <phone> <name> --claims=<phone of a clerk> --link`
+
+**Limits:** one claim at a time. Groups, answers in plain words and last days: sprint 15. No cancelling of a claim at the medical aid. No list of the family from the medical aid. The care app has nothing of it.
+
+**Not proven:** everything ran only against our own switch. A real one will ask for other data, in another form, and has rules that we do not know.
+
+## Services for claims in South Africa
+From public pages, 27 December 2026. We have spoken to nobody.
+
+| Service | What the page says | What we would need |
+|---|---|---|
+| [MediKredit, HealthNet ST](https://www.medikredit.co.za/clients/practice-management-software-vendors/) | One XML description for questions about members, family lists, claims, cancelling and sending again. **A test system for makers of programs, day and night** | Pass [their test of our program](https://www.medikredit.co.za/products-and-services/healthcare-claims-switching/) |
+| [Altron, SwitchOn](https://healthtech.altron.com/switchon) (was MediSwitch) | Checks a claim with the rules of the medical aid and answers in seconds | Ask them. They sell an own program for practices too |
+| [Healthbridge](https://healthbridge.co.za/?p=31) | Moves more than R2 billion of claims a month | Ask them. Their page speaks to practices, not to makers of programs |
+
+**Our advice:** write to MediKredit first. It is the only page that offers makers of programs a test system.
+
+**The owner decides:** who writes to them, who signs, who pays for each claim or question, and if each centre or HQ has the contract.
+
+## The law and the rules, for part 4
+| Rule | Where | What we did |
+|---|---|---|
+| Who works with data for a centre needs an agreement and has to protect them | [An article about sections 20 and 21 of POPIA](https://werksmans.com/the-legal-and-ethical-processing-of-healthcare-information/page/78) | Written down as a step before going live. **No agreement exists** |
+| New rules of March 2026 for medical aids and who works for them with health data | [An article about them](https://www.eversheds-sutherland.com/en/asia/insights/new-popia-regulations-processing-of-health-information) | **A lawyer has to say if they reach us** |
+
+## Leaders, part 4
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Healthbridge, GoodX, CGM MEDEDI | Real links, for years. See part 3 | **Far ahead** |
+| [Stedi](https://www.stedi.com/test-mode), USA | A free test side with invented answers of well-known medical aids | Same idea as our test switch, but theirs behaves like the real ones |
+
+**Our score, own judgement, minimum 9:** nothing goes out twice 9, nobody waits without knowing 9, what we give away is little and shown 9, HQ sees the line and no people 9, look 9. **Below our minimum:** a real medical aid reached **0**, family list **0**, tried by a clerk **0**.
+
+## What we need from others, for part 4
+**The owner:** a letter to MediKredit, and to Altron and Healthbridge for their prices. **A lawyer:** the agreement with the service, and if the new rules of 2026 reach us. **The pilot centre:** which service does it use today?

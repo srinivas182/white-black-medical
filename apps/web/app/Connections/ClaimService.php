@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections;
+
+/**
+ * A switch that carries questions and claims to the medical aids. Every real one gets an adapter with these four steps.
+ * "active" is yes, no or unknown. "left" is enough, part, none or unknown.
+ *
+ * @phpstan-type MemberAnswer array{active: string, left: string, cents: ?int, reference: string}
+ * @phpstan-type ClaimAnswer array{accepted: bool, reference: string, reason: string, cents: ?int}
+ */
+interface ClaimService
+{
+    /**
+     * @param  array<string, string>  $keys
+     * @param  array{scheme: string, plan: string, member: string, dependant: string, born: string, practice: string}  $about  No name and no illness
+     * @return MemberAnswer
+     *
+     * @throws SendFailed
+     */
+    public function member(array $keys, string $key, array $about): array;
+
+    /**
+     * The same key twice is the same claim.
+     *
+     * @param  array<string, string>  $keys
+     * @param  array<string, mixed>  $claim  See ClaimPacket
+     * @return ClaimAnswer
+     *
+     * @throws SendFailed
+     */
+    public function send(array $keys, string $key, array $claim): array;
+
+    /**
+     * What became of a claim whose answer never came back.
+     *
+     * @param  array<string, string>  $keys
+     * @return ?ClaimAnswer Null: it never arrived, so it can be sent
+     *
+     * @throws SendFailed
+     */
+    public function status(array $keys, string $key): ?array;
+
+    /**
+     * @param  array<string, string>  $keys
+     *
+     * @throws SendFailed
+     */
+    public function test(array $keys): void;
+}

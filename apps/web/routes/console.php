@@ -11,6 +11,9 @@ Schedule::command('notes:clean')->everyFifteenMinutes()->withoutOverlapping()->o
 Schedule::command('results:watch')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // What has to be done for a patient today.
 Schedule::command('follow:morning')->dailyAt('07:10')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
+// Questions and claims on their way to the medical aids, and in the morning whoever comes in the next days.
+Schedule::command('claims:carry')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('claims:carry --morning')->dailyAt('06:20')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('payments:watch')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('money:changes')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('invoices:make')->dailyAt('06:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();

@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $cents
  * @property ?array{reference: string, words: string} $words
  * @property string $member The membership that was asked about
- * @property string $asked_by
+ * @property ?string $asked_by Null: the program asked by itself
  * @property Carbon $created_at
  */
 final class BenefitCheck extends Model

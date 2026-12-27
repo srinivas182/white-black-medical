@@ -253,6 +253,12 @@
       "words": "Ask the medical aid before the visit and write down the answer. The person who treated confirms the code. Each claim is checked before it leaves, and you see who has to repair what.",
       "back": "The pages of claims are closed. Bills go on as before, and nothing of a claim is deleted.",
       "law": "The centre may use the list of codes that it loads. A lawyer has read the words that a patient agrees to before a code goes to the medical aid. A person who works with claims has read the checks."
+    },
+    {
+      "key": "claims-link", "title": "Link to the medical aids", "since": "2027.6", "care": true, "where": "/centre/claims/link", "for": "bills",
+      "words": "The program asks the medical aid by itself when somebody books, and takes a finished claim there with one tap. When no answer comes it asks again, and never sends the same claim twice.",
+      "back": "Nothing is asked or sent by itself any more. What is on its way stays in the list, and you ask and send by hand as before.",
+      "law": "The centre has a contract with a service for claims. A lawyer has read which data go there, and what a patient hears about it. The service has tested our link, and claims with invented people went through."
     }
   ]
 }

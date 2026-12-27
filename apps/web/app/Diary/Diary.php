@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Claims\ClaimLink;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
@@ -66,6 +67,7 @@ final readonly class Diary
         Waiting::query()->where(['patient_id' => $patient->id, 'service_id' => $service->id])->delete();
         $this->log->centre($by, 'visit.booked', ['person' => $patient->name(), ...$this->when($visit, $centre)], self::PATIENT, $patient->id);
         $this->tell('visit_booked', $visit, $patient, $centre);
+        app(ClaimLink::class)->booked($patient, $visit, $centre, $by);
 
         return $visit;
     }
