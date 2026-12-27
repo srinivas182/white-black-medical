@@ -9,11 +9,13 @@ use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
 use App\Claims\Claim;
 use App\Claims\ClaimDesk;
+use App\Claims\ClaimLink;
 use App\Claims\ClaimNumbers;
 use App\Claims\ClaimReport;
 use App\Claims\ClaimRules;
 use App\Claims\ClaimService;
 use App\Claims\CodeBook;
+use App\Claims\LinkReport;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Patients\Patient;
@@ -110,6 +112,48 @@ final class ClaimsController extends CentreController
         return back()->with('message', $this->done('Written down', 'If the medical aid sends it back, open it again here.'));
     }
 
+    /** Through the link, instead of by hand. */
+    public function send(Request $request, ClaimLink $link): RedirectResponse
+    {
+        $this->linked($request, Ability::WorkClaims);
+        $link->send($this->claim($request)->id, $this->centre($request), $this->me($request));
+
+        // The page says where it is. A message would still say "on its way" when the answer is here.
+        return back();
+    }
+
+    public function again(Request $request, ClaimLink $link): RedirectResponse
+    {
+        $this->linked($request, Ability::WorkClaims);
+        $link->again($this->claim($request)->id, $this->centre($request));
+
+        return back();
+    }
+
+    public function stop(Request $request, ClaimLink $link): RedirectResponse
+    {
+        $this->linked($request, Ability::WorkClaims);
+        $link->stop($this->claim($request)->id, $this->plain($request->validate(['words' => ['required', 'string', 'min:3', 'max:300']], ['words.*' => 'Write what the medical aid said.'])['words']), $this->me($request));
+
+        return back()->with('message', $this->done('Now you go on by hand', 'Ask the medical aid first if they have it.'));
+    }
+
+    /** What went to the medical aids and came back. */
+    public function link(Request $request, LinkReport $report): Response
+    {
+        $this->linked($request, Ability::WorkClaims);
+
+        return Inertia::render('centre/ClaimLink', [...$this->frame($request), 'page' => $report->page($this->centre($request)), 'mayConnect' => $this->me($request)->may(Ability::ManageConnections)]);
+    }
+
+    public function askNow(Request $request, ClaimLink $link): RedirectResponse
+    {
+        $this->linked($request, Ability::CheckBenefits);
+        $link->ask($this->patient($request), $this->centre($request), $this->me($request));
+
+        return back();
+    }
+
     public function back(Request $request, ClaimDesk $desk): RedirectResponse
     {
         $this->here($request, Ability::WorkClaims);
@@ -164,7 +208,7 @@ final class ClaimsController extends CentreController
     {
         $this->here($request, Ability::CheckBenefits);
         $said = $request->validate([
-            'way' => ['required', Rule::in(array_keys($rules->words('checkWays')))], 'active' => ['required', Rule::in(array_keys($rules->words('active')))], 'left' => ['required', Rule::in(array_keys($rules->words('left')))],
+            'way' => ['required', Rule::in(array_diff(array_keys($rules->words('checkWays')), ['link']))], 'active' => ['required', Rule::in(array_keys($rules->words('active')))], 'left' => ['required', Rule::in(array_keys($rules->words('left')))],
             'amount' => ['nullable', 'string', 'max:15'], 'reference' => ['nullable', 'string', 'max:60'], 'words' => ['nullable', 'string', 'max:300'], 'key' => ['required', 'uuid'],
         ], ['way.*' => 'Choose how you asked.', 'active.*' => 'Choose the answer.', 'left.*' => 'Choose the answer.', 'reference.*' => 'At most 60 letters.', 'words.*' => 'At most 300 letters.']);
 
@@ -239,6 +283,12 @@ final class ClaimsController extends CentreController
         abort_unless($this->me($request)->may(Ability::WorkClaims) || app(ClaimDesk::class)->mayConfirm($claim, $this->me($request)), 403);
 
         return $claim;
+    }
+
+    private function linked(Request $request, Ability $ability): void
+    {
+        $this->here($request, $ability);
+        abort_unless(app(ClaimLink::class)->on($this->centre($request)), 404);
     }
 
     private function patient(Request $request): Patient

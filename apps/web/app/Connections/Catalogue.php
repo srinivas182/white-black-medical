@@ -14,6 +14,7 @@ use App\Connections\Services\MissedCalls;
 use App\Connections\Services\Paystack;
 use App\Connections\Services\Smtp;
 use App\Connections\Services\TestCalls;
+use App\Connections\Services\TestClaims;
 use App\Connections\Services\TestMedicines;
 use App\Connections\Services\TestNotes;
 use App\Connections\Services\TestPayments;
@@ -129,6 +130,12 @@ final class Catalogue
     public function notes(string $key): NoteService
     {
         return $key === 'test' && $this->demo ? new TestNotes : throw new Refusal('This service cannot be connected.');
+    }
+
+    /** No real switch is chosen: the owner needs a contract first. The test switch is closed on the live system. */
+    public function claims(string $key): ClaimService
+    {
+        return $key === 'test' && $this->demo ? app(TestClaims::class) : throw new Refusal('This service cannot be connected.');
     }
 
     public function service(string $key): MessageService

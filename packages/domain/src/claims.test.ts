@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCode, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, sorted, stops, type Problem } from './claims';
+import { addCode, callSays, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, seconds, sorted, stops, type Problem } from './claims';
 
 const p = (...keys: Problem['key'][]): Problem[] => keys.map((key) => ({ key, about: '' }));
 
@@ -26,4 +26,10 @@ describe('claims', () => {
         expect(addCode(Array.from({ length: claimRules.mostCodes }, (_, i) => ({ code: `C0${i}`, words: '' })), a)).toHaveLength(claimRules.mostCodes);
     });
     it('says how long there is', () => { expect([leftWords(-1), leftWords(0), leftWords(1), leftWords(9)]).toEqual(['1 day too late', 'Today is the last day', '1 day left', '9 days left']); });
+    it('puts the log of the link into words', () => {
+        expect(claimSays({ state: 'going', confirmed: true, problems: [] }).words).toBe('On its way');
+        expect(callSays({ what: 'status', result: 'new' })).toContain('goes out again');
+        expect([callSays({ what: 'ask', result: 'no' }), callSays({ what: 'send', result: 'silent' })]).toEqual(['Not a member, or they could not say', 'No answer']);
+        expect([seconds(200), seconds(4200)]).toEqual(['under 1 s', '4 s']);
+    });
 });

@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** One claim for each bill of a medical aid. Nothing is sent from here: a claim gets ready, and a person sends it. */
+/** One claim for each bill of a medical aid. A claim gets ready here. A person sends it by hand, or the link takes it. */
 final readonly class ClaimDesk
 {
     public const string UPDATE = 'claims';
@@ -44,7 +44,7 @@ final readonly class ClaimDesk
         $claim = Claim::query()->where('bill_id', $bill->id)->where('state', '<>', 'gone')->lockForUpdate()->first();
 
         if ($claim !== null) {
-            $sent = $claim->state === 'given';
+            $sent = in_array($claim->state, ['given', 'going'], true);
             $claim->update(['state' => 'gone']);
             $this->line($claim, $sent ? 'The bill was cancelled. The claim was sent already: tell the medical aid' : 'The bill was cancelled', $by->name);
         }
@@ -144,6 +144,50 @@ final readonly class ClaimDesk
         });
     }
 
+    /** Off to the medical aid. From now on nobody changes it until there is an answer. */
+    public function leaves(string $id, StaffMember $me): Claim
+    {
+        return DB::transaction(function () use ($id, $me): Claim {
+            $claim = $this->locked($id, ['ready']);
+            $claim->update(['state' => 'going']);
+            $this->line($claim, 'Sent through the link', $me->name);
+            $this->log->centre($me, 'claim.sent', ['number' => (string) $claim->bill->number], patientId: $claim->patient_id);
+
+            return $claim;
+        });
+    }
+
+    /** @param  array{accepted: bool, reference: string, reason: string, cents: ?int}  $said */
+    public function answered(Claim $claim, array $said, Centre $centre): void
+    {
+        $today = Country::of($centre->country)->today();
+
+        if ($said['accepted']) {
+            $claim->update(['state' => 'given', 'given' => ['way' => 'link', 'on' => $today->toDateString(), 'reference' => $said['reference'], 'by' => 'the link']]);
+            $this->line($claim, "The medical aid has it. Reference {$said['reference']}", 'The medical aid');
+
+            return;
+        }
+
+        $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null, 'given' => null, 'back_until' => $today->copy()->addDays($this->rules->fixDays)->toDateString()]);
+        $this->line($claim, "Refused: {$said['reason']}", 'The medical aid');
+    }
+
+    /** The patient said no before the claim arrived. */
+    public function withdrawn(Claim $claim): void
+    {
+        $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null]);
+        $this->line($claim, 'Stopped before it arrived: the patient does not want the code to go to the medical aid', 'The program');
+    }
+
+    /** No answer came, and somebody goes on by hand. */
+    public function stays(string $id, string $why, StaffMember $me): void
+    {
+        $claim = $this->locked($id, ['going']);
+        $claim->update(['state' => 'ready']);
+        $this->line($claim, "Not waiting for the link any more: {$why}", $me->name);
+    }
+
     /** Opened again: a mistake of our own, or the medical aid has sent it back. */
     public function back(string $id, bool $theirs, string $why, Centre $centre, StaffMember $me): void
     {
@@ -225,7 +269,7 @@ final readonly class ClaimDesk
     {
         $claim = Claim::query()->lockForUpdate()->findOrFail($id);
         in_array($claim->state, $states, true) || throw new Refusal(match ($claim->state) {
-            'gone' => 'The bill was cancelled. Nothing can be claimed.', 'ready' => 'This claim is finished. Open it again to change it.', 'given' => 'This claim was sent. Open it again to change it.', 'closed' => 'This claim is closed. Open it again to change it.', default => 'This claim is not finished yet.',
+            'gone' => 'The bill was cancelled. Nothing can be claimed.', 'ready' => 'This claim is finished. Open it again to change it.', 'given' => 'This claim was sent. Open it again to change it.', 'closed' => 'This claim is closed. Open it again to change it.', 'going' => 'This claim is on its way to the medical aid. Wait for the answer.', default => 'This claim is not finished yet.',
         });
 
         return $claim;

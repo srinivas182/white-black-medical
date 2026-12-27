@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 /** What the pages of claims show. Codes only for who works with claims, and for the person who treated. */
 final readonly class ClaimReport
 {
-    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimDesk $desk, private CodeBook $codes, private ClaimNumbers $numbers) {}
+    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimDesk $desk, private CodeBook $codes, private ClaimNumbers $numbers, private LinkReport $link) {}
 
     /** The number in the menu: codes that wait for this person, and claims that somebody can work on. */
     public function waiting(StaffMember $me): int
@@ -36,7 +36,7 @@ final readonly class ClaimReport
         $country = Country::of($centre->country);
         [$work, $confirm, $check] = [$me->may(Ability::WorkClaims), $me->may(Ability::ConfirmCodes), $me->may(Ability::CheckBenefits)];
         $claims = ! $work && ! $confirm ? collect() : Claim::query()->with(['bill.lines', 'bill.payments'])->when(! $work, fn ($q) => $q->where('person_id', $me->id))
-            ->where(fn ($q) => $q->whereIn('state', ['open', 'ready'])->orWhere('updated_at', '>=', now()->subDays(30)))->orderByRaw("case state when 'open' then 0 when 'ready' then 1 else 2 end")->orderByRaw('coalesce(back_until, until)')->limit(300)->get()->toBase();
+            ->where(fn ($q) => $q->whereIn('state', ['open', 'ready', 'going'])->orWhere('updated_at', '>=', now()->subDays(30)))->orderByRaw("case state when 'open' then 0 when 'ready' then 1 when 'going' then 2 else 3 end")->orderByRaw('coalesce(back_until, until)')->limit(300)->get()->toBase();
         $rows = $this->rows($claims, $country, $me);
         $open = array_filter($rows, fn (array $r): bool => $r['state'] === 'open');
         $has = fn (array $r, bool $stop): bool => array_filter($r['problems'], fn (array $p): bool => $this->rules->problems[$p['key']]['stop'] === $stop) !== [];
@@ -50,6 +50,7 @@ final readonly class ClaimReport
                 'doctor' => count(array_filter($open, fn (array $r): bool => ! $r['confirmed'])), 'repair' => count(array_filter($open, fn (array $r): bool => $r['confirmed'] && $has($r, true))),
                 'ready' => count(array_filter($rows, fn (array $r): bool => $r['state'] === 'ready')), 'soon' => count(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true) && $r['days'] <= $this->rules->soonDays)),
             ],
+            'link' => $work || $check ? $this->link->short($centre) : null,
             'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
             'missing' => array_map(fn (int|string $k): array => ['key' => (string) $k, 'count' => $missing[$k]], array_slice(array_keys($missing), 0, 8)),
             'weeks' => $this->weeks($country, $work ? null : $me->id),
@@ -80,10 +81,11 @@ final readonly class ClaimReport
             // Only a hint. The medical aid decides.
             'share' => $aid === null || $answer === null || $answer->active !== 'yes' ? null : ['aid' => min($aid, $total), 'patient' => max(0, $total - $aid)],
             'looked' => $claim->looked, 'ready' => $claim->ready_at === null ? null : ['by' => (string) StaffMember::query()->find($claim->ready_by)?->name, 'at' => $at($claim->ready_at)],
-            'given' => $claim->given === null ? null : [...$claim->given, 'way' => $this->rules->words('giveWays')[$claim->given['way']]], 'backUntil' => $claim->back_until, 'closed' => $claim->closed === null ? '' : $this->rules->words('closeReasons')[$claim->closed],
+            'given' => $claim->given === null ? null : [...$claim->given, 'way' => $this->rules->words('giveWays')[$claim->given['way']] ?? 'Through the link'], 'backUntil' => $claim->back_until, 'closed' => $claim->closed === null ? '' : $this->rules->words('closeReasons')[$claim->closed],
             'history' => array_values(ClaimLine::query()->where('claim_id', $claim->id)->latest('id')->get()->map(fn (ClaimLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $at($l->created_at)])->all()),
             'may' => ['work' => $me->may(Ability::WorkClaims), 'confirm' => $confirm, 'codes' => true, 'check' => $me->may(Ability::CheckBenefits)],
             'note' => $confirm && $me->may(Ability::ReadNotes) ? $this->thought($claim, $patient, $me) : null, 'before' => $confirm ? $this->before($claim, $patient) : [], 'often' => $confirm ? $this->often($me) : [], 'hasList' => $this->codes->now() !== null,
+            'link' => $this->link->sending($claim, $centre),
         ];
     }
 
@@ -95,6 +97,7 @@ final readonly class ClaimReport
         return [
             'patient' => ['id' => $patient->id, 'name' => $patient->name(), 'number' => $patient->file_number, 'birthDate' => $patient->birth_date], 'aid' => $patient->payer === 'medical_aid' ? $patient->medical_aid : null, 'member' => $person->member ?? '',
             'agreed' => $person?->agreed === null ? null : ($person->agreed ? 'yes' : 'no'), 'agreedOn' => $person?->agreed_on, 'agreedWay' => $person?->agreed_way === null ? null : $this->rules->words('agreeWays')[$person->agreed_way], 'agreedBy' => $person?->agreed_by === null ? '' : (string) StaffMember::query()->find($person->agreed_by)?->name,
+            'link' => $this->link->question($patient, $centre),
             'checks' => array_values(BenefitCheck::query()->where('patient_id', $patient->id)->latest('id')->limit(12)->get()->map($this->answer(...))->all()), 'today' => Country::of($centre->country)->today()->toDateString(),
         ];
     }
@@ -140,7 +143,7 @@ final readonly class ClaimReport
     /** @return array<string, mixed> */
     private function answer(BenefitCheck $b): array
     {
-        return ['id' => $b->id, 'day' => $b->day, 'way' => $b->way, 'active' => $b->active, 'left' => $b->left_over, 'cents' => $b->cents, 'reference' => $b->words['reference'] ?? '', 'words' => $b->words['words'] ?? '', 'by' => (string) StaffMember::query()->find($b->asked_by)?->name];
+        return ['id' => $b->id, 'day' => $b->day, 'way' => $b->way, 'active' => $b->active, 'left' => $b->left_over, 'cents' => $b->cents, 'reference' => $b->words['reference'] ?? '', 'words' => $b->words['words'] ?? '', 'by' => $b->asked_by === null ? 'the program' : (string) StaffMember::query()->find($b->asked_by)?->name];
     }
 
     /** @return list<array<string, string>> Who comes in the next days with a medical aid that nobody has asked */

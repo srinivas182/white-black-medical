@@ -1,6 +1,6 @@
 import { claimSays, leftWords, problemOf, sorted, whoWords, type ClaimBoard, type ClaimRow } from '@bwm/domain/claims';
 import { router } from '@inertiajs/react';
-import { CircleCheckBig, Clock, Settings, Stethoscope, Wrench } from 'lucide-react';
+import { CircleCheckBig, Clock, Plug, PlugZap, Settings, Stethoscope, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -15,7 +15,7 @@ import { Button, Card, Pill } from '@/kit/ui';
 
 const kinds = [['work', 'To do'], ['doctor', 'Waits for the code'], ['ready', 'Ready'], ['done', 'Over'], ['all', 'All']] as const;
 type Kind = (typeof kinds)[number][0];
-const isKind = (r: ClaimRow, k: Kind) => { const s = claimSays(r).key; return k === 'all' || (k === 'work' ? ['doctor', 'repair', 'send'].includes(s) : k === 'done' ? ['given', 'closed'].includes(s) : s === k); };
+const isKind = (r: ClaimRow, k: Kind) => { const s = claimSays(r).key; return k === 'all' || (k === 'work' ? ['doctor', 'repair', 'send'].includes(s) : k === 'ready' ? ['ready', 'going'].includes(s) : k === 'done' ? ['given', 'closed'].includes(s) : s === k); };
 
 /** What the first problem is, and who repairs it. */
 function First({ r }: { r: ClaimRow }) {
@@ -36,6 +36,7 @@ export default function Claims({ board: b, ...frame }: CentreFrame & { board: Cl
         <CentreShell at="claims" title="Claims" frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{head}</h2><p className="mt-1 text-lg">{b.rows.length > 0 && <>{money(b.openCents)} is not claimed yet. </>}Each claim is checked before it leaves. The money goes from the medical aid straight to your centre.</p></div>
+                {b.link && b.may.work && <Button quiet icon={b.link.works ? PlugZap : Plug} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/link')}>{b.link.works ? 'The link works' : 'Link not connected'}{b.link.lost > 0 && `, ${b.link.lost} without an answer`}</Button>}
                 {b.may.setup && <Button quiet icon={Settings} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/setup')}>Settings of claims</Button>}
             </section>
             {(b.may.work || b.may.confirm) && <Tiles tiles={[{ area: 'day', icon: Stethoscope, value: String(b.numbers.doctor), label: 'Wait for a code' }, { area: 'support', icon: Wrench, value: String(b.numbers.repair), label: 'To repair' }, { area: 'money', icon: CircleCheckBig, value: String(b.numbers.ready), label: 'Ready' }, { area: 'control', icon: Clock, value: String(b.numbers.soon), label: 'Soon too late' }]} />}
@@ -59,7 +60,7 @@ export default function Claims({ board: b, ...frame }: CentreFrame & { board: Cl
                     <ChartCard title="New and finished" note="Last 8 weeks" first="Week from" labels={b.weeks.labels} series={series}><LineChart label="New and finished" labels={b.weeks.labels} series={series} /></ChartCard>
                 </div>
             </>}
-            {b.toCheck.length > 0 && <Card area="centres" title="Ask before they come" note="Is the person a member, and is there money left?" className="mt-4">
+            {b.toCheck.length > 0 && <Card area="centres" title="Ask before they come" note={b.link?.works ? 'The program asks by itself. These still have no answer' : 'Is the person a member, and is there money left?'} className="mt-4">
                 <ul className="grid gap-2.5 lg:grid-cols-2">{b.toCheck.map((v) => <li key={v.visitId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{v.patient}</b><p className="break-words text-mute">{when(v.at)}, {v.scheme}</p></div><Button quiet className={small} aria-label={`Medical aid of ${v.patient}`} onClick={() => router.visit(`/centre/claims/patients/${v.patientId}`)}>Medical aid</Button></li>)}</ul></Card>}
         </CentreShell>
     );

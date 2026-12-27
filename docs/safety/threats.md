@@ -649,3 +649,23 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 623 | People think that "ready" means sent | Each page says that nothing has left the program | Built. **Not tried with real people** |
 | 624 | A huge or broken file stops the program | At most 12 MB and 60,000 codes, read line by line. 45,000 made-up codes: 0.3 seconds, a search 17 ms on our computer | Built, tested |
 | 625 | A child of 12 or more has an own say about private things | The page asks for one yes for the patient | **Not built. A lawyer has to say how** |
+
+## Link to the medical aids, test side (sprint 14, part 4)
+| No. | What can go wrong | What we do | State |
+|---|---|---|---|
+| 626 | The same claim goes out twice after a broken line | Each one has one key. After a try without an answer we first ask what became of it | Built, tested with our own switch. **A real switch has to know the key too** |
+| 627 | The program stops between sending and writing it down | "It leaves now" is saved before it leaves, so the next try asks first | Built, tested |
+| 628 | A claim waits for ever and nobody knows | 6 tries in about 6 hours, then a person decides. The page and the board say so | Built, tested. **No message goes out about it** |
+| 629 | Somebody sends by hand while it is still on its way | Locked until there is an answer or we gave up. Then a person writes what the medical aid said on the phone | Built, tested |
+| 630 | Wrong keys use up the tries | They are not counted. Everything waits until the keys work | Built, tested |
+| 631 | A question tells more than is needed | Scheme, plan, member number, dependant, birth date, practice number. No name, no illness | Built, tested. **A real switch may ask for more** |
+| 632 | An illness stands in a log | The log says only: asked or sent, the answer, how long it took. What came back is locked | Built, tested |
+| 633 | A name or number of a patient stands in an error of the service | Words of a service are never copied into a note | Built, tested |
+| 634 | HQ sees patients through the link | HQ reads one line for each centre: works or not, and how many wait | Built, tested |
+| 635 | The test switch answers on the live system | It exists only when the system says that it is a test system | Built, tested |
+| 636 | Practice sends something out | Nothing goes out of practice | Built, tested |
+| 637 | The patient says no while a claim is waiting | It stops, if it has not arrived. If it has, the history says so | Built, tested. **What has arrived cannot be called back** |
+| 638 | We ask about somebody who only says who he is | Nobody is asked about before the desk has seen who it is | Built, tested |
+| 639 | A thousand questions at once at half past six in the morning | One after the other for each centre, 500 at most | Built. **Not measured with many centres** |
+| 640 | A person with the keys of a centre reads memberships | Keys are locked with the key of the centre, and never shown again | Built, as with all services |
+| 641 | A refused claim is lost | It opens again by itself, with the reason and 60 days | Built, tested |

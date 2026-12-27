@@ -70,6 +70,7 @@ use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CentresController;
+use App\Http\Controllers\Hq\ClaimLinksController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\FirstOrdersController;
 use App\Http\Controllers\Hq\FixesController;
@@ -519,6 +520,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::put('/setup/services/{service}', [ClaimsController::class, 'service']);
                 Route::post('/setup/lists', [ClaimsController::class, 'load'])->middleware('throttle:20,1');
                 Route::post('/setup/lists/{codes}', [ClaimsController::class, 'use']);
+                Route::get('/link', [ClaimsController::class, 'link'])->name('claims.link');
+                Route::post('/patients/{patient}/ask-now', [ClaimsController::class, 'askNow'])->middleware('throttle:60,1');
                 Route::get('/patients/{patient}', [ClaimsController::class, 'person'])->name('claims.person');
                 Route::put('/patients/{patient}/member', [ClaimsController::class, 'member']);
                 Route::post('/patients/{patient}/agree', [ClaimsController::class, 'agree']);
@@ -528,7 +531,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::put('/{claim}/codes', [ClaimsController::class, 'confirm']);
                 Route::put('/{claim}/extra', [ClaimsController::class, 'extra']);
 
-                foreach (['ask', 'ready', 'given', 'back', 'close'] as $what) {
+                foreach (['ask', 'ready', 'given', 'back', 'close', 'send', 'again', 'stop'] as $what) {
                     Route::post("/{claim}/{$what}", [ClaimsController::class, $what]);
                 }
             });
@@ -1145,6 +1148,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/invoices/{invoice}/back', [InvoicesController::class, 'giveBack'])->whereUuid('invoice');
             Route::post('/invoices/{invoice}/credit', [InvoicesController::class, 'credit'])->whereUuid('invoice');
             Route::get('/messages', [HqSettings::class, 'messages'])->name('messages');
+            Route::get('/claims-links', ClaimLinksController::class)->name('claims-links');
             Route::get('/settings', [HqSettings::class, 'index'])->name('settings');
             Route::get('/apps', [AppsController::class, 'index'])->name('apps');
             Route::post('/apps/contact', [AppsController::class, 'contact']);

@@ -1,6 +1,6 @@
 import { addCode, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, stops, whoWords, type ClaimFile, type Code, type ProblemKey } from '@bwm/domain/claims';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ask } from '@/kit/ask';
@@ -84,13 +84,30 @@ function Problems({ c }: { c: ClaimFile }) {
     );
 }
 
-/** Finished. There is no link to a claims switch yet, so a person sends it. */
+/** On its way. Nobody changes it now, and it never goes out twice. */
+function Going({ c }: { c: ClaimFile }) {
+    const [stop, setStop] = useState(false);
+    const job = c.link?.job;
+    const lost = job?.state === 'lost';
+    useEffect(() => { if (lost) return; const t = setInterval(() => router.reload({ only: ['claim'] }), 4_000); return () => clearInterval(t); }, [lost]);
+    return (
+        <Card area={lost ? 'support' : 'setup'} title={lost ? 'No answer' : 'On its way'} note={job ? `Sent ${when(job.at)}` : undefined}>
+            {lost ? <p>We tried {job.tries} times. <b>We do not know if the medical aid has it.</b> Ask again here: that never sends it twice. Or call them first, then go on by hand.</p>
+                : <p role="status">{job?.next ? <><b>No answer yet.</b> Next try {when(job.next)}. First we ask if it has arrived, so it never goes out twice.</> : 'Most answers come within a minute. You can go on with other work.'}</p>}
+            {c.may.work && lost && (stop ? <WordsForm path={`/centre/claims/${c.id}/stop`} name="words" label="What did the medical aid say on the phone?" button="Go on by hand" onDone={() => setStop(false)} /> : <div className="mt-3 flex flex-wrap gap-2.5"><Button icon={RefreshCw} onClick={() => router.post(`/centre/claims/${c.id}/again`, {}, { preserveScroll: true })}>Ask again</Button><Button quiet onClick={() => setStop(true)}>I have called them</Button></div>)}
+        </Card>
+    );
+}
+
+/** Finished. Through the link with one tap, or by hand. */
 function Ready({ c }: { c: ClaimFile }) {
+    const [hand, setHand] = useState(false);
     const form = useForm({ way: '' as keyof typeof claimRules.giveWays | '', on: todayHere(), reference: '' });
     return (
         <Card area="money" title="Ready" note={c.ready ? `${c.ready.by}, ${when(c.ready.at)}` : undefined}>
-            <p className="mb-3">Nothing has left the program. We have no link to the medical aids yet, so send it yourself and write it down here.</p>
-            {c.may.work && <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/claims/${c.id}/given`, { preserveScroll: true }); }}>
+            {c.link?.works && c.may.work ? <div className="mb-3"><p className="mb-3">Nothing has left the program yet.</p><Button icon={Send} className="min-h-14 max-sm:w-full" onClick={() => router.post(`/centre/claims/${c.id}/send`, {}, { preserveScroll: true })}>Send it to the medical aid</Button></div> : <p className="mb-3">Nothing has left the program. {c.link ? 'The link is not connected' : 'We have no link to the medical aids yet'}, so send it yourself and write it down here.</p>}
+            {c.may.work && c.link?.works && !hand && <Button quiet className={small} onClick={() => setHand(true)}>I send it by hand</Button>}
+            {c.may.work && (hand || !c.link?.works) && <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/claims/${c.id}/given`, { preserveScroll: true }); }}>
                 <Button quiet icon={Printer} className="sm:justify-self-start" onClick={() => router.visit(`/centre/claims/${c.id}/paper`)}>The claim on paper</Button>
                 <Chips label="How did you send it?" options={Object.entries(claimRules.giveWays) as [keyof typeof claimRules.giveWays, string][]} value={form.data.way} onPick={(way) => { form.setData('way', way); form.clearErrors('way'); }} error={form.errors.way} />
                 <div className="grid gap-3 sm:grid-cols-2"><Field label="On which day?" htmlFor="given-on" error={form.errors.on}><input id="given-on" type="date" max={todayHere()} value={form.data.on} onChange={(e) => { form.setData('on', e.target.value); form.clearErrors('on'); }} /></Field><Field label="Reference" unit="if you got one" htmlFor="given-ref" error={form.errors.reference}><input id="given-ref" maxLength={60} autoComplete="off" value={form.data.reference} onChange={(e) => { form.setData('reference', e.target.value); form.clearErrors('reference'); }} /></Field></div>
@@ -115,6 +132,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
     const [more, setMore] = useState<'' | 'extra' | 'ask' | 'back' | 'theirs' | 'close'>('');
     const says = claimSays(c);
     const open = c.state === 'open';
+    const linked = c.given?.way === 'Through the link';
     return (
         <CentreShell at="claims" title="Claim" frame={frame}>
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button>{c.may.work && <Button quiet onClick={() => router.visit(`/centre/bills/${c.billId}`)}>Bill {c.bill}</Button>}</div>
@@ -122,13 +140,14 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                 <div className="min-w-0"><h2 className="text-3xl break-words">{c.patient}</h2><p className="mt-1 text-lg break-words">{c.scheme || 'No medical aid'}, {day(c.day)}. Treated by {c.person || 'nobody'}</p><p className="mt-2 flex flex-wrap gap-2"><Pill area={says.area}>{says.words}</Pill>{(open || c.state === 'ready') && <Pill area={c.days <= 30 ? 'support' : 'centres'}>{leftWords(c.days)}</Pill>}</p></div>
                 <p className="num text-4xl">{money(c.cents)}</p>
             </section>
-            {c.backUntil && open && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>The medical aid sent it back.</b> Repair it until {day(c.backUntil)}.</p>}
+            {c.backUntil && open && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>The medical aid sent it back.</b> Repair it until {day(c.backUntil)}.{c.link?.job?.state === 'refused' && c.link.job.reason && <> They say: {c.link.job.reason}</>}</p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
                 <div className="grid min-w-0 gap-4">
                     {open && c.may.confirm && <Codes key={c.confirmedAt ?? c.id} c={c} />}
                     {open && (!c.may.confirm || c.confirmed) && <Problems key={c.problems.map((p) => p.key).join()} c={c} />}
                     {c.state === 'ready' && <Ready c={c} />}
-                    {c.state === 'given' && c.given && <Card area="centres" title="Sent by hand"><p>{c.given.way}, {day(c.given.on)}, by {c.given.by}.{c.given.reference && ` Reference ${c.given.reference}.`}</p></Card>}
+                    {c.state === 'going' && <Going c={c} />}
+                    {c.state === 'given' && c.given && <Card area="centres" title={linked ? 'The medical aid has it' : 'Sent by hand'}><p>{c.given.way}, {day(c.given.on)}{!linked && `, by ${c.given.by}`}.{c.given.reference && ` Reference ${c.given.reference}.`}</p>{linked && c.link?.job && c.link.job.cents !== null && <p className="mt-2 rounded-2xl bg-k-tint p-3">They say they pay <b>{money(c.link.job.cents)}</b>{c.link.job.cents < c.cents && <>, the patient {money(c.cents - c.link.job.cents)}</>}. The money comes straight to your account.</p>}</Card>}
                     {c.state === 'closed' && <Card title="No claim"><p>{c.closed}.</p></Card>}
                     {open && c.may.work && (c.needs.auth || c.needs.referral || c.auth || c.referral || more === 'extra') && <Extra key={`${c.auth}${c.authUntil}${c.referral}`} c={c} />}
                 </div>
@@ -142,7 +161,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                         {c.share && <p className="mt-2 rounded-2xl bg-k-tint p-3"><b>Our guess:</b> the medical aid pays {money(c.share.aid)}, the patient {money(c.share.patient)}.</p>}
                         {c.may.check && <Button quiet className={`mt-3 ${small}`} onClick={() => router.visit(`/centre/claims/patients/${c.patientId}`)}>Medical aid of the patient</Button>}
                     </Card>
-                    {c.may.work && c.state !== 'gone' && <Card title="More">
+                    {c.may.work && c.state !== 'gone' && c.state !== 'going' && <Card title="More">
                         {(more === '' || more === 'extra') && <div className="flex flex-wrap gap-2">{open && c.person && <Button quiet className={small} onClick={() => setMore('ask')}>Ask about the codes</Button>}{open && more !== 'extra' && !c.needs.auth && !c.needs.referral && !c.auth && !c.referral && <Button quiet className={small} onClick={() => setMore('extra')}>Add a yes or a referral</Button>}{!open && <Button quiet className={small} onClick={() => setMore('back')}>Open it again</Button>}{c.state === 'given' && <Button quiet className={small} onClick={() => setMore('theirs')}>The medical aid sent it back</Button>}{(open || c.state === 'ready') && <Button quiet className={small} onClick={() => setMore('close')}>No claim</Button>}</div>}
                         {more === 'ask' && <WordsForm path={`/centre/claims/${c.id}/ask`} name="words" label="What do you want to know?" button="Ask" onDone={() => setMore('')} />}
                         {(more === 'back' || more === 'theirs') && <WordsForm path={`/centre/claims/${c.id}/back`} name="words" more={{ theirs: more === 'theirs' }} label={more === 'theirs' ? 'What do they say?' : 'Why?'} button="Open it again" onDone={() => setMore('')} />}
