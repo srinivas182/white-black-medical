@@ -11,6 +11,7 @@ use App\Connections\CentreConnection;
 use App\Connections\Connections;
 use App\Connections\SendFailed;
 use App\Country\Country;
+use App\OwnPart\OwnMoney;
 use App\Refusal;
 
 /**
@@ -24,7 +25,7 @@ final readonly class OnlineDesk
 
     public const int WATCH_HOURS = 24;
 
-    public function __construct(private Connections $connections, private Catalogue $catalogue, private CashDesk $desk) {}
+    public function __construct(private Connections $connections, private Catalogue $catalogue, private CashDesk $desk, private OwnMoney $money) {}
 
     /** @return ?string The page of the service. Null: the bill needs no payment any more. */
     public function start(Bill $bill, Country $country, string $back): ?string
@@ -41,7 +42,8 @@ final readonly class OnlineDesk
             }
         }
 
-        $open = $bill->load(['payments', 'creditNote'])->open();
+        // Not more than the patient has to pay now. The rest can still come from the medical aid.
+        $open = $this->money->due($bill->load(['payments', 'creditNote']));
 
         if ($bill->corrects_id !== null || $open <= 0) {
             return null;

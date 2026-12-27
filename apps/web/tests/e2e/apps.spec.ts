@@ -1595,3 +1595,37 @@ test('both apps: a report that cannot wait, and an X-ray in plain words', async 
     await expect(home.getByText('The report for your doctor')).toBeVisible();
     await shot(home, 'patient-picture');
 });
+
+test('patient app: my bills, a question about one, and the likely cost before booking', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, patient] = [number(), number()];
+    const centre = `App money ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--money=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('14');
+    await page.getByLabel('Month').fill('6');
+    await page.getByLabel('Year').fill('1989');
+    await press(page, 'Open');
+    await press(page, '1 bill waits for you');
+    await expect(page.getByText('R145 to pay')).toBeVisible();
+    await shot(page, 'patient-money');
+    await page.getByRole('button', { name: /Nomvula\. Your part/ }).click();
+    await expect(page.getByText('Pay R145')).toBeVisible();
+    await press(page, 'Ask about this bill');
+    await page.getByLabel('Your question').fill('Can I pay on Friday?');
+    await press(page, 'Send my question');
+    await expect(page.getByText('Can I pay on Friday?')).toBeVisible();
+    await shot(page, 'patient-bill');
+    await page.getByRole('tab', { name: 'Home' }).click();
+    await press(page, 'Book a visit');
+    await page.getByLabel(/^Name or town/).fill(centre);
+    await press(page, 'Find');
+    await press(page, new RegExp(centre));
+    await page.getByRole('radio', { name: 'Nomvula Khoza' }).or(page.getByRole('button', { name: 'Nomvula Khoza' })).first().click();
+    await press(page, /^Doctor visit/);
+    await page.getByRole('button', { name: /, \d+ free$/ }).nth(2).click();
+    await page.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
+    await expect(page.getByText('Likely, not promised.')).toBeVisible();
+    await shot(page, 'patient-cost');
+});

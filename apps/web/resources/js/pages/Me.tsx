@@ -1,7 +1,7 @@
 import { say, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Flower } from '@/kit/Flower';
@@ -45,7 +45,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits, records, asked, results }: { /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
+export default function Me({ people, visits, records, asked, results, money = null }: { /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -60,6 +60,7 @@ export default function Me({ people, visits, records, asked, results }: { /** Ho
             {at === 'home' && (
                 <>
                     {asked > 0 && <AskedBar n={asked} />}
+                    {!!money && <section aria-label={t`Bills`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fdeadd] p-4"><IconBox icon={ReceiptText} area="store" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{money === 1 ? t`One bill waits for you` : t`${money} bills wait for you`}</p><Button className="max-sm:w-full" onClick={() => router.visit('/me/money')}>{t`See my bills`}</Button></section>}
                     {!!results && <section aria-label={t`New results`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><IconBox icon={FlaskConical} area="money" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{results === 1 ? t`Your doctor has something new for you` : t`Your doctor has ${results} new things for you`}</p><Button onClick={() => router.visit('/me/results')}>{t`Open`}</Button></section>}
                     <Welcome title={next ? `${next.who}: ${shortDay(next.day)}, ${next.time}` : t`Need a doctor?`} text={next ? t`${next.staff} at ${next.centre}.` : t`Choose a free time for you or your family. No phone call.`} action={next ? { label: t`Open this visit`, icon: CalendarCheck, run: () => router.visit(`/me/visits/${next.link}/${next.id}`) } : { label: t`Book a visit`, icon: CalendarPlus, run: () => router.visit('/me/book') }}
                         flower={<Flower petals={(Object.keys(look) as Relation[]).map((r) => ({ icon: look[r].icon, area: look[r].area, label: say(look[r].title), done: people.some((p) => p.relation === r) }))} value={String(people.length)} caption={people.length === 1 ? t`person` : t`people`} />} />
@@ -72,7 +73,7 @@ export default function Me({ people, visits, records, asked, results }: { /** Ho
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={t`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{say(look[p.relation].title)}, {p.age} {p.age === 1 ? t`year` : t`years`}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
-                    <div className="mt-4 flex flex-wrap gap-2.5">{results !== null && <Button quiet icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{t`My results`}</Button>}{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
+                    <div className="mt-4 flex flex-wrap gap-2.5">{money !== null && <Button quiet icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit('/me/money')}>{t`My bills`}</Button>}{results !== null && <Button quiet icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{t`My results`}</Button>}{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
                     <LanguageChoice inside />
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`Names and birth dates are stored locked.`}</p>
                 </>

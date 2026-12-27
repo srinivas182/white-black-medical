@@ -15,7 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 const shelf = { read: () => read<{ lang: string; texts: Record<string, string> }>('words'), write: (kept: object | null) => { if (kept) write('words', kept); else forget('words'); } };
 
 const menu: MenuItem[] = [
-    { path: '/', also: ['/home-care'], label: 'Home', icon: House, area: 'day' },
+    { path: '/', also: ['/home-care', '/money', '/bill'], label: 'Home', icon: House, area: 'day' },
     { path: '/visits', also: ['/places', '/book', '/visit', '/online', '/packages', '/next'], label: 'Visits', icon: CalendarDays, area: 'centres' },
     { path: '/passport', also: ['/share', '/scripts', '/treatment', '/results', '/result', '/picture'], label: 'Passport', icon: HeartPulse, area: 'store' },
     { path: '/add', label: 'Add', icon: UserPlus, area: 'support' },

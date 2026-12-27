@@ -20,6 +20,8 @@ use App\Diary\Waiting;
 use App\Diary\WorkHours;
 use App\Http\Requests\VisitRequest;
 use App\Look\Looks;
+use App\OwnPart\LikelyCost;
+use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Prices\Service;
 use App\Updates\Updates;
@@ -74,7 +76,19 @@ final class DiaryController extends CentreController
         $this->allow($request, Ability::SeeDiary);
         $found = Visit::query()->findOrFail($visit);
 
-        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full($found, $this->centre($request)), 'form' => $forms->read($found, $this->me($request)), 'steps' => $this->steps($request, $found), 'package' => $packages->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline), 'mayUndo' => $this->me($request)->may(Ability::CorrectBills), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
+        return Inertia::render('centre/Visit', [...$this->frame($request), 'visit' => $report->full($found, $this->centre($request)), 'cost' => $this->cost($request, $found), 'form' => $forms->read($found, $this->me($request)), 'steps' => $this->steps($request, $found), 'package' => $packages->forVisit($found), 'mayTake' => $this->me($request)->may(Ability::MakeBills) || $this->me($request)->may(Ability::HoldOnline), 'mayUndo' => $this->me($request)->may(Ability::CorrectBills), 'mayBook' => $this->me($request)->may(Ability::BookVisits)]);
+    }
+
+    /** @return ?array{now: ?array<string, mixed>, told: ?array<string, mixed>} The likely cost, and what the patient saw when booking */
+    private function cost(Request $request, Visit $visit): ?array
+    {
+        if (! app(OwnMoney::class)->on($this->centre($request)) || ! in_array($visit->state, [VisitState::Booked, VisitState::Arrived, VisitState::Inside], true)) {
+            return null;
+        }
+
+        $country = Country::of($this->centre($request)->country);
+
+        return ['now' => app(LikelyCost::class)->visit($visit, $visit->patient, $country), 'told' => app(LikelyCost::class)->told($visit, $country)];
     }
 
     /** @return ?array{next: ?string, who: ?string, done: int, of: int} */

@@ -10,6 +10,7 @@ use App\HomeCare\HomeCare;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Joining\Joining;
+use App\OwnPart\MyMoney;
 use App\Passport\OwnRecord;
 use App\Passport\Paper;
 use App\Passport\Papers;
@@ -56,6 +57,7 @@ final readonly class MyData
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
             'treatment' => array_diff_key(app(MyTreatment::class)->page($account), ['today' => 0, 'lateDays' => 0, 'emergency' => 0]),
             'results' => app(MyResults::class)->export($account),
+            'bills' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'online' => 0, 'answered' => 0]), app(MyMoney::class)->page($account)['rows']),
             'pictures' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'fresh' => 0]), app(MyResults::class)->page($account)['pictures']),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),

@@ -5,7 +5,8 @@ import { router, useForm } from '@inertiajs/react';
 import { Ban, CalendarClock, CalendarPlus, Footprints, HeartPulse, IdCard, Package, Phone, ReceiptText, Send, Undo2, Video } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
-import { day } from '@/kit/money';
+import { costWords, type VisitCosts } from '@bwm/domain/patient-money';
+import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { HealthLines } from '@/kit/Health';
 import { Button, Card, Field, Steps } from '@/kit/ui';
@@ -18,7 +19,7 @@ interface Full extends VisitLine {
 }
 const order: VisitState[] = ['booked', 'arrived', 'inside', 'done'];
 
-export default function Visit({ visit: v, form: told, mayBook, package: ahead, steps, mayTake, mayUndo, ...frame }: CentreFrame & { steps: WayShort | null; package: VisitPackage | null; mayTake: boolean; mayUndo: boolean; visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
+export default function Visit({ visit: v, form: told, mayBook, package: ahead, steps, mayTake, mayUndo, cost, ...frame }: CentreFrame & { cost: VisitCosts | null; steps: WayShort | null; package: VisitPackage | null; mayTake: boolean; mayUndo: boolean; visit: Full; form: { filled: boolean; health: Health | null }; mayBook: boolean }) {
     const [undoing, setUndoing] = useState(false);
     const undo = useForm({ why: '' });
     const [cancelling, setCancelling] = useState(false);
@@ -70,6 +71,7 @@ export default function Visit({ visit: v, form: told, mayBook, package: ahead, s
                     </form>
                 </Card>
             )}
+            {cost && <Card area="money" title="Likely cost" note="Only the visit. The patient sees the same" className="mt-4">{cost.now ? <><p className="font-head text-2xl font-bold">{costWords(cost.now, money, day).amount}</p><p>{costWords(cost.now, money, day).why.replaceAll('Your medical aid', 'The medical aid').replace('you pay up to', 'the patient pays up to').replace('when you pay yourself', 'without a medical aid')}</p></> : <p>No price is set for this service. Set it under Prices.</p>}{cost.told && <p className="mt-2 text-mute">The patient saw on {day(cost.told.on)}: {costWords(cost.told, money, day).amount}</p>}</Card>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card title="Details"><dl className="grid gap-2.5">{rows.filter(([, t]) => t).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{t}</dd></div>)}</dl></Card>
                 <Card title="What else?">

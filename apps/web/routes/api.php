@@ -48,6 +48,7 @@ use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Patient\HomeCareController;
+use App\Http\Controllers\Patient\MoneyController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
@@ -100,6 +101,12 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/people', [MeController::class, 'add']);
             Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
             Route::get('/me/care', [HomeCareController::class, 'careInApp']);
+            Route::whereUuid(['link', 'bill'])->prefix('/me/money')->middleware('throttle:treatment')->group(function (): void {
+                Route::get('/', [MoneyController::class, 'index']);
+                Route::get('/{link}/{bill}', [MoneyController::class, 'show']);
+                Route::post('/{link}/{bill}/ask', [MoneyController::class, 'ask']);
+                Route::post('/{link}/{bill}/pay', [MoneyController::class, 'pay']);
+            });
             Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment');
             Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [ResultsController::class, 'index']);

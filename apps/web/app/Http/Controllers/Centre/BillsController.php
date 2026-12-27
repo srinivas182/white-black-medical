@@ -25,6 +25,8 @@ use App\Online\OnlinePayment;
 use App\Online\PayLinks;
 use App\Online\Refund;
 use App\Online\Refunds;
+use App\OwnPart\OwnMoney;
+use App\OwnPart\OwnPartReport;
 use App\Patients\Patient;
 use App\Safety\MoneyChanges;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +46,8 @@ final class BillsController extends CentreController
         return Inertia::render('centre/Bills', [
             ...$this->frame($request), ...$report->overview($this->centre($request), $open),
             'changes' => $changes->report($me, $this->country($request)),
+            // Null: not here.
+            'own' => app(OwnMoney::class)->on($this->centre($request)) ? app(OwnPartReport::class)->waiting($this->centre($request)) : null,
             'onlyOpen' => $open, 'mayApprove' => $me->may(Ability::ApproveDiscounts),
             'settings' => $me->may(Ability::SetBills) ? ['address' => $settings->address ?? '', 'bank' => $settings->bank_details ?? '', 'percent' => (string) ($settings->free_discount / 100)] : null,
         ]);
@@ -74,6 +78,7 @@ final class BillsController extends CentreController
             ...$this->frame($request), 'bill' => $report->full(Bill::query()->findOrFail($bill)),
             // Null: no claim, or not for this person.
             'claim' => $this->me($request)->may(Ability::WorkClaims) && app(ClaimDesk::class)->on($this->centre($request)) ? Claim::query()->where('bill_id', $bill)->value('id') : null,
+            'own' => app(OwnMoney::class)->on($this->centre($request)) ? app(OwnPartReport::class)->side(Bill::query()->findOrFail($bill), $this->centre($request)) : null,
             'payLink' => $request->session()->get('payLink'), 'mayGiveBack' => $this->me($request)->may(Ability::GiveMoneyBack),
             'mayReceive' => $this->me($request)->may(Ability::MakeBills), 'mayCorrect' => $this->me($request)->may(Ability::CorrectBills),
         ]);

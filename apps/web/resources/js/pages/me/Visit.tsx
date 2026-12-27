@@ -2,14 +2,17 @@ import { say as sayIt, say, t } from '@bwm/domain/words';
 import { checkInWords } from '@bwm/domain/queue';
 import { healthQuestions, type Health, type OwnWords } from '@bwm/domain/visit';
 import { router, useForm, usePoll } from '@inertiajs/react';
-import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone, Video } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Check, DoorOpen, Pencil, Phone, ReceiptText, Video } from 'lucide-react';
 import { useState } from 'react';
+import type { VisitCosts } from '@bwm/domain/patient-money';
+import { day, money } from '@/kit/money';
+import { LikelyCost } from '@/kit/ownMoney';
 import { HealthLines } from '@/kit/Health';
 import { Emergency, MyShell, shortDay, type MyVisit } from '@/kit/MyShell';
 import { Button, Card, Field, Steps } from '@/kit/ui';
 import { VisitPill } from '@/kit/VisitList';
 
-interface Full extends MyVisit { phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; own: OwnWords | null; checkIn: 'now' | keyof typeof checkInWords | null; queue: MyPlace | null; emergency: { title: string; number: string }[] }
+interface Full extends MyVisit { cost?: VisitCosts | null; /** The bill of this visit. */ bill?: string | null; phone: string; town: string; checked: boolean; mayChange: boolean; changeHours: number; mayFill: boolean; health: Health | null; own: OwnWords | null; checkIn: 'now' | keyof typeof checkInWords | null; queue: MyPlace | null; emergency: { title: string; number: string }[] }
 interface MyPlace { number: number; ahead: number; minutes: number; called: boolean; where: string | null }
 
 /** Looks again by itself, so nobody has to ask the desk. */
@@ -69,6 +72,9 @@ export default function Visit({ visit: v }: { visit: Full }) {
                 {at >= 0 && <div className="mt-5"><Steps names={[t`Booked`, t`Arrived`, t`Inside`, t`Done`]} current={at} /></div>}
             </section>
             {v.video && v.state !== 'cancelled' && v.state !== 'missed' && <Card area="money" title={t`You stay at home`} note={t`This visit is online: video, voice, or only writing. You choose.`} className="mt-4"><Button icon={Video} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/me/visits/${v.link}/${v.id}/online`)}>{v.state === 'done' ? t`Read what was written` : t`Go to the online waiting room`}</Button></Card>}
+            {v.cost && <LikelyCost cost={v.cost.now} className="mt-4 lg:max-w-3xl" />}
+            {v.cost?.told && v.cost.now && v.cost.told.most !== v.cost.now.most && <p className="mt-2 text-mute">{t`When you booked on ${day(v.cost.told.on)}, it was up to ${money(v.cost.told.most)}.`}</p>}
+            {v.bill && <div className="mt-4"><Button icon={ReceiptText} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/me/money/${v.link}/${v.bill}`)}>{t`See the bill`}</Button></div>}
             {v.queue && <InQueue place={v.queue} />}
             {v.checkIn && <CheckIn visit={v} />}
             {cancelling && (

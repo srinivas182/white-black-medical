@@ -11,6 +11,7 @@ use App\Country\Country;
 use App\Look\Looks;
 use App\Online\OnlineDesk;
 use App\Online\PayLinks;
+use App\OwnPart\OwnMoney;
 use App\Tenancy\CentreContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ final class PayController extends Controller
             $look = app(Looks::class)->of($centre);
 
             return [
-                'centre' => $look->name(), 'registered' => $look->name() === $centre->name ? null : $centre->name, 'look' => $look->front(), 'number' => $bill->number, 'total' => $bill->total_cents, 'open' => max(0, $bill->open()), 'cancelled' => $bill->creditNote !== null,
+                'centre' => $look->name(), 'registered' => $look->name() === $centre->name ? null : $centre->name, 'look' => $look->front(), 'number' => $bill->number, 'total' => $bill->total_cents, 'open' => $due = app(OwnMoney::class)->due($bill), 'part' => $due > 0 && $due < $bill->open(), 'later' => $due === 0 && $bill->open() > 0, 'cancelled' => $bill->creditNote !== null,
                 'possible' => app(PayLinks::class)->possible($bill), 'waits' => $waits, 'practice' => $online->isPractice(), 'word' => $word,
             ];
         });

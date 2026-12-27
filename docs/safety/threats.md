@@ -687,3 +687,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 657 | Turning the switch off loses an urgent finding | It goes on from doctor to doctor, and can be confirmed | Built, tested |
 | 658 | A picture that loads swallows the answer to a tap | Pictures and sounds do not write into the session | Repaired, tested |
 | 659 | An urgent result came out before the switch was on, and has no name | The watch gives it its first name within 5 minutes | Repaired, tested |
+| 660 | A patient reads the likely cost as a promise | "Likely, not promised" stands on every one, with the most it can be and the day of the answer. What was shown is kept and nobody can change it | Built, tested. **A lawyer has to read the words** |
+| 661 | The likely cost uses an old answer of the medical aid | An answer counts 7 days, and only for the membership that stands in the file now | Built, tested |
+| 662 | A patient pays for something that the medical aid has to pay in full | The desk has to tick that it thought of this before it writes an own part. While the claim runs, nothing is asked for | Built, tested. **The program does not know which illnesses these are** |
+| 663 | A patient pays the whole bill while the claim runs | The link, the message and the account all ask one place how much is due. Then it is nothing | Built, tested |
+| 664 | A link from before asks for the old amount | The page looks at the moment it opens | Built, tested |
+| 665 | A bill shows where a child from 12 years on has been | These bills never stand in the account of a parent | Built, tested. **A bill by phone message still goes to whoever pays, without a name and without what was done** |
+| 666 | A bill tells what the illness is | The account shows the names of the services, never the code or its words | Built, tested. **The name of a service can say something too: the centre chooses it** |
+| 667 | Somebody opens bills of another person by changing the address | Only the own link, opened with a code from the desk, and only bills of that file | Built, tested |
+| 668 | A question about a bill is forgotten | It stands on top for the desk, the oldest first, and counts on the page of bills | Built, tested. **Nobody is called when it waits long** |
+| 669 | Two people write an own part at the same moment | One after the other, and the database allows one for each bill | Built, tested |
+| 670 | Turning the switch off asks patients for the whole bill again | The page of HQ says it before the tap | Built, tested. **Open links ask for all that is open then** |

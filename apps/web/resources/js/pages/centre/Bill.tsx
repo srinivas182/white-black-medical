@@ -7,6 +7,8 @@ import type { BillFile } from '@/kit/bill';
 import { BillPill } from '@/kit/BillList';
 import { CentreShell } from '@/kit/CentreShell';
 import { day, money } from '@/kit/money';
+import type { OwnSide } from '@bwm/domain/patient-money';
+import { OwnPartCard } from '@/kit/ownMoney';
 import type { CentreFrame } from '@/kit/page';
 import { Button, Card, Choice, Field } from '@/kit/ui';
 
@@ -29,12 +31,12 @@ function Pay({ bill }: { bill: BillFile }) {
 }
 
 /** Patient at the desk: scan and pay. Patient at home: Send to phone puts the link into the message. */
-function PayOnline({ bill, link }: { bill: BillFile; link: { address: string; picture: string } | null }) {
+function PayOnline({ bill, due, link }: { bill: BillFile; /** What the patient pays now. */ due: number; link: { address: string; picture: string } | null }) {
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState(false);
     if (!link) return <Card title="Pay online" note="Straight to the account of your centre"><Button quiet icon={QrCode} className="w-full" disabled={busy} onClick={() => router.post(`/centre/bills/${bill.id}/pay-link`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>Show the code to pay</Button>{bill.online.waits && <p className="mt-3 text-mute">Somebody has opened the payment page.</p>}</Card>;
     return (
-        <Card title={`Scan to pay ${money(bill.open)}`} note="With the camera of the phone. The bill changes by itself.">
+        <Card title={`Scan to pay ${money(due)}`} note="With the camera of the phone. The bill changes by itself.">
             <img src={link.picture} alt="Code to scan with a phone" className="mx-auto w-full max-w-64" />
             <p className="mt-3 rounded-2xl bg-k-tint p-3 break-all" data-testid="pay-link">{link.address}</p>
             <Button quiet icon={copied ? Check : Copy} className="mt-3 w-full" onClick={() => void navigator.clipboard.writeText(link.address).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy the link'}</Button>
@@ -84,7 +86,7 @@ function Why({ title, note, button, url, onBack }: { title: string; note: string
     );
 }
 
-export default function Bill({ claim, bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { claim: string | null; bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
+export default function Bill({ own, claim, bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { /** Null: not here. */ own: OwnSide | null; claim: string | null; bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
     const [asking, setAsking] = useState<string | null>(null);
     const payment = b.payments.find((p) => p.id === asking);
     const back = payment && b.online.back[payment.id];
@@ -97,7 +99,7 @@ export default function Bill({ claim, bill: b, payLink, mayGiveBack, mayReceive,
         const timer = setInterval(() => router.reload({ only: ['bill'] }), 6000);
         return () => clearInterval(timer);
     }, [watching]);
-    const headline = b.corrects ? `Takes back bill ${b.corrects.number}` : b.open > 0 ? `${money(b.open)} to pay` : b.open < 0 ? `Give ${money(-b.open)} back` : b.creditNote?.whole ? 'Cancelled' : b.creditNote ? 'Settled' : 'Paid in full';
+    const headline = b.corrects ? `Takes back bill ${b.corrects.number}` : b.open > 0 ? (own && own.due < b.open ? (own.due > 0 ? `${money(b.open)} open, ${money(own.due)} from the patient` : `${money(b.open)} open`) : `${money(b.open)} to pay`) : b.open < 0 ? `Give ${money(-b.open)} back` : b.creditNote?.whole ? 'Cancelled' : b.creditNote ? 'Settled' : 'Paid in full';
     return (
         <CentreShell at="bills" title={`${b.corrects ? 'Credit note' : 'Bill'} ${b.number}`} frame={frame}>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
@@ -114,9 +116,10 @@ export default function Bill({ claim, bill: b, payLink, mayGiveBack, mayReceive,
             {payment && !back && <Why title={`Undo the payment of ${money(payment.amount)}?`} note="For a typing mistake, or when you gave the money back. Both lines stay." button="Yes, undo it" url={`/centre/bills/${b.id}/payments/${payment.id}/undo`} onBack={() => setAsking(null)} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
+                    {own && !b.corrects && <OwnPartCard key={`${own.part?.amount}${own.state}`} id={b.id} open={b.open} s={own} may={mayReceive} />}
                     {mayReceive && !b.corrects && b.open > 0 && <Pay key={b.open} bill={b} />}
                     {mayReceive && !b.corrects && b.open < 0 && Object.values(b.online.back).every((o) => o.left === 0) && <HandBack key={b.open} bill={b} />}
-                    {mayReceive && b.online.possible && <PayOnline bill={b} link={shown} />}
+                    {mayReceive && b.online.possible && <PayOnline bill={b} due={own?.due ?? b.open} link={shown} />}
                     <Card title="Payments">
                         {b.payments.length === 0 ? <p>None yet.</p> : (
                             <ul className="grid gap-3">
