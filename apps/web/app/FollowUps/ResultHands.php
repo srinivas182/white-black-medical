@@ -34,7 +34,7 @@ final readonly class ResultHands
         $this->hand($work, $centre, collect());
     }
 
-    /** Called every few minutes. Each result goes on until somebody has confirmed it. */
+    /** Called every few minutes. Each result goes on until somebody has confirmed it. One that came out before the switch was on gets its first name here. */
     public function pass(Centre $centre): int
     {
         if (! $this->on($centre) || $centre->practice_of !== null) {
@@ -43,7 +43,7 @@ final readonly class ResultHands
 
         $passed = 0;
 
-        foreach (LabWork::query()->where('call', 'open')->whereNotNull('holder_at')->where('holder_at', '<=', now()->subMinutes($this->rules->handMinutes))->oldest('holder_at')->limit(50)->lockForUpdate()->get() as $work) {
+        foreach (LabWork::query()->where('call', 'open')->where(fn ($q) => $q->whereNull('holder_at')->orWhere('holder_at', '<=', now()->subMinutes($this->rules->handMinutes)))->orderByRaw('holder_at nulls first')->limit(50)->lockForUpdate()->get() as $work) {
             $hands = $this->since($work);
             $hands->count() >= $this->rules->mostHands || ! $this->hand($work, $centre, $hands) || $passed++;
         }

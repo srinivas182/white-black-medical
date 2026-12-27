@@ -270,6 +270,7 @@ From public pages, 27 December 2026. We have spoken to nobody.
 **Database, only added:** `image_reports` and `image_hands` (the program can change and delete nothing), `image_letters`, some columns in `image_orders` and `note_helps`. **API v1, only added:** `GET me/pictures/{link}/{id}`, `POST imaging/orders/{id}/seen`, and `pictures` and `reports` in two answers. **Demo:** `demo:centre <phone> <name> --reading=<phone of a radiologist>`.
 
 **Repaired on the way:**
+- An urgent result of the laboratory that came out before follow-ups were switched on never got a name. Now it gets one within 5 minutes.
 - In the story, "Open the picture" led to a page that does not exist, since part 2.
 - A picture that loads just after a tap could swallow the answer to that tap ("Written down"). The step itself was always saved. Now pictures and sounds leave the answer alone, on all pages.
 

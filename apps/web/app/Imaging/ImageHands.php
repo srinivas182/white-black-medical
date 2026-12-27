@@ -32,7 +32,7 @@ final readonly class ImageHands
 
         $passed = 0;
 
-        foreach (ImageOrder::query()->where('call', 'open')->where(fn ($q) => $q->whereNull('holder_at')->orWhere('holder_at', '<=', now()->subMinutes($this->rules->handMinutes)))->oldest('holder_at')->limit(50)->lockForUpdate()->get() as $picture) {
+        foreach (ImageOrder::query()->where('call', 'open')->where(fn ($q) => $q->whereNull('holder_at')->orWhere('holder_at', '<=', now()->subMinutes($this->rules->handMinutes)))->orderByRaw('holder_at nulls first')->limit(50)->lockForUpdate()->get() as $picture) {
             $had = array_values(PictureHand::query()->where('order_id', $picture->id)->where('created_at', '>=', $picture->reported_at)->orderBy('id')->get()->map(fn (PictureHand $h): string => $h->staff_id)->all());
             count($had) >= $this->rules->mostHands || ! $this->hand($picture, $centre, $had) || $passed++;
         }

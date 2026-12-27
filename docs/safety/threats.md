@@ -686,3 +686,4 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 656 | Pictures from before the switch are never read | The page counts those of 30 days, one tap brings them on the list | Built, tested. **Older ones are not counted** |
 | 657 | Turning the switch off loses an urgent finding | It goes on from doctor to doctor, and can be confirmed | Built, tested |
 | 658 | A picture that loads swallows the answer to a tap | Pictures and sounds do not write into the session | Repaired, tested |
+| 659 | An urgent result came out before the switch was on, and has no name | The watch gives it its first name within 5 minutes | Repaired, tested |

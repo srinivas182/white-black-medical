@@ -240,6 +240,15 @@ it('always gives a result that cannot wait to one person by name, and passes it 
     expect(($this->in)(fn (): array => ResultHand::query()->orderBy('id')->pluck('why')->all()))->toBe(['asked', 'duty', 'again']);
 });
 
+it('gives a name also to a result that came out before the switch was on', function (): void {
+    ($this->turn)(['laboratory', 'lab-results', 'plain-results']);
+    $id = ($this->result)('7.4');
+    expect(($this->holder)($id))->toBe('');
+    ($this->turn)(['laboratory', 'lab-results', 'plain-results', 'follow-ups']);
+    $this->artisan('results:watch')->assertSuccessful();
+    expect(($this->holder)($id))->not->toBe('');
+});
+
 it('skips who is away, and stops after some rounds', function (): void {
     ($this->in)(fn () => DaysAway::query()->create(['staff_member_id' => $this->ids[FO_DOCTOR], 'first_day' => '2027-09-01', 'last_day' => '2027-09-30']));
     $id = ($this->result)('7.2');
