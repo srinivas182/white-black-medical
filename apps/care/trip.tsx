@@ -229,7 +229,7 @@ export function TripScreen({ trips }: { trips: Trips }) {
             {!over && trips.trips.filter((x) => x !== t && tripView(x).state === 'on').map((x) => <Button key={x.key} quiet icon={Siren} label={`Open: ${whoWords(tripView(x).who)}${x.page ? `, trip ${x.page.number}` : ''}`} onPress={() => { setOpen(x.key); setPart('now'); }} />)}
             {t && v && !over && <>
                 <Panel area="store"><T look="title">{whoWords(v.who)}</T><T>{t.page ? `Trip ${t.page.number}` : 'Kept on this phone'}{v.to?.here ? ', comes to our centre' : ''}</T></Panel>
-                <Chips name="Part of the trip" options={{ now: 'Now', who: 'Who', card: 'Card', over: 'Hand over' }} value={part} onChange={setPart} />
+                <Chips name="Part of the trip" options={{ now: 'Now', who: 'Who', card: 'Card', over: 'Hand over' }} value={part} onChange={(k) => setPart(k as typeof part)} />
                 {part === 'now' && <Record key={t.key} t={t} say={(k, b) => trips.say(t.key, k, b)} />}
                 {part === 'who' && <WhoIs key={t.key} t={t} say={(k, b) => trips.say(t.key, k, b)} onDone={() => setPart('now')} />}
                 {part === 'card' && <CardPart t={t} trips={trips} />}
