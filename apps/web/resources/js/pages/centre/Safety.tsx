@@ -54,7 +54,7 @@ function PaperForm({ team, start, onBack }: { team: { id: string; name: string }
     );
 }
 
-export default function Safety({ mayHandle, notices, mine, lead, team, ...frame }: CentreFrame & SafetyPage & { team: { id: string; name: string }[] }) {
+export default function Safety({ mayHandle, notices, mine, lead, team, inspections, ...frame }: CentreFrame & SafetyPage & { team: { id: string; name: string }[] }) {
     const [paper, setPaper] = useState<PaperRow | 'new' | null>(null);
     const waits = notices.filter((n) => !n.done).length;
     const n = lead?.numbers;
@@ -67,6 +67,7 @@ export default function Safety({ mayHandle, notices, mine, lead, team, ...frame 
                 { area: 'centres', icon: ShieldCheck, value: String(n.open), label: 'Open incidents' }, { area: 'support', icon: Clock, value: String(n.late), label: 'Late steps', note: n.late ? 'Finish these first' : 'All in time' },
                 { area: 'day', icon: Eye, value: String(n.looks), label: 'Looks to ask about', note: 'Found each night' }, { area: 'money', icon: ScrollText, value: String(n.papers), label: 'Papers to renew', note: 'Ended, or within 60 days' },
             ]} />}
+            {inspections && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><p className="min-w-56 flex-1"><b>Inspectors.</b> Who may look, what they found, and who repairs it.{inspections.waiting > 0 && ` ${inspections.waiting} ${inspections.waiting === 1 ? 'thing waits' : 'things wait'} for you.`}</p><Button quiet onClick={() => router.visit('/centre/inspections')}>Inspections</Button></div>}
             {notices.length > 0 && <Card area="support" title="Notices" note="From vendors and from HQ" className="mt-4"><NoticeList notices={notices} /></Card>}
             {!mayHandle && <Card title="What you reported" note="Not the ones without a name" className="mt-4"><Incidents rows={mine} empty="Nothing yet." /></Card>}
             {lead && <>

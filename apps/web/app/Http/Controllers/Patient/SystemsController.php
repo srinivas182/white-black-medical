@@ -8,6 +8,7 @@ use App\Exchange\ExchangeReport;
 use App\Exchange\ExchangeRules;
 use App\Exchange\MySystems;
 use App\Http\Controllers\Controller;
+use App\Inspections\InspectionReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ final class SystemsController extends Controller
 {
     public function index(Request $request): Response|JsonResponse
     {
-        $page = app(ExchangeReport::class)->mine($this->account($request));
+        $page = $this->page($request);
 
         return $request->is('api/*') ? response()->json($page) : Inertia::render('me/Systems', ['page' => $page]);
     }
@@ -40,8 +41,14 @@ final class SystemsController extends Controller
         return $this->back($request, 'It is stopped', 'They read nothing more here. What they have read already stays with them.');
     }
 
+    /** @return array<string, mixed> Also inspectors who could read parts of a file */
+    private function page(Request $request): array
+    {
+        return [...app(ExchangeReport::class)->mine($this->account($request)), 'inspectors' => app(InspectionReport::class)->mine($this->account($request))['rows']];
+    }
+
     private function back(Request $request, string $title, string $text): RedirectResponse|JsonResponse
     {
-        return $request->is('api/*') ? response()->json(app(ExchangeReport::class)->mine($this->account($request))) : to_route('me.systems')->with('message', $this->done($title, $text));
+        return $request->is('api/*') ? response()->json($this->page($request)) : to_route('me.systems')->with('message', $this->done($title, $text));
     }
 }

@@ -29,6 +29,7 @@ use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
 use App\Http\Controllers\Centre\IncomeController;
+use App\Http\Controllers\Centre\InspectionsController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LettersController;
@@ -104,6 +105,7 @@ use App\Http\Controllers\Hq\WordsController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
+use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LabDoorController;
 use App\Http\Controllers\LanguageController;
@@ -197,6 +199,14 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::get('/over/{code}', [OverController::class, 'enter'])->where('code', '[0-9a-f]{40}')->middleware('throttle:over')->name('over.enter');
     Route::post('/over/open', [OverController::class, 'open'])->middleware('throttle:over');
     Route::post('/over/take', [OverController::class, 'take'])->middleware('throttle:over');
+    Route::get('/inspector', [InspectorController::class, 'show'])->name('inspector');
+    Route::get('/inspector/lists/{subject}', [InspectorController::class, 'sheet'])->whereAlpha('subject');
+    Route::get('/inspector/files/{dossier}', [InspectorController::class, 'file'])->whereUuid('dossier');
+    Route::post('/inspector/findings/{defect}', [InspectorController::class, 'judge'])->whereUuid('defect');
+    Route::get('/inspector/{token}', [InspectorController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('inspector.enter');
+    foreach (['open', 'ask', 'find', 'close'] as $step) {
+        Route::post("/inspector/{$step}", [InspectorController::class, $step]);
+    }
     Route::get('/scheme', [SchemeController::class, 'show'])->name('scheme');
     Route::get('/scheme/papers/{proof}', [SchemeController::class, 'paper'])->whereUuid('proof');
     Route::get('/scheme/letter', [SchemeController::class, 'letter']);
@@ -428,6 +438,25 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{infection}/end', [QualityController::class, 'end']);
             });
             Route::get('/safety', [CentreSafety::class, 'index'])->name('safety');
+            Route::whereUuid(['inspection', 'dossier', 'wish', 'defect'])->prefix('/inspections')->group(function (): void {
+                Route::get('/', [InspectionsController::class, 'index'])->name('inspections');
+                Route::get('/new', [InspectionsController::class, 'create']);
+                Route::post('/', [InspectionsController::class, 'store']);
+                Route::get('/files/{dossier}', [InspectionsController::class, 'file']);
+                foreach (['release' => 'release', 'refuse' => 'refuse', 'away' => 'takeAway'] as $what => $does) {
+                    Route::post("/files/{dossier}/{$what}", [InspectionsController::class, $does]);
+                }
+                Route::post('/asks/{wish}', [InspectionsController::class, 'answer']);
+                foreach (['hand' => 'hand', 'done' => 'repaired', 'judge' => 'judge'] as $what => $does) {
+                    Route::post("/findings/{defect}/{$what}", [InspectionsController::class, $does]);
+                }
+                Route::get('/{inspection}', [InspectionsController::class, 'show'])->name('inspection');
+                Route::get('/{inspection}/answer', [InspectionsController::class, 'answerPaper']);
+                Route::get('/{inspection}/lists/{subject}', [InspectionsController::class, 'sheet'])->whereAlpha('subject');
+                foreach (['door' => 'door', 'stop' => 'stop', 'change' => 'change', 'report' => 'report', 'answered' => 'answered', 'close' => 'close', 'files' => 'want', 'findings' => 'find'] as $what => $does) {
+                    Route::post("/{inspection}/{$what}", [InspectionsController::class, $does]);
+                }
+            });
             Route::get('/safety/report', [CentreSafety::class, 'create'])->name('report');
             Route::post('/safety/report', [CentreSafety::class, 'store'])->middleware('throttle:30,1');
             Route::post('/safety/papers', [CentreSafety::class, 'paper']);

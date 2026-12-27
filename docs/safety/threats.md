@@ -789,3 +789,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 751 | Money is counted that never came | Two numbers: promised, and seen in the account | Built, tested |
 | 752 | A patient says yes because of fear to pay | The page says that a no is allowed, and what can follow | Built. **Open for a lawyer: is this yes free?** |
 | 753 | Without a yes the centre breaks a duty to the medical aid | Written down, nothing goes out by itself | **Open: a lawyer has to say what then** |
+| 754 | Somebody plays an inspector | Card or certificate first, who checked is written down, and the page says to call the office with an own number | Built, tested. **Open: the program cannot see if a card is real** |
+| 755 | An inspector sees more than needed | Chosen lists and days, files one by one, never all. A list that was not chosen does not exist | Built, tested |
+| 756 | The name of a patient stands in a list or a note | Lists have none. In notes known names and long numbers are taken out, and a person reads it before | Built, tested. **A story can still tell who it is** |
+| 757 | A centre hides something from the inspector | Notes with an extra lock are counted and shown as missing. Log lines cannot be changed | Built, tested |
+| 758 | Link or code reach somebody else | Two ways, one hour, five tries, stop at once, a new link closes the old one | Built, tested |
+| 759 | A centre thinks that closing the page stops the inspection | The page says no, and to ask a lawyer first | Built |
+| 760 | The words or the last day of a finding are changed | Words stay for ever. Only the inspector moves an own day | Built, tested |
+| 761 | A repair is only said, not done | Proof in words, and somebody else looks at it | Built, tested. **No photo yet** |
+| 762 | The patient is never told | It stands in the account. Later only with a written reason | Built, tested. **Open for a lawyer: what may be told, and when** |
+| 763 | An answer comes too late | Last day in working days on the page | Built. **Public holidays are not counted** |
+| 764 | Very private words go out with a file | Known words need an extra tick | Built, tested. **A list can miss a word** |

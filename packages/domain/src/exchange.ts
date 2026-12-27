@@ -45,7 +45,7 @@ export interface SystemForMe {
     reads: { id: number; what: What; many: number; at: string }[];
 }
 export interface MySystem extends SystemForMe { link: string; who: string; centre: string }
-export interface MySystems { rows: MySystem[]; /** From 12 to 17: nothing goes out. */ young: string[] }
+export interface MySystems { rows: MySystem[]; /** From 12 to 17: nothing goes out. */ young: string[]; /** Who came to inspect, and could read parts of a file. */ inspectors?: import('./inspect').MyInspector[] }
 export interface PatientSystems { patient: { id: string; name: string; number: number; unchecked: boolean; young: boolean }; systems: SystemForMe[] }
 export interface HqExchange { rows: { id: string; name: string; systems: number; answered: number; refused: number; slow: number; workedAt: string | null }[]; numbers: { centres: number; answered: number; refused: number; slow: number } }
 

@@ -1,6 +1,7 @@
 import { ApiError, type Api, type Message } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { exchangeRules, firstTicks, inOrder, kindWords, whatWords, type ExchangeKind, type MySystem, type MySystems } from '@bwm/domain/exchange';
+import { fileParts } from '@bwm/domain/inspect';
 import { say, t } from '@bwm/domain/words';
 import { Button, Card, Panel, Screen, T, useArea, useLoad, useSession } from '@bwm/mobile';
 import { Check, Square, SquareCheckBig, X } from '@bwm/mobile/icons';
@@ -59,6 +60,7 @@ export default function Systems() {
             {data.young.length > 0 && <Card title={t`Stays here`}><T>{t`Nothing about ${data.young.join(', ')} goes to another system. From 12 to 17 years it stays here.`}</T></Card>}
             {rows.map((s) => <One key={`${s.link}${s.id}${s.yes?.at}`} s={s} busy={working} yes={(k) => void step((a) => a.systemYes(s.link, s.id, k), { kind: 'done', title: t`You said yes`, text: t`You can stop it here at any time.` })} stop={() => void step((a) => a.systemStop(s.link, s.id), { kind: 'done', title: t`It is stopped`, text: t`They read nothing more here. What they have read already stays with them.` })} />)}
             {rows.length === 0 && <Card title={t`Nothing to decide`}><T>{t`None of your centres has let another system in. If one does, it stands here, and nothing is read before you say yes.`}</T></Card>}
+            {!!data.inspectors?.length && <Card title={t`Inspectors`} note={t`An office checked your centre. The law lets it read parts of a file. You need not do anything.`}>{data.inspectors.map((i) => <View key={i.id} style={{ gap: 4, borderBottomWidth: 1, borderColor: '#dfe3ee', paddingBottom: 10 }}><T look="strong">{i.office}</T><T>{t`About ${i.who}, from the file at ${i.centre}`}</T><T>{`${t`They could read:`} ${i.parts.map((x) => say(fileParts[x])).join(', ')}. ${i.named ? t`With the name.` : t`Without the name.`}`}</T><T>{`${t`Why:`} ${i.why}`}</T><T look="strong">{i.looks.length ? i.looks.map((l) => t`Read on ${`${spoken(l)}, ${l.slice(11)}`}`).join('. ') : t`Nobody has read it yet.`}</T></View>)}</Card>}
             <Button quiet label={t`Back to sharing`} onPress={() => router.navigate('/share')} />
         </Screen>
     );
