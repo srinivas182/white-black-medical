@@ -567,3 +567,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 553 | A patient has two accounts in two cells, and a doctor sees half of the story | No real people in the second cell before there is one list of people | **Open. Written in sprint 13, part 4** |
 | 554 | A broken program reaches all centres | Test cell first, ten questions, the old one comes back, the others keep theirs | Built, tried with three cells on one computer. **Never on real servers** |
 | 555 | The practice script is started on a live server | It uses its own databases, its own small server, and says so on top | **Partly: a person can still do it** |
+| 556 | Somebody with a pacemaker goes into the magnet | Six questions, "does not know" stops too, asked twice, a doctor decides | Built, tested. **We believe that the questions were really asked** |
+| 557 | A child that nobody knew of gets radiation | The question comes by age and region, and cannot be left out | Built, tested. **It depends on the tick "between knees and diaphragm" of each picture** |
+| 558 | Our questions are wrong or too few | A registered person of the centre reads them before the first patient, and again after each change | Built, tested. **No radiographer has read them yet** |
+| 559 | A picture of the wrong person | Birth date typed, not shown before it. The file of the machine is compared | Built, tested. **At the machine itself somebody types the name** |
+| 560 | The wrong side | Asked for in the order, said by the patient, compared with the file | Built, tested |
+| 561 | Somebody finds an illness on our simple picture, or misses one | It says what it is for. No measuring, no zoom, no contrast | **Partly: a person can still do it** |
+| 562 | The same picture is made twice for nothing | A second look within 30 days | Built, tested. **Only pictures of this centre are known** |
+| 563 | A dose is typed wrong by ten or a hundred | Unit of the machine, one unit inside, a second look at 5 times the usual | Built, tested. **Before the tenth picture nothing is compared** |
+| 564 | A dose is held against one patient | The level is compared with the middle of many | Built, tested |
+| 565 | A file is made to break the server | Each length is checked, a limit for values and points, broken files in the tests | Built, tested |
+| 566 | A file brings a program with it | It is never run, goes out as a download, and the browser may not guess what it is | Built, tested. **There is no virus scan** |
+| 567 | Names stand in the file of a machine | Locked on the disk. Only doctors and the people at the machine open it, and that stands in the log | Built, tested |
+| 568 | The register leaves as a file for Excel | Few people may, and it stands in the log | Built, tested. **After that it is on their computer** |
+| 569 | Someone deletes a bad picture from the register | Nobody can: not the program, not the owner | Built, tested |
+| 570 | Pictures get lost and nobody notices | The disk keeps copies | **Open: the night check does not count these files yet** |
+| 571 | Someone without a licence works with the beam | Only two roles may | Built, tested. **The owner gives the roles, and we do not ask the HPCSA** |

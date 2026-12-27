@@ -92,4 +92,4 @@ export function Board({ board: b, title, text, tiles, filters, caption, empty, o
     );
 }
 
-export const cardLooks: Record<string, Area> = { teeth: 'centres', eyes: 'setup', therapy: 'money', lab: 'setup', counsel: 'support', births: 'day', rounds: 'control' };
+export const cardLooks: Record<string, Area> = { teeth: 'centres', eyes: 'setup', therapy: 'money', lab: 'setup', imaging: 'control', counsel: 'support', births: 'day', rounds: 'control' };

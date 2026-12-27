@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes } from 'lucide-react';
+import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -35,6 +35,12 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'teeth.read': { icon: Smile, area: 'centres', say: (d) => `looked at the teeth of ${d.person}` },
     'teeth.wrote': { icon: Smile, area: 'money', say: (d) => `wrote something about the teeth of ${d.person}` },
     'lab.read': { icon: TestTubes, area: 'setup', say: (d) => `looked at the tests of ${d.person}` },
+    'imaging.wrote': { icon: ScanLine, area: 'money', say: (d) => `ordered a picture for ${d.person}` },
+    'imaging.made': { icon: ScanLine, area: 'control', say: (d) => `made a picture of ${d.person}` },
+    'imaging.read': { icon: ScanLine, area: 'support', say: (d) => `looked at a picture of ${d.person}` },
+    'imaging.setup': { icon: ScanLine, area: 'setup', say: (d) => `changed ${d.what} in the list of machines and pictures` },
+    'imaging.table': { icon: ScanLine, area: 'support', say: (d) => `took the register of radiation of ${d.month} as a file` },
+    'imaging.accepted': { icon: ScanLine, area: 'money', say: () => 'read and accepted the questions before a picture' },
     'lab.wrote': { icon: TestTubes, area: 'money', say: (d) => `ordered tests for ${d.person}` },
     'lab.result': { icon: TestTubes, area: 'setup', say: (d) => `opened a result of ${d.person}` },
     'lab.out': { icon: TestTubes, area: 'money', say: (d) => `released a result of ${d.person}` },

@@ -8,7 +8,7 @@ Started 26 December 2026. Five parts, each its own pull request. **Nothing is li
 | 2 | The first 10 centres: training on site, daily fixes, list of feedback (role 4) | **Done on our side. No centre has been trained, there are no real centres** |
 | 3 | The first vendors and branches (roles 6 and 7) | **Done on our side. No real vendor, no real order** |
 | 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | **Done on our side, tried with three cells on one computer. No hosting, nobody is on call yet** |
-| 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | Next |
+| 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | **Done on our side. No machine is connected, no radiographer has used it** |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -254,3 +254,68 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **At least two people who can be woken, better four.** Pay and rest in their contracts. An SMS service. A service outside that opens `/pulse` each minute and rings a phone. The hosting.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Whose questions are they | Short ones from public lists, with the source beside them. **A radiographer or radiologist of the centre reads them and says yes with an HPCSA number. Before that nobody goes in** | We decide what is safe: not ours to do |
+| The questions change, or the centre adds one | They have to be read again. The yes belongs to exactly these words | A yes once for all time |
+| "I do not know" | Counts like yes | Counts like no: that is how somebody with a pacemaker gets into a magnet |
+| Who is asked about pregnancy | Age 11 to 55, not a file that says male, when the beam goes between knees and diaphragm, and before MRI. The ages come from an English hospital | Everybody, also for a hand |
+| After a stop | A doctor decides, here or on the phone with the name written down. **The computer never decides** | The computer says no |
+| Who works with the machine | Beam and magnet: radiographer or radiologist. Ultrasound: also a doctor or midwife | Everybody of the care team |
+| Who may ask for a picture | Doctor, clinical associate, midwife, dentist. The desk copies a letter, with name and number | |
+| How long a yes counts | 2 hours. Our own choice | The whole day |
+| At the magnet | Asked twice, the second time at the door | |
+| Dose | As it stands on the machine, in its own unit. We keep one unit. "It shows none" is possible | Only when somebody thinks of it |
+| A strange number | More than 5 times the usual one here: look again. It is about a slip of the finger, not about the patient | Alarm |
+| Level of dose | The centre writes its own, with who says so. Compared with the middle of at least 10 pictures, **never with one patient** | Numbers from us: we found none for the whole country |
+| Pictures | The file of the machine (DICOM) or a photo. Locked. We compare birth date, name and side. **To show, not to find an illness on** | A viewer of our own: it has to be a licensed one, sprint 14 |
+| A wrong picture | Out of sight with a reason. Not deleted | Delete |
+| The register for the law | Fills itself, one file for Excel per month | A second list to type |
+| Switch | `imaging` | |
+
+## Part 5 in short
+**Imaging** (radiographer, radiologist, imaging manager, doctors, desk, nurse): today per machine, who needs a time, who waits for a doctor, how often one is made again and why.
+**One picture:** time, questions, picture and dose, with all that happened.
+**Patient:** order a picture. The same one within 30 days asks for a second look.
+**Register of radiation:** each picture of the month, the usual dose beside the level of the centre.
+**Machines and pictures:** machines with hours, licence and unit, kinds of pictures, the questions with their sources.
+
+**Database, only added:** `image_machines`, `image_exams`, `image_accepts`, `image_orders`, `image_files`, `image_lines`. The program can delete none of the orders, files and lines. **API v1:** nothing. **Demo:** `demo:centre <phone> <name> --imaging=<phone of a radiographer>`.
+
+**Reading files of machines:** written by us, about 300 lines, because we only need some values and one grey picture. Compared with the program pydicom on its own test files: name, birth date and kind were the same in 64 of 65 files that both could open. The last one breaks the standard, and we read no name from it: then a person has to look twice. Three old or rare ways of packing are refused. A packed picture is kept, but not shown. 1 500 files that were broken on purpose did not make it fall over.
+
+**Limits:** **no machine is connected.** The radiographer types the name at the machine and the dose here, or brings the file on a disk. Lists that go to the machine by themselves (DICOM worklist) need a small computer in the clinic between us and the machine, and a real machine to try it with. Up to 12 files of 20 MB each: a whole CT belongs into a picture archive (PACS). The server must allow 20 MB for one file. The night check of backups counts papers of patients, not yet these pictures. No reminder to the patient with the time. The time does not stand in the diary. No bill by itself. Contrast: no questions of ours. Dentists: the code of practice for X-rays that we read leaves teeth out. Not in the care app. English only. What the picture showed is still missing in the register: it comes with the radiologist.
+
+**Not proven:** no radiographer has read the questions or used a page. No real picture went through. No inspector has seen the register.
+
+## The law and the rules, for part 5
+Read on 27 December 2026. A radiographer and a lawyer have to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| No X-ray machine without a licence | [SAHPRA, code of practice](https://sahpra.org.za/code-of-practice-for-users-of-medical-x-ray-equipment-01-2015-2-2) | Number and last day of the licence. Red line after it. **It stops nobody** |
+| A register for 5 years: name, birth date, gender, day, why, what, how many with the ones made again, minutes and dose, a short word about what it showed | The same, 4.4 | All but the last one. **We have not decided how long after 5 years** |
+| Only registered people work with it, and only registered people may ask for a picture | The same, 5.1 and 7.1 | Built in |
+| Nobody holds a patient who is under 18 or pregnant, and never without an apron | The same, 7.6 | Name and a tick |
+| Breast X-ray only with an extra qualification, C-arm only radiographer or radiologist | The same, 5.2 and 5.3 | **Not checked by the program** |
+| Before a magnet: a form each time, asked twice, each yes looked into | [Image Wisely](https://imagewisely.org/Imaging-Modalities/Magnetic-Resonance/Basics-of-MRI-Patient-Screening), USA | Six questions, twice |
+| Levels of dose: none set by the state in 2021 | [Study from the Northern Cape](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8424719/) | The centre writes its own |
+
+## Leaders, part 5
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Sectra DoseTrack](https://medical.sectra.com/product/sectra-dosetrack/) | Takes the dose from each machine by itself, warns, compares with levels of the country | **Far ahead: nobody types.** Ours reads the dose from a file, or somebody types it |
+| [Sectra in Pretoria](https://medical.sectra.com/?p=42643), [medavis in Polokwane](https://www.medavis.com/wp-content/uploads/Success_Story_ZA_Polokwane_web.pdf) | Whole programs for X-ray departments, in use here | **Far ahead: archive, viewer, reports.** Ours sits in the same file as the visit, the tests and the notes |
+| [Worklist to the machine](https://siim.org/otpedia/modality-worklist-dmwl/), a standard | Nobody types a name at the machine | **We do not have it** |
+
+**Our score, own judgement, minimum 9:** questions with a stop and a doctor who decides 9, right person and right side 9, register that fills itself 9, list per machine 9, look 9. **Below our minimum:** machines that are connected **0**, dose without typing **3** (only from a file), archive for big pictures **1**, read by a radiographer **0**, in the care app **0**.
+
+## What we need from others, for part 5
+**A radiographer for two hours**, to read the questions and go through one day. One X-ray machine to try, with its service company. A decision with sprint 14: which licensed viewer and archive. A medical physicist for levels of dose.
+
+## Sprint 13 as a whole
+All five parts are built. **"Finished when: one week without a serious fault" is not reached and cannot be: nothing is live.** The demo in the plan (10 centres and 3 branches on the live system) is not possible yet. What is ready: the doors that nobody opens alone, training, repairs that people hear about, invoices for vendors, the trial order, people on call, cells, and imaging. What is missing comes from outside: hosting, SMS, pilot centre, lawyer, accountant, security test, two people on call.

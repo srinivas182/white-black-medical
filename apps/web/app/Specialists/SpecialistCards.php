@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Specialists;
 
+use App\Access\Ability;
 use App\Births\BirthBook;
 use App\Births\BirthReport;
 use App\Care\CareBook;
@@ -15,6 +16,8 @@ use App\Country\Country;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeTest;
 use App\Eyes\GlassesScript;
+use App\Imaging\ImageBook;
+use App\Imaging\ImageReport;
 use App\Lab\LabBook;
 use App\Lab\LabReport;
 use App\Patients\Patient;
@@ -60,6 +63,10 @@ final readonly class SpecialistCards
 
         if ($this->updates->has(LabBook::UPDATE, $centre)) {
             $cards[] = $this->lab->card($patient);
+        }
+
+        if ($me->may(Ability::SeeImages) && $this->updates->has(ImageBook::UPDATE, $centre) && app(ImageReport::class)->isUsed()) {
+            $cards[] = app(ImageReport::class)->card($patient);
         }
 
         $more = [

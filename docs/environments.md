@@ -18,6 +18,7 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Our own addresses (`PLATFORM_HOSTS`) and the load balancer (`TRUSTED_PROXIES`) | Set | Set | **Set. HQ, page Protection, says if not** |
 | Cell (`PLATFORM_CELL`, `PLATFORM_CELL_ROOM`, `PLATFORM_CELL_TEST`) | Test cell: `PLATFORM_CELL_TEST=true` | Own cell | One name per cell. **`PHONE_INDEX_KEY` is the same in all cells** |
 | Watched from outside | No | No | **A service opens `/pulse` each minute and rings a phone** |
+| Largest file (`upload_max_filesize`, `post_max_size` of PHP, and the load balancer) | 21 MB | 21 MB | **21 MB. Files of X-ray machines are large, PHP takes only 2 MB if nobody says more** |
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
 

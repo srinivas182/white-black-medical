@@ -1,0 +1,47 @@
+{
+  "about": "Pictures from machines. The questions are shortened from public lists. A radiographer or radiologist of the centre has to read and accept them before the first patient, because the centre answers for them.",
+  "version": "2026-12-27",
+  "sources": [
+    { "name": "SAHPRA, Code of practice for users of medical X-ray equipment", "address": "https://sahpra.org.za/code-of-practice-for-users-of-medical-x-ray-equipment-01-2015-2-2", "for": "Register, who may ask, holding a patient, pregnancy" },
+    { "name": "Society of Radiographers, Have you paused and checked?", "address": "https://www.sor.org/getmedia/4367e6b2-25fc-4366-bc97-eb5ca09ea0ac/sor_pause_check_2019", "for": "Right person, right part, pictures from before" },
+    { "name": "University Hospitals Birmingham, Procedure 4", "address": "https://www.uhb.nhs.uk/media/g5zjaccp/irmerprocedure4.pdf", "for": "Ages for the question about pregnancy, 11 to 55" },
+    { "name": "Image Wisely, Basics of MRI patient screening", "address": "https://imagewisely.org/Imaging-Modalities/Magnetic-Resonance/Basics-of-MRI-Patient-Screening", "for": "Magnet" }
+  ],
+  "pregnantFrom": 11,
+  "pregnantTo": 55,
+  "checkMinutes": 120,
+  "lateMinutes": 30,
+  "repeatDays": 30,
+  "oddTimes": 5,
+  "middleOf": 10,
+  "keepYears": 5,
+  "mostFiles": 12,
+  "kinds": {
+    "xray": { "title": "X-ray", "radiation": true, "magnet": false, "dose": ["dap"], "main": "dap" },
+    "ct": { "title": "CT scan", "radiation": true, "magnet": false, "dose": ["ctdi", "dlp"], "main": "dlp" },
+    "mammo": { "title": "Breast X-ray", "radiation": true, "magnet": false, "dose": ["agd"], "main": "agd" },
+    "fluoro": { "title": "X-ray film, moving", "radiation": true, "magnet": false, "dose": ["dap", "minutes"], "main": "dap" },
+    "sono": { "title": "Ultrasound", "radiation": false, "magnet": false, "dose": [], "main": null },
+    "mri": { "title": "MRI", "radiation": false, "magnet": true, "dose": [], "main": null }
+  },
+  "doses": {
+    "dap": { "title": "Dose times area (DAP)", "unit": "of the machine" },
+    "ctdi": { "title": "CTDIvol", "unit": "mGy" },
+    "dlp": { "title": "DLP", "unit": "mGy·cm" },
+    "agd": { "title": "Gland dose (AGD)", "unit": "mGy" },
+    "minutes": { "title": "Time of the beam", "unit": "minutes" }
+  },
+  "units": { "mGy·cm²": 1, "cGy·cm²": 10, "µGy·m²": 10, "dGy·cm²": 100, "Gy·cm²": 1000 },
+  "questions": [
+    { "key": "pregnant", "when": "womb", "ask": "Could you be pregnant?", "stops": true, "todo": "A doctor decides: wait, another way such as ultrasound, or go on because it cannot wait." },
+    { "key": "before", "when": "radiation", "ask": "Was this part pictured in the last weeks, here or somewhere else?", "stops": false, "todo": "Try to get those pictures first. It can save this one." },
+    { "key": "heart", "when": "magnet", "ask": "Do you have a pacemaker or another device in or near the heart, also one that is switched off?", "stops": true, "todo": "Find the card of the device. A radiologist decides." },
+    { "key": "clip", "when": "magnet", "ask": "Do you have a clip or a coil in the head?", "stops": true, "todo": "Find out which one, from the paper of the operation. A radiologist decides." },
+    { "key": "device", "when": "magnet", "ask": "Do you have something electric in the body: in the ear, at a nerve, or a pump?", "stops": true, "todo": "Find the card of the device. A radiologist decides." },
+    { "key": "metal", "when": "magnet", "ask": "Did metal ever get into an eye or the body: a splinter, a bullet?", "stops": true, "todo": "A radiologist decides if a picture without the magnet is needed first." },
+    { "key": "implant", "when": "magnet", "ask": "Is there anything else in the body from an operation: a valve, a stent, a joint, screws?", "stops": true, "todo": "Find out what it is, and what its maker says about magnets." },
+    { "key": "patch", "when": "magnet", "ask": "Do you wear a patch with medicine, or something that measures sugar?", "stops": true, "todo": "Some have metal inside and burn. Ask the doctor before it is taken off." }
+  ],
+  "repeats": { "moved": "The patient moved", "place": "Not placed well", "light": "Too light or too dark", "machine": "The machine", "thing": "Something was in the picture", "other": "Something else" },
+  "ways": { "said": "Said name and birth date", "paper": "On the ID", "other": "Somebody else who knows this person" }
+}

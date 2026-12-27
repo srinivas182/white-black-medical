@@ -37,6 +37,7 @@
     "./training": "./src/training.ts",
     "./vendor-plan": "./src/vendor-plan.ts",
     "./watch": "./src/watch.ts",
+    "./imaging": "./src/imaging.ts",
     "./protection": "./src/protection.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

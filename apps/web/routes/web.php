@@ -21,6 +21,7 @@ use App\Http\Controllers\Centre\FirstWeeksController;
 use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LabController;
@@ -525,6 +526,27 @@ Route::middleware('auth')->group(function (): void {
                 foreach (['label' => 'relabel', 'taken' => 'taken', 'answer' => 'answer', 'again' => 'again', 'off' => 'off'] as $path => $what) {
                     Route::post("/samples/{sample}/{$path}", [LabController::class, $what]);
                 }
+            });
+            Route::whereUuid(['patient', 'image', 'file'])->prefix('/imaging')->group(function (): void {
+                Route::get('/', [ImagingController::class, 'index'])->name('imaging');
+                Route::get('/setup', [ImagingController::class, 'setup'])->name('imaging.setup');
+                Route::post('/setup/machines', [ImagingController::class, 'machine']);
+                Route::post('/setup/exams', [ImagingController::class, 'exam']);
+                Route::post('/setup/accept', [ImagingController::class, 'accept']);
+                Route::get('/register', [ImagingController::class, 'register'])->name('imaging.register');
+                Route::get('/register/table', [ImagingController::class, 'table']);
+                Route::get('/patients/{patient}', [ImagingController::class, 'patient'])->name('imaging.patient');
+                Route::post('/patients/{patient}', [ImagingController::class, 'order']);
+                Route::get('/orders/{image}', [ImagingController::class, 'show'])->name('imaging.order');
+
+                foreach (['plan' => 'plan', 'here' => 'arrived', 'check' => 'check', 'decide' => 'decide', 'done' => 'finish', 'off' => 'off'] as $path => $what) {
+                    Route::post("/orders/{image}/{$path}", [ImagingController::class, $what]);
+                }
+
+                Route::post('/orders/{image}/files', [ImagingController::class, 'upload'])->middleware('throttle:60,1');
+                Route::get('/orders/{image}/files/{file}', [ImagingController::class, 'picture']);
+                Route::get('/orders/{image}/files/{file}/whole', [ImagingController::class, 'whole']);
+                Route::post('/orders/{image}/files/{file}/hide', [ImagingController::class, 'hide']);
             });
             Route::whereUuid(['patient', 'room', 'door'])->prefix('/counsel')->group(function (): void {
                 Route::get('/', [CounselController::class, 'index'])->name('counsel');
