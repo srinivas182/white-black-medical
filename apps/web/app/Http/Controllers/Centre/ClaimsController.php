@@ -15,6 +15,10 @@ use App\Claims\ClaimReport;
 use App\Claims\ClaimRules;
 use App\Claims\ClaimService;
 use App\Claims\CodeBook;
+use App\Claims\CodeHints;
+use App\Claims\CodeLearning;
+use App\Claims\CodeTeacher;
+use App\Claims\CodeWords;
 use App\Claims\LinkReport;
 use App\Country\Country;
 use App\Look\Looks;
@@ -65,6 +69,42 @@ final class ClaimsController extends CentreController
         return response()->json(['codes' => $codes->find((string) $request->validate(['q' => ['required', 'string', 'max:60']])['q'])]);
     }
 
+    /** Codes whose words stand in the own note too. Only for the person who treated. */
+    public function hints(Request $request): JsonResponse
+    {
+        $claim = $this->claim($request);
+        abort_unless(app(CodeHints::class)->on($this->centre($request)), 404);
+        abort_unless(app(ClaimDesk::class)->mayConfirm($claim, $this->me($request)), 403);
+
+        return response()->json(app(CodeHints::class)->for($claim, $this->me($request)));
+    }
+
+    public function learning(Request $request): Response
+    {
+        $this->here($request, Ability::ConfirmCodes, Ability::SeeCodeNumbers);
+        abort_unless(app(CodeHints::class)->on($this->centre($request)), 404);
+
+        return Inertia::render('centre/CodeLearning', [...$this->frame($request), 'page' => app(CodeLearning::class)->page($this->centre($request), $this->me($request))]);
+    }
+
+    public function teach(Request $request, ClaimRules $rules): RedirectResponse
+    {
+        $this->here($request, Ability::TeachCodes);
+        abort_unless(app(CodeHints::class)->on($this->centre($request)), 404);
+        $said = $request->validate(['words' => ['required', 'string', 'min:5', 'max:200'], 'codes' => ['required', 'array', 'min:1', "max:{$rules->mostCodes}"], 'codes.*' => ['string', 'max:12', "regex:{$rules->codeForm}", 'distinct'], 'why' => ['required', 'string', 'min:5', 'max:300'], 'made_up' => ['accepted']], ['words.*' => 'Write words that could stand in a note.', 'codes.*' => 'Choose at least one code.', 'why.*' => 'Say why, so that a colleague learns from it.', 'made_up.*' => 'Never copy the note of a patient.']);
+        app(CodeTeacher::class)->teach($this->plain($said['words']), array_values($said['codes']), $this->plain($said['why']), $this->me($request));
+
+        return back()->with('message', $this->done('Signed', 'Colleagues see it beside notes with these words, with your name.'));
+    }
+
+    public function stopExample(Request $request): RedirectResponse
+    {
+        $this->here($request, Ability::TeachCodes);
+        app(CodeTeacher::class)->stop($this->named($request, 'example'), $this->me($request));
+
+        return back()->with('message', $this->done('Taken out', 'Nobody sees it any more. Codes that were confirmed stay.'));
+    }
+
     public function confirm(Request $request, ClaimDesk $desk, ClaimRules $rules): RedirectResponse
     {
         $claim = $this->claim($request);
@@ -72,7 +112,15 @@ final class ClaimsController extends CentreController
             ['codes' => ['required', 'array', 'min:1', "max:{$rules->mostCodes}"], 'codes.*.code' => ['required', 'string', 'max:12', "regex:{$rules->codeForm}", 'distinct'], 'codes.*.words' => ['nullable', 'string', 'max:200']],
             ['codes.required' => 'Choose at least one code.', 'codes.max' => "At most {$rules->mostCodes} codes fit on a claim.", 'codes.*.code.regex' => 'This does not look like a code.', 'codes.*' => 'Look at the codes again.'],
         );
-        $desk->confirm($claim->id, array_map(fn (array $c): array => ['code' => $c['code'], 'words' => $this->plain($c['words'] ?? '')], array_values($said['codes'])), $this->me($request));
+        $codes = array_map(fn (array $c): array => ['code' => $c['code'], 'words' => $this->plain($c['words'] ?? '')], array_values($said['codes']));
+        $learn = app(CodeHints::class)->on($this->centre($request)) ? app(CodeTeacher::class) : null;
+        $before = $learn?->before($claim);
+        $desk->confirm($claim->id, $codes, $this->me($request));
+
+        if ($learn !== null) {
+            $more = $request->validate(['refused' => ['nullable', 'array', 'max:40'], 'refused.*' => [Rule::in(app(CodeWords::class)->refusals)], 'why' => ['nullable', Rule::in(app(CodeWords::class)->changes)]]);
+            $learn->chosen($claim->refresh(), $before, $codes, $more['refused'] ?? [], $more['why'] ?? null, $this->me($request));
+        }
 
         return back()->with('message', $this->done('Confirmed', 'The claim goes on with these codes and your name.'));
     }
@@ -80,7 +128,10 @@ final class ClaimsController extends CentreController
     public function ask(Request $request, ClaimDesk $desk): RedirectResponse
     {
         $this->here($request, Ability::WorkClaims);
-        $desk->ask($this->claim($request)->id, $this->plain($request->validate(['words' => ['required', 'string', 'min:3', 'max:300']], ['words.*' => 'Write what you want to know.'])['words']), $this->me($request));
+        $claim = $this->claim($request);
+        $desk->ask($claim->id, $this->plain($request->validate(['words' => ['required', 'string', 'min:3', 'max:300']], ['words.*' => 'Write what you want to know.'])['words']), $this->me($request));
+
+        $claim->codes !== null && app(CodeHints::class)->on($this->centre($request)) && app(CodeTeacher::class)->returned($claim, 'asked', $this->me($request));
 
         return back()->with('message', $this->done('Asked', 'It stands on the page of the person who treated.'));
     }
@@ -157,8 +208,10 @@ final class ClaimsController extends CentreController
     public function back(Request $request, ClaimDesk $desk): RedirectResponse
     {
         $this->here($request, Ability::WorkClaims);
-        $said = $request->validate(['words' => ['required', 'string', 'min:3', 'max:300'], 'theirs' => ['boolean']], ['words.*' => 'Write why.']);
-        $desk->back($this->claim($request)->id, (bool) ($said['theirs'] ?? false), $this->plain($said['words']), $this->centre($request), $this->me($request));
+        $said = $request->validate(['words' => ['required', 'string', 'min:3', 'max:300'], 'theirs' => ['boolean'], 'code' => ['boolean']], ['words.*' => 'Write why.']);
+        $claim = $this->claim($request);
+        $desk->back($claim->id, (bool) ($said['theirs'] ?? false), $this->plain($said['words']), $this->centre($request), $this->me($request));
+        ($said['theirs'] ?? false) && ($said['code'] ?? false) && app(CodeHints::class)->on($this->centre($request)) && app(CodeTeacher::class)->returned($claim, 'back', $this->me($request));
 
         return back()->with('message', $this->done('It is open again', 'Repair it, and finish it once more.'));
     }

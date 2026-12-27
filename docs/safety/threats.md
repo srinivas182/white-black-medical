@@ -768,3 +768,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 730 | An invoice tells who was checked | Only how many on each day | Built, tested. **With one person on a day the employer knows** |
 | 731 | A printed paper is made up | Number and centre stand on it, to call | Built. **No code to check it online** |
 | 732 | Messages go to people who never asked | Only day, time and place. The employer is asked to tell them first | Built. **We do not check it** |
+| 733 | A wrong code is proposed and taken without looking | Words that fit and words that are missing stand beside it, nothing is taken before, the doctor confirms | Built, tested. **Doctors may still tap too quickly** |
+| 734 | A code that pays more is pushed | The program does not read prices there. Order only by words | Built |
+| 735 | A suspicion becomes an illness on the claim | Warning at "maybe", "suspected" and the like | Built, tested. **Only words that we know** |
+| 736 | "No fever" is read as fever | What the note denies takes the line out | Built, tested. **Difficult sentences can be read wrongly** |
+| 737 | Words of a closed note get into the learning | Of a closed note no word is kept. The rest is locked with the key of the centre | Built, tested |
+| 738 | An example holds the note of a real patient | The doctor ticks that it is made up | Built. **Typed words are not checked** |
+| 739 | One mistake is repeated by all doctors | Own choices are shown only to the same doctor. An example has a name and can be taken out | Built, tested |
+| 740 | The numbers are used to press doctors | Names only for the owner, no ranking, few cases are no percentage | Built, tested. **What an owner does with it is not ours** |
+| 741 | An old list says that a code is valid | Days are read from the list, and each choice of before is checked again | Built, tested. **The centre has to load new lists** |

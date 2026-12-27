@@ -301,6 +301,12 @@
       "words": "Let an employer in, with an agreement. They book a whole group. A doctor signs if somebody is fit for work, without the illness. The worker reads it first and says yes. You send one invoice for the month.",
       "back": "The pages for employers are closed, also for the employers. Papers, yeses, times and invoices stay. People who have a time get no message.",
       "law": "A health lawyer has read the agreement with an employer, the paper, the words of the yes, and what happens when a worker says no. An occupational health doctor has read the page of the doctor."
+    },
+    {
+      "key": "code-hints", "title": "Help with codes", "since": "2027.8", "care": true, "where": "/centre/claims", "for": "bills",
+      "words": "While a doctor confirms the codes, the page shows which lines of your own list have the same words as the signed note, and what the note does not say yet. The doctor decides. Doctors can write short examples for each other. Nothing is sorted by money.",
+      "back": "The help beside the codes is closed. Codes that were confirmed, examples and numbers stay.",
+      "law": "A doctor and a trained coder have compared the help with 50 real notes without names. A lawyer has read how it is explained to doctors."
     }
   ]
 }

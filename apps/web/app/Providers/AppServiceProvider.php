@@ -13,6 +13,7 @@ use App\Care\Measures;
 use App\Care\WarningLevels;
 use App\Claims\ClaimRules;
 use App\Claims\CodeBook;
+use App\Claims\CodeWords;
 use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
@@ -119,6 +120,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
         $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
+        $this->app->singleton(CodeWords::class, fn (): CodeWords => new CodeWords(base_path('../../packages/domain/code-hints.json')));
         $this->app->singleton(EmployerRules::class, fn (): EmployerRules => new EmployerRules(base_path('../../packages/domain/employers.json'), app(ExchangeRules::class)));
         $this->app->singleton(ExchangeRules::class, fn (): ExchangeRules => new ExchangeRules(base_path('../../packages/domain/exchange.json')));
         $this->app->singleton(Measuring::class, fn (): Measuring => new Measuring(base_path('../../packages/domain/vitals.json')));

@@ -7,8 +7,10 @@ namespace App\Claims;
 use App\Bills\BillLine;
 use App\Bills\Payment;
 use App\Bills\PayWay;
+use App\Centres\Centre;
 use App\Patients\Patient;
 use App\Prices\Money;
+use App\Tenancy\CentreContext;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -32,6 +34,8 @@ final readonly class ClaimCheck
         $numbers = $this->numbers->of(array_values(array_filter(array_unique($claims->map(fn (Claim $c): string => (string) $c->person_id)->all()))));
         $list = $this->codes->look(array_values($claims->flatMap(fn (Claim $c): array => array_column($c->codes ?? [], 'code'))->unique()->all()));
         $doubles = $this->doubles($claims);
+        $centre = Centre::query()->find(app(CentreContext::class)->requireCentreId());
+        $limits = $centre !== null && app(CodeHints::class)->on($centre);
         $found = [];
 
         foreach ($claims as $c) {
@@ -41,6 +45,7 @@ final readonly class ClaimCheck
             };
             $patient = $patients[$c->patient_id];
             $this->codeProblems($c, $list, $add);
+            $limits && $this->limitProblems($c, $list ?? [], $patient, $add);
             $this->billProblems($c, $services, $numbers, $doubles[$c->id] ?? [], $add);
             $this->memberProblems($c, $patient, $people->get($patient->id), $this->near($c, $answers->get($patient->id, new Collection)), $add);
             $end = $c->back_until ?? $c->until;
@@ -90,7 +95,18 @@ final readonly class ClaimCheck
         return mb_strtolower(trim($aid['scheme'])).'|'.preg_replace('/\s+/', '', mb_strtolower($aid['member'])).'|'.ltrim(trim($aid['dependant'] ?? ''), '0');
     }
 
-    /** @param  ?array<string, array{words: string, use: bool, first: bool}>  $list */
+    /** @param  array<string, array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string}>  $list */
+    private function limitProblems(Claim $c, array $list, Patient $patient, callable $add): void
+    {
+        $age = (int) Carbon::parse($patient->birth_date)->diffInYears(Carbon::parse($c->day));
+
+        foreach (array_column($c->codes ?? [], 'code') as $code) {
+            $why = isset($list[$code]) ? CodeHints::unfit($list[$code], $patient->sex, $age, $c->day) : null;
+            in_array($why, ['sex', 'age', 'day'], true) && $add("code_{$why}", $code);
+        }
+    }
+
+    /** @param  ?array<string, array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string}>  $list */
     private function codeProblems(Claim $c, ?array $list, callable $add): void
     {
         $codes = array_column($c->codes ?? [], 'code');

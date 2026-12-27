@@ -1,6 +1,6 @@
 import { claimSays, leftWords, problemOf, sorted, whoWords, type ClaimBoard, type ClaimRow } from '@bwm/domain/claims';
 import { router } from '@inertiajs/react';
-import { CircleCheckBig, Clock, MailOpen, Plug, PlugZap, Settings, Stethoscope, Wrench } from 'lucide-react';
+import { GraduationCap, CircleCheckBig, Clock, MailOpen, Plug, PlugZap, Settings, Stethoscope, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -38,6 +38,7 @@ export default function Claims({ board: b, ...frame }: CentreFrame & { board: Cl
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{head}</h2><p className="mt-1 text-lg">{b.rows.length > 0 && <>{money(b.openCents)} is not claimed yet. </>}Each claim is checked before it leaves. The money goes from the medical aid straight to your centre.</p></div>
                 {b.answers && <Button icon={MailOpen} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/answers')}>Send and read answers{b.answers.waiting > 0 && `, ${b.answers.waiting} new`}</Button>}
                 {b.link && b.may.work && <Button quiet icon={b.link.works ? PlugZap : Plug} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/link')}>{b.link.works ? 'The link works' : 'Link not connected'}{b.link.lost > 0 && `, ${b.link.lost} without an answer`}</Button>}
+                {b.learns && <Button quiet icon={GraduationCap} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/learning')}>Help with codes</Button>}
                 {b.may.setup && <Button quiet icon={Settings} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/setup')}>Settings of claims</Button>}
             </section>
             {(b.may.work || b.may.confirm) && <Tiles tiles={[{ area: 'day', icon: Stethoscope, value: String(b.numbers.doctor), label: 'Wait for a code' }, { area: 'support', icon: Wrench, value: String(b.numbers.repair), label: 'To repair' }, { area: 'money', icon: CircleCheckBig, value: String(b.numbers.ready), label: 'Ready' }, { area: 'control', icon: Clock, value: String(b.numbers.soon), label: 'Soon too late' }]} />}

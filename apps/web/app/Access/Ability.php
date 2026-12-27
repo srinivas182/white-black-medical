@@ -76,6 +76,10 @@ enum Ability
     case WorkClaims;
     /** Confirms the codes of the own patients. */
     case ConfirmCodes;
+    /** Writes an example that helps colleagues with codes, and signs it. */
+    case TeachCodes;
+    /** How well the help with codes works, for the whole centre. */
+    case SeeCodeNumbers;
     /** Asks for an X-ray or a scan. */
     case OrderImages;
     /** Gives a time at a machine, and says that somebody is here. */
@@ -216,6 +220,8 @@ enum Ability
             self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
             self::SignResults => ['pathologist'],
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
+            self::TeachCodes => ['doctor-and-solo-gp'],
+            self::SeeCodeNumbers => ['centre-owner', 'practice-manager'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],
             self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],
