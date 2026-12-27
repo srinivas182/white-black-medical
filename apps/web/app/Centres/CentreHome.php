@@ -29,6 +29,7 @@ use App\FollowUps\FollowReport;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
 use App\Imaging\ReadReport;
+use App\Inspections\InspectionReport;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
 use App\Lab\LabBook;
@@ -96,7 +97,7 @@ final readonly class CentreHome
             // New functions that this centre has now.
             'new' => $this->updates->of($centre),
             // Notices, new incidents and looks that wait for this person.
-            'safety' => $this->safety->waiting($me),
+            'safety' => $this->safety->waiting($me) + (app(InspectionReport::class)->short($me, $centre)['waiting'] ?? 0),
             // Questions of pharmacies.
             'asks' => $me->may(Ability::Prescribe) ? $this->scripts->waiting() : 0,
             // Questions of colleagues, and advice that came back. Null: not here.

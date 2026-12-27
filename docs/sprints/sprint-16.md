@@ -7,8 +7,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 1 | Employers: group booking, fit for work without the illness, one invoice (role 65) | **Done on our side. No employer and no worker has used it** |
 | 2 | Better codes: suggest from the note, the doctor decides, teach by example (role 20) | **Done on our side. No doctor has used it, and no real list was loaded** |
 | 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | **Done on our side. No medical aid has used it** |
-| 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | Next |
-| 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | |
+| 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | **Done on our side. No inspector has used it** |
+| 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | Next |
 
 **Finished when** an outside person sees only what was shared. **From others:** one medical aid willing to test the page.
 
@@ -188,3 +188,65 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 **One medical aid:** a person who tries the page with made-up claims. **A lawyer for health law:** the three questions above. **A person who works with claims, one hour:** five real letters with the names covered. **The owner:** nothing.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who lets an inspector in | Owner or practice manager, after seeing the card. Written down: who checked, when, and if the office was called | An account for each inspector: later, with an agreement of the office |
+| What is shown | **Only chosen lists, for a chosen time.** Never "everything" | |
+| Which lists | Licences, book for controlled medicines, machines, incidents, infections, rounds, quality of the laboratory, training | Policies: sprint 17 |
+| Patients in the lists | **No names.** The medicine book has file numbers | |
+| Files of patients | One by one, chosen parts, one question. Names and long numbers are taken out. **Somebody who may read notes reads exactly this text, then releases it** | |
+| Notes with an extra lock | Not shown, and the inspector is told how many are missing | Hide them silently: that would mislead an inspector |
+| Very private words | An extra tick that they are needed | |
+| The page | One named person, at most 31 days. **Link by email, code by voice.** One hour, then the code again. After 5 wrong codes it closes | |
+| Stop | At once. **The page says that this does not end the inspection, and not to refuse without a lawyer** | |
+| Findings | Written by the inspector on the page, or typed from a letter. **The words are never changed** | |
+| Repair | Last day, one person, what was done, and somebody else looks at it. Only when nobody else is in charge may the same person | |
+| A later day | Not when the inspector has set it | |
+| What the patient sees | Which office could read which parts, why, and when it was read. Later, only when the office asks so in writing | Never tell: we do not think that this is right |
+| HQ | Sees nothing of it | |
+| Switch | `inspectors` | |
+
+## Part 4 in short
+**Owner and manager:** let in, choose, open and close the page, answer questions, share out repairs, the answer on paper. **Doctor:** reads and releases a file. **Quality lead:** sees all, changes nothing. **Everybody else:** only the own repairs. **Inspector:** the page `/inspector`. **Patient, website and app:** "Inspectors" under Other systems.
+**Page "Inspections", under Safety:** visits, to repair, late, repaired in time, found and repaired by month, by subject.
+
+**Database, only added:** `inspections`, `inspection_links` (no name in it), `inspection_files`, `inspection_looks` and `inspection_lines` (nobody can change a line), `inspection_asks`, `inspection_findings`. **API v1, added:** `inspectors` in `/me/systems`. **Demo:** `demo:centre <phone> <name> --letters=<phone of a patient> --shelf --inspectors`
+
+**Found by our tests and by looking, and repaired:** the birth date is stored encrypted, so the search by birth date found nobody. An owner with only a receptionist beside could never close a repair. "What this office mostly asks for" was a claim that we cannot prove; now it says "what can fit".
+
+**Limits:** the program cannot know if a card is real. It takes out names that it knows, but a story can still tell who somebody is. Public holidays are not in the working days. No photos as proof of a repair. No list of policies. The book for X-ray has its own page and is not among the lists. The desk copies the link into an email by hand. A photo of the screen is always possible. The big number "Other systems: 0" does not count inspectors, they stand below it. Not in the care app.
+
+**Not proven:** no inspector, no office and no centre has used it. We do not know if an office may or wants to use such a page.
+
+## The law and the rules, for part 4
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Inspectors of health standards may come at any reasonable time, ask people, and ask for documents and health records | [National Health Act, section 82](https://www.acts.co.za/national_health/82__inspections) | The page helps. It takes nothing away from these rights, and says so |
+| Privacy counts there too | [Section 86A](https://www.acts.co.za/national_health/86a__constitutional_right_to_p) | Smallest part, without names |
+| The first findings come within 20 working days, and the centre has 20 working days to answer | [Regulation 14](https://www.acts.co.za/national-health/n1365_14__inspection_process) | The last day is counted from the day that the findings came |
+| When a centre says no, the office has to ask a court | [Regulation 17](https://www.acts.co.za/national-health/n1365_17__entry__inspection_an) | "Do not refuse without a lawyer" |
+| Inspectors for medicines may go in where medicines are handled, and take books with them | [Medicines Act, section 28](https://www.acts.co.za/medicines-/28__powers_of_inspectors) | List: book for controlled medicines |
+| Inspectors for safety at work have a certificate, and one may ask to see it | [Lawyers about the OHS Act](https://www.cliffedekkerhofmeyr.com/news/publications/2025/Practice/Employment-Law/employment-law-alert-24-march-2025-how-inspectors-should-conduct-inspections-under-the-ohsa?geo=KE) | Card first, for every office |
+| The Information Regulator can check how personal data is kept | [Information Regulator](https://inforegulator.org.za/knowledge-base-archive/page/4) | An office of its own in the list |
+
+**To ask a lawyer:** may a centre take names out when the office asks for health records? Must or may the patient be told, and when? Is our wait "until the end" right?
+
+## Leaders, part 4
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [MediaLab InspectionProof](https://www.getapp.za.com/software/2077022/inspectionproof), laboratories | Lists with proof for each point, tasks, view-only access for inspectors | **Ahead: checklists with proof for each point, and years of real inspections** |
+| [RLDatix](https://www.rldatix.com/en-uki/solution/audits-and-standards/), world | Audits, findings and plans for large hospitals | **Far ahead: over 10,000 organisations, own standards inside** |
+| [MEG](https://www.capterra.co.za/software/216881/meg), hospitals | Audits on a phone, plans for repair | **Ahead: own checks before the inspector comes** |
+
+**Their gap, as far as their pages show:** they are separate programs beside the patient file. We found nothing about a patient who sees that an inspector has read the file.
+
+**Our score, own judgement, minimum 9:** only chosen records 9, card first 9, a file only after somebody has read it 9, log 9, findings until closed 9, look 9. **Below our minimum:** checklists of the office with proof **0** (sprint 17), photos as proof **0**, used by an inspector **0**.
+
+## What we need from others, for part 4
+**A person who has been through a real inspection, two hours:** the last report with names covered. **A lawyer for health law:** the three questions above. **The offices:** may an inspector use such a page? **The owner:** nothing.

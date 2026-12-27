@@ -1,0 +1,37 @@
+{
+  "about": "Inspectors: which office works under which law, which lists they can see here, and how a finding goes on. The names of the laws stand per country. No rule of an office is copied here.",
+  "openMinutes": 60,
+  "tries": 5,
+  "mostDays": 31,
+  "periodMonths": 12,
+  "periodMost": 60,
+  "asksMost": 5,
+  "filesMost": 20,
+  "rowsMost": 500,
+  "days": 365,
+  "months": 6,
+  "offices": {
+    "ZA": {
+      "health": { "title": "Office of Health Standards Compliance", "law": "National Health Act, section 82", "answerDays": 20, "shows": ["licences", "machines", "incidents", "infections", "rounds", "training"] },
+      "medicines": { "title": "South African Health Products Regulatory Authority", "law": "Medicines and Related Substances Act, section 28", "answerDays": null, "shows": ["licences", "medicines"] },
+      "labour": { "title": "Department of Employment and Labour", "law": "Occupational Health and Safety Act, section 29", "answerDays": null, "shows": ["training", "machines", "rounds"] },
+      "privacy": { "title": "Information Regulator", "law": "Protection of Personal Information Act, section 89", "answerDays": null, "shows": ["training"] }
+    }
+  },
+  "subjects": {
+    "licences": { "title": "Licences and registrations", "about": "Of the centre and of the people who work here" },
+    "medicines": { "title": "Book for controlled medicines", "about": "Every line with its balance. A file number instead of a name" },
+    "machines": { "title": "Machines", "about": "Last service, last check, in use or not" },
+    "incidents": { "title": "Incidents", "about": "What kind, how bad, what was done. Without words about a patient" },
+    "infections": { "title": "Infections", "about": "Kind and day, reported or not. Without who" },
+    "rounds": { "title": "Rounds for quality and hands", "about": "Where, when, and how much was good" },
+    "lab": { "title": "Quality of the laboratory", "about": "Methods with their last day, and repairs" },
+    "training": { "title": "Training of staff", "about": "Who learned what, and until when it counts" }
+  },
+  "parts": { "notes": "Signed notes", "measured": "Measured values", "scripts": "Prescriptions" },
+  "weights": {
+    "now": { "title": "Dangerous, repair at once", "days": 2 },
+    "must": { "title": "Has to be repaired", "days": 30 },
+    "tip": { "title": "Advice", "days": 90 }
+  }
+}

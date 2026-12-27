@@ -1,4 +1,5 @@
 import { firstTicks, inOrder, kindWords, whatWords, type ExchangeKind, type MySystem, type MySystems } from '@bwm/domain/exchange';
+import { fileParts } from '@bwm/domain/inspect';
 import { say, t } from '@bwm/domain/words';
 import { router } from '@inertiajs/react';
 import { Check, Eye, LockKeyhole, MonitorSmartphone, ShieldCheck, X } from 'lucide-react';
@@ -48,6 +49,7 @@ export default function Systems({ page: p }: { page: MySystems }) {
             {p.young.length > 0 && <p className="mt-4 rounded-3xl bg-[#e8ecff] p-4">{t`Nothing about ${p.young.join(', ')} goes to another system. From 12 to 17 years it stays here.`}</p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">{rows.map((s) => <One key={`${s.link}${s.id}${s.yes?.at}`} s={s} />)}</div>
             {rows.length === 0 && <Card title={t`Nothing to decide`} className="mt-4"><p>{t`None of your centres has let another system in. If one does, it stands here, and nothing is read before you say yes.`}</p></Card>}
+            {!!p.inspectors?.length && <Card area="control" title={t`Inspectors`} note={t`An office checked your centre. The law lets it read parts of a file. You need not do anything.`} className="mt-4"><ul className="grid gap-3 lg:grid-cols-2">{p.inspectors.map((i) => <li key={i.id} className="rounded-2xl border-[1.5px] border-line p-3.5 break-words"><b className="font-head text-lg">{i.office}</b><p>{t`About ${i.who}, from the file at ${i.centre}`}</p><p>{t`They could read:`} {i.parts.map((x) => say(fileParts[x])).join(', ')}. {i.named ? t`With the name.` : t`Without the name.`}</p><p>{t`Why:`} {i.why}</p><p className="text-mute">{i.law}</p><p className="mt-1 font-semibold">{i.looks.length ? i.looks.map((l) => t`Read on ${when(l)}`).join('. ') : t`Nobody has read it yet.`}</p></li>)}</ul></Card>}
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit('/me/share')}>{t`Back to sharing`}</Button>
         </MyShell>
     );

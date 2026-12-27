@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Bills\BillSettings;
 use App\Centres\StaffMember;
+use App\Inspections\InspectionReport;
 use App\Patients\Patient;
 use App\Quality\QualityReport;
 use App\Quality\TaskDesk;
@@ -38,6 +39,8 @@ final class SafetyController extends CentreController
 
         return Inertia::render('centre/Safety', [
             ...$this->frame($request), ...$report->page($this->me($request)),
+            // Null: not here, or nothing for this person.
+            'inspections' => app(InspectionReport::class)->short($this->me($request), $this->centre($request)),
             'team' => $this->me($request)->may(Ability::HandleSafety) ? StaffMember::query()->where('status', '<>', 'stopped')->oldest()->get()->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all() : [],
         ]);
     }

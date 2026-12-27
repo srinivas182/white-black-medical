@@ -36,7 +36,7 @@ const lists = {
     visits: { 'visit.ts': ['visitStates'], 'queue.ts': ['checkInWords'] },
     treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
-    share: { 'exchange.ts': ['kindWords', 'whatWords'], 'employers.ts': ['kindWords'] },
+    share: { 'inspect.ts': ['fileParts'], 'exchange.ts': ['kindWords', 'whatWords'], 'employers.ts': ['kindWords'] },
     money: { 'proof.ts': ['paperKinds'] },
     emergency: { 'trips.ts': ['cardPoints'] },
     packages: { 'package.ts': ['packageStates'] },

@@ -26,7 +26,7 @@ export interface NoticeFile extends NoticeRow { words: string; todo: string; pro
 export interface PaperRow { id: string; who: string | null; person: string | null; kind: string; title: string; number: string; ends: string; left: number; state: PaperState }
 export interface LookFlag { id: string; staff: string; staffId: string; patient: { id: string; name: string } | null; day: string; looks: number; reasons: LookReason[]; mayCheck: boolean }
 export interface SafetyPage {
-    mayHandle: boolean; notices: NoticeRow[]; mine: IncidentRow[];
+    mayHandle: boolean; notices: NoticeRow[]; mine: IncidentRow[]; /** Null: not here, or nothing for this person. */ inspections?: { waiting: number } | null;
     lead: null | { numbers: { open: number; late: number; looks: number; papers: number }; incidents: IncidentRow[]; months: { labels: string[]; almost: number[]; harm: number[] }; kinds: { name: string; value: number }[]; looks: LookFlag[]; papers: PaperRow[] };
 }
 

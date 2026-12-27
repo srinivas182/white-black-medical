@@ -46,6 +46,7 @@
     "./exchange": "./src/exchange.ts",
     "./code-hints": "./src/code-hints.ts",
     "./proof": "./src/proof.ts",
+    "./inspect": "./src/inspect.ts",
     "./employers": "./src/employers.ts",
     "./lab-quality": "./src/lab-quality.ts",
     "./protection": "./src/protection.ts",

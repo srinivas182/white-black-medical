@@ -313,6 +313,12 @@
       "words": "When a medical aid asks for more, you choose only what it asked for. The person who treated releases each paper, the patient says yes, and one named person can look for some days. When it pays too little, the program helps you to write a letter that asks again.",
       "back": "New papers, letters and pages are closed at once, also for people at a medical aid. What was given and written down stays.",
       "law": "A lawyer has read the letter, the yes of the patient, and what a medical aid may ask for. One medical aid has tried the page with made-up claims."
+    },
+    {
+      "key": "inspectors", "title": "Inspectors", "since": "2027.8", "care": true, "where": "/centre/inspections", "for": "settings",
+      "words": "Let one inspector in after you have seen the card and the letter. You choose the lists, and files only one by one. The inspector looks on an own page, asks and writes findings. You say who repairs what until when, and see what is late.",
+      "back": "The page for inspectors closes at once, and new visits and findings cannot be written down. What stands there stays.",
+      "law": "A lawyer has read which office may see what, how a file is shown, and when a patient hears of it. One quality lead has gone through a made-up visit."
     }
   ]
 }
