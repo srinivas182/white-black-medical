@@ -86,6 +86,19 @@ test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
     await expect(page.getByLabel('Phone number')).toBeVisible();
 });
 
+test('patient app: nothing moves under the finger when the languages come late', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/api/v1/words', async (r) => { await held; await r.continue(); });
+    await page.goto('http://localhost:8091');
+    const send = page.getByRole('button', { name: 'Send me a code' });
+    const before = await send.boundingBox();
+    await expect(page.getByRole('button', { name: 'isiZulu' })).toHaveCount(0);
+    release();
+    await expect(page.getByRole('button', { name: 'isiZulu' })).toBeVisible();
+    expect((await send.boundingBox())!.y).toBe(before!.y);
+});
+
 test('patient app: book, tell the doctor, move and cancel', async ({ page }) => {
     test.setTimeout(120_000);
     const centre = `App booking ${number().slice(4)}`;

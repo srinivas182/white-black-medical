@@ -41,6 +41,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 
 **Limits:** only results of the own laboratory, not of outside ones. The doctor works on the website: not yet in the care app. The heads, steps and buttons can be translated, but that translation is not checked, so they stay English. A voice recorded in some browsers (WebM) does not play on old iPhones: then the page says so, and the words stand there. Old values of another unit are not joined. A patient cannot send a picture with a question. No answer by a nurse. Pages without a sign-in for people without a smartphone: none, they get a call.
 
+**Found by the full browser run and repaired:** on the sign-in page of the apps the button "Send me a code" jumped 33 pixels when the languages came late, and a tap could miss it. Now the languages stand under the button, and a test watches this.
+
 **Not proven:** no doctor and no patient has used it. No real phone has played a voice or read one aloud. Nobody has measured if people understand it better.
 
 ## The law and the rules, for part 1
