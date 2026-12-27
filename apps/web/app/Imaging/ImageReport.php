@@ -46,6 +46,8 @@ final readonly class ImageReport
 
         return [
             'day' => $day, 'today' => $today, 'now' => now()->setTimezone($country->timezone)->format('Y-m-d H:i'), 'machines' => $this->machines(), 'exams' => $this->exams(), 'planned' => $this->rows($planned, $country),
+            // Started before midnight and not over yet: this part of the day is not free.
+            'before' => array_values(ImageOrder::query()->whereNotNull('machine_id')->where('starts_at', '<', $from->copy()->utc())->where('ends_at', '>', $from->copy()->utc())->whereNot('state', 'off')->get()->map(fn (ImageOrder $o): array => ['id' => $o->id, 'machineId' => $o->machine_id, 'at' => "{$day} 00:00", 'minutes' => (int) ceil($from->diffInMinutes($o->ends_at)), 'state' => $o->state])->all()),
             'waiting' => $this->rows(ImageOrder::query()->where('state', 'wait')->orderByDesc('urgent')->oldest()->limit(200), $country), 'stopped' => $this->rows(ImageOrder::query()->where('state', 'stop')->oldest('checked_at')->limit(100), $country),
             'numbers' => $this->numbers($country), 'accepted' => $this->setup->accepted() !== null,
             'may' => ['order' => $me->may(Ability::OrderImages), 'plan' => $me->may(Ability::PlanImages), 'take' => $me->may(Ability::TakeImages), 'decide' => $me->may(Ability::DecideImages), 'setUp' => $me->may(Ability::SetUpImages), 'register' => $me->may(Ability::SeeImageRegister)],

@@ -46,6 +46,7 @@ Started 27 December 2026. Five parts, each its own pull request. Demo: one day o
 - The list of messages showed codes that belong to the patient, also the code for a driver since sprint 9. Now the team sees that there was a code, not which.
 - The label for the outside printed the whole page, with the name of the patient. Now only the label.
 - The patient had to look for the parcel at the end of the page. Now it stands on top.
+- Imaging, since sprint 13: a picture that goes on over midnight was offered as a free time on the next day, and then refused. A browser test found it late in the evening. Now the list knows it, with a test.
 
 **Limits:** the own dispensary of a centre prepares and hands out at the counter as before; **it cannot send to a home yet.** A pharmacy opens each prescription with its code, it has no list of all its parcels. No map, no route, no signature on glass. No price, no stock and no medical aid of the pharmacy. The pharmacy is not told by itself when the doctor stops something on the way: the page at the door stops it. Public holidays are not counted.
 

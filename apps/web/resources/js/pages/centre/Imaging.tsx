@@ -21,7 +21,7 @@ function Plan({ r, b, onDone }: { r: ImageRow; b: ImageBoard; onDone: () => void
     const form = useForm({ machine: fit[0]?.id ?? '', at: '' });
     const machine = fit.find((m) => m.id === form.data.machine);
     const past = b.day < b.today;
-    const free = machine && !past ? freeTimes(machine, b.planned.filter((x) => x.id !== r.id), r.minutes, b.day === b.today ? b.now.slice(11) : '') : [];
+    const free = machine && !past ? freeTimes(machine, [...b.planned, ...b.before].filter((x) => x.id !== r.id), r.minutes, b.day === b.today ? b.now.slice(11) : '') : [];
     if (fit.length === 0) return <p className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5">There is no machine for {imageKinds[r.kind].title.toLowerCase()} on the list.</p>;
     return (
         <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/imaging/orders/${r.id}/plan`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>

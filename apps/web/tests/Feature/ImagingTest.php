@@ -378,3 +378,16 @@ it('makes a filled centre to try, and asks the database not too often', function
     $board = at($this, '0821501098', $centre)->get('/centre/imaging')->assertOk()->viewData('page')['props']['board'];
     expect(count(DB::getQueryLog()))->toBeLessThan(110)->and($board['stopped'])->toHaveCount(1)->and($board['waiting'])->toHaveCount(2)->and($board['waiting'][0]['urgent'])->toBeTrue()->and($board['numbers']['repeats'])->toBeGreaterThan(3);
 });
+
+it('knows on the next day what goes on over midnight', function (): void {
+    ($this->accept)();
+    $room = ($this->machine)('Night room', 'xray', ['from' => '00:00', 'until' => '23:45']);
+    $exam = ($this->exam)('Chest');
+    ($this->plan)(($this->order)($this->lerato, $exam), $room, '23:50')->assertSessionHas('message.kind', 'done');
+    $next = ($this->props)('/centre/imaging?day=2027-06-08');
+    $board = $next['board'] ?? $next;
+    expect($board['planned'])->toBe([])->and($board['before'])->toHaveCount(1)->and($board['before'][0])->toMatchArray(['machineId' => $room, 'at' => '2027-06-08 00:00', 'minutes' => 10]);
+    $late = ($this->order)($this->sipho, $exam);
+    ($this->as)(IM_RADIO)->post("/centre/imaging/orders/{$late->id}/plan", ['machine' => $room, 'at' => '2027-06-08 00:00'])->assertSessionHasErrors('at');
+    ($this->as)(IM_RADIO)->post("/centre/imaging/orders/{$late->id}/plan", ['machine' => $room, 'at' => '2027-06-08 00:15'])->assertSessionHas('message.kind', 'done');
+});

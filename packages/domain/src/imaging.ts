@@ -13,7 +13,7 @@ export interface ImageRow {
     machineId: string | null; at: string | null; minutes: number; late: boolean; by: string; since: string;
 }
 export interface ImageNumbers { pictures: number; repeats: number; labels: string[]; perMonth: number[]; again: number[]; why: { name: string; value: number }[] }
-export interface ImageBoard { day: string; today: string; now: string; machines: ImageMachine[]; exams: ImageExam[]; planned: ImageRow[]; waiting: ImageRow[]; stopped: ImageRow[]; numbers: ImageNumbers; accepted: boolean; may: { order: boolean; plan: boolean; take: boolean; decide: boolean; setUp: boolean; register: boolean } }
+export interface ImageBoard { day: string; today: string; now: string; machines: ImageMachine[]; exams: ImageExam[]; planned: ImageRow[]; /** Started before midnight, and not over on this day yet. */ before: Pick<ImageRow, 'id' | 'machineId' | 'at' | 'minutes' | 'state'>[]; waiting: ImageRow[]; stopped: ImageRow[]; numbers: ImageNumbers; accepted: boolean; may: { order: boolean; plan: boolean; take: boolean; decide: boolean; setUp: boolean; register: boolean } }
 
 export const imageKinds = book.kinds as Record<ImageKind, { title: string; radiation: boolean; magnet: boolean; dose: DoseKey[]; main: DoseKey | null }>;
 export const doses = book.doses as Record<DoseKey, { title: string; unit: string }>;
