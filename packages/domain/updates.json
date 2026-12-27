@@ -271,6 +271,12 @@
       "words": "Patients see the likely cost before they book, where each claim stands, and their own part. They pay it by link, straight to your account. While the medical aid still looks at a claim, nobody asks the patient for that money.",
       "back": "Patients see no costs and no bills in the account any more. A link to pay asks for all that is open on the bill again, so look at own parts first.",
       "law": "A lawyer has read the words around the likely cost and the own part. The centre has set its prices, and somebody at the desk knows for which illnesses the medical aid has to pay in full."
+    },
+    {
+      "key": "trips", "title": "Emergency trips and the emergency card", "since": "2027.7", "care": true, "where": "/centre/trips", "for": "rounds",
+      "words": "A crew writes down an emergency with large buttons, also without internet. Your team sees who is on the way. The patient is handed over once, to a person with a name. Patients can make an emergency card, which opens only with its number.",
+      "back": "Nobody can begin a trip or open a card any more. Trips that are open can still be written and handed over. Patients can still delete their card.",
+      "law": "A health lawyer has read the yes on the emergency card and the handover to a hospital without an account. Somebody who drives ambulances has read the buttons. Opening a file without a card or a yes stays closed."
     }
   ]
 }

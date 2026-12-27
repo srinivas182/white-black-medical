@@ -28,6 +28,7 @@ const files = {
     treatment: [`${web}/pages/me/Treatment.tsx`, `${web}/pages/me/Results.tsx`, `${web}/pages/me/Result.tsx`, `${web}/kit/plain.tsx`, `${app}/results.tsx`, `${web}/kit/special.tsx`, `${app}/treatment.tsx`, `${web}/pages/me/HomeCare.tsx`, `${app}/home-care.tsx`, 'apps/patient/waiting.ts', 'packages/domain/src/home-care.ts', `${web}/pages/me/Care.tsx`, `${app}/next.tsx`, `${web}/kit/Health.tsx`],
     packages: [`${web}/pages/me/Packages.tsx`, `${web}/kit/packages.tsx`, `${app}/packages.tsx`],
     money: [`${web}/pages/me/Money.tsx`, `${web}/pages/me/Bill.tsx`, `${web}/kit/ownMoney.tsx`, `${app}/money.tsx`, `${app}/bill.tsx`, 'apps/patient/cost.tsx', 'packages/domain/src/patient-money.ts'],
+    emergency: [`${web}/pages/me/Emergency.tsx`, `${app}/emergency.tsx`],
     help: [`${web}/pages/MyHelp.tsx`, `${web}/kit/help.tsx`, `${web}/kit/AskMe.tsx`, `${app}/help.tsx`, `${mobile}/help.tsx`],
 };
 /** Lists of ours that a page puts through say(). */
@@ -35,6 +36,7 @@ const lists = {
     visits: { 'visit.ts': ['visitStates'], 'queue.ts': ['checkInWords'] },
     treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
+    emergency: { 'trips.ts': ['cardPoints'] },
     packages: { 'package.ts': ['packageStates'] },
 };
 const controllers = {
@@ -47,6 +49,7 @@ const controllers = {
     online: ['Patient/RoomController'],
     treatment: ['Patient/HomeCareController', 'Patient/TreatmentController', 'Patient/ResultsController'],
     money: ['Patient/MoneyController'],
+    emergency: ['Patient/CardController'],
     packages: ['Patient/PackagesController'],
     help: ['Patient/HelpController', 'Api/HelpController'],
 };
@@ -138,6 +141,7 @@ json('visit-package.json').points.forEach((p) => [p.title, p.text].forEach((x) =
 Object.values(json('home-care.json').times).forEach((x) => add('treatment', x));
 const bills = json('patient-money.json');
 [...Object.values(bills.why), ...Object.values(bills.states).flatMap((s) => [s.title, s.text]), ...bills.steps].forEach((x) => add('money', x));
+Object.values(json('trips.json').reasons).forEach((x) => add('emergency', x));
 const special = json('specialists.json');
 [...Object.values(special.eyes.lenses), ...Object.values(special.eyes.states), ...Object.values(special.therapy.states)].forEach((x) => add('treatment', x));
 const easy = json('plain.json');

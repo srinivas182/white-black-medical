@@ -9,6 +9,7 @@ use App\Privacy\AccountEvents;
 use App\Refusal;
 use App\Sharing\Sharing;
 use App\Shop\VendorMember;
+use App\Trips\Cards;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,7 @@ final readonly class NewOwner
         $account->tokens()->delete();
         $this->sharing->stopAll($account);
         app(HomeCare::class)->stopAll($account);
+        app(Cards::class)->stopAll($account);
         $this->events->add($account, 'new_owner_started');
         $account->forceFill(['phone_index' => hash('sha256', "parked:{$account->id}"), 'parked_at' => now(), 'new_owner_asked_at' => null, 'session_round' => $account->session_round + 1])->save();
     }

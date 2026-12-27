@@ -1,6 +1,7 @@
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
+import type { CardReason, MyCards, NewCard, NewLine, TripPack, TripPage } from '@bwm/domain/trips';
 import type { Costs, MyBill, MyBills, VisitCosts } from '@bwm/domain/patient-money';
 import type { MyScript, PrescribePage, Prescriber, ScriptFile, ScriptItem, ScriptWarning, ScriptsPage, StopKey } from '@bwm/domain/script';
 import type { CrewHome, CrewPlace, DrivingDay, Errand, MachineJob, PickFile, PickRow, WorkJob } from '@bwm/domain/delivery';
@@ -54,7 +55,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -260,7 +261,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -301,6 +302,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Plans with a price, glasses and exercises. */
         myTreatment: () => call<{ mine: MyTreatment }>('GET', '/me/treatment'),
         /** Results in plain words. Opening one is what the doctor sees as "opened". */
+        myCards: () => call<{ mine: MyCards }>('GET', '/me/emergency'),
+        saveCard: (person: string, card: NewCard) => call<{ mine: MyCards }>('PUT', `/me/emergency/${person}`, card),
+        newCardNumber: (person: string) => call<{ mine: MyCards }>('POST', `/me/emergency/${person}/number`, {}),
+        deleteCard: (person: string) => call<{ mine: MyCards }>('DELETE', `/me/emergency/${person}`),
         myMoney: () => call<{ mine: MyBills }>('GET', '/me/money'),
         myBill: (link: string, bill: string) => call<{ page: { bill: MyBill } }>('GET', `/me/money/${link}/${bill}`),
         askBill: (link: string, bill: string, words: string, key: string) => call<{ page: { bill: MyBill } }>('POST', `/me/money/${link}/${bill}/ask`, { words, key }),
@@ -418,6 +423,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         calledPlan: (centre: string, id: string, result: string, words: string) => call<{ board: PlanBoard }>('POST', `/centres/${centre}/programmes/${id}/call`, { result, words }),
         /** Samples: who gives one, what is on the way, and what went wrong. */
         /** Home visits of today, for a phone without internet. */
+        trips: (centre: string) => call<{ pack: TripPack }>('GET', `/centres/${centre}/trips`),
+        /** One tap or many. Each counts once. */
+        writeTrip: (centre: string, said: { key: string; started: string; lines: NewLine[] }) => call<{ trip: TripPage; refused: { key: string; why: string }[] }>('POST', `/centres/${centre}/trips`, said),
+        openCard: (centre: string, trip: string, said: { code: string; reason: CardReason }) => call<{ trip: TripPage }>('POST', `/centres/${centre}/trips/${trip}/card`, said),
+        tripCode: (centre: string, trip: string) => call<{ code: { address: string; picture: string } }>('POST', `/centres/${centre}/trips/${trip}/code`, {}),
         round: (centre: string) => call<{ pack: RoundPack }>('GET', `/centres/${centre}/round`),
         answerRound: (centre: string, visit: string, said: Omit<RoundAnswer, 'visit' | 'name'> & { key: string; at: string }) => call<{ ok: boolean }>('POST', `/centres/${centre}/round/${visit}`, said),
         labBoard: (centre: string) => call<{ board: LabBoard }>('GET', `/centres/${centre}/tests`),

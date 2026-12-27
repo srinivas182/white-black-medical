@@ -6,6 +6,7 @@
   { "key": "help", "title": "Help", "core": false, "careful": false },
   { "key": "packages", "title": "Visits paid ahead", "core": false, "careful": false },
   { "key": "money", "title": "Bills and costs", "core": false, "careful": true },
+  { "key": "emergency", "title": "Emergency card", "core": false, "careful": true },
   { "key": "privacy", "title": "Privacy and consent", "core": false, "careful": true },
   { "key": "share", "title": "Share with a doctor", "core": false, "careful": true },
   { "key": "passport", "title": "Health passport", "core": false, "careful": true },

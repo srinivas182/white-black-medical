@@ -8,7 +8,7 @@ import { say, t } from './words';
 export const paperKinds = { result: 'Test result', letter: 'Letter', prescription: 'Prescription', card: 'Vaccination card', other: 'Something else' } as const;
 export type PaperKind = keyof typeof paperKinds;
 
-export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', script: 'Prescriptions', advice: 'Asked others', paper: 'Papers', test: 'Test results', picture: 'Pictures' } as const;
+export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', script: 'Prescriptions', advice: 'Asked others', trip: 'Emergency trips', paper: 'Papers', test: 'Test results', picture: 'Pictures' } as const;
 export type EntryKind = keyof typeof entryKinds;
 
 /** One line of the story. `at` is a day, or a day with a time. */

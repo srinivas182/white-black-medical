@@ -44,7 +44,7 @@ it('compares blanks and never says 100% too early', () => {
 
 it('wants two people for every text about health, money, consent and sharing', () => {
     const careful = places.filter((p) => p.careful).map((p) => p.key);
-    expect(careful).toEqual(['money', 'privacy', 'share', 'passport', 'online', 'treatment']);
+    expect(careful).toEqual(['money', 'emergency', 'privacy', 'share', 'passport', 'online', 'treatment']);
     for (const w of list as { place: string; careful?: boolean }[]) expect(!!w.careful).toBe(careful.includes(w.place));
     expect(new Set(list.map((w) => w.id)).size).toBe(list.length);
 });

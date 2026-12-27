@@ -61,6 +61,7 @@ use App\Start\StartRules;
 use App\Support\HelpReport;
 use App\Talks\TalkRules;
 use App\Tenancy\CentreContext;
+use App\Trips\TripRules;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
 use App\Watch\WatchRules;
@@ -116,6 +117,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CodeBook::class);
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
+        $this->app->singleton(TripRules::class, fn (): TripRules => new TripRules(base_path('../../packages/domain/trips.json')));
         $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
@@ -175,6 +177,8 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('papers', fn (Request $request): Limit => Limit::perHour(40)->by('papers:'.$request->user()?->getAuthIdentifier()));
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.
         RateLimiter::for('connect', fn (Request $request): Limit => Limit::perHour(10)->by('connect:'.$request->user()?->getAuthIdentifier()));
+        // A hospital has one address for many people. The code itself cannot be guessed.
+        RateLimiter::for('over', fn (Request $request): Limit => Limit::perMinute(120)->by('over:'.$request->ip()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));
         // All browser tests come from one address, so test systems need more room.
         RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(app()->isProduction() ? 60 : 1000)->by((string) $request->ip()));

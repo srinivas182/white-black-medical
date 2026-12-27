@@ -63,6 +63,7 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\Centre\TherapyController;
+use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WaysController;
@@ -101,6 +102,8 @@ use App\Http\Controllers\LabDoorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\OpenPagesController;
+use App\Http\Controllers\OverController;
+use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
@@ -179,6 +182,10 @@ Route::middleware('throttle:60,1')->where(['word' => '[A-Za-z0-9]{24}'])->group(
 
 // No sign-in: a pharmacist types the code and the birth date. See App\Scripts\PharmacyDoor.
 Route::middleware('throttle:pharmacy')->group(function (): void {
+    Route::get('/over', [OverController::class, 'show'])->name('over');
+    Route::get('/over/{code}', [OverController::class, 'enter'])->where('code', '[0-9a-f]{40}')->middleware('throttle:over')->name('over.enter');
+    Route::post('/over/open', [OverController::class, 'open'])->middleware('throttle:over');
+    Route::post('/over/take', [OverController::class, 'take'])->middleware('throttle:over');
     Route::get('/advice', [AdviceController::class, 'show'])->name('advice');
     Route::get('/advice/{code}', [AdviceController::class, 'enter'])->where('code', '[0-9a-f]{40}')->name('advice.enter');
     Route::get('/advice/photos/{line}', [AdviceController::class, 'photo'])->whereUuid('line');
@@ -284,6 +291,12 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::whereUuid('person')->prefix('/me/emergency')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [CardController::class, 'index'])->name('me.emergency');
+            Route::put('/{person}', [CardController::class, 'store']);
+            Route::post('/{person}/number', [CardController::class, 'number']);
+            Route::delete('/{person}', [CardController::class, 'off']);
+        });
         Route::whereUuid(['link', 'bill'])->prefix('/me/money')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [MoneyController::class, 'index'])->name('me.money');
             Route::get('/{link}/{bill}', [MoneyController::class, 'show'])->name('me.bill');
@@ -716,6 +729,15 @@ Route::middleware('auth')->group(function (): void {
                 foreach (['later', 'care', 'end'] as $what) {
                     Route::post("/{call}/{$what}", [PhoneCallsController::class, $what]);
                 }
+            });
+            Route::whereUuid('trip')->prefix('/trips')->group(function (): void {
+                Route::get('/', [TripsController::class, 'index'])->name('trips');
+                Route::post('/', [TripsController::class, 'write'])->middleware('throttle:180,1');
+                Route::get('/{trip}', [TripsController::class, 'show'])->name('trip');
+                Route::post('/{trip}/card', [TripsController::class, 'card'])->middleware('throttle:20,1');
+                Route::post('/{trip}/code', [TripsController::class, 'code'])->middleware('throttle:20,1');
+                Route::post('/{trip}/take', [TripsController::class, 'take']);
+                Route::post('/{trip}/file', [TripsController::class, 'file'])->middleware('throttle:20,1');
             });
             Route::whereUuid(['patient', 'round'])->prefix('/rounds')->group(function (): void {
                 Route::get('/', [RoundsController::class, 'index'])->name('rounds');

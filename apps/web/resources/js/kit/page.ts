@@ -19,7 +19,7 @@ export interface CentreFrame {
     /** What waits on the own shelf. Null: not here. */ shelf: number | null;
     /** Machines that need somebody. Null: not here. */ machines: number | null;
     /** Patients of a care programme who are late. Null: not here. */ overdue: number | null;
-    /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { counsel: number | null; births: number | null; rounds: number | null; teeth: number | null; eyes: number | null; therapy: number | null };
+    /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { counsel: number | null; births: number | null; rounds: number | null; trips: number | null; teeth: number | null; eyes: number | null; therapy: number | null };
     /** People at the machines who wait for a doctor, and urgent ones without a time. Null: not here. */ imaging: number | null;
     /** Work in the own laboratory. Null: not here. */ bench: number | null;
     /** Codes that wait for this person, and claims to finish. Null: not here. */ claims: number | null;

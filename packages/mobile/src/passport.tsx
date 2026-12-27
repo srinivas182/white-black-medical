@@ -6,11 +6,11 @@ import { shownValues } from '@bwm/domain/vitals';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
-import { FileText, HeartPulse, MessageCircle, NotebookPen, Pill, ScrollText, Stethoscope, Syringe, type LucideIcon, TestTubes, ScanLine } from './icons';
+import { FileText, HeartPulse, MessageCircle, NotebookPen, Pill, ScrollText, Stethoscope, Syringe, type LucideIcon, TestTubes, ScanLine, Siren } from './icons';
 import { Button, IconBox, T } from './parts';
 import { useSession } from './session';
 
-const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], note: ['day', NotebookPen], medicine: ['money', Pill], script: ['money', ScrollText], advice: ['support', MessageCircle], paper: ['control', FileText], test: ['setup', TestTubes], picture: ['control', ScanLine] };
+const looks: Record<EntryKind, [Area, LucideIcon]> = { visit: ['centres', Stethoscope], vitals: ['store', HeartPulse], treatment: ['support', Syringe], note: ['day', NotebookPen], medicine: ['money', Pill], script: ['money', ScrollText], advice: ['support', MessageCircle], trip: ['store', Siren], paper: ['control', FileText], test: ['setup', TestTubes], picture: ['control', ScanLine] };
 const day = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const when = (at: string) => (at.length > 10 ? `${day(at)}, ${at.slice(11)}` : day(at));
 
@@ -50,7 +50,7 @@ export function StoryLine({ e, mine, paper, children }: { e: Entry; mine: boolea
             {values.length > 3 && <Button quiet label={all ? t`Show fewer` : t`Show all ${values.length} values`} onPress={() => setAll(!all)} />}
             {e.items.map((i, n) => <T key={n}>{t`Used: ${i.count} × ${i.name}${i.batch ? t`, batch ${i.batch}` : ''}`}</T>)}
             {e.kind === 'visit' && e.text && <T>{t`${mine ? t`You` : t`The patient`} told the doctor: ${e.text}`}</T>}
-            {(e.kind === 'advice' || e.kind === 'test' || e.kind === 'picture') && !!e.text && <T>{e.text}</T>}
+            {(e.kind === 'advice' || e.kind === 'trip' || e.kind === 'test' || e.kind === 'picture') && !!e.text && <T>{e.text}</T>}
             {e.kind === 'script' && <T>{e.text}.{e.ended ? t` Stopped on ${day(e.ended)}.` : ''}</T>}
             {e.kind === 'medicine' && <T>{[e.text, e.ended ? t`Stopped on ${day(e.ended)}` : mine ? t`You take it now` : t`Taken now`].filter(Boolean).join('. ')}</T>}
             {picture && <Image source={{ uri: picture.uri }} accessibilityLabel={e.title} style={{ width: '100%', aspectRatio: picture.ratio, borderRadius: 14 }} resizeMode="contain" />}

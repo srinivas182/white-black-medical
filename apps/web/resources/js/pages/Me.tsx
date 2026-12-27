@@ -1,7 +1,7 @@
 import { say, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, Siren, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Flower } from '@/kit/Flower';
@@ -45,7 +45,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits, records, asked, results, money = null }: { /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
+export default function Me({ people, visits, records, asked, results, money = null, cards = null }: { /** Emergency cards that were made. Null: not here. */ cards?: number | null; /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -73,7 +73,7 @@ export default function Me({ people, visits, records, asked, results, money = nu
                     <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {people.map((p) => <li key={p.id} data-area={look[p.relation].area}><button type="button" aria-label={t`Correct ${p.name}`} onClick={() => correct(p)} className="flex w-full items-center gap-4 rounded-3xl bg-k-tint p-4 text-left"><IconBox icon={look[p.relation].icon} /><span className="min-w-0 flex-1"><b className="block truncate font-head text-xl">{p.name}</b><span>{say(look[p.relation].title)}, {p.age} {p.age === 1 ? t`year` : t`years`}</span></span><Pencil size={20} aria-hidden className="shrink-0 text-k" /></button></li>)}
                     </ul>
-                    <div className="mt-4 flex flex-wrap gap-2.5">{money !== null && <Button quiet icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit('/me/money')}>{t`My bills`}</Button>}{results !== null && <Button quiet icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{t`My results`}</Button>}{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
+                    <div className="mt-4 flex flex-wrap gap-2.5">{cards !== null && <Button quiet={cards > 0} area="store" icon={Siren} className="max-sm:w-full" onClick={() => router.visit('/me/emergency')}>{cards > 0 ? t`Emergency card` : t`Make an emergency card`}</Button>}{money !== null && <Button quiet icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit('/me/money')}>{t`My bills`}</Button>}{results !== null && <Button quiet icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{t`My results`}</Button>}{next && <Button quiet icon={CalendarPlus} className="max-sm:w-full" onClick={() => router.visit('/me/book')}>{t`Book another visit`}</Button>}<Button quiet icon={CalendarHeart} className="max-sm:w-full" onClick={() => router.visit('/me/care')}>{t`What comes next`}</Button><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/me/treatment')}>{t`My treatment`}</Button><Button quiet icon={HandHeart} className="max-sm:w-full" onClick={() => router.visit('/me/home')}>{t`Help at home`}</Button><Button quiet icon={Plus} className="max-sm:w-full" onClick={() => go('add')}>{t`Add a person`}</Button></div>
                     <LanguageChoice inside />
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`Names and birth dates are stored locked.`}</p>
                 </>

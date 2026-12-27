@@ -1,0 +1,36 @@
+{
+  "about": "Emergency trips and the emergency card of a patient. The buttons are only words for what a person saw or did. They say nothing about how ill somebody is, and no dose stands here. A person who drives ambulances still has to read this list.",
+  "rules": { "cardMinutes": 60, "linkMinutes": 120, "printMinutes": 30, "lateDays": 3, "mostLines": 300, "weeks": 8, "mostRows": 12, "mostContacts": 3 },
+  "reasons": {
+    "silent": "The person cannot answer",
+    "part": "The person answers, but cannot tell everything",
+    "asked": "The person showed me the card"
+  },
+  "withoutCard": "Opening a file without a card or a yes is not possible. A health lawyer has to confirm the rule first.",
+  "groups": { "time": "When", "see": "What I see", "do": "What I did" },
+  "taps": [
+    { "key": "called", "title": "Call came in", "group": "time" },
+    { "key": "go", "title": "We drive there", "group": "time" },
+    { "key": "there", "title": "With the patient", "group": "time" },
+    { "key": "leave", "title": "We leave", "group": "time" },
+    { "key": "door", "title": "At the door", "group": "time" },
+    { "key": "talks", "title": "Talks to me", "group": "see" },
+    { "key": "silent", "title": "Does not answer", "group": "see" },
+    { "key": "breathes", "title": "Breathes", "group": "see" },
+    { "key": "no-breath", "title": "Does not breathe", "group": "see" },
+    { "key": "bleeds", "title": "Bleeds", "group": "see" },
+    { "key": "pain", "title": "Has pain", "group": "see" },
+    { "key": "chest", "title": "Pressed the chest", "group": "do" },
+    { "key": "shock", "title": "Gave a shock", "group": "do" },
+    { "key": "air", "title": "Kept the airway open", "group": "do" },
+    { "key": "oxygen", "title": "Gave oxygen", "group": "do" },
+    { "key": "drip", "title": "Put in a drip", "group": "do" },
+    { "key": "bandage", "title": "Stopped the bleeding", "group": "do" },
+    { "key": "still", "title": "Kept neck and back still", "group": "do" },
+    { "key": "medicine", "title": "Gave medicine", "group": "do", "ask": "Which medicine, how much, and how?" }
+  ],
+  "measures": ["systolic", "diastolic", "pulse", "breaths", "oxygen", "sugar", "temperature", "pain"],
+  "ends": { "stays": "The person stays there", "no": "The person did not want help", "crew": "Another crew took over", "nobody": "Nobody was there", "mistake": "Written by mistake" },
+  "ways": { "here": "In our centre", "link": "With the code, on another device", "phone": "On the phone of the crew" },
+  "sexes": { "female": "Woman or girl", "male": "Man or boy", "unknown": "Not known" }
+}

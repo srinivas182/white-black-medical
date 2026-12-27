@@ -698,3 +698,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 668 | A question about a bill is forgotten | It stands on top for the desk, the oldest first, and counts on the page of bills | Built, tested. **Nobody is called when it waits long** |
 | 669 | Two people write an own part at the same moment | One after the other, and the database allows one for each bill | Built, tested |
 | 670 | Turning the switch off asks patients for the whole bill again | The page of HQ says it before the tap | Built, tested. **Open links ask for all that is open then** |
+| 671 | Somebody opens an emergency card without a reason | Only a crew with an open trip, with the number of the card and a reason. The patient gets a message and sees name and reason. Nobody can change that line | Built, tested |
+| 672 | Somebody guesses the number of a card | 12 numbers, 5 wrong tries in 10 minutes for a person and 30 for a centre | Built, tested |
+| 673 | A lost card is read by a stranger | The number opens nothing without a workplace here. The patient gives the card a new number, and the old one stops at once | Built, tested. **Words that are printed on paper can be read by whoever finds it: the patient chooses, and the page says so** |
+| 674 | The card shows HIV or mental health without the patient wanting it | Nothing goes on it by itself. What stands in the passport is only offered, line by line. The page warns that the name of a medicine can say it too | Built, tested. **A lawyer and patients have to read the words** |
+| 675 | A crew trusts an old or wrong card | "Nobody has checked these words", with name and birth date to compare. Nothing written does not mean that there is nothing | Built. **We do not remind the patient to look at it again** |
+| 676 | Somebody opens a file in an emergency without a yes | It is not possible. **It stays closed until a health lawyer has confirmed the rule** | Closed on purpose |
+| 677 | A parent learns where a child from 12 years on was treated | The parent sees that the card was opened, not where and why | Built, tested. **A lawyer has to say if even that is too much** |
+| 678 | Taps get lost without internet | First kept on the phone, locked, then sent. Each counts once, with the time of the tap | Built, tested in the browser preview. **Not on a real phone in a car** |
+| 679 | A lost phone shows patients | The file is locked with a key in the safe of the phone. What the server has goes when somebody signs out | Built. **Not tested on a real phone** |
+| 680 | Somebody takes over, and a tap from before arrives later | It is taken, marked "Later", and stands on top of the page in yellow | Built, tested. **Nobody is called: a hospital outside does not hear of it** |
+| 681 | Something new comes while somebody reads the handover | Then the yes is refused: read the new line first | Built, tested |
+| 682 | Two people take over, or the crew itself | It works once, and only for somebody else | Built, tested |
+| 683 | The code for the hospital is photographed | The first device that opens it wins, and says who it is. The crew can make a new code, then the old one stops | Built, tested. **Somebody can type a wrong name: the crew stands beside it** |
+| 684 | The page for hospitals closes because many use it | The first limit counted everybody together, 10 in an hour. Now 120 a minute for each address | Repaired, tested |
+| 685 | A trip lands in the file of somebody else | The number of the file and the birth date both have to fit, and it goes into one file only | Built, tested |
+| 686 | The buttons are not what a crew needs | They are plain words, without a sorting system, a dose or a warning level | **Nobody who drives ambulances has read them** |
+| 687 | Turning the switch off leaves a patient without a handover | An open trip can still be written and handed over. A patient can still delete the card | Built, tested |

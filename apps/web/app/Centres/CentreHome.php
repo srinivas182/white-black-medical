@@ -64,6 +64,8 @@ use App\Teeth\ToothBook;
 use App\Teeth\ToothReport;
 use App\Therapy\TherapyBook;
 use App\Therapy\TherapyReport;
+use App\Trips\TripBook;
+use App\Trips\TripReport;
 use App\Updates\UpdateReport;
 use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
@@ -108,6 +110,7 @@ final readonly class CentreHome
                 'counsel' => $me->may(Ability::Counsel) && $this->updates->has(CounselBook::UPDATE, $centre) ? app(CounselReport::class)->waiting($centre, $me) : null,
                 'births' => $me->may(Ability::CareForBirths) && $this->updates->has(BirthBook::UPDATE, $centre) ? app(BirthReport::class)->waiting() : null,
                 'rounds' => $me->may(Ability::GoRound) && $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->waiting($centre, $me) : null,
+                'trips' => $me->may(Ability::RideAlong) && $this->updates->has(TripBook::UPDATE, $centre) ? app(TripReport::class)->waiting($me) : null,
                 'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
             ],
             // Somebody practises. Everything is made up.

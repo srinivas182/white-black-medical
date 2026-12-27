@@ -24,6 +24,7 @@
   {"key": "vendor_invoice_late", "title": "Invoice of a vendor is late", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: invoice {number} is late, {open} is open. Please pay it, or call us. Orders of centres go on. {link}"},
   {"key": "support_asks", "title": "HQ asks to look inside", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: our support asks to look at some settings to help you. Never at patient files. Say yes or no here: {link}"},
   {"key": "passport_asked", "title": "A centre asks for the passport", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} asks to read your health passport. You decide what, and for how long. Say yes or no here: {link}"},
+  { "key": "card_opened", "title": "An emergency card was opened", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "Somebody opened an emergency card from your account with its number. See which one, and when: {link}" },
   {"key": "passport_opened", "title": "The passport was opened", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre} opened your health passport with your code. If this was not you, stop it here: {link}"},
   { "key": "order_asked", "title": "Somebody asks to buy", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: {name} asks to buy for {total} in the store. Say yes or no here: {link}" },
   { "key": "order_new", "title": "New order for a vendor", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: order {number} for {total} waits for your yes until {day}. Open it here: {link}" },
