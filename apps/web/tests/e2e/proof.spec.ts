@@ -102,6 +102,8 @@ test('papers go out after two yeses, a medical aid looks once, and a letter asks
     await desk.getByRole('button', { name: /^Open the answer for Fatima Ebrahim/ }).filter({ visible: true }).first().click();
     await press(desk, 'Open');
     await expect(desk.getByText(/That is 41 days/)).toBeVisible();
+    await expect(desk.getByRole('checkbox', { name: /^They answered too late/ })).not.toBeChecked();
+    await desk.getByRole('checkbox', { name: /^They answered too late/ }).check();
     await desk.getByLabel(/^Your own words/).fill('Please answer within the time of the law.');
     await looksRight(desk, 'proof-write');
     await press(desk, 'Write the letter');
