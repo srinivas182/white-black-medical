@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exchange\ExchangeRules;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\BuyingController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Api\CentrePassportController;
 use App\Http\Controllers\Api\CrewController;
 use App\Http\Controllers\Api\DiaryController;
 use App\Http\Controllers\Api\DrawersController;
+use App\Http\Controllers\Api\FhirController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\LookAroundController;
 use App\Http\Controllers\Api\MeController;
@@ -55,6 +57,7 @@ use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
+use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\CountForUpdates;
@@ -70,6 +73,14 @@ use Illuminate\Support\Facades\Route;
  | For the phone apps. Old app versions stay in use for months, so v1 is only added to, never changed.
  | A breaking change becomes v2.
  */
+// Other computer systems, each with a key of its own. No session, no cookie, no person.
+Route::prefix('fhir/r4/{place}')->name('api.fhir.')->whereUuid('place')->group(function (): void {
+    Route::get('/metadata', [FhirController::class, 'abilities'])->middleware('throttle:60,1');
+    Route::get('/.well-known/smart-configuration', [FhirController::class, 'smart'])->middleware('throttle:60,1');
+    Route::post('/token', [FhirController::class, 'token'])->middleware('throttle:exchange-key');
+    Route::get('/{type}/{id?}', [FhirController::class, 'read'])->whereIn('type', array_keys(ExchangeRules::TYPES))->where('id', '[A-Za-z0-9\\-]{1,64}')->middleware('throttle:exchange')->name('read');
+});
+
 Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function (): void {
     Route::middleware('throttle:600,1')->group(function (): void {
         Route::get('/words', [LanguageController::class, 'list']);
@@ -171,6 +182,11 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
             Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+            Route::whereUuid(['link', 'system'])->prefix('/me/systems')->middleware('throttle:treatment')->group(function (): void {
+                Route::get('/', [SystemsController::class, 'index']);
+                Route::post('/{link}/{system}/yes', [SystemsController::class, 'yes']);
+                Route::post('/{link}/{system}/stop', [SystemsController::class, 'stop']);
+            });
             Route::get('/me/share', [ShareController::class, 'index']);
             Route::post('/me/share', [ShareController::class, 'store'])->middleware('throttle:share');
             Route::post('/me/share/{share}/no', [ShareController::class, 'no'])->whereUuid('share');

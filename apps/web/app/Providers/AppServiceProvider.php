@@ -17,6 +17,9 @@ use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
 use App\Desk\DeskRules;
+use App\Exchange\ExchangeRules;
+use App\Exchange\FhirShapes;
+use App\Exchange\Measuring;
 use App\Finance\FinanceRules;
 use App\Finance\Shares;
 use App\FirstWeeks\TrainingRules;
@@ -113,6 +116,10 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(ExchangeRules::class, fn (): ExchangeRules => new ExchangeRules(base_path('../../packages/domain/exchange.json')));
+        $this->app->singleton(Measuring::class, fn (): Measuring => new Measuring(base_path('../../packages/domain/vitals.json')));
+        // Marks of our own begin with our own address.
+        $this->app->bind(FhirShapes::class, fn (): FhirShapes => new FhirShapes(rtrim(config()->string('app.url'), '/').'/fhir'));
         $this->app->singleton(ClaimRules::class, fn (): ClaimRules => new ClaimRules(base_path('../../packages/domain/claims.json')));
         $this->app->scoped(CodeBook::class);
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
@@ -178,6 +185,9 @@ final class AppServiceProvider extends ServiceProvider
         // A code has 8 numbers and lives 15 minutes: nobody gets enough tries to guess one.
         RateLimiter::for('connect', fn (Request $request): Limit => Limit::perHour(10)->by('connect:'.$request->user()?->getAuthIdentifier()));
         // A hospital has one address for many people. The code itself cannot be guessed.
+        // A key is random and long, so guessing is hopeless. This only keeps the noise down.
+        RateLimiter::for('exchange-key', fn (Request $request): Limit => Limit::perMinute(30)->by('exchange-key:'.$request->ip()));
+        RateLimiter::for('exchange', fn (Request $request): Limit => Limit::perMinute(600)->by('exchange:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('over', fn (Request $request): Limit => Limit::perMinute(120)->by('over:'.$request->ip()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));
         // All browser tests come from one address, so test systems need more room.

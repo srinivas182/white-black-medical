@@ -730,3 +730,21 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 696 | The warning tells somebody on the way about a patient | Only a number of claims and a link stand in it | Built |
 | 697 | A reason tells about an illness | It is stored locked, and only who works with claims sees it | Built, tested |
 | 698 | Turning the switch off loses answers | They stay, and nothing is fetched. Payments stay on the bill | Built, tested |
+
+## Other systems that read (sprint 15, part 4)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 699 | A system reads patients who never agreed | A yes for each system and patient, looked up at each question. Without it the answer is the same as for somebody who does not exist | Built, tested |
+| 700 | A key is stolen | Only its fingerprint is kept. It gives a short key for 5 minutes. A new key ends the old one and all short ones at once | Built, tested. **A signed key pair is safer and still missing** |
+| 701 | A system asks for more than it may | Checked when it gets the short key and at each question. Parts of a question that we do not know are refused, not left out | Built, tested |
+| 702 | HIV, the mind, abuse or birth goes out | Tests with rules of their own never. Lines with such words stay here. Medicines and notes need a tick of their own | Built, tested. **A list of words can miss something, and the name of a medicine can tell it** |
+| 703 | An allergy is missing on the other side | No word holds an allergy back. "None" is not sent as an allergy, and a missing line never means "none" | Built, tested. **Only from prescriptions** |
+| 704 | A child of 12 to 17 | Nothing goes out, also when somebody becomes 12 after the yes | Built, tested. **The right rule has to come from a lawyer** |
+| 705 | Two systems put their lists together | Each gets other numbers for the same patient. **Name and birth date can still be compared** | Built, tested |
+| 706 | Somebody changes the list of what was read | The program has no right to change or delete a line | Built, tested |
+| 707 | HQ learns which patients or partners a centre has | HQ has numbers of one day, in a table without names | Built, tested |
+| 708 | One centre opens the data of another | The address, the key and the short key belong to one centre, and the database separates | Built, tested |
+| 709 | Too many questions make the centre slow | At most 600 a minute for each key, pages of 50, slow answers are counted | Built. **Not tested under load** |
+| 710 | What was read is misused on the other side | Agreement, a last day, and a warning before the yes: what they have read stays with them | **We cannot prevent it** |
+| 711 | Data leave South Africa | The owner has to confirm that they do not | Built. **Nobody checks it** |
+| 712 | A yes of an account that lost the file | It stops as soon as the account does not see the file | Built, tested |

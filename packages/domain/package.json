@@ -43,6 +43,7 @@
     "./patient-money": "./src/patient-money.ts",
     "./follow": "./src/follow.ts",
     "./claims": "./src/claims.ts",
+    "./exchange": "./src/exchange.ts",
     "./protection": "./src/protection.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",
