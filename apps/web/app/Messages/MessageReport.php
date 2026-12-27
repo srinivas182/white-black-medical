@@ -45,12 +45,12 @@ final readonly class MessageReport
         ];
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<string, mixed> A code belongs to who got it: the team sees that there was one, not which. */
     public function line(Message $m): array
     {
         return [
             'id' => $m->id, 'title' => $this->templates->get($m->template)['title'], 'to' => Phone::from($m->phone, config()->string('platform.country'))->masked(),
-            'text' => $m->values === null ? null : $this->templates->letter($m->template, $m->values, $m->phone, own: $m->way === 'whatsapp' ? null : $m->ownText())->text(),
+            'text' => $m->values === null ? null : $this->templates->letter($m->template, isset($m->values['code']) ? [...$m->values, 'code' => '••••••'] : $m->values, $m->phone, own: $m->way === 'whatsapp' ? null : $m->ownText())->text(),
             'way' => $m->way === null ? null : self::WAYS[$m->way], 'state' => $m->state, 'reason' => $m->reason, 'at' => $m->created_at->setTimezone(self::ZONE)->format('j M, H:i'),
         ];
     }

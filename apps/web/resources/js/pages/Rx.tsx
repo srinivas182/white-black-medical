@@ -1,5 +1,6 @@
 import { newKey } from '@bwm/domain/bill';
 import { shownCode, type FiledItem, type ScriptFile } from '@bwm/domain/script';
+import { tooEarly, type PharmacyNext } from '@bwm/domain/repeat';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Ban, Check, CircleCheck, Clock, KeyRound, LogOut, MessageCircleQuestion, PenLine, Phone, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -7,9 +8,10 @@ import { MiniFlower } from '@/kit/Flower';
 import { OwnLogo, ownStyle, type OwnLook } from '@/kit/look';
 import { day } from '@/kit/money';
 import { useMessage } from '@/kit/page';
+import { todayHere } from '@/kit/special';
+import { ParcelCard, type Who } from '@/kit/parcel';
 import { Button, Card, Field, Notice, Pill } from '@/kit/ui';
 
-interface Who { pharmacy?: string; pharmacist?: string; registration?: string; phone?: string }
 type File = Omit<ScriptFile, 'id' | 'number'>;
 const when = (at: string) => `${day(at.slice(0, 10))}, ${at.slice(11)}`;
 
@@ -38,8 +40,8 @@ function Door({ code }: { code: string }) {
     );
 }
 
-function Give({ i, n, who, onDone }: { i: FiledItem; n: number; who: Who; onDone: () => void }) {
-    const most = Math.min(i.left, i.quantity);
+function Give({ i, n, who, line, onDone }: { i: FiledItem; n: number; who: Who; line: PharmacyNext['lines'][number]; onDone: () => void }) {
+    const most = Math.min(i.left - line.held, i.quantity);
     const form = useForm({ item: n, amount: String(most), pharmacy: who.pharmacy ?? '', pharmacist: who.pharmacist ?? '', registration: who.registration ?? '', note: '', real: false as boolean, key: newKey() });
     const field = (k: 'amount' | 'pharmacy' | 'pharmacist' | 'registration' | 'note') => ({ id: `${k}-${n}`, value: form.data[k], onChange: (e: { target: { value: string } }) => { form.setData(k, e.target.value); form.clearErrors(k); } });
     return (
@@ -51,6 +53,7 @@ function Give({ i, n, who, onDone }: { i: FiledItem; n: number; who: Who; onDone
                 <Field label="Your number at the Pharmacy Council" htmlFor={`registration-${n}`} error={form.errors.registration}><input {...field('registration')} maxLength={30} autoComplete="off" /></Field>
                 <div className="sm:col-span-2"><Field label="Remark" unit="for the doctor, for example another brand" htmlFor={`note-${n}`} error={form.errors.note}><input {...field('note')} maxLength={200} autoComplete="off" /></Field></div>
             </div>
+            {tooEarly(line.due, todayHere()) && <p className="rounded-2xl bg-[#fff1cf] p-3">The next one is due on {day(line.due!)}. Earlier only with a reason in the remark.</p>}
             <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.real} onChange={(e) => { form.setData('real', e.target.checked); form.clearErrors('real'); }} className="!size-6 shrink-0" />I have checked that this prescription is real, and who the patient is</label>
             {form.errors.real && <p role="alert" className="font-semibold text-bad">{form.errors.real}</p>}
             <div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button type="submit" icon={Check} disabled={form.processing}>Write down that it is given</Button><Button quiet onClick={onDone}>Back</Button></div>
@@ -83,12 +86,12 @@ function verdict(f: File): { bad: boolean; title: string; text: string; icon: ty
     return { bad: false, icon: ShieldCheck, title: 'Signed electronically, and not changed', text: `Certificate of ${f.seal?.by} from ${f.seal?.issuer}, accreditation ${f.seal?.accreditation}, ${f.seal ? when(f.seal.at) : ''}` };
 }
 
-export default function Rx({ open, code, who }: { open: { file: File; look: OwnLook } | null; code: string; who: Who | null }) {
+export default function Rx({ open, code, who }: { open: { file: File; look: OwnLook; next: PharmacyNext } | null; code: string; who: Who | null }) {
     const [giving, setGiving] = useState<number | null>(null);
     const [asking, setAsking] = useState(false);
     const message = useMessage();
     if (!open) return <Door code={code} />;
-    const { file: f, look } = open;
+    const { file: f, look, next } = open;
     const { prescriber: d, patient: p } = f;
     const v = verdict(f);
     const Icon = v.icon;
@@ -103,12 +106,13 @@ export default function Rx({ open, code, who }: { open: { file: File; look: OwnL
                 <div className="grid min-w-0 gap-4">{f.items.map((i, n) => (
                     <Card key={n} title={`${i.name} ${i.strength}`} note={`${i.form}, Schedule ${i.schedule}`}>
                         <p className="text-lg break-words">{i.how}</p>
-                        <dl className="mt-3 grid gap-3 sm:grid-cols-3"><div><dt className="text-mute">Each time</dt><dd className="font-head text-xl font-bold">{i.quantity} {i.unit}</dd>{i.words && <dd>{i.words}</dd>}</div><div><dt className="text-mute">In all</dt><dd className="font-head text-xl font-bold">{i.times === 1 ? 'Once' : `${i.times} times`}</dd><dd>until {day(i.until)}</dd></div><div><dt className="text-mute">Still left</dt><dd className="font-head text-xl font-bold">{i.left} {i.unit}</dd></div></dl>
+                        <dl className="mt-3 grid gap-3 sm:grid-cols-3"><div><dt className="text-mute">Each time</dt><dd className="font-head text-xl font-bold">{i.quantity} {i.unit}</dd>{i.words && <dd>{i.words}</dd>}</div><div><dt className="text-mute">In all</dt><dd className="font-head text-xl font-bold">{i.times === 1 ? 'Once' : `${i.times} times`}</dd><dd>until {day(i.until)}</dd>{i.every && <dd>{i.every} days between two times</dd>}</div><div><dt className="text-mute">Still left</dt><dd className="font-head text-xl font-bold">{i.left} {i.unit}</dd>{next.lines[n]!.held > 0 && <dd>{next.lines[n]!.held} of it lie ready</dd>}{next.lines[n]!.due && <dd>next from {day(next.lines[n]!.due)}</dd>}</div></dl>
                         {i.given.length > 0 && <div className="mt-3 rounded-2xl bg-k-tint p-3"><p className="font-semibold">Given before</p><ul>{i.given.map((g) => <li key={g.id} className="break-words">{when(g.at)}: {g.amount}, {g.pharmacy}{g.note && `. ${g.note}`}</li>)}</ul></div>}
-                        {!v.bad && i.left > 0 && (giving === n ? <Give i={i} n={n} who={who ?? {}} onDone={() => setGiving(null)} /> : <Button icon={Check} className="mt-4 max-sm:w-full" aria-label={`Give ${i.name}`} onClick={() => setGiving(n)}>Give this medicine</Button>)}
+                        {!v.bad && i.left > next.lines[n]!.held && (giving === n ? <Give i={i} line={next.lines[n]!} n={n} who={who ?? {}} onDone={() => setGiving(null)} /> : <Button icon={Check} className="mt-4 max-sm:w-full" aria-label={`Give ${i.name}`} onClick={() => setGiving(n)}>Give this medicine</Button>)}
                     </Card>
                 ))}</div>
                 <div className="grid min-w-0 gap-4">
+                    <ParcelCard key={`${next.parcel?.state}${next.parcel?.since}`} items={f.items} next={next} who={who ?? {}} alive={!v.bad} />
                     <Card area="centres" title="Patient"><p className="font-bold break-words">{p.name}</p><p>{p.age}, {p.sex}</p><p>ID number: {p.id || 'none in the file'}</p><p className="break-words">{p.address}</p></Card>
                     <Card area="support" title="Doctor"><p className="font-bold break-words">{d.name}</p><p>{d.qualification}</p><p>HPCSA {d.registration}</p>{d.practice && <p>Practice {d.practice}</p>}<p className="mt-2 break-words">{d.centre}</p><p className="whitespace-pre-line">{d.address}</p>{d.phone && <a href={`tel:${d.phone}`} className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Phone size={19} aria-hidden />{d.phone}</a>}<p className="mt-2 text-mute">The doctor typed the numbers. Compare them with the register of the HPCSA when in doubt.</p></Card>
                     <Card area="day" title="Ask the doctor">

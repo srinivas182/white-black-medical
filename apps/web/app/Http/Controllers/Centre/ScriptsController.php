@@ -8,6 +8,8 @@ use App\Access\Ability;
 use App\Http\Requests\ScriptRequest;
 use App\Look\Looks;
 use App\Patients\Patient;
+use App\Repeats\AskDesk;
+use App\Repeats\RepeatReport;
 use App\Scripts\Prescription;
 use App\Scripts\ScriptCode;
 use App\Scripts\ScriptDesk;
@@ -17,6 +19,7 @@ use App\Scripts\ScriptRules;
 use App\Scripts\ScriptWarnings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,7 +38,9 @@ final class ScriptsController extends CentreController
     {
         $this->allow($request, Ability::Prescribe);
 
-        return Inertia::render('centre/Prescribe', [...$this->frame($request), 'form' => $report->form($this->patient($request), $this->centre($request), $this->me($request))]);
+        $ask = $request->query('ask');
+
+        return Inertia::render('centre/Prescribe', [...$this->frame($request), 'form' => $report->form($this->patient($request), $this->centre($request), $this->me($request)), 'start' => $this->start($request, is_string($ask) ? $ask : null)]);
     }
 
     public function show(Request $request, ScriptReport $report, Looks $looks): Response
@@ -63,7 +68,9 @@ final class ScriptsController extends CentreController
     {
         $this->allow($request, Ability::Prescribe);
 
-        return response()->json(['form' => $report->form($this->patient($request), $this->centre($request), $this->me($request))]);
+        $ask = $request->query('ask');
+
+        return response()->json(['form' => $report->form($this->patient($request), $this->centre($request), $this->me($request)), 'start' => $this->start($request, is_string($ask) ? $ask : null)]);
     }
 
     public function register(Request $request, ScriptDesk $desk): JsonResponse
@@ -86,11 +93,17 @@ final class ScriptsController extends CentreController
     public function store(ScriptRequest $request, ScriptDesk $desk): JsonResponse
     {
         $this->allow($request, Ability::Prescribe);
+        $ask = $request->validated('ask');
+        $asks = app(AskDesk::class);
+        // Signed twice by a second tap: then the question is closed already, and that is fine.
+        is_string($ask) && ! Prescription::query()->where('key', $request->validated('key'))->exists() && $asks->open($ask, $this->patient($request));
         $signed = $desk->sign($this->patient($request), $request->script(), $this->centre($request), $this->me($request));
 
         if (is_array($signed)) {
             return response()->json(['signed' => null, 'warnings' => $signed, 'message' => ['kind' => 'stopped', 'title' => 'Look at the warnings', 'text' => 'Change the medicine, or write why it is right.']]);
         }
+
+        is_string($ask) && $asks->signed($ask, $signed, $this->centre($request), $this->me($request));
 
         return response()->json(['signed' => $signed->id, 'warnings' => [], 'message' => $signed->signed === 'paper' ? $this->done('Ready to print', 'It counts when you have signed the paper by hand.') : $this->done('Signed', 'The patient sees the code in the app and can go to any pharmacy.')]);
     }
@@ -111,6 +124,12 @@ final class ScriptsController extends CentreController
         $desk->answer(ScriptQuestion::query()->with('prescription')->findOrFail($this->part($request, 'question')), trim($words), $this->me($request));
 
         return response()->json(['message' => $this->done('Answered', 'The pharmacist reads it when the page is opened again. If it is urgent, call too.')]);
+    }
+
+    /** @return ?array{id: string, words: ?string, names: list<string>, items: list<array<string, string>>} The patient has asked for this one */
+    private function start(Request $request, ?string $ask): ?array
+    {
+        return $ask === null || ! Str::isUuid($ask) ? null : app(RepeatReport::class)->start(app(AskDesk::class)->open($ask, $this->patient($request)));
     }
 
     private function patient(Request $request): Patient

@@ -40,7 +40,7 @@ final readonly class ScriptDesk
     }
 
     /**
-     * @param  array{items: list<array{name: string, strength: string, form: string, quantity: int, how: string, schedule: string, repeats: int}>, allergies: string, takes: string, address: string, way: string, pin: string, reasons: array<string, string>, key: string}  $data
+     * @param  array{items: list<array{name: string, strength: string, form: string, quantity: int, how: string, schedule: string, repeats: int, every?: ?int}>, allergies: string, takes: string, address: string, way: string, pin: string, reasons: array<string, string>, key: string}  $data
      * @return Prescription|list<Warning> Warnings that still need a word of the doctor
      */
     public function sign(Patient $patient, array $data, Centre $centre, StaffMember $me, ?Carbon $day = null): Prescription|array
@@ -71,7 +71,7 @@ final readonly class ScriptDesk
         $items = array_map(function (array $i) use ($today): array {
             $form = $this->rules->form($i['form']);
 
-            return ['name' => $i['name'], 'strength' => $i['strength'], 'form' => $form['title'], 'quantity' => $i['quantity'], 'unit' => $form['unit'], 'words' => $i['schedule'] === '6' ? ScriptRules::inWords($i['quantity']) : null, 'how' => $i['how'], 'schedule' => $i['schedule'], 'times' => 1 + $i['repeats'], 'until' => $today->copy()->addDays($i['repeats'] === 0 ? $this->rules->number('presentDays') : $this->rules->days($i['schedule']))->toDateString()];
+            return ['name' => $i['name'], 'strength' => $i['strength'], 'form' => $form['title'], 'quantity' => $i['quantity'], 'unit' => $form['unit'], 'words' => $i['schedule'] === '6' ? ScriptRules::inWords($i['quantity']) : null, 'how' => $i['how'], 'schedule' => $i['schedule'], 'times' => 1 + $i['repeats'], 'until' => $today->copy()->addDays($i['repeats'] === 0 ? $this->rules->number('presentDays') : $this->rules->days($i['schedule']))->toDateString(), ...($i['repeats'] > 0 && isset($i['every']) ? ['every' => $i['every']] : [])];
         }, $data['items']);
         $born = Carbon::parse($patient->birth_date);
         // Exactly this text is signed, and exactly this text is kept. The code in it makes each one different.

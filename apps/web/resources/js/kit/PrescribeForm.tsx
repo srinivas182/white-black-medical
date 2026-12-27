@@ -2,6 +2,7 @@ import { newKey } from '@bwm/domain/bill';
 import { emptyItem, forms, inWords, mostItems, mostRepeats, scheduleKeys, schedules, withSchedule, type FormKey, type Prescriber, type PrescribePage, type Schedule, type ScriptItem, type ScriptWarning } from '@bwm/domain/script';
 import { Check, CircleCheck, Info, Pencil, Plus, Printer, RotateCcw, ShieldAlert, Signature, Trash2, TriangleAlert, UserCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { AskStart } from '@bwm/domain/repeat';
 import { ask } from './ask';
 import { day } from './money';
 import { Button, Card, Choice, Field, Notice, Pill, type Message } from './ui';
@@ -45,17 +46,18 @@ function Item({ i, n, only, errors, change, remove }: { i: ScriptItem; n: number
                 <Field label="Schedule on the box" htmlFor={id('schedule')} error={err('schedule')}><select id={id('schedule')} value={i.schedule} onChange={(e) => change(withSchedule(i, e.target.value as Schedule))}><option value="" disabled>Choose</option>{scheduleKeys.map((k) => <option key={k} value={k}>{schedules[k].title}</option>)}</select></Field>
                 <Field label="Repeats after the first time" htmlFor={id('repeats')} error={err('repeats')}><select id={id('repeats')} value={i.repeats} disabled={most === 0} onChange={(e) => change({ ...i, repeats: e.target.value })}>{Array.from({ length: most + 1 }, (_, k) => <option key={k} value={String(k)}>{k === 0 ? 'None' : k}</option>)}</select></Field>
             </div>
+            {Number(i.repeats) > 0 && <div className="mt-4 sm:max-w-xs"><Field label="Days between two times" unit={i.schedule === '5' ? 'the law wants this' : 'then the patient gets a reminder'} htmlFor={id('every')} error={err('every')}><input id={id('every')} inputMode="numeric" autoComplete="off" maxLength={2} placeholder="28" value={i.every} onChange={(e) => change({ ...i, every: e.target.value.replace(/\D/g, '') })} /></Field></div>}
             {i.quantity && i.form && <p className="mt-3 rounded-2xl bg-k-tint p-3"><b>The pharmacy may give:</b> {inWords(i)}.{i.schedule && schedules[i.schedule].note && ` ${schedules[i.schedule].note}.`}</p>}
         </fieldset>
     );
 }
 
 /** Writes and signs a prescription. Asks the server without leaving the page, so it works next to a call too. */
-export function PrescribeForm({ page, allergies = '', onDone, onBack }: { page: PrescribePage; /** What another place knows. */ allergies?: string; onDone: (id: string, said: Message) => void; onBack?: () => void }) {
+export function PrescribeForm({ page, start = null, allergies = '', onDone, onBack }: { page: PrescribePage; /** The patient has asked for these. */ start?: AskStart | null; /** What another place knows. */ allergies?: string; onDone: (id: string, said: Message) => void; onBack?: () => void }) {
     const base = `/centre/patients/${page.patient.id}/scripts`;
     const [me, setMe] = useState(page.prescriber);
     const [numbers, setNumbers] = useState(page.prescriber === null);
-    const [items, setItems] = useState<ScriptItem[]>([emptyItem()]);
+    const [items, setItems] = useState<ScriptItem[]>(start?.items.length ? start.items : [emptyItem()]);
     const [f, setF] = useState({ allergies: page.told || allergies, takes: page.takes, address: page.address, pin: '' });
     const [way, setWay] = useState<'service' | 'paper'>(page.signer && page.prescriber?.credential ? 'service' : 'paper');
     const [warnings, setWarnings] = useState<ScriptWarning[]>([]);
@@ -87,7 +89,7 @@ export function PrescribeForm({ page, allergies = '', onDone, onBack }: { page: 
     const open = warnings.filter((w) => w.stops && (reasons[w.id] ?? '').trim().length < 3);
     const sign = async () => {
         setBusy(true); setMessage(null);
-        const got = await ask<{ signed: string | null; warnings: ScriptWarning[]; message: Message }>('POST', base, { items, ...f, way, reasons, key });
+        const got = await ask<{ signed: string | null; warnings: ScriptWarning[]; message: Message }>('POST', base, { items, ...f, way, reasons, key, ask: start?.id });
         setBusy(false); setF((o) => ({ ...o, pin: '' }));
         if (got.ok && got.data.signed) { onDone(got.data.signed, got.data.message); return; }
         if (got.ok) setWarnings(got.data.warnings); else setErrors(got.errors);

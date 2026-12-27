@@ -1,0 +1,17 @@
+{
+  "about": "Repeats, and medicine from the counter to the patient. The law stands in script.json. The numbers here are our own choices, and a pharmacist has to look at them. No medicine, no dose.",
+  "answerDays": 2,
+  "askMonths": 12,
+  "remindDays": 5,
+  "waitDays": 3,
+  "keepDays": 14,
+  "carryDays": 7,
+  "carryMinutes": 30,
+  "codeTries": 5,
+  "leastEvery": 1,
+  "mostEvery": 92,
+  "answers": { "open": "Waits for an answer", "yes": "New prescription", "no": "No", "come": "Come first", "off": "Taken back" },
+  "parcels": { "ready": "Ready to collect", "sent": "On the way", "miss": "On the way back", "done": "Handed over", "back": "Went back" },
+  "misses": { "nobody": "Nobody opened", "young": "Only a child was there", "address": "The address is wrong", "refused": "The person did not want it", "code": "The person had no code", "stopped": "The doctor has stopped it", "damaged": "It was damaged or got too warm" },
+  "bringers": { "own": "Somebody of the pharmacy", "courier": "A courier company" }
+}

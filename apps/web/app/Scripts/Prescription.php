@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 /**
  * Signed once and never changed. The database lets us only stop it.
  *
- * @phpstan-type Item array{name: string, strength: string, form: string, quantity: int, unit: string, words: ?string, how: string, schedule: string, times: int, until: string}
+ * @phpstan-type Item array{name: string, strength: string, form: string, quantity: int, unit: string, words: ?string, how: string, schedule: string, times: int, until: string, every?: ?int}
  * @phpstan-type Document array{code: string, day: string, presentUntil: string, prescriber: array<string, string>, patient: array<string, string>, items: list<Item>, allergies: string, reasons: list<array{words: string, because: string}>}
  *
  * @property string $id

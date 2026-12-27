@@ -323,6 +323,10 @@
     { "key": "outside-samples", "title": "Samples from outside", "since": "2027.8", "care": true, "where": "/centre/collect", "for": "tests",
       "words": "Plan visits for samples at a home, see each bag from hand to hand with how warm it was, and type results of other laboratories from their paper.",
       "back": "Visits cannot be planned and results of other laboratories cannot be typed. A courier can still finish a bag on the way, and what is released stays.",
-      "law": "A lawyer has read who may take blood at a home, how samples may travel, and what the patient is told. One laboratory has said how warm each bag may be." }
+      "law": "A lawyer has read who may take blood at a home, how samples may travel, and what the patient is told. One laboratory has said how warm each bag may be." },
+    { "key": "repeats", "title": "Repeats and delivery", "since": "2027.9", "care": true, "where": "/centre/repeats", "for": "scripts",
+      "words": "Patients ask for the next prescription, and a doctor answers. A pharmacy says what is ready, sent or handed over, with a code that only the patient has.",
+      "back": "Patients cannot ask and pharmacies cannot make anything ready. What is on the way can still be handed over or brought back.",
+      "law": "A pharmacist has read what may be repeated, sent and handed over, and to whom. A lawyer has read the yes for somebody else and the messages." }
   ]
 }

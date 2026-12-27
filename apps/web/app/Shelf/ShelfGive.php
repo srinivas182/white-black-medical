@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $checked_by
  * @property ?Carbon $checked_at
  * @property ?string $alone
+ * @property ?string $early Why before the day that the doctor wrote
  * @property Carbon $created_at
  * @property ShelfItem $item
  * @property Prescription $script
@@ -39,14 +40,14 @@ final class ShelfGive extends Model
 
     protected $table = 'shelf_gives';
 
-    protected $fillable = ['prescription_id', 'line', 'item_id', 'amount', 'state', 'picks', 'prepared_by', 'checked_by', 'checked_at', 'alone', 'key'];
+    protected $fillable = ['prescription_id', 'line', 'item_id', 'amount', 'state', 'picks', 'prepared_by', 'checked_by', 'checked_at', 'alone', 'key', 'early'];
 
-    protected $attributes = ['state' => 'ready', 'checked_by' => null, 'checked_at' => null, 'alone' => null];
+    protected $attributes = ['state' => 'ready', 'checked_by' => null, 'checked_at' => null, 'alone' => null, 'early' => null];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['line' => 'integer', 'amount' => 'integer', 'picks' => 'array', 'checked_at' => 'datetime', 'alone' => LockedByCentre::class];
+        return ['line' => 'integer', 'amount' => 'integer', 'picks' => 'array', 'checked_at' => 'datetime', 'alone' => LockedByCentre::class, 'early' => LockedByCentre::class];
     }
 
     /** @return BelongsTo<ShelfItem, $this> */

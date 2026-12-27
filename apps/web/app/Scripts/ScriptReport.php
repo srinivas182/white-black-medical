@@ -40,12 +40,11 @@ final readonly class ScriptReport
         $before = Prescription::query()->whereIn('patient_id', CareBook::files($patient))->orderByDesc('number')->limit(5)->get();
         $last = $before->first()?->read();
         $prescriber = Prescriber::of($me->id)?->details;
-        $keys = array_flip(array_map(fn (string $k): string => $this->rules->form($k)['title'], array_combine($this->rules->keys('forms'), $this->rules->keys('forms'))));
         $old = [];
 
         foreach ($before as $script) {
-            foreach ($script->read()['items'] as $i) {
-                $old[mb_strtolower("{$i['name']}|{$i['strength']}")] ??= ['name' => $i['name'], 'strength' => $i['strength'], 'form' => $keys[$i['form']] ?? 'other', 'quantity' => (string) $i['quantity'], 'how' => $i['how'], 'schedule' => $i['schedule'], 'repeats' => (string) ($i['times'] - 1), 'day' => $script->day];
+            foreach ($this->again($script) as $i) {
+                $old[mb_strtolower("{$i['name']}|{$i['strength']}")] ??= [...$i, 'day' => $script->day];
             }
         }
 
@@ -55,6 +54,14 @@ final readonly class ScriptReport
             'prescriber' => $prescriber === null ? null : ['name' => $me->name, ...$prescriber], 'registrationEnds' => $this->desk->registrationEnds($me), 'centre' => ['address' => BillSettings::current()->address],
             'before' => array_slice(array_values($old), 0, 8), 'signer' => $this->desk->signer(), 'checker' => $this->warnings->checker(),
         ];
+    }
+
+    /** @return list<array{name: string, strength: string, form: string, quantity: string, how: string, schedule: string, repeats: string, every: string}> The medicines of an old one, for the form of a new one */
+    public function again(Prescription $script): array
+    {
+        $keys = array_flip(array_map(fn (string $k): string => $this->rules->form($k)['title'], array_combine($this->rules->keys('forms'), $this->rules->keys('forms'))));
+
+        return array_map(fn (array $i): array => ['name' => $i['name'], 'strength' => $i['strength'], 'form' => (string) ($keys[$i['form']] ?? 'other'), 'quantity' => (string) $i['quantity'], 'how' => $i['how'], 'schedule' => $i['schedule'], 'repeats' => (string) ($i['times'] - 1), 'every' => (string) ($i['every'] ?? '')], $script->read()['items']);
     }
 
     /** @return array<string, mixed> */
@@ -101,7 +108,7 @@ final readonly class ScriptReport
                 /** @var Collection<int, Dispensing> $mine */
                 $mine = $given->get($n, collect());
 
-                return [...$i, 'left' => self::left($i, $mine), 'given' => array_values($mine->map(fn (Dispensing $d): array => ['id' => $d->id, 'at' => $this->lines->here($d->created_at, $centre), ...$d->details, 'amount' => "{$d->details['amount']} {$i['unit']}", 'note' => $d->details['note'] ?: null])->all())];
+                return [...$i, 'every' => $i['every'] ?? null, 'left' => self::left($i, $mine), 'given' => array_values($mine->map(fn (Dispensing $d): array => ['id' => $d->id, 'at' => $this->lines->here($d->created_at, $centre), ...$d->details, 'amount' => "{$d->details['amount']} {$i['unit']}", 'note' => $d->details['note'] ?: null])->all())];
             }, $doc['items'], array_keys($doc['items'])),
             'allergies' => $doc['allergies'], 'reasons' => $doc['reasons'],
             'stopped' => $script->stopped_at === null ? null : ['why' => $this->rules->stop((string) $script->stopped_because), 'at' => $this->lines->here($script->stopped_at, $centre)],

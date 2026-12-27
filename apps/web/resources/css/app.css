@@ -46,3 +46,10 @@ body.practising::after {
     font: 700 clamp(2rem, 9vw, 7rem)/1 Gabarito, sans-serif; color: #8a5200; opacity: 0.09; transform: rotate(-24deg); white-space: nowrap;
 }
 @media print { body.practising::after { opacity: 0.22; } }
+
+/* The label for the outside of a parcel: nothing else of the page may be on that paper. */
+@media print {
+    body:has(#drop-label) * { visibility: hidden; }
+    body:has(#drop-label) #drop-label, body:has(#drop-label) #drop-label * { visibility: visible; }
+    body:has(#drop-label) #drop-label { position: fixed; inset: 0 auto auto 0; width: 9cm; }
+}

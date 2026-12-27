@@ -53,6 +53,8 @@ use App\Programmes\ProgrammeBook;
 use App\Programmes\ProgrammeReport;
 use App\Quality\QualityReport;
 use App\Quality\TaskDesk;
+use App\Repeats\AskDesk;
+use App\Repeats\RepeatReport;
 use App\Rounds\RoundBook;
 use App\Rounds\RoundReport;
 use App\Safety\SafetyReport;
@@ -130,6 +132,8 @@ final readonly class CentreHome
             'lab' => $lab = $this->lab($centre, $me),
             // For whoever plans visits and sees no test, such as reception.
             'collect' => $lab === null && $me->may(Ability::PlanPickups) && app(PickupDesk::class)->on($centre) ? app(CollectReport::class)->waiting($centre, $me) : null,
+            // Patients who ask for the next prescription. Null: not here.
+            'repeats' => $me->may(Ability::SeeScripts) && app(AskDesk::class)->on($centre) ? app(RepeatReport::class)->waiting() : null,
             // People who wait for a doctor, and urgent pictures without a time. Null: not here.
             'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() + app(ReadReport::class)->waiting($centre, $me) : 0) : null,
             // Things to do for patients. Null: not here.

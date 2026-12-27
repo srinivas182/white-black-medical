@@ -13,8 +13,8 @@ import { useRefused, useWork } from '../work';
 const titles = <K extends string>(of: Record<K, { title: string }>) => Object.fromEntries(Object.entries(of).map(([k, v]) => [k, (v as { title: string }).title])) as Record<K, string>;
 
 export default function Script() {
-    const { patient = '', id = '' } = useLocalSearchParams<{ patient: string; id: string }>();
-    return id ? <Read key={id} id={id} patient={patient} /> : <Write key={patient} patient={patient} />;
+    const { patient = '', id = '', ask = '' } = useLocalSearchParams<{ patient: string; id: string; ask: string }>();
+    return id ? <Read key={id} id={id} patient={patient} /> : <Write key={patient + ask} patient={patient} ask={ask} />;
 }
 
 function Numbers({ page, onDone }: { page: PrescribePage; onDone: () => Promise<void> }) {
@@ -48,18 +48,20 @@ function Medicine({ i, n, errors, change, remove }: { i: ScriptItem; n: number; 
             <Field label="How to take it" value={i.how} onChangeText={(how) => change({ ...i, how })} error={err('how')} maxLength={200} placeholder="In words that the patient understands" autoComplete="off" />
             <Chips name="Schedule on the box" options={titles(schedules)} value={i.schedule} error={err('schedule')} onChange={(s) => change(withSchedule(i, s as Schedule))} />
             {most > 0 && <Chips name="Repeats after the first time" options={Object.fromEntries(Array.from({ length: most + 1 }, (_, k) => [`r${k}`, k === 0 ? 'None' : String(k)]))} value={`r${i.repeats}`} error={err('repeats')} onChange={(r) => change({ ...i, repeats: r.slice(1) })} />}
+            {Number(i.repeats) > 0 && <Field label={i.schedule === '5' ? 'Days between two times. The law wants this' : 'Days between two times. Then the patient gets a reminder'} value={i.every} onChangeText={(v) => change({ ...i, every: v.replace(/\D/g, '') })} error={err('every')} maxLength={2} keyboardType="number-pad" placeholder="28" autoComplete="off" />}
             {!!i.quantity && !!i.form && <T look="strong">The pharmacy may give: {inWords(i)}.</T>}
             {remove && <Button quiet icon={Trash2} label={`Take out medicine ${n + 1}`} onPress={remove} />}
         </Card>
     );
 }
 
-function Write({ patient }: { patient: string }) {
+function Write({ patient, ask }: { patient: string; /** The question of a patient, see Repeats. */ ask: string }) {
     const { place } = useWork();
     const { api, signOut } = useSession();
     const router = useRouter();
-    const { data, message, busy, again } = useLoad((a) => a.scriptForm(place.id, patient), useRefused());
-    const [items, setItems] = useState<ScriptItem[]>([emptyItem()]);
+    const { data, message, busy, again } = useLoad((a) => a.scriptForm(place.id, patient, ask), useRefused());
+    const [changedItems, setItems] = useState<ScriptItem[] | null>(null);
+    const items = changedItems ?? (data?.start?.items.length ? data.start.items : [emptyItem()]);
     const [typed, setTyped] = useState<{ allergies?: string; takes?: string; address?: string }>({});
     const [pin, setPin] = useState('');
     const [chosen, setChosen] = useState<'service' | 'paper' | null>(null);
@@ -96,7 +98,7 @@ function Write({ patient }: { patient: string }) {
     const sign = async () => {
         setWorking(true); setTold(null);
         try {
-            const got = await api.signScript(place.id, patient, { items, ...f, way, pin, reasons, key });
+            const got = await api.signScript(place.id, patient, { items, ...f, way, pin, reasons, key, ...(ask && { ask }) });
             if (got.signed) router.replace({ pathname: '/script', params: { id: got.signed, patient } }); else { setWarnings(got.warnings); setTold(got.message); }
         } catch (e) {
             if (!(e instanceof ApiError)) throw e;
@@ -106,7 +108,8 @@ function Write({ patient }: { patient: string }) {
     return (
         <Screen under={place.name} title="New prescription" message={told ?? message} busy={busy}>
             {head}
-            {page.before.length > 0 && <Card title="Written before" note="Tap to use it again, then check it.">{page.before.map((b) => <Button key={b.name + b.strength} quiet label={`${b.name} ${b.strength}`} onPress={() => { const { day: _, ...i } = b; setItems((all) => { const free = all.findIndex((o) => !o.name.trim()); return free >= 0 ? all.map((o, k) => (k === free ? i : o)) : [...all, i]; }); }} />)}</Card>}
+            {data.start && <Card title="The patient asks for this again"><T look="strong">{data.start.names.join(', ')}</T><T>{data.start.words ? `Something has changed: “${data.start.words}”` : 'Nothing has changed, says the patient.'}</T><T look="mute">Your signature is the yes. Look at everything first.</T></Card>}
+            {page.before.length > 0 && <Card title="Written before" note="Tap to use it again, then check it.">{page.before.map((b) => <Button key={b.name + b.strength} quiet label={`${b.name} ${b.strength}`} onPress={() => { const { day: _, ...i } = b; const free = items.findIndex((o) => !o.name.trim()); setItems(free >= 0 ? items.map((o, k) => (k === free ? i : o)) : [...items, i]); }} />)}</Card>}
             {items.map((i, n) => <Medicine key={n} i={i} n={n} errors={errors} change={(c) => { setItems(items.map((o, k) => (k === n ? c : o))); setErrors({}); }} remove={items.length > 1 ? () => setItems(items.filter((_, k) => k !== n)) : undefined} />)}
             {items.length < mostItems && <Button quiet icon={Plus} label="Another medicine" onPress={() => setItems([...items, emptyItem()])} />}
             <Card title="Ask the patient" note="Filled in from what was written before. Ask again.">

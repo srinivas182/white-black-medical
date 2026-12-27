@@ -42,6 +42,7 @@ use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\ReadingController;
+use App\Http\Controllers\Centre\RepeatsController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\RoundsController;
 use App\Http\Controllers\Centre\ScriptsController;
@@ -206,6 +207,11 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/help/{help}', [HelpController::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
             Route::post('/me/help/{help}/done', [HelpController::class, 'finish'])->whereUuid('help');
             Route::get('/me/scripts', [MyScriptsController::class, 'list']);
+            Route::whereUuid(['link', 'script'])->prefix('/me/scripts/{link}/{script}')->middleware('throttle:20,1')->group(function (): void {
+                Route::post('/ask', [MyScriptsController::class, 'ask']);
+                Route::post('/off', [MyScriptsController::class, 'off']);
+                Route::post('/receiver', [MyScriptsController::class, 'receiver']);
+            });
             Route::get('/me/passport', [PassportController::class, 'index']);
             Route::post('/me/passport/records', [PassportController::class, 'store']);
             Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -326,6 +332,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::post('/{step}/back', [WaysController::class, 'backInApp']);
             });
             Route::get('/scripts', [ScriptsController::class, 'list']);
+            Route::get('/repeats', [RepeatsController::class, 'list']);
+            Route::post('/repeats/{again}', [RepeatsController::class, 'answer'])->whereUuid('again');
             Route::put('/scripts/me', [ScriptsController::class, 'register']);
             Route::get('/scripts/{script}', [ScriptsController::class, 'read'])->whereUuid('script');
             Route::post('/scripts/{script}/stop', [ScriptsController::class, 'stop'])->whereUuid('script');

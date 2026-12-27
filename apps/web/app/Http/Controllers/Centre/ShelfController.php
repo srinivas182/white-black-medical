@@ -191,8 +191,8 @@ final class ShelfController extends CentreController
     {
         $this->open($request, Ability::Dispense);
         $script = $this->part($request, 'script');
-        $data = $request->validate(['key' => ['required', 'uuid'], 'line' => ['required', 'integer', 'min:0', 'max:20'], 'item' => ['required', 'uuid'], 'amount' => ['required', 'integer', 'min:1'], 'same' => ['boolean'], 'paper' => ['boolean']], ['item.*' => 'Choose what you take from the shelf.', 'amount.*' => 'Type how many you give.']);
-        app(Dispensary::class)->prepare($script, (int) $data['line'], ShelfItem::query()->findOrFail((string) $data['item']), (int) $data['amount'], $request->boolean('same'), $request->boolean('paper'), $data['key'], $this->centre($request), $this->me($request));
+        $data = $request->validate(['key' => ['required', 'uuid'], 'line' => ['required', 'integer', 'min:0', 'max:20'], 'item' => ['required', 'uuid'], 'amount' => ['required', 'integer', 'min:1'], 'same' => ['boolean'], 'paper' => ['boolean'], 'early' => ['nullable', 'string', 'max:200']], ['item.*' => 'Choose what you take from the shelf.', 'amount.*' => 'Type how many you give.']);
+        app(Dispensary::class)->prepare($script, (int) $data['line'], ShelfItem::query()->findOrFail((string) $data['item']), (int) $data['amount'], $request->boolean('same'), $request->boolean('paper'), $data['key'], $this->centre($request), $this->me($request), str($data['early'] ?? '')->squish()->toString());
 
         return to_route('centre.dispense', $script)->with('message', $this->done('Prepared', 'Take the batches that stand here. Then somebody looks again and hands it out.'));
     }
