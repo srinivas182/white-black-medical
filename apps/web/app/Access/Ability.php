@@ -66,6 +66,12 @@ enum Ability
     case SeeImages;
     /** Has things to do for patients, with a day. */
     case FollowUp;
+    /** Asks the medical aid, and writes down what the patient agreed to. */
+    case CheckBenefits;
+    /** Repairs claims and says that one is finished. Sees codes, never notes. */
+    case WorkClaims;
+    /** Confirms the codes of the own patients. */
+    case ConfirmCodes;
     /** Asks for an X-ray or a scan. */
     case OrderImages;
     /** Gives a time at a machine, and says that somebody is here. */
@@ -176,7 +182,8 @@ enum Ability
             self::SetBills, self::ManageConnections, self::SetLook, self::BuyPackage, self::SetBuyLimit, self::SetShares, self::OpenMonths => ['centre-owner'],
             self::SeeAllDrawers, self::SeeIncome, self::KeepSafe, self::PayOrders, self::SeeFinance => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::SeeShares => ['centre-owner', 'centre-finance'],
-            self::MakeBills => [...self::DESK, 'billing-and-claims'],
+            self::MakeBills, self::CheckBenefits => [...self::DESK, 'billing-and-claims'],
+            self::WorkClaims => ['centre-owner', 'practice-manager', 'billing-and-claims'],
             self::SeeBills => [...self::DESK, 'billing-and-claims', 'centre-finance'],
             self::SeeDiary, self::BookVisits, self::SeeQueue, self::SeeOnline => [...self::DESK, ...self::CARE],
             // What a patient wrote about medicines and allergies is for the people who give care.
@@ -206,7 +213,7 @@ enum Ability
             self::SeeImages => ['centre-owner', 'practice-manager', 'receptionist', 'nurse', 'lab-or-imaging-manager', ...self::ASK_IMAGES, ...self::IMAGES],
             self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
-            self::ReadNotes, self::FollowUp, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::ReadNotes, self::ConfirmCodes, self::FollowUp, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::SeeShelf => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],

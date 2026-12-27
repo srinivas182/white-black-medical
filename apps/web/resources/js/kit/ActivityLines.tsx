@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ClipboardCheck, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
+import { ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -124,6 +124,16 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'note.agreed': { icon: NotebookPen, area: 'money', say: (d) => `signed the note of ${d.writer} about ${d.person} too` },
     'note.sent_back': { icon: NotebookPen, area: 'store', say: (d) => `sent the note about ${d.person} back to ${d.writer}` },
     'note.read': { icon: NotebookPen, area: 'centres', say: (d) => `read the story of ${d.person}` },
+    'claim.codes': { icon: FileCheck2, area: 'day', say: (d) => `confirmed the codes of bill ${d.number}` },
+    'claim.ready': { icon: FileCheck2, area: 'money', say: (d) => `finished the claim of bill ${d.number}` },
+    'claim.given': { icon: FileCheck2, area: 'centres', say: (d) => `wrote down that the claim of bill ${d.number} was sent` },
+    'claim.closed': { icon: FileCheck2, area: 'control', say: (d) => `decided that there is no claim for bill ${d.number}` },
+    'claim.asked': { icon: FileCheck2, area: 'centres', say: (d) => `asked the medical aid of ${d.person}` },
+    'claim.agreed': { icon: FileCheck2, area: 'money', say: (d) => `wrote down that ${d.person} agrees to claims` },
+    'claim.refused': { icon: FileCheck2, area: 'store', say: (d) => `wrote down that ${d.person} wants no claims` },
+    'claim.list': { icon: FileCheck2, area: 'setup', say: (d) => `loaded the list of codes ${d.title} with ${d.count} codes` },
+    'claim.numbers': { icon: FileCheck2, area: 'setup', say: () => 'changed the numbers for claims' },
+    'claim.service': { icon: FileCheck2, area: 'setup', say: (d) => `changed the code of ${d.service}` },
     'follow.made': { icon: ClipboardCheck, area: 'day', say: (d) => `wrote down something to do for ${d.person}` },
     'note.signed': { icon: NotebookPen, area: 'support', say: (d) => `signed a note about ${d.person}` },
     'note.corrected': { icon: NotebookPen, area: 'control', say: (d) => `corrected a note about ${d.person}` },

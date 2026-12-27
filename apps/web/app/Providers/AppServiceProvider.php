@@ -11,6 +11,8 @@ use App\Buying\OrderRules;
 use App\Calls\RoomRules;
 use App\Care\Measures;
 use App\Care\WarningLevels;
+use App\Claims\ClaimRules;
+use App\Claims\CodeBook;
 use App\Connections\Catalogue;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
@@ -109,6 +111,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(ClaimRules::class, fn (): ClaimRules => new ClaimRules(base_path('../../packages/domain/claims.json')));
+        $this->app->scoped(CodeBook::class);
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));

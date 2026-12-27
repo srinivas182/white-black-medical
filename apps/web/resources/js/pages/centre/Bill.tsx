@@ -84,7 +84,7 @@ function Why({ title, note, button, url, onBack }: { title: string; note: string
     );
 }
 
-export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
+export default function Bill({ claim, bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { claim: string | null; bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
     const [asking, setAsking] = useState<string | null>(null);
     const payment = b.payments.find((p) => p.id === asking);
     const back = payment && b.online.back[payment.id];
@@ -104,6 +104,7 @@ export default function Bill({ bill: b, payLink, mayGiveBack, mayReceive, mayCor
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{headline}</h2><p className="mt-1 text-lg">{b.patient}, {day(b.day)}</p>{!b.corrects && <p className="mt-2"><BillPill state={b.state} /></p>}</div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
                     <Button quiet onClick={() => router.visit(`/centre/patients/${b.patientId}`)}>File of the patient</Button>
+                    {claim && <Button quiet onClick={() => router.visit(`/centre/claims/${claim}`)}>Claim</Button>}
                     {mayReceive && !b.corrects && !b.creditNote && <Button quiet icon={Send} onClick={() => router.post(`/centre/bills/${b.id}/send`, {}, { preserveScroll: true })}>Send to phone</Button>}
                     <Button quiet={b.open > 0} icon={Printer} onClick={() => router.visit(`/centre/bills/${b.id}/paper`)}>Print or save</Button>
                 </div>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
+use App\Http\Controllers\Centre\ClaimsController;
 use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
@@ -508,6 +509,28 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
                 Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
                 Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['claim', 'patient', 'service', 'codes'])->prefix('/claims')->group(function (): void {
+                Route::get('/', [ClaimsController::class, 'index'])->name('claims');
+                Route::get('/codes', [ClaimsController::class, 'codes'])->middleware('throttle:240,1');
+                Route::post('/older', [ClaimsController::class, 'bringIn']);
+                Route::get('/setup', [ClaimsController::class, 'setup'])->name('claims.setup');
+                Route::put('/setup/numbers', [ClaimsController::class, 'numbers']);
+                Route::put('/setup/services/{service}', [ClaimsController::class, 'service']);
+                Route::post('/setup/lists', [ClaimsController::class, 'load'])->middleware('throttle:20,1');
+                Route::post('/setup/lists/{codes}', [ClaimsController::class, 'use']);
+                Route::get('/patients/{patient}', [ClaimsController::class, 'person'])->name('claims.person');
+                Route::put('/patients/{patient}/member', [ClaimsController::class, 'member']);
+                Route::post('/patients/{patient}/agree', [ClaimsController::class, 'agree']);
+                Route::post('/patients/{patient}/asked', [ClaimsController::class, 'asked']);
+                Route::get('/{claim}', [ClaimsController::class, 'show'])->name('claim');
+                Route::get('/{claim}/paper', [ClaimsController::class, 'paper']);
+                Route::put('/{claim}/codes', [ClaimsController::class, 'confirm']);
+                Route::put('/{claim}/extra', [ClaimsController::class, 'extra']);
+
+                foreach (['ask', 'ready', 'given', 'back', 'close'] as $what) {
+                    Route::post("/{claim}/{$what}", [ClaimsController::class, $what]);
+                }
             });
             Route::whereUuid(['follow', 'patient'])->prefix('/follow-ups')->group(function (): void {
                 Route::get('/', [FollowController::class, 'index'])->name('follow');

@@ -40,6 +40,7 @@
     "./imaging": "./src/imaging.ts",
     "./plain": "./src/plain.ts",
     "./follow": "./src/follow.ts",
+    "./claims": "./src/claims.ts",
     "./protection": "./src/protection.ts",
     "./safety": "./src/safety.ts",
     "./help": "./src/help.ts",

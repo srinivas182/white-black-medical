@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Claims;
+
+use App\Activity\ActivityLog;
+use App\Centres\StaffMember;
+use App\Moving\ListReader;
+use App\Refusal;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * The list of codes that a centre has loaded. We deliver none, and we never give the list of one centre to another one.
+ * Each line in the packed file: code, words, U when it can be used on its own, F when it can stand first.
+ */
+final class CodeBook
+{
+    private ?string $text = null;
+
+    public function __construct(private readonly ClaimRules $rules, private readonly ListReader $reader, private readonly ActivityLog $log) {}
+
+    public function now(): ?CodeList
+    {
+        return CodeList::query()->where('state', 'on')->latest()->first();
+    }
+
+    /** Reads a file. It counts only after somebody has looked at it. */
+    public function load(string $file, string $title, string $source, StaffMember $me): CodeList
+    {
+        $at = null;
+        $out = [];
+        $this->reader->each($file, function (array $cells) use (&$at, &$out): void {
+            if ($at === null) {
+                $at = $this->places($cells);
+
+                return;
+            }
+
+            $code = strtoupper(trim($cells[$at['code']] ?? ''));
+
+            if (preg_match($this->rules->codeForm, $code) !== 1 || isset($out[$code])) {
+                return;
+            }
+
+            count($out) >= $this->rules->listMostRows && throw new Refusal("This list has more than {$this->rules->listMostRows} codes.");
+            $yes = fn (string $what): bool => ! isset($at[$what]) || ! in_array(strtolower(trim($cells[$at[$what]] ?? '')), ['n', 'no', '0', 'false'], true);
+            $out[$code] = $code."\t".trim((string) preg_replace('/\s+/u', ' ', $cells[$at['words']] ?? ''))."\t".($yes('use') ? 'U' : '').($yes('first') ? 'F' : '');
+        });
+        $out === [] && throw new Refusal('We find no codes in this file. The first line has to be the names of the columns.');
+        ksort($out);
+        $id = (string) str()->uuid();
+        $path = "claims/{$me->centre_id}/{$id}.gz";
+        $this->disk()->put($path, (string) gzencode("\n".implode("\n", $out)."\n", 9)) || throw new Refusal('The list could not be saved. Try again.');
+        $list = new CodeList(['title' => $title, 'source' => $source, 'path' => $path, 'rows' => count($out), 'columns' => array_keys($at ?? []), 'sample' => array_map($this->line(...), array_slice(array_values($out), 0, 5)), 'state' => 'look', 'loaded_by' => $me->id]);
+        $list->id = $id;
+        $list->save();
+
+        return $list;
+    }
+
+    public function use(string $id, StaffMember $me): void
+    {
+        $list = CodeList::query()->where('state', '<>', 'on')->findOrFail($id);
+        CodeList::query()->where('state', 'on')->update(['state' => 'old']);
+        $list->update(['state' => 'on']);
+        $this->text = null;
+        $this->log->centre($me, 'claim.list', ['title' => $list->title, 'count' => (string) $list->rows]);
+    }
+
+    /**
+     * By the start of the code, or by words that all have to stand in the line.
+     *
+     * @return list<array{code: string, words: string}>
+     */
+    public function find(string $typed): array
+    {
+        $typed = trim(str_replace(["\t", "\n", "\r"], ' ', $typed));
+
+        if (mb_strlen($typed) < 2) {
+            return [];
+        }
+
+        $words = array_values(array_filter(explode(' ', $typed)));
+        $found = [];
+        preg_match_all('/^'.preg_quote(strtoupper($typed), '/').'[^\n]*$/m', $this->text(), $hits);
+
+        foreach (array_slice($hits[0], 0, 40) as $line) {
+            $found[] = $line;
+        }
+
+        // The longest word first: it leaves the fewest lines to look at.
+        usort($words, fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+        preg_match_all('/^[^\n]*'.preg_quote($words[0], '/').'[^\n]*$/miu', $this->text(), $hits);
+
+        foreach ($hits[0] as $line) {
+            count($found) < 40 && array_filter($words, fn (string $w): bool => mb_stripos($line, $w) === false) === [] && $found[] = $line;
+        }
+
+        // What cannot be used on its own is not offered.
+        $good = array_filter(array_unique($found), fn (string $l): bool => str_contains(explode("\t", $l)[2] ?? '', 'U'));
+
+        return array_slice(array_map($this->line(...), array_values($good)), 0, 20);
+    }
+
+    /**
+     * @param  list<string>  $codes
+     * @return ?array<string, array{words: string, use: bool, first: bool}> Null: no list is loaded
+     */
+    public function look(array $codes): ?array
+    {
+        if ($this->text() === '') {
+            return null;
+        }
+
+        $found = [];
+
+        foreach (array_unique($codes) as $code) {
+            $from = strpos($this->text(), "\n{$code}\t");
+
+            if ($from !== false) {
+                [, $words, $marks] = explode("\t", substr($this->text(), $from + 1, (int) strpos($this->text(), "\n", $from + 1) - $from - 1));
+                $found[$code] = ['words' => $words, 'use' => str_contains($marks, 'U'), 'first' => str_contains($marks, 'F')];
+            }
+        }
+
+        return $found;
+    }
+
+    /** Of the list that counts now, read once for each request. */
+    private function text(): string
+    {
+        return $this->text ??= ($list = $this->now()) === null ? '' : (string) gzdecode((string) $this->disk()->get($list->path));
+    }
+
+    /** @return array{code: string, words: string} */
+    private function line(string $line): array
+    {
+        $cells = explode("\t", $line);
+
+        return ['code' => $cells[0], 'words' => $cells[1] ?? ''];
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @return array<string, int>
+     */
+    private function places(array $names): array
+    {
+        $plain = array_map(fn (string $n): string => (string) preg_replace('/[^a-z0-9]/', '', strtolower($n)), $names);
+        $at = [];
+
+        foreach ($this->rules->columns() as $what => $known) {
+            foreach ($known as $name) {
+                $place = array_search($name, $plain, true);
+
+                if ($place !== false && ! in_array($place, $at, true)) {
+                    $at[$what] = (int) $place;
+
+                    break;
+                }
+            }
+        }
+
+        isset($at['code'], $at['words']) || throw new Refusal('Name the column with the code "Code" and the column with its meaning "Description". Then load the file again.');
+
+        return $at;
+    }
+
+    private function disk(): Filesystem
+    {
+        return Storage::disk(config()->string('platform.papers_disk'));
+    }
+}

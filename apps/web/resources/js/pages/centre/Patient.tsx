@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Baby, BookHeart, Bug, CalendarHeart, CalendarPlus, ClipboardCheck, Dumbbell, Glasses, HeartPulse, ListPlus, LockKeyhole, MapPinned, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, ScanLine, ShieldAlert, Smartphone, Smile, TestTubes } from 'lucide-react';
+import { IdCard, ArrowLeft, Baby, BookHeart, Bug, CalendarHeart, CalendarPlus, ClipboardCheck, Dumbbell, Glasses, HeartPulse, ListPlus, LockKeyhole, MapPinned, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, ScanLine, ShieldAlert, Smartphone, Smile, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -40,6 +40,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             <Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/patients')}>All patients</Button>
                             {frame.can.register && <Button quiet icon={Pencil} onClick={() => setChanging(true)}>Correct</Button>}
                             {frame.can.makeBills && <Button quiet icon={ReceiptText} onClick={() => router.visit(`/centre/patients/${p.id}/bill`)}>Make a bill</Button>}
+                            {aid && frame.can.makeBills && frame.claims != null && <Button quiet icon={IdCard} onClick={() => router.visit(`/centre/claims/patients/${p.id}`)}>Medical aid</Button>}
                             {frame.can.notes && <Button quiet icon={NotebookPen} onClick={() => router.visit(`/centre/patients/${p.id}/story`)}>Story and notes</Button>}
                             <Button quiet icon={MessageSquareWarning} onClick={() => router.visit(`/centre/safety/report?patient=${p.id}`)}>Something went wrong</Button>
                             {frame.can.care && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/patients/${p.id}/care`)}>Vitals and treatment</Button>}
