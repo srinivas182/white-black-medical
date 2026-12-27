@@ -20,6 +20,7 @@ use App\Shop\StoreReport;
 use App\Start\StartReport;
 use App\Support\HelpRequest;
 use App\Updates\UpdateReport;
+use App\Watch\WatchReport;
 use Illuminate\Http\Request;
 use RuntimeException;
 
@@ -40,7 +41,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayTrends: bool, mayWords: bool} */
+    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, mayWatch: bool, openAlarms: int, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayTrends: bool, mayWords: bool} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -59,6 +60,7 @@ abstract class HqController extends Controller
             'mayProtect' => $protects = $safety && app(Protection::class)->on(), 'openProtect' => $protects ? app(ProtectionReport::class)->waiting() : 0,
             'mayUpdate' => $updates = $me->may(HqAbility::HandleUpdates), 'openUpdates' => $updates ? app(UpdateReport::class)->waiting() : 0,
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
+            'mayWatch' => $watches = $me->may(HqAbility::KeepRunning), 'openAlarms' => $watches ? app(WatchReport::class)->waiting() : 0,
             'mayTrends' => $me->may(HqAbility::SeeTrends), 'mayWords' => $me->may(HqAbility::CheckWords),
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,
         ];

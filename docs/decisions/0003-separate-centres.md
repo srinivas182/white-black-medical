@@ -24,6 +24,8 @@ Recommendation: A, with an own cell for hospitals and groups that need it. This 
 - Each centre has its own key (AES-256-GCM), locked by a key service. **In development that service uses the app key. In production the app refuses to start this part until AWS KMS is connected.**
 
 ## Cells
+**State, 27 December 2026:** cells know each other, watch each other, say how full they are, and send people to the right address. The central directory is not built. Real people come into a second cell only after that, see sprint 13, part 4.
+
 A small central directory knows which cell a centre lives in. A cell has its own database, Redis, search, files and workers. Start with one cell, add the second in sprint 13. Updates go to a test cell, then a few centres, then the rest.
 
 ## Keys

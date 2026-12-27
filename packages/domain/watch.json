@@ -1,0 +1,37 @@
+{
+  "about": "What the program looks at each minute, when it wakes somebody, and who comes next when nobody answers. All numbers are our own choice until there are real days.",
+  "calls": { "now": [0, 10, 20], "day": [0, 240, 1440] },
+  "againMinutes": 60,
+  "dayFrom": "08:00",
+  "dayUntil": "18:00",
+  "badTimes": 2,
+  "goodTimes": 5,
+  "keepDays": 35,
+  "aim": 99.9,
+  "silentMinutes": 5,
+  "nearlyFull": 80,
+  "limits": {
+    "errors": { "minutes": 5, "least": 5, "share": 2 },
+    "slow": { "minutes": 10, "least": 20, "share": 10, "ms": 3000 },
+    "messages": { "minutes": 30, "least": 5, "share": 20 },
+    "queue": 500,
+    "lines": 80,
+    "disk": 10
+  },
+  "kinds": [
+    { "key": "errors", "title": "Pages break", "level": "now", "looks": "Errors in the last 5 minutes", "todo": ["Open Updates. Did something new start today? Take it back.", "Was a new program brought today? Put the old one back.", "Neither: call the technical team, and tell them the time."] },
+    { "key": "slow", "title": "Pages are slow", "level": "day", "looks": "Pages over 3 seconds in the last 10 minutes", "todo": ["Is one centre bringing in patients or a big report? Then it passes.", "Look if the way to the database is full, on this page.", "Longer than an hour: ask the hosting for a bigger machine."] },
+    { "key": "workers", "title": "The workers stand still", "level": "now", "looks": "The last sign of life of the workers", "todo": ["Restart the workers at the hosting.", "Codes to sign in go out without them. Reminders and receipts wait, and go out later.", "Look at the queue on this page until it is empty."] },
+    { "key": "queue", "title": "Too much work is waiting", "level": "day", "looks": "Work that waits in the queue", "todo": ["Do the workers live? See above.", "Start one more worker at the hosting.", "Does it grow each day at the same time? Then plan more workers."] },
+    { "key": "jobs", "title": "A piece of work broke", "level": "day", "looks": "Work that broke in the last hour", "todo": ["The technical team looks at the list of broken work.", "Repair the reason first, then let it run again."] },
+    { "key": "messages", "title": "Messages do not go out", "level": "now", "looks": "Messages that failed in the last 30 minutes", "todo": ["Open Settings and test the connection for SMS and WhatsApp.", "Is there money left at the service? Is it down?", "Nobody gets a code to sign in: turn on the second service."] },
+    { "key": "lines", "title": "The database is nearly full of visitors", "level": "now", "looks": "Lines to the database in use", "todo": ["Restart the website servers one after the other, not all at once.", "Call the technical team: something does not close its line."] },
+    { "key": "disk", "title": "The disk is nearly full", "level": "now", "looks": "Free space on this server", "todo": ["Ask the hosting for more space. That is quick and safe.", "Never delete files by hand."] },
+    { "key": "apart", "title": "Centres are not kept apart", "level": "now", "looks": "The locks between the centres", "todo": ["Put the old program back at once.", "Call a super admin and the privacy person: this can be a breach.", "Open Protection and write it down there."] },
+    { "key": "backup", "title": "No fresh backup", "level": "day", "looks": "The backup of the last night", "todo": ["Open Safety. The reason stands next to the last backup.", "Make one now, and look tomorrow if it came by itself."] },
+    { "key": "restore", "title": "No backup was tried out this month", "level": "day", "looks": "A backup that was put back and compared", "todo": ["Put the last one back on the closed server, as docs/safety/backup.md says.", "A backup that nobody has tried is only a hope."] },
+    { "key": "room", "title": "This cell is nearly full", "level": "day", "looks": "Centres in this cell", "todo": ["Prepare the next cell. It needs the hosting, about two weeks and a super admin.", "New centres still fit in until it is full."] },
+    { "key": "cell", "title": "Another cell is silent", "level": "now", "looks": "The other cells", "todo": ["Open the address of that cell. Does the sign-in come?", "No: call the hosting, and the person who is on call there.", "Yes: only the line between the cells is broken. Look at the secret under Cells."] },
+    { "key": "test", "title": "Test alarm", "level": "now", "looks": "", "todo": ["Nothing is broken. Tap I take it, so that we know you can be reached."] }
+  ]
+}

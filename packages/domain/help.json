@@ -470,6 +470,18 @@
         "words": "sick symptom doctor patient"
       },
       {
+        "question": "An alarm came. What do I do?",
+        "answer": "Open On call and tap I take it, so that nobody else is woken. Then follow the steps on the page. You do not have to repair it alone: call the technical team. When it is over, write what it was.",
+        "words": "alarm broken night down",
+        "web": "/hq/on-call"
+      },
+      {
+        "question": "What is a cell?",
+        "answer": "About 1 000 centres that share one database and one program. When something breaks, it breaks for one cell and not for all. A new program goes to one cell after the other.",
+        "words": "cell update full",
+        "web": "/hq/cells"
+      },
+      {
         "question": "A patient lost their number to somebody else",
         "answer": "The old page is kept, but nobody can open it. Do not give it back by phone. A lawyer and the owner of the platform must agree on the check first.",
         "words": "new owner sim recycled"

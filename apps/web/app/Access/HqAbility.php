@@ -22,6 +22,8 @@ enum HqAbility
     case HandleUpdates;
     /** Numbers over many centres. */
     case SeeTrends;
+    /** On call: take alarms, day and night. */
+    case KeepRunning;
     /** Our texts in other languages. */
     case CheckWords;
 
@@ -31,6 +33,7 @@ enum HqAbility
             self::OpenCentres, self::CheckWords => ['hq-super-admin', 'hq-onboarding-and-training'],
             self::ManageSettings, self::SetWarningLevels => ['hq-super-admin'],
             self::SetPackages, self::HandleUpdates => ['hq-super-admin'],
+            self::KeepRunning => ['hq-super-admin', 'hq-support'],
             self::SeeTrends => ['hq-super-admin', 'hq-data-analyst'],
             self::HandleInvoices => ['hq-super-admin', 'hq-finance'],
             self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
@@ -48,6 +51,7 @@ enum HqAbility
             self::OpenCentres => 'Open centres', self::HandleRequests => 'Handle requests', self::ManageSettings => 'Change settings and keys', self::SetWarningLevels => 'Set warning levels', self::SetPackages => 'Set packages and prices',
             self::HandleInvoices => 'Handle invoices', self::HandleStore => 'Handle the store', self::MoveOrders => 'Move late orders', self::HandleHelp => 'Answer help', self::HandleSafety => 'Handle safety and breaches',
             self::HandleUpdates => 'Switch new functions on', self::SeeTrends => 'See numbers over many centres', self::CheckWords => 'Handle languages',
+            self::KeepRunning => 'Take alarms',
         };
     }
 }

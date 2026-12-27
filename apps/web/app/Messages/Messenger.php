@@ -15,6 +15,7 @@ use App\Push\PushRules;
 use App\Refusal;
 use App\Start\PracticeGate;
 use App\Tenancy\CentreContext;
+use App\Watch\MinuteBook;
 use App\Words\Languages;
 use Illuminate\Support\Carbon;
 
@@ -61,6 +62,19 @@ final readonly class Messenger
         return $this->put(new HqMessage(['about' => $about]), $template, $values, $phone);
     }
 
+    /**
+     * Without the queue, because an alarm also has to go out when the workers stand still.
+     *
+     * @param  array<string, string>  $values
+     */
+    public function fromHqNow(string $template, array $values, string $phone, string $about): Message
+    {
+        $message = $this->put(new HqMessage(['about' => $about]), $template, $values, $phone, queued: false);
+        $message->state === 'waiting' && $this->deliver($message);
+
+        return $message;
+    }
+
     /** Sent while the person waits. The code itself is never kept. Returns false when no service is connected. */
     public function code(Phone $phone, string $code, ?string $lang = null): bool
     {
@@ -77,6 +91,7 @@ final readonly class Messenger
             try {
                 $id = $this->catalogue->service($connection->service)->send($connection->keys, $letter);
                 HqMessage::create(['template' => 'sign_in_code', 'phone' => (string) $phone, 'ways' => [], 'way' => $way, 'state' => 'sent', 'tries' => 1, 'service_id' => $id ?: null, 'sent_at' => now()]);
+                app(MinuteBook::class)->message(true);
 
                 return true;
             } catch (SendFailed $failed) {
@@ -89,6 +104,7 @@ final readonly class Messenger
         }
 
         HqMessage::create(['template' => 'sign_in_code', 'phone' => (string) $phone, 'ways' => [], 'state' => 'failed', 'reason' => $words, 'tries' => 1]);
+        app(MinuteBook::class)->message(false);
 
         throw new Refusal('We could not send the code now. Try again in a few minutes.');
     }
@@ -131,6 +147,7 @@ final readonly class Messenger
                 $id = $this->catalogue->service($connection->service)->send($connection->keys, $letter);
                 // The other ways stay open: WhatsApp can say hours later that it did not arrive.
                 $message->update(['state' => 'sent', 'way' => $way, 'ways' => $ways, 'reason' => null, 'tries' => $message->tries + 1, 'service_id' => $id ?: null, 'sent_at' => now()]);
+                app(MinuteBook::class)->message(true);
 
                 return;
             } catch (SendFailed $failed) {
@@ -146,6 +163,7 @@ final readonly class Messenger
             return;
         }
 
+        app(MinuteBook::class)->message(false);
         $again = $later !== [] && $message->tries + 1 < self::TRIES;
         $message->update(['state' => $again ? 'waiting' : 'failed', 'ways' => $again ? $later : [], 'reason' => $words, 'tries' => $message->tries + 1]);
 
@@ -207,7 +225,7 @@ final readonly class Messenger
      * @param  array<string, string>  $values
      * @param  ?list<string>  $only  These ways, and no others
      */
-    private function put(Message $message, string $template, array $values, string $phone, ?array $only = null): Message
+    private function put(Message $message, string $template, array $values, string $phone, ?array $only = null, bool $queued = true): Message
     {
         $info = $this->templates->get($template);
         $this->templates->letter($template, $values, $phone, own: $message->ownText());
@@ -227,7 +245,7 @@ final readonly class Messenger
             'reason' => $practice ? 'Practice. Nothing is sent.' : ($connected ? null : 'No service is connected.'),
         ])->save();
 
-        if ($connected && ! $practice) {
+        if ($connected && ! $practice && $queued) {
             SendMessage::dispatch($this->place($message), $message->id)->delay($after)->afterCommit();
         }
 

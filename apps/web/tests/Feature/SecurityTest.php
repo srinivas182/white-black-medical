@@ -39,7 +39,7 @@ const OPEN = [
     'desk' => 'an empty page that works without internet, the data stay locked on the computer', 'desk-helper.js' => 'part of it',
     'looks/{centre}/{mark}.png' => 'logos', 'shop/photos/{photo}.jpg' => 'photos of products', 'pay/{word}' => 'a secret word in the link', 'screen' => 'a code for the screen in the waiting room', 'screen/state' => 'the same',
     'advice' => 'a doctor outside, with a code and a phone number', 'rx' => 'a pharmacy, with a code', 'lab' => 'a laboratory, with a code', 'call' => 'a link to one call', 'interpreter/{code}' => 'a link to one call',
-    'demo' => 'only on a test system', 'api/hooks' => 'other services, with a signature', 'api/v1/sign-in' => 'the door', 'api/v1/look-around' => 'only on a test system', 'api/v1/words' => 'our texts', '_inertia/devtools' => 'only on a developer computer',
+    'demo' => 'only on a test system', 'api/hooks' => 'other services, with a signature', 'pulse' => 'yes or no for a service outside', 'api/cells' => 'other cells, with a signature', 'api/v1/sign-in' => 'the door', 'api/v1/look-around' => 'only on a test system', 'api/v1/words' => 'our texts', '_inertia/devtools' => 'only on a developer computer',
 ];
 
 /** Pages that everybody who works in a centre may open, also a porter. */
@@ -71,6 +71,7 @@ function addressOf(Route $route, array $ids = []): string
 
         return match (true) {
             $rule === 'w[0-9a-f]{15}' => 'w0123456789abcde',
+            $rule !== null && str_starts_with($rule, '\d{4}-') => '2027-01-04',
             $rule === null, str_contains($rule, 'a-f'), str_contains($rule, '\\da-') => NOBODY,
             preg_match('~^\(?[\w-]+(\|[\w-]+)*\)?$~', $rule) === 1 => explode('|', trim($rule, '()'))[0],
             str_contains($rule, 'A-Z') || str_contains($rule, 'a-z') => 'abcdefgh',

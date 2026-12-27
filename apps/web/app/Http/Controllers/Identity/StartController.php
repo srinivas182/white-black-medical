@@ -11,6 +11,7 @@ use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterVendor;
 use App\Joining\Joining;
 use App\Shop\VendorMember;
+use App\Watch\CellTalk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +20,7 @@ use Inertia\Response;
 /** After sign-in: where do you want to go? Patients go straight to their own page. */
 final class StartController extends Controller
 {
-    public function show(Request $request, RoleBook $roles, Workplaces $workplaces, Joining $joining): Response|RedirectResponse
+    public function show(Request $request, RoleBook $roles, Workplaces $workplaces, Joining $joining, CellTalk $cells): Response|RedirectResponse
     {
         $account = $this->account($request);
         $centres = $workplaces->of($account);
@@ -30,13 +31,15 @@ final class StartController extends Controller
         $ended = $workplaces->ended($account);
         $requests = $joining->of($account);
 
-        if ($centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === []) {
+        $elsewhere = $cells->elsewhere($account);
+
+        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'elsewhere' => $elsewhere]);
     }
 
     public function chooseVendor(Request $request, string $vendor): RedirectResponse

@@ -16,6 +16,8 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Way in without a code (`PLATFORM_LOOK_AROUND`) | On this computer only | **Only on the server for looking around**, see `docs/stores` | **Off, and it does not work there** |
 | Two people for going live (`PLATFORM_LAUNCH_GATE`) | Off | Off | **On by itself.** Never turn it off |
 | Our own addresses (`PLATFORM_HOSTS`) and the load balancer (`TRUSTED_PROXIES`) | Set | Set | **Set. HQ, page Protection, says if not** |
+| Cell (`PLATFORM_CELL`, `PLATFORM_CELL_ROOM`, `PLATFORM_CELL_TEST`) | Test cell: `PLATFORM_CELL_TEST=true` | Own cell | One name per cell. **`PHONE_INDEX_KEY` is the same in all cells** |
+| Watched from outside | No | No | **A service opens `/pulse` each minute and rings a phone** |
 | Who can release | Automatic after green checks | Lead | Two people |
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
 

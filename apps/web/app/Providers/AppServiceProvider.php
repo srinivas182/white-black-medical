@@ -57,6 +57,7 @@ use App\Talks\TalkRules;
 use App\Tenancy\CentreContext;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
+use App\Watch\WatchRules;
 use App\Ways\WayRules;
 use App\Words\Languages;
 use App\Words\WordRules;
@@ -105,6 +106,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));
         $this->app->singleton(LaunchRules::class, fn (): LaunchRules => new LaunchRules(base_path('../../packages/domain/launch.json')));
         $this->app->singleton(ProtectionRules::class, fn (): ProtectionRules => new ProtectionRules(base_path('../../packages/domain/protection.json')));

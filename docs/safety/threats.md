@@ -552,3 +552,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 538 | A vendor says the goods were in time, and they were not | The centre says when they came, not the vendor | Built. **With a code at the door both agree** |
 | 539 | The trial is ticked and was never done | Name, day and words stand there, nobody can delete them | **Partly: we believe people** |
 | 540 | Somebody of HQ writes well about the own company | Not possible with the same phone number | Built, tested |
+| 541 | It is broken at night and nobody knows | A look each minute, first person, second person, all super admins | Built, tested. **Nobody is on call yet** |
+| 542 | The watcher itself stands still | Other cells raise an alarm, and `/pulse` says no to a service outside | Built, tested between three cells. **The service outside is missing** |
+| 543 | The alarm cannot go out, because the workers or the memory are broken | It does not use the queue. When a message fails, the next person is called | Built, tested for workers. **When the memory is down, the timer stands still too: then only the outside sees it** |
+| 544 | Too many alarms, and nobody looks any more | Two bad minutes in a row, what can wait comes in the daytime, once an hour at most after the third call | Built, tested. **The levels are a guess** |
+| 545 | A person is woken again and again and makes mistakes | Nights are counted on the page | **Partly: it stops nobody** |
+| 546 | The numbers of the watch show who opened what | Only how many. No person, no centre, no address of a page | Built, tested |
+| 547 | Somebody pretends to be another cell | Signed with a secret of 64 letters, two minutes, only from the list, the same answer for each reason | Built, tested |
+| 548 | An old message of a cell is sent again and hides that it is silent | The time inside has to be newer than the last one | Built, tested |
+| 549 | A stolen cell asks which phone numbers work with us | It can ask only yes or no, for a number it has already, 600 times a minute | **Partly: with many cells use a lower limit and an alarm** |
+| 550 | Another cell sends our people to a wrong address | The address comes from our own list, never from the answer | Built, tested |
+| 551 | The secret of a cell gets known | Shown once, stored locked, not in the log | Built, tested. **To change it: take the cell off the list and add it again** |
+| 552 | A cell takes too many centres and gets slow for all | Full means full, counted under a lock | Built, tested. **1 000 was never measured on real hosting** |
+| 553 | A patient has two accounts in two cells, and a doctor sees half of the story | No real people in the second cell before there is one list of people | **Open. Written in sprint 13, part 4** |
+| 554 | A broken program reaches all centres | Test cell first, ten questions, the old one comes back, the others keep theirs | Built, tried with three cells on one computer. **Never on real servers** |
+| 555 | The practice script is started on a live server | It uses its own databases, its own small server, and says so on top | **Partly: a person can still do it** |
