@@ -41,6 +41,25 @@ final class TestNotes implements NoteService
         ['advice', 'Drink a lot and rest. Come back at once if you cannot breathe well.', [9, 10]],
     ];
 
+    /** Somebody speaks about a picture. The draft swallows a "no", invents a line, and overhears that a word was taken back. */
+    private const array PICTURE = [
+        ['care', 'There is no break in the bone.'],
+        ['care', 'The space in the joint is as wide as usual.'],
+        ['care', 'There is fluid in the joint, about 5 mm.'],
+        ['care', 'The skin around it is thin.'],
+        ['care', 'Actually, leave that about the skin.'],
+        ['care', 'In conclusion, fluid in the joint after a fall, and nothing is broken.'],
+    ];
+
+    private const array PICTURE_DRAFT = [
+        ['found', 'There is a break in the bone.', [0]],
+        ['found', 'The space in the joint is as wide as usual.', [1]],
+        ['found', 'Fluid in the joint, about 5 mm.', [2]],
+        ['found', 'The skin around it is thin.', [3]],
+        ['found', 'A screw of 12 mm is seen.', []],
+        ['think', 'Fluid in the joint after a fall. Nothing is broken.', [5]],
+    ];
+
     private const array WORDS = [
         'advice' => ['drink', 'rest', 'come back', 'at home', 'avoid'], 'plan' => ['give', 'gave', 'take', 'tablet', 'syrup', 'refer', 'blood test', 'x-ray', 'come again', 'sick note', 'start', 'stop'],
         'think' => ['i think', 'probably', 'looks like', 'most likely', 'rule out'], 'found' => ['chest', 'throat', 'temperature', 'pressure', 'swollen', 'clear', 'pulse', 'looks', 'belly', 'skin'],
@@ -50,16 +69,19 @@ final class TestNotes implements NoteService
     {
         $keys['word'] === 'wrong' && throw new SendFailed('The service does not accept the keys. Check them.');
 
+        $picture = array_keys($prompts) === ['found', 'think'];
+        [$visit, $draft] = $picture ? [self::PICTURE, self::PICTURE_DRAFT] : [self::VISIT, self::DRAFT];
+
         if ($words === null) {
             return new DraftedNote(
-                array_map(fn (array $s): array => ['who' => $s[0], 'text' => $s[1]], self::VISIT),
-                array_values(array_map(fn (array $l): array => ['part' => $l[0], 'text' => $l[1], 'from' => $l[2]], self::DRAFT)),
+                array_map(fn (array $s): array => ['who' => $s[0], 'text' => $s[1]], $visit),
+                array_values(array_map(fn (array $l): array => ['part' => $l[0], 'text' => $l[1], 'from' => $l[2]], $draft)),
             );
         }
 
         $said = array_values(array_filter(array_map(trim(...), preg_split('/(?<=[.!?])\s+|\R+/u', $words) ?: []), fn (string $s): bool => $s !== ''));
 
-        return new DraftedNote(array_map(fn (string $s): array => ['who' => 'care', 'text' => $s], $said), array_map(fn (string $s, int $i): array => ['part' => $this->part($s, $i), 'text' => mb_ucfirst($s), 'from' => [$i]], $said, array_keys($said)));
+        return new DraftedNote(array_map(fn (string $s): array => ['who' => 'care', 'text' => $s], $said), array_map(fn (string $s, int $i): array => ['part' => $picture ? (preg_match('/conclusion|in short|i think/i', $s) === 1 ? 'think' : 'found') : $this->part($s, $i), 'text' => mb_ucfirst($s), 'from' => [$i]], $said, array_keys($said)));
     }
 
     public function test(array $keys): void

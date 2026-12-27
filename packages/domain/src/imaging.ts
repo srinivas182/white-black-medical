@@ -50,3 +50,39 @@ export function imagingHead(b: Pick<ImageBoard, 'stopped' | 'waiting' | 'planned
     if (left > 0) return { title: `${left} still to do${b.day === b.today ? ' today' : ''}`, note: b.waiting.length === 0 ? 'Everybody has a time.' : `${b.waiting.length} more ${b.waiting.length === 1 ? 'needs' : 'need'} a time.` };
     return b.waiting.length > 0 ? { title: `${b.waiting.length} ${b.waiting.length === 1 ? 'needs' : 'need'} a time`, note: 'Tap Give a time.' } : { title: 'Nothing is waiting', note: 'New orders come up here by themselves.' };
 }
+
+/** One picture that waits for a report. */
+export interface ReadRow { id: string; number: number; patientId: string; patient: string; age: number; exam: string; kind: ImageKind; side: string; why: string; urgent: boolean; at: string; /** Since it was made. */ minutes: number; late: boolean }
+export interface ReadPage {
+    rows: (ReadRow & { files: number; older: number; /** "me", or the name of who reads it now. */ reader: string | null })[]; /** Cannot wait, and nobody has confirmed it. */ unheard: (ReadRow & { holder: string; since: number })[];
+    last: { id: string; patient: string; exam: string; at: string; version: number; seen: boolean }[]; numbers: { waiting: number; urgent: number; late: number; oldest: number | null; /** Minutes from the picture to the report, the middle one of 30 days. */ middle: number | null };
+    weeks: { labels: string[]; reports: number[]; hours: number[] }; kinds: { name: string; value: number }[]; /** Made before the list was there. */ left: number; lateHours: number; lateUrgentHours: number; bringDays: number; viewer: { practice: boolean } | null;
+}
+/** A signed report that a doctor still has to read. */
+export interface FreshReport extends ReadRow { conclusion: string; found: string; version: number; by: string; /** Minutes since it was signed. */ since: number; /** Cannot wait, and nobody has confirmed it. */ call: boolean; holder: string; mine: boolean; hands: { name: string; why: string; at: string }[] }
+export interface ReportWords { seen: string; conclusion: string; limits: string }
+export interface ReportVersion extends ReportWords { compared: { id: string; words: string }[]; version: number; urgent: boolean; readOn: string; drafted: boolean; why: string | null; by: string; title: string; registration: string; at: string }
+export type PictureReport = ReportVersion & { old: ReportVersion[] };
+export interface OlderPicture { id: string; words: string; /** The same part of the body. */ same: boolean; files: string[]; conclusion: string | null }
+export type ReadOn = keyof typeof book.report.readOn;
+export const readOn = book.report.readOn as Record<ReadOn, { title: string; words: string }>;
+/** Where a report can be read. "Live" is only for an ultrasound. */
+export const readPlaces = (kind: ImageKind): [ReadOn, string][] => (Object.keys(readOn) as ReadOn[]).filter((k) => k !== 'live' || kind === 'sono').map((k) => [k, readOn[k].title]);
+
+/** 45 minutes, 5 hours, 3 days: rounded down, because nobody has waited longer than it says. */
+export function waitWords(minutes: number): string {
+    const [n, word] = minutes < 90 ? [minutes, 'minute'] : minutes < 48 * 60 ? [Math.floor(minutes / 60), 'hour'] : [Math.floor(minutes / 1440), 'day'];
+    return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+export const agoWords = (minutes: number): string => (minutes < 1 ? 'just now' : `${waitWords(minutes)} ago`);
+export function readHead(p: Pick<ReadPage, 'rows' | 'unheard' | 'numbers'>): { title: string; note: string } {
+    if (p.unheard.length > 0) return { title: p.unheard.length === 1 ? '1 finding is not confirmed' : `${p.unheard.length} findings are not confirmed`, note: 'It goes from doctor to doctor by itself. A call is faster.' };
+    if (p.numbers.urgent > 0) return { title: `${p.numbers.urgent} urgent ${p.numbers.urgent === 1 ? 'picture waits' : 'pictures wait'}`, note: 'Read them first.' };
+    return p.rows.length > 0 ? { title: `${p.rows.length} ${p.rows.length === 1 ? 'picture waits' : 'pictures wait'}`, note: 'The one that waits longest is on top.' } : { title: 'Everything is read', note: 'New pictures come up here by themselves.' };
+}
+
+/** What a patient reads about a picture. */
+export interface MyPicture {
+    link: string; id: string; who: string; centre: string; phone: string | null; title: string; side: string; day: string; again: boolean; fresh: boolean; head: 'well' | 'small' | 'talk' | null; next: 'none' | 'plan' | 'again' | 'come' | 'call' | null; nextOn: string | null; advice: string;
+    lang: 'en' | 'zu' | 'xh' | 'af' | 'st' | 'nso' | 'tn' | 'ts' | 'ss' | 've' | 'nr'; by: string; /** The words of the radiologist, when the doctor lets the patient read them. */ report: { seen: string; conclusion: string; by: string; title: string } | null;
+}

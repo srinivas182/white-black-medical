@@ -143,7 +143,7 @@ final readonly class PlainReport
         ];
     }
 
-    private static function phone(): ?string
+    public static function phone(): ?string
     {
         $phone = BookingSettings::current()->phone;
 

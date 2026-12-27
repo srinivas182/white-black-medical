@@ -26,6 +26,7 @@ use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowReport;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
+use App\Imaging\ReadReport;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
 use App\Lab\LabBook;
@@ -118,7 +119,7 @@ final readonly class CentreHome
             // Samples that need somebody. Null: not here.
             'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + ($me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null,
             // People who wait for a doctor, and urgent pictures without a time. Null: not here.
-            'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() : 0) : null,
+            'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() + app(ReadReport::class)->waiting($centre, $me) : 0) : null,
             // Things to do for patients. Null: not here.
             'follow' => $me->may(Ability::FollowUp) && app(FollowDesk::class)->on($centre) ? app(FollowReport::class)->waiting($centre, $me) : null,
             // Codes that wait for this person, and claims to finish. Null: not here.

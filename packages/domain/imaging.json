@@ -16,6 +16,15 @@
   "middleOf": 10,
   "keepYears": 5,
   "mostFiles": 12,
+  "report": {
+    "heldMinutes": 90, "lateHours": 24, "lateUrgentHours": 1, "weeks": 8, "bringDays": 30, "mostCompared": 5,
+    "readOn": {
+      "viewer": { "title": "In a licensed viewer", "words": "read in a licensed viewer" },
+      "station": { "title": "At the screen of the archive or the machine", "words": "read at the screen of the archive or the machine" },
+      "film": { "title": "On film", "words": "read on film" },
+      "live": { "title": "Live, while the ultrasound was made", "words": "read live, during the ultrasound" }
+    }
+  },
   "kinds": {
     "xray": { "title": "X-ray", "radiation": true, "magnet": false, "dose": ["dap"], "main": "dap" },
     "ct": { "title": "CT scan", "radiation": true, "magnet": false, "dose": ["ctdi", "dlp"], "main": "dlp" },

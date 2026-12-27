@@ -144,7 +144,7 @@ final readonly class ImageReport
         $lines = [['Date', 'Surname and name', 'Birth date', 'Gender', 'Why', 'Picture', 'Side', 'Asked by', 'Machine', 'Exposures with repeats', 'Repeats', 'Why again', 'DAP mGy·cm²', 'CTDIvol mGy', 'DLP mGy·cm', 'Gland dose mGy', 'Beam minutes', 'Held by', 'Made by', 'What it showed']];
 
         foreach ($this->registered(Country::of($centre->country), $month) as $r) {
-            $lines[] = [$r['at'], $r['patient'], $r['born'], $r['sex'], $r['reason'], $r['exam'], $r['side'], $r['asked'], $r['machine'], (string) $r['exposures'], (string) $r['repeats'], $r['why'], ...array_map(fn (string $d): string => isset($r['dose'][$d]) ? (string) $r['dose'][$d] : '', ['dap', 'ctdi', 'dlp', 'agd', 'minutes']), $r['holder'], $r['by'], ''];
+            $lines[] = [$r['at'], $r['patient'], $r['born'], $r['sex'], $r['reason'], $r['exam'], $r['side'], $r['asked'], $r['machine'], (string) $r['exposures'], (string) $r['repeats'], $r['why'], ...array_map(fn (string $d): string => isset($r['dose'][$d]) ? (string) $r['dose'][$d] : '', ['dap', 'ctdi', 'dlp', 'agd', 'minutes']), $r['holder'], $r['by'], $r['showed']];
         }
 
         return $lines;
@@ -162,9 +162,11 @@ final readonly class ImageReport
         $kinds = array_keys(array_filter($this->rules->kinds, fn (array $k): bool => $k['radiation']));
         $orders = ImageOrder::query()->with(['patient', 'machine'])->where('state', 'done')->whereIn('kind', $kinds)->where('done_at', '>=', $from->copy()->utc())->where('done_at', '<', $from->copy()->addMonth()->utc())->orderBy('done_at')->limit(self::MOST)->get();
         $names = StaffMember::query()->pluck('name', 'id');
+        // The code of practice wants a short word about what the picture showed.
+        $showed = PictureReport::query()->whereKey($orders->pluck('report_id')->filter()->all())->get()->mapWithKeys(fn (PictureReport $r): array => [$r->id => str($r->body['conclusion'])->squish()->limit(160)->toString()]);
 
         return array_values($orders->map(fn (ImageOrder $o): array => [
-            'id' => $o->id, 'at' => $o->done_at === null ? '' : $this->time($o->done_at, $country), 'patient' => "{$o->patient->last_name}, {$o->patient->first_name}", 'born' => $o->patient->birth_date, 'sex' => $o->patient->sex, 'reason' => $o->about['reason'], 'exam' => $o->about['exam'], 'side' => $o->side,
+            'showed' => (string) $showed->get((string) $o->report_id), 'id' => $o->id, 'at' => $o->done_at === null ? '' : $this->time($o->done_at, $country), 'patient' => "{$o->patient->last_name}, {$o->patient->first_name}", 'born' => $o->patient->birth_date, 'sex' => $o->patient->sex, 'reason' => $o->about['reason'], 'exam' => $o->about['exam'], 'side' => $o->side,
             'asked' => $o->about['from'] !== '' ? "{$o->about['from']}, {$o->about['fromNumber']}" : (string) ($names[$o->ordered_by] ?? ''), 'machine' => $o->machine->name ?? '', 'exposures' => $o->exposures ?? 0, 'repeats' => $o->repeats ?? 0, 'why' => $this->rules->repeats[(string) $o->repeat_why] ?? '',
             'dose' => $o->dose ?? [], 'holder' => $o->done_words['holder'] ?? '', 'by' => (string) ($names[$o->done_by] ?? ''),
         ])->all());

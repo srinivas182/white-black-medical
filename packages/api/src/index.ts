@@ -12,6 +12,7 @@ import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFil
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
+import type { MyPicture } from '@bwm/domain/imaging';
 import type { MyResultPage, MyResults } from '@bwm/domain/plain';
 import type { FollowPage } from '@bwm/domain/follow';
 import type { HelpPage } from '@bwm/domain/help';
@@ -301,6 +302,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Results in plain words. Opening one is what the doctor sees as "opened". */
         myResults: () => call<{ mine: MyResults }>('GET', '/me/results'),
         myResult: (link: string, id: string) => call<{ page: MyResultPage }>('GET', `/me/results/${link}/${id}`),
+        myPicture: (link: string, id: string) => call<{ page: { picture: MyPicture } }>('GET', `/me/pictures/${link}/${id}`),
         askResult: (link: string, id: string, words: string, key: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/ask`, { words, key }),
         clearResult: (link: string, id: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/clear`, {}),
         /** Where the voice of the doctor is, with the key of this phone. A player loads it itself, so nothing is written to the phone by us. */
@@ -416,6 +418,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Ordered from the note. "doubts": there was the same one a short time ago, send it again with sure. */
         orderTests: (centre: string, patient: string, said: { key: string; tests: string[]; reason: string; urgent: boolean; by: string | null; who: string; sure: boolean; talked: boolean }) => call<Ordered>('POST', `/centres/${centre}/tests/patients/${patient}`, said),
         orderPicture: (centre: string, patient: string, said: { key: string; exam: string; side: string | null; reason: string; urgent: boolean; sure: boolean }) => call<Ordered>('POST', `/centres/${centre}/imaging/patients/${patient}`, said),
+        readReport: (centre: string, order: string, version: number, words: string) => call<{ seen: boolean }>('POST', `/centres/${centre}/imaging/orders/${order}/seen`, { version, words }),
         readResult: (centre: string, work: string, version: number, words: string) => call<{ seen: boolean }>('POST', `/centres/${centre}/tests/results/${work}/seen`, { seen: version, words }),
         followUps: (centre: string) => call<{ page: FollowPage }>('GET', `/centres/${centre}/follow-ups`),
         remember: (centre: string, patient: string, said: { title: string; who: string; due: string; key: string }) => call<{ follow: { id: string } }>('POST', `/centres/${centre}/follow-ups/patients/${patient}`, said),

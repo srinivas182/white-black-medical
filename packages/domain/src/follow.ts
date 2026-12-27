@@ -1,5 +1,5 @@
 import data from '../follow.json' with { type: 'json' };
-import type { ImageExam, ImageState } from './imaging';
+import type { FreshReport, ImageExam, ImageState } from './imaging';
 import type { LabPlace, LabTest, SampleState } from './lab';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -13,7 +13,7 @@ export interface Hand { name: string; why: string; at: string }
 export interface UrgentRow { id: string; patientId: string; patient: string; test: string; /** Since it is out. */ minutes: number; holder: string; mine: boolean; hands: Hand[] }
 export interface OpenTest { id: string; patientId: string; patient: string; tests: string[]; days: number; state: SampleState; ordered: string }
 export interface FollowPage {
-    today: string; people: Person[]; rows: FollowRow[]; /** Given to others by this person. */ given: FollowRow[]; urgent: UrgentRow[]; tests: OpenTest[]; numbers: { late: number; today: number; later: number; tests: number };
+    today: string; people: Person[]; rows: FollowRow[]; /** Given to others by this person. */ given: FollowRow[]; urgent: UrgentRow[]; /** Reports about pictures that this person has not read. */ reports?: FreshReport[]; tests: OpenTest[]; numbers: { late: number; today: number; later: number; tests: number };
     weeks: { labels: string[]; inTime: number[]; late: number[] }; /** Who can be asked about urgent results, in this order. Null: not for this person. */ duty: (Person & { on: boolean; away: boolean })[] | null; minutes: number;
 }
 /** What can be ordered from the note, and what waits. */

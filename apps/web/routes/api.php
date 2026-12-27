@@ -38,6 +38,7 @@ use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
+use App\Http\Controllers\Centre\ReadingController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\RoundsController;
 use App\Http\Controllers\Centre\ScriptsController;
@@ -99,6 +100,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/people', [MeController::class, 'add']);
             Route::put('/me/people/{person}', [MeController::class, 'correct'])->whereUuid('person');
             Route::get('/me/care', [HomeCareController::class, 'careInApp']);
+            Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment');
             Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [ResultsController::class, 'index']);
                 Route::get('/{link}/{work}', [ResultsController::class, 'show']);
@@ -240,6 +242,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 }
             });
             Route::post('/imaging/patients/{patient}', [ImagingController::class, 'order'])->whereUuid('patient');
+            Route::post('/imaging/orders/{image}/seen', [ReadingController::class, 'seen'])->whereUuid('image');
             Route::whereUuid(['patient', 'sample', 'work'])->prefix('/tests')->group(function (): void {
                 Route::post('/patients/{patient}', [LabController::class, 'order']);
                 Route::post('/results/{work}/seen', [BenchController::class, 'seen']);

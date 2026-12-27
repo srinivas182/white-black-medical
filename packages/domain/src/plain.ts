@@ -1,4 +1,5 @@
 import data from '../plain.json' with { type: 'json' };
+import type { MyPicture } from './imaging.ts';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
 export type HeadKey = keyof typeof data.heads;
@@ -16,7 +17,7 @@ export interface PlainRow {
     /** Null: shown before the centre had plain words. */ head: HeadKey | null; next: NextKey | null; nextOn: string | null; fresh: boolean; /** A question of the patient waits. */ asked: boolean; /** Answered, and not seen yet. */ answered: boolean;
 }
 export interface PlainResult extends PlainRow { advice: string; by: string; lang: TalkLang; /** Seconds of the own voice of the doctor. */ voice: number | null; about: string; values: PlainValue[]; lines: PlainLine[]; clear: boolean; mayAsk: boolean }
-export interface MyResults { rows: PlainRow[]; emergency: { title: string; number: string }[]; answerHours: number }
+export interface MyResults { rows: PlainRow[]; /** What a doctor has shown about X-rays and scans. */ pictures?: MyPicture[]; emergency: { title: string; number: string }[]; answerHours: number }
 export interface MyResultPage { result: PlainResult; emergency: { title: string; number: string }[]; answerHours: number }
 
 /** For the page of one result, on the side of the doctor. */

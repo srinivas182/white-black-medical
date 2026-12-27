@@ -1,3 +1,4 @@
+import { agoWords, examWords, type FreshReport } from '@bwm/domain/imaging';
 import { piles, whenWords, type FollowPage, type OpenTest, type UrgentRow } from '@bwm/domain/follow';
 import { sampleArea, sampleSays } from '@bwm/domain/lab';
 import { router } from '@inertiajs/react';
@@ -20,6 +21,12 @@ const Open = ({ t }: { t: OpenTest }) => { const s = { state: t.state, late: fal
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><div className="min-w-0"><b className="font-head text-lg break-words">{t.patient}</b> <Pill area={sampleArea(s)}>{sampleSays(s)}</Pill><p className="text-mute break-words">{t.tests.join(', ')}, ordered {day(t.ordered)}, {t.days} {t.days === 1 ? 'day' : 'days'} ago</p></div><Button quiet className={small} aria-label={`Open ${t.tests.join(', ')} of ${t.patient}`} onClick={() => router.visit(`/centre/tests/samples/${t.id}`)}>Open</Button></li>
 ); };
 
+const Report = ({ r }: { r: FreshReport }) => (
+    <li className={`rounded-2xl p-3.5 ${r.call ? 'border-2 border-bad bg-[#fff5f6]' : 'border-[1.5px] border-line'}`}><b className="font-head text-lg break-words">{r.patient}</b><p className="break-words">{examWords(r)}. Signed by {r.by}, {agoWords(r.since)}</p><p className="mt-1.5 font-semibold break-words">{r.conclusion}</p>
+        {r.call && <p className="mt-1.5">{r.mine ? <b>It stands with you now.</b> : r.holder ? <>With <b>{r.holder}</b></> : 'With nobody yet'}</p>}
+        <Button className={`mt-2.5 ${small}`} quiet={!r.call} aria-label={`Read the report about ${r.patient}, ${examWords(r)}`} onClick={() => router.visit(`/centre/imaging/orders/${r.id}`)}>{r.call ? 'Read it now' : 'Read it'}</Button></li>
+);
+
 /** Who is asked about a result that cannot wait, in this order, after the person who ordered it. */
 function Duty({ people, minutes }: { people: NonNullable<FollowPage['duty']>; minutes: number }) {
     const [on, setOn] = useState(people.filter((p) => p.on).map((p) => p.id));
@@ -39,13 +46,15 @@ function Duty({ people, minutes }: { people: NonNullable<FollowPage['duty']>; mi
 /** Everything that this person has to do for patients. */
 export default function FollowUps({ page: p, ...frame }: CentreFrame & { page: FollowPage }) {
     const n = p.numbers;
-    const now = p.urgent.filter((u) => u.mine).length;
+    const reports = p.reports ?? [];
+    const now = p.urgent.filter((u) => u.mine).length + reports.filter((r) => r.call && r.mine).length;
     const series = [{ name: 'In time', values: p.weeks.inTime }, { name: 'Late', values: p.weeks.late }];
     return (
         <CentreShell at="follow" title="Follow-up" frame={frame}>
-            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{now ? `${now} ${now === 1 ? 'result needs' : 'results need'} you now` : n.late + n.today ? `${n.late + n.today} to do today` : 'Nothing waits today'}</h2><p className="mt-1 text-lg">{n.late > 0 ? `${n.late} ${n.late === 1 ? 'thing is' : 'things are'} late. ` : ''}New ones come from your notes, your orders and the results that you show to patients.</p></section>
+            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{now ? `${now} ${now === 1 ? 'result needs' : 'results need'} you now` : n.late + n.today ? `${n.late + n.today} to do today` : reports.length ? `${reports.length} ${reports.length === 1 ? 'report' : 'reports'} to read` : 'Nothing waits today'}</h2><p className="mt-1 text-lg">{n.late > 0 ? `${n.late} ${n.late === 1 ? 'thing is' : 'things are'} late. ` : ''}New ones come from your notes, your orders and the results that you show to patients.</p></section>
             <Tiles tiles={[{ area: 'support', icon: Clock, value: String(n.late), label: 'Late' }, { area: 'day', icon: Siren, value: String(n.today), label: 'Today' }, { area: 'centres', icon: CalendarDays, value: String(n.later), label: 'Later' }, { area: 'setup', icon: FlaskConical, value: String(n.tests), label: 'No result yet' }]} />
             {p.urgent.length > 0 && <Card area="support" title="Cannot wait" note="A result always stands with one person, by name" className="mt-4"><ul className="grid gap-2.5 lg:grid-cols-2">{p.urgent.map((r) => <Urgent key={r.id} r={r} />)}</ul></Card>}
+            {reports.length > 0 && <Card area={reports.some((r) => r.call) ? 'store' : 'control'} title="Reports about pictures" note="Signed by the radiologist, and not read yet" className="mt-4"><ul className="grid gap-2.5 lg:grid-cols-2">{reports.map((r) => <Report key={r.id} r={r} />)}</ul></Card>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
                 <div className="grid min-w-0 gap-4">{piles(p.rows, p.today).map((x) => <Card key={x.when} area={x.when === 'late' ? 'support' : x.when === 'today' ? 'day' : 'centres'} title={whenWords[x.when]}><ul className="grid gap-2.5">{x.rows.map((r) => <FollowItem key={r.id} r={r} people={p.people} today={p.today} />)}</ul></Card>)}
                     {p.rows.length === 0 && <Card title="Your list is empty"><p>In a note, tap “Do not forget”. A test that you want to repeat comes here by itself.</p></Card>}

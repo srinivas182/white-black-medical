@@ -13,6 +13,7 @@ use App\Country\Country;
 use App\Files\SafePicture;
 use App\Patients\Patient;
 use App\Refusal;
+use App\Updates\Updates;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
@@ -26,7 +27,7 @@ final readonly class ImageBook
 {
     public const string UPDATE = 'imaging';
 
-    public function __construct(private ImageRules $rules, private ImageSetup $setup, private ActivityLog $log, private StringEncrypter $safe) {}
+    public function __construct(private ImageRules $rules, private ImageSetup $setup, private ActivityLog $log, private StringEncrypter $safe, private Updates $updates) {}
 
     /**
      * @param  array{exam: string, side: string, reason: string, urgent: bool, from: string, fromNumber: string, sure: bool, key: string}  $said
@@ -194,6 +195,7 @@ final readonly class ImageBook
             }
 
             $now->update([
+                'reading' => $this->updates->has(ImageReading::UPDATE, Centre::query()->whereKey($now->centre_id)->firstOrFail()) ? 'wait' : null,
                 'state' => 'done', 'done_by' => $me->id, 'done_at' => now(), 'exposures' => $kind['radiation'] ? $said['exposures'] : null, 'repeats' => $said['repeats'], 'repeat_why' => $said['repeats'] > 0 ? $said['why'] : null, 'dose' => $dose === [] ? null : $dose,
                 'done_words' => ['held' => $kind['radiation'] ? $said['held'] : 'nobody', 'holder' => $said['held'] === 'nobody' ? '' : $said['holder'], 'note' => $said['note']],
             ]);

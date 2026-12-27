@@ -669,3 +669,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 639 | A thousand questions at once at half past six in the morning | One after the other for each centre, 500 at most | Built. **Not measured with many centres** |
 | 640 | A person with the keys of a centre reads memberships | Keys are locked with the key of the centre, and never shown again | Built, as with all services |
 | 641 | A refused claim is lost | It opens again by itself, with the reason and 60 days | Built, tested |
+| 642 | Somebody finds an illness on our small picture, or misses one | Each picture says that it is not for a diagnosis. No tool to measure. The report says where it was read | Built. **People can still do it** |
+| 643 | A finding that cannot wait lies on a list | One doctor by name, the next one after 15 minutes, red for the radiologist until somebody confirms | Built, tested. **No real message has gone out** |
+| 644 | The order was typed by the desk, so the finding goes to a receptionist | Only people who may act on it are asked | Built, tested |
+| 645 | The radiologist confirms the own finding | Only who looks after the patient can, or a call with a name | Built, tested |
+| 646 | Left and right are mixed up | The words are compared with the order, and above with below | Built, tested. **Only in English** |
+| 647 | An older picture is forgotten | It stands beside the new one, and signing without it asks once more | Built, tested |
+| 648 | A signed report is changed quietly | The database allows no change. A mistake is a new version with a reason | Built, tested |
+| 649 | The doctor acts on a report that was corrected | It is unread again, the doctor gets a message, and while it is looked at the page says so | Built, tested |
+| 650 | A patient reads something bad alone on a phone | Nothing is shown without a doctor. When it is serious, the doctor has to have told it | Built, tested |
+| 651 | The patient keeps old words after a correction | They go away with the new version | Built, tested |
+| 652 | A draft of the computer loses a "no" | Marked, each line is ticked by a person, and the report says that there was a draft | Built, tested with invented mistakes |
+| 653 | Half a report is read by others | Only the reader sees it. Whoever takes the picture over starts empty | Built, tested |
+| 654 | A name goes to the maker of a viewer | It gets the number of the order only | Built, tested. **A real viewer has names in its own archive** |
+| 655 | The test viewer opens on the live system | It exists only on a test system | Built, tested |
+| 656 | Pictures from before the switch are never read | The page counts those of 30 days, one tap brings them on the list | Built, tested. **Older ones are not counted** |
+| 657 | Turning the switch off loses an urgent finding | It goes on from doctor to doctor, and can be confirmed | Built, tested |
+| 658 | A picture that loads swallows the answer to a tap | Pictures and sounds do not write into the session | Repaired, tested |

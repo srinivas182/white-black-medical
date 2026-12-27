@@ -21,6 +21,7 @@ use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestPush;
 use App\Connections\Services\TestService;
 use App\Connections\Services\TestSignatures;
+use App\Connections\Services\TestViewer;
 use App\Connections\Services\WhatsAppCloud;
 use App\Refusal;
 
@@ -130,6 +131,12 @@ final class Catalogue
     public function notes(string $key): NoteService
     {
         return $key === 'test' && $this->demo ? new TestNotes : throw new Refusal('This service cannot be connected.');
+    }
+
+    /** No real viewer is chosen: it has to be licensed, and the owner makes the contract. */
+    public function viewers(string $key): ViewerService
+    {
+        return $key === 'test' && $this->demo ? new TestViewer : throw new Refusal('This service cannot be connected.');
     }
 
     /** No real switch is chosen: the owner needs a contract first. The test switch is closed on the live system. */

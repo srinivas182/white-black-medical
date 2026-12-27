@@ -10,6 +10,7 @@ use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Country\Country;
 use App\Identity\Account;
+use App\Imaging\PictureLetters;
 use App\Lab\LabWork;
 use App\Patients\Patient;
 use App\Refusal;
@@ -17,9 +18,9 @@ use App\Refusal;
 /** Results in the account of a patient. Nothing of a child from 12 years on in the account of a parent. */
 final readonly class MyResults
 {
-    public function __construct(private LinkedFiles $files, private PlainRules $rules, private PlainDesk $desk, private PlainReport $report) {}
+    public function __construct(private LinkedFiles $files, private PlainRules $rules, private PlainDesk $desk, private PlainReport $report, private PictureLetters $pictures) {}
 
-    /** @return array{rows: list<array<string, mixed>>, emergency: list<array{title: string, number: string}>, answerHours: int} */
+    /** @return array{rows: list<array<string, mixed>>, pictures: list<array<string, mixed>>, emergency: list<array{title: string, number: string}>, answerHours: int} */
     public function page(Account $account): array
     {
         $rows = [];
@@ -32,15 +33,46 @@ final readonly class MyResults
             }) ?? []));
         }
 
-        return ['rows' => $rows, ...$this->around()];
+        return ['rows' => $rows, 'pictures' => $this->pictures($account), ...$this->around()];
+    }
+
+    /** @return list<array<string, mixed>> What a doctor has shown about X-rays and scans */
+    private function pictures(Account $account): array
+    {
+        $rows = [];
+
+        foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
+            $link->seesAll() && array_push($rows, ...($this->files->inside($link, function (Centre $centre) use ($link): array {
+                $patient = Patient::query()->find($link->patient_id);
+
+                return $patient === null ? [] : $this->pictures->rows($link->id, $link->person->first_name, $patient, $centre);
+            }) ?? []));
+        }
+
+        return $rows;
+    }
+
+    /** @return array<string, mixed> */
+    public function picture(Account $account, string $linkId, string $order): array
+    {
+        $link = CareLink::mine($account, $linkId);
+        abort_unless($link->seesAll(), 404);
+        $row = $this->files->inside($link, function (Centre $centre) use ($link, $order): ?array {
+            $row = $this->pictures->rows($link->id, $link->person->first_name, Patient::query()->findOrFail($link->patient_id), $centre, $order)[0] ?? null;
+            $row === null || $row['again'] || $this->pictures->opened($order);
+
+            return $row;
+        });
+
+        return ['picture' => $row ?? abort(404), 'emergency' => $this->around()['emergency']];
     }
 
     /** @return ?int How many are new, or have a new answer. Null: this person has no results */
     public function news(Account $account): ?int
     {
-        $rows = $this->page($account)['rows'];
+        ['rows' => $rows, 'pictures' => $pictures] = $this->page($account);
 
-        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => ($r['fresh'] || $r['answered']) && ! $r['again']));
+        return $rows === [] && $pictures === [] ? null : count(array_filter($pictures, fn (array $r): bool => $r['fresh'] && ! $r['again'])) + count(array_filter($rows, fn (array $r): bool => ($r['fresh'] || $r['answered']) && ! $r['again']));
     }
 
     /** @return list<array<string, mixed>> For "all my data". Loading a file is not reading a result, so the doctor does not see it as opened */

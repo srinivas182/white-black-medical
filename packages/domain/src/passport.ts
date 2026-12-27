@@ -18,7 +18,7 @@ export interface Entry {
     /** The parts of a note that this person may read. */ parts?: { key: NotePart | string; title: string; text: string }[];
     /** Only for the care team of the centre. */ note?: { mine: boolean; closed: boolean; /** Private, and not from this person. */ locked: boolean; /** The patient may read all of it. */ open: boolean; late: string | null; signed: string; older: { id: string; at: string; why: string | null; parts: { key: NotePart; title: string; text: string }[] }[]; check?: NoteCheck | null };
     /** A computer wrote the first draft of this note, and the writer checked it. */ helped?: boolean;
-    points?: VitalSet['points']; /** Of a test in the own laboratory, for the care team. */ result?: EntryResult;
+    points?: VitalSet['points']; /** Of a test in the own laboratory, for the care team. */ result?: EntryResult; /** Of a picture, when a radiologist has signed the report. */ report?: { call: boolean; seen: boolean; again: boolean; by: string };
 }
 export interface OwnMedicine { id: string; name: string; how: string; since: string; from: string; ended: string | null }
 export interface OwnAllergy { id: string; name: string; what: string }

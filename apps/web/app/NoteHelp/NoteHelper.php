@@ -11,6 +11,8 @@ use App\Connections\Catalogue;
 use App\Connections\Connections;
 use App\Connections\DraftedNote;
 use App\Connections\SendFailed;
+use App\Imaging\ImageOrder;
+use App\Imaging\PictureReport;
 use App\Notes\Note;
 use App\Patients\Patient;
 use App\Refusal;
@@ -26,6 +28,9 @@ final readonly class NoteHelper
 {
     public const string UPDATE = 'ai-notes';
 
+    /** A report has two parts, and nothing to think of: the computer must not lead the eye. */
+    public const array PICTURE = ['found' => [], 'think' => []];
+
     public function __construct(private HelpRules $rules, private DraftCheck $check, private Connections $connections, private Catalogue $catalogue, private Updates $updates, private CentreContext $context, private StringEncrypter $lock, private ActivityLog $log) {}
 
     public function on(Centre $centre): bool
@@ -39,7 +44,7 @@ final readonly class NoteHelper
         return $this->connections->proven('notes')?->service;
     }
 
-    public function start(Patient $patient, string $way, ?string $sound, ?string $words, int $seconds, string $yesBy, ?string $template, string $key, StaffMember $by): NoteHelp
+    public function start(Patient $patient, string $way, ?string $sound, ?string $words, int $seconds, string $yesBy, ?string $template, string $key, StaffMember $by, ?ImageOrder $image = null): NoteHelp
     {
         $known = NoteHelp::query()->where(['key' => $key, 'asked_by' => $by->id])->first();
 
@@ -50,10 +55,10 @@ final readonly class NoteHelper
         $patient->unchecked && throw new Refusal('First check who this is.');
         $service = $this->service() ?? throw new Refusal('No service is connected now. Please type the note.');
         // One at a time for one patient. An older try is thrown away.
-        NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id])->whereIn('state', ['waits', 'ready'])->get()->each(fn (NoteHelp $old) => $this->wipe($old, 'thrown'));
-        $help = NoteHelp::create(['patient_id' => $patient->id, 'asked_by' => $by->id, 'way' => $way, 'template' => $template, 'version' => $this->rules->rules['version'], 'yes_by' => $yesBy, 'state' => 'waits', 'service' => $service, 'seconds' => $seconds, 'words' => $words === null ? null : Unnamed::text($words, $patient), 'key' => $key]);
+        NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id, 'image_id' => $image?->id])->whereIn('state', ['waits', 'ready'])->get()->each(fn (NoteHelp $old) => $this->wipe($old, 'thrown'));
+        $help = NoteHelp::create(['image_id' => $image?->id, 'patient_id' => $patient->id, 'asked_by' => $by->id, 'way' => $way, 'template' => $template, 'version' => $this->rules->rules['version'], 'yes_by' => $yesBy, 'state' => 'waits', 'service' => $service, 'seconds' => $seconds, 'words' => $words === null ? null : Unnamed::text($words, $patient), 'key' => $key]);
         $sound === null || $this->disk()->put($help->path(), $this->lock->encryptString($sound)) || throw new RuntimeException('The sound could not be stored.');
-        $this->log->centre($by, 'note.help', ['person' => $patient->name(), 'yes' => $yesBy === 'carer' ? 'the carer' : 'the patient'], patientId: $patient->id);
+        $image !== null ? $this->log->centre($by, 'imaging.spoke', ['person' => $patient->name()], patientId: $patient->id) : $this->log->centre($by, 'note.help', ['person' => $patient->name(), 'yes' => $yesBy === 'carer' ? 'the carer' : 'the patient'], patientId: $patient->id);
         MakeDraft::dispatch($help->centre_id, $help->id);
 
         return $help;
@@ -74,7 +79,7 @@ final readonly class NoteHelper
 
             $sound = $help->way === 'typed' ? null : $this->lock->decryptString((string) $this->disk()->get($help->path()));
 
-            return [$connection->service, $connection->keys, $sound, $help->words, $this->rules->templates[$help->template ?? '']['prompts'] ?? []];
+            return [$connection->service, $connection->keys, $sound, $help->words, $help->image_id !== null ? self::PICTURE : ($this->rules->templates[$help->template ?? '']['prompts'] ?? [])];
         });
 
         if ($asked === null) {
@@ -122,9 +127,9 @@ final readonly class NoteHelper
         return NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $me->id])->findOrFail($id);
     }
 
-    public function open(Patient $patient, StaffMember $me): ?NoteHelp
+    public function open(Patient $patient, StaffMember $me, ?string $image = null): ?NoteHelp
     {
-        return NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $me->id])->whereIn('state', ['waits', 'ready', 'failed'])->where('created_at', '>', now()->subHours($this->rules->rules['keepHours']))->latest()->first();
+        return NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $me->id, 'image_id' => $image])->whereIn('state', ['waits', 'ready', 'failed'])->where('created_at', '>', now()->subHours($this->rules->rules['keepHours']))->latest()->first();
     }
 
     /**
@@ -156,15 +161,24 @@ final readonly class NoteHelper
     /** The note is signed. Only now we know how good the draft was. */
     public function signed(string $id, Note $note, Patient $patient, StaffMember $by): void
     {
-        $help = NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id, 'state' => 'ready'])->find($id);
+        $help = NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id, 'state' => 'ready', 'image_id' => null])->find($id);
         $help === null || $help->update(['changed' => $help->taken === null ? null : WordChange::percent(implode(' ', $help->taken), implode(' ', array_intersect_key($note->body, $help->taken))), 'note_id' => $note->id]);
         $help === null || $this->wipe($help, 'used');
     }
 
-    /** Was a draft of the computer put into this note? */
-    public function wasTaken(?string $id, Patient $patient, StaffMember $by): bool
+    /** The report about a picture is signed. */
+    public function reported(string $id, ImageOrder $image, PictureReport $report, StaffMember $by): void
     {
-        return $id !== null && NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id, 'state' => 'ready'])->whereNotNull('taken')->whereKey($id)->exists();
+        $help = NoteHelp::query()->where(['image_id' => $image->id, 'asked_by' => $by->id, 'state' => 'ready'])->find($id);
+        $words = ['found' => $report->body['seen'], 'think' => $report->body['conclusion']];
+        $help === null || $help->update(['changed' => $help->taken === null ? null : WordChange::percent(implode(' ', $help->taken), implode(' ', array_intersect_key($words, $help->taken)))]);
+        $help === null || $this->wipe($help, 'used');
+    }
+
+    /** Was a draft of the computer put into this note? */
+    public function wasTaken(?string $id, Patient $patient, StaffMember $by, ?string $image = null): bool
+    {
+        return $id !== null && NoteHelp::query()->where(['patient_id' => $patient->id, 'asked_by' => $by->id, 'state' => 'ready', 'image_id' => $image])->whereNotNull('taken')->whereKey($id)->exists();
     }
 
     /** Words that nobody signed do not stay. Runs inside the centre. */

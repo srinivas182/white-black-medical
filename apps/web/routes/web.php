@@ -45,6 +45,7 @@ use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\QualityController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
+use App\Http\Controllers\Centre\ReadingController;
 use App\Http\Controllers\Centre\ReportsController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\RoundsController;
@@ -281,6 +282,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment')->name('me.picture');
         Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [ResultsController::class, 'index'])->name('me.results');
             Route::get('/{link}/{work}', [ResultsController::class, 'show'])->name('me.result');
@@ -586,7 +588,7 @@ Route::middleware('auth')->group(function (): void {
                     Route::post("/samples/{sample}/{$path}", [LabController::class, $what]);
                 }
             });
-            Route::whereUuid(['patient', 'image', 'file'])->prefix('/imaging')->group(function (): void {
+            Route::whereUuid(['patient', 'image', 'file', 'draft'])->prefix('/imaging')->group(function (): void {
                 Route::get('/', [ImagingController::class, 'index'])->name('imaging');
                 Route::get('/setup', [ImagingController::class, 'setup'])->name('imaging.setup');
                 Route::post('/setup/machines', [ImagingController::class, 'machine']);
@@ -602,6 +604,20 @@ Route::middleware('auth')->group(function (): void {
                     Route::post("/orders/{image}/{$path}", [ImagingController::class, $what]);
                 }
 
+                Route::get('/reading', [ReadingController::class, 'index'])->name('imaging.reading');
+                Route::post('/reading/bring', [ReadingController::class, 'bring']);
+                Route::get('/orders/{image}/read', [ReadingController::class, 'show'])->name('imaging.read');
+                Route::get('/orders/{image}/viewer', [ReadingController::class, 'viewer']);
+                Route::get('/orders/{image}/practice', [ReadingController::class, 'practice'])->name('imaging.practice');
+
+                foreach (['take' => 'take', 'leave' => 'leave', 'keep' => 'keep', 'report' => 'sign', 'seen' => 'seen', 'phoned' => 'phoned', 'elsewhere' => 'elsewhere', 'back' => 'back', 'letter' => 'letter', 'hide' => 'hide'] as $path => $what) {
+                    Route::post("/orders/{image}/{$path}", [ReadingController::class, $what]);
+                }
+
+                Route::post('/orders/{image}/note-help', [ReadingController::class, 'speak'])->middleware('throttle:note-help');
+                Route::get('/orders/{image}/note-help/{draft}', [ReadingController::class, 'draft']);
+                Route::post('/orders/{image}/note-help/{draft}/take', [ReadingController::class, 'useDraft']);
+                Route::delete('/orders/{image}/note-help/{draft}', [ReadingController::class, 'throwDraft']);
                 Route::post('/orders/{image}/files', [ImagingController::class, 'upload'])->middleware('throttle:60,1');
                 Route::get('/orders/{image}/files/{file}', [ImagingController::class, 'picture']);
                 Route::get('/orders/{image}/files/{file}/whole', [ImagingController::class, 'whole']);

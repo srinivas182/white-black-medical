@@ -30,6 +30,14 @@ final class ResultsController extends Controller
         return $request->is('api/*') ? $this->json(['page' => $page]) : Inertia::render('me/Result', ['page' => $page]);
     }
 
+    /** What the doctor says about an X-ray or a scan. */
+    public function picture(Request $request, MyResults $mine): Response|JsonResponse
+    {
+        $page = $mine->picture($this->account($request), $this->named($request, 'link'), $this->named($request, 'image'));
+
+        return $request->is('api/*') ? $this->json(['page' => $page]) : Inertia::render('me/Picture', ['page' => $page]);
+    }
+
     public function ask(Request $request, MyResults $mine): RedirectResponse|JsonResponse
     {
         $said = $request->validate(['words' => ['required', 'string', 'min:2', 'max:500'], 'key' => ['required', 'uuid']], ['words.*' => 'Write your question, at most 500 letters.']);
