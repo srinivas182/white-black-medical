@@ -1733,3 +1733,26 @@ test('patient app: another computer system reads only after a yes', async ({ pag
     await page.getByRole('button', { name: 'Stop it now' }).first().click();
     await expect(page.getByText('It is stopped')).toBeVisible();
 });
+
+test('patient app: a paper about work is read first, and then the employer may see it', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [owner, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App work ${owner.slice(4)}`, `--letters=${patient}`, '--employers=']);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('4');
+    await page.getByLabel('Year').fill('1991');
+    await press(page, 'Open');
+    await page.getByRole('tab', { name: 'Passport' }).click();
+    await press(page, 'Share with a doctor');
+    await press(page, 'Papers for work');
+    await expect(page.getByText('1 paper waits for you')).toBeVisible();
+    await expect(page.getByText('No work at night')).toBeVisible();
+    await shot(page, 'patient-work');
+    await press(page, 'Yes, my employer may see it');
+    await expect(page.getByText('Your employer can see it now')).toBeVisible();
+    await press(page, 'Stop it now');
+    await expect(page.getByText('It is stopped')).toBeVisible();
+    await expect(page.getByText('You stopped it')).toBeVisible();
+});

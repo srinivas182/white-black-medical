@@ -1,0 +1,16 @@
+{
+  "about": "Employers that a centre lets in. The words stand in src/employers.ts. No medical limit and no form of anybody else stands in this file.",
+  "mostMonths": 12,
+  "soonDays": 30,
+  "workersMost": 500,
+  "listMost": 200,
+  "checksMost": 10,
+  "minutes": [10, 15, 20, 30, 45, 60],
+  "payDays": [7, 14, 30],
+  "aheadDays": 180,
+  "waitDays": 30,
+  "paperMonths": 36,
+  "youngest": 15,
+  "invitationDays": 7,
+  "kinds": ["fit", "limits", "unfit"]
+}

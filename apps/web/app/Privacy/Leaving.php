@@ -7,6 +7,8 @@ namespace App\Privacy;
 use App\Centres\StaffMember;
 use App\Centres\Team;
 use App\Delivery\CrewMember;
+use App\Employers\EmployerDesk;
+use App\Employers\EmployerPerson;
 use App\HomeCare\HomeCare;
 use App\Identity\Account;
 use App\Identity\FrontDoor;
@@ -75,6 +77,10 @@ final readonly class Leaving
 
             foreach ($this->centres($now) as $id) {
                 $this->context->run($id, fn () => app(Team::class)->leave($now));
+            }
+
+            foreach (DB::table('employer_doors')->where('account_id', $now->id)->get() as $door) {
+                $this->context->run($door->for_centre_id, fn () => EmployerPerson::query()->where('account_id', $now->id)->get()->each(app(EmployerDesk::class)->end(...)));
             }
 
             $this->sharing->stopAll($now);

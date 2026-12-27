@@ -11,6 +11,7 @@ import { Button, Card, IconBox } from '@/kit/ui';
 interface Props extends CentreFrame {
     money: {
         title: string; received: number; costs: number; shares: number | null; left: number | null; kinds: { name: string; value: number }[]; toPay: number; toPayCount: number; late: number; asks: number; lines: number;
+        /** Invoices to employers. Null: not here. */ employers?: { billed: number; vat: number; open: number } | null;
         doctors: { asked: number; sent: number; toPay: number } | null; before: { month: string; title: string; closed: boolean }; lastFile: string | null; months: { labels: string[]; received: number[]; costs: number[] };
     };
 }
@@ -51,6 +52,7 @@ export default function Finance({ money: m, ...frame }: Props) {
                 </Card>
                 <Card title="Where the money goes" note={`Costs, ${m.title}`}>{m.kinds.length ? <BarList rows={m.kinds} format={money} /> : <p>No costs yet in this month.</p>}</Card>
             </div>
+            {m.employers && <p className="mt-4 rounded-3xl bg-[#e8ecff] p-4"><b>Employers:</b> {money(m.employers.billed)} invoiced this month, with {money(m.employers.vat)} VAT. {money(m.employers.open)} still to be paid. <b>This does not stand in the sums here.</b> Tell your accountant. <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="/centre/employers">Look at them</a></p>}
             <ChartCard className="mt-4" title="Received and costs" note="Last 6 months, without the shares of doctors" first="Month" labels={m.months.labels} series={series} format={rand}><LineChart label="Received and costs per month" labels={m.months.labels} series={series} format={rand} /></ChartCard>
             <p className="mt-5 text-mute">We only calculate and compare. We never pay anybody, and we are not connected to your bank. Your accountant checks tax and VAT.</p>
         </FinanceShell>

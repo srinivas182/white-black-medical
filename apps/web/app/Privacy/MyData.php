@@ -6,6 +6,7 @@ namespace App\Privacy;
 
 use App\Booking\PatientDesk;
 use App\Centres\Workplaces;
+use App\Employers\MyWork;
 use App\Exchange\ExchangeReport;
 use App\HomeCare\HomeCare;
 use App\Identity\Account;
@@ -56,6 +57,7 @@ final readonly class MyData
             'requests' => $this->joining->of($account),
             'visits' => $this->visits->export($account),
             'passport' => $people->map(fn (Person $p): array => $this->passportOf($p, $names[$p->id]))->all(),
+            'workPapers' => array_map(fn (array $r): array => array_diff_key($r, ['id' => 0, 'link' => 0, 'workerId' => 0]), app(MyWork::class)->page($account)['rows']),
             'systems' => array_map(fn (array $r): array => array_diff_key($r, ['id' => 0, 'link' => 0]), app(ExchangeReport::class)->mine($account)['rows']),
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
             'treatment' => array_diff_key(app(MyTreatment::class)->page($account), ['today' => 0, 'lateDays' => 0, 'emergency' => 0]),

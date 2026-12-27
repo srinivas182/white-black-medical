@@ -88,6 +88,12 @@ enum Ability
     case SetUpImages;
     /** The register that an inspector of radiation asks for. */
     case SeeImageRegister;
+    /** Lets employers in and ends it, with prices. */
+    case KeepEmployers;
+    /** Decides if somebody is fit for work, and signs. */
+    case SignFitness;
+    /** Invoices to employers. */
+    case BillEmployers;
     case SeeScripts;
     /** Writes and signs prescriptions. Nurses with a permit and dentists come later: the law gives each own limits. */
     case Prescribe;
@@ -210,6 +216,9 @@ enum Ability
             self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
             self::SignResults => ['pathologist'],
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
+            self::KeepEmployers => ['centre-owner', 'practice-manager'],
+            self::SignFitness => ['doctor-and-solo-gp'],
+            self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],
             self::KeepLab => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', 'laboratory-quality-lead', 'pathologist'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::OrderImages => self::ASK_IMAGES,

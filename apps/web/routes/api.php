@@ -59,6 +59,7 @@ use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
+use App\Http\Controllers\Patient\WorkPapersController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
@@ -182,6 +183,11 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
             Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+            Route::whereUuid(['link', 'fitness'])->prefix('/me/work')->middleware('throttle:treatment')->group(function (): void {
+                Route::get('/', [WorkPapersController::class, 'index']);
+                Route::post('/{link}/{fitness}/yes', [WorkPapersController::class, 'yes']);
+                Route::post('/{link}/{fitness}/stop', [WorkPapersController::class, 'stop']);
+            });
             Route::whereUuid(['link', 'system'])->prefix('/me/systems')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [SystemsController::class, 'index']);
                 Route::post('/{link}/{system}/yes', [SystemsController::class, 'yes']);

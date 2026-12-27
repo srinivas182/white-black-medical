@@ -9,6 +9,8 @@ use App\Bills\Payment;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Employers\EmployerDesk;
+use App\Employers\EmployerReport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -35,6 +37,7 @@ final readonly class FinanceReport
         $parts = -(int) BankMatch::query()->where('kind', 'cost')->whereNull('undone_at')->whereIn('target_id', $this->counted()->whereNull('paid_on')->select('id'))->sum('cents');
 
         return [
+            'employers' => app(EmployerDesk::class)->on($centre) && app(EmployerReport::class)->isUsed() ? app(EmployerReport::class)->finance($now) : null,
             'title' => Months::title($now), 'received' => $sheet['received'], 'costs' => $sheet['costs'], 'shares' => $sees ? $sheet['shares'] : null, 'left' => $sees ? $sheet['left'] : null, 'kinds' => array_slice($sheet['kinds'], 0, 6),
             'toPay' => (int) ($open->cents ?? 0) - $parts, 'toPayCount' => (int) ($open->n ?? 0), 'late' => (int) ($open->late ?? 0), 'asks' => $this->asks(), 'lines' => $this->lines(),
             'doctors' => $sees ? $this->doctors() : null, 'before' => ['month' => $before, 'title' => Months::title($before), 'closed' => $this->months->isClosed($before)], 'lastFile' => BankFile::query()->max('to_on'),

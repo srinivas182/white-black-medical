@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Building2, ChevronRight, Clock, DoorOpen, ExternalLink, LogOut, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
+import { BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, LogOut, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
 import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
 import { Button, IconBox } from '@/kit/ui';
@@ -19,7 +19,7 @@ function Place({ icon, area, title, text, go }: { icon: LucideIcon; area: Area; 
 
 interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; asked: string }
 
-export default function Places({ centres, hqRole, ended, requests, vendors, elsewhere }: { elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
+export default function Places({ centres, hqRole, ended, requests, vendors, employers, elsewhere }: { employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
     return (
         <Door icon={DoorOpen} title="Where to?" text="One phone number, all your places.">
             {ended.map((name) => <p key={name} className="mb-3 flex items-start gap-3 rounded-3xl bg-[#fff1cf] p-4"><Clock size={24} aria-hidden className="mt-0.5 shrink-0" /><span><b className="font-head text-lg">Your invitation to {name} has ended</b><span className="block">It worked for 7 days. Ask them to invite you again.</span></span></p>)}
@@ -33,6 +33,7 @@ export default function Places({ centres, hqRole, ended, requests, vendors, else
             <ul className="grid gap-3">
                 {centres.map((c) => <Place key={c.id} icon={Building2} area="centres" title={c.name} text={c.package} go={() => router.post(`/start/centres/${c.id}`)} />)}
                 {vendors.map((v) => <Place key={v.id} icon={Store} area="store" title={v.name} text={{ new: 'Your shop, we are checking it', active: 'Your shop', paused: 'Your shop, closed for now', refused: 'Your shop, please correct something' }[v.stage]} go={() => router.post(`/start/vendors/${v.id}`)} />)}
+                {employers.map((e) => <Place key={e.id} icon={BriefcaseBusiness} area="day" title={e.name} text={`Your company, at ${e.centre}`} go={() => router.post(`/start/employers/${e.id}`)} />)}
                 {elsewhere.map((e) => <Place key={e.address} icon={ExternalLink} area="day" title={e.title} text="You also work here. It has its own address, so sign in again" go={() => { window.location.href = `${e.address}/sign-in`; }} />)}
                 {hqRole && <Place icon={ShieldCheck} area="control" title="HQ" text={hqRole} go={() => router.visit('/hq')} />}
                 <Place icon={Smile} area="support" title="My own care" text="You and your family" go={() => router.visit('/me')} />
