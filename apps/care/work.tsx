@@ -1,12 +1,14 @@
 import { ApiError, type CentreHome, type Message, type Place } from '@bwm/api';
 import { Button, Choice, Door, Field, T, useLoad, useSession } from '@bwm/mobile';
 import { MyAccount } from '@bwm/mobile/account';
-import { Building2, DoorOpen, MapPinned, ShieldCheck } from '@bwm/mobile/icons';
+import { Building2, DoorOpen, MapPinned, ShieldCheck, Siren } from '@bwm/mobile/icons';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import config from './app.json';
 import { RoundList, useRound } from './round';
 import { readBox } from './round-box';
+import { TripScreen, useTrips } from './trip';
+import { readTrips } from './trip-box';
 
 interface Work { place: Place; home: CentreHome; leave: () => void; /** The shift is over: ask for the second step again. */ askAgain: () => void }
 const WorkContext = createContext<Work | null>(null);
@@ -60,6 +62,12 @@ function WithoutInternet({ onBack }: { onBack: () => void }) {
     return <Door icon={MapPinned} title="Home visits" text="From this phone. The rest of the app needs internet." message={round.told}><RoundList round={round} /><Button quiet label="Back" onPress={onBack} /></Door>;
 }
 
+/** The same for a crew. Nobody waits for internet in an emergency. */
+function TripWithoutInternet({ onBack }: { onBack: () => void }) {
+    const trips = useTrips(null);
+    return <Door icon={Siren} title="Emergency trip" text="From this phone. The rest of the app needs internet." message={trips.told}><TripScreen trips={trips} /><Button quiet label="Back" onPress={onBack} /></Door>;
+}
+
 /** Choose a centre, pass the second step, and work. */
 export function WorkGate({ children }: { children: ReactNode }) {
     const { api, signOut } = useSession();
@@ -76,13 +84,15 @@ export function WorkGate({ children }: { children: ReactNode }) {
             if (e.needsSecondStep) setAsking(true); else { setPlace(null); setMessage(e.shown); }
         }
     };
-    const [alone, setAlone] = useState(false);
+    const [alone, setAlone] = useState<'round' | 'trip' | null>(null);
     const [kept, setKept] = useState(false);
+    const [crew, setCrew] = useState(false);
     // Only when the server cannot be reached: a server that says no is no reason to open an old list.
-    useEffect(() => { if (loading?.title === 'No connection' || message?.title === 'No connection') void readBox().then((b) => setKept(b.pack !== null || b.waiting.length > 0)); else setKept(false); }, [loading, message]);
+    useEffect(() => { if (loading?.title === 'No connection' || message?.title === 'No connection') { void readBox().then((b) => setKept(b.pack !== null || b.waiting.length > 0)); void readTrips().then((b) => setCrew(b.me !== null)); } else { setKept(false); setCrew(false); } }, [loading, message]);
     const leave = () => { setPlace(null); setHome(null); setAsking(false); void again(); };
 
-    if (alone) return <WithoutInternet onBack={() => { setAlone(false); void again(); }} />;
+    if (alone === 'round') return <WithoutInternet onBack={() => { setAlone(null); void again(); }} />;
+    if (alone === 'trip') return <TripWithoutInternet onBack={() => { setAlone(null); void again(); }} />;
     if (asking && place) return <SecondStep onDone={() => void enter(place)} />;
     if (place && home) return <WorkContext value={{ place, home, leave, askAgain: () => { setHome(null); setAsking(true); } }}>{children}</WorkContext>;
 
@@ -91,8 +101,9 @@ export function WorkGate({ children }: { children: ReactNode }) {
         <Door icon={DoorOpen} title={none ? 'No workplace yet' : 'Where do you work today?'} text={none ? 'Ask the owner or practice manager to invite this phone number. Patients use the patient app.' : 'Choose the centre. Your role decides what you see.'} message={message ?? loading}>
             {data?.ended.map((name) => <View key={name} style={{ backgroundColor: '#fff1cf', borderRadius: 24, padding: 15 }}><T look="head">Your invitation to {name} has ended</T><T>It worked for 7 days. Ask them to invite you again.</T></View>)}
             {data?.places.map((p) => <Choice key={p.id} title={p.name} note={p.package} icon={Building2} area="centres" onPress={() => void enter(p)} />)}
-            {kept && <Button icon={MapPinned} label="My home visits, without internet" onPress={() => setAlone(true)} />}
-            {(none || loading) && <Button quiet={kept} label="Look again" onPress={() => void again()} busy={busy} />}
+            {kept && <Button icon={MapPinned} label="My home visits, without internet" onPress={() => setAlone('round')} />}
+            {crew && <Button icon={Siren} area="store" label="Emergency trip, without internet" onPress={() => setAlone('trip')} />}
+            {(none || loading) && <Button quiet={kept || crew} label="Look again" onPress={() => void again()} busy={busy} />}
             {none && <MyAccount app="care" version={config.expo.version} say={setMessage} />}
             <Button quiet label="Sign out" onPress={() => void signOut()} />
         </Door>

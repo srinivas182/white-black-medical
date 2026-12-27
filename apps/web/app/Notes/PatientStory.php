@@ -20,6 +20,7 @@ use App\Patients\Patient;
 use App\Queue\Place;
 use App\Scripts\ScriptReport;
 use App\Talks\TalkReport;
+use App\Trips\TripReport;
 use Illuminate\Support\Carbon;
 
 /**
@@ -66,6 +67,6 @@ final readonly class PatientStory
         $visits = Visit::query()->with(['person', 'service'])->whereIn('patient_id', $files)->whereIn('state', [VisitState::Done, VisitState::Missed])->orderByDesc('starts_at')->limit(self::MOST)->get()->toBase()
             ->map(fn (Visit $v): array => $this->lines->entry($v->id, 'visit', $this->lines->here($v->starts_at, $centre), $v->state === VisitState::Missed ? "{$v->service->name}, not there" : $v->service->name, by: $v->person->name, centre: $name));
 
-        return [...array_values($visits->all()), ...$this->lines->care($files, $centre, $name, self::MOST, signs: true), ...$this->scripts->entries($files, $centre, $name), ...app(TalkReport::class)->entries($files, $centre, $name), ...$this->orders->entries($files, $centre, $name, self::MOST, $me), ...$this->notes->forTeam($patient, $centre, $name, $me)];
+        return [...array_values($visits->all()), ...$this->lines->care($files, $centre, $name, self::MOST, signs: true), ...$this->scripts->entries($files, $centre, $name), ...app(TalkReport::class)->entries($files, $centre, $name), ...app(TripReport::class)->entries($files, $centre, $name), ...$this->orders->entries($files, $centre, $name, self::MOST, $me), ...$this->notes->forTeam($patient, $centre, $name, $me)];
     }
 }

@@ -7,11 +7,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { forgetNotices, useNoticeTaps } from '@bwm/mobile/account';
 import { useEffect } from 'react';
 import { forgetList } from '../round-box';
+import { forgetTrips } from '../trip-box';
 import { useWork, WorkGate } from '../work';
 
 /** One app for all 40 roles. Each sprint adds the menus of its roles here; the server checks every request. */
 const menu = (can: { patients: boolean; bills: boolean; diary: boolean; queue?: boolean }): MenuItem[] => [
-    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/samples', '/take', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts', '/account', '/round'], label: 'My day', icon: Sun, area: 'centres' },
+    { path: '/', also: [...(can.queue ? ['/prices'] : []), '/income', '/shelf', '/pull', '/machines', '/samples', '/take', '/trip', '/programmes', '/store', '/product', '/basket', '/buy', '/orders', '/order', '/safety', '/report', '/notice', '/online', '/room', '/scripts', '/account', '/round'], label: 'My day', icon: Sun, area: 'centres' },
     ...(can.queue ? [{ path: '/queue', also: ['/walk-in'], label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
     ...(can.diary ? [{ path: '/diary', also: ['/visit', '/book', '/steps', '/on-the-way'], label: 'Diary', icon: CalendarDays, area: 'control' } as const] : []),
     ...(can.patients ? [{ path: '/patients', also: ['/patient', '/register', '/care', '/passport', '/story', '/script', '/talks', '/talk', '/ask'], label: 'Patients', icon: HeartPulse, area: 'store' } as const] : []),
@@ -29,7 +30,7 @@ function Inside() {
 
 function Gate() {
     const { state } = useSession();
-    useEffect(() => { if (state === 'out') { void forgetNotices(); void forgetList(); } }, [state]);
+    useEffect(() => { if (state === 'out') { void forgetNotices(); void forgetList(); void forgetTrips(); } }, [state]);
     if (state === 'opening') return null;
     return state === 'out' ? <SignIn welcome="For care teams" /> : <WorkGate><Inside /></WorkGate>;
 }

@@ -39,6 +39,7 @@
     "./watch": "./src/watch.ts",
     "./imaging": "./src/imaging.ts",
     "./plain": "./src/plain.ts",
+    "./trips": "./src/trips.ts",
     "./patient-money": "./src/patient-money.ts",
     "./follow": "./src/follow.ts",
     "./claims": "./src/claims.ts",

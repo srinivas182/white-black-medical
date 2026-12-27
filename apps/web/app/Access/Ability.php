@@ -42,6 +42,8 @@ enum Ability
     case CareForBirths;
     /** Goes to homes, and sees the own list. */
     case GoRound;
+    /** Writes emergency trips, and takes patients over from a crew. */
+    case RideAlong;
     /** Sends somebody to a home, and answers what comes back. */
     case PlanRounds;
     /** Asks for tests of the laboratory. */
@@ -196,6 +198,7 @@ enum Ability
             self::Counsel => ['counsellor-psychologist-or-social-worker'],
             self::CareForBirths => ['midwife', 'nurse', 'doctor-and-solo-gp', 'clinical-associate'],
             self::PlanRounds => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
+            self::RideAlong => ['paramedic', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
             self::GoRound => ['community-health-worker', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
             self::OrderTests => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
             self::TakeSamples => self::SAMPLES,

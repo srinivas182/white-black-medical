@@ -3,7 +3,7 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, FileText, ListChecks, Pencil, Plus, TestTubes, Users } from '@bwm/mobile/icons';
+import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -41,6 +41,7 @@ export default function Home() {
                         </Pressable>
                     ))}
                     {people.length > 0 && <Button quiet icon={CalendarHeart} label={t`What comes next`} onPress={() => router.navigate('/next')} />}
+                    {data.cards != null && people.length > 0 && <Button quiet icon={Siren} label={data.cards > 0 ? t`Emergency card` : t`Make an emergency card`} onPress={() => router.navigate('/emergency')} />}
                     {data.money === 0 && <Button quiet icon={ReceiptText} label={t`My bills`} onPress={() => router.navigate('/money')} />}
                     {data.results === 0 && <Button quiet icon={TestTubes} label={t`My results`} onPress={() => router.navigate('/results')} />}
                     {people.length > 0 && <Button quiet icon={ListChecks} label={t`My treatment`} onPress={() => router.navigate('/treatment')} />}

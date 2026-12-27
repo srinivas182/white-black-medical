@@ -47,6 +47,12 @@ final class ScriptCode
 
     public static function picture(string $code): string
     {
-        return (new Writer(new ImageRenderer(new RendererStyle(260, 1), new SvgImageBackEnd)))->writeString(route('rx.scan', $code));
+        return self::draw(route('rx.scan', $code));
+    }
+
+    /** The same picture for any words. */
+    public static function draw(string $words): string
+    {
+        return (new Writer(new ImageRenderer(new RendererStyle(260, 1), new SvgImageBackEnd)))->writeString($words);
     }
 }
