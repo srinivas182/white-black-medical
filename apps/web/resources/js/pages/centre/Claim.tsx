@@ -1,10 +1,12 @@
 import { addCode, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, stops, whoWords, type ClaimFile, type Code, type ProblemKey } from '@bwm/domain/claims';
+import { changeWords, type ChangeKey, type RefusalKey } from '@bwm/domain/code-hints';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { AnswerCard } from '@/kit/answers';
 import { ask } from '@/kit/ask';
+import { CodeHelp } from '@/kit/codeHelp';
 import { when } from '@/kit/lab';
 import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
@@ -16,12 +18,13 @@ const box = '!size-6 !min-h-0 shrink-0';
 
 /** The person who treated chooses the codes. The program offers what was typed or used before, and never decides. */
 function Codes({ c }: { c: ClaimFile }) {
-    const form = useForm<{ codes: Code[] }>({ codes: c.codes });
+    const form = useForm<{ codes: Code[]; refused: Record<string, RefusalKey>; why: ChangeKey | '' }>({ codes: c.codes, refused: {}, why: '' });
     const [typed, setTyped] = useState('');
     const [found, setFound] = useState<Code[]>([]);
     const [searched, setSearched] = useState('');
     const codes = form.data.codes;
     const put = (next: Code[]) => { form.setData('codes', next); form.clearErrors(); };
+    const take = (some: Code[]) => put(some.reduce(addCode, codes));
     const add = (x: Code) => { put(addCode(codes, x)); setTyped(''); setFound([]); };
     useEffect(() => {
         const q = typed.trim();
@@ -37,7 +40,8 @@ function Codes({ c }: { c: ClaimFile }) {
         <Card area="day" title="Which illness was it?" note="The first code is what you treated. You decide, nobody else">
             {c.question && <p role="alert" className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Claims asks:</b> {c.question}</p>}
             {c.note && <p className="mb-3 rounded-2xl bg-k-tint p-3.5 break-words"><b>Your note of that day:</b> {c.note}</p>}
-            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.put(`/centre/claims/${c.id}/codes`, { preserveScroll: true }); }}>
+            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ codes: d.codes, refused: d.refused, why: d.why || null } as never)); form.put(`/centre/claims/${c.id}/codes`, { preserveScroll: true }); }}>
+                {c.hints && <CodeHelp claim={c.id} codes={codes} refused={form.data.refused} onTake={take} onRefuse={(code, why) => form.setData('refused', { ...form.data.refused, [code]: why })} />}
                 {codes.length > 0 && <ol className="grid gap-2" aria-label="Codes of this claim">{codes.map((x, i) => <li key={x.code} className={`flex items-center justify-between gap-2 rounded-2xl border-2 p-2.5 pl-3.5 ${i === 0 ? 'border-k bg-k-tint' : 'border-line'}`}><span className="min-w-0 break-words"><b className="font-head text-lg">{x.code}</b> {x.words}{i === 0 && <span className="block text-mute">Treated illness</span>}</span><span className="flex shrink-0 gap-1.5">{i > 0 && <Button quiet icon={ArrowUp} className={small} aria-label={`${x.code} first`} onClick={() => put(firstCode(codes, x.code))}>{''}</Button>}<Button quiet icon={X} className={small} aria-label={`Take ${x.code} out`} onClick={() => put(codes.filter((y) => y.code !== x.code))}>{''}</Button></span></li>)}</ol>}
                 <div><Field label="Find a code" unit={c.hasList ? 'words or the start of the code' : 'type the code'} htmlFor="find-code"><input id="find-code" type="search" maxLength={60} autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (found[0]) add(found[0]); else if (!c.hasList && goodCode(free)) add({ code: free, words: '' }); } }} /></Field>
                     {found.length > 0 && <ul aria-label="Found" className="mt-2 grid max-h-80 gap-1.5 overflow-y-auto" tabIndex={0}>{found.map((x) => <li key={x.code}><button type="button" className="min-h-12 w-full rounded-2xl border-[1.5px] border-line bg-white px-3.5 py-2 text-left break-words hover:bg-k-tint" onClick={() => add(x)}><b>{x.code}</b> {x.words}</button></li>)}</ul>}
@@ -45,6 +49,7 @@ function Codes({ c }: { c: ClaimFile }) {
                     {!c.hasList && goodCode(free) && <Button quiet icon={Search} className={`mt-2 ${small}`} onClick={() => add({ code: free, words: '' })}>Take {free}</Button>}</div>
                 {offer('For this patient before', c.before)}
                 {offer('You use most', c.often)}
+                {c.learns && c.codes.length > 0 && !same && <Chips label="Why do you change it?" options={Object.entries(changeWords) as [ChangeKey, string][]} value={form.data.why} onPick={(why) => form.setData('why', why)} />}
                 {wrong(errors.codes ?? Object.entries(errors).find(([k]) => k.startsWith('codes'))?.[1])}
                 <Button type="submit" icon={CircleCheckBig} className="min-h-14 sm:justify-self-start" disabled={form.processing || same}>{same ? 'Confirmed' : 'I confirm these codes'}</Button>
             </form>
@@ -131,6 +136,7 @@ function CloseForm({ c, onDone }: { c: ClaimFile; onDone: () => void }) {
 
 export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: ClaimFile }) {
     const [more, setMore] = useState<'' | 'extra' | 'ask' | 'back' | 'theirs' | 'close'>('');
+    const [code, setCode] = useState(false);
     const says = claimSays(c);
     const open = c.state === 'open';
     const linked = c.given?.way === 'Through the link';
@@ -166,7 +172,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                     {c.may.work && c.state !== 'gone' && c.state !== 'going' && <Card title="More">
                         {(more === '' || more === 'extra') && <div className="flex flex-wrap gap-2">{open && c.person && <Button quiet className={small} onClick={() => setMore('ask')}>Ask about the codes</Button>}{open && more !== 'extra' && !c.needs.auth && !c.needs.referral && !c.auth && !c.referral && <Button quiet className={small} onClick={() => setMore('extra')}>Add a yes or a referral</Button>}{!open && <Button quiet className={small} onClick={() => setMore('back')}>Open it again</Button>}{c.state === 'given' && <Button quiet className={small} onClick={() => setMore('theirs')}>The medical aid sent it back</Button>}{(open || c.state === 'ready') && <Button quiet className={small} onClick={() => setMore('close')}>No claim</Button>}</div>}
                         {more === 'ask' && <WordsForm path={`/centre/claims/${c.id}/ask`} name="words" label="What do you want to know?" button="Ask" onDone={() => setMore('')} />}
-                        {(more === 'back' || more === 'theirs') && <WordsForm path={`/centre/claims/${c.id}/back`} name="words" more={{ theirs: more === 'theirs' }} label={more === 'theirs' ? 'What do they say?' : 'Why?'} button="Open it again" onDone={() => setMore('')} />}
+                        {(more === 'back' || more === 'theirs') && <WordsForm path={`/centre/claims/${c.id}/back`} name="words" more={{ theirs: more === 'theirs', code: more === 'theirs' && code }} extra={more === 'theirs' && c.learns ? <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={box} checked={code} onChange={(e) => setCode(e.target.checked)} /><span>It is about the code of the illness</span></label> : undefined} label={more === 'theirs' ? 'What do they say?' : 'Why?'} button="Open it again" onDone={() => setMore('')} />}
                         {more === 'close' && <CloseForm c={c} onDone={() => setMore('')} />}
                     </Card>}
                     <Card title="What happened" note="Nobody can change these lines"><ul className="grid gap-2">{c.history.map((l) => <li key={l.id} className="border-b border-line pb-2 break-words last:border-0">{l.words}<span className="block text-mute">{when(l.at)}, {l.by}</span></li>)}</ul></Card>

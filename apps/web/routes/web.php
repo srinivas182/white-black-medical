@@ -589,7 +589,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{system}/key', [ExchangeController::class, 'key'])->middleware('throttle:20,1');
                 Route::post('/{system}/stop', [ExchangeController::class, 'stop']);
             });
-            Route::whereUuid(['claim', 'patient', 'service', 'codes'])->prefix('/claims')->group(function (): void {
+            Route::whereUuid(['claim', 'patient', 'service', 'codes', 'example'])->prefix('/claims')->group(function (): void {
                 Route::get('/', [ClaimsController::class, 'index'])->name('claims');
                 Route::get('/codes', [ClaimsController::class, 'codes'])->middleware('throttle:240,1');
                 Route::post('/older', [ClaimsController::class, 'bringIn']);
@@ -598,6 +598,10 @@ Route::middleware('auth')->group(function (): void {
                 Route::put('/setup/services/{service}', [ClaimsController::class, 'service']);
                 Route::post('/setup/lists', [ClaimsController::class, 'load'])->middleware('throttle:20,1');
                 Route::post('/setup/lists/{codes}', [ClaimsController::class, 'use']);
+                Route::get('/learning', [ClaimsController::class, 'learning'])->name('claims.learning');
+                Route::post('/learning/examples', [ClaimsController::class, 'teach']);
+                Route::post('/learning/examples/{example}/stop', [ClaimsController::class, 'stopExample']);
+                Route::get('/{claim}/hints', [ClaimsController::class, 'hints'])->middleware('throttle:120,1');
                 Route::get('/answers', [AnswersController::class, 'index'])->name('claims.answers');
                 Route::post('/answers/look', [AnswersController::class, 'look'])->middleware('throttle:20,1');
                 Route::post('/send', [AnswersController::class, 'send'])->middleware('throttle:20,1');

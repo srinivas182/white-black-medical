@@ -154,6 +154,8 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'fit.signed': { icon: Building2, area: 'centres', say: (d) => `signed paper ${d.number} about work, for ${d.person}` },
     'fit.yes': { icon: Building2, area: 'money', say: (d) => `wrote down that ${d.person} said yes to paper ${d.number}` },
     'fit.stop': { icon: Building2, area: 'support', say: (d) => `wrote down that ${d.person} stopped paper ${d.number}` },
+    'code.example': { icon: GraduationCap, area: 'centres', say: () => 'signed an example for codes' },
+    'code.example_off': { icon: GraduationCap, area: 'support', say: () => 'took an example for codes out' },
     'exchange.open': { icon: Waypoints, area: 'setup', say: (d) => `let ${d.name} read here` },
     'exchange.key': { icon: Waypoints, area: 'setup', say: (d) => `made a new key for ${d.name}` },
     'exchange.stop': { icon: Waypoints, area: 'support', say: (d) => `stopped ${d.name}` },

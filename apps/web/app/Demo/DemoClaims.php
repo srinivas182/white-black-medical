@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
 /** Claims in every state. The codes are invented: no list of codes stands in this program, and none of these exists. */
 final readonly class DemoClaims
 {
-    private const string CODES = "Code;Description;Valid_ICD10_ClinicalUse;Valid_ICD10_Primary\nQX1;Demo: cough;N;N\nQX1.0;Demo: cough, dry;Y;Y\nQX1.1;Demo: cough, with fever;Y;Y\nQX2.0;Demo: high blood pressure;Y;Y\nQX2.1;Demo: high blood pressure, in pregnancy;Y;Y\nQX3.0;Demo: sugar illness;Y;Y\nQX3.1;Demo: sugar illness, seen in the eyes;Y;N\nQX4.0;Demo: headache;Y;Y\nQX5.0;Demo: ear pain, left;Y;Y\nQX5.1;Demo: ear pain, right;Y;Y\nSX1.0;Demo: broken wrist;Y;Y\nWX1.0;Demo: fall from a ladder;Y;N\n";
+    private const string CODES = "Code;Description;Valid_ICD10_ClinicalUse;Valid_ICD10_Primary;Gender\nQX1;Demo: cough;N;N;U\nQX1.0;Demo: cough, dry;Y;Y;U\nQX1.1;Demo: cough, with fever;Y;Y;U\nQX2.0;Demo: high blood pressure;Y;Y;U\nQX2.1;Demo: high blood pressure, in pregnancy;Y;Y;F\nQX3.0;Demo: sugar illness;Y;Y\nQX3.1;Demo: sugar illness, seen in the eyes;Y;N\nQX4.0;Demo: headache;Y;Y\nQX5.0;Demo: ear pain, left;Y;Y\nQX5.1;Demo: ear pain, right;Y;Y\nSX1.0;Demo: broken wrist;Y;Y\nWX1.0;Demo: fall from a ladder;Y;N\n";
 
     public function __construct(private Updates $updates, private Team $team, private PatientBook $patients, private BillMaker $bills, private ClaimDesk $desk, private ClaimNumbers $numbers, private ClaimRules $rules, private CodeBook $codes) {}
 

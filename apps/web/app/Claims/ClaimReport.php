@@ -12,7 +12,6 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Diary\VisitState;
-use App\Notes\Note;
 use App\Patients\Patient;
 use App\Prices\Service;
 use Illuminate\Support\Carbon;
@@ -53,7 +52,7 @@ final readonly class ClaimReport
             // Null: not here.
             'answers' => $work ? $this->answers->short($centre) : null,
             'link' => $work || $check ? $this->link->short($centre) : null,
-            'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
+            'learns' => app(CodeHints::class)->on($centre) && ($confirm || $me->may(Ability::SeeCodeNumbers)), 'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
             'missing' => array_map(fn (int|string $k): array => ['key' => (string) $k, 'count' => $missing[$k]], array_slice(array_keys($missing), 0, 8)),
             'weeks' => $this->weeks($country, $work ? null : $me->id),
             'setup' => ['number' => $setup['centre'] !== '', 'codes' => ClaimService::query()->where('code', '<>', '')->count(), 'services' => Service::query()->where('offered', true)->count(), 'list' => $this->codes->now() !== null],
@@ -87,7 +86,8 @@ final readonly class ClaimReport
             'history' => array_values(ClaimLine::query()->where('claim_id', $claim->id)->latest('id')->get()->map(fn (ClaimLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $at($l->created_at)])->all()),
             'may' => ['work' => $me->may(Ability::WorkClaims), 'confirm' => $confirm, 'codes' => true, 'check' => $me->may(Ability::CheckBenefits)],
             'note' => $confirm && $me->may(Ability::ReadNotes) ? $this->thought($claim, $patient, $me) : null, 'before' => $confirm ? $this->before($claim, $patient) : [], 'often' => $confirm ? $this->often($me) : [], 'hasList' => $this->codes->now() !== null,
-            'link' => $this->link->sending($claim, $centre), 'answer' => $me->may(Ability::WorkClaims) ? $this->answers->of($claim, $centre) : null,
+            // The words are compared by an own request, so the page is quick.
+            'hints' => $confirm && $claim->state === 'open' && app(CodeHints::class)->on($centre), 'learns' => app(CodeHints::class)->on($centre), 'link' => $this->link->sending($claim, $centre), 'answer' => $me->may(Ability::WorkClaims) ? $this->answers->of($claim, $centre) : null,
         ];
     }
 
@@ -162,7 +162,7 @@ final readonly class ClaimReport
     /** What the person who treated wrote on that day: a help to find the code. Nobody else sees it here. */
     private function thought(Claim $claim, Patient $patient, StaffMember $me): ?string
     {
-        $note = Note::query()->whereIn('patient_id', [$claim->patient_id, ...CareBook::files($patient)])->where('about_day', $claim->day)->where('written_by', $me->id)->whereNotIn('id', Note::query()->whereNotNull('corrects_id')->select('corrects_id'))->latest()->first();
+        $note = CodeHints::note($claim, $patient, $me);
 
         return $note === null || ($note->body['think'] ?? '') === '' ? null : $note->body['think'];
     }

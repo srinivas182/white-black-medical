@@ -14,7 +14,7 @@ export interface ClaimRow {
 export interface ToCheck { visitId: string; patientId: string; patient: string; scheme: string; at: string }
 export interface ClaimBoard {
     may: { work: boolean; confirm: boolean; check: boolean; setup: boolean }; rows: ClaimRow[]; toCheck: ToCheck[]; older: number;
-    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; missing: { key: ProblemKey; count: number }[];
+    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; /** The page with what helps. */ learns?: boolean; missing: { key: ProblemKey; count: number }[];
     weeks: { labels: string[]; made: number[]; ready: number[] }; setup: { number: boolean; codes: number; services: number; list: boolean }; /** Null: no link here. */ link: { works: boolean; waiting: number; lost: number } | null;
     /** Null: answers are not read here. */ answers: { waiting: number; soon: number } | null;
 }
@@ -28,7 +28,7 @@ export interface ClaimFile extends ClaimRow {
     codes: Code[]; confirmedBy: string; confirmedAt: string | null; question: string; lines: ClaimLine[]; auth: string; authUntil: string | null; referral: string; needs: { auth: boolean; referral: boolean };
     aid: MedicalAidPage['aid']; member: string; check: Check | null; share: { aid: number; patient: number } | null; looked: ProblemKey[]; ready: { by: string; at: string } | null;
     given: { way: string; on: string; reference: string; by: string } | null; backUntil: string | null; closed: string; history: { id: number; words: string; by: string; at: string }[];
-    may: { work: boolean; confirm: boolean; codes: boolean; check: boolean }; /** Of the person who treated, for this person only. */ note: string | null; before: Code[]; often: Code[]; hasList: boolean; link: { works: boolean; job: (LinkJob & { reason: string; cents: number | null }) | null } | null;
+    may: { work: boolean; confirm: boolean; codes: boolean; check: boolean }; /** Of the person who treated, for this person only. */ note: string | null; before: Code[]; often: Code[]; hasList: boolean; /** Compare the note with the list. */ hints: boolean; /** Write down what came back because of a code. */ learns: boolean; link: { works: boolean; job: (LinkJob & { reason: string; cents: number | null }) | null } | null;
     /** Null: answers are not read here, or it is not sent. */ answer: AnswerSide | null;
 }
 

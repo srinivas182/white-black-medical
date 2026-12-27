@@ -1,0 +1,21 @@
+{
+  "about": "How words of a note are compared with the words of the list that a centre has loaded. No code, no illness and no price stands in this file. The words stand in src/code-hints.ts.",
+  "days": 90,
+  "weeks": 8,
+  "mostWords": 30,
+  "mostLines": 4000,
+  "mostGroups": 3,
+  "mostOptions": 5,
+  "keepFrom": 45,
+  "sameFrom": 90,
+  "pastMost": 300,
+  "pastFrom": 50,
+  "exampleFrom": 70,
+  "examplesMost": 300,
+  "refusals": ["not_this", "too_much", "too_open"],
+  "changes": ["more_exact", "wrong_illness", "order", "cause", "aid_wants", "other"],
+  "no": ["no", "not", "without", "denies", "denied", "never", "nil", "negative", "excluded", "geen", "nie", "sonder", "ontken"],
+  "yesAgain": ["but", "with", "has", "maar", "met", "het"],
+  "unsure": ["maybe", "possible", "possibly", "probable", "probably", "suspected", "suspect", "query", "exclude", "likely", "unclear", "moontlik", "vermoedelik", "dalk", "waarskynlik"],
+  "skip": ["demo", "the", "and", "for", "from", "that", "this", "was", "were", "are", "had", "have", "his", "her", "its", "who", "she", "him", "one", "two", "three", "day", "days", "week", "weeks", "month", "months", "year", "years", "since", "now", "very", "also", "then", "than", "into", "onto", "over", "under", "about", "after", "before", "some", "any", "all", "other", "specified", "unspecified", "elsewhere", "classified", "disease", "disorder", "disorders", "patient", "person", "control", "visit", "die", "van", "vir", "wat", "dit", "sy", "haar", "hom", "nog", "dae", "maand", "jaar", "met", "with", "of", "in", "to", "on", "at", "is", "or", "a", "an", "by", "en", "se", "'n"]
+}

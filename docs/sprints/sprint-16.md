@@ -5,8 +5,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Employers: group booking, fit for work without the illness, one invoice (role 65) | **Done on our side. No employer and no worker has used it** |
-| 2 | Better codes: suggest from the note, the doctor decides, teach by example (role 20) | Next |
-| 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | |
+| 2 | Better codes: suggest from the note, the doctor decides, teach by example (role 20) | **Done on our side. No doctor has used it, and no real list was loaded** |
+| 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | Next |
 | 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | |
 | 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | |
 
@@ -71,3 +71,62 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 1
 **A lawyer for health and labour law:** the agreement, a yes when the job hangs on it, and what to do when somebody unfit says no and others are in danger. **An occupational health doctor, two hours:** the page of the doctor and the paper. **The owner:** is there an employer near the pilot with 20 to 100 workers? **The accountant:** how these invoices come into the books.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where do codes come from | **Only from the list that the centre loaded itself.** No code stands in our program | Our own list: needs a licence |
+| How is a code found | Our own comparing of words, inside our program. Afrikaans words only when the list has them too | An AI service: not before the owner decides where it may read health data |
+| What is compared | What the doctor signed as "what I think", of that day | The whole note: more words, more mistakes |
+| What does a proposal show | The words of the note that fit, and what the code says **and the note does not** | A score: a number looks surer than it is |
+| Several fit the same | "Which one? Your note does not say: left, right" | Show the first: that is guessing |
+| "No fever" | A code with fever is not shown | |
+| "Maybe", "suspected", "?" | A warning: take only a code for what you know | |
+| Age, sex and day | Left out only when the list says so in a form that we can read for sure. How many were left out stands there | Our own rules: that is medicine |
+| Order | By how well the words fit, then by the code. **Never by money. The program does not even read the price here** | |
+| Who takes it | The doctor who treated, with one tap for each code, and then confirms. **Nothing is taken before** | |
+| What came before | What this doctor chose for nearly the same words | What colleagues chose: a mistake would spread |
+| Examples | Made up, signed by a doctor, with a reason, seen by all doctors here | A real note: never |
+| Who sees numbers | A doctor only the own ones. The owner and the practice manager everything, **names only the owner** | A ranking: it would push doctors |
+| Switch | `code-hints` | |
+
+## Part 2 in short
+**Doctor, in the claim:** proposals with their words, what is missing in the note, take or no with a reason, own choices of before, examples.
+**When it came back:** the desk ticks "it is about the code". The doctor says why the code changes: more exact, another illness, order, cause missing, the medical aid wants it so.
+**Help with codes, new page:** taken, changed later, asked, sent back, week by week, by reason, by doctor for the owner, examples.
+**The check before sending** now also warns when the list says: other sex, other age, not valid on that day. A person looks, nothing is blocked.
+
+**Database, only added:** `code_choices` and `code_returns` (nobody can change a line), `code_examples`. The words are locked with the key of the centre. Of a closed note, no word is kept. **Demo:** `demo:centre <phone> <name> --claims=<phone of the claims desk> --codes`
+
+**Speed:** 26 to 42 milliseconds in a made-up list with 40 000 lines. The first try needed 35 seconds. That was found by measuring, and repaired.
+
+**Limits:** it knows no other word for the same thing: "heart attack" does not find a line that says it in Latin. It does not repair typing mistakes. It knows only a few words for "no" and "maybe". The column for age in the official list is free text, so we do not read it. A list loaded before this part has to be loaded again, for sex and days. Website only, not in the care app.
+
+**Not proven:** no doctor has used it. **We do not know how often the proposal is right with a real list and real notes.** Needed: 100 made-up notes with codes of a coding person, and one afternoon.
+
+## The law and the rules, for part 2
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| A bill to a medical aid needs the code of the illness | [Medical Schemes Act, regulation 5](https://www.acts.co.za/medical-/r1262_5__accounts_by_suppliers_of_services.php) | Since sprint 14. Now it is easier to find |
+| The Department of Health publishes the list and the coding rules for South Africa | [Department of Health](https://www.health.gov.za/?p=7673), [layout of the list](https://ndohwebsite.azurewebsites.net/wp-content/uploads/2021/02/ICD-10_Master_Industry_Table.pdf) | The centre loads it. We read: may be used, may stand first, sex, first and last day. **ICD-10 itself belongs to the WHO. To ask: may we deliver the list ourselves?** |
+| Further codes are checked too: valid day, exact enough, right order | [Circular 06 of 2014](https://samedical.org/private-health/ndoh) | The same checks. For the order only: may it stand first |
+| The council of doctors has a booklet about ethical billing, with a part about codes | [HPCSA booklet 19, June 2024](https://hpcsa.co.za/Content/upload/professional_practice/ethics/Booklet_19_Guidelines_on_matters_relating_to_ethical_billing_prcatices_June_2024.pdf) | **We could not read its text here. A person has to read it before a pilot** |
+| Treating too much is a matter for the council, but the word is not clearly defined | [South African Medical Journal](https://ajol.info/index.php/samj/article/view/120223) | No code is pushed because it pays more |
+
+## Leaders, part 2
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Heidi](https://briefglance.com/articles/ai-lifeline-heidi-tackles-sas-doctor-shortage-with-grassroots-tech), in South Africa | Writes the note from speech and proposes ICD-10 codes | **Far ahead: understands language, thousands of users** |
+| [GoodX](https://goodx.co.za/blog/best-medical-manager-billing-software-south-africa-for-2026/page/3/), South Africa | Codes linked to notes go into the bill | **Ahead: real use.** Its page does not say why a code is proposed |
+| [Microsoft Dragon Copilot](https://techcommunity.microsoft.com/blog/healthcareandlifesciencesblog/dragon-copilot-brings-ai-into-revenue-cycle-workflows/4499454), world | Codes with their evidence, and what would make them more exact | **Far ahead: understands meaning.** The same idea of showing why |
+| Solventum 360 Encompass, world | Finds in hospitals what is missing in the notes | **Far ahead: hospitals** |
+| [A trial of a coding tool in Scandinavia](https://arxiv.org/html/2410.23725v1) | A trained model, right in about two of three codes | A warning for all of us: a person has to decide |
+
+**Our score, own judgement, minimum 9:** shows why 9, says what the note is missing 9, never pushes money 9, learns from what came back 9, no outside service 9, look 9. **Below our minimum:** understands other words for the same thing **2**, typing mistakes **0**, proven with real notes **0**.
+
+## What we need from others, for part 2
+**A person who works with codes, one afternoon:** 100 made-up notes with the right codes, and the official list in our upload. **A doctor, one hour:** is the help quick enough between two patients? **A lawyer:** the list of the Department of Health inside our program, and booklet 19.

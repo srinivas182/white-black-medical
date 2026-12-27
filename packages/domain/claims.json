@@ -22,7 +22,12 @@
     "code": ["icd10code", "code", "diagnosiscode", "icdcode"],
     "words": ["whofulldesc", "icd10description", "fulldescription", "description", "words", "desc", "meaning"],
     "use": ["validicd10clinicaluse", "validclinicaluse", "clinicaluse", "valid"],
-    "first": ["validicd10primary", "validprimary", "primary"]
+    "first": ["validicd10primary", "validprimary", "primary"],
+    "sex": ["gender", "sex"],
+    "from": ["agefrom", "fromage", "yearsfrom"],
+    "to": ["ageto", "toage", "yearsto"],
+    "start": ["sastartdate", "startdate", "validfrom"],
+    "end": ["saenddate", "enddate", "validuntil"]
   },
   "answers": {
     "waitDays": 30, "warnDays": [14, 3], "lookMinutes": 60, "mostSend": 100, "reasonDays": 90,
@@ -45,6 +50,9 @@
     "code_use": { "stop": true, "who": "doctor", "title": "A code is not exact enough", "todo": "Your list says that this code cannot be used on its own. Choose a longer one." },
     "code_first": { "stop": true, "who": "doctor", "title": "The first code cannot stand first", "todo": "Put the illness that was treated first." },
     "code_cause": { "stop": false, "who": "doctor", "title": "An injury without its cause", "todo": "Add a code that says how it happened." },
+    "code_sex": { "stop": false, "who": "doctor", "title": "Your list says: this code is for the other sex", "todo": "Look if it is the right code, and if the file is right." },
+    "code_age": { "stop": false, "who": "doctor", "title": "Your list says: this code is for another age", "todo": "Look if it is the right code, and if the birth date is right." },
+    "code_day": { "stop": false, "who": "doctor", "title": "Your list says: this code did not count on that day", "todo": "Choose a code that counted on the day of the treatment." },
     "no_list": { "stop": false, "who": "setup", "title": "No list of codes is loaded", "todo": "Nobody checks if the code exists. Load your list in the settings of claims." },
     "no_person": { "stop": true, "who": "claims", "title": "Nobody stands on the bill as the person who treated", "todo": "Cancel the bill and make it again with the right person." },
     "service_code": { "stop": true, "who": "setup", "title": "A service has no code", "todo": "Type the code once in the settings of claims. It counts for all bills." },

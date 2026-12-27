@@ -19,6 +19,8 @@ final class CodeBook
 {
     private ?string $text = null;
 
+    private ?string $low = null;
+
     public function __construct(private readonly ClaimRules $rules, private readonly ListReader $reader, private readonly ActivityLog $log) {}
 
     public function now(): ?CodeList
@@ -46,7 +48,7 @@ final class CodeBook
 
             count($out) >= $this->rules->listMostRows && throw new Refusal("This list has more than {$this->rules->listMostRows} codes.");
             $yes = fn (string $what): bool => ! isset($at[$what]) || ! in_array(strtolower(trim($cells[$at[$what]] ?? '')), ['n', 'no', '0', 'false'], true);
-            $out[$code] = $code."\t".trim((string) preg_replace('/\s+/u', ' ', $cells[$at['words']] ?? ''))."\t".($yes('use') ? 'U' : '').($yes('first') ? 'F' : '');
+            $out[$code] = $code."\t".trim((string) preg_replace('/\s+/u', ' ', $cells[$at['words']] ?? ''))."\t".($yes('use') ? 'U' : '').($yes('first') ? 'F' : '')."\t".$this->limits($cells, $at);
         });
         $out === [] && throw new Refusal('We find no codes in this file. The first line has to be the names of the columns.');
         ksort($out);
@@ -65,7 +67,7 @@ final class CodeBook
         $list = CodeList::query()->where('state', '<>', 'on')->findOrFail($id);
         CodeList::query()->where('state', 'on')->update(['state' => 'old']);
         $list->update(['state' => 'on']);
-        $this->text = null;
+        [$this->text, $this->low] = [null, null];
         $this->log->centre($me, 'claim.list', ['title' => $list->title, 'count' => (string) $list->rows]);
     }
 
@@ -105,8 +107,46 @@ final class CodeBook
     }
 
     /**
+     * Lines in which a word begins like this. Too many: the word says nothing, so none.
+     *
+     * @return array<string, array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string}> By code
+     */
+    public function withWord(string $root, int $most): array
+    {
+        $text = $this->text();
+        $low = $this->low ??= mb_strtolower($text);
+        // The same length in bytes, so a place in one is the same place in the other. Else a word with special letters could cut a line.
+        $text = strlen($low) === strlen($text) ? $text : $low;
+        [$found, $at] = [[], 0];
+
+        while (($at = strpos($low, $root, $at)) !== false) {
+            $before = $at === 0 ? "\n" : $low[$at - 1];
+
+            // In the middle of a word. A byte above 127 belongs to a special letter.
+            if (ctype_alnum($before) || ord($before) > 127) {
+                $at += strlen($root);
+
+                continue;
+            }
+
+            $from = (int) strrpos($low, "\n", $at - strlen($low)) + 1;
+            $end = (int) strpos($low, "\n", $at);
+            $line = $this->full(substr($text, $from, $end - $from));
+            $found[$line['code']] = $line;
+
+            if (count($found) > $most) {
+                return [];
+            }
+
+            $at = $end;
+        }
+
+        return $found;
+    }
+
+    /**
      * @param  list<string>  $codes
-     * @return ?array<string, array{words: string, use: bool, first: bool}> Null: no list is loaded
+     * @return ?array<string, array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string}> Null: no list is loaded
      */
     public function look(array $codes): ?array
     {
@@ -120,8 +160,7 @@ final class CodeBook
             $from = strpos($this->text(), "\n{$code}\t");
 
             if ($from !== false) {
-                [, $words, $marks] = explode("\t", substr($this->text(), $from + 1, (int) strpos($this->text(), "\n", $from + 1) - $from - 1));
-                $found[$code] = ['words' => $words, 'use' => str_contains($marks, 'U'), 'first' => str_contains($marks, 'F')];
+                $found[$code] = $this->full(substr($this->text(), $from + 1, (int) strpos($this->text(), "\n", $from + 1) - $from - 1));
             }
         }
 
@@ -132,6 +171,34 @@ final class CodeBook
     private function text(): string
     {
         return $this->text ??= ($list = $this->now()) === null ? '' : (string) gzdecode((string) $this->disk()->get($list->path));
+    }
+
+    /** @return array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string} */
+    private function full(string $line): array
+    {
+        $cells = explode("\t", $line);
+        $marks = strtoupper($cells[2] ?? '');
+        // Lists from before have no fourth cell: then nothing is known about sex, age and day.
+        [$sex, $from, $to, $start, $end] = [...explode('|', $cells[3] ?? ''), '', '', '', '', ''];
+
+        return ['code' => strtoupper($cells[0]), 'words' => $cells[1] ?? '', 'use' => str_contains($marks, 'U'), 'first' => str_contains($marks, 'F'), 'sex' => strtoupper($sex), 'from' => $from === '' ? null : (int) $from, 'to' => $to === '' ? null : (int) $to, 'start' => $start, 'end' => $end];
+    }
+
+    /**
+     * For whom and when a code counts, only from columns that we understand for sure: M or F, whole years, and days as YYYYMMDD or YYYY-MM-DD.
+     *
+     * @param  array<int, string>  $cells
+     * @param  array<string, int>  $at
+     */
+    private function limits(array $cells, array $at): string
+    {
+        $cell = fn (string $what): string => isset($at[$what]) ? strtoupper(trim($cells[$at[$what]] ?? '')) : '';
+        $sex = in_array($cell('sex'), ['M', 'MALE'], true) ? 'M' : (in_array($cell('sex'), ['F', 'FEMALE'], true) ? 'F' : '');
+        $years = fn (string $what): string => preg_match('/^\d{1,3}$/', $cell($what)) === 1 ? $cell($what) : '';
+        $day = fn (string $what): string => preg_match('/^(\d{4})-?(\d{2})-?(\d{2})$/', $cell($what), $d) === 1 && checkdate((int) $d[2], (int) $d[3], (int) $d[1]) ? "{$d[1]}-{$d[2]}-{$d[3]}" : '';
+        $all = [$sex, $years('from'), $years('to'), $day('start'), $day('end')];
+
+        return implode('', $all) === '' ? '' : implode('|', $all);
     }
 
     /** @return array{code: string, words: string} */
