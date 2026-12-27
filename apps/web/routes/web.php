@@ -55,6 +55,7 @@ use App\Http\Controllers\Centre\QualityController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
 use App\Http\Controllers\Centre\ReadingController;
+use App\Http\Controllers\Centre\RepeatsController;
 use App\Http\Controllers\Centre\ReportsController;
 use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\RoundsController;
@@ -78,6 +79,7 @@ use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
+use App\Http\Controllers\DropController;
 use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellsController;
@@ -243,6 +245,18 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     foreach (['open', 'take', 'give', 'close'] as $step) {
         Route::post("/carry/{$step}", [CarryController::class, $step]);
     }
+
+    // Whoever brings medicine to a home. See App\Repeats\DropDoor.
+    Route::get('/drop', [DropController::class, 'show'])->name('drop');
+    Route::get('/drop/{code}', [DropController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('drop.scan');
+
+    foreach (['open', 'hand', 'miss', 'close'] as $step) {
+        Route::post("/drop/{$step}", [DropController::class, $step]);
+    }
+
+    foreach (['ready', 'send', 'hand', 'back', 'receiver'] as $step) {
+        Route::post("/rx/{$step}", [PharmacyController::class, $step]);
+    }
 });
 
 // A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
@@ -382,6 +396,11 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/{package}/back', [MyPackagesController::class, 'back']);
         });
         Route::get('/me/scripts', [MyScriptsController::class, 'index'])->name('me.scripts');
+        Route::whereUuid(['link', 'script'])->prefix('/me/scripts/{link}/{script}')->middleware('throttle:20,1')->group(function (): void {
+            Route::post('/ask', [MyScriptsController::class, 'ask']);
+            Route::post('/off', [MyScriptsController::class, 'off']);
+            Route::post('/receiver', [MyScriptsController::class, 'receiver']);
+        });
         Route::get('/me/passport', [PassportController::class, 'index'])->name('me.passport');
         Route::post('/me/passport/records', [PassportController::class, 'store']);
         Route::post('/me/passport/records/{record}/stop', [PassportController::class, 'stop'])->whereUuid('record');
@@ -1021,6 +1040,8 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::post('/visits/{visit}/offer/{waiting}', [DiaryController::class, 'offer'])->whereUuid(['visit', 'waiting']);
             Route::get('/scripts', [ScriptsController::class, 'index'])->name('scripts');
+            Route::get('/repeats', [RepeatsController::class, 'index'])->name('repeats');
+            Route::post('/repeats/{again}', [RepeatsController::class, 'answer'])->whereUuid('again');
             Route::get('/scripts/{script}', [ScriptsController::class, 'show'])->whereUuid('script')->name('script');
             Route::post('/scripts/{script}/stop', [ScriptsController::class, 'stop'])->whereUuid('script');
             Route::post('/scripts/questions/{question}', [ScriptsController::class, 'answer'])->whereUuid('question');

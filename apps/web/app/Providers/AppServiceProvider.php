@@ -54,6 +54,7 @@ use App\Proof\ProofRules;
 use App\Protection\ProtectionRules;
 use App\Push\PushRules;
 use App\Quality\QualityRules;
+use App\Repeats\RepeatRules;
 use App\Reports\ReportRules;
 use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
@@ -123,6 +124,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
         $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
+        $this->app->singleton(RepeatRules::class, fn (): RepeatRules => new RepeatRules(base_path('../../packages/domain/repeat.json')));
         $this->app->singleton(CollectRules::class, fn (): CollectRules => new CollectRules(base_path('../../packages/domain/collect.json')));
         $this->app->singleton(InspectionRules::class, fn (): InspectionRules => new InspectionRules(base_path('../../packages/domain/inspect.json')));
         $this->app->singleton(ProofRules::class, fn (): ProofRules => new ProofRules(base_path('../../packages/domain/proof.json')));

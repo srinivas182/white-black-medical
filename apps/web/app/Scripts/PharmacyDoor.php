@@ -8,6 +8,9 @@ use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Look\Looks;
 use App\Refusal;
+use App\Repeats\Parcel;
+use App\Repeats\ParcelDesk;
+use App\Repeats\RepeatReport;
 use App\Tenancy\CentreContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -48,7 +51,7 @@ final readonly class PharmacyDoor
         return $this->inside($request, function (Prescription $script, Centre $centre): array {
             $file = app(ScriptReport::class)->file($script, $centre);
 
-            return ['file' => array_diff_key($file, ['number' => 0, 'id' => 0]), 'look' => app(Looks::class)->of($centre)->front()];
+            return ['file' => array_diff_key($file, ['number' => 0, 'id' => 0]), 'look' => app(Looks::class)->of($centre)->front(), 'next' => app(RepeatReport::class)->pharmacy($script, $centre)];
         });
     }
 
@@ -65,6 +68,59 @@ final readonly class PharmacyDoor
             return [];
         }));
         $done ?? throw new Refusal('The page was open for too long. Type the code again.');
+    }
+
+    /**
+     * @param  array<int, int>  $amounts
+     * @param  array{pharmacy: string, pharmacist: string, registration: string, phone: string, note: string}  $who
+     */
+    public function ready(Request $request, array $amounts, array $who, bool $cold, string $key): void
+    {
+        $this->must($request, fn (Prescription $script, Centre $centre) => app(ParcelDesk::class)->ready($script->id, $amounts, $who, $cold, $key, $centre));
+    }
+
+    /** @param  array{name: string, kind: string}  $bringer */
+    public function send(Request $request, array $bringer, bool $coldBox): void
+    {
+        $this->must($request, fn (Prescription $script, Centre $centre) => app(ParcelDesk::class)->send($this->parcel($script)->id, $bringer, $coldBox, $centre));
+    }
+
+    public function hand(Request $request, bool $named, string $code, string $noCode, string $by): void
+    {
+        // Two steps: a wrong try has to stay written.
+        $words = '';
+        $noCode === '' && $this->must($request, function (Prescription $script) use ($code, &$words): void {
+            $parcel = $this->parcel($script);
+            $parcel->state === 'ready' || throw new Refusal('This is on the way. Whoever brings it types the code at the door.');
+            app(ParcelDesk::class)->isRight($parcel->id, $code) || $words = app(ParcelDesk::class)->wrongWords($parcel->id);
+        });
+        $words === '' || throw new Refusal($words);
+        $this->must($request, fn (Prescription $script, Centre $centre) => app(ParcelDesk::class)->hand($this->parcel($script)->id, $named, $noCode, $by, $centre));
+    }
+
+    public function back(Request $request, string $why, string $by): void
+    {
+        $this->must($request, fn (Prescription $script) => app(ParcelDesk::class)->back($this->parcel($script)->id, $why, $by));
+    }
+
+    public function receiver(Request $request, string $name, string $by): void
+    {
+        $this->must($request, fn (Prescription $script) => app(ParcelDesk::class)->receiver($this->parcel($script)->id, $name, $by));
+    }
+
+    private function parcel(Prescription $script): Parcel
+    {
+        return Parcel::query()->where('prescription_id', $script->id)->whereIn('state', Parcel::OPEN)->first() ?? throw new Refusal('Nothing is ready for this prescription any more.');
+    }
+
+    /** @param  Closure(Prescription, Centre): mixed  $work */
+    private function must(Request $request, Closure $work): void
+    {
+        $this->inside($request, function (Prescription $script, Centre $centre) use ($work): array {
+            $work($script, $centre);
+
+            return [];
+        }) ?? throw new Refusal('The page was open for too long. Type the code again.');
     }
 
     /** @param  array{words: string, pharmacy: string, pharmacist: string, phone: string, key: string}  $data */

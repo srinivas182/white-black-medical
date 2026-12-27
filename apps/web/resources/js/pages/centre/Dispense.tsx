@@ -10,7 +10,7 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 
 function Prepare({ s, i }: { s: DispenseFile; i: DispenseFile['items'][number] }) {
     const best = i.fits.find((x) => x.same && x.left > 0);
-    const form = useForm({ key: newKey(), line: i.line, item: best?.id ?? '', amount: String(i.most), same: false as boolean, paper: false as boolean });
+    const form = useForm({ key: newKey(), line: i.line, item: best?.id ?? '', amount: String(i.most), same: false as boolean, paper: false as boolean, early: '' });
     const errors = form.errors;
     const chosen = i.fits.find((x) => x.id === form.data.item);
     if (i.fits.length === 0) return <div className="mt-3 rounded-2xl bg-k-tint p-4"><p>Nothing on your shelf has this strength and schedule. The patient can go to any pharmacy.</p><Button quiet icon={PackagePlus} className="mt-3 max-sm:w-full" onClick={() => router.visit('/centre/shelf/in')}>Goods in</Button></div>;
@@ -23,6 +23,7 @@ function Prepare({ s, i }: { s: DispenseFile; i: DispenseFile['items'][number] }
             <Field label="How many?" unit={`${i.unit}, at most ${i.most}`} htmlFor={`amount-${i.line}`} error={errors.amount}><input id={`amount-${i.line}`} inputMode="numeric" maxLength={6} className="sm:!w-48" value={form.data.amount} onChange={(e) => { form.setData('amount', e.target.value.replace(/\D/g, '')); form.clearErrors('amount'); }} /></Field>
             {s.signed === 'paper' && <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.paper} onChange={(e) => { form.setData('paper', e.target.checked); form.clearErrors('paper'); }} className="!size-6 !min-h-0 shrink-0" />I hold the paper, and the doctor signed it by hand</label>}
             {errors.paper && <p role="alert" className="font-semibold text-bad">{errors.paper}</p>}
+            {(errors.early || form.data.early) && <Field label="Why earlier than the doctor wrote?" htmlFor={`early-${i.line}`} error={errors.early}><input id={`early-${i.line}`} maxLength={200} autoComplete="off" value={form.data.early} onChange={(e) => { form.setData('early', e.target.value); form.clearErrors('early'); }} /></Field>}
             <Button type="submit" icon={PackageCheck} className="min-h-14 sm:justify-self-start" disabled={form.processing}>Prepare it</Button>
         </form>
     );

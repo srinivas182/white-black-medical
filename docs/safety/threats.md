@@ -812,3 +812,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 774 | A result never comes back | Promised time, late, phone number. The task of the doctor since sprint 14 stays | Built, tested. **Without a promised time it is never called late** |
 | 775 | A visit is called done and nothing was taken | Only with a tube that was read after the arrival | Built, tested |
 | 776 | Codes are guessed on /carry | Ten signs, few tries in a minute, two weeks, half an hour open | Built, tested |
+| 777 | A prescription goes on for ever because nobody looks | Yes is only a new signature, with what has changed on top of the form | Built, tested. **Open: a doctor can sign without looking** |
+| 778 | The patient hides that something has changed | Has to choose yes or no, nothing is chosen before | Built, tested. **Open: a wrong answer** |
+| 779 | A question waits and the patient has nothing left | Two working days, then red and first. The patient reads: call now | Built, tested. **Holidays are not counted** |
+| 780 | A patient asks for the file of somebody else | Only through the own link, asked again at each step | Built, tested |
+| 781 | Two pharmacies give the same pack | What is ready is held. Both wait at the same row | Built, tested |
+| 782 | Medicine is given to the wrong person | Six numbers that only the patient has, or a person whom the patient named | Built, tested. **Open: a stolen phone, or a family that presses** |
+| 783 | Somebody guesses the six numbers | Five tries, also when the page is opened again. Then only the ID at the counter | Built, tested |
+| 784 | Somebody of the pharmacy or the centre reads the code | On no page of theirs, and hidden in the list of messages | Built, tested |
+| 785 | Whoever brings it, or finds it, learns who is ill | Own code outside, page without patient and medicine | Built, tested. **Open: the address stands on the paper, and the page says a name when somebody else may take it** |
+| 786 | The label is printed together with the name | Only the label is printed | Built, tested in four sizes |
+| 787 | It is left at the door or with a neighbour | Not possible without the code. The page says: leave it with nobody | Built. **Cannot be prevented** |
+| 788 | Medicine was too warm on the way | Extra tick for cold, and a reason to bring it back | Built, tested. **Nobody measures** |
+| 789 | The doctor stops it while it is on the way | The page at the door refuses | Built, tested. **Open: the pharmacy is not told before** |
+| 790 | A message tells the family about medicine | No word about medicine in it, but the name of the pharmacy | Built, tested. **Open: a pharmacy is a hint** |
+| 791 | Too much Schedule 5 too early | The days of the doctor. Earlier only with a reason that the doctor sees | Built, tested. **Open: nobody is stopped who goes to two doctors** |
+| 792 | A page with a code tells another site its address | No address is passed on, for all pages with a code | Repaired, tested |

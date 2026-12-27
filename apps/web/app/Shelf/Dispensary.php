@@ -12,6 +12,7 @@ use App\Look\Looks;
 use App\Refusal;
 use App\Safety\WorkPaper;
 use App\Scripts\Giving;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,7 +26,7 @@ final readonly class Dispensary
 
     public function __construct(private ShelfBook $book, private Giving $giving, private Looks $looks) {}
 
-    public function prepare(string $scriptId, int $line, ShelfItem $item, int $amount, bool $otherName, bool $paperSeen, string $key, Centre $centre, StaffMember $by): ShelfGive
+    public function prepare(string $scriptId, int $line, ShelfItem $item, int $amount, bool $otherName, bool $paperSeen, string $key, Centre $centre, StaffMember $by, string $early = ''): ShelfGive
     {
         $this->book->oneByOne();
         $before = ShelfGive::query()->where('key', $key)->first();
@@ -34,11 +35,12 @@ final readonly class Dispensary
             return $before;
         }
 
-        ['script' => $script, 'item' => $wanted, 'most' => $most] = $this->giving->look($scriptId, $line, $centre);
+        ['script' => $script, 'item' => $wanted, 'most' => $most, 'due' => $due] = $this->giving->look($scriptId, $line, $centre);
         $script->signed === 'paper' && ! $paperSeen && throw ValidationException::withMessages(['paper' => 'It counts only with a signature by hand. Look at the paper, and tick this.']);
         ShelfGive::query()->where(['prescription_id' => $script->id, 'line' => $line, 'state' => 'ready'])->exists() && throw new Refusal('This is prepared already. Look at it, or stop it first.');
         $amount > $most && throw ValidationException::withMessages(['amount' => "At most {$most} {$wanted['unit']} at one time."]);
 
+        $due !== null && Country::of($centre->country)->today()->toDateString() < $due && mb_strlen($early) < 3 && throw ValidationException::withMessages(['early' => 'The doctor wrote that the next one is due on '.Carbon::parse($due)->format('j F Y').'. Write why you give it earlier.']);
         match (true) {
             self::plain($item->strength) !== self::plain($wanted['strength']) => throw new Refusal("The doctor wrote {$wanted['strength']}, and this is {$item->strength}. Take the right strength, or ask the doctor."),
             $item->unit !== $wanted['unit'] => throw new Refusal("The doctor wrote {$wanted['unit']}, and this is counted in {$item->unit}. Ask the doctor."),
@@ -47,7 +49,7 @@ final readonly class Dispensary
             default => null,
         };
 
-        return ShelfGive::create(['prescription_id' => $script->id, 'line' => $line, 'item_id' => $item->id, 'amount' => $amount, 'picks' => $this->book->plan($item, $amount, Country::of($centre->country)), 'prepared_by' => $by->id, 'key' => $key]);
+        return ShelfGive::create(['prescription_id' => $script->id, 'line' => $line, 'item_id' => $item->id, 'amount' => $amount, 'picks' => $this->book->plan($item, $amount, Country::of($centre->country)), 'prepared_by' => $by->id, 'key' => $key, 'early' => $early === '' ? null : $early]);
     }
 
     public function handOut(ShelfGive $give, string $alone, Centre $centre, StaffMember $by): void
@@ -76,7 +78,7 @@ final readonly class Dispensary
         }
 
         $batches = $this->book->given($give, $give->script->patient_id, $by);
-        $this->giving->give($give->prescription_id, $give->line, $give->amount, ['pharmacy' => $this->looks->of($centre)->name(), 'pharmacist' => $by->name, 'registration' => $licence, 'note' => 'Batch '.implode(', ', $batches)], $give->id, $centre, $by);
+        $this->giving->give($give->prescription_id, $give->line, $give->amount, ['pharmacy' => $this->looks->of($centre)->name(), 'pharmacist' => $by->name, 'registration' => $licence, 'note' => 'Batch '.implode(', ', $batches).($give->early === null ? '' : '. Earlier: '.$give->early)], $give->id, $centre, $by);
         $give->update(['state' => 'done', 'checked_by' => $by->id, 'checked_at' => now(), 'alone' => $mustBeTwo ? $alone : null]);
     }
 

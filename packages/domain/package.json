@@ -25,6 +25,7 @@
     "./home-care": "./src/home-care.ts",
     "./desk": "./src/desk.ts",
     "./collect": "./src/collect.ts",
+    "./repeat": "./src/repeat.ts",
     "./lab": "./src/lab.ts",
     "./lab-results": "./src/lab-results.ts",
     "./finance": "./src/finance.ts",

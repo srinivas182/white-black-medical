@@ -1,3 +1,4 @@
+import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
 import type { MySystems } from '@bwm/domain/exchange';
 import type { CollectDay, PickupStep } from '@bwm/domain/collect';
@@ -66,6 +67,7 @@ export interface CentreHome {
     patients: number;
     /** What waits for this person under Safety. */ safety?: number;
     /** Questions of pharmacies. */ asks?: number;
+    /** Patients who ask for the next prescription. Null: not here. */ repeats?: number | null;
     /** Patients in the online waiting room. */ online?: number;
     /** Notes that this person began and did not sign. */ drafts?: { patient: string; name: string; at: string }[]; /** Notes that a doctor has to sign, or that a doctor sent back. */ checks?: WaitingCheck[];
     hasPrices: boolean;
@@ -337,13 +339,18 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         payPackage: (link: string, id: string) => call<{ page: string | null }>('POST', `/me/packages/${link}/${id}/pay`, {}),
         packageBack: (link: string, id: string) => call<{ mine: MyPackage[]; offers: MyOffer[] }>('POST', `/me/packages/${link}/${id}/back`, {}),
         myScripts: () => call<{ scripts: MyScript[] }>('GET', '/me/scripts'),
+        askAgain: (link: string, script: string, said: { lines: number[]; changed: boolean; words: string; key: string }) => call<{ scripts: MyScript[] }>('POST', `/me/scripts/${link}/${script}/ask`, said),
+        askBack: (link: string, script: string) => call<{ scripts: MyScript[] }>('POST', `/me/scripts/${link}/${script}/off`),
+        whoTakes: (link: string, script: string, name: string) => call<{ scripts: MyScript[] }>('POST', `/me/scripts/${link}/${script}/receiver`, { name }),
+        repeats: (centre: string) => call<{ asks: AskRow[]; mayWrite: boolean }>('GET', `/centres/${centre}/repeats`),
+        answerRepeat: (centre: string, ask: string, to: 'no' | 'come', words: string) => call<{ asks: AskRow[]; mayWrite: boolean }>('POST', `/centres/${centre}/repeats/${ask}`, { to, words }),
         scripts: (centre: string) => call<ScriptsPage>('GET', `/centres/${centre}/scripts`),
         script: (centre: string, id: string) => call<{ file: ScriptFile; mayWrite: boolean }>('GET', `/centres/${centre}/scripts/${id}`),
-        scriptForm: (centre: string, patient: string) => call<{ form: PrescribePage }>('GET', `/centres/${centre}/patients/${patient}/scripts/form`),
+        scriptForm: (centre: string, patient: string, ask = '') => call<{ form: PrescribePage; start: AskStart | null }>('GET', `/centres/${centre}/patients/${patient}/scripts/form${ask && `?ask=${ask}`}`),
         saveMyNumbers: (centre: string, me: Omit<Prescriber, 'name'>) => call<{ message: Message }>('PUT', `/centres/${centre}/scripts/me`, me),
         checkScript: (centre: string, patient: string, asked: { items: { name: string; strength: string }[]; allergies: string; takes: string }) => call<{ warnings: ScriptWarning[]; checker: string | null }>('POST', `/centres/${centre}/patients/${patient}/scripts/check`, asked),
         /** Signing asks an outside service, so it may take longer. */
-        signScript: (centre: string, patient: string, script: { items: ScriptItem[]; allergies: string; takes: string; address: string; way: 'service' | 'paper'; pin: string; reasons: Record<string, string>; key: string }) => call<{ signed: string | null; warnings: ScriptWarning[]; message: Message }>('POST', `/centres/${centre}/patients/${patient}/scripts`, script, 60_000),
+        signScript: (centre: string, patient: string, script: { items: ScriptItem[]; allergies: string; takes: string; address: string; way: 'service' | 'paper'; pin: string; reasons: Record<string, string>; key: string; ask?: string }) => call<{ signed: string | null; warnings: ScriptWarning[]; message: Message }>('POST', `/centres/${centre}/patients/${patient}/scripts`, script, 60_000),
         stopScript: (centre: string, id: string, because: StopKey) => call<{ message: Message }>('POST', `/centres/${centre}/scripts/${id}/stop`, { because }),
         answerPharmacy: (centre: string, question: string, words: string) => call<{ message: Message }>('POST', `/centres/${centre}/scripts/questions/${question}`, { words }),
         /** The online visit, on the side of the patient. */

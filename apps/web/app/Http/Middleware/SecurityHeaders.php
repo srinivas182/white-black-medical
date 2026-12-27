@@ -27,7 +27,8 @@ final class SecurityHeaders
         if (Auth::hasUser() && ! str_contains((string) $headers->get('Cache-Control'), 'max-age')) {
             $headers->set('Cache-Control', 'no-store, private');
         }
-        $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        // Pages with a code or a link of one time are stricter, and stay so.
+        $headers->has('Referrer-Policy') || $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // Camera and microphone only on the pages with a call, and only for this site.
         $call = $request->attributes->get(CallPage::class) === true;
         // Speaking a note, or some words for a patient: only the microphone, only on this page, and only when somebody tapped it.

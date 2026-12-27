@@ -20,7 +20,7 @@ export function ScriptPaper({ file: f, picture, site }: { file: ScriptFile; pict
                     <p className="text-lg font-bold break-words">{n + 1}. {i.name} {i.strength}</p>
                     <p>{i.form}, <b>{i.quantity}{i.words && ` (${i.words})`} {i.unit}</b>, Schedule {i.schedule}</p>
                     <p className="break-words">{i.how}</p>
-                    <p>{i.times === 1 ? 'No repeat' : `Repeat ${i.times - 1} ${i.times === 2 ? 'time' : 'times'}, until ${day(i.until)}`}</p>
+                    <p>{i.times === 1 ? 'No repeat' : `Repeat ${i.times - 1} ${i.times === 2 ? 'time' : 'times'}${i.every ? `, ${i.every} days between two times` : ''}, until ${day(i.until)}`}</p>
                 </li>
             ))}</ol>
             <p className="py-3 break-words"><b>Allergies:</b> {f.allergies}</p>
