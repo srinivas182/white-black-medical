@@ -274,7 +274,7 @@ Orders, labels at the side of the patient, bags, refused and lost tubes came wit
 ## Part 5 in short
 **Page "Samples from outside", under Tests:** visits, bags with who has them and how warm, results that are missing, laboratories side by side, visits by month, limits. **Reception:** "Home samples" in the menu. **Bag:** from hand to hand, label for the outside. **`/carry`:** the page for a courier. **`/lab`:** first asks how warm the box is. **Care app:** visits of today, the way on a map, call, at the door, take, how warm, two codes. **Patient, website and app:** who comes and when.
 
-**Database, only added:** `lab_pickups`, `lab_pickup_lines`, `lab_hands` and `lab_papers` (nobody can change a line of these three), `lab_limits`, `lab_carry_links` (no name in it); columns on `lab_bags` and `lab_works`. **API v1, added:** `/centres/{centre}/collect`, `degrees`, `no_temp` and `carry` for a bag, `visits` in `/me/treatment`. **Messages, added:** pickup_planned, pickup_way. **Demo:** `demo:centre <phone> <name> --tests=<phone of a collector> --outside=<phone of a patient>`
+**Database, only added:** `lab_pickups`, and `lab_pickup_lines`, `lab_hands`, `lab_papers` (nobody can change a line in these three), `lab_limits`, `lab_carry_links` (no name in it); columns on `lab_bags` and `lab_works`. **API v1, added:** `/centres/{centre}/collect`, `degrees`, `no_temp` and `carry` for a bag, `visits` in `/me/treatment`. **Messages, added:** pickup_planned, pickup_way. **Demo:** `demo:centre <phone> <name> --tests=<phone of a collector> --outside=<phone of a patient>`
 
 **Found by looking at the pictures, and repaired:** the page of the patient said "All done for today" on the day when somebody comes. The courier was asked again for what he had just said.
 

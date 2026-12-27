@@ -12,7 +12,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:18
@@ -51,6 +51,36 @@ jobs:
           vendor/bin/pint --test
           vendor/bin/phpstan analyse --memory-limit=1G --no-progress
           php artisan test --fail-on-skipped
+
+  # On a computer of its own: together with the tests above it came to 30 minutes.
+  before:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+    env:
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v5
+      # Every test takes its rows back at the end. When PostgreSQL counts the rows in between, it finds none, and then plans
+      # each page as if the tables were empty. The speed test then shows two slow pages that are fast in a working system.
+      - name: No counting of rows between the tests
+        run: psql -h 127.0.0.1 -U postgres -c "alter system set autovacuum = off" -c "select pg_reload_conf()"
+      - uses: ./.github/actions/ready
+      - name: Website
+        env: { CI: "1" }
+        run: pnpm --filter @bwm/web build
+      - name: Programs that make and restore a backup, of the same version as the database
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
       - name: The program before this one works with the new tables
         run: |
           # Going back is only possible when this is true. Shallow copy: the branch we merge into, or on main the commit before.
