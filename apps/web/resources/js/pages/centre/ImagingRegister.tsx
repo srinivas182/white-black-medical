@@ -10,7 +10,7 @@ import { small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
-interface Line { id: string; at: string; patient: string; born: string; sex: string; reason: string; exam: string; side: string; asked: string; machine: string; exposures: number; repeats: number; why: string; dose: Partial<Record<DoseKey, number>>; holder: string; by: string }
+interface Line { id: string; at: string; patient: string; born: string; sex: string; reason: string; exam: string; side: string; asked: string; machine: string; exposures: number; repeats: number; why: string; dose: Partial<Record<DoseKey, number>>; holder: string; showed: string; by: string }
 interface Middle { name: string; what: DoseKey; count: number; middle: number | null; level: number | null; from: string }
 const unit = (d: DoseKey) => (d === 'dap' ? 'mGy·cm²' : names[d].unit);
 const doseWords = (d: Line['dose']) => (Object.entries(d) as [DoseKey, number][]).map(([k, v]) => `${v} ${unit(k)}`).join(', ') || 'The machine shows none';
@@ -47,7 +47,7 @@ export default function ImagingRegister({ register: g, ...frame }: CentreFrame &
                 <List rows={shown} id={(r) => r.id} caption="Register" empty={g.rows.length ? 'Nobody found.' : 'No picture with radiation in this month.'} columns={[
                     { title: 'Patient', cell: (r) => <span className="min-w-0"><b className="block font-head text-lg break-words">{r.patient}</b><span className="text-mute">{r.born}, {r.sex}</span></span> },
                     { title: 'Picture', cell: (r) => <span className="break-words">{r.exam}{r.side && `, ${r.side}`}<span className="block text-mute">{when(r.at)}, {r.machine}</span></span> },
-                    { title: 'Why, and who asked', cell: (r) => <span className="break-words">{r.reason}<span className="block text-mute">{r.asked}</span></span> },
+                    { title: 'Why, and who asked', cell: (r) => <span className="break-words">{r.reason}<span className="block text-mute">{r.asked}</span>{r.showed && <span className="block"><b>Showed:</b> {r.showed}</span>}</span> },
                     { title: 'Exposures and dose', cell: (r) => <span className="break-words">{r.exposures}{r.repeats > 0 && `, ${r.repeats} again: ${r.why.toLowerCase()}`}<span className="block text-mute">{doseWords(r.dose)}</span></span> },
                     { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open ${r.patient}, ${r.exam}, ${r.at}`} onClick={() => router.visit(`/centre/imaging/orders/${r.id}`)}>Open</Button> },
                 ]} />

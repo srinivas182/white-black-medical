@@ -1,6 +1,6 @@
 import { examWords, freeTimes, imageKinds, imagingHead, type ImageBoard, type ImageMachine, type ImageRow } from '@bwm/domain/imaging';
 import { router, useForm } from '@inertiajs/react';
-import { BookOpenCheck, CalendarClock, ChevronLeft, ChevronRight, ClipboardList, Hand, Image, RotateCcw, ScanLine, Settings2, UserCheck } from 'lucide-react';
+import { BookOpenCheck, CalendarClock, ChevronLeft, ChevronRight, ClipboardList, Hand, Image, RotateCcw, ScanEye, ScanLine, Settings2, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -55,7 +55,7 @@ function MachineDay({ m, b }: { m: ImageMachine; b: ImageBoard }) {
     );
 }
 
-export default function Imaging({ board: b, ...frame }: CentreFrame & { board: ImageBoard }) {
+export default function Imaging({ board: b, reading, ...frame }: CentreFrame & { board: ImageBoard; reading: boolean }) {
     const busy = (m: ImageMachine) => b.planned.filter((r) => r.machineId === m.id).length;
     // Machines with people first. An empty one says nothing.
     const live = b.machines.filter((m) => m.active || busy(m) > 0).sort((x, y) => Number(busy(y) > 0) - Number(busy(x) > 0));
@@ -68,6 +68,7 @@ export default function Imaging({ board: b, ...frame }: CentreFrame & { board: I
     const ready = b.machines.length > 0 && b.exams.length > 0;
     return (
         <CentreShell at="imaging" title="Imaging" frame={frame}>
+            {reading && <div className="mb-4"><Button icon={ScanEye} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/imaging/reading')}>Read pictures</Button></div>}
             <section data-area={b.stopped.length ? 'store' : undefined} className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.note}</p></div>
                 {b.stopped[0] ? <Button icon={Hand} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/imaging/orders/${b.stopped[0]!.id}`)}>Open {b.stopped[0].patient}</Button> : b.may.order && <Button icon={ScanLine} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/patients')}>Find a patient</Button>}

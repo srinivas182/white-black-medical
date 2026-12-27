@@ -1560,3 +1560,38 @@ test('care app: tests from the note, an urgent result, and the follow-up list', 
     await expect(page.getByLabel('What we do')).toHaveValue(/Call tomorrow/);
     await expect(page.getByLabel('Why the person came')).toHaveValue('Weak legs');
 });
+
+test('both apps: a report that cannot wait, and an X-ray in plain words', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const [owner, radio, patient] = [number(), number(), number()];
+    const centre = `App reading ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--letters=${patient}`, `--reading=${radio}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, /^Follow-up/);
+    await expect(page.getByText('Made-up finding for a demo that cannot wait.')).toBeVisible();
+    await shot(page, 'care-report');
+    await press(page, /^I have read it/);
+    await expect(page.getByText('Write what happens now, in a few words.')).toBeVisible();
+    await page.getByLabel('What happens now?', { exact: true }).fill('He comes at once');
+    await press(page, /^I have read it/);
+    await expect(page.getByText('Made-up finding for a demo that cannot wait.')).toHaveCount(0);
+
+    const home = await (await browser.newContext()).newPage();
+    await home.goto('http://localhost:8091');
+    await signIn(home, patient);
+    await home.getByLabel('Day').fill('17');
+    await home.getByLabel('Month').fill('4');
+    await home.getByLabel('Year').fill('1991');
+    await press(home, 'Open');
+    await press(home, '2 new results');
+    await home.getByRole('button', { name: /^Chest, Zanele/ }).click();
+    await expect(home.getByText('Your lungs look good.', { exact: false })).toBeVisible();
+    await expect(home.getByText('The report for your doctor')).toBeVisible();
+    await shot(home, 'patient-picture');
+});

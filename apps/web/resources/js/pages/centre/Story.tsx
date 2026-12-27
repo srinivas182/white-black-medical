@@ -67,6 +67,12 @@ function UnderResult({ e }: { e: Entry }) {
     return <p className="mt-2 flex flex-wrap items-center gap-2"><Pill area={s.area} icon={s.area === 'support' ? CircleAlert : undefined}>{s.words}</Pill><Button quiet={!e.result!.call} className="!min-h-11 !px-3.5 !text-base" aria-label={`Read ${e.title} of ${when(e.at)}`} onClick={() => router.visit(`/centre/tests/results/${e.id}`)}>Read</Button></p>;
 }
 
+/** The conclusion of the radiologist stands above. Here: does somebody still have to read it? */
+function UnderPicture({ e }: { e: Entry }) {
+    const r = e.report;
+    return <p className="mt-2 flex flex-wrap items-center gap-2">{r ? <Pill area={r.call ? 'store' : r.again || !r.seen ? 'day' : 'money'} icon={r.call ? CircleAlert : undefined}>{r.call ? 'Cannot wait' : r.again ? 'Looked at again' : r.seen ? 'Report read' : 'New report'}</Pill> : <Pill area="setup">No report yet</Pill>}{r && <span className="text-mute">Report by {r.by}</span>}<Button quiet={!r?.call} className="!min-h-11 !px-3.5 !text-base" aria-label={`Open the picture of ${when(e.at)}`} onClick={() => router.visit(`/centre/imaging/orders/${e.id}`)}>{r ? 'Open the report' : 'Open the picture'}</Button></p>;
+}
+
 /** What is new, what waits, and what has to be done later. */
 function Waiting({ o, results, today, patient }: { o: StoryOrders; results: Entry[]; today: string; patient: string }) {
     const fresh = results.filter((e) => e.result && (e.result.call || !e.result.seen));
@@ -121,7 +127,7 @@ export default function Story({ patient, today, visit, next, told, urgent, level
                 </div>
             </div>
             <Trends entries={entries} from={shared?.shows.includes('vitals') ? 'from all centres' : 'measured here'} note="Judge each value yourself." />
-            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => e.kind === 'advice' && frame.talks !== null ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the question of ${when(e.at)}`} onClick={() => router.visit(`/centre/talks/${e.id}`)}>Open the question</Button> : e.kind === 'script' && e.centre === frame.centre.name ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the prescription of ${when(e.at)}`} onClick={() => router.visit(`/centre/scripts/${e.id}`)}>Open the prescription</Button> : e.kind === 'test' && e.result ? <UnderResult e={e} /> : e.kind === 'picture' ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the picture of ${when(e.at)}`} onClick={() => router.visit(`/centre/imaging/${e.id}`)}>Open the picture</Button> : <UnderNote e={e} base={base} onCorrect={write} />} />
+            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => e.kind === 'advice' && frame.talks !== null ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the question of ${when(e.at)}`} onClick={() => router.visit(`/centre/talks/${e.id}`)}>Open the question</Button> : e.kind === 'script' && e.centre === frame.centre.name ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the prescription of ${when(e.at)}`} onClick={() => router.visit(`/centre/scripts/${e.id}`)}>Open the prescription</Button> : e.kind === 'test' && e.result ? <UnderResult e={e} /> : e.kind === 'picture' ? <UnderPicture e={e} /> : <UnderNote e={e} base={base} onCorrect={write} />} />
             <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#e8ecff] p-4"><Info aria-hidden className="mt-0.5 shrink-0" /><span>Everybody who opens this page is written down. The desk does not see notes.</span></p>
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit(base)}>File of the patient</Button>
         </CentreShell>

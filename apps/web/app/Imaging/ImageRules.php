@@ -27,6 +27,9 @@ final readonly class ImageRules
     /** @var array<string, string> */
     public array $ways;
 
+    /** @var array{heldMinutes: int, lateHours: int, lateUrgentHours: int, weeks: int, bringDays: int, mostCompared: int, readOn: array<string, array{title: string, words: string}>} */
+    public array $report;
+
     public string $version;
 
     public int $pregnantFrom;
@@ -47,8 +50,9 @@ final readonly class ImageRules
 
     public function __construct(string $file)
     {
-        /** @var array{kinds: array<string, Kind>, units: array<string, int>, questions: list<Question>, repeats: array<string, string>, ways: array<string, string>, version: string, pregnantFrom: int, pregnantTo: int, checkMinutes: int, lateMinutes: int, repeatDays: int, oddTimes: int, middleOf: int, mostFiles: int} $book */
+        /** @var array{report: array{heldMinutes: int, lateHours: int, lateUrgentHours: int, weeks: int, bringDays: int, mostCompared: int, readOn: array<string, array{title: string, words: string}>}, kinds: array<string, Kind>, units: array<string, int>, questions: list<Question>, repeats: array<string, string>, ways: array<string, string>, version: string, pregnantFrom: int, pregnantTo: int, checkMinutes: int, lateMinutes: int, repeatDays: int, oddTimes: int, middleOf: int, mostFiles: int} $book */
         $book = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+        $this->report = $book['report'];
         [$this->kinds, $this->units, $this->questions, $this->repeats, $this->ways, $this->version] = [$book['kinds'], $book['units'], $book['questions'], $book['repeats'], $book['ways'], $book['version']];
         [$this->pregnantFrom, $this->pregnantTo, $this->checkMinutes, $this->lateMinutes, $this->repeatDays, $this->oddTimes, $this->middleOf, $this->mostFiles] = [$book['pregnantFrom'], $book['pregnantTo'], $book['checkMinutes'], $book['lateMinutes'], $book['repeatDays'], $book['oddTimes'], $book['middleOf'], $book['mostFiles']];
     }

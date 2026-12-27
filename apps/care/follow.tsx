@@ -1,3 +1,4 @@
+import { agoWords, examWords, type FreshReport } from '@bwm/domain/imaging';
 import { quickDays, type FollowRow, type Person } from '@bwm/domain/follow';
 import { Button, Chips, Field, T, useSession } from '@bwm/mobile';
 import { Check, Phone } from '@bwm/mobile/icons';
@@ -38,6 +39,23 @@ export function FollowItem({ r, people, today, name = true, onDone }: { r: Follo
                 {open !== 'hand' && <Field label={open === 'done' ? 'How did it go? If you want' : 'Why?'} value={words} onChangeText={setWords} maxLength={200} />}
                 <Button label={open === 'done' ? 'It is done' : open === 'move' ? 'Move it' : 'Give it to this person'} busy={working} onPress={() => void send()} /><Button quiet label="Back" onPress={() => setOpen('')} />
             </>}
+        </View>
+    );
+}
+
+/** A report of the radiologist. What cannot wait is confirmed here, with a word about what happens now. */
+export function ReportItem({ r, onDone }: { r: FreshReport; onDone: () => void }) {
+    const { place } = useWork();
+    const { api } = useSession();
+    const { step, told, working } = useStep();
+    const [words, setWords] = useState('');
+    return (
+        <View accessibilityRole={r.call ? 'alert' : undefined} style={{ ...box, ...(r.call && { borderColor: '#c81c37', backgroundColor: '#fff5f6' }) }}>
+            {r.call && <T look="strong" style={{ color: '#c81c37' }}>{`Cannot wait. ${r.mine ? 'It stands with you now' : `With ${r.holder || 'nobody'}`}`}</T>}
+            <T look="head">{r.patient}</T><T>{`${examWords(r)}, signed by ${r.by}, ${agoWords(r.since)}`}</T><T look="strong">{r.conclusion}</T><T>{r.found}</T>
+            <Field label={r.call ? 'What happens now?' : 'What happens now? If you want'} value={words} onChangeText={setWords} maxLength={300} />
+            <Button icon={Check} label="I have read it" about={r.patient} busy={working} onPress={async () => { if (await step(() => api.readReport(place.id, r.id, r.version, words.trim()))) onDone(); }} />
+            {told && told.kind !== 'done' && <T look="strong" accessibilityRole="alert">{told.text}</T>}
         </View>
     );
 }

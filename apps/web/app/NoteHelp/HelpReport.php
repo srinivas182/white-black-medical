@@ -52,7 +52,7 @@ final readonly class HelpReport
     {
         $country = Country::of($centre->country);
         $monday = $country->today()->startOfWeek();
-        $rows = NoteHelp::query()->when(! $all, fn ($q) => $q->where('asked_by', $me->id))->where('created_at', '>=', $monday->copy()->subWeeks(self::WEEKS - 1)->utc())->get(['id', 'centre_id', 'state', 'way', 'took', 'lines', 'flagged', 'used_lines', 'changed', 'created_at'])->toBase();
+        $rows = NoteHelp::query()->whereNull('image_id')->when(! $all, fn ($q) => $q->where('asked_by', $me->id))->where('created_at', '>=', $monday->copy()->subWeeks(self::WEEKS - 1)->utc())->get(['id', 'centre_id', 'state', 'way', 'took', 'lines', 'flagged', 'used_lines', 'changed', 'created_at'])->toBase();
         $signed = $rows->where('state', 'used')->whereNotNull('changed');
         $light = $signed->filter(fn (NoteHelp $h): bool => $h->changed <= $this->rules->rules['lightPercent'])->count();
         $done = $rows->whereIn('state', ['used', 'thrown', 'ready']);

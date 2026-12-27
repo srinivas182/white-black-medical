@@ -1,10 +1,11 @@
 import { doses, examWords, imageKinds, imageRules, imageWays, repeatReasons, stopsNow, type DoseKey, type ImageQuestion, type ImageRow, type RepeatReason } from '@bwm/domain/imaging';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, Download, Hand, ImagePlus, Printer, ShieldCheck, Trash2, UserCheck } from 'lucide-react';
+import { ArrowLeft, Check, Download, Hand, ImagePlus, ShieldCheck, Trash2, UserCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { Doubts, ImageStatePill, when } from '@/kit/imaging';
 import type { CentreFrame } from '@/kit/page';
+import { ReportCard, type ReportSide } from '@/kit/reading';
 import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
 import { Button, Card, Field, Pill, Steps } from '@/kit/ui';
 
@@ -96,7 +97,7 @@ function Files({ o, doubts }: { o: One; doubts: string[] }) {
     const may = o.may.take && ['ready', 'done'].includes(o.state) && o.files.length < imageRules.mostFiles;
     const send = (file: File, sure: boolean) => { form.setData({ file, sure }); router.post(`/centre/imaging/orders/${o.id}/files`, { file, sure }, { forceFormData: true, preserveScroll: true, preserveState: true, onError: (e) => form.setError(e as never), onSuccess: (p) => { form.clearErrors(); if (taken(p) && input.current) { input.current.value = ''; form.setData('file', null); } } }); };
     return (
-        <Card area="control" title="Pictures" note="To show, not to find an illness on. For that a radiologist needs the picture archive and a special screen" className="mt-4">
+        <Card area="control" title="Pictures" note="Only to look at, not for a diagnosis. For that a radiologist needs a licensed viewer" className="mt-4">
             {o.files.length > 0 && <ul className="mb-4 grid gap-4 sm:grid-cols-2">{o.files.map((f, i) => <li key={f.id} className="min-w-0 rounded-2xl border-[1.5px] border-line p-3">
                 {f.shown ? <a href={`/centre/imaging/orders/${o.id}/files/${f.id}`} target="_blank" rel="noreferrer"><img src={`/centre/imaging/orders/${o.id}/files/${f.id}`} alt={`Picture ${i + 1}: ${examWords(o)}`} loading="lazy" className="max-h-80 w-full rounded-xl bg-black object-contain" /></a> : <p className="rounded-xl bg-k-tint p-4">This file is packed, so it cannot be shown here. It is kept as it came.</p>}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2"><span className="min-w-24 flex-1 text-mute">{f.kind === 'dicom' ? 'File of the machine' : 'Photo'}, {when(f.at)}</span>{f.kind === 'dicom' && <a href={`/centre/imaging/orders/${o.id}/files/${f.id}/whole`} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-[1.5px] border-line px-3.5 font-head font-bold"><Download size={18} aria-hidden />File</a>}{o.may.take && <Button quiet icon={Trash2} className={small} aria-label={`Put picture ${i + 1} away`} onClick={() => setAway(f.id)}>Wrong one</Button>}</div>
@@ -110,7 +111,7 @@ function Files({ o, doubts }: { o: One; doubts: string[] }) {
     );
 }
 
-export default function ImagingOrder({ order: o, doubts, ...frame }: CentreFrame & { order: One; doubts: string[] }) {
+export default function ImagingOrder({ order: o, side, doubts, ...frame }: CentreFrame & { order: One; side: ReportSide | null; doubts: string[] }) {
     const [again, setAgain] = useState(false);
     const [off, setOff] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -129,13 +130,13 @@ export default function ImagingOrder({ order: o, doubts, ...frame }: CentreFrame
             {o.state === 'stop' && !again && <Decide o={o} />}
             {asking && <Card area="support" title="Ask before anybody goes in" note={o.old ? `The last time was more than ${imageRules.checkMinutes / 60} hours ago. Ask again` : 'Read each question aloud. Do not guess an answer'} className="mt-4"><Ask key={o.checked?.at ?? 'first'} o={o} onDone={again ? () => setAgain(false) : undefined} /></Card>}
             {o.state === 'ready' && !o.old && !again && o.may.take && <Card area="money" title="Picture and dose" note={o.checked ? `${o.checked.by} asked the questions, ${when(o.checked.at)}` : undefined} className="mt-4">{o.decision?.go && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-3.5"><b>{o.decision.by} decided to go on{o.decision.phone && ', by phone'}:</b> {o.decision.words}</p>}<Finish key={JSON.stringify(o.doseFromFile)} o={o} doubts={forFile ? [] : doubts} /></Card>}
+            {side && <ReportCard id={o.id} s={side} />}
             {o.done && <Card title="Made" note={`${o.done.by}, ${when(o.done.at)}`} className="mt-4"><dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                 {o.done.exposures !== null && <div><dt className="text-mute">Pictures, with the ones made again</dt><dd className="font-head text-lg font-bold">{o.done.exposures}</dd></div>}
                 <div><dt className="text-mute">Made again</dt><dd className="font-head text-lg font-bold">{o.done.repeats === 0 ? 'None' : `${o.done.repeats}. ${o.done.why}`}</dd></div>
                 {(Object.entries(o.done.dose) as [DoseKey, number][]).map(([k, v]) => <div key={k}><dt className="text-mute">{doses[k].title}</dt><dd className="font-head text-lg font-bold">{v} {k === 'dap' ? 'mGy·cm²' : doses[k].unit}</dd></div>)}
                 {o.done.words?.holder && <div><dt className="text-mute">Held by</dt><dd className="font-head text-lg font-bold break-words">{o.done.words.holder}</dd></div>}</dl>
-                {o.done.words?.note && <p className="mt-3 break-words"><b>Note:</b> {o.done.words.note}</p>}
-                <p className="mt-3 flex gap-2.5"><Printer size={20} aria-hidden className="mt-0.5 shrink-0" />Nobody has read it yet. The page for the radiologist comes later. Until then the report comes as today.</p></Card>}
+                {o.done.words?.note && <p className="mt-3 break-words"><b>Note:</b> {o.done.words.note}</p>}</Card>}
             {(o.files.length > 0 || ['ready', 'done'].includes(o.state)) && <Files o={o} doubts={forFile ? doubts : []} />}
             <Card title="What happened" note="Nobody can change it" className="mt-4"><ul className="grid gap-2">{o.lines.map((l) => <li key={l.id} className="break-words"><b>{l.words}</b> <span className="text-mute">{l.by}, {when(l.at)}</span></li>)}</ul></Card>
             {!['done', 'off'].includes(o.state) && <div className="mt-4 flex flex-wrap gap-2.5">{['stop', 'ready'].includes(o.state) && !o.old && o.may.take && !again && <Button quiet onClick={() => setAgain(true)}>Ask the questions again</Button>}{!off && <Button quiet onClick={() => setOff(true)}>It is not made</Button>}</div>}

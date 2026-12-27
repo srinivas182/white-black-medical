@@ -95,13 +95,13 @@ final readonly class DemoImaging
     }
 
     /** No real picture of a person: some grey shapes that say what they are. */
-    private function drawn(): string
+    public function drawn(int $shift = 0): string
     {
         $image = imagecreatetruecolor(700, 900);
         $image instanceof GdImage || abort(500);
 
         foreach ([[350, 200, 150, 420, 150], [350, 700, 135, 420, 140], [350, 420, 230, 150, 175], [350, 500, 215, 120, 165], [440, 380, 90, 110, 200]] as [$x, $y, $w, $h, $g]) {
-            imagefilledellipse($image, $x, $y, $w, $h, (int) imagecolorallocate($image, $g, $g, $g));
+            imagefilledellipse($image, $x + ($y === 380 ? $shift : 0), $y, $w, $h, (int) imagecolorallocate($image, $g, $g, $g));
         }
 
         imagestring($image, 5, 240, 860, 'DRAWING FOR A DEMO', (int) imagecolorallocate($image, 255, 255, 255));

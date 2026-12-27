@@ -12,7 +12,7 @@ use Illuminate\Session\Store;
 use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
-/** A page that loads a part of itself again, for example the queue every eight seconds. */
+/** A page that loads a part of itself again, for example the queue every eight seconds, or a picture on it. */
 final class QuietReload
 {
     /** @param  Closure(Request): Response  $next */
@@ -21,11 +21,17 @@ final class QuietReload
         $response = $next($request);
         $session = $request->session();
 
-        if ($session instanceof Store && $this->isPartOfSamePage($request, $response)) {
+        if ($session instanceof Store && ($this->isPartOfSamePage($request, $response) || $this->isPicture($request, $response))) {
             QuietSession::start($session);
         }
 
         return $response;
+    }
+
+    /** A picture or a sound that a page fetches. It can come between a tap and the answer, and must not swallow the answer. */
+    private function isPicture(Request $request, Response $response): bool
+    {
+        return $request->isMethod('GET') && $response->isSuccessful() && preg_match('#^(image|audio)/#', (string) $response->headers->get('Content-Type')) === 1;
     }
 
     /** A way to another page, such as the second step, is not quiet: the session must remember it. */

@@ -11,6 +11,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Diary\VisitState;
+use App\Imaging\ReadReport;
 use App\Lab\LabOrder;
 use App\Lab\LabSample;
 use App\Lab\LabTest;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 /** What somebody has to do for patients, what waits without a result, and who has a result that cannot wait. */
 final readonly class FollowReport
 {
-    public function __construct(private FollowRules $rules, private ResultHands $hands) {}
+    public function __construct(private FollowRules $rules, private ResultHands $hands, private ReadReport $pictures) {}
 
     /** Due today or late, what nobody has, and results that cannot wait and stand with this person. */
     public function waiting(Centre $centre, StaffMember $me): int
@@ -32,7 +33,8 @@ final readonly class FollowReport
         $today = Country::of($centre->country)->today();
 
         return $this->open()->where('due_on', '<=', $today->toDateString())->where(fn (Builder $q) => $this->mineOrStray($q, $me, $today))->count()
-            + LabWork::query()->where(['call' => 'open', 'holder_id' => $me->id])->count();
+            + LabWork::query()->where(['call' => 'open', 'holder_id' => $me->id])->count()
+            + $this->pictures->toRead($centre, $me);
     }
 
     /** @return array<string, mixed> */
@@ -52,7 +54,7 @@ final readonly class FollowReport
             'today' => $day, 'people' => $this->people(),
             'rows' => array_values(array_filter($all, fn (array $r): bool => in_array($r['id'], $here, true))),
             'given' => array_values(array_filter($all, fn (array $r): bool => ! in_array($r['id'], $here, true))),
-            'urgent' => $urgent, 'tests' => $tests,
+            'urgent' => $urgent, 'tests' => $tests, 'reports' => $this->pictures->fresh($centre, $me),
             'numbers' => ['late' => $rows->where('due_on', '<', $day)->count(), 'today' => $rows->where('due_on', $day)->count(), 'later' => $rows->where('due_on', '>', $day)->count(), 'tests' => count($tests)],
             'weeks' => $this->weeks($me, $country),
             'duty' => $me->may(Ability::ShowResults) || $me->may(Ability::SetUpLab) ? $this->hands->people($country) : null,

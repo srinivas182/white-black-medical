@@ -12,7 +12,9 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageOrder;
+use App\Imaging\ImageReading;
 use App\Imaging\ImageReport;
+use App\Imaging\PictureReport;
 use App\Lab\LabBook;
 use App\Lab\LabOrder;
 use App\Lab\LabReport;
@@ -34,7 +36,7 @@ final readonly class StoryOrders
     /** Instead of the name of a test such as HIV, on pages that lie open on a desk. */
     public const string CAREFUL = 'A test with rules of its own';
 
-    public function __construct(private FollowDesk $desk, private FollowReport $follow, private FollowRules $rules, private LabReport $lab, private ImageReport $images, private StoryLines $lines, private Updates $updates, private SpecialistBook $people) {}
+    public function __construct(private FollowDesk $desk, private FollowReport $follow, private FollowRules $rules, private LabReport $lab, private ImageReport $images, private ImageReading $reading, private StoryLines $lines, private Updates $updates, private SpecialistBook $people) {}
 
     /** @return array{orders: ?array<string, mixed>} */
     public function onStory(Patient $patient, Centre $centre, StaffMember $me): array
@@ -102,8 +104,18 @@ final readonly class StoryOrders
     {
         $names = StaffMember::query()->pluck('name', 'id');
 
-        return array_values(ImageOrder::query()->whereIn('patient_id', $files)->where('state', 'done')->orderByDesc('done_at')->limit($most)->get()
-            ->map(fn (ImageOrder $o): array => $this->lines->entry($o->id, 'picture', $this->lines->here($o->done_at ?? $o->created_at, $centre), $o->about['exam'].($o->side === '' ? '' : ", {$o->side}"), text: $o->about['reason'], by: (string) $names->get($o->ordered_by), centre: $name))->all());
+        $orders = ImageOrder::query()->whereIn('patient_id', $files)->where('state', 'done')->orderByDesc('done_at')->limit($most)->get();
+        $reports = PictureReport::query()->whereKey($orders->pluck('report_id')->filter()->all())->get()->keyBy('id');
+
+        return array_values($orders->map(function (ImageOrder $o) use ($reports, $names, $centre, $name): array {
+            $report = $reports->get((string) $o->report_id);
+            $again = $report !== null && $this->reading->isHeld($o);
+
+            return [
+                ...$this->lines->entry($o->id, 'picture', $this->lines->here($o->done_at ?? $o->created_at, $centre), $o->about['exam'].($o->side === '' ? '' : ", {$o->side}"), text: $report === null ? $o->about['reason'] : ($again ? 'The radiologist looks at it again. Do not decide on it' : $report->body['conclusion']), by: (string) $names->get($o->ordered_by), centre: $name),
+                ...($report === null ? [] : ['report' => ['call' => $o->call === 'open', 'seen' => $o->report_seen_at !== null, 'again' => $again, 'by' => (string) $names->get($report->signed_by)]]),
+            ];
+        })->all());
     }
 
     /** @return list<array{id: string, kind: string, what: string, state: string, at: string, urgent: bool}> Ordered, and no result yet */

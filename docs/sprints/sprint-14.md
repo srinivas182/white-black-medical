@@ -8,7 +8,7 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 2 | Order tests from the note, result in the story, follow-up task (roles 20, 22) | **Done on our side. No doctor has used it** |
 | 3 | Prepare claims: benefit check, codes, check before sending (role 15) | **Done on our side. Nobody who works with claims has used it, and nothing is sent yet** |
 | 4 | Link to the claims switch, test side (role 1) | **Done on our side, with our own test switch. No real service is connected** |
-| 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | Next |
+| 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | **Done on our side. No radiologist has used it, and no real viewer is connected** |
 
 **Finished when** an urgent result always reaches a named person. **From others:** test access to a claims switch, and a licensed viewer.
 
@@ -236,3 +236,94 @@ From public pages, 27 December 2026. We have spoken to nobody.
 
 ## What we need from others, for part 4
 **The owner:** a letter to MediKredit, and to Altron and Healthbridge for their prices. **A lawyer:** the agreement with the service, and if the new rules of 2026 reach us. **The pilot centre:** which service does it use today?
+
+---
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| A viewer of our own | **None, and none pretended.** Our pages show pictures only to look at. This stands on each picture, and there is no tool to measure and none for the light | Build one: that is a medical device of its own |
+| Where are pictures read then | In a licensed viewer, at the screen of the archive or the machine, or on film. **The person says which, and it stands in the report** | Trust that people know it |
+| A viewer of somebody else | A card in Settings. It opens in a window of its own, with its own sign-in, and gets the number of the order, never a name | Show it inside our page |
+| Who writes a report | A radiologist. A doctor or midwife only about an ultrasound that this person made | A radiographer: the law is not ready, see below |
+| Order of the list | Urgent first, then who waits longest. Too long: 24 hours, urgent 1 hour. **Our own numbers** | A computer that looks for illness and sorts: not ours to do |
+| Two people at the same picture | One takes it. After 90 minutes without a step somebody else can | Both write |
+| What a report has | What was seen, conclusion, what limits it, compared with what, can it wait, where it was read | Free text only |
+| What the computer looks at | Only at the words: left or right as in the order, the same side above and below, and an older picture that nobody compared. **Never at the picture** | |
+| Speaking | The drafts of sprint 9, with the test service only. Each line is ticked by a person. The report says that a computer wrote the first draft | A real service: the owner decides first where health data may go |
+| A mistake | A new version with a reason. The old one stays readable under it. The doctor has to read it again, and the patient no longer sees the old words | Change it |
+| Cannot wait | One doctor by name, then the next one after 15 minutes, the same order as for the laboratory. The radiologist sees who has it, and can call instead | A message to everybody |
+| A letter from a doctor outside | A receptionist typed the order and cannot act on it. It goes to a doctor here, and the radiologist sees whom to call | |
+| The patient | Sees nothing until a doctor shows it, in own words. The report itself only when the doctor ticks it. **The picture not at all** | At once |
+| Pictures from before | Not on the list by themselves. One tap brings those of the last 30 days | All: a hospital would start with thousands |
+| Read outside | Taken off the list, with the name of who reads it | |
+| Switched off again | Lists and writing are closed. **Signed reports can be read, and what cannot wait still goes to a doctor** | |
+| Switch | `image-reports`, needs `imaging` | |
+
+## Part 5 in short
+**Read pictures** (radiologist): what waits, what nobody has confirmed, hours until the report for each week.
+**One picture:** now and before side by side, the old conclusion, the report to write or speak.
+**The page of the picture** (doctor): the report, "I have read it", who had it, and what the patient sees.
+**Follow-up**, on the website and in the care app: new reports, on top what cannot wait. **Story:** the conclusion stands with the picture.
+**Patient**, website and app: X-rays and scans under My results. **Register of radiation:** it has the short word about what a picture showed now. That was missing since sprint 13.
+
+**Database, only added:** `image_reports` and `image_hands` (the program can change and delete nothing), `image_letters`, some columns in `image_orders` and `note_helps`. **API v1, only added:** `GET me/pictures/{link}/{id}`, `POST imaging/orders/{id}/seen`, and `pictures` and `reports` in two answers. **Demo:** `demo:centre <phone> <name> --reading=<phone of a radiologist>`.
+
+**Repaired on the way:**
+- An urgent result of the laboratory that came out before follow-ups were switched on never got a name. Now it gets one within 5 minutes.
+- In the story, "Open the picture" led to a page that does not exist, since part 2.
+- A picture that loads just after a tap could swallow the answer to that tap ("Written down"). The step itself was always saved. Now pictures and sounds leave the answer alone, on all pages.
+
+**Limits:** no real viewer and no archive. A test viewer opens a page that says so. No reports on the phone of the radiologist: the website works there. No questions of the patient about a picture, only a call. No voice of the doctor beside a picture. No list of all reports of a centre for its manager.
+
+**Not proven:** no radiologist has read a page. Speech was only tried with the test service.
+
+## Viewers and archives, for part 5
+From public pages, 27 December 2026. We have spoken to nobody, and compared no prices.
+
+| Product | What the page says | For us |
+|---|---|---|
+| [Sectra](https://www.auntminnieeurope.com/industry-news/article/15650498/sectra-signs-south-africa-pacs-deal) | Archive and viewer. Sold here through a distributor, used by groups in Pretoria | For large hospitals |
+| [Intelerad](https://www.intelerad.com/en/press-releases/cape-town-practice-scp-radiology-adopts-intelerad-imaging-platform/) | Archive, viewer and lists. Chosen by a Cape Town group | For groups of radiologists |
+| [medavis](https://www.medavis.com/wp-content/uploads/Success_Story_ZA_Polokwane_web.pdf) | Program for X-ray departments, in use in Polokwane | For departments |
+| [BCX](https://www.bcx.co.za/solutions/cloud/teleradiology/) | Reading from far away as a service, South African company | **Ask first: a clinic without a radiologist needs this most** |
+| [FlexView Diagnostic](https://www.silicon.co.uk/press-release/radical-imaging-announces-fda-clearance-for-flexview-diagnostic-its-saas-image-viewer-for-diagnostic-use) | A viewer in the browser, cleared in the USA for a diagnosis | Fits our link. **Not known if it may be sold here** |
+| [OHIF](https://cdn.jsdelivr.net/npm/testohif@1.0.2/docs/v1/faq/general.md) | Free and open. Its own page says that it is not cleared, and that whoever uses it has to see to the rules | Not for a diagnosis without a licence of our own |
+
+**The owner decides:** which one, whose contract (each centre or HQ), and where the pictures lie. Our advice: ask BCX and one maker of a browser viewer for a test access, and let the first hospital keep the archive that it has.
+
+## The law and the rules, for part 5
+| Rule | Where | What we did |
+|---|---|---|
+| Software can be a medical device. Something that only records or shows pictures for a diagnosis is class A, low risk, if no other rule puts it higher | [SAHPRA, how devices are sorted, rule 12](https://sahpra.org.za/wp-content/uploads/2022/01/SAHPGL-MD-04_v5-Guideline-for-Classification-of-MD-and-IVDs.pdf) | We show pictures only to look at, and say so. **A lawyer has to say if even that makes us the maker of a device** |
+| Class A without measuring needs no licence for the company. **Measuring changes that** | [SAHPRA, medical devices](https://sahpra.org.za/medical-devices) | No tool to measure |
+| Software that analyses pictures, or helps to decide with AI, needs a yes of SAHPRA before it is used | [SAHPRA, letter of 26 September 2025](https://www.sahpra.org.za/wp-content/uploads/2025/09/MD08-20252026_-SAHPRA-Communication-to-Industry-AI-Medical-devices_Acknowledgements.pdf) | Nothing of ours looks at a picture. **A lawyer has to look at the drafts from speech too** |
+| Radiographers may one day interpret plain pictures and report on an ultrasound. We found only the draft of 2020 | [Draft of the rules for radiography](https://www.gov.za/sites/default/files/gcis_document/202008/43632gon907.pdf) | They cannot sign a report here. **To check with the HPCSA** |
+| What a report should have: name, profession and number, a conclusion that answers the question, what limits it, versions after somebody has read it, AI words marked and checked by a person | [Royal College of Radiologists, 2025](https://www.rcr.ac.uk/media/wlsf4ufl/ppqi_reporting-standards-guidance.pdf), England | All built in. **It is not law here** |
+
+## Leaders, part 5
+From public pages. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| Sectra, Intelerad | Archive, licensed viewer, old pictures found and laid out by themselves, speech, lists that sort themselves | **Far ahead at reading.** Ours joins the report to the file, the doctor and the patient |
+| [Yale](https://medicine.yale.edu/radiology-biomedical-imaging/quality-safety/critical-result-guidelines/), a hospital in the USA | A centre of people, day and night, that brings a finding to a doctor within an hour | People are better than a program. Ours has no people, but a name at each moment |
+| Speech | [A teaching hospital in South Africa](https://pmc.ncbi.nlm.nih.gov/articles/PMC4464850) found mistakes in one of four spoken reports, some of them serious | **We have no real speech service.** Ours marks a lost "no", a number and a wrong side |
+
+**What goes wrong elsewhere:** [an inquiry in England](https://www.hssib.org.uk/patient-safety-investigations/failures-in-communication-or-follow-up-of-unexpected-significant-radiological-findings/investigation-report/) found large differences in how findings are passed on, and that often nobody confirms them. So we built that part first.
+
+**Our score, own judgement, minimum 9:** a finding always has a name 9, corrections without a trick 9, wrong side and forgotten older picture 9, the way from the report to the patient 9, look 9. **Below our minimum:** a licensed viewer **0**, archive **1**, older pictures laid out by themselves **2** (one beside one), speech with a real service **0**, tried by a radiologist **0**.
+
+## What we need from others, for part 5
+**A radiologist for two hours.** **The owner:** a viewer and archive, see above. **A lawyer:** are we the maker of a device, and who may report on an ultrasound. **The pilot hospital:** which archive does it have, and who reads its pictures at night?
+
+---
+
+## Sprint 14 as a whole
+All five parts are built.
+
+**"An urgent result always reaches a named person": met in our program, for the laboratory and for pictures.** Tested: who asked, the stand-in, the people on duty, every other doctor, and at last who leads the centre. It works with days off, with an order that the desk typed, and with the switch turned off again. After 8 steps it stays with the last one, and stays red on the lists.
+**Not proven outside:** no SMS or WhatsApp service is connected, so no real phone has rung. A centre where nobody has a phone number, or a server that stands still, is not covered by the program. The outside watch from sprint 13 has to be set up for that.
+
+**The demo of the plan** (a blood test goes from order to patient in one flow) works, with invented people.
+**Missing from outside:** test access to a claims service, a licensed viewer, and doctors, a radiologist and patients who try it.

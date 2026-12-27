@@ -10,9 +10,11 @@ use App\Imaging\ImageBook;
 use App\Imaging\ImageExam;
 use App\Imaging\ImageMachine;
 use App\Imaging\ImageOrder;
+use App\Imaging\ImageReading;
 use App\Imaging\ImageReport;
 use App\Imaging\ImageRules;
 use App\Imaging\ImageSetup;
+use App\Imaging\ReadReport;
 use App\Patients\Patient;
 use App\Updates\Updates;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +38,7 @@ final class ImagingController extends CentreController
             return to_route('centre.imaging.setup');
         }
 
-        return Inertia::render('centre/Imaging', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request), $request->string('day')->limit(10, '')->toString())]);
+        return Inertia::render('centre/Imaging', [...$this->frame($request), 'reading' => app(ImageReading::class)->on($this->centre($request)) && app(ReadReport::class)->mayRead($this->me($request)), 'board' => $report->board($this->centre($request), $this->me($request), $request->string('day')->limit(10, '')->toString())]);
     }
 
     public function patient(Request $request, ImageReport $report): Response
@@ -73,7 +75,7 @@ final class ImagingController extends CentreController
     {
         $this->open($request, Ability::SeeImages);
 
-        return Inertia::render('centre/ImagingOrder', [...$this->frame($request), 'order' => $report->one($this->one($request), $this->centre($request), $this->me($request)), 'doubts' => $request->session()->get('doubts', [])]);
+        return Inertia::render('centre/ImagingOrder', [...$this->frame($request), 'order' => $report->one($order = $this->one($request), $this->centre($request), $this->me($request)), 'side' => $order->state === 'done' ? app(ReadReport::class)->side($order, $this->centre($request), $this->me($request)) : null, 'doubts' => $request->session()->get('doubts', [])]);
     }
 
     public function plan(Request $request, ImageBook $book): RedirectResponse

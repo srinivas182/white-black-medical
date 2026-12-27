@@ -266,5 +266,10 @@
     "kind": "claims", "title": "Link to the medical aids", "centreOnly": true,
     "what": "Asks a medical aid if somebody is a member and what is left, and takes claims there. It gets the code of the illness only with a claim, and only when the patient has agreed. The money goes from the medical aid straight to you. No service is chosen yet.",
     "services": []
+  },
+  {
+    "kind": "viewer", "title": "Viewer for X-rays and scans", "centreOnly": true,
+    "what": "Opens a picture in a licensed viewer or picture archive, in a window of its own and with its own sign-in. It gets the number of the order, never a name. Our own pages show pictures only to look at, not to find an illness. No viewer is chosen yet.",
+    "services": []
   }
 ]

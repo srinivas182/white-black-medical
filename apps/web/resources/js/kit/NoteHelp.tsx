@@ -26,7 +26,9 @@ function Line({ d, i, on, turn }: { d: Draft; i: number; on: boolean; turn: () =
     );
 }
 
-function Check({ d, busy, onTake, onThrow }: { d: Draft; busy: boolean; onTake: (lines: number[]) => void; onThrow: () => void }) {
+const pictureParts = [{ key: 'found', title: 'What was seen' }, { key: 'think', title: 'Conclusion' }] as const;
+
+function Check({ d, busy, parts, onTake, onThrow }: { d: Draft; busy: boolean; parts: readonly { key: string; title: string }[]; onTake: (lines: number[]) => void; onThrow: () => void }) {
     const [chosen, setChosen] = useState(() => new Set(firstChoice(d)));
     const flagged = d.lines.filter((l) => l.flags.length).length;
     const turn = (i: number) => setChosen((c) => { const n = new Set(c); if (!n.delete(i)) n.add(i); return n; });
@@ -38,17 +40,17 @@ function Check({ d, busy, onTake, onThrow }: { d: Draft; busy: boolean; onTake: 
                     <ul className="mt-1 grid gap-1.5">{d.left.map((l) => <li key={l.at} className="break-words"><b>{whoSaid[d.said[l.at]!.who]}:</b> {d.said[l.at]!.text}<span className="block text-mute">{leftWords[l.why]}</span></li>)}</ul>
                 </section>
             )}
-            {noteParts.filter((p) => d.lines.some((l) => l.part === p.key)).map((p) => <section key={p.key} aria-label={p.title}><h4 className="mb-1.5 font-semibold">{p.title}</h4><ul className="grid gap-2">{d.lines.map((l, i) => (l.part === p.key ? <Line key={i} d={d} i={i} on={chosen.has(i)} turn={() => turn(i)} /> : null))}</ul></section>)}
-            <div className="flex flex-wrap gap-2.5"><Button quiet icon={Trash2} disabled={busy} onClick={onThrow}>Throw it away</Button><Button className="min-h-14 flex-1" disabled={busy || chosen.size === 0} onClick={() => onTake([...chosen].sort((a, b) => a - b))}>Put {chosen.size} {chosen.size === 1 ? 'line' : 'lines'} into my note</Button></div>
+            {parts.filter((p) => d.lines.some((l) => l.part === p.key)).map((p) => <section key={p.key} aria-label={p.title}><h4 className="mb-1.5 font-semibold">{p.title}</h4><ul className="grid gap-2">{d.lines.map((l, i) => (l.part === p.key ? <Line key={i} d={d} i={i} on={chosen.has(i)} turn={() => turn(i)} /> : null))}</ul></section>)}
+            <div className="flex flex-wrap gap-2.5"><Button quiet icon={Trash2} disabled={busy} onClick={onThrow}>Throw it away</Button><Button className="min-h-14 flex-1" disabled={busy || chosen.size === 0} onClick={() => onTake([...chosen].sort((a, b) => a - b))}>Put {chosen.size} {chosen.size === 1 ? 'line' : 'lines'} into {parts === pictureParts ? 'the report' : 'my note'}</Button></div>
         </div>
     );
 }
 
 /** Speak, get a draft, look at each line. Nothing is signed here. */
-export function NoteHelper({ base, offer, template, onTake }: { base: string; offer: HelpOffer; template: string; onTake: (taken: NoteBody, id: string) => void }) {
+export function NoteHelper({ base, offer, template, picture = false, onTake }: { base: string; offer: HelpOffer; template: string; /** For a report about a picture: only the radiologist speaks, so nobody else has to say yes. */ picture?: boolean; onTake: (taken: NoteBody, id: string) => void }) {
     const [help, setHelp] = useState<Help | null>(offer.mine);
     const [open, setOpen] = useState(offer.mine !== null || mayListen());
-    const [way, setWay] = useState<HelpWay | ''>(mayListen() ? 'listen' : '');
+    const [way, setWay] = useState<HelpWay | ''>(mayListen() ? (picture ? 'speak' : 'listen') : '');
     const [yes, setYes] = useState<'patient' | 'carer' | ''>('');
     const [words, setWords] = useState('');
     const [message, setMessage] = useState<Message | null>(null);
@@ -62,7 +64,7 @@ export function NoteHelper({ base, offer, template, onTake }: { base: string; of
     const send = async (sound: Blob | null, seconds: number) => {
         setBusy(true); setMessage(null); setSlow(false);
         const form = new FormData();
-        form.set('way', way); form.set('yes', yes); form.set('key', newKey()); form.set('seconds', String(seconds));
+        form.set('way', way); if (!picture) form.set('yes', yes); form.set('key', newKey()); form.set('seconds', String(seconds));
         if (template) form.set('template', template);
         if (sound) form.set('sound', sound, `voice.${sound.type.includes('mp4') ? 'mp4' : sound.type.includes('ogg') ? 'ogg' : 'webm'}`); else form.set('words', words);
         const got = await ask<{ help: Help }>('POST', path, form);
@@ -83,13 +85,13 @@ export function NoteHelper({ base, offer, template, onTake }: { base: string; of
 
     const begin = async () => {
         if (!way) { setMessage({ kind: 'stopped', title: 'Check one thing', text: 'Choose how.' }); return; }
-        if (!yes) { setMessage({ kind: 'stopped', title: 'Check one thing', text: 'Ask the patient first, and tap who said yes.' }); return; }
+        if (!yes && !picture) { setMessage({ kind: 'stopped', title: 'Check one thing', text: 'Ask the patient first, and tap who said yes.' }); return; }
         setMessage(null);
         if (way === 'typed') { await send(null, 0); return; }
         const problem = await recorder.start();
         if (problem) setMessage({ ...problem, text: `${problem.text.replace(/You can (also|still) write.*$/, '')} Or type it.` });
     };
-    const pick = (w: HelpWay) => { if (w !== 'typed' && !mayListen()) { window.location.assign(`${base}/story?listen=1`); return; } setWay(w); setMessage(null); };
+    const pick = (w: HelpWay) => { if (w !== 'typed' && !mayListen()) { window.location.assign(`${base}/${picture ? 'read' : 'story'}?listen=1`); return; } setWay(w); setMessage(null); };
     const throwAway = async () => {
         if (help) { setBusy(true); await fetch(`${path}/${help.id}`, { method: 'DELETE', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(/XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? '') } }).catch(() => undefined); setBusy(false); }
         kept.current = null; setHelp(null); setMessage(null); setOpen(false); setYes('');
@@ -115,17 +117,17 @@ export function NoteHelper({ base, offer, template, onTake }: { base: string; of
                     <Button icon={CircleStop} className="min-h-14 w-full text-xl" onClick={() => recorder.stop(true)}>Stop, and write the draft</Button>
                     <Button quiet icon={Trash2} onClick={() => { recorder.stop(false); setYes(''); }}>Stop, and keep nothing</Button>
                 </div>
-            ) : help?.state === 'ready' && help.draft ? <Check key={help.id} d={help.draft} busy={busy} onTake={(l) => void take(l)} onThrow={() => void throwAway()} />
+            ) : help?.state === 'ready' && help.draft ? <Check key={help.id} parts={picture ? pictureParts : noteParts} d={help.draft} busy={busy} onTake={(l) => void take(l)} onThrow={() => void throwAway()} />
                 : waits || busy ? <div role="status" className="grid gap-3"><p className="text-lg"><b>{busy ? 'Sending' : 'Writing the draft'}</b>{slow ? '. This takes long. You can type on below, the draft waits for you.' : '. You can go on below.'}</p><span aria-hidden className="block h-2 animate-pulse rounded-full bg-k-light" />{waits && <Button quiet icon={Trash2} onClick={() => void throwAway()}>Stop, and keep nothing</Button>}</div>
                     : (
                         <>
                             {help?.state === 'failed' && <p role="alert" className="rounded-2xl bg-[#fff1cf] p-3.5"><b>No draft this time.</b> {help.problem} The sound is deleted on our side.</p>}
                             {(help?.state === 'failed' || message?.kind === 'failed') && kept.current && <Button icon={RotateCcw} className="min-h-14" onClick={() => void send(kept.current!.sound, kept.current!.seconds)}>Send it again</Button>}
-                            <div className="grid gap-2.5" role="group" aria-label="How?">{(Object.keys(helpWays) as HelpWay[]).map((w) => <Choice key={w} on={way === w} onPick={() => pick(w)} title={helpWays[w].title} note={helpWays[w].note} icon={icons[w]} area="control" />)}</div>
-                            {way !== '' && <div className="rounded-2xl bg-white p-3.5"><b className="font-head text-lg">Say this to the patient</b><ul className="mt-1 grid gap-1.5">{helpPoints.map((p) => <li key={p.title}><b>{p.title}.</b> {p.text}</li>)}</ul>
+                            <div className="grid gap-2.5" role="group" aria-label="How?">{(Object.keys(helpWays) as HelpWay[]).filter((w) => !picture || w !== 'listen').map((w) => <Choice key={w} on={way === w} onPick={() => pick(w)} title={picture && w === 'speak' ? 'Speak the report' : helpWays[w].title} note={picture && w === 'speak' ? 'Say what you see, then “in conclusion”' : helpWays[w].note} icon={icons[w]} area="control" />)}</div>
+                            {way !== '' && !picture && <div className="rounded-2xl bg-white p-3.5"><b className="font-head text-lg">Say this to the patient</b><ul className="mt-1 grid gap-1.5">{helpPoints.map((p) => <li key={p.title}><b>{p.title}.</b> {p.text}</li>)}</ul>
                                 <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Who said yes?">{([['patient', 'The patient said yes'], ['carer', 'The parent or carer said yes']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={yes === k} onClick={() => { setYes(k); setMessage(null); }} className={`min-h-11 rounded-full border-2 px-4 text-left font-semibold ${yes === k ? 'border-k bg-k text-white' : 'border-line bg-white'}`}>{t}</button>)}</div></div>}
-                            {way === 'typed' && <Field label="What happened?" unit="short words, no names" htmlFor="quick"><textarea id="quick" rows={4} maxLength={mostLetters} value={words} onChange={(e) => setWords(e.target.value)} placeholder="Cough 5 days, worse at night. Chest clear. Rest, drink a lot, come back in a week." /></Field>}
-                            <a href="/centre/note-help" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">How good are the drafts?</a>
+                            {way === 'typed' && <Field label={picture ? 'What do you see?' : 'What happened?'} unit="short words, no names" htmlFor="quick"><textarea id="quick" rows={4} maxLength={mostLetters} value={words} onChange={(e) => setWords(e.target.value)} placeholder="Cough 5 days, worse at night. Chest clear. Rest, drink a lot, come back in a week." /></Field>}
+                            {!picture && <a href="/centre/note-help" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">How good are the drafts?</a>}
                             <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => void throwAway()}>I type it myself</Button><Button icon={way === 'typed' ? Sparkles : Mic} className="min-h-14 flex-1" disabled={way === 'typed' && !words.trim()} onClick={() => void begin()}>{way === 'typed' ? 'Write the draft' : 'Start'}</Button></div>
                         </>
                     )}

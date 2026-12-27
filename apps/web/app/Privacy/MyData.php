@@ -56,6 +56,7 @@ final readonly class MyData
             'shared' => array_map(fn (array $s): array => array_diff_key($s, ['id' => 0, 'person' => 0]), $this->shares->all($account)),
             'treatment' => array_diff_key(app(MyTreatment::class)->page($account), ['today' => 0, 'lateDays' => 0, 'emergency' => 0]),
             'results' => app(MyResults::class)->export($account),
+            'pictures' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'fresh' => 0]), app(MyResults::class)->page($account)['pictures']),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',

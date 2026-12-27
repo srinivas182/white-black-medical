@@ -259,6 +259,12 @@
       "words": "The program asks the medical aid by itself when somebody books, and takes a finished claim there with one tap. When no answer comes it asks again, and never sends the same claim twice.",
       "back": "Nothing is asked or sent by itself any more. What is on its way stays in the list, and you ask and send by hand as before.",
       "law": "The centre has a contract with a service for claims. A lawyer has read which data go there, and what a patient hears about it. The service has tested our link, and claims with invented people went through."
+    },
+    {
+      "key": "image-reports", "title": "Reports about X-rays and scans", "since": "2027.6", "care": true, "where": "/centre/imaging/reading", "for": "all",
+      "words": "The radiologist sees what waits, urgent first, puts an older picture beside it, and writes or speaks the report. A finding that cannot wait goes to one doctor by name. A patient reads it when a doctor shows it.",
+      "back": "The list and the page to write a report are closed. Signed reports can still be read, and what cannot wait still goes to a doctor.",
+      "law": "A radiologist has gone through the steps. A licensed viewer or archive is in use, because our pages show pictures only to look at. A lawyer has read who may write a report about an ultrasound."
     }
   ]
 }

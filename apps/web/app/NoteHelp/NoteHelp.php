@@ -35,15 +35,16 @@ use Illuminate\Support\Carbon;
  * @property int $used_lines
  * @property ?int $changed
  * @property ?string $note_id
+ * @property ?string $image_id For a report about this picture
  * @property Carbon $created_at
  */
 final class NoteHelp extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['patient_id', 'asked_by', 'way', 'template', 'version', 'yes_by', 'state', 'service', 'seconds', 'words', 'draft', 'taken', 'problem', 'took', 'lines', 'flagged', 'used_lines', 'changed', 'note_id', 'key'];
+    protected $fillable = ['image_id', 'patient_id', 'asked_by', 'way', 'template', 'version', 'yes_by', 'state', 'service', 'seconds', 'words', 'draft', 'taken', 'problem', 'took', 'lines', 'flagged', 'used_lines', 'changed', 'note_id', 'key'];
 
-    protected $attributes = ['template' => null, 'seconds' => 0, 'words' => null, 'draft' => null, 'taken' => null, 'problem' => null, 'took' => null, 'lines' => 0, 'flagged' => 0, 'used_lines' => 0, 'changed' => null, 'note_id' => null];
+    protected $attributes = ['image_id' => null, 'template' => null, 'seconds' => 0, 'words' => null, 'draft' => null, 'taken' => null, 'problem' => null, 'took' => null, 'lines' => 0, 'flagged' => 0, 'used_lines' => 0, 'changed' => null, 'note_id' => null];
 
     protected function casts(): array
     {
