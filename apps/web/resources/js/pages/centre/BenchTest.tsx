@@ -11,7 +11,7 @@ const part = (): Part => ({ name: '', unit: '', kind: 'number', words: [], range
 const signs: ['' | 'odd' | 'call', string][] = [['', 'As usual'], ['odd', 'Not as usual'], ['call', 'Call now']];
 
 /** The laboratory writes down once what comes out of a test. Every number is its own: we have none. */
-export default function BenchTest({ test, choices, ...frame }: CentreFrame & { test: { id: string; name: string; careful: boolean; parts: Part[]; machine: string | null; minutes: number | null; /** Null: the page for signing is not here. */ signing: { signer: 'any' | 'pathologist'; grouped: boolean } | null }; choices: { id: string; name: string }[] }) {
+export default function BenchTest({ test, choices, ...frame }: CentreFrame & { test: { id: string; name: string; careful: boolean; /** Of another laboratory. */ outside: boolean; parts: Part[]; machine: string | null; minutes: number | null; /** Null: the page for signing is not here. */ signing: { signer: 'any' | 'pathologist'; grouped: boolean } | null }; choices: { id: string; name: string }[] }) {
     const form = useForm({ parts: test.parts.length ? test.parts : [part()], machine: test.machine, minutes: test.minutes === null ? '' : String(test.minutes), copied: false as boolean, signer: test.signing?.signer ?? 'any', grouped: test.signing?.grouped ?? false });
     const errors = form.errors as Record<string, string | undefined>;
     const set = (i: number, more: Partial<Part>) => { form.setData('parts', form.data.parts.map((p, k) => (k === i ? { ...p, ...more } : p))); form.clearErrors(); };
@@ -19,7 +19,7 @@ export default function BenchTest({ test, choices, ...frame }: CentreFrame & { t
     return (
         <CentreShell at="tests" title="What a result looks like" frame={frame}>
             <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/tests/setup')}>Laboratories and tests</Button></div>
-            <section className="hero mb-4 rounded-3xl p-5 lg:p-7"><h2 className="text-3xl break-words">{test.name}</h2><p className="mt-1 flex items-start gap-2 text-lg"><BookOpenCheck aria-hidden className="mt-1 shrink-0" />Copy the ranges from the papers of your own laboratory. Ranges of another one can be wrong here.</p></section>
+            <section className="hero mb-4 rounded-3xl p-5 lg:p-7"><h2 className="text-3xl break-words">{test.name}</h2><p className="mt-1 flex items-start gap-2 text-lg"><BookOpenCheck aria-hidden className="mt-1 shrink-0" />{test.outside ? 'Copy names, units and ranges from a report of this laboratory. Ranges of another one can be wrong here.' : 'Copy the ranges from the papers of your own laboratory. Ranges of another one can be wrong here.'}</p></section>
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ ...d, minutes: d.minutes || null, machine: d.machine || null })); form.post(`/centre/bench/tests/${test.id}`, { preserveScroll: 'errors' }); }}>
                 {form.data.parts.map((p, i) => { const about = p.name || `Value ${i + 1}`; return (
                     <Card key={i} title={about} area="setup">
@@ -43,14 +43,14 @@ export default function BenchTest({ test, choices, ...frame }: CentreFrame & { t
                         </div>
                     </Card>); })}
                 <Button quiet icon={Plus} className="justify-self-start" onClick={() => form.setData('parts', [...form.data.parts, part()])}>Another value</Button>
-                <Card title="Machine and time"><div className="grid gap-4">{choices.length > 0 ? <Chips label="Which machine does it?" options={[['', 'By hand'], ...choices.map((m) => [m.id, m.name] as [string, string])]} value={form.data.machine ?? ''} onPick={(k) => form.setData('machine', k || null)} error={errors.machine} /> : <p>No machine is written down yet. Add it under Laboratory, Machines and checks.</p>}
-                    <Field label="Promised within" unit="minutes after it came in. Empty: no promise" htmlFor="minutes" error={errors.minutes}><input id="minutes" inputMode="numeric" maxLength={5} className="sm:!w-52" value={form.data.minutes} onChange={(e) => { form.setData('minutes', e.target.value.replace(/\D/g, '')); form.clearErrors('minutes'); }} /></Field></div></Card>
+                <Card title={test.outside ? 'Time' : 'Machine and time'}><div className="grid gap-4">{test.outside ? null : choices.length > 0 ? <Chips label="Which machine does it?" options={[['', 'By hand'], ...choices.map((m) => [m.id, m.name] as [string, string])]} value={form.data.machine ?? ''} onPick={(k) => form.setData('machine', k || null)} error={errors.machine} /> : <p>No machine is written down yet. Add it under Laboratory, Machines and checks.</p>}
+                    <Field label="Promised within" unit={test.outside ? 'minutes after the laboratory has it. One day is 1440. Empty: no promise' : 'minutes after it came in. Empty: no promise'} htmlFor="minutes" error={errors.minutes}><input id="minutes" inputMode="numeric" maxLength={5} className="sm:!w-52" value={form.data.minutes} onChange={(e) => { form.setData('minutes', e.target.value.replace(/\D/g, '')); form.clearErrors('minutes'); }} /></Field></div></Card>
                 {test.signing && <Card title="Who signs" area="money" note="Your laboratory decides. We have no list"><div className="grid gap-4">
                     <Chips label="Who may release it?" options={[['any', 'Every second person'], ['pathologist', 'Only a pathologist']] as ['any' | 'pathologist', string][]} value={form.data.signer} onPick={(k) => { form.setData('signer', k); form.clearErrors('signer'); }} error={errors.signer} />
                     {form.data.signer === 'pathologist' && <p className="rounded-2xl bg-k-tint p-3.5">A result that cannot wait goes out before that. The pathologist signs it later, and the doctor sees that.</p>}
                     <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.grouped} onChange={(e) => form.setData('grouped', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />Usual results may be signed together</label>
                 </div></Card>}
-                <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.copied} onChange={(e) => { form.setData('copied', e.target.checked); form.clearErrors('copied'); }} className="!size-6 !min-h-0 shrink-0" />I have compared every number with the papers of our laboratory</label>{wrong(errors.copied)}{wrong(errors.parts)}</div>
+                <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.copied} onChange={(e) => { form.setData('copied', e.target.checked); form.clearErrors('copied'); }} className="!size-6 !min-h-0 shrink-0" />I have compared every number with the papers of {test.outside ? 'this' : 'our'} laboratory</label>{wrong(errors.copied)}{wrong(errors.parts)}</div>
                 <Button type="submit" className="min-h-14 sm:justify-self-start" disabled={form.processing}>Save it</Button>
             </form>
         </CentreShell>

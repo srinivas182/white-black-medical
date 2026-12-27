@@ -10,6 +10,7 @@ use App\Births\BirthReport;
 use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Collecting\CollectReport;
 use App\Counsel\CounselBook;
 use App\Counsel\CounselReport;
 use App\Country\Country;
@@ -72,6 +73,7 @@ final readonly class SpecialistCards
         $more = [
             $this->updates->has(CounselBook::UPDATE, $centre) ? app(CounselReport::class)->card($patient, $centre, $me) : null,
             $this->updates->has(BirthBook::UPDATE, $centre) ? app(BirthReport::class)->card($patient, $me) : null,
+            app(CollectReport::class)->card($patient, $centre, $me),
             $this->updates->has(RoundBook::UPDATE, $centre) ? app(RoundReport::class)->card($patient, $me) : null,
         ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\CallController;
+use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
 use App\Http\Controllers\Centre\ClaimsController;
+use App\Http\Controllers\Centre\CollectController;
 use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
@@ -233,6 +235,14 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::post('/lab/answer', [LabDoorController::class, 'answer']);
     Route::post('/lab/all', [LabDoorController::class, 'all']);
     Route::post('/lab/close', [LabDoorController::class, 'close']);
+    Route::post('/lab/warm', [LabDoorController::class, 'warm']);
+    // A courier types the code of the outside. See App\Collecting\CarryDoor.
+    Route::get('/carry', [CarryController::class, 'show'])->name('carry');
+    Route::get('/carry/{code}', [CarryController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('carry.scan');
+
+    foreach (['open', 'take', 'give', 'close'] as $step) {
+        Route::post("/carry/{$step}", [CarryController::class, $step]);
+    }
 });
 
 // A logo is public. Its address changes with the picture, so it is kept for a year and needs no session.
@@ -350,8 +360,9 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/{link}/{work}/ask', [ResultsController::class, 'ask']);
             Route::post('/{link}/{work}/clear', [ResultsController::class, 'clear']);
         });
-        Route::whereUuid(['link', 'plan'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
+        Route::whereUuid(['link', 'plan', 'pickup'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [TreatmentController::class, 'index'])->name('me.treatment');
+            Route::post('/{link}/visits/{pickup}', [TreatmentController::class, 'wish']);
             Route::post('/{link}/plans/{plan}', [TreatmentController::class, 'answer']);
             Route::post('/{link}/therapy/{plan}', [TreatmentController::class, 'tick']);
         });
@@ -687,6 +698,19 @@ Route::middleware('auth')->group(function (): void {
                 foreach (['done' => 'finish', 'move' => 'move', 'hand' => 'hand'] as $path => $what) {
                     Route::post("/{follow}/{$path}", [FollowController::class, $what]);
                 }
+            });
+            Route::whereUuid(['patient', 'pickup', 'bag', 'work'])->prefix('/collect')->group(function (): void {
+                Route::get('/', [CollectController::class, 'index'])->name('collect');
+                Route::get('/new/{patient}', [CollectController::class, 'create'])->name('collect.new');
+                Route::post('/new/{patient}', [CollectController::class, 'store']);
+                Route::post('/limits', [CollectController::class, 'limit']);
+                Route::post('/visits/{pickup}/move', [CollectController::class, 'move']);
+                Route::post('/visits/{pickup}/off', [CollectController::class, 'off']);
+                Route::post('/visits/{pickup}/step', [CollectController::class, 'step']);
+                Route::post('/bags/{bag}/hand', [CollectController::class, 'hand']);
+                Route::post('/bags/{bag}/decide', [CollectController::class, 'decide']);
+                Route::get('/bags/{bag}/label', [CollectController::class, 'label']);
+                Route::post('/results/{work}/paper', [CollectController::class, 'onPaper']);
             });
             Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
                 Route::get('/', [LabController::class, 'index'])->name('tests');

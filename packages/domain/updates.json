@@ -319,6 +319,10 @@
       "words": "Let one inspector in after you have seen the card and the letter. You choose the lists, and files only one by one. The inspector looks on an own page, asks and writes findings. You say who repairs what until when, and see what is late.",
       "back": "The page for inspectors closes at once, and new visits and findings cannot be written down. What stands there stays.",
       "law": "A lawyer has read which office may see what, how a file is shown, and when a patient hears of it. One quality lead has gone through a made-up visit."
-    }
+    },
+    { "key": "outside-samples", "title": "Samples from outside", "since": "2027.8", "care": true, "where": "/centre/collect", "for": "tests",
+      "words": "Plan visits for samples at a home, see each bag from hand to hand with how warm it was, and type results of other laboratories from their paper.",
+      "back": "Visits cannot be planned and results of other laboratories cannot be typed. A courier can still finish a bag on the way, and what is released stays.",
+      "law": "A lawyer has read who may take blood at a home, how samples may travel, and what the patient is told. One laboratory has said how warm each bag may be." }
   ]
 }

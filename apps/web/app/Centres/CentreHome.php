@@ -13,6 +13,8 @@ use App\Births\BirthReport;
 use App\Calls\OnlineReport;
 use App\Claims\ClaimDesk;
 use App\Claims\ClaimReport;
+use App\Collecting\CollectReport;
+use App\Collecting\PickupDesk;
 use App\Counsel\CounselBook;
 use App\Counsel\CounselReport;
 use App\Country\Country;
@@ -125,7 +127,9 @@ final readonly class CentreHome
             // People who wait for a call back today. Null: not here.
             'callsWait' => $me->may(Ability::SeeCalls) && $this->updates->has(PhoneBook::UPDATE, $centre) ? app(PhoneReport::class)->waiting($centre, $me) : null,
             // Samples that need somebody. Null: not here.
-            'lab' => ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + ($me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null,
+            'lab' => $lab = $this->lab($centre, $me),
+            // For whoever plans visits and sees no test, such as reception.
+            'collect' => $lab === null && $me->may(Ability::PlanPickups) && app(PickupDesk::class)->on($centre) ? app(CollectReport::class)->waiting($centre, $me) : null,
             // People who wait for a doctor, and urgent pictures without a time. Null: not here.
             'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() + app(ReadReport::class)->waiting($centre, $me) : 0) : null,
             // Things to do for patients. Null: not here.
@@ -188,5 +192,13 @@ final readonly class CentreHome
         $today = Country::of(config()->string('platform.country'))->today();
 
         return Visit::query()->whereNotIn('state', ['cancelled', 'missed'])->where('starts_at', '>=', $today)->where('starts_at', '<', $today->copy()->addDay())->count();
+    }
+
+    /** Tests, and samples from outside. Null: nothing of it is for this person. */
+    private function lab(Centre $centre, StaffMember $me): ?int
+    {
+        $here = ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + ($me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null;
+
+        return $here === null ? null : $here + app(CollectReport::class)->waiting($centre, $me);
     }
 }

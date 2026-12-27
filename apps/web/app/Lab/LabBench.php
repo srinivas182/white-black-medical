@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Collecting\OutsideResults;
 use App\FollowUps\ResultHands;
 use App\Look\Looks;
 use App\Messages\Messenger;
@@ -29,7 +30,7 @@ final readonly class LabBench
     /** A tube has come into our own laboratory. Each of its tests becomes one line of work. */
     public function arrived(LabSample $sample, Centre $centre): void
     {
-        if (! $sample->lab->own || ! $this->updates->has(self::UPDATE, $centre)) {
+        if (! $this->updates->has(self::UPDATE, $centre) || (! $sample->lab->own && ! app(OutsideResults::class)->on($centre))) {
             return;
         }
 
@@ -53,7 +54,7 @@ final readonly class LabBench
             }
 
             $came = $sample->here_at ?? now();
-            $work->fill(['patient_id' => $sample->patient_id, 'test' => $name, 'machine_id' => $test->machine_id, 'ordered_by' => $order->ordered_by, 'urgent' => $order->urgent, 'careful' => $test->careful, 'came_at' => $came, 'due_at' => $test->ready_minutes === null ? null : $came->copy()->addMinutes($test->ready_minutes)])->save();
+            $work->fill(['patient_id' => $sample->patient_id, 'test' => $name, 'outside' => ! $sample->lab->own, 'machine_id' => $test->machine_id, 'ordered_by' => $order->ordered_by, 'urgent' => $order->urgent, 'careful' => $test->careful, 'came_at' => $came, 'due_at' => $test->ready_minutes === null ? null : $came->copy()->addMinutes($test->ready_minutes)])->save();
         }
     }
 
@@ -123,7 +124,8 @@ final readonly class LabBench
         $signing = $this->signatures->on($centre);
         $pathologist = $me->may(Ability::SignResults);
         $flag = $signing && $cannotWait && $pathologist ? 'call' : $result->flag();
-        $needs = $signing && LabTest::query()->whereKey($now->test_id)->value('signer') === 'pathologist';
+        // Another laboratory has signed its report already.
+        $needs = $signing && ! $now->outside && LabTest::query()->whereKey($now->test_id)->value('signer') === 'pathologist';
         // A life goes before a signature: what cannot wait goes out, and the pathologist signs as soon as possible.
         $needs && ! $pathologist && $flag !== 'call' && throw new Refusal('A pathologist signs this test. Only a result that cannot wait goes out before that.');
         $first = $now->released_id === null;

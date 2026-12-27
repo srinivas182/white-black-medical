@@ -1,3 +1,4 @@
+import { isOpen, mySays, type MyVisit } from '@bwm/domain/collect';
 import { say as sayIt, t as tr } from '@bwm/domain/words';
 import { rangeWords } from '@bwm/domain/lab-results';
 import { patientSays } from '@bwm/domain/lab';
@@ -55,6 +56,19 @@ function Plan({ p, onAnswer }: { p: MyDentalPlan; onAnswer: (yes: boolean) => vo
 
 const eye = (e: EyeSaid) => `${power(e.sphere) || 'none'}${e.cylinder ? ` / ${power(e.cylinder)} × ${e.axis}°` : ''}${e.add ? tr`, for near ${power(e.add)}` : ''}`;
 
+/** Somebody comes to the home. Name and time, so nobody opens the door to a stranger. */
+function Comes({ v, onAsk }: { v: MyVisit; onAsk: (words: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const [words, setWords] = useState('');
+    return (
+        <Card title={v.state === 'plan' ? tr`Somebody comes to ${v.who}` : sayIt(mySays[v.state])} note={v.centre}>
+            <T look="title">{dayText(v.day)}</T><T look="strong">{tr`Between ${v.from} and ${v.until}`}</T><T>{tr`${v.comes} comes to: ${v.address}`}</T>
+            {isOpen(v) && <T>{tr`Ask for the card before you open. The person asks for name and birth date.`}</T>}
+            {v.wish ? <T>{tr`You asked for another time: ${v.wish}. Your centre answers.`}</T> : v.state === 'plan' && (open ? <><Field label={tr`When does it suit you?`} value={words} onChangeText={setWords} maxLength={200} /><Button label={tr`Ask for it`} onPress={() => { if (words.trim().length > 2) { setOpen(false); onAsk(words.trim()); } }} /><Button quiet label={tr`Back`} onPress={() => setOpen(false)} /></> : <Button quiet label={tr`Another time, please`} onPress={() => setOpen(true)} />)}
+        </Card>
+    );
+}
+
 /** Exercises, also without internet. Plans with a price, and glasses. */
 export default function Treatment() {
     const { api } = useSession();
@@ -66,12 +80,14 @@ export default function Treatment() {
     const todo = therapy.filter((t) => !t.stopped).flatMap((t) => t.exercises.filter((e) => isFor(e, today) && !tickOf(t, e.id, today))).length;
     const asks = m?.plans.filter((p) => p.mayAnswer).length ?? 0;
     const hurts = therapy.some((t) => t.stopped);
-    const nothing = m && !m.tests?.length && !m.results?.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
+    const coming = !!m?.visits?.some((v) => isOpen(v) && v.day === m.today);
+    const nothing = m && !m.visits?.length && !m.tests?.length && !m.results?.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
     return (
         <Screen under={tr`Plans, tests, glasses and exercises`} title={tr`My treatment`} busy={mine.busy} again={mine.again} message={mine.told ?? (mine.offline ? { kind: 'stopped', title: tr`No internet now`, text: tr`Go on. We keep each tap and send it later.` } : null)}>
             {mine.waiting.length > 0 && <View accessible style={{ flexDirection: 'row', gap: 10, backgroundColor: '#e7ebff', borderRadius: 18, padding: 13 }}><Send size={20} /><T look="strong" style={{ flex: 1 }}>{tr`${mine.waiting.length} ${mine.waiting.length === 1 ? tr`tap waits` : tr`taps wait`} for internet`}</T></View>}
             {mine.refused.map((w) => <Card key={w.key} title={tr`This was not taken`} note={w.no ?? ''}><Button quiet label={tr`I have read it`} onPress={() => { mine.drop(w.key); }} /></Card>)}
-            {m && <Panel area="money"><T look="title">{hurts ? tr`Rest now, and call` : asks ? tr`A plan waits for your answer` : todo ? tr`${todo} ${todo === 1 ? tr`exercise` : tr`exercises`} for today` : nothing ? tr`Nothing here yet` : tr`All done for today`}</T><T style={{ fontSize: 18 }}>{hurts ? tr`Your exercises are closed until your therapist has looked.` : asks ? tr`Take your time. Read it, ask, then answer.` : nothing ? tr`When your centre makes a plan, glasses or exercises for you, they stand here.` : tr`Go at your own speed.`}</T></Panel>}
+            {m && <Panel area="money"><T look="title">{hurts ? tr`Rest now, and call` : asks ? tr`A plan waits for your answer` : todo ? tr`${todo} ${todo === 1 ? tr`exercise` : tr`exercises`} for today` : coming ? tr`Somebody comes to you today` : nothing ? tr`Nothing here yet` : tr`All done for today`}</T><T style={{ fontSize: 18 }}>{hurts ? tr`Your exercises are closed until your therapist has looked.` : asks ? tr`Take your time. Read it, ask, then answer.` : coming ? tr`Look below for the time and the name.` : nothing ? tr`When your centre makes a plan, glasses or exercises for you, they stand here.` : tr`Go at your own speed.`}</T></Panel>}
+            {m?.visits?.map((v) => <Comes key={v.id} v={v} onAsk={(words) => void mine.run(() => api.wishVisit(v.link, v.id, words))} />)}
             {therapy.map((t) => (
                 <Card key={t.id} title={`${t.title}, ${t.who}`} note={tr`${t.centre}. ${t.done} of ${t.planned} sessions`}>
                     <T look="strong">{tr`Goal: ${t.goal}`}</T>

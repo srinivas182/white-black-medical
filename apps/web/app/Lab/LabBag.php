@@ -23,6 +23,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon $expected_at
  * @property ?Carbon $here_at
  * @property string $packed_by
+ * @property ?string $carry For the courier, on the outside
+ * @property string $watch open or seen: it was too warm or too cold
+ * @property ?string $watch_words
+ * @property ?string $watch_by
+ * @property ?Carbon $watch_at
  * @property LabPlace $lab
  */
 final class LabBag extends Model
@@ -31,11 +36,13 @@ final class LabBag extends Model
 
     protected $table = 'lab_bags';
 
-    protected $fillable = ['lab_id', 'keep', 'code', 'carrier', 'sent_at', 'expected_at', 'here_at', 'packed_by', 'key'];
+    protected $fillable = ['lab_id', 'keep', 'code', 'carrier', 'sent_at', 'expected_at', 'here_at', 'packed_by', 'key', 'carry', 'watch', 'watch_words', 'watch_by', 'watch_at'];
+
+    protected $attributes = ['watch' => ''];
 
     protected function casts(): array
     {
-        return ['code' => LockedByCentre::class, 'carrier' => LockedByCentre::class, 'sent_at' => 'datetime', 'expected_at' => 'datetime', 'here_at' => 'datetime'];
+        return ['code' => LockedByCentre::class, 'carrier' => LockedByCentre::class, 'sent_at' => 'datetime', 'expected_at' => 'datetime', 'here_at' => 'datetime', 'carry' => LockedByCentre::class, 'watch_words' => LockedByCentre::class, 'watch_at' => 'datetime'];
     }
 
     /** @return BelongsTo<LabPlace, $this> */

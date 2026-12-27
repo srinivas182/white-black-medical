@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
 use App\Http\Controllers\Centre\BenchController;
+use App\Http\Controllers\Centre\CollectController;
 use App\Http\Controllers\Centre\FollowController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
@@ -136,7 +137,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::post('/{link}/{work}/ask', [ResultsController::class, 'ask']);
                 Route::post('/{link}/{work}/clear', [ResultsController::class, 'clear']);
             });
-            Route::whereUuid(['link', 'plan'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
+            Route::whereUuid(['link', 'plan', 'pickup'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
+                Route::post('/{link}/visits/{pickup}', [TreatmentController::class, 'wish']);
                 Route::get('/', [TreatmentController::class, 'list']);
                 Route::post('/{link}/plans/{plan}', [TreatmentController::class, 'answer']);
                 Route::post('/{link}/therapy/{plan}', [TreatmentController::class, 'tick']);
@@ -285,6 +287,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             });
             Route::post('/imaging/patients/{patient}', [ImagingController::class, 'order'])->whereUuid('patient');
             Route::post('/imaging/orders/{image}/seen', [ReadingController::class, 'seen'])->whereUuid('image');
+            Route::get('/collect', [CollectController::class, 'today']);
+            Route::post('/collect/{pickup}', [CollectController::class, 'step'])->whereUuid('pickup');
             Route::whereUuid(['patient', 'sample', 'work'])->prefix('/tests')->group(function (): void {
                 Route::post('/patients/{patient}', [LabController::class, 'order']);
                 Route::post('/results/{work}/seen', [BenchController::class, 'seen']);

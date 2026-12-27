@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $ordered_by
  * @property bool $urgent
  * @property bool $careful
+ * @property bool $outside Another laboratory did it
  * @property string $state todo, typed, out or off
  * @property Carbon $came_at
  * @property ?Carbon $due_at
@@ -58,13 +59,13 @@ final class LabWork extends Model
 
     protected $table = 'lab_works';
 
-    protected $fillable = ['sample_id', 'patient_id', 'test_id', 'test', 'machine_id', 'ordered_by', 'urgent', 'careful', 'state', 'came_at', 'due_at', 'version', 'result_id', 'typed_by', 'typed_at', 'released_id', 'released_at', 'first_out_at', 'flag', 'call', 'called_at', 'doubt', 'seen_by', 'seen_at', 'shown_id', 'shown_by', 'shown_at', 'told_at', 'advice', 'sign', 'raised_at', 'holder_id', 'holder_at'];
+    protected $fillable = ['sample_id', 'patient_id', 'test_id', 'test', 'machine_id', 'ordered_by', 'urgent', 'careful', 'outside', 'state', 'came_at', 'due_at', 'version', 'result_id', 'typed_by', 'typed_at', 'released_id', 'released_at', 'first_out_at', 'flag', 'call', 'called_at', 'doubt', 'seen_by', 'seen_at', 'shown_id', 'shown_by', 'shown_at', 'told_at', 'advice', 'sign', 'raised_at', 'holder_id', 'holder_at'];
 
-    protected $attributes = ['state' => 'todo', 'version' => 0, 'flag' => '', 'call' => '', 'doubt' => false, 'sign' => ''];
+    protected $attributes = ['state' => 'todo', 'version' => 0, 'flag' => '', 'call' => '', 'doubt' => false, 'sign' => '', 'outside' => false];
 
     protected function casts(): array
     {
-        return ['test' => LockedByCentre::class, 'advice' => LockedByCentre::class, 'urgent' => 'boolean', 'careful' => 'boolean', 'doubt' => 'boolean', 'version' => 'integer', 'came_at' => 'datetime', 'due_at' => 'datetime', 'typed_at' => 'datetime', 'released_at' => 'datetime', 'first_out_at' => 'datetime', 'called_at' => 'datetime', 'seen_at' => 'datetime', 'shown_at' => 'datetime', 'raised_at' => 'datetime', 'told_at' => 'datetime', 'holder_at' => 'datetime'];
+        return ['test' => LockedByCentre::class, 'advice' => LockedByCentre::class, 'urgent' => 'boolean', 'careful' => 'boolean', 'outside' => 'boolean', 'doubt' => 'boolean', 'version' => 'integer', 'came_at' => 'datetime', 'due_at' => 'datetime', 'typed_at' => 'datetime', 'released_at' => 'datetime', 'first_out_at' => 'datetime', 'called_at' => 'datetime', 'seen_at' => 'datetime', 'shown_at' => 'datetime', 'raised_at' => 'datetime', 'told_at' => 'datetime', 'holder_at' => 'datetime'];
     }
 
     /** @return BelongsTo<LabSample, $this> */

@@ -102,13 +102,13 @@ final readonly class LabQualityReport
     /** @return \Illuminate\Database\Eloquent\Builder<LabWork> */
     private function late(): \Illuminate\Database\Eloquent\Builder
     {
-        return LabWork::query()->whereIn('state', ['todo', 'typed'])->whereNull('released_id')->where('due_at', '<', now());
+        return LabWork::query()->where('outside', false)->whereIn('state', ['todo', 'typed'])->whereNull('released_id')->where('due_at', '<', now());
     }
 
     /** Went out in this time, and had a time to keep. */
     private function out(Carbon $from, ?Carbon $to = null): Builder
     {
-        return LabWork::query()->toBase()->whereNotNull('due_at')->where('first_out_at', '>=', $from)->when($to !== null, fn ($q) => $q->where('first_out_at', '<', $to));
+        return LabWork::query()->toBase()->where('outside', false)->whereNotNull('due_at')->where('first_out_at', '>=', $from)->when($to !== null, fn ($q) => $q->where('first_out_at', '<', $to));
     }
 
     /** @return array{many: int, good: int, percent: ?int} */

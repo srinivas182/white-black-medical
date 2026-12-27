@@ -800,3 +800,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 762 | The patient is never told | It stands in the account. Later only with a written reason | Built, tested. **Open for a lawyer: what may be told, and when** |
 | 763 | An answer comes too late | Last day in working days on the page | Built. **Public holidays are not counted** |
 | 764 | Very private words go out with a file | Known words need an extra tick | Built, tested. **A list can miss a word** |
+| 765 | A stranger rings and says that he takes blood | Message with the name of who comes, and "ask for the card" | Built, tested. **Open: a message can be missed** |
+| 766 | Somebody without a registration takes blood | Warning when no paper is written down | Built, tested. **It does not block, and the register is not asked** |
+| 767 | The address of a patient is seen by the wrong people | Locked with the key of the centre. Only who plans, and who goes | Built, tested |
+| 768 | A message tells the family about a test | No word about samples in it | Built, tested |
+| 769 | A courier, or whoever finds the bag, learns names | Own code and label for the outside, without patient and test | Built, tested. **Open: a centre can put the wrong paper outside** |
+| 770 | A bag gets too warm and nobody sees it | Asked at each hand, stays on top until a person decides | Built, tested. **Between two hands nobody knows** |
+| 771 | Somebody types a nice number | Two names and a time, lines cannot be changed | Built. **No sensor proves it** |
+| 772 | Wrong limits for temperature | The centre copies them from the handbook and ticks that it compared. The limits of that day stay with each line | Built, tested. **Open: a wrong copy** |
+| 773 | A result of another person is typed | Name and birth date on the paper, number, day after the sample, second person | Built, tested. **Open: without a photo we cannot look again** |
+| 774 | A result never comes back | Promised time, late, phone number. The task of the doctor since sprint 14 stays | Built, tested. **Without a promised time it is never called late** |
+| 775 | A visit is called done and nothing was taken | Only with a tube that was read after the arrival | Built, tested |
+| 776 | Codes are guessed on /carry | Ten signs, few tries in a minute, two weeks, half an hour open | Built, tested |

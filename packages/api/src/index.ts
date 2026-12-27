@@ -1,5 +1,6 @@
 import type { MyWork } from '@bwm/domain/employers';
 import type { MySystems } from '@bwm/domain/exchange';
+import type { CollectDay, PickupStep } from '@bwm/domain/collect';
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
 import type { FreeNow, MyNow, MyOffer, MyPackage, VisitPackage } from '@bwm/domain/package';
@@ -322,6 +323,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         clearResult: (link: string, id: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/clear`, {}),
         /** Where the voice of the doctor is, with the key of this phone. A player loads it itself, so nothing is written to the phone by us. */
         voiceOf: (link: string, id: string) => ({ uri: `${address}/api/v1/me/results/${link}/${id}/voice`, headers: { Accept: 'audio/*', ...(token() && { Authorization: `Bearer ${token()}` }), ...(app && { 'X-App': app }) } as Record<string, string> }),
+        wishVisit: (link: string, visit: string, words: string) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/visits/${visit}`, { words }),
         answerPlan: (link: string, plan: string, yes: boolean, total: number) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/plans/${plan}`, { yes, total }),
         tickExercise: (link: string, plan: string, tick: ExerciseTick) => call<{ mine: MyTreatment }>('POST', `/me/treatment/${link}/therapy/${plan}`, { ...tick }),
         /** Lists for who helps at home: the ones I gave, and the ones I got. */
@@ -454,7 +456,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         labTake: (centre: string, patient: string) => call<{ page: TakePage }>('GET', `/centres/${centre}/tests/take/${patient}`),
         labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[]; /** How the person was known. Since 2027.6. */ way?: string }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),
         labTaken: (centre: string, sample: string, code: string, sticker: boolean) => call<{ page: TakePage }>('POST', `/centres/${centre}/tests/samples/${sample}/taken`, { code, sticker }),
-        labPack: (centre: string, bag: { key: string; samples: string[]; carrier: string; /** There at the latest in so many hours. */ hours: number }) => call<{ code: string; board: LabBoard }>('POST', `/centres/${centre}/tests/bags`, bag),
+        labPack: (centre: string, bag: { key: string; samples: string[]; carrier: string; /** There at the latest in so many hours. */ hours: number; /** What the thermometer shows, or why nobody measured. */ degrees?: string | null; no_temp?: string | null }) => call<{ code: string; /** For the outside of the bag. */ carry?: string; board: LabBoard }>('POST', `/centres/${centre}/tests/bags`, bag),
+        /** Visits for samples: mine, of today. */
+        collectToday: (centre: string) => call<{ page: CollectDay }>('GET', `/centres/${centre}/collect`),
+        collectStep: (centre: string, visit: string, to: PickupStep, why = '') => call<{ page: CollectDay }>('POST', `/centres/${centre}/collect/${visit}`, { to, why }),
         /** The machines of the centre. Everybody can stop one. */
         machines: (centre: string) => call<{ board: MachineBoard }>('GET', `/centres/${centre}/machines`),
         stopMachine: (centre: string, id: string, why: string, words: string) => call<{ board: MachineBoard }>('POST', `/centres/${centre}/machines/${id}/out`, { why, words }),

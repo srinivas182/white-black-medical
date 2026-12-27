@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Centre\CollectController;
 use App\Lab\LabDoor;
 use App\Lab\LabRules;
 use App\Scripts\ScriptCode;
@@ -60,6 +61,16 @@ final class LabDoorController extends Controller
         $door->all($request, (int) $said['counted'], $who);
 
         return to_route('lab')->with('message', $this->done('All received', 'The centre sees it now.'));
+    }
+
+    /** How warm is the box, when it arrives? */
+    public function warm(Request $request, LabDoor $door): RedirectResponse
+    {
+        $who = $this->who($request);
+        $said = $request->validate(CollectController::warmth(), CollectController::warmthWords());
+        $door->warm($request, $who, CollectController::degrees($said), $said['no_temp'] ?? null, $said['key']);
+
+        return to_route('lab')->with('message', $this->done('Written down', 'Now say which tubes are there.'));
     }
 
     public function close(Request $request): RedirectResponse

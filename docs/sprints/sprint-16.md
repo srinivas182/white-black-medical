@@ -8,7 +8,7 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 2 | Better codes: suggest from the note, the doctor decides, teach by example (role 20) | **Done on our side. No doctor has used it, and no real list was loaded** |
 | 3 | Proof pack for one claim, reasons and appeals, a page for the medical aid that closes (roles 15, 66) | **Done on our side. No medical aid has used it** |
 | 4 | Inspector access: chosen records for a set time, a log nobody can change, findings (role 68) | **Done on our side. No inspector has used it** |
-| 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | Next |
+| 5 | Samples from outside: home collection, courier and cold box, outside laboratories (role 30) | **Done on our side. No collector, courier or laboratory has used it** |
 
 **Finished when** an outside person sees only what was shared. **From others:** one medical aid willing to test the page.
 
@@ -250,3 +250,63 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **A person who has been through a real inspection, two hours:** the last report with names covered. **A lawyer for health law:** the three questions above. **The offices:** may an inspector use such a page? **The owner:** nothing.
+
+## Choices in part 5
+Orders, labels at the side of the patient, bags, refused and lost tubes came with sprint 10, results with sprint 11. This part adds the way outside.
+
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who plans a visit | Also reception. It sees an address and how many tubes, **never which tests** | Only the care team |
+| How long is the promised time | At most 5 hours (our choice) | "Some time that day": then a patient waits all day |
+| What the patient gets | A message with day and time, and one with the **name of who comes**. No word about samples. Page and app show it, and "Another time, please" | A map with the car: later |
+| Who is it, and which tube | As in the centre: name and birth date asked, label read at the side of the patient | |
+| When is a visit done | Only at the door, and only when a tube was taken. Something missing needs a reason | One tap |
+| Who may take blood | The page says when no registration is written down for the person. **It does not block** | Block: then a missing paper stops care, and we cannot check a register |
+| Courier | A second code on the **outside** of the bag, without an account. No patient, no test | The code of the laboratory: it shows names |
+| Changing hands | Two names, the time, and how warm it is, or why nobody measured | A signature |
+| How warm may it be | **Only what the centre copied from the handbook of its laboratory.** Without it: "no limits written down" | Our own numbers: wrong for some test |
+| Too warm or too cold | Stands on top until a person has asked the laboratory. **No tube is refused by the program** | Refuse by itself |
+| Results of another laboratory | Typed from the paper with number, day and who signed, then compared and released by a second person. The same way as in the own laboratory | Read the PDF by a computer: later, and a person still compares |
+| Only on paper | One tap with words, by somebody who orders tests. Then it does not count as missing | |
+| Numbers by person | How many visits and in time, to share the work. **Refused tubes stand by reason, never by person** (as since sprint 10) | By person: then mistakes are hidden |
+| Switch | `outside-samples`. A visit that has begun and a bag on the way can still be finished without it | |
+
+## Part 5 in short
+**Page "Samples from outside", under Tests:** visits, bags with who has them and how warm, results that are missing, laboratories side by side, visits by month, limits. **Reception:** "Home samples" in the menu. **Bag:** from hand to hand, label for the outside. **`/carry`:** the page for a courier. **`/lab`:** first asks how warm the box is. **Care app:** visits of today, the way on a map, call, at the door, take, how warm, two codes. **Patient, website and app:** who comes and when.
+
+**Database, only added:** `lab_pickups`, and `lab_pickup_lines`, `lab_hands`, `lab_papers` (nobody can change a line in these three), `lab_limits`, `lab_carry_links` (no name in it); columns on `lab_bags` and `lab_works`. **API v1, added:** `/centres/{centre}/collect`, `degrees`, `no_temp` and `carry` for a bag, `visits` in `/me/treatment`. **Messages, added:** pickup_planned, pickup_way. **Demo:** `demo:centre <phone> <name> --tests=<phone of a collector> --outside=<phone of a patient>`
+
+**Found by looking at the pictures, and repaired:** the page of the patient said "All done for today" on the day when somebody comes. The courier was asked again for what he had just said.
+
+**Limits:** a person reads the thermometer, no sensor is connected, so nobody knows how warm it was in between. No plan of the best way between visits. Taking samples needs internet. No connection to a laboratory: **results are typed, not loaded.** No photo of the paper: the second person needs it in the hand. No price for a visit. The patient cannot book a visit, only ask for another time. The UN 3373 mark and the right box are not ours. In its account the patient finds the visit under "My treatment", not on the first page.
+
+**Not proven:** no collector, courier, patient or laboratory has used it. No label was printed and scanned.
+
+## The law and the rules, for part 5
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Blood from a vein: a person registered under the Health Professions Act or the Nursing Act. Consent in writing. It stands in a regulation about blood, tissue and gametes. **To ask: does it count for normal tests too?** | [Regulation R180 of 2012](https://www.gov.za/sites/default/files/gcis_document/201409/35099rg9699gon180.pdf). There is an own one for [blood for testing](https://www.gov.za/documents/national-health-act-regulations-withdrawal-blood-living-persons-testing), **which we could not read here** | A warning when no registration is written down. The yes for an outside laboratory is a tick and a name |
+| Most samples of patients travel as UN 3373, in three layers of packing | [Edinburgh, on category B](https://www.ed.ac.uk/files/atoms/files/packaging-labelling-reqs-catb-infectious-substance.pdf), [WOAH for Africa](https://rr-africa.woah.org/app/uploads/2015/09/1-01-02_transport_.pdf) | The label says: ask your laboratory. We print no such mark |
+| In South Africa the National Road Traffic Act counts, and no public transport, says one university | [University of Cape Town](https://uct.ac.za/sites/default/files/media/documents/uct_ac_za/39/uct-transport-sop-template-2025.docx) | **To ask: what must a centre do that drives with ten tubes?** |
+| A laboratory looks again and again if the transport is good enough, and tells who carries it when it was not | [Accreditation body of Switzerland, on ISO 15189](https://www.sas.admin.ch/dam/sas/de/dokumente/Wie%20wird%20meine%20Stelle%20akkreditiert/Gesetzliche%20Grundlagen/ea15189_kap7.pdf.download.pdf/EA%20LC%20TTT%20ISO%2015189%20-%20Chapter%207.pdf) | Laboratories side by side. **We do not say that this fits ISO 15189 or SANAS** |
+| POPIA: health information is a special kind | Read for sprint 10 | No name and no test on the outside, for the courier, or in a message |
+
+## Leaders, part 5
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Lab Logistics](https://apps.apple.com/app/id6746055156), couriers of laboratories | Best way, scans of tubes and bags, temperature, who had it | **Far ahead: routes, many bags in one, airports** |
+| [Smart4Diagnostics](https://apps.apple.com/us/app/s4dx-courier/id1583035873), Germany | A sensor travels with the tubes, and an app for who takes them | **Far ahead: measures all the time.** We only know the moments when somebody looked |
+| [Onfleet](https://onfleet.com/medical-delivery), world | A map with all drivers, warnings before it is late | **Ahead: live map and arrival times** |
+| [Metropolis](https://metropolisindia.com/home-visit-blood-test-at-home), India and Africa | The patient books a visit at home, results on the phone | **Ahead: booking by the patient, thousands of visits** |
+| [Ampath](https://www2.ampath.co.za/medical-practitioners/support), South Africa | Results by app and WhatsApp | **Ahead: results come by themselves** |
+
+**Their gap, as far as their pages show:** each covers one part of the way: the courier, or the home visit, or the result. **Ours joins order, home, bag, paper and doctor in one line.**
+
+**Our score, own judgement, minimum 9:** the right person and tube at home 9, courier without names 9, warm bag with a person who decides 9, two people for a result 9, message without a hint 9, look 9. **Below our minimum:** results loaded by themselves **0**, sensor **0**, best way **0**, booked by the patient **2**, used by a laboratory **0**.
+
+## What we need from others, for part 5
+**One laboratory of the pilot:** its handbook with temperatures, one hour, and later a test link for results. **A courier and a collector, half a day:** ten made-up bags. **A lawyer:** the three questions above (who, consent, transport). **The owner:** nothing.

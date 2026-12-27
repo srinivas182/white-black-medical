@@ -10,6 +10,7 @@ use App\Booking\CareLink;
 use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Collecting\OutsideResults;
 use App\Country\Country;
 use App\FollowUps\ResultHands;
 use App\LabQuality\FixDesk;
@@ -56,7 +57,7 @@ final readonly class BenchReport
             ->map(fn (LabWork $w): array => $this->row($w, $names->all(), $country, $states))->all();
         $n = $this->open()->toBase()->selectRaw("count(*) filter (where state = 'todo') as todo, count(*) filter (where state = 'typed') as typed, count(*) filter (where call = 'open') as calls, count(*) filter (where doubt) as doubts, count(*) filter (where state in ('todo', 'typed') and due_at < now()) as late")->first();
         $since = now()->subDays(30);
-        $middle = LabWork::query()->toBase()->where('first_out_at', '>=', $since)->selectRaw('percentile_disc(0.5) within group (order by extract(epoch from first_out_at - came_at) / 60) as minutes, count(*) as n')->first();
+        $middle = LabWork::query()->toBase()->where('outside', false)->where('first_out_at', '>=', $since)->selectRaw('percentile_disc(0.5) within group (order by extract(epoch from first_out_at - came_at) / 60) as minutes, count(*) as n')->first();
         $told = LabWork::query()->toBase()->where('called_at', '>=', $since)->whereNotNull('released_at')->selectRaw('percentile_disc(0.5) within group (order by extract(epoch from called_at - released_at) / 60) as minutes, count(*) as n')->first();
 
         return [
@@ -91,16 +92,16 @@ final readonly class BenchReport
         $signing = $this->signatures->on($centre);
         $pathologist = $me->may(Ability::SignResults);
         // Without the switch a second person releases, as before.
-        $needs = $signing && $test->signer === 'pathologist';
+        $needs = $signing && ! $work->outside && $test->signer === 'pathologist';
         $signs = LabSign::query()->where('work_id', $work->id)->orderBy('created_at')->orderBy('id')->get();
         $alone = $signing && $work->state === 'typed' && ! $blind ? array_values(array_diff($this->signs->why(collect([$work]), $me)[$work->id] ?? [], ['alone', 'mine'])) : [];
 
         return [
             'row' => $this->row($work->setRelation('patient', $patient)->setRelation('sample', $sample), $names, $country, $machine === null ? [] : [$machine->id => $this->machines->state($machine, $this->machines->last($machine))]),
             'born' => $patient->birth_date, 'sex' => $patient->sex, 'reason' => $sample->order->about['reason'], 'taken' => $sample->taken_at === null ? null : $this->time($sample->taken_at, $country),
-            'machine' => $machine === null ? null : $this->machine($machine, $country),
+            'machine' => $machine === null ? null : $this->machine($machine, $country), 'lab' => $sample->lab->name,
             'parts' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => $p['name'], 'unit' => $p['unit'], 'kind' => $p['kind'], 'words' => array_column($p['words'], 'word'), 'low' => ($r = $this->reader->range($p, $patient, $on))['low'] ?? '', 'high' => $r['high'] ?? '', 'none' => $p['kind'] === 'number' && $r === null], $test->parts ?? []),
-            'versions' => array_values($shown->map(fn (LabResult $r): array => ['id' => $r->id, 'version' => $r->version, 'values' => $blind && $r->id === $work->result_id ? [] : $r->values, 'words' => $blind && $r->id === $work->result_id ? '' : (string) $r->words, 'reason' => (string) $r->reason, 'by' => (string) ($names[$r->typed_by] ?? ''), 'at' => $this->time($r->created_at, $country), 'counts' => $r->id === $work->released_id])->all()),
+            'versions' => array_values($shown->map(fn (LabResult $r): array => ['id' => $r->id, 'version' => $r->version, 'values' => $blind && $r->id === $work->result_id ? [] : $r->values, 'words' => $blind && $r->id === $work->result_id ? '' : (string) $r->words, 'reason' => (string) $r->reason, 'by' => (string) ($names[$r->typed_by] ?? ''), 'at' => $this->time($r->created_at, $country), 'counts' => $r->id === $work->released_id, 'paper' => $work->outside ? app(OutsideResults::class)->of($r->id) : null])->all()),
             'signs' => array_values($signs->map(fn (LabSign $s): array => ['id' => $s->id, 'kind' => $s->kind, 'words' => (string) $s->words, 'name' => $s->name, 'paper' => (string) $s->paper, 'pathologist' => $s->pathologist, 'at' => $this->time($s->created_at, $country), 'counts' => $s->result_id === $work->released_id])->all()),
             'methods' => app(FixDesk::class)->on($centre) && $inLab ? app(MethodReport::class)->forTest($work->test_id, $centre, $me) : [],
             'needs' => $needs, 'look' => array_map(fn (string $k): string => $this->rules->alone[$k], $alone), 'phrases' => $signing && $me->may(Ability::ReleaseResults) && ! $letter ? $this->signs->phrases() : [],
@@ -183,7 +184,8 @@ final readonly class BenchReport
     /** @return Builder<LabWork> */
     private function open(): Builder
     {
-        return LabWork::query()->where(fn (Builder $q) => $q->whereIn('state', ['todo', 'typed'])->orWhere('call', 'open')->orWhere('doubt', true)->orWhere('sign', 'open'));
+        // What another laboratory does has a list of its own. But a call that cannot wait stands here too.
+        return LabWork::query()->where(fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('outside', false)->whereIn('state', ['todo', 'typed']))->orWhere('call', 'open')->orWhere('doubt', true)->orWhere('sign', 'open'));
     }
 
     /** @return Builder<LabWork> */
@@ -204,7 +206,7 @@ final readonly class BenchReport
     {
         return [
             'id' => $w->id, 'sampleId' => $w->sample_id, 'patientId' => $w->patient->merged_into ?? $w->patient_id, 'patient' => $w->patient->name(), 'file' => $w->patient->file_number, 'test' => $w->test, 'tube' => $w->sample->tube, 'code' => (string) $w->sample->code, 'sticker' => $w->sample->sticker,
-            'urgent' => $w->urgent, 'careful' => $w->careful, 'state' => $w->state, 'version' => $w->version, 'came' => $this->time($w->came_at, $country), 'waits' => (int) $w->came_at->diffInMinutes($w->first_out_at ?? now()), 'due' => $w->due_at === null ? null : $this->time($w->due_at, $country),
+            'urgent' => $w->urgent, 'careful' => $w->careful, 'outside' => $w->outside, 'state' => $w->state, 'version' => $w->version, 'came' => $this->time($w->came_at, $country), 'waits' => (int) $w->came_at->diffInMinutes($w->first_out_at ?? now()), 'due' => $w->due_at === null ? null : $this->time($w->due_at, $country),
             'late' => in_array($w->state, ['todo', 'typed'], true) && $w->due_at?->isPast() === true, 'held' => $w->state === 'todo' && $w->machine_id !== null && in_array($machines[$w->machine_id] ?? 'ready', ['bad', 'closed', 'due'], true),
             'typedBy' => (string) ($names[(string) $w->typed_by] ?? ''), 'orderedBy' => (string) ($names[$w->ordered_by] ?? ''), 'out' => $w->released_at === null ? null : $this->time($w->released_at, $country), 'corrects' => $w->released_id !== null && $w->state !== 'out', 'corrected' => $w->released_id !== null && LabResult::query()->whereKey($w->released_id)->value('version') > 1,
             'flag' => $w->flag, 'call' => $w->call, 'sign' => $w->sign, 'raised' => $w->raised_at !== null && $w->call === 'open', 'holder' => $w->call === 'open' ? (string) ($names[(string) $w->holder_id] ?? '') : '', 'doubt' => $w->doubt, 'seen' => $w->seen_at === null ? null : $this->time($w->seen_at, $country).', '.($names[(string) $w->seen_by] ?? ''), 'shown' => $w->shown_id === null ? null : ($w->shown_id === $w->released_id ? 'yes' : 'old'),
@@ -254,7 +256,7 @@ final readonly class BenchReport
     {
         $counts = [];
 
-        foreach (DB::table('lab_works')->where($column, '>=', $from->copy()->utc())->pluck($column) as $at) {
+        foreach (DB::table('lab_works')->where('outside', false)->where($column, '>=', $from->copy()->utc())->pluck($column) as $at) {
             $day = Carbon::parse((string) $at)->setTimezone($country->timezone)->toDateString();
             $counts[$day] = ($counts[$day] ?? 0) + 1;
         }

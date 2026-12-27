@@ -49,7 +49,7 @@ function TestForm({ old, labs, onDone }: { old: LabTest | null; labs: LabPlace[]
     );
 }
 
-export default function TestsSetup({ labs, tests, results, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[]; results: boolean }) {
+export default function TestsSetup({ labs, tests, results, outside, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[]; results: boolean; /** Results of other laboratories are typed here too. */ outside: boolean }) {
     const [place, setPlace] = useState<LabPlace | 'new' | null>(null);
     const [test, setTest] = useState<LabTest | 'new' | null>(null);
     const working = labs.filter((l) => l.active);
@@ -69,7 +69,7 @@ export default function TestsSetup({ labs, tests, results, ...frame }: CentreFra
                     { title: 'Tube', cell: (t) => <span>{tubes[t.tube]}{t.alone && ', alone'}<span className="block text-mute">{keeps[t.keep]}</span></span> },
                     { title: 'Within', cell: (t) => (t.hours ? `${t.hours} hours` : 'No limit') },
                     { title: 'Compared', cell: (t) => (t.active ? <span className="break-words">{t.copied}</span> : <Pill area="control">Not ordered now</Pill>) },
-                    { title: '', right: true, cell: (t) => <span className="flex flex-wrap justify-end gap-2">{results && labs.find((l) => l.id === t.labId)?.own && <Button quiet={t.result} className={small} aria-label={`Result of ${t.name}`} onClick={() => router.visit(`/centre/bench/tests/${t.id}`)}>{t.result ? 'Result' : 'Describe the result'}</Button>}<Button quiet className={small} aria-label={`Change ${t.name}`} onClick={() => { setTest(t); window.scrollTo(0, 0); }}>Change</Button></span> },
+                    { title: '', right: true, cell: (t) => <span className="flex flex-wrap justify-end gap-2">{results && (outside || labs.find((l) => l.id === t.labId)?.own) && <Button quiet={t.result} className={small} aria-label={`Result of ${t.name}`} onClick={() => router.visit(`/centre/bench/tests/${t.id}`)}>{t.result ? 'Result' : 'Describe the result'}</Button>}<Button quiet className={small} aria-label={`Change ${t.name}`} onClick={() => { setTest(t); window.scrollTo(0, 0); }}>Change</Button></span> },
                 ]} />
             </Card>}
             {results && labs.some((l) => l.own) && <div className="mt-4"><Button quiet onClick={() => router.visit('/centre/bench/machines')}>Machines of our laboratory</Button></div>}

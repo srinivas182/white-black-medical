@@ -7,6 +7,10 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Booking\BookingSettings;
 use App\Care\CareBook;
+use App\Collecting\CarryDesk;
+use App\Collecting\CollectReport;
+use App\Collecting\OutsideResults;
+use App\Collecting\PickupDesk;
 use App\Country\Country;
 use App\Lab\BenchReport;
 use App\Lab\LabBag;
@@ -52,7 +56,7 @@ final class LabController extends CentreController
             return to_route('centre.tests.setup');
         }
 
-        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
+        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'outside' => app(PickupDesk::class)->on($this->centre($request)), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
     }
 
     private function readsResults(Request $request): bool
@@ -82,7 +86,7 @@ final class LabController extends CentreController
     {
         $this->open($request, Ability::SetUpLab);
 
-        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true), 'results' => app(Updates::class)->has(LabBench::UPDATE, $this->centre($request))]);
+        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true), 'results' => app(Updates::class)->has(LabBench::UPDATE, $this->centre($request)), 'outside' => app(OutsideResults::class)->on($this->centre($request))]);
     }
 
     public function place(Request $request, LabSetup $setup): RedirectResponse
@@ -282,16 +286,21 @@ final class LabController extends CentreController
     {
         $bag = $this->packed($request, $book);
 
-        return $this->json(['code' => $bag->lab->own ? '' : $bag->code, 'board' => $report->board($this->centre($request), $this->me($request))]);
+        return $this->json(['code' => $bag->lab->own ? '' : $bag->code, 'carry' => (string) $bag->refresh()->carry, 'board' => $report->board($this->centre($request), $this->me($request))]);
     }
 
     /** The clock of a phone can stand on another time zone. So the app says in how many hours, and the website a time of the centre. */
     private function packed(Request $request, LabBook $book): LabBag
     {
         $this->open($request, Ability::TakeSamples);
-        $said = $request->validate(['key' => ['required', 'uuid'], 'samples' => ['required', 'array', 'min:1', 'max:200'], 'samples.*' => ['uuid'], 'carrier' => ['required', 'string', 'min:2', 'max:80'], 'expected' => ['required_without:hours', 'date_format:Y-m-d H:i'], 'hours' => ['integer', 'between:1,72']], ['samples.*' => 'Choose at least one tube.', 'carrier.*' => 'Write who takes it along.', 'expected.*' => 'Choose when it should be there.']);
+        // An app of before does not ask how warm it is, and says nothing about it.
+        $asks = app(PickupDesk::class)->on($this->centre($request)) && (! $request->is('api/*') || $request->hasAny(['degrees', 'no_temp']));
+        $said = $request->validate(['key' => ['required', 'uuid'], 'samples' => ['required', 'array', 'min:1', 'max:200'], 'samples.*' => ['uuid'], 'carrier' => ['required', 'string', 'min:2', 'max:80'], 'expected' => ['required_without:hours', 'date_format:Y-m-d H:i'], 'hours' => ['integer', 'between:1,72'], ...($asks ? array_diff_key(CollectController::warmth(), ['key' => 0]) : [])], [...CollectController::warmthWords(), 'samples.*' => 'Choose at least one tube.', 'carrier.*' => 'Write who takes it along.', 'expected.*' => 'Choose when it should be there.']);
 
-        return $book->pack(array_values($said['samples']), str($said['carrier'])->squish()->toString(), isset($said['hours']) ? now()->addHours((int) $said['hours']) : Carbon::parse($said['expected'], $this->country($request)->timezone)->utc(), $said['key'], $this->me($request));
+        $bag = $book->pack(array_values($said['samples']), str($said['carrier'])->squish()->toString(), isset($said['hours']) ? now()->addHours((int) $said['hours']) : Carbon::parse($said['expected'], $this->country($request)->timezone)->utc(), $said['key'], $this->me($request));
+        app(CarryDesk::class)->packed($bag, CollectController::degrees($said), $said['no_temp'] ?? null, $this->centre($request), $this->me($request));
+
+        return $bag;
     }
 
     public function bag(Request $request, LabReport $report): Response
@@ -299,7 +308,7 @@ final class LabController extends CentreController
         $this->open($request, Ability::SeeSamples);
         $bag = $this->sack($request);
 
-        return Inertia::render('centre/TestsBag', [...$this->frame($request), 'bag' => $report->bag($bag, $this->country($request)), 'may' => $this->answers($request, $bag->lab)]);
+        return Inertia::render('centre/TestsBag', [...$this->frame($request), 'bag' => $report->bag($bag, $this->country($request)), 'may' => $this->answers($request, $bag->lab), 'way' => app(CollectReport::class)->bag($bag, $this->centre($request))]);
     }
 
     public function paper(Request $request, LabReport $report): Response
