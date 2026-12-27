@@ -1,4 +1,5 @@
 import { moneyStates, type MyBill } from '@bwm/domain/patient-money';
+import { paperKinds, paperLines, type MyProof } from '@bwm/domain/proof';
 import { say, t } from '@bwm/domain/words';
 import { router } from '@inertiajs/react';
 import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
@@ -6,7 +7,25 @@ import { useState } from 'react';
 import { day, money } from '@/kit/money';
 import { MyShell } from '@/kit/MyShell';
 import { AskDesk, ClaimSteps } from '@/kit/ownMoney';
+import { Looks } from '@/kit/proof';
 import { Button, Card } from '@/kit/ui';
+
+/** Read first, then yes or no. And who at the medical aid looked. */
+function Papers({ path, p }: { path: string; p: MyProof }) {
+    const [busy, setBusy] = useState(false);
+    const say_ = (ask: string, yes: boolean) => router.post(`${path}/papers`, { ask, yes }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    return (
+        <Card area="control" title={t`Papers for your medical aid`} note={t`It asked for more about this claim. You decide.`}>
+            {p.asks.map((a) => <section key={a.id} aria-label={t`Papers from ${day(a.day)}`} className="mb-3 rounded-2xl border-[1.5px] border-line p-3.5">
+                <ul className="grid gap-3">{a.papers.map((x) => <li key={x.kind}><b className="font-head text-lg">{say(paperKinds[x.kind].title)}</b>{paperLines(x.kind, x.body).map((l, i) => <span key={i} className="block break-words whitespace-pre-line">{l}</span>)}</li>)}</ul>
+                <p className="mt-3 font-semibold">{a.agreed === 'yes' ? (a.given ? t`You said yes. Given on ${day(a.given)}.` : t`You said yes. The centre can give them now.`) : a.agreed === 'no' ? t`You said no. These papers stay at the centre.` : t`May the centre give these papers to your medical aid?`}</p>
+                {a.agreed === null && <p className="mt-1 text-mute">{t`Without them it may pay less. Then the centre asks you for the rest.`}</p>}
+                <div className="mt-3 flex flex-wrap gap-2.5">{a.agreed !== 'yes' && !a.given && <Button disabled={busy} onClick={() => say_(a.id, true)}>{t`Yes, they may`}</Button>}{a.agreed !== 'no' && <Button quiet disabled={busy} onClick={() => say_(a.id, false)}>{a.agreed === 'yes' ? t`Stop it` : t`No`}</Button>}</div>
+            </section>)}
+            {p.doors.map((d) => <div key={d.id} className="mt-3 rounded-2xl bg-k-tint p-3.5"><Looks d={d} /></div>)}
+        </Card>
+    );
+}
 
 /** One bill: what to do now, where the claim is, and what stands on it. Never the code of the illness. */
 export default function Bill({ page: { bill: b } }: { page: { bill: MyBill } }) {
@@ -31,6 +50,7 @@ export default function Bill({ page: { bill: b } }: { page: { bill: MyBill } }) 
                     {b.payments.map((p) => <p key={p.id} className="mt-2 flex justify-between gap-3"><span>{p.aid ? t`Paid by the medical aid` : t`Paid by you`}<span className="block text-mute">{day(p.day)}</span></span><span className="tabular-nums">{money(-p.amount)}</span></p>)}
                     {b.sent && <p className="mt-3 text-mute">{b.scheme ? t`Sent to ${b.scheme} on ${day(b.sent)}.` : t`Sent to the medical aid on ${day(b.sent)}.`}</p>}
                 </Card>
+                {b.proof && <Papers path={path} p={b.proof} />}
                 <AskDesk path={path} lines={b.talk} phone={b.phone} />
             </div>
         </MyShell>

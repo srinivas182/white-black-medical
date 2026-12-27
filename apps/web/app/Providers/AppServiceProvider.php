@@ -48,6 +48,7 @@ use App\Plain\PlainRules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Programmes\ProgrammeRules;
+use App\Proof\ProofRules;
 use App\Protection\ProtectionRules;
 use App\Push\PushRules;
 use App\Quality\QualityRules;
@@ -120,6 +121,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
         $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
+        $this->app->singleton(ProofRules::class, fn (): ProofRules => new ProofRules(base_path('../../packages/domain/proof.json')));
         $this->app->singleton(CodeWords::class, fn (): CodeWords => new CodeWords(base_path('../../packages/domain/code-hints.json')));
         $this->app->singleton(EmployerRules::class, fn (): EmployerRules => new EmployerRules(base_path('../../packages/domain/employers.json'), app(ExchangeRules::class)));
         $this->app->singleton(ExchangeRules::class, fn (): ExchangeRules => new ExchangeRules(base_path('../../packages/domain/exchange.json')));

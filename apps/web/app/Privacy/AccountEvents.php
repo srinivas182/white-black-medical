@@ -55,6 +55,8 @@ final class AccountEvents
             'share_code' => "You made a code to share the passport of {$d['person']}",
             'share_opened' => "{$d['by']}, {$d['centre']}, opened the passport of {$d['person']} with your code",
             'share_stopped' => "You stopped sharing the passport of {$d['person']}",
+            'proof_yes' => "You said yes: {$d['centre']} may give papers about a claim to your medical aid",
+            'proof_no' => "You said no: {$d['centre']} gives no papers about your health to your medical aid",
             'work_yes' => "You said yes: {$d['employer']} may see a paper about your work",
             'work_stop' => "You stopped it: {$d['employer']} cannot see your paper any more",
             'system_yes' => "You said yes: {$d['system']} may read about {$d['person']}",

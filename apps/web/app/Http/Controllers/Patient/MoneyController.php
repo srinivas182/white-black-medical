@@ -38,6 +38,18 @@ final class MoneyController extends Controller
             : back()->with('message', $this->done('Your question is at the desk', 'The answer comes here, under the bill.'));
     }
 
+    /** Yes or no to papers about health for the medical aid. A no closes what was open. */
+    public function papers(Request $request, MyMoney $mine): RedirectResponse|JsonResponse
+    {
+        $said = $request->validate(['ask' => ['required', 'uuid'], 'yes' => ['required', 'boolean']]);
+        [$link, $bill] = [$this->named($request, 'link'), $this->named($request, 'bill')];
+        $yes = $request->boolean('yes');
+        $mine->papers($this->account($request), $link, $bill, $said['ask'], $yes);
+
+        return $request->is('api/*') ? $this->json(['page' => $mine->one($this->account($request), $link, $bill)])
+            : back()->with('message', $yes ? $this->done('Your yes is written down', 'You can stop it here at any time.') : $this->done('Your no is written down', 'The centre gives no papers about your health. If they were given already, the page is closed now.'));
+    }
+
     /** Opens the page to pay on. The money goes straight to the centre. */
     public function pay(Request $request, MyMoney $mine): RedirectResponse|JsonResponse
     {

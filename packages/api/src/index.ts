@@ -311,6 +311,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         myMoney: () => call<{ mine: MyBills }>('GET', '/me/money'),
         myBill: (link: string, bill: string) => call<{ page: { bill: MyBill } }>('GET', `/me/money/${link}/${bill}`),
         askBill: (link: string, bill: string, words: string, key: string) => call<{ page: { bill: MyBill } }>('POST', `/me/money/${link}/${bill}/ask`, { words, key }),
+        /** Yes or no to papers about health for the medical aid. */
+        answerPapers: (link: string, bill: string, ask: string, yes: boolean) => call<{ page: { bill: MyBill } }>('POST', `/me/money/${link}/${bill}/papers`, { ask, yes }),
         /** The page to pay on. The money goes straight to the centre. */
         payBill: (link: string, bill: string) => call<{ address: string }>('POST', `/me/money/${link}/${bill}/pay`, {}),
         myResults: () => call<{ mine: MyResults }>('GET', '/me/results'),

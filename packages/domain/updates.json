@@ -307,6 +307,12 @@
       "words": "While a doctor confirms the codes, the page shows which lines of your own list have the same words as the signed note, and what the note does not say yet. The doctor decides. Doctors can write short examples for each other. Nothing is sorted by money.",
       "back": "The help beside the codes is closed. Codes that were confirmed, examples and numbers stay.",
       "law": "A doctor and a trained coder have compared the help with 50 real notes without names. A lawyer has read how it is explained to doctors."
+    },
+    {
+      "key": "proof-pack", "title": "Papers for the medical aid", "since": "2027.8", "care": true, "where": "/centre/claims/proof", "for": "bills",
+      "words": "When a medical aid asks for more, you choose only what it asked for. The person who treated releases each paper, the patient says yes, and one named person can look for some days. When it pays too little, the program helps you to write a letter that asks again.",
+      "back": "New papers, letters and pages are closed at once, also for people at a medical aid. What was given and written down stays.",
+      "law": "A lawyer has read the letter, the yes of the patient, and what a medical aid may ask for. One medical aid has tried the page with made-up claims."
     }
   ]
 }

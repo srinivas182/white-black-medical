@@ -47,6 +47,7 @@ use App\Http\Controllers\Centre\PhoneCallsController;
 use App\Http\Controllers\Centre\PracticeDoorController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\ProgrammesController;
+use App\Http\Controllers\Centre\ProofController;
 use App\Http\Controllers\Centre\QualityController;
 use App\Http\Controllers\Centre\QueueController;
 use App\Http\Controllers\Centre\QuotesController as CentreQuotes;
@@ -130,6 +131,7 @@ use App\Http\Controllers\Patient\WorkPapersController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PulseController;
+use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
@@ -195,6 +197,13 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::get('/over/{code}', [OverController::class, 'enter'])->where('code', '[0-9a-f]{40}')->middleware('throttle:over')->name('over.enter');
     Route::post('/over/open', [OverController::class, 'open'])->middleware('throttle:over');
     Route::post('/over/take', [OverController::class, 'take'])->middleware('throttle:over');
+    Route::get('/scheme', [SchemeController::class, 'show'])->name('scheme');
+    Route::get('/scheme/papers/{proof}', [SchemeController::class, 'paper'])->whereUuid('proof');
+    Route::get('/scheme/letter', [SchemeController::class, 'letter']);
+    Route::get('/scheme/{token}', [SchemeController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('scheme.enter');
+    foreach (['open', 'ask', 'close'] as $step) {
+        Route::post("/scheme/{$step}", [SchemeController::class, $step]);
+    }
     Route::get('/advice', [AdviceController::class, 'show'])->name('advice');
     Route::get('/advice/{code}', [AdviceController::class, 'enter'])->where('code', '[0-9a-f]{40}')->name('advice.enter');
     Route::get('/advice/photos/{line}', [AdviceController::class, 'photo'])->whereUuid('line');
@@ -321,6 +330,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/{link}/{bill}', [MoneyController::class, 'show'])->name('me.bill');
             Route::post('/{link}/{bill}/ask', [MoneyController::class, 'ask']);
             Route::post('/{link}/{bill}/pay', [MoneyController::class, 'pay']);
+            Route::post('/{link}/{bill}/papers', [MoneyController::class, 'papers']);
         });
         Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment')->name('me.picture');
         Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
@@ -589,7 +599,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{system}/key', [ExchangeController::class, 'key'])->middleware('throttle:20,1');
                 Route::post('/{system}/stop', [ExchangeController::class, 'stop']);
             });
-            Route::whereUuid(['claim', 'patient', 'service', 'codes', 'example'])->prefix('/claims')->group(function (): void {
+            Route::whereUuid(['claim', 'patient', 'service', 'codes', 'example', 'ask', 'proof', 'appeal', 'opening', 'asking'])->prefix('/claims')->group(function (): void {
                 Route::get('/', [ClaimsController::class, 'index'])->name('claims');
                 Route::get('/codes', [ClaimsController::class, 'codes'])->middleware('throttle:240,1');
                 Route::post('/older', [ClaimsController::class, 'bringIn']);
@@ -608,6 +618,23 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{claim}/answer', [AnswersController::class, 'store']);
                 Route::post('/{claim}/answer/book', [AnswersController::class, 'book']);
                 Route::post('/{claim}/answer/more', [AnswersController::class, 'more']);
+                Route::get('/proof', [ProofController::class, 'index'])->name('claims.proof');
+                Route::get('/{claim}/proof', [ProofController::class, 'show'])->name('claim.proof');
+                Route::post('/{claim}/proof', [ProofController::class, 'ask']);
+                Route::post('/{claim}/appeal', [ProofController::class, 'write']);
+                Route::post('/{claim}/opening', [ProofController::class, 'open'])->middleware('throttle:20,1');
+                Route::post('/asks/{ask}/drop', [ProofController::class, 'drop']);
+                Route::post('/asks/{ask}/agree', [ProofController::class, 'agree']);
+                Route::post('/asks/{ask}/give', [ProofController::class, 'give']);
+                Route::get('/papers/{proof}', [ProofController::class, 'paper']);
+                Route::post('/papers/{proof}/release', [ProofController::class, 'release']);
+                Route::post('/papers/{proof}/refuse', [ProofController::class, 'refuse']);
+                Route::get('/appeals/{appeal}', [ProofController::class, 'letter'])->name('claims.letter');
+                foreach (['sign', 'sent', 'result', 'away'] as $what) {
+                    Route::post("/appeals/{appeal}/{$what}", [ProofController::class, $what]);
+                }
+                Route::post('/openings/{opening}/stop', [ProofController::class, 'stop']);
+                Route::post('/askings/{asking}', [ProofController::class, 'answer']);
                 Route::get('/link', [ClaimsController::class, 'link'])->name('claims.link');
                 Route::post('/patients/{patient}/ask-now', [ClaimsController::class, 'askNow'])->middleware('throttle:60,1');
                 Route::get('/patients/{patient}', [ClaimsController::class, 'person'])->name('claims.person');

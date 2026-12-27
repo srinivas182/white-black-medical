@@ -13,11 +13,16 @@ use App\Booking\CareLink;
 use App\Booking\LinkedFiles;
 use App\Care\CareBook;
 use App\Centres\Centre;
+use App\Claims\Claim;
 use App\Country\Country;
 use App\Identity\Account;
 use App\Look\Looks;
 use App\Online\PayLinks;
 use App\Patients\Patient;
+use App\Privacy\AccountEvents;
+use App\Proof\ClaimAsk;
+use App\Proof\ProofDesk;
+use App\Proof\ProofReport;
 use App\Refusal;
 use Illuminate\Support\Collection;
 
@@ -47,7 +52,7 @@ final readonly class MyMoney
     {
         $rows = $this->page($account)['rows'];
 
-        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => $r['due'] > 0 || $r['answered']));
+        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => $r['due'] > 0 || $r['answered'] || $r['decide']));
     }
 
     /** @return array<string, mixed> */
@@ -62,6 +67,8 @@ final readonly class MyMoney
                 'lines' => array_values($bill->lines->map(fn (BillLine $l): array => ['name' => $l->name, 'quantity' => $l->quantity, 'amount' => $l->amount_cents])->all()),
                 'payments' => array_values($bill->payments->map(fn (Payment $p): array => ['id' => $p->id, 'aid' => $p->way === PayWay::MedicalAid, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day])->all()),
                 'talk' => array_values(BillTalk::query()->where('bill_id', $bill->id)->orderBy('id')->get()->map(fn (BillTalk $t): array => ['id' => $t->id, 'mine' => $t->side === 'patient', 'words' => $t->words, 'name' => $t->name, 'at' => $t->created_at->copy()->setTimezone($zone)->format('Y-m-d H:i')])->all()),
+                // Null: no papers were asked for.
+                'proof' => app(ProofReport::class)->forPatient($bill, $centre),
             ]];
         });
     }
@@ -69,6 +76,19 @@ final readonly class MyMoney
     public function ask(Account $account, string $link, string $bill, string $words, string $key): void
     {
         $this->inside($account, $link, $bill, fn (Centre $centre, CareLink $link, Bill $bill) => $this->money->ask($bill, $words, $link->person->first_name, $key));
+    }
+
+    public function papers(Account $account, string $link, string $bill, string $ask, bool $yes): void
+    {
+        $centre = $this->inside($account, $link, $bill, function (Centre $centre, CareLink $link, Bill $bill) use ($ask, $yes): string {
+            $desk = app(ProofDesk::class);
+            abort_unless($desk->on($centre), 404);
+            $id = ClaimAsk::query()->whereIn('claim_id', Claim::query()->where('bill_id', $bill->id)->select('id'))->findOrFail($ask)->id;
+            $desk->agree($id, $yes, 'app', null);
+
+            return $this->looks->of($centre)->name();
+        });
+        app(AccountEvents::class)->add($account, $yes ? 'proof_yes' : 'proof_no', ['centre' => $centre]);
     }
 
     /** @return string The page to pay on. It shows no name and nothing of what was done */
@@ -87,15 +107,16 @@ final readonly class MyMoney
         $online = $bills->contains(fn (Bill $b): bool => $this->links->possible($b));
         $last = BillTalk::query()->whereIn('bill_id', $bills->pluck('id')->all())->orderBy('id')->get(['id', 'centre_id', 'bill_id', 'side', 'created_at'])->keyBy('bill_id');
         $name = $this->looks->of($centre)->name();
+        $decide = app(ProofReport::class)->undecided(array_values($bills->pluck('id')->all()), $centre);
 
-        return array_values($bills->map(function (Bill $b) use ($shares, $online, $last, $link, $name): array {
+        return array_values($bills->map(function (Bill $b) use ($shares, $online, $last, $link, $name, $decide): array {
             $s = $shares[$b->id];
 
             return [
                 'link' => $link->id, 'id' => $b->id, 'who' => $link->person->first_name, 'centre' => $name, 'number' => $b->number, 'day' => $b->day, 'total' => $b->total_cents, 'due' => $s['due'], 'state' => $s['state'], 'aid' => $s['aid'],
                 'byAid' => $s['claim'] !== null, 'scheme' => $s['claim'] === null ? null : ($b->details['medicalAid']['scheme'] ?? null), 'sent' => $s['claim']->given['on'] ?? null,
                 'part' => $s['part'] === null ? null : ['amount' => $s['part']->amount_cents, 'why' => $this->rules->why[$s['part']->why], 'words' => $s['part']->words],
-                'online' => $online && $s['due'] > 0, 'asked' => $last->get($b->id)?->side === 'patient', 'answered' => $last->get($b->id)?->side === 'centre' && $last->get($b->id)->created_at->gt(now()->subDays($this->rules->sureDays)),
+                'decide' => in_array($b->id, $decide, true), 'online' => $online && $s['due'] > 0, 'asked' => $last->get($b->id)?->side === 'patient', 'answered' => $last->get($b->id)?->side === 'centre' && $last->get($b->id)->created_at->gt(now()->subDays($this->rules->sureDays)),
             ];
         })->all());
     }

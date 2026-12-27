@@ -14,6 +14,8 @@ use App\Diary\Visit;
 use App\Diary\VisitState;
 use App\Patients\Patient;
 use App\Prices\Service;
+use App\Proof\ProofDesk;
+use App\Proof\ProofReport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -26,7 +28,13 @@ final readonly class ClaimReport
     public function waiting(StaffMember $me): int
     {
         return ($me->may(Ability::ConfirmCodes) ? Claim::query()->where(['state' => 'open', 'person_id' => $me->id])->whereNull('confirmed_at')->count() : 0)
-            + ($me->may(Ability::WorkClaims) ? Claim::query()->where('state', 'open')->whereNotNull('confirmed_at')->count() + $this->answers->waiting() : 0);
+            + ($me->may(Ability::WorkClaims) ? Claim::query()->where('state', 'open')->whereNotNull('confirmed_at')->count() + $this->answers->waiting() : 0) + $this->proof($me);
+    }
+
+    /** Papers and letters that wait for this person. Nothing while the function is off. */
+    private function proof(StaffMember $me): int
+    {
+        return app(ProofDesk::class)->on(Centre::query()->findOrFail($me->centre_id)) ? app(ProofReport::class)->waiting($me) : 0;
     }
 
     /** @return array<string, mixed> */
@@ -52,6 +60,7 @@ final readonly class ClaimReport
             // Null: not here.
             'answers' => $work ? $this->answers->short($centre) : null,
             'link' => $work || $check ? $this->link->short($centre) : null,
+            'proof' => $work || $confirm ? (app(ProofDesk::class)->on($centre) ? app(ProofReport::class)->short($me) : null) : null,
             'learns' => app(CodeHints::class)->on($centre) && ($confirm || $me->may(Ability::SeeCodeNumbers)), 'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
             'missing' => array_map(fn (int|string $k): array => ['key' => (string) $k, 'count' => $missing[$k]], array_slice(array_keys($missing), 0, 8)),
             'weeks' => $this->weeks($country, $work ? null : $me->id),
@@ -87,7 +96,7 @@ final readonly class ClaimReport
             'may' => ['work' => $me->may(Ability::WorkClaims), 'confirm' => $confirm, 'codes' => true, 'check' => $me->may(Ability::CheckBenefits)],
             'note' => $confirm && $me->may(Ability::ReadNotes) ? $this->thought($claim, $patient, $me) : null, 'before' => $confirm ? $this->before($claim, $patient) : [], 'often' => $confirm ? $this->often($me) : [], 'hasList' => $this->codes->now() !== null,
             // The words are compared by an own request, so the page is quick.
-            'hints' => $confirm && $claim->state === 'open' && app(CodeHints::class)->on($centre), 'learns' => app(CodeHints::class)->on($centre), 'link' => $this->link->sending($claim, $centre), 'answer' => $me->may(Ability::WorkClaims) ? $this->answers->of($claim, $centre) : null,
+            'hints' => $confirm && $claim->state === 'open' && app(CodeHints::class)->on($centre), 'learns' => app(CodeHints::class)->on($centre), 'proof' => $claim->state === 'given' && app(ProofDesk::class)->on($centre) && ($me->may(Ability::WorkClaims) || $this->desk->mayConfirm($claim, $me)), 'link' => $this->link->sending($claim, $centre), 'answer' => $me->may(Ability::WorkClaims) ? $this->answers->of($claim, $centre) : null,
         ];
     }
 

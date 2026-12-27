@@ -1630,6 +1630,29 @@ test('patient app: my bills, a question about one, and the likely cost before bo
     await shot(page, 'patient-cost');
 });
 
+test('patient app: read the paper for the medical aid first, then yes or no', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, clerk, patient] = [number(), number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App proof ${owner.slice(4)}`, `--claims=${clerk}`, '--link', '--answers', `--money=${patient}`, '--proof']);
+    // The person who treated has released the report.
+    execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::query()->where('name', 'App proof ${owner.slice(4)}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, function () use ($c) { $me = App\\Centres\\StaffMember::query()->get()->firstOrFail(fn ($m) => $m->isOwner()); app(App\\Proof\\ProofDesk::class)->release(App\\Proof\\ClaimProof::query()->where('state', 'wanted')->sole()->id, ['words' => 'The cough was still there after four days.', 'minimum' => false, 'needed' => false, 'source' => null], $c, $me); });`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('14');
+    await page.getByLabel('Month').fill('6');
+    await page.getByLabel('Year').fill('1989');
+    await press(page, 'Open');
+    await press(page, /bills? waits? for you/);
+    await expect(page.getByText('Read and decide').first()).toBeVisible();
+    await page.getByRole('button', { name: /Thabiso\. The medical aid has it/ }).first().click();
+    await expect(page.getByText('The cough was still there after four days.')).toBeVisible();
+    await shot(page, 'patient-proof');
+    await press(page, 'Yes, they may');
+    await expect(page.getByText('You said yes. The centre can give them now.')).toBeVisible();
+    await press(page, 'Stop it');
+    await expect(page.getByText('You said no. These papers stay at the centre.')).toBeVisible();
+});
+
 test('care app: an emergency trip, also without internet, and the handover on the phone', async ({ page }) => {
     test.setTimeout(240_000);
     const [owner, medic, patient] = [number(), number(), number()];

@@ -1,7 +1,7 @@
 import { addCode, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, stops, whoWords, type ClaimFile, type Code, type ProblemKey } from '@bwm/domain/claims';
 import { changeWords, type ChangeKey, type RefusalKey } from '@bwm/domain/code-hints';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, RefreshCw, Search, Send, X } from 'lucide-react';
+import { Files, ArrowLeft, ArrowUp, CircleAlert, CircleCheckBig, Eye, Printer, RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { AnswerCard } from '@/kit/answers';
@@ -156,6 +156,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                     {c.state === 'going' && <Going c={c} />}
                     {c.state === 'given' && c.given && <Card area="centres" title={linked ? 'The medical aid has it' : 'Sent by hand'}><p>{c.given.way}, {day(c.given.on)}{!linked && `, by ${c.given.by}`}.{c.given.reference && ` Reference ${c.given.reference}.`}</p>{linked && !c.answer?.now && c.link?.job && c.link.job.cents !== null && <p className="mt-2 rounded-2xl bg-k-tint p-3">They say they pay <b>{money(c.link.job.cents)}</b>{c.link.job.cents < c.cents && <>, the patient {money(c.cents - c.link.job.cents)}</>}. The money comes straight to your account.</p>}</Card>}
                     {c.answer && <AnswerCard key={`${c.answer.now?.id}${c.answer.now?.confirmed?.at}`} c={c} a={c.answer} />}
+                    {c.proof && <Card area="control" title="Papers and letters" note="When they want to know more, or pay too little"><Button quiet icon={Files} className="max-sm:w-full" onClick={() => router.visit(`/centre/claims/${c.id}/proof`)}>Open</Button></Card>}
                     {c.state === 'closed' && <Card title="No claim"><p>{c.closed}.</p></Card>}
                     {open && c.may.work && (c.needs.auth || c.needs.referral || c.auth || c.referral || more === 'extra') && <Extra key={`${c.auth}${c.authUntil}${c.referral}`} c={c} />}
                 </div>

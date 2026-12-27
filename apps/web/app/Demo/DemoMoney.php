@@ -61,7 +61,7 @@ final readonly class DemoMoney
         $aid($paid = $this->sent($thabiso, 'Blood sugar test', $centre, $country, $owner), $paid->open());
 
         // Others, for the desk.
-        foreach ([['Lerato', 'Mokoena', '1994-01-20', 'female', 12_000, 'price', 2], ['Johan', 'Botha', '1961-10-08', 'male', 21_000, 'rule', 11], ['Fatima', 'Jacobs', '1979-08-17', 'female', 18_000, 'left', 38], ['Sizwe', 'Mthembu', '1985-05-29', 'male', 9_000, 'price', 19], ['Carla', 'Pillay', '1998-12-01', 'female', 16_000, 'left', 30]] as $i => [$first, $last, $born, $sex, $cents, $why, $days]) {
+        foreach ([['Lerato', 'Mokoena', '1994-01-20', 'female', 12_000, 'price', 2], ['Johan', 'Vermeulen', '1961-10-08', 'male', 21_000, 'rule', 11], ['Fatima', 'Jacobs', '1979-08-17', 'female', 18_000, 'left', 38], ['Sizwe', 'Mthembu', '1985-05-29', 'male', 9_000, 'price', 19], ['Carla', 'Pillay', '1998-12-01', 'female', 16_000, 'left', 30]] as $i => [$first, $last, $born, $sex, $cents, $why, $days]) {
             $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555060'.$i, 'medical_aid', ['scheme' => ['Demo Scheme Blue', 'Demo Scheme Red', 'Demo Scheme Gold', 'Demo Scheme White', 'Demo Scheme Red'][$i], 'plan' => '', 'member' => '6500020'.$i, 'dependant' => '00']), [], 40, $owner);
             $this->desk->member($p, "{$last} ".$first[0]);
             $this->desk->agree($p, true, 'paper', $centre, $owner);

@@ -7,6 +7,7 @@ namespace App\Claims;
 use App\Bills\OpenBills;
 use App\Centres\Centre;
 use App\Country\Country;
+use App\Proof\ClaimAppeal;
 use Illuminate\Support\Carbon;
 
 /**
@@ -26,6 +27,8 @@ final readonly class LastDays
         $answers = ClaimAnswer::query()->whereKey($claims->pluck('answer_id')->filter()->all())->get(['id', 'centre_id', 'until'])->keyBy('id');
         // Decided: nothing is open, or somebody has written down what the patient pays.
         $decided = OpenBills::query()->whereIn('b.id', $claims->where('state', 'given')->pluck('bill_id')->all())->where(fn ($q) => $q->whereRaw(OpenBills::OPEN.' <= 0')->orWhereExists(fn ($o) => $o->selectRaw('1')->from('own_parts as o')->whereColumn('o.bill_id', 'b.id')->whereNull('o.gone_at')))->pluck('b.id')->flip();
+        // A letter is on its way: now it is their turn again.
+        $letters = ClaimAppeal::query()->where('state', 'given')->pluck('given_on', 'claim_id');
         $patients = ClaimCheck::patients($claims);
         $rows = [];
 
@@ -34,6 +37,7 @@ final readonly class LastDays
                 $c->state !== 'given' => [$c->back_until === null ? 'send' : 'fix', $c->back_until ?? $c->until],
                 $decided->has($c->bill_id) => ['', null],
                 $c->answer_id === null => ['wait', Carbon::parse($c->given['on'] ?? $c->day)->addDays($this->rules->answers['waitDays'])->toDateString()],
+                $letters->has($c->id) => ['wait', Carbon::parse((string) $letters[$c->id])->addDays($this->rules->answers['waitDays'])->toDateString()],
                 default => ['object', $answers->get($c->answer_id)?->until],
             };
 
