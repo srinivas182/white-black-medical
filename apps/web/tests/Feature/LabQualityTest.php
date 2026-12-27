@@ -310,8 +310,8 @@ it('is closed for others and without the switch, and nobody changes what stands 
 it('makes the demo on every day of the week', function (): void {
     config(['platform.demo' => true]);
 
-    // On a Monday the days with a story fell on a weekend, and the demo broke.
-    foreach (['2027-09-13', '2027-09-15'] as $n => $day) {
+    // On a Monday and a Tuesday days with a story fell on a weekend, and the demo broke.
+    foreach (['2027-09-13', '2027-09-14', '2027-09-15'] as $n => $day) {
         $this->travelTo(new DateTimeImmutable("{$day} 10:00", new DateTimeZone('Africa/Johannesburg')));
         $this->artisan('demo:centre', ['phone' => "08216770{$n}1", 'name' => "Demo {$n}", '--lab-quality' => ''])->assertSuccessful();
     }

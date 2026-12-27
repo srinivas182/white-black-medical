@@ -8,6 +8,7 @@ import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { chip } from '@/kit/passport';
 import { PlanPill, Sources } from '@/kit/plans';
+import { todayHere } from '@/kit/special';
 import { Button, Card, Choice, Field } from '@/kit/ui';
 
 const wrong = (text?: string) => text && <p role="alert" className="mt-1.5 font-semibold text-bad">{text}</p>;
@@ -78,7 +79,7 @@ export default function Plan({ plan: p, ...frame }: CentreFrame & { plan: PlanFi
     const [open, setOpen] = useState<string | null>(null);
     const [old, setOld] = useState(false);
     const [base, setBase] = useState(p.base);
-    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+    const today = todayHere();
     const at = `/centre/programmes/${p.id}`;
     const on = p.state === 'on';
     const active = p.steps.filter((s) => ['due', 'late'].includes(s.state));

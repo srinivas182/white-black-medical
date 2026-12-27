@@ -13,6 +13,9 @@ async function enter(page: Page, phone: string, centre: string) {
     await expect(page.getByRole('heading', { name: 'Papers and letters' }).first()).toBeVisible();
 }
 
+// A computer in New York: every morning it is still yesterday there. The day at the centre counts.
+test.use({ timezoneId: 'America/New_York' });
+
 test('papers go out after two yeses, a medical aid looks once, and a letter asks again', async ({ page: doctor, browser }) => {
     test.setTimeout(420_000);
     const [owner, clerk, mother] = [number(), number(), number()];

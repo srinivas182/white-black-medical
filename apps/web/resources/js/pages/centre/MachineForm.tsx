@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { Tick } from '@/kit/machines';
 import type { CentreFrame } from '@/kit/page';
+import { todayHere } from '@/kit/special';
 import { Button, Card, Field } from '@/kit/ui';
 
 type Words = 'name' | 'serial' | 'place' | 'got' | 'warranty' | 'service_months' | 'service' | 'check_months' | 'check' | 'vendor' | 'helper';
@@ -12,7 +13,7 @@ export default function MachineForm({ machine: m, helpers, ...frame }: CentreFra
     const form = useForm({ name: m?.name ?? '', serial: m?.serial ?? '', place: m?.place ?? '', radiation: m?.radiation ?? false, data: m?.data ?? false, vendor: m?.vendor?.helps ? m.vendor.id : '', helper: m?.helper ?? '', got: m?.got ?? '', warranty: m?.warranty ?? '', service_months: String(m?.serviceMonths ?? 12), service: m?.service ?? '', check_months: String(m?.checkMonths ?? 0), check: m?.check ?? '' });
     const back = m ? `/centre/machines/${m.id}` : '/centre/machines';
     const text = (key: Words) => ({ id: key, value: form.data[key], onChange: (e: { target: { value: string } }) => { form.setData(key, e.target.value); form.clearErrors(key); } });
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayHere();
     /** A first day, so nobody has to count months. It can be changed. */
     const every = (key: 'service' | 'check', months: string) => { const n = Number(months.replace(/\D/g, '')); form.setData((d) => ({ ...d, [`${key}_months`]: months.replace(/\D/g, '').slice(0, 3), [key]: n === 0 ? '' : d[key] || monthsOn(today, n) })); };
     return (

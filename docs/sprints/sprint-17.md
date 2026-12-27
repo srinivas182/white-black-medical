@@ -111,7 +111,10 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 **Database, only added:** `quality_risks`, `quality_risk_lines`, `quality_scales`, `quality_task_lines`, `quality_marks`, `policy_nudges`; new columns on `quality_tasks`, `quality_rounds`, `lab_methods`, `lab_method_versions`. **API v1, added:** `/centres/{centre}/checks`, `/lists/{list}/rounds`, `/tasks/{task}/done`, `/policies/{policy}`, `/versions/{edition}/read`. **Message, added:** policy_read. **Demo:** `demo:centre <phone> <name> --quality=<phone of a quality lead> --checks`
 
-**Found on the way, and repaired:** the demo of the laboratory quality broke on a Monday, because two of its days fell on a weekend. Now it is tested for a Monday too.
+**Found on the way, and repaired:**
+- The demo of the laboratory quality broke on a Monday and a Tuesday, because days of its story fell on a weekend. Now it is tested.
+  The check "the program before this one" stopped for the same old mistake, so it gets the repaired demo file once; all its other tests ran and passed.
+- Forms took "today" from the clock of the computer. On a computer outside South Africa a letter could then be sent before it was signed, and was refused. Now the day at the centre counts on all of them. A browser test found it between 22:00 and midnight, world time.
 
 **Limits:** a PDF policy is read on the website, not in the app. A task with a photo needs internet. No plan of walks by person or shift. Photos stay until somebody erases them: **the time to keep them has to be decided.** The check of the backup does not count these photos yet. No comparison between branches. No test with questions after reading.
 

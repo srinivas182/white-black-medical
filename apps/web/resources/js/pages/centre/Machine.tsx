@@ -9,6 +9,7 @@ import { DoorFields, DuePill, JobPill, LatePhoto, LoanCard, MachinePill, Pairs, 
 import { day, money } from '@/kit/money';
 import { SayWhy } from '@/kit/order';
 import type { CentreFrame } from '@/kit/page';
+import { todayHere } from '@/kit/special';
 import { Button, Card, Choice, Field, Pill } from '@/kit/ui';
 
 type Open = '' | 'stop' | 'use' | 'ask' | 'visit' | 'gone' | `no-${string}`;
@@ -44,7 +45,7 @@ function Ask({ m, onBack }: { m: MachineFile; onBack: () => void }) {
 }
 
 function Visit({ m, onBack }: { m: MachineFile; onBack: () => void }) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayHere();
     const months = (kind: WorkKind) => (kind === 'check' ? m.checkMonths : m.serviceMonths);
     const form = useForm({ kind: 'service' as WorkKind, day: today, who: m.helper, good: '' as '' | 'yes' | 'no', words: '', next: m.serviceMonths ? monthsOn(today, m.serviceMonths) : '' });
     form.transform((d) => ({ ...d, good: d.good === '' ? '' : d.good === 'yes', next: d.good === 'yes' ? d.next : '' }) as never);
