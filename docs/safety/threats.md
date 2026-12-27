@@ -583,3 +583,25 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 569 | Someone deletes a bad picture from the register | Nobody can: not the program, not the owner | Built, tested |
 | 570 | Pictures get lost and nobody notices | The disk keeps copies | **Open: the night check does not count these files yet** |
 | 571 | Someone without a licence works with the beam | Only two roles may | Built, tested. **The owner gives the roles, and we do not ask the HPCSA** |
+
+## Sprint 14, part 1: results in plain words
+| No. | What can go wrong | What we do | State |
+|---|---|---|---|
+| 572 | A patient reads something bad alone at night | Results that cannot wait and tests with own rules, such as HIV, need the tick "I have told the patient myself" | Built, tested. **The program believes the doctor** |
+| 573 | "As it should be" stands beside a value that is not | The server refuses this head when a value is not as usual | Built, tested |
+| 574 | Our program explains what a value means | It never does. Words about a test come from the centre, and count only after a doctor has read exactly these words | Built, tested |
+| 575 | Somebody changes the words while a doctor reads them | The yes belongs to these words. Changed: read again | Built, tested |
+| 576 | A message on a locked phone tells about a test | It says only that something is new. The address in it leads to the first page | Built, tested |
+| 577 | Health words go to a voice service on the internet | Only voices that live in the device. None there: no button | Built. Rule tested. **On Android we go by the name of the voice. Not tried on a real phone** |
+| 578 | The voice of a doctor leaks | Locked on the disk, never in the browser cache, only for this patient and doctors of the centre | Built, tested. **The night check of backups does not count these files yet** |
+| 579 | A file that is no sound is uploaded | At most 2 MB, the first bytes are checked, served with a fixed kind | Built, tested |
+| 580 | The microphone is open on other pages | Only the page of one result, only for doctors, and the browser asks. Never the camera | Built, tested |
+| 581 | A patient writes about an emergency and waits | Emergency numbers stand above the question. The page says that 24 hours is no promise | Built, tested. **We do not read questions for danger signs** |
+| 582 | Nobody answers | After 24 hours every doctor sees it. Same when the doctor has left | Built, tested. **At night and on holidays nobody is warned** |
+| 583 | A question is lost when the result is corrected or taken back | It goes along to the new result, or stays on the list for a call | Built, tested |
+| 584 | A patient never opens a result that needs something | After 2 days it stands on the list to call, others after 5 | Built, tested |
+| 585 | A result is never told to anybody | After 7 days it stands on the page of the doctors, not as usual on top. Older than 90 days it leaves the list | Built, tested. **Nobody gets a message about it** |
+| 586 | A stranger opens a result by its address | Every address looks for the account, the connection and the file | Built, tested |
+| 587 | A parent reads the result of a child of 12 or more | Not shown, as everywhere | Built, tested. **A lawyer has to confirm the age** |
+| 588 | One tap sent twice becomes two questions | Each question has a key | Built, tested |
+| 589 | A patient sends hundreds of questions | 3 without an answer, 40 lines for one result, and a limit per minute | Built, tested |

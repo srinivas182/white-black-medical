@@ -25,14 +25,14 @@ const files = {
     passport: [`${web}/pages/me/Passport.tsx`, `${web}/pages/me/Scripts.tsx`, `${web}/kit/passport.tsx`, `${app}/passport.tsx`, `${app}/scripts.tsx`, `${mobile}/passport.tsx`, 'packages/domain/src/passport.ts', `${mobile}/script-code.tsx`],
     share: [`${web}/pages/me/Share.tsx`, `${web}/kit/asked.tsx`, `${app}/share.tsx`],
     online: [`${web}/pages/me/Online.tsx`, `${web}/kit/CallStage.tsx`, `${web}/kit/RoomChat.tsx`, `${web}/kit/interpreter.tsx`, `${app}/online.tsx`],
-    treatment: [`${web}/pages/me/Treatment.tsx`, `${web}/kit/special.tsx`, `${app}/treatment.tsx`, `${web}/pages/me/HomeCare.tsx`, `${app}/home-care.tsx`, 'apps/patient/waiting.ts', 'packages/domain/src/home-care.ts', `${web}/pages/me/Care.tsx`, `${app}/next.tsx`, `${web}/kit/Health.tsx`],
+    treatment: [`${web}/pages/me/Treatment.tsx`, `${web}/pages/me/Results.tsx`, `${web}/pages/me/Result.tsx`, `${web}/kit/plain.tsx`, `${app}/results.tsx`, `${web}/kit/special.tsx`, `${app}/treatment.tsx`, `${web}/pages/me/HomeCare.tsx`, `${app}/home-care.tsx`, 'apps/patient/waiting.ts', 'packages/domain/src/home-care.ts', `${web}/pages/me/Care.tsx`, `${app}/next.tsx`, `${web}/kit/Health.tsx`],
     packages: [`${web}/pages/me/Packages.tsx`, `${web}/kit/packages.tsx`, `${app}/packages.tsx`],
     help: [`${web}/pages/MyHelp.tsx`, `${web}/kit/help.tsx`, `${web}/kit/AskMe.tsx`, `${app}/help.tsx`, `${mobile}/help.tsx`],
 };
 /** Lists of ours that a page puts through say(). */
 const lists = {
     visits: { 'visit.ts': ['visitStates'], 'queue.ts': ['checkInWords'] },
-    treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'] },
+    treatment: { 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
     packages: { 'package.ts': ['packageStates'] },
 };
@@ -44,7 +44,7 @@ const controllers = {
     passport: ['Patient/PassportController', 'Api/PassportController'],
     share: ['Patient/ShareController', 'Api/ShareController'],
     online: ['Patient/RoomController'],
-    treatment: ['Patient/HomeCareController', 'Patient/TreatmentController'],
+    treatment: ['Patient/HomeCareController', 'Patient/TreatmentController', 'Patient/ResultsController'],
     packages: ['Patient/PackagesController'],
     help: ['Patient/HelpController', 'Api/HelpController'],
 };
@@ -136,6 +136,8 @@ json('visit-package.json').points.forEach((p) => [p.title, p.text].forEach((x) =
 Object.values(json('home-care.json').times).forEach((x) => add('treatment', x));
 const special = json('specialists.json');
 [...Object.values(special.eyes.lenses), ...Object.values(special.eyes.states), ...Object.values(special.therapy.states)].forEach((x) => add('treatment', x));
+const easy = json('plain.json');
+[...Object.values(easy.heads).flatMap((h) => [h.title, h.note]), ...Object.values(easy.nexts).map((n) => n.title)].forEach((x) => add('treatment', x));
 json('messages.json').filter((m) => m.own || m.key === 'sign_in_code').forEach((m) => { found.delete(m.text); add('messages', m.text, { message: m.key }); });
 
 if (left.length) { console.error(`These words do not go through t\`\`:\n${left.join('\n')}`); process.exit(1); }

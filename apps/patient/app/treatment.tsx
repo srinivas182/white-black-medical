@@ -4,7 +4,8 @@ import { patientSays } from '@bwm/domain/lab';
 import { exerciseWords, isFor, lensWords, orderWords, power, tickOf, withDone, type EyeSaid, type Exercise, type ExerciseState, type MyDentalPlan, type MyTherapy } from '@bwm/domain/specialists';
 import { areas } from '@bwm/design';
 import { Button, Card, Field, Panel, Screen, T, dayText, useSession } from '@bwm/mobile';
-import { Check, Phone, Send, TriangleAlert } from '@bwm/mobile/icons';
+import { Check, Phone, Send, TestTubes, TriangleAlert } from '@bwm/mobile/icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { useTreatment } from '../ticks';
@@ -58,6 +59,7 @@ const eye = (e: EyeSaid) => `${power(e.sphere) || 'none'}${e.cylinder ? ` / ${po
 export default function Treatment() {
     const { api } = useSession();
     const mine = useTreatment();
+    const router = useRouter();
     const m = mine.page;
     const today = dayNow();
     const therapy = (m?.therapy ?? []).map((t) => withDone(t, mine.waiting.filter((w) => w.plan === t.id)));
@@ -79,7 +81,8 @@ export default function Treatment() {
                 </Card>
             ))}
             {m?.plans.map((p) => <Plan key={p.id} p={p} onAnswer={(yes) => void mine.run(() => api.answerPlan(p.link, p.id, yes, p.total))} />)}
-            {m?.results?.map((r) => (
+            {m?.results?.some((r) => r.plain) && <Button icon={TestTubes} label={tr`My results`} onPress={() => router.navigate('/results')} />}
+            {m?.results?.filter((r) => !r.plain).map((r) => (
                 <Card key={r.id} title={`${r.test}, ${r.who}`} note={`${r.centre}, ${dayText(r.day)}`}>
                     {r.again ? <T look="strong">{tr`This result is looked at again. Your centre calls you if something changes.`}</T> : <>
                         <T look="strong">{r.advice}</T><T look="mute">{r.by}</T>
@@ -91,7 +94,7 @@ export default function Treatment() {
                 <Card key={t.id} title={tr`Tests, ${t.who}`} note={`${t.centre}, ${dayText(t.ordered)}`}>
                     {t.prepare.length > 0 && t.tests.some((x) => x.state === 'wait' || x.state === 'label') && <T look="strong">{tr`Before the sample: ${t.prepare.join('. ')}`}</T>}
                     {t.tests.map((x, i) => <View key={i}><T look="head">{x.names.join(', ')}</T><T>{sayIt(patientSays[x.state])}</T></View>)}
-                    <T look="mute">{tr`Results do not show here yet. Ask your centre.`}</T>
+                    <T look="mute">{tr`A result shows here after your doctor has looked at it.`}</T>
                 </Card>
             ))}
             {m?.glasses.map((g) => (

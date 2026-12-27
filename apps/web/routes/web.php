@@ -25,6 +25,7 @@ use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\LabController;
+use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MoneyCheckController;
@@ -103,6 +104,7 @@ use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\PassportController;
 use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
+use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
@@ -276,6 +278,13 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/help/{help}', [PatientHelp::class, 'reply'])->whereUuid('help')->middleware('throttle:help');
         Route::post('/me/help/{help}/done', [PatientHelp::class, 'finish'])->whereUuid('help');
         Route::get('/me/care', [HomeCareController::class, 'care'])->name('me.care');
+        Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [ResultsController::class, 'index'])->name('me.results');
+            Route::get('/{link}/{work}', [ResultsController::class, 'show'])->name('me.result');
+            Route::get('/{link}/{work}/voice', [ResultsController::class, 'voice']);
+            Route::post('/{link}/{work}/ask', [ResultsController::class, 'ask']);
+            Route::post('/{link}/{work}/clear', [ResultsController::class, 'clear']);
+        });
         Route::whereUuid(['link', 'plan'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [TreatmentController::class, 'index'])->name('me.treatment');
             Route::post('/{link}/plans/{plan}', [TreatmentController::class, 'answer']);
@@ -502,6 +511,20 @@ Route::middleware('auth')->group(function (): void {
             Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
                 Route::get('/', [LabController::class, 'index'])->name('tests');
                 Route::get('/results/{work}', [BenchController::class, 'result'])->whereUuid('work')->name('tests.result');
+
+                Route::whereUuid(['work', 'test', 'sentence'])->prefix('/letters')->group(function (): void {
+                    Route::get('/', [LettersController::class, 'index'])->name('letters');
+                    Route::get('/words', [LettersController::class, 'words'])->name('letters.words');
+                    Route::post('/words/{test}', [LettersController::class, 'describe']);
+                    Route::post('/words/{test}/check', [LettersController::class, 'check']);
+                    Route::post('/sentences', [LettersController::class, 'sentence']);
+                    Route::delete('/sentences/{sentence}', [LettersController::class, 'sentenceGone']);
+                    Route::get('/{work}/voice', [LettersController::class, 'voice']);
+
+                    foreach (['show', 'hide', 'answer', 'called', 'told'] as $what) {
+                        Route::post("/{work}/{$what}", [LettersController::class, $what]);
+                    }
+                });
 
                 foreach (['seen', 'show', 'hide'] as $what) {
                     Route::post("/results/{work}/{$what}", [BenchController::class, $what])->whereUuid('work');

@@ -31,6 +31,6 @@ export function MyShell({ at, title, under, person = t`You`, children }: { at: M
 }
 
 /** Help that cannot wait never starts with a form. */
-export function Emergency({ numbers }: { numbers: { title: string; number: string }[] }) {
-    return <p className="mb-4 rounded-2xl bg-[#fde7ea] p-3.5">{t`Is it an emergency? Do not book, call now:`}{' '}{numbers.map((n) => <a key={n.number} href={`tel:${n.number}`} className="mr-4 inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4">{say(n.title)} {n.number}</a>)}</p>;
+export function Emergency({ numbers, writing }: { numbers: { title: string; number: string }[]; /** Beside a question, not a booking. */ writing?: boolean }) {
+    return <p className="mb-4 rounded-2xl bg-[#fde7ea] p-3.5">{writing ? t`Is it an emergency? Do not write, call now:` : t`Is it an emergency? Do not book, call now:`}{' '}{numbers.map((n) => <a key={n.number} href={`tel:${n.number}`} className="mr-4 inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4">{say(n.title)} {n.number}</a>)}</p>;
 }

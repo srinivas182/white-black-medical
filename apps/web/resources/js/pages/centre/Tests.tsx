@@ -2,7 +2,7 @@ import { newKey } from '@bwm/domain/bill';
 import { keeps, loads, needs, pickSamples, plusHours, toTake, type LabBoard, type Load, type SampleFilter } from '@bwm/domain/lab';
 import { readDays, type WorkRow } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
-import { BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck } from 'lucide-react';
+import { BookOpenCheck, CircleAlert, Clock, PackageCheck, Search, Syringe, TestTubes, Truck, MessageCircleQuestion } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -38,7 +38,7 @@ function Pack({ l, now }: { l: Load; now: string }) {
     );
 }
 
-export default function Tests({ board: b, letters, ...frame }: CentreFrame & { board: LabBoard; letters: WorkRow[] | null }) {
+export default function Tests({ board: b, letters, plain, ...frame }: CentreFrame & { board: LabBoard; /** Questions of patients about results. Null: not here, or no doctor. */ plain: number | null; letters: WorkRow[] | null }) {
     const waiting = toTake(b.rows);
     const wait = b.rows.filter(needs).length;
     const [only, setOnly] = useState<SampleFilter>(wait ? 'you' : 'all');
@@ -57,6 +57,7 @@ export default function Tests({ board: b, letters, ...frame }: CentreFrame & { b
                 { area: 'day', icon: Syringe, value: String(n.wait), label: 'To take' }, { area: 'setup', icon: Truck, value: String(n.moving), label: 'On the way' },
                 { area: 'support', icon: Clock, value: String(n.late), label: 'Late' }, { area: 'store', icon: CircleAlert, value: String(n.problems), label: 'Refused or lost' },
             ]} />
+            {plain !== null && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><MessageCircleQuestion aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>{plain === 0 ? 'No patient waits for you' : plain === 1 ? '1 patient waits for you' : `${plain} patients wait for you`}</b><span className="block text-base">Questions about results, and results that nobody opened</span></p><Button quiet={plain === 0} onClick={() => router.visit('/centre/tests/letters')}>Results and patients</Button></div>}
             {letters !== null && letters.length > 0 && <Card area="money" title="Results for you" note={`What you asked for. After ${readDays} days without an answer, colleagues see it too`} className="mt-4"><Letters rows={letters} /></Card>}
             <Card title="Which tube is this?" className="mt-4"><ScanTube id="find" path="/centre/tests/find" label="Code" hint="scan it, or type it" button="Look" /></Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">

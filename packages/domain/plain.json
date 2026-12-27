@@ -1,0 +1,17 @@
+{
+  "about": "Results for a patient, in plain words. The doctor chooses the head and the next step. Nothing here says what a value means: that is written by a person of the centre and read by a doctor.",
+  "rules": { "answerHours": 24, "openDays": 5, "openDaysTalk": 2, "tellDays": 7, "tellUntil": 90, "voiceSeconds": 120, "voiceKilobytes": 2048, "mostOpen": 3, "mostLines": 40, "points": 8 },
+  "heads": {
+    "well": { "title": "As it should be", "note": "Nothing here worries us.", "area": "money" },
+    "small": { "title": "A little different, and that is fine", "note": "No need to worry. Read what your doctor says.", "area": "day" },
+    "talk": { "title": "We want to do something about it", "note": "Read what your doctor says, and what comes next.", "area": "store" }
+  },
+  "nexts": {
+    "none": { "title": "Nothing to do now", "dated": false },
+    "plan": { "title": "Do what your doctor writes here", "dated": false },
+    "again": { "title": "Test again", "dated": true },
+    "come": { "title": "Come and see us", "dated": true },
+    "call": { "title": "We call you", "dated": false }
+  },
+  "langs": { "en": "English", "zu": "isiZulu", "xh": "isiXhosa", "af": "Afrikaans", "st": "Sesotho", "nso": "Sepedi", "tn": "Setswana", "ts": "Xitsonga", "ss": "siSwati", "ve": "Tshivenda", "nr": "isiNdebele" }
+}

@@ -14,12 +14,15 @@ use App\Lab\LabTest;
 use App\Lab\LabWork;
 use App\Lab\MachineDesk;
 use App\Lab\Signatures;
+use App\Plain\PlainDesk;
+use App\Plain\PlainReport;
 use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as Redirect;
 
 /** The own laboratory: what has to be tested, checked and told. And one result, for the laboratory and for the care team. */
 final class BenchController extends CentreController
@@ -87,13 +90,21 @@ final class BenchController extends CentreController
 
     /* ---------- For the care team ---------- */
 
-    public function result(Request $request, BenchReport $report): Response
+    public function result(Request $request, BenchReport $report): Response|Redirect
     {
         $this->reader($request);
         $work = $this->one($request);
         abort_if($work->released_id === null, 404);
 
-        return Inertia::render('centre/TestsResult', [...$this->frame($request), 'page' => $report->work($work, $this->centre($request), $this->me($request), true)]);
+        // A doctor can speak some words for the patient here. A browser opens the microphone only for a page that came with that permission, so it comes as a whole page.
+        if (! $request->boolean('listen') && $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request))) {
+            return Inertia::location(route('centre.tests.result', [$work->id, 'listen' => 1]));
+        }
+
+        $page = $report->work($work, $this->centre($request), $this->me($request), true);
+        $plain = app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->side($work, $this->centre($request), $this->me($request)) : null;
+
+        return Inertia::render('centre/TestsResult', [...$this->frame($request), 'page' => $page, 'plain' => $plain]);
     }
 
     public function seen(Request $request, LabBench $bench): RedirectResponse
@@ -111,6 +122,7 @@ final class BenchController extends CentreController
         $this->open($request, Ability::ShowResults);
         $said = $request->validate(['seen' => ['required', 'integer'], 'advice' => ['nullable', 'string', 'max:600'], 'told' => ['boolean']], ['advice.*' => 'Use at most 600 letters.']);
         $bench->show($this->one($request), $this->plain($said['advice'] ?? ''), $request->boolean('told'), (int) $said['seen'], $this->me($request));
+        app(PlainDesk::class)->close($this->one($request));
 
         return back()->with('message', $this->done('The patient can see it', 'In the app and on the website, with your words.'));
     }
@@ -120,6 +132,7 @@ final class BenchController extends CentreController
         $this->reader($request);
         $this->allow($request, Ability::ShowResults);
         $bench->hide($this->one($request), $this->me($request));
+        app(PlainDesk::class)->close($this->one($request));
 
         return back()->with('message', $this->done('Taken out', 'The patient does not see it any more. It may have been read already.'));
     }

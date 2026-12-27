@@ -34,6 +34,7 @@ use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
 use App\Packages\Modules;
 use App\Packages\VendorPlan;
+use App\Plain\PlainRules;
 use App\Privacy\AccountEvents;
 use App\Privacy\ConsentBook;
 use App\Programmes\ProgrammeRules;
@@ -107,6 +108,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));

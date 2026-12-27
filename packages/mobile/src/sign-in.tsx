@@ -13,7 +13,7 @@ export function Door({ icon, title, text, message, children }: { icon: LucideIco
     const edge = useSafeAreaInsets();
     return (
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: '#fff' }}>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 18, padding: 18, paddingTop: edge.top + 18, paddingBottom: edge.bottom + 18 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, gap: 18, padding: 18, paddingTop: edge.top + 18, paddingBottom: edge.bottom + 18 }}>
                 <Panel><IconBox icon={icon} size={56} /><T look="title">{title}</T><T style={{ fontSize: 18 }}>{text}</T></Panel>
                 <Notice message={message} />
                 {children}
@@ -45,9 +45,10 @@ export function SignIn({ welcome }: { welcome: string }) {
     if (!sent) {
         return (
             <Door icon={Smartphone} title={welcome} text={t`Type your phone number. We send you a code. No password to remember.`} message={message}>
-                <LanguageChoice />
                 <Field big label={t`Phone number`} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
                 <Button label={t`Send me a code`} onPress={send} busy={busy} />
+                {/* The languages come a moment later. Under the button they push nothing away from the finger. */}
+                <LanguageChoice />
                 {look && <Button quiet icon={Eye} label={t`Look around with made-up people`} onPress={() => step(look)} busy={busy} />}
                 <T look="mute">{t`This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.`}</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{([['/privacy', t`Privacy`], ['/support', t`Support`]] as const).map(([to, name]) => <Pressable key={to} accessibilityRole="link" accessibilityLabel={name} onPress={() => void Linking.openURL(api.page(to))} style={{ minHeight: 46, minWidth: 90, justifyContent: 'center' }}><T look="strong" style={{ textDecorationLine: 'underline' }}>{name}</T></Pressable>)}</View>

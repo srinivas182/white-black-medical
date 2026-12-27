@@ -235,6 +235,12 @@
       "words": "Order a picture, give it a time at the machine, ask the questions before somebody goes in, and write down dose and repeats. The register of radiation fills itself.",
       "back": "The pages are closed. Orders, pictures and the register stay, and nobody can delete them.",
       "law": "A radiographer or radiologist has read the questions and the steps. Somebody has checked the register against the code of practice of SAHPRA. A lawyer has said how long pictures are kept."
+    },
+    {
+      "key": "plain-results", "title": "Results in plain words", "since": "2027.6", "care": true, "where": "/centre/tests/letters", "for": "tests",
+      "words": "Patients see at once how it looks, what the doctor says and what comes next. They can listen to it, and ask a question about one result.",
+      "back": "Patients see the numbers with the words of the doctor as before. Questions, answers and voices are closed, and nothing is deleted.",
+      "law": "A doctor has read what a patient sees, and the words about each test. The centre has said who answers questions, and how fast. A lawyer has read how long questions and voices are kept."
     }
   ]
 }

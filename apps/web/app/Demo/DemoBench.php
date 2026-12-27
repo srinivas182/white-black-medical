@@ -143,7 +143,7 @@ final readonly class DemoBench
             $result = new LabResult(['work_id' => $work->id, 'version' => 1, 'values' => [['key' => $part['key'], 'name' => $part['name'], 'unit' => $part['unit'], 'kind' => 'number', 'value' => number_format(4.6 + ($i % 7) / 10, 1, '.', ''), 'low' => '3.9', 'high' => '6.0', 'flag' => '']], 'machine_id' => $machine->id, 'typed_by' => $tech->id]);
             $result->setAttribute('created_at', $out);
             $result->save();
-            $work->update(['state' => 'out', 'version' => 1, 'result_id' => $result->id, 'typed_by' => $tech->id, 'typed_at' => $out, 'released_id' => $result->id, 'released_at' => $out, 'first_out_at' => $out, 'seen_at' => $out->copy()->addHour(), 'seen_by' => $owner->id, ...($i % 11 === 0 ? ['called_at' => $out->copy()->addMinutes(6 + $i % 5), 'call' => 'done'] : [])]);
+            $work->update(['state' => 'out', 'version' => 1, 'result_id' => $result->id, 'typed_by' => $tech->id, 'typed_at' => $out, 'released_id' => $result->id, 'released_at' => $out, 'first_out_at' => $out, 'told_at' => $out->copy()->addHour(), 'seen_at' => $out->copy()->addHour(), 'seen_by' => $owner->id, ...($i % 11 === 0 ? ['called_at' => $out->copy()->addMinutes(6 + $i % 5), 'call' => 'done'] : [])]);
         }
     }
 }

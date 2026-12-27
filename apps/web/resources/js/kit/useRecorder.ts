@@ -6,7 +6,7 @@ import type { Message } from './ui';
 const kinds = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
 /** Records speech in the memory of this page, never on the disk of the device. Small enough for a slow line: about 1.5 MB in 10 minutes. */
-export function useRecorder(onDone: (sound: Blob, seconds: number) => void) {
+export function useRecorder(onDone: (sound: Blob, seconds: number) => void, { most = mostMinutes * 60, forPhones = false }: { most?: number; /** Somebody listens to it on another device: MP4 first, because old iPhones play nothing else. */ forPhones?: boolean } = {}) {
     const [on, setOn] = useState(false);
     const [seconds, setSeconds] = useState(0);
     const [loud, setLoud] = useState(0);
@@ -18,7 +18,7 @@ export function useRecorder(onDone: (sound: Blob, seconds: number) => void) {
     const start = async (): Promise<Message | null> => {
         const got = await openMedia(false);
         if ('message' in got) return got.message;
-        const kind = kinds.find((k) => MediaRecorder.isTypeSupported(k));
+        const kind = (forPhones ? ['audio/mp4;codecs=mp4a.40.2', ...kinds] : kinds).find((k) => MediaRecorder.isTypeSupported(k));
         const recorder = new MediaRecorder(got.stream, { ...(kind && { mimeType: kind }), audioBitsPerSecond: 20_000 });
         const parts: Blob[] = [];
         const ears = new AudioContext();
@@ -31,7 +31,7 @@ export function useRecorder(onDone: (sound: Blob, seconds: number) => void) {
             setLoud(Math.min(100, Math.max(...data.map((x) => Math.abs(x - 128))) * 2));
             const now = Math.floor((Date.now() - began) / 1000);
             setSeconds(now);
-            if (now >= mostMinutes * 60) stop(true);
+            if (now >= most) stop(true);
         }, 200);
         work.current = { recorder, stream: got.stream, ears, timer, keep: true, began };
         recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };

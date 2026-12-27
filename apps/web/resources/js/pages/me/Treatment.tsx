@@ -4,7 +4,7 @@ import { patientSays } from '@bwm/domain/lab';
 import { rangeWords } from '@bwm/domain/lab-results';
 import { exerciseWords, isFor, orderWords, planArea, planWords, tickOf, type Exercise, type ExerciseState, type MyDentalPlan, type MyTherapy, type MyTreatment } from '@bwm/domain/specialists';
 import { router } from '@inertiajs/react';
-import { Check, Dumbbell, Glasses, HeartCrack, Phone, Smile } from 'lucide-react';
+import { Check, Dumbbell, FlaskConical, Glasses, HeartCrack, Phone, Smile } from 'lucide-react';
 import { useState } from 'react';
 import { GlassesArticle } from '@/kit/eyes';
 import { day, money } from '@/kit/money';
@@ -48,11 +48,14 @@ export default function Treatment({ mine: m }: { mine: MyTreatment }) {
     const todo = m.therapy.filter((t) => !t.stopped).flatMap((t) => t.exercises.filter((e) => isFor(e, m.today) && !tickOf(t, e.id, m.today))).length;
     const hurts = m.therapy.some((t) => t.stopped);
     const tests = m.tests ?? [];
-    const results = m.results ?? [];
-    const nothing = !results.length && !tests.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
+    // With plain words they have a page of their own.
+    const results = (m.results ?? []).filter((r) => !r.plain);
+    const plain = (m.results ?? []).length > results.length;
+    const nothing = !results.length && !plain && !tests.length && !m.plans.length && !m.glasses.length && !m.therapy.length;
     return (
         <MyShell at="passport" title={tr`My treatment`} under={tr`Plans, tests, glasses and exercises`}>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{hurts ? tr`Rest now, and call` : asks ? tr`${asks} ${asks === 1 ? tr`plan waits` : tr`plans wait`} for your answer` : todo ? tr`${todo} ${todo === 1 ? tr`exercise` : tr`exercises`} for today` : nothing ? tr`Nothing here yet` : tr`All done for today`}</h2><p className="mt-1 text-lg">{hurts ? tr`Your exercises are closed until your therapist has looked.` : asks ? tr`Take your time. Read it, ask, then answer.` : nothing ? tr`When your centre makes a plan, glasses or exercises for you, they stand here.` : tr`Go at your own speed.`}</p></section>
+            {plain && <div className="mt-4"><Button icon={FlaskConical} className="max-sm:w-full" onClick={() => router.visit('/me/results')}>{tr`My results`}</Button></div>}
             {!nothing && <Tiles tiles={[{ area: 'centres', icon: Smile, value: String(m.plans.length), label: tr`Plans with a price` }, { area: 'day', icon: Check, value: String(asks), label: tr`Wait for you` }, { area: 'setup', icon: Glasses, value: String(m.glasses.length), label: tr`Glasses` }, { area: 'money', icon: Dumbbell, value: String(todo), label: tr`Exercises left today` }]} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 {m.plans.map((p) => <PlanCard key={p.id} p={p} />)}
