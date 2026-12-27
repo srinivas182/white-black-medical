@@ -14,7 +14,7 @@
   "checkWays": { "phone": "By phone", "site": "On the website of the medical aid", "card": "Only the card was seen" },
   "active": { "yes": "Is a member", "no": "Is not a member now", "unknown": "They could not say" },
   "left": { "enough": "Enough for this visit", "part": "Only for a part", "none": "Nothing left", "unknown": "They could not say" },
-  "agreeWays": { "paper": "Signed on paper", "here": "Said yes here" },
+  "agreeWays": { "paper": "Signed on paper", "here": "Said it here" },
   "giveWays": { "site": "Typed on the website of the medical aid", "paper": "Sent by post or email", "patient": "Given to the patient, who sends it" },
   "closeReasons": { "self": "The patient pays it", "agree": "The patient does not want it", "other": "Another reason" },
   "columns": {
