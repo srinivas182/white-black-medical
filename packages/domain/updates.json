@@ -241,6 +241,12 @@
       "words": "Patients see at once how it looks, what the doctor says and what comes next. They can listen to it, and ask a question about one result.",
       "back": "Patients see the numbers with the words of the doctor as before. Questions, answers and voices are closed, and nothing is deleted.",
       "law": "A doctor has read what a patient sees, and the words about each test. The centre has said who answers questions, and how fast. A lawyer has read how long questions and voices are kept."
+    },
+    {
+      "key": "follow-ups", "title": "Follow-up", "since": "2027.6", "care": true, "where": "/centre/follow-ups", "for": "team",
+      "words": "Order tests and pictures while you write the note, and read the results in the story. What has to be done later gets a person and a day. A result that cannot wait always stands with one named person.",
+      "back": "Orders and results stay on their own pages. The list of things to do is closed and nothing is deleted. A result that cannot wait goes to the person who asked, as before.",
+      "law": "A doctor has read the steps for a result that cannot wait, and the 15 minutes. The centre has said who stands on the list for urgent results."
     }
   ]
 }

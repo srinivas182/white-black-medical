@@ -118,7 +118,8 @@ final class LabController extends CentreController
         return Inertia::render('centre/TestsPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'results' => $this->readsResults($request) ? app(BenchReport::class)->results(CareBook::files($this->who($request)), $this->country($request)) : [], 'doubts' => $request->session()->get('doubts', [])]);
     }
 
-    public function order(Request $request, LabBook $book, LabRules $rules): RedirectResponse
+    /** From the page of tests, or from the note without leaving it. */
+    public function order(Request $request, LabBook $book, LabRules $rules): RedirectResponse|JsonResponse
     {
         $this->open($request, Ability::OrderTests);
         $said = $request->validate([
@@ -127,6 +128,10 @@ final class LabController extends CentreController
         ], ['tests.*' => "Choose from 1 to {$rules->mostTests} tests.", 'reason.*' => 'Write why. The laboratory reads it.', 'by.*' => 'Choose who said yes.']);
         $patient = $this->who($request);
         $made = $book->order($patient, ['tests' => array_values($said['tests']), 'reason' => str($said['reason'])->squish()->toString(), 'urgent' => $request->boolean('urgent'), 'in_app' => $request->boolean('in_app'), 'by' => $said['by'] ?? '', 'who' => str($said['who'] ?? '')->squish()->toString(), 'sure' => $request->boolean('sure'), 'talked' => $request->boolean('talked'), 'key' => $said['key']], $this->centre($request), $this->me($request));
+
+        if ($request->expectsJson()) {
+            return response()->json($made instanceof LabOrder ? ['order' => ['number' => $made->number]] : ['doubts' => $made], $made instanceof LabOrder ? 201 : 200);
+        }
 
         return $made instanceof LabOrder
             ? to_route('centre.tests.patient', $patient->id)->with('message', $this->done("Order {$made->number} is written down", 'It stands on the list of samples to take.'))

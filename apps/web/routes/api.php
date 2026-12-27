@@ -30,7 +30,10 @@ use App\Http\Controllers\Api\SignInController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
+use App\Http\Controllers\Centre\BenchController;
+use App\Http\Controllers\Centre\FollowController;
 use App\Http\Controllers\Centre\HoursController;
+use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
@@ -228,7 +231,18 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/programmes', [ProgrammesController::class, 'list']);
             Route::post('/programmes/{plan}/call', [ProgrammesController::class, 'callInApp'])->whereUuid('plan');
-            Route::whereUuid(['patient', 'sample'])->prefix('/tests')->group(function (): void {
+            Route::whereUuid(['follow', 'patient'])->prefix('/follow-ups')->group(function (): void {
+                Route::get('/', [FollowController::class, 'index']);
+                Route::post('/patients/{patient}', [FollowController::class, 'store']);
+
+                foreach (['done' => 'finish', 'move' => 'move', 'hand' => 'hand'] as $path => $what) {
+                    Route::post("/{follow}/{$path}", [FollowController::class, $what]);
+                }
+            });
+            Route::post('/imaging/patients/{patient}', [ImagingController::class, 'order'])->whereUuid('patient');
+            Route::whereUuid(['patient', 'sample', 'work'])->prefix('/tests')->group(function (): void {
+                Route::post('/patients/{patient}', [LabController::class, 'order']);
+                Route::post('/results/{work}/seen', [BenchController::class, 'seen']);
                 Route::get('/', [LabController::class, 'list']);
                 Route::get('/take/{patient}', [LabController::class, 'takeInApp']);
                 Route::post('/take/{patient}', [LabController::class, 'checkInApp']);

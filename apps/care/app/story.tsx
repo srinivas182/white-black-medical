@@ -3,6 +3,8 @@ import { ink, status } from '@bwm/design';
 import { addPrompt, putInto } from '@bwm/domain/ai-note';
 import { newKey } from '@bwm/domain/bill';
 import { farNow, findInStory, longestPart, noteParts, valuesInWords, type NoteBody, type StoryPage } from '@bwm/domain/note';
+import { imageSays, type ImageState } from '@bwm/domain/imaging';
+import { sampleSays, type SampleState } from '@bwm/domain/lab';
 import { byMonth, entryKinds, setsOf, type Entry, type EntryKind } from '@bwm/domain/passport';
 import { numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { Button, Card, Chips, Field, Panel, Screen, StoryLine, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
@@ -10,7 +12,9 @@ import { BookHeart, CalendarDays, HeartPulse, MessageCircle, NotebookPen, Scroll
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { FollowItem } from '../follow';
 import { QuickDraft, SecondDoctor } from '../note-help';
+import { OrderHere, UnderResult } from '../orders';
 import { day } from '../patient-words';
 import { useRefused, useWork } from '../work';
 
@@ -71,6 +75,7 @@ function Write({ page, onDone, onBack }: { page: StoryPage; onDone: () => Promis
             {page.help && <QuickDraft patient={page.patient.id} offer={page.help} onTake={(taken, id) => { const next = putInto(body, taken); setBody(next); setHelp(id); typed.current = next; flush(); }} />}
             {!!page.templates?.length && <Chips name="Words to think of" options={Object.fromEntries(page.templates.map((t) => [t.key, t.title]))} value={template} onChange={(k) => setTemplate(k === template ? '' : k)} />}
             {noteParts.map((p) => <View key={p.key} style={{ gap: 8 }}><Field label={p.title} multiline maxLength={longestPart} value={body[p.key] ?? ''} placeholder={p.hint} onChangeText={(t) => type(p.key, t)} error={errors[`body.${p.key}`]} />{!!prompts?.[p.key]?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{prompts[p.key]!.filter((x) => !body[p.key]?.includes(`${x}:`)).map((x) => <Pressable key={x} accessibilityRole="button" accessibilityLabel={`Add ${x}`} onPress={() => type(p.key, addPrompt(body[p.key] ?? '', x))} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: ink.mute, paddingHorizontal: 14 }}><T>{`+ ${x}`}</T></Pressable>)}</View>}{p.key === 'found' && !!today && !body.found?.includes(today) && <Button quiet icon={HeartPulse} label="Add the values of today" onPress={() => type('found', [body.found, today].filter(Boolean).join('\n'))} />}</View>)}
+            {page.orders && <OrderHere patient={page.patient.id} o={page.orders} today={page.today} reason={who.closed ? '' : (body.reason ?? '')} plan={body.plan ?? ''} onPlan={(text) => type('plan', text)} />}
             <Tick on={who.open && !who.closed} title="The patient can read all of it" note="Without this, only the part for the patient." onPress={() => setWho((w) => ({ closed: false, open: !w.open }))} />
             <Tick on={who.closed} title="Private: only I can read it" note="Colleagues see that it exists. Do not hide what they need for safe care." onPress={() => setWho((w) => ({ closed: !w.closed, open: false }))} />
             {page.second && <>
@@ -148,14 +153,16 @@ function Open({ patient }: { patient: string }) {
                 { area: 'control', icon: CalendarDays, value: page.next ? day(page.next.at.slice(0, 10)) : 'None', label: 'Next visit', note: page.next ? page.next.what : 'Nothing booked' },
                 { area: 'store', icon: BookHeart, value: s ? 'Open' : 'Closed', label: 'Passport', note: s ? `Until ${s.until}` : 'The patient opens it' },
             ]} />
+            {page.orders && page.orders.waiting.length > 0 && <Card title="Waits for a result">{page.orders.waiting.map((w) => <View key={w.id}><T look="strong">{w.what}{w.urgent ? ', urgent' : ''}</T><T look="mute">{`${w.kind === 'test' ? sampleSays({ state: w.state as SampleState, late: false }) : imageSays({ state: w.state as ImageState, late: false })}, ordered ${day(w.at)}`}</T></View>)}</Card>}
+            {page.orders && page.orders.follow.length > 0 && <Card title="Do not forget">{page.orders.follow.map((r) => <FollowItem key={r.id} r={r} people={page.orders!.people} today={page.today} name={false} onDone={() => void again()} />)}</Card>}
             <Button quiet icon={BookHeart} label={s ? 'Open the health passport' : 'Ask for the health passport'} onPress={() => router.push({ pathname: '/passport', params: { patient } })} />
             {shown && trend && <Card title="Over time" note={`${shown[1].unit}. Judge each value yourself.`}><Chips name="What to draw" options={Object.fromEntries(drawable.map(([k, t]) => [k, t.title]))} value={shown[0]} onChange={setPicked} /><Trend key={shown[0] + trend.labels.length} labels={trend.labels} lines={trend.lines} names={shown[1].keys.length > 1 ? ['Upper', 'Lower'] : [shown[1].title]} from={trendFrom(trend.lines)} format={numberText} /></Card>}
             <T look="head" style={{ fontSize: 21 }}>The story</T>
             <Field label="Find in the story" value={typed} onChangeText={setTyped} maxLength={60} placeholder="A word, a name or a centre" autoComplete="off" />
             {kinds.length > 1 && <Chips name="Show" options={{ all: 'All', ...Object.fromEntries(kinds.map((k) => [k, entryKinds[k]])) }} value={only} onChange={(k) => setOnly(k as EntryKind | 'all')} />}
             {lines.length === 0 && <T>{typed ? 'Nothing found. Try a shorter word.' : 'Nothing yet.'}</T>}
-            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}>{e.kind === 'script' && e.centre === home.centre.name && <Button quiet label="Open the prescription" onPress={() => router.push({ pathname: '/script', params: { id: e.id, patient } })} />}<SecondDoctor e={e} patient={patient} onDone={(m) => { setTold(m); void again(); }} /><Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
-            <T look="mute">Laboratory results do not come in here yet. To correct a signed note, use the website. Everybody who opens this page is written down.</T>
+            {byMonth(lines).map((m) => <View key={m.month} style={{ gap: 10 }}><T look="strong">{m.month}</T>{m.entries.map((e) => <StoryLine key={e.id} e={e} mine={false} paper={() => api.sharedPaper(place.id, patient, e.id)}>{e.kind === 'script' && e.centre === home.centre.name && <Button quiet label="Open the prescription" onPress={() => router.push({ pathname: '/script', params: { id: e.id, patient } })} />}{e.kind === 'test' && e.result && <UnderResult e={e} onDone={() => void again()} />}<SecondDoctor e={e} patient={patient} onDone={(m) => { setTold(m); void again(); }} /><Under e={e} busy={working} turn={(open) => void turn(e.id, open)} /></StoryLine>)}</View>)}
+            <T look="mute">{page.orders ? '' : 'Laboratory results do not come in here yet. '}To correct a signed note, use the website. Everybody who opens this page is written down.</T>
             {file}
         </Screen>
     );

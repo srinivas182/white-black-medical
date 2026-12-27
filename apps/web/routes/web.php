@@ -18,6 +18,7 @@ use App\Http\Controllers\Centre\DrawersController;
 use App\Http\Controllers\Centre\EyesController;
 use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\FirstWeeksController;
+use App\Http\Controllers\Centre\FollowController;
 use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
@@ -507,6 +508,15 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
                 Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
                 Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['follow', 'patient'])->prefix('/follow-ups')->group(function (): void {
+                Route::get('/', [FollowController::class, 'index'])->name('follow');
+                Route::put('/duty', [FollowController::class, 'duty']);
+                Route::post('/patients/{patient}', [FollowController::class, 'store']);
+
+                foreach (['done' => 'finish', 'move' => 'move', 'hand' => 'hand'] as $path => $what) {
+                    Route::post("/{follow}/{$path}", [FollowController::class, $what]);
+                }
             });
             Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
                 Route::get('/', [LabController::class, 'index'])->name('tests');

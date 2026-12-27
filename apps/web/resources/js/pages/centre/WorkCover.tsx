@@ -1,6 +1,6 @@
 import { coverWords, type CoverLine } from '@bwm/domain/people-work';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, CalendarDays, CheckCheck, House, LockKeyhole, Phone, UserRoundCheck } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CheckCheck, House, ListChecks, LockKeyhole, Phone, UserRoundCheck } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
@@ -9,7 +9,7 @@ import { Button, Card, IconBox } from '@/kit/ui';
 import { span } from '@/kit/work';
 
 interface Cover { person: string; first: string; last: string; lines: CoverLine[]; team: { id: string; name: string; roles: string; can: CoverLine['kind'][] }[]; names: boolean }
-const icons = { visit: [CalendarDays, 'control'], round: [House, 'centres'], talk: [LockKeyhole, 'support'], call: [Phone, 'day'] } as const;
+const icons = { visit: [CalendarDays, 'control'], round: [House, 'centres'], talk: [LockKeyhole, 'support'], call: [Phone, 'day'], follow: [ListChecks, 'money'] } as const;
 
 export default function WorkCover({ cover: c, path, ...frame }: CentreFrame & { cover: Cover; path: string }) {
     const form = useForm({ to: '', ids: c.lines.map((l) => l.id) });

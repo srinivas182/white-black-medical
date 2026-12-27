@@ -123,3 +123,4 @@ export { default as Volume2 } from 'lucide-react-native/icons/volume-2';
 export { default as Play } from 'lucide-react-native/icons/play';
 export { default as CirclePause } from 'lucide-react-native/icons/circle-pause';
 export { default as MessageCircleQuestion } from 'lucide-react-native/icons/message-circle-question-mark';
+export { default as ClipboardCheck } from 'lucide-react-native/icons/clipboard-check';

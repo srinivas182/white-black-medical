@@ -13,6 +13,7 @@ import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { MyResultPage, MyResults } from '@bwm/domain/plain';
+import type { FollowPage } from '@bwm/domain/follow';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
 import type { NoteBody, StoryPage } from '@bwm/domain/note';
@@ -28,6 +29,7 @@ import type { PullFile, ShelfBoard } from '@bwm/domain/shelf';
 import type { BillState, PayWay, RefundState } from '@bwm/domain/bill';
 
 export interface Message { kind: 'done' | 'stopped' | 'failed'; title: string; text: string }
+export interface Ordered { order?: { number: number }; doubts?: string[] }
 export type Relation = 'self' | 'child' | 'parent' | 'partner' | 'other';
 export interface Person { id: string; name: string; first_name: string; last_name: string; birth_date: string; age: number; relation: Relation }
 export interface NewPerson { first_name: string; last_name: string; birth_date: string; relation: Relation }
@@ -50,7 +52,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -411,6 +413,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         round: (centre: string) => call<{ pack: RoundPack }>('GET', `/centres/${centre}/round`),
         answerRound: (centre: string, visit: string, said: Omit<RoundAnswer, 'visit' | 'name'> & { key: string; at: string }) => call<{ ok: boolean }>('POST', `/centres/${centre}/round/${visit}`, said),
         labBoard: (centre: string) => call<{ board: LabBoard }>('GET', `/centres/${centre}/tests`),
+        /** Ordered from the note. "doubts": there was the same one a short time ago, send it again with sure. */
+        orderTests: (centre: string, patient: string, said: { key: string; tests: string[]; reason: string; urgent: boolean; by: string | null; who: string; sure: boolean; talked: boolean }) => call<Ordered>('POST', `/centres/${centre}/tests/patients/${patient}`, said),
+        orderPicture: (centre: string, patient: string, said: { key: string; exam: string; side: string | null; reason: string; urgent: boolean; sure: boolean }) => call<Ordered>('POST', `/centres/${centre}/imaging/patients/${patient}`, said),
+        readResult: (centre: string, work: string, version: number, words: string) => call<{ seen: boolean }>('POST', `/centres/${centre}/tests/results/${work}/seen`, { seen: version, words }),
+        followUps: (centre: string) => call<{ page: FollowPage }>('GET', `/centres/${centre}/follow-ups`),
+        remember: (centre: string, patient: string, said: { title: string; who: string; due: string; key: string }) => call<{ follow: { id: string } }>('POST', `/centres/${centre}/follow-ups/patients/${patient}`, said),
+        followStep: (centre: string, id: string, step: 'done' | 'move' | 'hand', said: { words?: string; due?: string; who?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/follow-ups/${id}/${step}`, said),
         labTake: (centre: string, patient: string) => call<{ page: TakePage }>('GET', `/centres/${centre}/tests/take/${patient}`),
         labCheck: (centre: string, patient: string, said: { born: string; name: boolean; samples: string[]; /** How the person was known. Since 2027.6. */ way?: string }) => call<{ fits: boolean; page: TakePage }>('POST', `/centres/${centre}/tests/take/${patient}`, said),
         labTaken: (centre: string, sample: string, code: string, sticker: boolean) => call<{ page: TakePage }>('POST', `/centres/${centre}/tests/samples/${sample}/taken`, { code, sticker }),

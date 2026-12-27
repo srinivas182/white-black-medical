@@ -10,7 +10,7 @@ export const paperAfterDays = data.leave.paperAfterDays;
 export const starterTrainings = data.trainings;
 export interface LeaveRow { id: string; personId: string; person: string; kind: LeaveKind; first: string; last: string; days: number; state: LeaveState; words: string; answer: string; cover: string | null; proof: boolean; mine: boolean; /** What still has nobody. */ open: number }
 /** Work of somebody who is away. No name of a patient for people who may not see patients. */
-export interface CoverLine { id: string; kind: 'visit' | 'round' | 'talk' | 'call'; day: string; time: string; patient: string | null; words: string }
+export interface CoverLine { id: string; kind: 'visit' | 'round' | 'talk' | 'call' | 'follow'; day: string; time: string; patient: string | null; words: string }
 export interface Left { yearly: { of: number; used: number }; sick: { of: number; used: number }; from: string }
 export interface StaffRow { id: string; name: string; roles: string; started: string | null; last: string | null; week: number; yearly: number; left: Left; away: string | null; missing: number; papers: number; /** Work after the last day that still has nobody. */ open: number }
 export interface Learned { id: string; training: string; person: string; personId: string; day: string; ends: string | null; proof: string; state: 'good' | 'soon' | 'ended' }
@@ -23,7 +23,7 @@ export interface PeopleBoard {
 }
 export interface MyWork { leaves: LeaveRow[]; left: Left; papers: StaffPaper[]; learned: Learned[]; todo: string[]; today: string; started: string | null }
 
-export const coverWords: Record<CoverLine['kind'], string> = { visit: 'Visit', round: 'Home visit', talk: 'Private talk', call: 'Call back' };
+export const coverWords: Record<CoverLine['kind'], string> = { visit: 'Visit', round: 'Home visit', talk: 'Private talk', call: 'Call back', follow: 'To do for a patient' };
 /** Monday to Friday between two days, both counted. A person can correct it. */
 export function workDays(first: string, last: string, perWeek = 5): number {
     let n = 0;

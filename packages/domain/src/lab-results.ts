@@ -12,7 +12,7 @@ export const readDays = data.readDays;
 export interface WorkRow {
     id: string; sampleId: string; patientId: string; patient: string; file: number; test: string; tube: Tube; code: string; sticker: boolean; urgent: boolean; careful: boolean; state: WorkState; version: number;
     came: string; /** Minutes until it was out, or until now. */ waits: number; due: string | null; late: boolean; /** Its machine has no good check. */ held: boolean; typedBy: string; orderedBy: string; out: string | null;
-    /** One is out, and a new one is being made. */ corrects: boolean; corrected: boolean; flag: '' | 'odd' | 'call'; call: '' | 'open' | 'done'; doubt: boolean; seen: string | null; /** open: out before the pathologist has signed. */ sign: '' | 'open' | 'done'; /** Nobody confirmed it in time. */ raised: boolean; /** old: the patient saw one that does not count any more. */ shown: 'yes' | 'old' | null;
+    /** One is out, and a new one is being made. */ corrects: boolean; corrected: boolean; flag: '' | 'odd' | 'call'; call: '' | 'open' | 'done'; doubt: boolean; seen: string | null; /** open: out before the pathologist has signed. */ sign: '' | 'open' | 'done'; /** Nobody confirmed it in time. */ raised: boolean; /** Who has it now, while it cannot wait. */ holder: string; /** old: the patient saw one that does not count any more. */ shown: 'yes' | 'old' | null;
 }
 export interface MachineRow { id: string; name: string; state: MachineState; last: string | null; until: string | null; words: string; waits: number }
 export interface BenchBoard {
@@ -25,7 +25,7 @@ export interface PartHere { key: string; name: string; unit: string; kind: PartK
 export interface WorkPage {
     row: WorkRow; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
     signs: Sign[]; /** Only a pathologist may release this test. */ needs: boolean; /** Why it needs a good look. */ look: string[]; phrases: Phrase[];
-    lines: { id: number; words: string; by: string; at: string }[]; doctors: { name: string; phone: string }[];
+    lines: { id: number; words: string; by: string; at: string }[]; doctors: { name: string; phone: string }[]; /** To whom it went, one after the other. */ hands: { name: string; why: string; at: string }[];
     may: { type: boolean; release: boolean; tell: boolean; sure: boolean; read: boolean; show: boolean; machines: boolean; /** Write words for the doctor. */ comment: boolean; sign: boolean; later: boolean };
 }
 export interface Sign { id: string; kind: 'sign' | 'more'; words: string; name: string; paper: string; pathologist: boolean; at: string; /** Under the version that counts. */ counts: boolean }

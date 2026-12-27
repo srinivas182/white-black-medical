@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { flagWords, isOdd, letterSays, longFor, nextStep, pickWork, rangeWords, signAlone, signGroups, whyCounts, type SignRow, type WorkRow } from './lab-results';
 
-const row = (more: Partial<WorkRow> = {}): WorkRow => ({ id: 'a', sampleId: 's', patientId: 'p', patient: 'Sipho Khumalo', file: 1, test: 'Potassium', tube: 'gold', code: 'K7M2P4XQ9R', sticker: false, urgent: false, careful: false, state: 'todo', version: 0, came: '2027-06-07 09:00', waits: 5, due: null, late: false, held: false, typedBy: '', orderedBy: '', out: null, corrects: false, corrected: false, flag: '', call: '', doubt: false, seen: null, shown: null, sign: '', raised: false, ...more });
+const row = (more: Partial<WorkRow> = {}): WorkRow => ({ id: 'a', sampleId: 's', patientId: 'p', patient: 'Sipho Khumalo', file: 1, test: 'Potassium', tube: 'gold', code: 'K7M2P4XQ9R', sticker: false, urgent: false, careful: false, state: 'todo', version: 0, came: '2027-06-07 09:00', waits: 5, due: null, late: false, held: false, typedBy: '', orderedBy: '', out: null, corrects: false, corrected: false, flag: '', call: '', doubt: false, seen: null, shown: null, sign: '', raised: false, holder: '', ...more });
 
 describe('results', () => {
     it('says what has to happen next, and a call comes before everything', () => {

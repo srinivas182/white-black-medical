@@ -880,6 +880,8 @@
   {"id":"w8a7525b1492fb84","place":"passport","en":"Notes","careful":true},
   {"id":"wc30afba366bb942","place":"passport","en":"Prescriptions","careful":true},
   {"id":"wa2685f5b8ec2e85","place":"passport","en":"Asked others","careful":true},
+  {"id":"w3ea6008c2f7d3cc","place":"passport","en":"Test results","careful":true},
+  {"id":"w1e6245009d67703","place":"passport","en":"Pictures","careful":true},
   {"id":"wd99db77af2d3194","place":"passport","en":"{0} is an adult. What a centre writes stays private. You see what you wrote and booked.","careful":true},
   {"id":"w0efe524664e20aa","place":"passport","en":"{0} is 12 years or older. What a centre writes stays private. You see what you wrote and booked.","careful":true},
   {"id":"w67af15995ee3a8f","place":"passport","en":"From {0} you see only what you booked. Ask the desk for a code to see all.","careful":true},

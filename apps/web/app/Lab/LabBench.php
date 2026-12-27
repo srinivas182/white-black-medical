@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\FollowUps\ResultHands;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -23,7 +24,7 @@ final readonly class LabBench
 {
     public const string UPDATE = 'lab-results';
 
-    public function __construct(private ValueReader $reader, private MachineDesk $machines, private Messenger $messenger, private Looks $looks, private Updates $updates, private ActivityLog $log, private Signatures $signatures) {}
+    public function __construct(private ValueReader $reader, private MachineDesk $machines, private Messenger $messenger, private Looks $looks, private Updates $updates, private ActivityLog $log, private Signatures $signatures, private ResultHands $hands) {}
 
     /** A tube has come into our own laboratory. Each of its tests becomes one line of work. */
     public function arrived(LabSample $sample, Centre $centre): void
@@ -126,10 +127,17 @@ final readonly class LabBench
         // A life goes before a signature: what cannot wait goes out, and the pathologist signs as soon as possible.
         $needs && ! $pathologist && $flag !== 'call' && throw new Refusal('A pathologist signs this test. Only a result that cannot wait goes out before that.');
         $first = $now->released_id === null;
-        $now->update(['state' => 'out', 'released_id' => $result->id, 'released_at' => now(), 'first_out_at' => $now->first_out_at ?? now(), 'flag' => $flag, 'call' => $flag === 'call' ? 'open' : '', 'called_at' => null, 'raised_at' => null, 'sign' => $needs ? ($pathologist ? 'done' : 'open') : '', 'doubt' => false, 'seen_at' => null, 'seen_by' => null]);
+        $now->update(['state' => 'out', 'released_id' => $result->id, 'released_at' => now(), 'first_out_at' => $now->first_out_at ?? now(), 'flag' => $flag, 'call' => $flag === 'call' ? 'open' : '', 'called_at' => null, 'raised_at' => null, 'holder_id' => null, 'holder_at' => null, 'sign' => $needs ? ($pathologist ? 'done' : 'open') : '', 'doubt' => false, 'seen_at' => null, 'seen_by' => null]);
         $this->line($now, ($first ? 'Released' : 'The correction is released').", version {$result->version}".($twice ? '. Typed twice by the same person, because nobody else was there' : '').($group === null ? '' : '. Signed together with others').($needs && ! $pathologist ? '. It could not wait for the pathologist, who signs later' : '').($flag === 'call' && $result->flag() !== 'call' ? '. The pathologist says that it cannot wait' : ''), $me);
         $signing && $this->signatures->write($now, $result->id, 'sign', $words, $group, $me);
         $this->log->centre($me, 'lab.out', ['person' => $this->person($now)->name()], patientId: $now->patient_id);
+
+        // It cannot wait: from now on it always stands with one person, by name.
+        if ($flag === 'call' && $this->hands->on($centre)) {
+            $this->hands->start($now, $centre);
+
+            return $now;
+        }
 
         // A result that cannot wait, and one that was wrong before. The words say nothing about whom or what.
         if ($flag === 'call' || ! $first) {

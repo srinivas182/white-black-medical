@@ -5,8 +5,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 | Part | What | State |
 |---|---|---|
 | 1 | Results in plain words: a doctor shows a result, with an own voice, and the patient can ask (role 51) | **Done on our side. No doctor and no patient has used it** |
-| 2 | Order tests from the note, result in the story, follow-up task (roles 20, 22) | Next |
-| 3 | Prepare claims: benefit check, codes, check before sending (role 15) | |
+| 2 | Order tests from the note, result in the story, follow-up task (roles 20, 22) | **Done on our side. No doctor has used it** |
+| 3 | Prepare claims: benefit check, codes, check before sending (role 15) | Next |
 | 4 | Link to the claims switch, test side (role 1) | |
 | 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | |
 
@@ -70,3 +70,56 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 1
 **One doctor for two hours:** read the three heads, write the words about 10 tests. **Five patients**, two of them who do not like to read. Two phones, an old Android and an iPhone. An answer from the owner: may a result open by itself after some days when no doctor has shown it?
+
+---
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who gets a result that cannot wait | **One person, by name.** First who ordered it, then the stand-in, then the list of the centre, then the doctors from A to Z | A message to everybody: then nobody feels responsible |
+| How long has this person | 15 minutes, at most 8 times. Our own choice | A doctor decides, in one file |
+| Does the laboratory still call | **Yes.** The program does not replace the call | Only messages |
+| Ordering in the note | Three buttons under the text: tests, a picture, do not forget. Counts at once, and becomes a line in "What we do" | Only when the note is signed: then a sample waits for a signature |
+| Which tests come first | The ones that this doctor ordered most in the last 180 days, 6 at most | Ready sets. Later |
+| Where results stand | In the story, by day, with values in words, and "not read yet", "cannot wait", "patient not told" | A page of its own only |
+| What is a follow-up | One sentence, one day, one person. Done, another day with a reason, or give it away | A big system for tasks |
+| Where do they come from | By hand from the note. By itself from "test again", "come and see us" and "we call you", and from orders to an outside laboratory | Everything by hand |
+| When do they end | By a tap, or by itself when the test was ordered again | |
+| Who sees late ones | The person. After 3 days every doctor | |
+| Messages | One in the morning, only for what is due that day | One for each |
+| Switch | `follow-ups` | |
+
+## Part 2 in short
+**Story:** results and pictures stand in it, with what is new and what waits next to it. **Note:** order without leaving it, on the website and in the care app.
+**Follow-up, new page and new screen in the care app:** results that cannot wait with the name of who has them, late, today, later, given to others, tests without a result, what was done in 8 weeks.
+**When a result cannot wait:** the centre chooses who is asked, and in which order. Each hand stands in the history of the result.
+**Hand over:** who goes on holiday gives the follow-ups away in one step, as with visits.
+
+**Database, only added:** `follow_ups`, `follow_lines` and `result_hands` (nobody can change a line), `result_duties`, `lab_works.holder_id` and `holder_at`. **API v1, added:** `/centres/{centre}/follow-ups`, orders for tests and pictures, `tests/results/{work}/seen`, `orders` in the story, `follow` on the first page. **Commands:** `results:watch` passes results on, `follow:morning` at 07:10. **Demo:** `demo:centre <phone> <name> --follow=<phone of a patient>`
+
+**Limits:** only results of the own laboratory. Outside laboratories: a follow-up looks for the paper. No ready sets of tests. The words of an X-ray come with part 5. The care app does not show who had an urgent result, and careful tests are read on the website.
+
+**Found and repaired:** with imaging switched on, the file of a patient stayed white, since sprint 13. A picture for one card was missing. Now a browser test opens this page with everything switched on.
+
+**Not proven:** no doctor has used it. No real phone has received a message for an urgent result. Nobody has measured the time from release to "I have read it".
+
+## The law and the rules, for part 2
+| Rule | Where | What we did |
+|---|---|---|
+| The file says which investigations were ordered, their results, dates and times, and coming appointments | [HPCSA, Booklet 9](https://www.hpcsa-blogs.co.za/?p=5329) | Order in the note, result in the story, follow-up with a day. A lawyer has to check our reading |
+
+## Leaders, part 2
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [GoodX](https://learning.goodx.co.za/mod/page/view.php?id=3302), South Africa | Orders and results with Ampath, Lancet, Pathcare and Vermaak | **Far ahead: real laboratories.** |
+| [Altron HealthONE](https://healthtech.altron.com/healthone), South Africa | Results of the large laboratories in the file | **Ahead for the same reason** |
+| Epic, USA | A flag on a result with a day, and a message for a critical result that somebody confirms | Same idea, much older, used by thousands of hospitals |
+
+**What studies say:** in one, [about 7% of results that were not as usual](https://www.rmf.harvard.edu/-/media/Files/CRICO/PDFs/PSST/Issue-15_PSA_FINAL.pdf) had no sign that the patient was told. [A tool that reminds doctors](https://pmc.ncbi.nlm.nih.gov/articles/PMC10357715) led to more finished follow-ups. When [several people get the same alarm](https://psnet.ahrq.gov/node/61120/psn-pdf), each can think that another one acts.
+
+**Our score, own judgement, minimum 9:** an urgent result has one name 9, ordering inside the note 9, results in the story 9, follow-up that comes and ends by itself 9, look 9. **Below our minimum:** link to outside laboratories **0**, ready sets of tests **0**, tried by doctors **0**.
+
+## What we need from others, for part 2
+**One doctor for one hour:** are 15 minutes right, who comes next, may an order stay when the note is thrown away? **Ampath, Lancet or Pathcare:** who gives test access for orders and results, and what does it cost? Two phones for a real message.

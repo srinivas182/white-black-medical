@@ -10,6 +10,7 @@ use App\Booking\CareLink;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\FollowUps\FollowDesk;
 use App\Lab\LabBench;
 use App\Lab\LabResult;
 use App\Lab\LabResultLine;
@@ -31,7 +32,7 @@ final readonly class PlainDesk
 {
     public const string UPDATE = 'plain-results';
 
-    public function __construct(private PlainRules $rules, private LabBench $bench, private Updates $updates, private Messenger $messenger, private Looks $looks, private ActivityLog $log, private StringEncrypter $lock) {}
+    public function __construct(private PlainRules $rules, private LabBench $bench, private Updates $updates, private Messenger $messenger, private Looks $looks, private ActivityLog $log, private StringEncrypter $lock, private FollowDesk $follow) {}
 
     public function on(Centre $centre): bool
     {
@@ -66,6 +67,8 @@ final readonly class PlainDesk
             ]);
         });
 
+        $this->next($work, $letter, $centre, $me);
+
         if ($voice !== null && ! $this->disk()->put($letter->voicePath(), $this->lock->encryptString($voice['sound']))) {
             $letter->update(['voice_bytes' => null, 'voice_kind' => null, 'voice_seconds' => null]);
 
@@ -75,6 +78,22 @@ final readonly class PlainDesk
         $this->log->centre($me, 'result.shown', ['person' => $this->bench->person($work)->name()], patientId: $work->patient_id);
 
         return $said['tell'] && $this->sees($work) && $this->tell($work, $centre);
+    }
+
+    /** What the patient reads as the next step stands on the list of the doctor too. */
+    private function next(LabWork $work, ResultLetter $letter, Centre $centre, StaffMember $me): void
+    {
+        if (! $this->follow->on($centre) || ! in_array($letter->next, ['again', 'come', 'call'], true)) {
+            return;
+        }
+
+        $what = $work->careful ? 'a test with rules of its own' : $work->test;
+        $title = match ($letter->next) {
+            'again' => "Test again: {$what}",
+            'come' => "Comes back to talk about {$what}",
+            default => "Call the patient about {$what}",
+        };
+        $this->follow->give($this->bench->person($work), $title, $me->id, $letter->next_on ?? Country::of($centre->country)->today()->toDateString(), $letter->id, $centre, $me, ['source' => 'result', 'work_id' => $work->id, 'letter_id' => $letter->id, ...($letter->next === 'again' ? ['test_id' => $work->test_id] : [])]);
     }
 
     public function hide(LabWork $work, StaffMember $me): void
@@ -217,7 +236,10 @@ final readonly class PlainDesk
     /** Also when the old page lets a patient see it or takes it back: an old head must not stand beside new words. */
     public function close(LabWork $work): void
     {
-        ResultLetter::query()->where('work_id', $work->id)->whereNull('gone_at')->update(['gone_at' => now()]);
+        foreach (ResultLetter::query()->where('work_id', $work->id)->whereNull('gone_at')->get() as $old) {
+            $old->update(['gone_at' => now()]);
+            $this->follow->letterGone($old->id, 'The program');
+        }
     }
 
     /** The words say nothing about a test, and the address does not either. */

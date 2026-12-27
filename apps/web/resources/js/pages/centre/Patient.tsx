@@ -1,6 +1,6 @@
 import type { PackageLine, PackageOffer } from '@bwm/domain/package';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Baby, Bug, ShieldAlert, LockKeyhole, MapPinned, BookHeart, CalendarHeart, CalendarPlus, Dumbbell, Glasses, HeartPulse, ListPlus, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, Smartphone, Smile, TestTubes } from 'lucide-react';
+import { ArrowLeft, Baby, BookHeart, Bug, CalendarHeart, CalendarPlus, ClipboardCheck, Dumbbell, Glasses, HeartPulse, ListPlus, LockKeyhole, MapPinned, MessageSquareWarning, NotebookPen, Pencil, ReceiptText, ScanLine, ShieldAlert, Smartphone, Smile, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { VisitList, type VisitLine } from '@/kit/VisitList';
@@ -53,7 +53,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                     {!!apart?.length && <p role="note" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-warn bg-[#fffaf0] p-4"><ShieldAlert size={24} aria-hidden className="shrink-0" /><span className="min-w-52 flex-1 break-words"><b className="block font-head text-lg">Keep apart from other patients</b>{apart.join(', ')}. Wear what your centre wears for it, and do not say it aloud at the desk.</span></p>}
                     {check && <WhoIsThis patient={p} check={check} />}
                     {code && <AppCode code={code} name={p.name} />}
-                    {specialists.length > 0 && <Card title="Tests and specialists" className="mt-4"><ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">{specialists.map((s) => <li key={s.key} data-area={cardLooks[s.key]}><button type="button" onClick={() => router.visit(s.path)} className="flex h-full w-full items-center gap-3 rounded-2xl bg-k-tint p-3.5 text-left"><IconBox icon={{ teeth: Smile, eyes: Glasses, therapy: Dumbbell, lab: TestTubes, counsel: LockKeyhole, births: Baby, rounds: MapPinned }[s.key]} /><span className="min-w-0"><b className="block font-head text-lg">{s.title}</b><span className="break-words">{s.words}</span></span></button></li>)}</ul></Card>}
+                    {specialists.length > 0 && <Card title="Tests and specialists" className="mt-4"><ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">{specialists.map((s) => <li key={s.key} data-area={cardLooks[s.key]}><button type="button" onClick={() => router.visit(s.path)} className="flex h-full w-full items-center gap-3 rounded-2xl bg-k-tint p-3.5 text-left"><IconBox icon={{ teeth: Smile, eyes: Glasses, therapy: Dumbbell, lab: TestTubes, imaging: ScanLine, counsel: LockKeyhole, births: Baby, rounds: MapPinned }[s.key] ?? ClipboardCheck} /><span className="min-w-0"><b className="block font-head text-lg">{s.title}</b><span className="break-words">{s.words}</span></span></button></li>)}</ul></Card>}
                     {visits && <Card title="Visits" className="mt-4"><VisitList visits={visits} show="day" empty="No visits yet." /></Card>}
                     {packages && <PatientPackages patient={p.id} name={p.name} {...packages} maySell={frame.can.makeBills} />}
                     {bills && <Card title="Bills" className="mt-4"><BillList bills={bills} withPatient={false} empty="No bills yet." /></Card>}
