@@ -79,6 +79,7 @@ export default function Share() {
                 {(!!data.code || data.asked.length > 0) && <Button quiet label={t`Share with somebody else`} onPress={() => setForm('new')} />}
             </Card>
             {data.old.length > 0 && <Card title={t`Before`}>{data.old.map((s) => <View key={s.id}><T look="strong">{s.centre ?? t`Code not used`}</T><T look="mute">{s.who}, {s.at}. {s.state === 'refused' ? t`You said no` : s.looks.length === 1 ? t`1 look` : t`${s.looks.length} looks`}</T></View>)}</Card>}
+            <Button quiet label={t`Papers for work`} onPress={() => router.navigate('/work')} />
             <Button quiet label={t`Other computer systems`} onPress={() => router.navigate('/systems')} />
             <Button quiet label={t`Back to my passport`} onPress={() => router.navigate('/passport')} />
         </Screen>

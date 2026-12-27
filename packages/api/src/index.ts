@@ -1,3 +1,4 @@
+import type { MyWork } from '@bwm/domain/employers';
 import type { MySystems } from '@bwm/domain/exchange';
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
 import type { Help, HelpWay, WaitingCheck } from '@bwm/domain/ai-note';
@@ -362,6 +363,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         paper: (id: string) => call<{ picture: string }>('GET', `/me/passport/papers/${id}`, undefined, 45_000),
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
+        /** Papers about work. The person reads first, then the employer may. */
+        work: () => call<MyWork>('GET', '/me/work'),
+        workYes: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/yes`, {}),
+        workStop: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/stop`, {}),
         /** Other computer systems that want to read about the patient. */
         systems: () => call<MySystems>('GET', '/me/systems'),
         systemYes: (link: string, system: string, kinds: string[]) => call<MySystems>('POST', `/me/systems/${link}/${system}/yes`, { kinds }),

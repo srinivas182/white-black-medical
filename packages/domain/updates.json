@@ -295,6 +295,12 @@
       "words": "See how many results are in time, what is late now and what had to be corrected. Repair it with a cause, a person and proof, which somebody else looks at. Write your methods with versions, and see who has not read the new one.",
       "back": "The pages of laboratory quality are closed. Repairs, methods and who read them stay. Tests go on as before.",
       "law": "Somebody who leads the quality of a medical laboratory has read the words. We claim no accreditation, and deliver no method and no limit."
+    },
+    {
+      "key": "employers", "title": "Employers", "since": "2027.8", "care": false, "where": "/centre/employers", "for": "patients",
+      "words": "Let an employer in, with an agreement. They book a whole group. A doctor signs if somebody is fit for work, without the illness. The worker reads it first and says yes. You send one invoice for the month.",
+      "back": "The pages for employers are closed, also for the employers. Papers, yeses, times and invoices stay. People who have a time get no message.",
+      "law": "A health lawyer has read the agreement with an employer, the paper, the words of the yes, and what happens when a worker says no. An occupational health doctor has read the page of the doctor."
     }
   ]
 }

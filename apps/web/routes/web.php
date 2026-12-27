@@ -17,6 +17,7 @@ use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
+use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
 use App\Http\Controllers\Centre\FinanceController;
@@ -73,6 +74,7 @@ use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
+use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CentresController;
@@ -124,6 +126,7 @@ use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\VisitsController;
+use App\Http\Controllers\Patient\WorkPapersController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PulseController;
@@ -149,6 +152,7 @@ use App\Http\Middleware\ClosedInPractice;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnsureDemoIsOn;
 use App\Http\Middleware\EnterCentre;
+use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
@@ -286,6 +290,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::whereUuid(['link', 'fitness'])->prefix('/me/work')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [WorkPapersController::class, 'index'])->name('me.work');
+            Route::post('/{link}/{fitness}/yes', [WorkPapersController::class, 'yes']);
+            Route::post('/{link}/{fitness}/stop', [WorkPapersController::class, 'stop']);
+        });
         Route::whereUuid(['link', 'system'])->prefix('/me/systems')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [SystemsController::class, 'index'])->name('me.systems');
             Route::post('/{link}/{system}/yes', [SystemsController::class, 'yes']);
@@ -543,6 +552,31 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/scripts/{script}/stop', [EyesController::class, 'stop']);
                 Route::post('/scripts/{script}/orders', [EyesController::class, 'order']);
                 Route::post('/orders/{order}', [EyesController::class, 'move']);
+            });
+            Route::whereUuid(['employer', 'contact', 'hand', 'group', 'seat', 'fitness', 'account'])->prefix('/employers')->group(function (): void {
+                Route::get('/', [EmployersController::class, 'index'])->name('employers');
+                Route::post('/', [EmployersController::class, 'store']);
+                Route::get('/days/{group}', [EmployersController::class, 'day'])->name('employers.day');
+                Route::post('/days/{group}/people', [EmployersController::class, 'give'])->middleware('throttle:30,1');
+                Route::post('/days/{group}/close', [EmployersController::class, 'closeDay']);
+                Route::post('/seats/{seat}', [EmployersController::class, 'mark']);
+                Route::get('/people/{hand}', [EmployersController::class, 'worker'])->name('employers.worker');
+                Route::post('/people/{hand}/file', [EmployersController::class, 'file'])->middleware('throttle:30,1');
+                Route::post('/people/{hand}/paper', [EmployersController::class, 'sign']);
+                Route::get('/papers/{fitness}', [EmployersController::class, 'paper'])->name('employers.paper');
+                Route::post('/papers/{fitness}/yes', [EmployersController::class, 'yes']);
+                Route::post('/papers/{fitness}/no', [EmployersController::class, 'no']);
+                Route::post('/contacts/{contact}/stop', [EmployersController::class, 'stopPerson']);
+                Route::get('/invoices/{account}', [EmployersController::class, 'invoice'])->name('employers.invoice');
+                Route::post('/invoices/{account}/paid', [EmployersController::class, 'paid']);
+                Route::post('/invoices/{account}/credit', [EmployersController::class, 'credit']);
+                Route::get('/{employer}', [EmployersController::class, 'show'])->name('employers.one');
+                Route::put('/{employer}', [EmployersController::class, 'update']);
+                Route::post('/{employer}/stop', [EmployersController::class, 'stop']);
+                Route::post('/{employer}/contacts', [EmployersController::class, 'invite'])->middleware('throttle:20,1');
+                Route::post('/{employer}/people', [EmployersController::class, 'workers']);
+                Route::post('/{employer}/days', [EmployersController::class, 'openDay']);
+                Route::post('/{employer}/invoices', [EmployersController::class, 'makeInvoice']);
             });
             Route::whereUuid(['system', 'patient'])->prefix('/exchange')->group(function (): void {
                 Route::get('/', [ExchangeController::class, 'index'])->name('exchange');
@@ -1069,6 +1103,22 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/team/{member}/invite-again', [TeamController::class, 'inviteAgain'])->whereUuid('member');
             Route::post('/team/{member}/stop', [TeamController::class, 'stop'])->whereUuid('member');
             Route::post('/team/{member}/let-back-in', [TeamController::class, 'letBackIn'])->whereUuid('member');
+        });
+
+        Route::post('/start/employers/{employer}', [StartController::class, 'chooseEmployer'])->whereUuid('employer');
+
+        Route::middleware([CountForUpdates::class, EnterEmployer::class])->whereUuid(['hand', 'group', 'seat', 'fitness', 'account'])->prefix('employer')->name('employer.')->group(function (): void {
+            Route::get('/', [EmployerController::class, 'home'])->name('home');
+            Route::get('/book', [EmployerController::class, 'book'])->name('book');
+            Route::post('/people', [EmployerController::class, 'workers'])->middleware('throttle:20,1');
+            Route::post('/people/{hand}/off', [EmployerController::class, 'workerOff']);
+            Route::post('/days/{group}/people', [EmployerController::class, 'give'])->middleware('throttle:20,1');
+            Route::post('/seats/{seat}/move', [EmployerController::class, 'move'])->middleware('throttle:30,1');
+            Route::post('/seats/{seat}/off', [EmployerController::class, 'off']);
+            Route::get('/papers', [EmployerController::class, 'papers'])->name('papers');
+            Route::get('/papers/{fitness}', [EmployerController::class, 'paper'])->name('paper');
+            Route::get('/invoices', [EmployerController::class, 'invoices'])->name('invoices');
+            Route::get('/invoices/{account}', [EmployerController::class, 'invoice'])->name('invoice');
         });
 
         Route::post('/start/vendors/{vendor}', [StartController::class, 'chooseVendor'])->whereUuid('vendor');

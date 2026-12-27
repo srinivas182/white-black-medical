@@ -757,3 +757,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 719 | The paper is taken for a certificate | It says that it is none, and no mark of SANAS or ISO stands on it | Built |
 | 720 | A name of a patient gets into a repair | Codes of tubes only, and a note beside the field | Built. **Typed words are not checked** |
 | 721 | A changed name or list of tests of a method counts without approval | Written down as a limit | **Open** |
+| 722 | An employer learns the illness | No field for it. Known words are refused, and the doctor sees what the employer will read | Built, tested. **A list can miss a word** |
+| 723 | An employer sees a paper before the yes | Program and list are read each time, also with the right number | Built, tested |
+| 724 | A worker is pressed to say yes | "No paper" looks the same for every reason, and a no is not told | Built. **The employer can guess. Open for a lawyer** |
+| 725 | Somebody unfit works on, because there is no yes | Nothing goes out by itself | **Open: a lawyer has to say when the employer must be told** |
+| 726 | An employer sees people of another one, or of the centre | One employer in one centre, separated by the database | Built, tested |
+| 727 | Access stays after the end | Person, employer and last day are read with every click | Built, tested |
+| 728 | The paper of the wrong person | File number and birth date from the ID | Built, tested. **A person has to look** |
+| 729 | A signed paper is changed | The database refuses it. A new one takes its place | Built, tested |
+| 730 | An invoice tells who was checked | Only how many on each day | Built, tested. **With one person on a day the employer knows** |
+| 731 | A printed paper is made up | Number and centre stand on it, to call | Built. **No code to check it online** |
+| 732 | Messages go to people who never asked | Only day, time and place. The employer is asked to tell them first | Built. **We do not check it** |

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
+import { Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -140,6 +140,20 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'claim.codes': { icon: FileCheck2, area: 'day', say: (d) => `confirmed the codes of bill ${d.number}` },
     'claim.ready': { icon: FileCheck2, area: 'money', say: (d) => `finished the claim of bill ${d.number}` },
     'claim.sent': { icon: FileCheck2, area: 'centres', say: (d) => `sent the claim of bill ${d.number} through the link` },
+    'employer.open': { icon: Building2, area: 'centres', say: (d) => `let ${d.name} in as an employer` },
+    'employer.change': { icon: Building2, area: 'setup', say: (d) => `changed the agreement with ${d.name}` },
+    'employer.stop': { icon: Building2, area: 'support', say: (d) => `stopped ${d.name}` },
+    'employer.invite': { icon: Building2, area: 'centres', say: (d) => `invited ${d.person} of ${d.name}` },
+    'employer.person_stop': { icon: Building2, area: 'support', say: (d) => `stopped the access of ${d.person} of ${d.name}` },
+    'employer.day': { icon: Building2, area: 'day', say: (d) => `opened ${d.day} for ${d.name}` },
+    'employer.day_off': { icon: Building2, area: 'support', say: (d) => `cancelled ${d.day} for ${d.name}` },
+    'employer.file': { icon: Building2, area: 'store', say: (d) => `connected the file of ${d.person} with ${d.name}` },
+    'employer.invoice': { icon: Building2, area: 'money', say: (d) => `made invoice ${d.number} for ${d.name}, ${d.amount}` },
+    'employer.paid': { icon: Building2, area: 'money', say: (d) => `wrote down that invoice ${d.number} is paid` },
+    'employer.credit': { icon: Building2, area: 'support', say: (d) => `took invoice ${d.number} back` },
+    'fit.signed': { icon: Building2, area: 'centres', say: (d) => `signed paper ${d.number} about work, for ${d.person}` },
+    'fit.yes': { icon: Building2, area: 'money', say: (d) => `wrote down that ${d.person} said yes to paper ${d.number}` },
+    'fit.stop': { icon: Building2, area: 'support', say: (d) => `wrote down that ${d.person} stopped paper ${d.number}` },
     'exchange.open': { icon: Waypoints, area: 'setup', say: (d) => `let ${d.name} read here` },
     'exchange.key': { icon: Waypoints, area: 'setup', say: (d) => `made a new key for ${d.name}` },
     'exchange.stop': { icon: Waypoints, area: 'support', say: (d) => `stopped ${d.name}` },
