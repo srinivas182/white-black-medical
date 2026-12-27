@@ -39,6 +39,9 @@ final readonly class ClaimRules
     /** @var array{slowMs: int, days: int, log: int} */
     public array $link;
 
+    /** @var array{waitDays: int, warnDays: list<int>, lookMinutes: int, mostSend: int, reasonDays: int, kinds: array<string, array{title: string, todo: string}>, last: array<string, array{title: string, todo: string}>} */
+    public array $answers;
+
     /** @var array<string, array{stop: bool, who: string, title: string, todo: string}> */
     public array $problems;
 
@@ -49,6 +52,7 @@ final readonly class ClaimRules
     {
         $d = $this->data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         [$this->lateMonths, $this->soonDays, $this->fixDays, $this->checkDays, $this->aheadDays, $this->mostCodes] = [$d['lateMonths'], $d['soonDays'], $d['fixDays'], $d['checkDays'], $d['aheadDays'], $d['mostCodes']];
+        $this->answers = $d['answers'];
         [$this->linkMinutes, $this->link] = [$d['link']['minutes'], $d['link']];
         [$this->weeks, $this->listMostRows, $this->listMostBytes, $this->codeForm, $this->problems] = [$d['weeks'], $d['listMostRows'], $d['listMostBytes'], "/{$d['codeForm']}/", $d['problems']];
     }

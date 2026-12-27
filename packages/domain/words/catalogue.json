@@ -619,6 +619,8 @@
   {"id":"wdf6c6ea114f4bf7","place":"money","en":"We wait for the answer. You pay nothing now.","careful":true},
   {"id":"wdde6527e34493b9","place":"money","en":"The medical aid paid a part","careful":true},
   {"id":"wa0b71172dcb76a2","place":"money","en":"The centre looks at the rest. You pay nothing before it tells you.","careful":true},
+  {"id":"w9cb1a3912bc1cf4","place":"money","en":"The medical aid has answered","careful":true},
+  {"id":"w3c61819f9950c10","place":"money","en":"The centre looks at it. You pay nothing before it tells you.","careful":true},
   {"id":"w22b6a87c8e151b3","place":"money","en":"Your part","careful":true},
   {"id":"we90e8e7547d7300","place":"money","en":"Your part is paid","careful":true},
   {"id":"wc4727c6937a7714","place":"money","en":"The rest is between the centre and the medical aid.","careful":true},

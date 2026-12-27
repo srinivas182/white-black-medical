@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Centres\Centre;
+use App\Claims\ClaimAnswers;
 use App\Claims\ClaimLink;
 use App\Tenancy\CentreContext;
 use Illuminate\Console\Attributes\Description;
@@ -41,6 +42,11 @@ final class CarryClaims extends Command
                 }
             }
 
+            foreach ($work(fn (): array => app(ClaimLink::class)->awaiting($centre)) ?? [] as $id) {
+                $work(fn (): bool => app(ClaimLink::class)->outcome($id, $centre));
+            }
+
+            $this->option('morning') && $work(fn (): bool => app(ClaimAnswers::class)->warn($centre));
             $work(fn () => app(ClaimLink::class)->look($centre));
         }
 

@@ -24,6 +24,21 @@
     "use": ["validicd10clinicaluse", "validclinicaluse", "clinicaluse", "valid"],
     "first": ["validicd10primary", "validprimary", "primary"]
   },
+  "answers": {
+    "waitDays": 30, "warnDays": [14, 3], "lookMinutes": 60, "mostSend": 100, "reasonDays": 90,
+    "kinds": {
+      "paid": { "title": "Pays all of it", "todo": "Look if the money is in your account. Then write it down." },
+      "less": { "title": "Pays a part", "todo": "Write down what came. Then decide about the rest: ask the medical aid again, or the patient pays." },
+      "none": { "title": "Pays nothing", "todo": "Read why. Correct it and send it again, or the patient pays." },
+      "needs": { "title": "Wants to know more", "todo": "Send what they ask for. Then write down that you sent it." }
+    },
+    "last": {
+      "send": { "title": "Last day to send it", "todo": "Finish this claim and send it." },
+      "fix": { "title": "Last day to send it corrected", "todo": "Repair it and send it again." },
+      "object": { "title": "Last day to ask again", "todo": "Decide about the rest. After this day the medical aid can say no." },
+      "wait": { "title": "The medical aid has to answer", "todo": "Call them when this day is over. Then they have to show what is wrong, not you." }
+    }
+  },
   "problems": {
     "no_codes": { "stop": true, "who": "doctor", "title": "The doctor has not confirmed a code", "todo": "The person who treated chooses the code for the illness." },
     "code_unknown": { "stop": true, "who": "doctor", "title": "A code is not in your list", "todo": "Look for typing mistakes, or choose a code from the list." },

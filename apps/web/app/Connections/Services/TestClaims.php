@@ -12,6 +12,8 @@ use Illuminate\Contracts\Cache\Repository;
  * A switch that lives in our own program. Nothing leaves this house, and every answer is invented.
  * The last number of the membership decides: 1 is no member, 2 has nothing left, 3 has R200 left, 4 answers at the second try,
  * 5 refuses the claim, 6 takes the claim and then the line breaks, 9 never answers. Everything else goes well.
+ * What it pays later: 2 nothing, 3 at most R200, 7 four fifths of each line, 8 asks for more. Everything else is paid in full.
+ * The codes T2 to T8 exist only here.
  */
 final readonly class TestClaims implements ClaimService
 {
@@ -46,6 +48,7 @@ final readonly class TestClaims implements ClaimService
         $answer = $last === '5' ? ['accepted' => false, 'reference' => '', 'reason' => 'The dependant code does not belong to this member.', 'cents' => null]
             : ['accepted' => true, 'reference' => 'TEST '.strtoupper(substr(hash('sha256', $key), 0, 6)), 'reason' => '', 'cents' => $last === '3' ? 20_000 : (int) $claim['total']];
         $this->cache->put("test-claim:{$key}", $answer, 86_400 * 7);
+        $this->cache->put("test-claim-lines:{$key}", ['last' => $last, 'lines' => array_map(fn (array $l): int => (int) $l['cents'], (array) $claim['lines'])], 86_400 * 7);
         $last === '6' && throw SendFailed::silent();
 
         return $answer;
@@ -58,6 +61,33 @@ final readonly class TestClaims implements ClaimService
         $known = $this->cache->get("test-claim:{$key}");
 
         return $known;
+    }
+
+    public function outcome(array $keys, string $key): ?array
+    {
+        $this->test($keys);
+        /** @var ?array{last: string, lines: list<int>} $claim */
+        $claim = $this->cache->get("test-claim-lines:{$key}");
+
+        if ($claim === null || ($this->status($keys, $key)['accepted'] ?? false) !== true) {
+            return null;
+        }
+
+        $left = 20_000;
+        $words = ['2' => 'TEST: This service is not in the plan of the member.', '3' => 'TEST: The money of this year is used up.', '7' => 'TEST: We pay less for this service than you ask.'][$claim['last']] ?? '';
+
+        return [
+            'number' => 'S1', 'day' => now('Africa/Johannesburg')->toDateString(), 'reference' => 'TEST S'.strtoupper(substr(hash('sha256', $key), 0, 6)), 'needs' => $claim['last'] === '8',
+            'words' => $claim['last'] === '8' ? 'TEST: Please send a short report of the visit.' : '',
+            'lines' => array_map(function (int $asked) use ($claim, $words, &$left): array {
+                $pays = match ($claim['last']) {
+                    '2', '8' => 0, '3' => min($asked, $left), '7' => intdiv($asked * 4, 5), default => $asked,
+                };
+                $left -= $claim['last'] === '3' ? $pays : 0;
+
+                return ['cents' => $pays, 'code' => $pays < $asked && $words !== '' ? "T{$claim['last']}" : '', 'words' => $pays < $asked ? $words : ''];
+            }, $claim['lines']),
+        ];
     }
 
     public function test(array $keys): void

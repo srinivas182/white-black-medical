@@ -10,6 +10,7 @@ namespace App\Connections;
  *
  * @phpstan-type MemberAnswer array{active: string, left: string, cents: ?int, reference: string}
  * @phpstan-type ClaimAnswer array{accepted: bool, reference: string, reason: string, cents: ?int}
+ * @phpstan-type Outcome array{number: string, day: string, reference: string, needs: bool, words: string, lines: list<array{cents: int, code: string, words: string}>}
  */
 interface ClaimService
 {
@@ -42,6 +43,16 @@ interface ClaimService
      * @throws SendFailed
      */
     public function status(array $keys, string $key): ?array;
+
+    /**
+     * What the medical aid pays, some time after it has taken the claim. Codes and words stay as the service sends them.
+     *
+     * @param  array<string, string>  $keys
+     * @return ?Outcome Null: not decided yet. One line for each line of the claim, in the same order
+     *
+     * @throws SendFailed
+     */
+    public function outcome(array $keys, string $key): ?array;
 
     /**
      * @param  array<string, string>  $keys

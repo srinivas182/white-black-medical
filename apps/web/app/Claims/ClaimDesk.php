@@ -194,8 +194,9 @@ final readonly class ClaimDesk
         DB::transaction(function () use ($id, $theirs, $why, $centre, $me): void {
             $claim = $this->locked($id, ['ready', 'given', 'closed']);
             $theirs && $claim->state !== 'given' && throw new Refusal('This claim was not sent yet.');
-            $until = $theirs ? Country::of($centre->country)->today()->addDays($this->rules->fixDays)->toDateString() : $claim->back_until;
-            $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null, 'given' => null, 'closed' => null, 'back_until' => $until]);
+            // The days began when the medical aid answered, not when somebody opens it here.
+            $until = $theirs ? (ClaimAnswer::query()->find($claim->answer_id)->until ?? Country::of($centre->country)->today()->addDays($this->rules->fixDays)->toDateString()) : $claim->back_until;
+            $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null, 'given' => null, 'closed' => null, 'back_until' => $until, 'answer_id' => null, 'answer_kind' => null]);
             $this->line($claim, ($theirs ? 'The medical aid sent it back: ' : 'Opened again: ').$why, $me->name);
         });
     }

@@ -6,8 +6,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | What the patient pays: likely cost before the visit, where the claim is, own part by link (role 51) | **Done on our side. No patient has used it, and no real money has moved** |
 | 2 | Paramedic and emergency summary: record with one hand, a reason to open, hand over once (role 24) | **Done on our side. No crew and no hospital has used it. Opening without a yes stays closed** |
-| 3 | Send and read answers: in groups, answers in plain words, deadlines (role 15) | Next |
-| 4 | Health data exchange: FHIR, access for each outside system, a log of every exchange | Open |
+| 3 | Send and read answers: in groups, answers in plain words, deadlines (role 15) | **Done on our side. 20 test claims are sent and answered by our own switch. No real medical aid has answered** |
+| 4 | Health data exchange: FHIR, access for each outside system, a log of every exchange | Next |
 | 5 | Laboratory manager and quality: results on time, corrections, methods read by staff (roles 35, 36) | Open |
 
 **Finished when** clean claims pass the test of the switch. **From others:** the three main medical aids of the pilot, and test access to a claims switch.
@@ -124,3 +124,59 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 **Our score, own judgement, minimum 9:** one tap with its time 9, goes on without internet 9, the patient decides what stands on the card 9, handed over once to a name 9, look 9. **Below our minimum:** opening without a card **0** (closed on purpose), injuries on a picture of the body **0**, every hospital sees who comes **2**, tried by crews **0**.
 
+---
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| What goes in a group | Everything that is finished is chosen. One tap sends it, at most 100. Each claim is checked again, and what came up since is named and stays here | Tick each one |
+| Does an answer book money | **Never.** It proposes the amount. A person types what came into the account and ticks that it was seen | Book by itself, as some leaders do. That needs a bank file that fits, sprint 17 |
+| Does the patient get a bill by itself | **No.** The rest waits for a person: ask again, or the patient pays | By itself |
+| Words of the answer | Four titles of ours: pays all, pays a part, pays nothing, wants to know more. **The reason stands there exactly as the medical aid sends it** | A list of reason codes: it belongs to somebody |
+| Who works out the title | The program, from the amounts, not from a code | Trust the code |
+| No link | The same answer is typed from the statement, line by line. Less than asked for needs a reason | Only with the link |
+| When does it ask | Each hour, and with one tap | Wait for a message of the service |
+| The last day to ask again | 60 days after the answer, also when a part was paid. **This is our careful reading** | Only for refused claims |
+| Who is warned | Who works with claims, in the morning, 14 and 3 days before. No name stands in the message | Everybody |
+| Switch | `claims-answers`, needs `claims`. Sending in a group needs `claims-link` too | |
+
+## Part 3 in short
+**Send and read answers:** send together, answers with the next step, last days, four numbers, asked for and paid per week, why they pay less, what each medical aid pays of R100, the last groups.
+**One claim:** each line with the words of the medical aid, the money, the rest, answers before.
+**Patient:** "The medical aid has answered. You pay nothing before the centre tells you."
+
+**Database, only added:** `claim_answers` (what was said can never be changed), `claim_batches`, `claims.answer_id`, `claims.answer_kind`, `link_jobs.batch_id`. **Command:** `claims:carry` also collects answers. **Message:** `claims_last`. **Demo:** `demo:centre <phone> <name> --claims=<phone of a clerk> --link --answers`
+
+**Limits:** one payment for many claims is not split yet: matching with the bank is sprint 17. No second payment for one claim through the link without a new answer. No letter of objection is written. Nothing of it is in the care app. The two warning days are the same for all centres.
+
+**Also done:** the checks in the browser for laptop and small phone run side by side now. Medical aids in the demo have invented names, because the page shows how much each one pays.
+
+**Not proven:** no real medical aid has answered, and a real answer will look different. Nobody who works with claims has used it.
+
+## The law and the rules, for part 3
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| The medical aid pays within 30 days after it has the claim | [Medical Schemes Act, section 59](https://www.acts.co.za/Medical/59__charges_by_suppliers_of_service) | The day stands on the claim. After it, "call them" |
+| It has 30 days to say what is wrong, and then there are 60 days to correct it. If it says nothing, it has to prove that the claim is wrong | [The HPCSA explains regulation 6](https://www.hpcsa-blogs.co.za/?p=2770) | Both days are counted. The 60 days begin with the answer, not when somebody reads it |
+| Four months to send: some count from the day of the treatment, others to the end of the fourth month | [GEMS](https://provider.momentum.co.za/default.aspx?Page=9412), [Umvuzo Health](https://umvuzohealth.co.za/wordpress/wp-content/uploads/2021/06/umvuzohealth-medicalschemerules-2024.pdf) | The earlier day, so nobody is too late |
+
+**To ask a lawyer:** do the 60 days also count when a part was paid? May the patient be asked for the rest while the centre still asks the medical aid again? How must a member be told?
+
+## Leaders, part 3
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [GoodX](https://goodx.co.za/blog/medical-billing-software-programs-sa-2026/page/3/), South Africa | Gets the statement of the medical aid by itself, matches payments and shows what was refused | **Far ahead: real answers** |
+| [Healthbridge](https://healthbridge.co.za/?p=2767), South Africa | As a service, compares the statement with the money in the bank | **Ahead: the bank is included.** Ours comes in sprint 17 |
+| [CGM MEDEDI](https://www.cgm.com/zaf_en/products/mededi.html), South Africa | Answers while the patient is there, and statements to match | **Ahead for the same reason** |
+| [Waystar](https://www.barchart.com/story/news/34832818/waystar-advances-ai-leadership-with-next-generation-denial-prevention-and-reimbursement-recovery-innovations), USA | Writes hundreds of objections together with AI | **Far ahead.** We write none |
+
+**Why it matters, numbers from the USA:** [about 12% of claims were refused at first in 2025](https://www.hfma.org/revenue-cycle/denials-management/battle-of-the-bots-intensifies-over-denials/), and Waystar says that [most refused claims are never worked on again](https://waystar.com/our-platform/denial-prevention-recovery/). We found no such number for South Africa.
+
+**Our score, own judgement, minimum 9:** one tap sends all, and nothing twice 9, each answer has one next step 9, nothing is booked or asked for by itself 9, nobody misses a last day 9, look 9. **Below our minimum:** answers of a real medical aid **0**, matched with the bank **2**, letters of objection **0**, tried by a clerk **0**.
+
+## What we need from others, for part 3
+**A person who works with claims, two hours:** the four titles, the last days, and five real statements with the names covered. **A lawyer:** the three questions above. **The owner:** the letter to MediKredit (from sprint 14), because nothing here is real before a service is chosen.

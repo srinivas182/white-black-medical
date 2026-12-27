@@ -277,6 +277,12 @@
       "words": "A crew writes down an emergency with large buttons, also without internet. Your team sees who is on the way. The patient is handed over once, to a person with a name. Patients can make an emergency card, which opens only with its number.",
       "back": "Nobody can begin a trip or open a card any more. Trips that are open can still be written and handed over. Patients can still delete their card.",
       "law": "A health lawyer has read the yes on the emergency card and the handover to a hospital without an account. Somebody who drives ambulances has read the buttons. Opening a file without a card or a yes stays closed."
+    },
+    {
+      "key": "claims-answers", "title": "Send together, and read the answers", "since": "2027.7", "care": false, "where": "/centre/claims/answers", "for": "bills",
+      "words": "Send all finished claims with one tap. What the medical aid answers stands there in plain words, with the next step. You see each last day in time. Nothing is booked, and no patient is asked for money, before a person says yes.",
+      "back": "The page with the answers is closed, and nothing is fetched any more. Answers and payments that were written down stay.",
+      "law": "A person who works with claims has read the words for the four answers. A lawyer has read how the last days are counted."
     }
   ]
 }

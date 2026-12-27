@@ -36,6 +36,8 @@ use Illuminate\Support\Carbon;
  * @property ?array{way: string, on: string, reference: string, by: string} $given
  * @property ?string $back_until
  * @property ?string $closed
+ * @property ?string $answer_id The newest answer of the medical aid. Null: none yet, or the claim was opened again
+ * @property ?string $answer_kind
  * @property Carbon $created_at
  * @property Bill $bill
  */
@@ -43,9 +45,9 @@ final class Claim extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['bill_id', 'patient_id', 'person_id', 'visit_id', 'day', 'until', 'state', 'codes', 'confirmed_by', 'confirmed_at', 'question', 'extra', 'looked', 'packet', 'ready_by', 'ready_at', 'first_ready_at', 'given', 'back_until', 'closed'];
+    protected $fillable = ['bill_id', 'patient_id', 'person_id', 'visit_id', 'day', 'until', 'state', 'codes', 'confirmed_by', 'confirmed_at', 'question', 'extra', 'looked', 'packet', 'ready_by', 'ready_at', 'first_ready_at', 'given', 'back_until', 'closed', 'answer_id', 'answer_kind'];
 
-    protected $attributes = ['state' => 'open', 'person_id' => null, 'visit_id' => null, 'codes' => null, 'confirmed_by' => null, 'question' => null, 'extra' => null, 'looked' => '[]', 'packet' => null, 'ready_by' => null, 'given' => null, 'back_until' => null, 'closed' => null];
+    protected $attributes = ['state' => 'open', 'person_id' => null, 'visit_id' => null, 'codes' => null, 'confirmed_by' => null, 'question' => null, 'extra' => null, 'looked' => '[]', 'packet' => null, 'ready_by' => null, 'given' => null, 'back_until' => null, 'closed' => null, 'answer_id' => null, 'answer_kind' => null];
 
     /** @return BelongsTo<Bill, $this> */
     public function bill(): BelongsTo

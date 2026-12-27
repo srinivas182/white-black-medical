@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCode, callSays, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, seconds, sorted, stops, type Problem } from './claims';
+import { addCode, answerWords, callSays, canGo, lastArea, lastWords, lineSays, claimRules, claimSays, cleanCode, firstCode, goodCode, leftWords, looks, problemOf, seconds, sorted, stops, type Problem } from './claims';
 
 const p = (...keys: Problem['key'][]): Problem[] => keys.map((key) => ({ key, about: '' }));
 
@@ -31,5 +31,23 @@ describe('claims', () => {
         expect(callSays({ what: 'status', result: 'new' })).toContain('goes out again');
         expect([callSays({ what: 'ask', result: 'no' }), callSays({ what: 'send', result: 'silent' })]).toEqual(['Not a member, or they could not say', 'No answer']);
         expect([seconds(200), seconds(4200)]).toEqual(['under 1 s', '4 s']);
+    });
+});
+
+describe('answers of medical aids', () => {
+    const rand = (c: number) => `R ${c / 100}`;
+    it('says each line in a few words', () => {
+        expect([lineSays({ asked: 500, cents: 500 }, rand), lineSays({ asked: 500, cents: 0 }, rand), lineSays({ asked: 500, cents: 400 }, rand)]).toEqual(['Paid in full', 'Not paid', 'R 4 of R 5']);
+    });
+    it('has a next step for each answer and each last day', () => {
+        for (const w of [...Object.values(answerWords), ...Object.values(lastWords)]) expect(w.todo.length).toBeGreaterThan(15);
+    });
+    it('sends only what can go, and at most one group', () => {
+        const row = (id: string, why: string | null) => ({ id, why, bill: 1, billId: '', patient: '', scheme: '', day: '', cents: 1 });
+        expect(canGo({ ready: [row('a', null), row('b', 'No member number'), row('c', null), row('d', null)], most: 2 })).toEqual(['a', 'c']);
+    });
+    it('gets louder when the last day comes close', () => {
+        expect([20, 14, 3, -1].map((days) => lastArea({ kind: 'send', days }))).toEqual(['centres', 'day', 'support', 'support']);
+        expect(callSays({ what: 'answer', result: 'new' })).toBe('Has not decided yet');
     });
 });

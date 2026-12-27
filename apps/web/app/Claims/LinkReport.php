@@ -54,7 +54,7 @@ final readonly class LinkReport
     {
         $country = Country::of($centre->country);
         $from = Carbon::now($country->timezone)->startOfDay()->subDays($this->rules->link['days'] - 1);
-        $calls = LinkCall::query()->where('created_at', '>=', $from->copy()->utc())->where('what', '<>', 'status')->get(['id', 'centre_id', 'what', 'result', 'ms', 'created_at']);
+        $calls = LinkCall::query()->where('created_at', '>=', $from->copy()->utc())->whereIn('what', ['ask', 'send'])->get(['id', 'centre_id', 'what', 'result', 'ms', 'created_at']);
         $answered = $calls->whereIn('result', ['yes', 'no']);
         $days = array_map(fn (int $i): string => $from->copy()->addDays($i)->toDateString(), range(0, $this->rules->link['days'] - 1));
         $count = fn (Collection $some): array => (function (array $by) use ($days): array {
