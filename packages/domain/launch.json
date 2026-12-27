@@ -16,6 +16,8 @@
     { "key": "server", "door": "pilot", "auto": true, "title": "All settings of the server are safe", "note": "See Protection, This server." },
     { "key": "outside", "door": "pilot", "auto": true, "title": "An outside company has tested the security", "note": "Written down under Protection, Practices, and it went well." },
     { "key": "breach", "door": "pilot", "auto": true, "title": "No breach is open", "note": "See Protection." },
+    { "key": "oncall", "door": "pilot", "auto": true, "title": "Two people are on call, and it was tried", "note": "This week is planned, and a test alarm was taken in the last 30 days. See On call." },
+    { "key": "watcher", "door": "pilot", "auto": false, "title": "Somebody outside watches us", "note": "A service that opens /pulse each minute and calls us, also when everything here stands still." },
     { "key": "contact", "door": "pilot", "auto": true, "title": "People can reach us", "note": "Email and phone, under Settings, Phone apps." },
     { "key": "lawyer", "door": "pilot", "auto": false, "title": "Health lawyer checked the consent words", "note": "Also the privacy page, from what age a child decides, and how long we keep things." },
     { "key": "contract", "door": "pilot", "auto": false, "title": "The contract about data is signed", "note": "Between the centre and us (POPIA, section 21)." },

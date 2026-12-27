@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Watch;
+
+use App\Backup\Backup;
+use App\Centres\Centre;
+use App\Safety\NoticeReport;
+use App\Tenancy\CentreSeparation;
+use Closure;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Throwable;
+
+/**
+ * Looks at the program from inside. What stops the timer itself is seen by other cells and by a service outside, at /pulse.
+ *
+ * @phpstan-type Look array{kind: string, about: string, ok: bool, words: string}
+ */
+final readonly class Eyes
+{
+    public function __construct(private WatchRules $rules, private MinuteBook $book, private CentreSeparation $separation) {}
+
+    /** @return list<Look> */
+    public function look(): array
+    {
+        return [
+            $this->ask('errors', fn (): array => $this->share('errors', 'errors', 'pages', 'pages broke')),
+            $this->ask('slow', fn (): array => $this->share('slow', 'slow', 'pages', 'pages were slow')),
+            $this->ask('messages', fn (): array => $this->share('messages', 'unsent', null, 'messages did not go out')),
+            $this->ask('workers', function (): array {
+                $silent = self::silent('beat:workers');
+
+                return [$silent !== null && $silent < $this->rules->silentMinutes, $silent === null ? 'No sign of life yet' : ($silent === 0 ? 'Alive' : "Last sign of life {$silent} min ago")];
+            }),
+            $this->ask('queue', function (): array {
+                $waits = Queue::size();
+
+                return [$waits <= $this->rules->queue, "{$waits} waiting"];
+            }),
+            $this->ask('jobs', function (): array {
+                $broke = DB::table('failed_jobs')->where('failed_at', '>', now()->subHour())->count();
+
+                return [$broke === 0, $broke === 0 ? 'None' : "{$broke} in the last hour"];
+            }),
+            $this->ask('lines', function (): array {
+                $lines = DB::selectOne("select (select count(*) from pg_stat_activity)::int as used, current_setting('max_connections')::int as most");
+                $share = intdiv(100 * $lines->used, $lines->most);
+
+                return [$share < $this->rules->lines, "{$share}% in use"];
+            }),
+            $this->ask('disk', function (): array {
+                $free = (int) floor(100 * (float) disk_free_space(storage_path()) / max(1.0, (float) disk_total_space(storage_path())));
+
+                return [$free >= $this->rules->disk, "{$free}% free"];
+            }),
+            $this->ask('apart', function (): array {
+                $bad = $this->separation->problems();
+
+                return [$bad === [], $bad === [] ? 'All closed' : count($bad).' '.(count($bad) === 1 ? 'table is' : 'tables are').' open'];
+            }),
+            $this->ask('backup', function (): array {
+                $last = Backup::query()->where('state', 'made')->latest()->first();
+
+                return [NoticeReport::backupIsFresh(), $last === null ? 'There is none' : 'Last one '.$last->created_at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i')];
+            }),
+            $this->ask('restore', fn (): array => ($ok = NoticeReport::restoreIsProven()) ? [$ok, 'Tried this month'] : [$ok, 'Not in the last 31 days']),
+            $this->ask('room', function (): array {
+                $used = self::used();
+                $room = max(1, config()->integer('platform.cell_room'));
+
+                return [100 * $used < $this->rules->nearlyFull * $room, number_format($used, 0, '.', ' ').' of '.number_format($room, 0, '.', ' ').' centres'];
+            }),
+            ...array_values(Cell::query()->whereNotNull('seen_at')->orderBy('name')->get()->map(fn (Cell $c): array => $this->cell($c))->all()),
+        ];
+    }
+
+    /** Full minutes since the last sign of life. Null: never, or longer than an hour ago. */
+    public static function silent(string $beat): ?int
+    {
+        $last = (int) Cache::get($beat, 0);
+
+        return $last === 0 ? null : max(0, intdiv(now()->getTimestamp() - $last, 60));
+    }
+
+    /** Real centres in this cell. Practice rooms take no place. */
+    public static function used(): int
+    {
+        return Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->count();
+    }
+
+    /** @return Look */
+    private function cell(Cell $cell): array
+    {
+        $minutes = $cell->silentFor() ?? 0;
+
+        return ['kind' => 'cell', 'about' => $cell->name, 'ok' => $minutes < $this->rules->silentMinutes, 'words' => $minutes < $this->rules->silentMinutes ? "{$cell->title} answers" : "{$cell->title} is silent"];
+    }
+
+    /**
+     * @param  'errors'|'slow'|'messages'  $limit
+     * @return array{bool, string}
+     */
+    private function share(string $limit, string $what, ?string $of, string $words): array
+    {
+        $rule = $this->rules->limits[$limit];
+        $sum = $this->book->sum($rule['minutes']);
+        $bad = $sum[$what];
+        $all = $of === null ? $sum['sent'] + $sum['unsent'] : $sum[$of];
+
+        return [$bad < $rule['least'] || 100 * $bad < $rule['share'] * $all, $all === 0 ? 'Nothing to count' : "{$bad} of {$all} {$words}"];
+    }
+
+    /**
+     * @param  Closure(): array{bool, string}  $question
+     * @return Look
+     */
+    private function ask(string $kind, Closure $question): array
+    {
+        try {
+            [$ok, $words] = $question();
+        } catch (Throwable $e) {
+            report($e);
+            // What cannot be looked at is not fine.
+            [$ok, $words] = [false, 'Could not be looked at'];
+        }
+
+        return ['kind' => $kind, 'about' => '', 'ok' => $ok, 'words' => $words];
+    }
+}

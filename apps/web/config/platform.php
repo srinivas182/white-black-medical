@@ -27,6 +27,12 @@ return [
     'cell' => env('PLATFORM_CELL', 'za-1'),
 
     /*
+     | How many centres fit in, and if this cell holds made-up centres only. A new program goes to a test cell first.
+     */
+    'cell_room' => (int) env('PLATFORM_CELL_ROOM', 1000),
+    'cell_test' => (bool) env('PLATFORM_CELL_TEST', false),
+
+    /*
      | The version of the program that runs here. The release sets it.
      */
     'version' => env('PLATFORM_VERSION', 'development'),

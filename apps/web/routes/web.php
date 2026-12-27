@@ -64,6 +64,7 @@ use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\Hq\AppsController;
+use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\FirstOrdersController;
@@ -73,6 +74,7 @@ use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LevelsController;
+use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -107,6 +109,7 @@ use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\PulseController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
 use App\Http\Controllers\ShopPhotoController;
@@ -147,6 +150,8 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 });
 
 Route::redirect('/', '/start');
+// A service outside asks this each minute, and calls a person when the answer is no.
+Route::get('/pulse', PulseController::class)->withoutMiddleware('web')->middleware('throttle:120,1')->name('pulse');
 
 // Everybody can read these. The stores link to them.
 Route::get('/privacy', [OpenPagesController::class, 'privacy'])->name('privacy');
@@ -1044,6 +1049,17 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/invoices/{invoice}/payments/{payment}/undo', [InvoicesController::class, 'undo'])->whereUuid(['invoice', 'payment']);
             Route::get('/invoices/vendors/{vendor}', [InvoicesController::class, 'vendor'])->whereUuid('vendor')->name('invoices.vendor');
             Route::put('/invoices/vendors/{vendor}', [InvoicesController::class, 'vendorTerms'])->whereUuid('vendor');
+            Route::get('/on-call', [OnCallController::class, 'index'])->name('on-call');
+            Route::post('/on-call/test', [OnCallController::class, 'test'])->middleware('throttle:5,10');
+            Route::put('/on-call/weeks/{week}', [OnCallController::class, 'plan'])->where('week', '\d{4}-\d{2}-\d{2}');
+            Route::whereUuid('alarm')->prefix('/on-call/{alarm}')->group(function (): void {
+                Route::post('/take', [OnCallController::class, 'take']);
+                Route::post('/note', [OnCallController::class, 'note'])->middleware('throttle:30,1');
+                Route::post('/explain', [OnCallController::class, 'explain']);
+            });
+            Route::get('/cells', [CellsController::class, 'index'])->name('cells');
+            Route::post('/cells', [CellsController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('/cells/{cell}/remove', [CellsController::class, 'remove'])->where('cell', '[a-z0-9-]{2,30}');
             Route::get('/first-orders', [FirstOrdersController::class, 'index'])->name('first-orders');
             Route::post('/first-orders/{vendor}', [FirstOrdersController::class, 'trial'])->whereUuid('vendor');
             Route::get('/invoices/check', [InvoicesController::class, 'check'])->name('money');

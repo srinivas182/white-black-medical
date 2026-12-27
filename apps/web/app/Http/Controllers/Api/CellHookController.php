@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Middleware\KnowTheCell;
+use App\Watch\Cell;
+use App\Watch\CellTalk;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** Called by the other cells. The signature is checked before. */
+final class CellHookController extends Controller
+{
+    public function beat(Request $request, CellTalk $talk): JsonResponse
+    {
+        $number = ['required', 'integer', 'min:0', 'max:10000000'];
+        /** @var array{version: string, test: bool, ok: bool, alarms: int, used: int, room: int, print: string, at: int} $said */
+        $said = $request->validate(['version' => ['required', 'string', 'max:60'], 'test' => ['required', 'boolean:strict'], 'ok' => ['required', 'boolean:strict'], 'alarms' => $number, 'used' => $number, 'room' => $number, 'print' => ['required', 'string', 'size:12'], 'at' => ['required', 'integer', 'min:1']]);
+        abort_if(abs($said['at'] - now()->getTimestamp()) > CellTalk::CLOCKS, 403);
+        $talk->hear(KnowTheCell::from($request), $said);
+
+        return response()->json(['heard' => true]);
+    }
+
+    /** Yes or no, nothing else. The other cell asks for somebody who has just proven this number there. */
+    public function works(Request $request, CellTalk $talk): JsonResponse
+    {
+        $data = $request->validate(['phone' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/']]);
+
+        return response()->json(['works' => $talk->works($data['phone'])]);
+    }
+}

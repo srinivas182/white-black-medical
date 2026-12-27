@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Check, CircleDashed, Rocket, Stethoscope, Undo2, Users, X } from 'lucide-react';
+import { Boxes, Check, CircleDashed, Rocket, Stethoscope, Undo2, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -31,7 +31,7 @@ export default function Updates({ updates, numbers: n, paces, program, releases,
                 ))}</ul>
             </Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
-                <Card title="The program" note={`Cell ${program.cell}, version ${program.version}. All centres of a cell share it.`} action={<Button quiet icon={Stethoscope} className="!min-h-11" disabled={busy} onClick={() => router.post('/hq/updates/check', {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => { setBusy(false); setOpen(null); } })}>Check</Button>}>
+                <Card title="The program" note={`Cell ${program.cell}, version ${program.version}. All centres of a cell share it.`} action={<div className="flex flex-wrap justify-end gap-2"><Button quiet icon={Boxes} className="!min-h-11" onClick={() => router.visit('/hq/cells')}>All cells</Button><Button quiet icon={Stethoscope} className="!min-h-11" disabled={busy} onClick={() => router.post('/hq/updates/check', {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => { setBusy(false); setOpen(null); } })}>Check</Button></div>}>
                     {releases.length === 0 ? <p>No check yet. Tap Check to see if everything works.</p> : <ul className="grid gap-2.5">{releases.map((r, i) => { const shown = (open ?? releases[0]?.id) === r.id; return (
                         <li key={r.id} className="rounded-2xl border-[1.5px] border-line p-3.5"><button type="button" aria-expanded={shown} onClick={() => setOpen(shown ? -1 : r.id)} className="flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-1 text-left"><Pill area={r.ok ? 'money' : 'store'} icon={r.ok ? Check : X}>{r.ok ? 'All fine' : 'Not fine'}</Pill><b className="font-head">{steps[r.step]}</b><span className="text-mute">{r.version}, {r.at}{i === 0 && ', newest'}</span></button>
                             {shown && <ul className="mt-2 grid gap-1.5 border-t border-line pt-3">{r.checks.map((c) => <li key={c.title} className="flex gap-2.5">{c.ok ? <Check size={20} aria-label="Fine" className="mt-0.5 shrink-0 text-good" /> : <X size={20} aria-label="Not fine" className="mt-0.5 shrink-0 text-bad" />}<span className="min-w-0 break-words">{c.title}<span className="block text-mute">{c.note}</span></span></li>)}</ul>}</li>

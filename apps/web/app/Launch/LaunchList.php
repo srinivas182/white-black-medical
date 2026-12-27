@@ -14,6 +14,8 @@ use App\Protection\ProtectionReport;
 use App\Protection\ServerCheck;
 use App\Safety\NoticeReport;
 use App\Support\HelpRequest;
+use App\Watch\Alarm;
+use App\Watch\DutyWeek;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +67,7 @@ final readonly class LaunchList
             'backup' => NoticeReport::backupIsFresh() && NoticeReport::restoreIsProven(),
             'server' => ! in_array(false, array_column($this->server->rows($request), 'ok'), true),
             'outside' => Drill::query()->where('kind', 'outside')->where('day', '>', now()->subYear()->toDateString())->orderByDesc('day')->orderByDesc('created_at')->first()?->ok === true,
+            'oncall' => ! in_array(null, DutyWeek::people(), true) && Alarm::query()->where('kind', 'test')->whereNotNull('taken_at')->where('created_at', '>', now()->subDays(30))->exists(),
             'breach' => ! $this->protection->hasOpenBreach(),
             'contact' => $contact['email'] !== '' && $contact['phone'] !== '',
             // Days before the first centre is open are quiet too, but they say nothing.

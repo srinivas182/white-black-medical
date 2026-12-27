@@ -12,6 +12,7 @@ use App\Centres\OpenCentre;
 use App\Centres\Team;
 use App\Identity\Phone;
 use App\Tenancy\CentreContext;
+use App\Watch\Eyes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -39,7 +40,7 @@ final class CentresController extends HqController
 
         return Inertia::render('hq/Centres', [
             ...$this->frame($request),
-            'cell' => ['name' => config()->string('platform.cell'), 'used' => Centre::query()->where('cell', config()->string('platform.cell'))->count(), 'size' => 1000],
+            'cell' => ['name' => config()->string('platform.cell'), 'used' => Eyes::used(), 'size' => config()->integer('platform.cell_room')],
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], 'centres' => (int) ($perPackage[$p['key']] ?? 0)], $this->roles->packages()),
             'weeks' => [
                 'labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks),

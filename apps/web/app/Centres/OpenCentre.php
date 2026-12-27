@@ -9,8 +9,11 @@ use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Launch\LaunchGate;
 use App\Messages\Messenger;
+use App\Refusal;
 use App\Security\CentreKeys;
 use App\Tenancy\CentreContext;
+use App\Watch\Cell;
+use App\Watch\Eyes;
 use Illuminate\Support\Facades\DB;
 
 /** Opens a new centre in this cell, with its own key and its first owner. */
@@ -22,6 +25,7 @@ final readonly class OpenCentre
     {
         return DB::transaction(function () use ($name, $package, $ownerPhone, $ownerName, $by): Centre {
             $this->gate->letCentreIn();
+            $this->room();
             $centre = Centre::create([
                 'name' => $name,
                 'package' => $package,
@@ -36,6 +40,21 @@ final readonly class OpenCentre
 
             return $centre;
         });
+    }
+
+    /** A cell that takes more and more centres gets slow for all of them. */
+    private function room(): void
+    {
+        // Two people may open a centre at the same time.
+        DB::statement("select pg_advisory_xact_lock(hashtext('cell-room'))");
+
+        if (Eyes::used() < config()->integer('platform.cell_room')) {
+            return;
+        }
+
+        $next = Cell::query()->where('seen_at', '>', now()->subMinutes(10))->orderBy('name')->get()->first(fn (Cell $c): bool => $c->report !== null && ! $c->report['test'] && $c->report['used'] < $c->report['room']);
+
+        throw new Refusal('This cell is full. '.($next === null ? 'Prepare the next one first, page Cells.' : "Open the centre in {$next->title}, at {$next->address}."));
     }
 
     public function tellOwner(Centre $centre, string $name, string $phone): void

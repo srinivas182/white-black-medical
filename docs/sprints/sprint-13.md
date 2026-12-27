@@ -7,8 +7,8 @@ Started 26 December 2026. Five parts, each its own pull request. **Nothing is li
 | 1 | App release: website first, phone apps later, help inside the apps, watch the first bookings | **Done on our side. No app is in a store, no hosting, no real booking** |
 | 2 | The first 10 centres: training on site, daily fixes, list of feedback (role 4) | **Done on our side. No centre has been trained, there are no real centres** |
 | 3 | The first vendors and branches (roles 6 and 7) | **Done on our side. No real vendor, no real order** |
-| 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | Next |
-| 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | |
+| 4 | Run it well: monitoring, who is on call, second cell, updates in waves (roles 1 and 5) | **Done on our side, tried with three cells on one computer. No hosting, nobody is on call yet** |
+| 5 | Imaging: list per machine, safety questions, pictures and dose (role 33) | Next |
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -178,3 +178,79 @@ From public pages, 26 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 Three vendors who want to begin, each with one branch and somebody who drives. **A yes to the prices, and to "nothing closes by itself".** The accountant. An agreement with vendors, written by a lawyer.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who watches | Our own program each minute, the other cells, and later one service outside | Only a bought service: it sees that the door opens, not that messages stay away |
+| Who is called | First person, after 10 minutes the second, after 20 minutes all super admins, then once an hour | All at once: then everybody thinks that another one does it |
+| When does it wake somebody | Seven kinds of trouble that stop work: pages break, messages stay away, workers stand still, database or disk full, centres not kept apart, a cell silent | Everything: after a week nobody looks any more |
+| What waits for the day | Slow pages, work that waits or broke, backup, a cell that is nearly full. From 08:00 to 18:00 | |
+| When is it an alarm | Bad two minutes in a row. Over: fine five times in a row | At once: one bad minute wakes somebody |
+| Nobody is planned | All super admins | Nobody: the worst answer |
+| The message | By SMS first, without the queue: it also goes out when the workers stand still | Through the queue like all others |
+| A message does not go out | The next person is called a minute later | Wait ten minutes for an answer that cannot come |
+| After an alarm | Somebody says what it was. The page shows it to the next one | Forget it |
+| How good are we | Minutes of the last 30 days without broken pages. **A minute in which nobody looked counts as bad.** The aim is 99.9 of 100, our own choice | Count only the minutes that we saw |
+| Update by itself when a page breaks | As before: a new function goes back by itself, a new program too | |
+| How do cells know each other | Each writes the other one down, with one secret | A central place: when it breaks, all break. **Needed later, see below** |
+| What do they say | Numbers, and "does this phone work with you, yes or no" | Lists of people |
+| A cell is full | No new centre comes in, and HQ reads where there is room | Let it get slow |
+| Switch for centres | None: HQ only | |
+
+## Part 4 in short
+**HQ, On call** (support, super admin): what is broken now with the steps to follow, "I take it", notes, who was called. Who is on call in the next 8 weeks, and how often somebody was woken at night. 12 things that are looked at each minute. Pages that broke or were slow in the last 24 hours. Earlier alarms and what they were. A test alarm.
+**HQ, Cells** (super admin): each cell, how full, which program, does it live. Add one with a secret that is shown once.
+**Launch list:** two new points for the first centre: two people are on call and it was tried, and somebody outside watches us. Now 25.
+**For everybody:** who works in another cell sees it after signing in, under "Where to?", and goes to its address. There is one new open address, `/pulse`: yes or no, for a service outside.
+
+**Database, only added:** `watch_minutes` (35 days), `watch_checks`, `alarms`, `alarm_calls`, `alarm_notes`, `duty_weeks`, `cells`. **Between cells:** `/api/cells/beat` and `/api/cells/works`, signed, not part of API v1. **Timer:** `watch:look`, each minute. **Settings:** `PLATFORM_CELL_ROOM`, `PLATFORM_CELL_TEST`. **For the update tool:** `cells:list`. **Demo:** `demo:watch`.
+
+## Tried with three cells on one computer, 27 December 2026
+`deploy/practice/cells.sh`: a test cell and two others, each with its own database, server, workers and timer. Made-up centres.
+
+| What | What we saw |
+|---|---|
+| New program from cell to cell | All three have it, one after the other, with new tables. On one of them we opened the sign-in page twice a second, before, during and after, 378 times: it always came |
+| A program that is broken on purpose | The test cell said no ten times, got the old program back, and works. **The other two never got it** |
+| One cell switched off | Both others had an alarm. That was about 7 minutes after its last sign of life |
+| Somebody works in the other cell | Was found there. Two others were rightly not found |
+
+**What this does not show:** no hosting, no load balancer, no many people at once, no key service. The alarm messages were test messages.
+
+## The second cell: what is still missing
+Two cells work side by side, and each is complete. **But a patient who goes to centres in two cells has two accounts, and the health passport does not go from one cell to the other.** "One phone number, one account" is a fixed decision. So real people may come into the second cell only when one of these is built:
+
+| | A. One small central list of people (recommended, as decision 0003 says) | B. Cells ask each other |
+|---|---|---|
+| How | Accounts and "who works where" move to one database of their own | Each question goes to all cells |
+| Good | One account, one sign-in | Nothing central that can break |
+| Bad | When it is down, nobody new can sign in, so it needs two copies | Slow with 100 cells, and hard to keep right |
+
+**When:** begin at 700 centres in the first cell. The page warns at 800. Until then one cell and one test cell are enough.
+
+**More limits:** the timer cannot see that it stands still itself. Other cells see it, or a service outside, or whoever opens the page. The numbers do not see a wrong sum or a wrong word. Messages of centres are counted together with ours, not by centre. People in the phone apps are not sent to another cell. The first person is called by message, not by a ringing phone. A person who is planned and on leave is called anyway.
+
+**Not proven:** nobody has ever been woken by it. All levels (2 of 100 pages, 500 waiting, 10 minutes) are our guess until there are real days.
+
+## The law and the rules, for part 4
+Read on 27 December 2026. A labour lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| 12 hours of rest each day, 36 each week. By written agreement the daily rest can be shorter | [Western Cape Government](https://www.westerncape.gov.za/basic-conditions-employment-act), [the Act, section 15](https://lawlibrary.org.za/akn/za/act/1997/75/eng@2020-01-01/source) | The page counts nights and says that the next day begins later. **It stops nobody. Pay for being on call has to stand in the contract** |
+
+## Leaders, part 4
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [PagerDuty](https://support.pagerduty.com/docs/escalation-policies) | Calls the next person when nobody answers, [30 minutes if you change nothing](https://support.pagerduty.com/v1/docs/escalation-policies). [Five are their own advice](https://response.pagerduty.com/oncall/being_oncall/index.html). [From 21 dollars per person and month](https://pagerduty.com/?p=57863) | **Ahead: ringing phones, an app, many countries.** Ours costs nothing extra and shows the steps for our own program. It can come on top later |
+| [Google](https://sre.google/sre-book/being-on-call/) | Always two people, and at least eight in a team, so that each one has it one week in four | **Far ahead. We have no team yet** |
+| [Amazon Web Services](https://docs.aws.amazon.com/solutions/cell-based-architecture-on-aws/) | Cells of a fixed size, and a thin layer in front that knows who lives where | Far ahead. We have cells of a fixed size. **The layer in front is only a first step** |
+| Healthbridge, GoodX, South Africa | We found no public page about how well they run | Nothing to compare |
+
+**Our score, own judgement, minimum 9:** alarm with steps, and the next person 9, alarm without the workers 9, plan of the weeks 9, cells that watch each other 9, look 9. **Below our minimum:** new program from cell to cell **7** (before 5: now with real programs and tables, still without hosting), second cell for real people **5**, people who are on call **0**, service outside that watches **0**.
+
+## What we need from others, for part 4
+**At least two people who can be woken, better four.** Pay and rest in their contracts. An SMS service. A service outside that opens `/pulse` each minute and rings a phone. The hosting.

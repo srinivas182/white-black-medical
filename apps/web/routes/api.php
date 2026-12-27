@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\BillsController;
 use App\Http\Controllers\Api\BuyingController;
 use App\Http\Controllers\Api\CallHookController;
 use App\Http\Controllers\Api\CareController;
+use App\Http\Controllers\Api\CellHookController;
 use App\Http\Controllers\Api\CentreController;
 use App\Http\Controllers\Api\CentreHelpController;
 use App\Http\Controllers\Api\CentrePassportController;
@@ -52,6 +53,7 @@ use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnterCentreByAddress;
 use App\Http\Middleware\EnterCrew;
 use App\Http\Middleware\KnowTheApp;
+use App\Http\Middleware\KnowTheCell;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
@@ -358,6 +360,12 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
 // Called by Meta, not by our apps. The signature is checked inside.
 Route::get('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hello'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->name('hooks.whatsapp');
 Route::post('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hear'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->middleware('throttle:600,1');
+
+// The other cells: each minute a sign of life, and "does this phone work with you?". The signature is checked at the door.
+Route::middleware([KnowTheCell::class, 'throttle:600,1'])->prefix('cells')->name('cells.')->group(function (): void {
+    Route::post('/beat', [CellHookController::class, 'beat'])->name('beat');
+    Route::post('/works', [CellHookController::class, 'works'])->name('works');
+});
 
 // Called by the phone service of a centre, for a missed call. The signature is checked inside.
 Route::post('/hooks/calls/{centre}/{hook}', CallHookController::class)->whereUuid(['centre', 'hook'])->middleware('throttle:600,1')->name('hooks.calls');

@@ -26,7 +26,11 @@ For each cell: `before`, `tables`, `switch`, `after` three times good in a row. 
 
 `cells.json`: `[{"name": "test", "version": "2027.1", "test": true}, {"name": "za-1", "version": "2027.1"}]`
 
-**Still to write: `tool`.** It is the only part that knows the hosting, so it needs the hosting account. It gets `<step> <cell> <version>` and answers with exit 0 or 1:
+`php artisan cells:list` writes this list from the page Cells. A cell that is silent is not on it.
+
+**Try it without hosting:** `deploy/practice/cells.sh` is such a tool for three cells on one computer. `new <version> <folder>` for each version, `start <version>`, then `node deploy/update-cells.mjs <new version> --cells cells.json --tool deploy/practice/cells.sh --rest 5`. The databases come from `database/setup/roles.sql`.
+
+**Still to write: `tool` for the real hosting.** It is the only part that knows the hosting, so it needs the hosting account. It gets `<step> <cell> <version>` and answers with exit 0 or 1:
 
 | Step | Does |
 |---|---|
