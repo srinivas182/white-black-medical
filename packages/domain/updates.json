@@ -289,6 +289,12 @@
       "words": "Another computer system, for example of a hospital, can read what you allow, in the standard FHIR. Only patients who said yes, only what they ticked, and only until the last day. You and the patient see each time that somebody read.",
       "back": "No system reads anything any more. The list of what was read stays, and so does every yes and stop.",
       "law": "A health lawyer has read the agreement with the other side, the words that a patient says yes to, and what stays out. Somebody from outside has tested the door."
+    },
+    {
+      "key": "lab-quality", "title": "Quality of the laboratory", "since": "2027.7", "care": false, "where": "/centre/lab-quality", "for": "tests",
+      "words": "See how many results are in time, what is late now and what had to be corrected. Repair it with a cause, a person and proof, which somebody else looks at. Write your methods with versions, and see who has not read the new one.",
+      "back": "The pages of laboratory quality are closed. Repairs, methods and who read them stay. Tests go on as before.",
+      "law": "Somebody who leads the quality of a medical laboratory has read the words. We claim no accreditation, and deliver no method and no limit."
     }
   ]
 }

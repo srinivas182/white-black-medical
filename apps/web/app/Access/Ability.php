@@ -62,6 +62,8 @@ enum Ability
     /** The signature of a pathologist, for tests where the laboratory wants one. */
     case SignResults;
     case SetUpLab;
+    /** Looks after the laboratory: in time, corrections, repairs with proof, and methods. */
+    case KeepLab;
     /** Where each sample is, with the names of the tests. */
     case SeeSamples;
     /** Lists of the machines that make pictures, with names and what is pictured. */
@@ -208,6 +210,7 @@ enum Ability
             self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
             self::SignResults => ['pathologist'],
             self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
+            self::KeepLab => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', 'laboratory-quality-lead', 'pathologist'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::OrderImages => self::ASK_IMAGES,
             self::PlanImages => ['centre-owner', 'practice-manager', 'receptionist', 'lab-or-imaging-manager', ...self::IMAGES],

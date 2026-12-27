@@ -748,3 +748,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 710 | What was read is misused on the other side | Agreement, a last day, and a warning before the yes: what they have read stays with them | **We cannot prevent it** |
 | 711 | Data leave South Africa | The owner has to confirm that they do not | Built. **Nobody checks it** |
 | 712 | A yes of an account that lost the file | It stops as soon as the account does not see the file | Built, tested |
+| 713 | Somebody closes the repair of his own mistake | Program and database want a second person | Built, tested |
+| 714 | Numbers look better than they are | Never 100% with one late, tests without a time are named, few cases are called few | Built, tested |
+| 715 | A method is changed between reading and approving | The approval counts only for the text that was open | Built, tested |
+| 716 | Work goes on with an old method | Shown beside the test and to the manager. Nobody is stopped | Built. **A person has to act** |
+| 717 | Somebody ticks "read" without reading | Name and time stand there, nothing more | **We cannot prevent it** |
+| 718 | A bad file comes in as a method | Only PDF, at most 10 MB, stored locked, given only as a download | Built, tested. **No virus check** |
+| 719 | The paper is taken for a certificate | It says that it is none, and no mark of SANAS or ISO stands on it | Built |
+| 720 | A name of a patient gets into a repair | Codes of tubes only, and a note beside the field | Built. **Typed words are not checked** |
+| 721 | A changed name or list of tests of a method counts without approval | Written down as a limit | **Open** |

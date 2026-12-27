@@ -8,7 +8,7 @@ Started 27 December 2026. Five parts, each its own pull request.
 | 2 | Paramedic and emergency summary: record with one hand, a reason to open, hand over once (role 24) | **Done on our side. No crew and no hospital has used it. Opening without a yes stays closed** |
 | 3 | Send and read answers: in groups, answers in plain words, deadlines (role 15) | **Done on our side. 20 test claims are sent and answered by our own switch. No real medical aid has answered** |
 | 4 | Health data exchange: FHIR, access for each outside system, a log of every exchange | **Done on our side. No real system has connected** |
-| 5 | Laboratory manager and quality: results on time, corrections, methods read by staff (roles 35, 36) | Next |
+| 5 | Laboratory manager and quality: results on time, corrections, methods read by staff (roles 35, 36) | **Done on our side. No laboratory has used it** |
 
 **Finished when** clean claims pass the test of the switch. **From others:** the three main medical aids of the pilot, and test access to a claims switch.
 
@@ -239,3 +239,71 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **A health lawyer:** the agreement, the words of the yes, 12 to 17 years, abroad. **The owner:** is there a hospital or clinic near the pilot that wants to read? One is enough to begin. **The Department of Health:** who tests programs for the framework. **People who test security,** before the first real key.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| What is "in time" | From the tube coming in to the first result going out, against the time that **the laboratory typed** for the test | A target from us: we have no right to invent one |
+| A test without a time | Not counted, and named on the page | Count it as in time: that would be a nice lie |
+| One late of 300 | 99%, never 100% | Round it |
+| The slow ones | The middle one, and the time in which 9 of 10 are done | An average: one very late tube hides everything |
+| What becomes a repair | A person decides, from the list of what went wrong | A task for each mistake by itself: then nobody reads them |
+| When is it repaired | A cause, a change, proof in words, and **somebody else** says that it is enough. The database refuses the same person too | Tick it off yourself |
+| Does the program say that it worked | No. It shows the same count before and after, and says when that is too few | A green light from the program |
+| Methods | The laboratory writes them or adds a PDF. **We deliver none, and copy no standard** | Ready ones: a wrong step would be our mistake |
+| Who approves | Never the one who wrote it, and only the text that this person had open | The last click counts |
+| A new version | Counts from the approval. Everybody reads again | Only mail it |
+| Not read, or the last day has passed | Shown beside the test. **Nobody is stopped** | Block the test: a patient would wait for a tick |
+| Who has to read | Everybody of the laboratory, and whoever typed this test in 90 days | Only a list by hand |
+| Names | Tubes have a code. No patient stands on these pages or on the paper | Show the name: nobody needs it here |
+
+## Part 5 in short
+**Lab quality (roles 35 and 36, owner, practice manager, pathologist):** in time with the change to the month before, late now and with whom, corrections and if the care team has read the new result, failed machine checks and refused tubes in one card, weeks, hours, days, each test, causes, repairs.
+**A repair:** why, what we change, proof, closed by a second person, before and after in numbers, a history that nobody can change.
+**Methods:** versions, approval, last day, PDF, read and understood, who has not. On the laboratory page and beside the test for the person who does it.
+**For an inspector:** a paper for up to a year, to print or save. It says that it is no certificate.
+
+**Database, only added:** `lab_fixes`, `lab_fix_lines`, `lab_methods`, `lab_method_versions`, `lab_method_reads`. **API:** nothing changed. **Switch:** `lab-quality`. **Demo:** `demo:centre <phone> <name> --lab-quality=<phone of the quality lead>`
+
+**Limits:** no comparison with other laboratories (outside quality tests), no charts with control rules for machines, no check of what a person can do (competence), no plan for inspections. The name and the tests of a method change at once, only its text waits for approval. Not in the care app. The backup check does not count the PDFs.
+
+**Not proven:** no laboratory has worked with it, and no inspector has seen the paper.
+
+## The law and the rules, for part 5
+Read on 27 December 2026. A quality lead has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| Only SANAS accredits in South Africa | [Act 19 of 2006](https://www.gov.za/sites/default/files/gcis_document/201409/a19-060.pdf) | We claim nothing, and the paper says so |
+| Accreditation of a medical laboratory is a free choice here | [University of Johannesburg, a study](https://ujcontent.uj.ac.za/esploro/outputs/journalArticle/An-overview-of-medical-diagnostic-laboratories/9911452907691) | **To ask: do medical aids want it all the same?** |
+| ISO 15189 is the standard for medical laboratories | It has to be bought | Used only for the subjects: time, corrections, documents. **No sentence copied. Not compared line by line** |
+| Work in a laboratory belongs to registered people | [Regulations on medical technology](https://www.gov.za/sites/default/files/gcis_document/201409/275010.pdf) | Roles, and a second person for each result since sprint 11. **We do not check the register** |
+| Rules under the National Health Act only for laboratories | We searched and found none that we can name | **Open, for a lawyer or quality lead** |
+
+## Leaders, part 5
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| NHLS, South Africa | A [screen with a target per test](https://pmc.ncbi.nlm.nih.gov/articles/PMC7203318), the share in time, and the time of 75 of 100. More than [100 laboratories accredited](https://aslm.org/the-south-african-national-health-laboratory-service-celebrates-over-100-accredited-laboratories/) | **Far ahead in real use.** Same idea of numbers. We found no repair with a second person on the same screen |
+| [MediaLab](https://medialabinc.net/document_control_laboratory.aspx), USA | Methods, signatures, reminders, inspection lists, competence, [mistakes linked to methods](https://medialabinc.net/iqe-for-laboratories) | **Ahead: competence and inspection lists.** It stands beside the laboratory program. Ours is the same program |
+| [Qualtrax](https://slashdot.org/software/comparison/MediaLab-Document-Control-vs-Qualtrax/), USA | Documents, audits, corrective actions, training | **Ahead: audits, comparing versions** |
+| [LabLynx](https://sourceforge.net/software/product/LabLynx), USA | Laboratory program with a quality module and time numbers | Closest to us. **Ahead: years of real use** |
+
+**Our score, own judgement, minimum 9:** late now and with whom 9, repair with proof and a second person 9, reading of methods 9, paper for an inspector 9, look 9. **Below our minimum:** used by a real laboratory **0**, looked at by an inspector **0**, competence of staff **0**, outside quality tests **0**.
+
+## What we need from others, for part 5
+**A quality lead of a laboratory, two hours:** are these the right numbers, and what does an inspector ask that is not on the paper? **A laboratory of the pilot:** its own times and methods. **The owner:** who buys ISO 15189, if we want to compare line by line?
+
+## Looking back at sprint 15
+**Finished when:** clean claims pass the test of the switch. **Reached with our own test switch:** 20 claims went out, and each got an answer. **Not reached with a real switch:** we have no test access yet.
+
+| Part | Works in tests | Waits for |
+|---|---|---|
+| 1 Likely cost, own part | Yes | Payment contract, three medical aids |
+| 2 Paramedic | Yes, opening without a yes stays closed | A paramedic, a health lawyer |
+| 3 Answers of medical aids | Yes, with our own switch | Test access, a claims person |
+| 4 Exchange | Yes, 69 answers with the right shape | A partner, a lawyer, a security test |
+| 5 Laboratory quality | Yes | A laboratory |
+
+**Learned:** the pictures found mistakes that the tests did not see, in parts 3, 4 and 5. We keep looking at each one.
