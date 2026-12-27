@@ -9,6 +9,8 @@ Schedule::command('online:remind')->everyFiveMinutes()->withoutOverlapping()->on
 Schedule::command('notes:clean')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 // A result that cannot wait and that nobody has confirmed.
 Schedule::command('results:watch')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// What has to be done for a patient today.
+Schedule::command('follow:morning')->dailyAt('07:10')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();
 Schedule::command('payments:watch')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('money:changes')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('invoices:make')->dailyAt('06:00')->timezone('Africa/Johannesburg')->withoutOverlapping()->onOneServer();

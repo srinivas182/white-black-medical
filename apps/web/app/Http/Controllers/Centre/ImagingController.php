@@ -15,6 +15,7 @@ use App\Imaging\ImageRules;
 use App\Imaging\ImageSetup;
 use App\Patients\Patient;
 use App\Updates\Updates;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Download;
@@ -46,7 +47,8 @@ final class ImagingController extends CentreController
         return Inertia::render('centre/ImagingPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'doubts' => $request->session()->get('doubts', [])]);
     }
 
-    public function order(Request $request, ImageBook $book): RedirectResponse
+    /** From the page of pictures, or from the note without leaving it. */
+    public function order(Request $request, ImageBook $book): RedirectResponse|JsonResponse
     {
         $this->here($request);
         $me = $this->me($request);
@@ -57,6 +59,10 @@ final class ImagingController extends CentreController
         ], ['exam.*' => 'Choose what has to be pictured.', 'side.*' => 'Choose left, right or both.', 'reason.*' => 'Write why, and what you want to know.']);
         $patient = $this->who($request);
         $made = $book->order($patient, ['exam' => $said['exam'], 'side' => $said['side'] ?? '', 'reason' => str($said['reason'])->squish()->toString(), 'urgent' => $request->boolean('urgent'), 'from' => str($said['from'] ?? '')->squish()->toString(), 'fromNumber' => str($said['fromNumber'] ?? '')->squish()->toString(), 'sure' => $request->boolean('sure'), 'key' => $said['key']], $this->centre($request), $me);
+
+        if ($request->expectsJson()) {
+            return response()->json($made instanceof ImageOrder ? ['order' => ['number' => $made->number]] : ['doubts' => $made], $made instanceof ImageOrder ? 201 : 200);
+        }
 
         return $made instanceof ImageOrder
             ? to_route('centre.imaging.patient', $patient->id)->with('message', $this->done("Order {$made->number} is written down", 'Now it needs a time at the machine.'))

@@ -36,6 +36,8 @@
     "safety_notice": { "group": "work-now", "open": "/safety", "also": true },
     "round_now": { "group": "work-now", "open": "/", "also": true },
     "care_now": { "group": "work-now", "open": "/", "also": true },
+    "result_now": { "group": "work-now", "open": "/follow", "also": true },
+    "follow_today": { "group": "work", "open": "/follow" },
     "task_given": { "group": "work", "open": "/" },
     "call_waits": { "group": "work-now", "open": "/", "also": true },
     "cover_asked": { "group": "work", "open": "/" },

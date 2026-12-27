@@ -605,3 +605,25 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 587 | A parent reads the result of a child of 12 or more | Not shown, as everywhere | Built, tested. **A lawyer has to confirm the age** |
 | 588 | One tap sent twice becomes two questions | Each question has a key | Built, tested |
 | 589 | A patient sends hundreds of questions | 3 without an answer, 40 lines for one result, and a limit per minute | Built, tested |
+
+## Orders from the note, results in the story and follow-up (sprint 14, part 2)
+| No. | What can go wrong | What we do | State |
+|---|---|---|---|
+| 590 | An urgent result goes to everybody, and everybody thinks that somebody else does it | It stands with one person by name. After 15 minutes without a yes, with the next one | Built, tested. **The 15 minutes are our own choice. A doctor has to confirm them** |
+| 591 | The person who ordered it is away | The stand-in of the day off, then the list of the centre, then the doctors from A to Z | Built, tested |
+| 592 | Nobody answers at all | It goes round, at most 8 times, and stays in red on the page and in the laboratory, which has to call | Built, tested. **After 8 it is only the call of the laboratory** |
+| 593 | The one who has it now has no signal or the phone is off | The next one gets it after 15 minutes. The laboratory calls as before | Built, tested. **No real phone has received one** |
+| 594 | The name of an HIV test stands in the story, on a list or in a note | "A test with rules of its own" everywhere outside the page of the result | Built, tested |
+| 595 | A role that may not see results reads them in the story | The story asks the same right as the page of the result | Built, tested |
+| 596 | A doctor taps "I have read it" on a result that was corrected a moment ago | The tap carries the version. An old one is refused | Built, tested |
+| 597 | The note is lost while tests are ordered | The order is sent quietly, the text stays, and is kept as a draft | Built, tested |
+| 598 | One tap sent twice orders twice | Each order and each follow-up has a key | Built, tested |
+| 599 | The note says "ordered", but the order failed | The line is written only after the server has said yes | Built, tested |
+| 600 | The note is thrown away, the order stays | The order counts at once and stands under Tests with who ordered it. The screen says "Order" | **Known. A doctor has to say if this is right** |
+| 601 | A follow-up belongs to somebody who has left | Every doctor sees it. A handover gives all of them to a colleague | Built, tested |
+| 602 | A follow-up is late and nobody looks | After 3 days every doctor sees it. In the morning one message for what is due that day | Built, tested. **Late ones send no second message** |
+| 603 | Somebody moves a follow-up again and again | Each move needs a reason and stays in the history. Nobody can change a line | Built, tested |
+| 604 | "Test again" stays open although it was done | Ordering the same test ends it by itself | Built, tested |
+| 605 | An outside laboratory never sends the paper | A follow-up "Has the result come?" after 3 days | Built, tested. **Results of outside laboratories do not come in by themselves** |
+| 606 | The message in the morning tells something about a patient | It says only that something is due | Built, tested |
+| 607 | One card on the page of a patient breaks the whole page | Happened: with imaging switched on, the file of a patient stayed white, since sprint 13. Repaired, with a picture for unknown cards and a browser test | **Repaired** |

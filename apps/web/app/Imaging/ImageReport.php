@@ -187,7 +187,7 @@ final readonly class ImageReport
     }
 
     /** @return list<array<string, mixed>> */
-    private function exams(bool $only = false): array
+    public function exams(bool $only = false): array
     {
         return array_values(ImageExam::query()->when($only, fn (Builder $q) => $q->where('active', true))->orderBy('name')->get()->map(fn (ImageExam $e): array => ['id' => $e->id, 'name' => $e->name, 'kind' => $e->kind, 'minutes' => $e->minutes, 'prepare' => $e->prepare, 'sided' => $e->sided, 'womb' => $e->womb, 'asks' => $e->asks, 'level' => $e->level, 'levelFrom' => $e->level_from, 'active' => $e->active])->all());
     }

@@ -17,6 +17,7 @@ use App\Lab\Signatures;
 use App\Plain\PlainDesk;
 use App\Plain\PlainReport;
 use App\Updates\Updates;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -107,13 +108,13 @@ final class BenchController extends CentreController
         return Inertia::render('centre/TestsResult', [...$this->frame($request), 'page' => $page, 'plain' => $plain]);
     }
 
-    public function seen(Request $request, LabBench $bench): RedirectResponse
+    public function seen(Request $request, LabBench $bench): RedirectResponse|JsonResponse
     {
         $this->reader($request);
         $said = $request->validate(['seen' => ['required', 'integer'], 'words' => ['nullable', 'string', 'max:300']], ['words.*' => 'Use at most 300 letters.']);
         $bench->seen($this->one($request), $this->plain($said['words'] ?? ''), (int) $said['seen'], $this->me($request));
 
-        return back()->with('message', $this->done('Read', 'It is off your list.'));
+        return $request->expectsJson() ? response()->json(['seen' => true]) : back()->with('message', $this->done('Read', 'It is off your list.'));
     }
 
     public function show(Request $request, LabBench $bench): RedirectResponse

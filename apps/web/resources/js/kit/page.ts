@@ -22,6 +22,7 @@ export interface CentreFrame {
     /** Work of dentist, optometrist and therapist that waits for this person. Null: not here. */ special: { counsel: number | null; births: number | null; rounds: number | null; teeth: number | null; eyes: number | null; therapy: number | null };
     /** People at the machines who wait for a doctor, and urgent ones without a time. Null: not here. */ imaging: number | null;
     /** Work in the own laboratory. Null: not here. */ bench: number | null;
+    /** Things to do for patients today, and results that cannot wait. Null: not here. */ follow: number | null;
     /** Tasks, lessons and infections that wait for this person. Null: not here. */ quality: number | null;
     /** Somebody practises. Everything here is made up. */ practising: boolean;
     /** Days off that wait for an answer. Null: not here. */ leaveAsks: number | null; /** People who wait for a call back. Null: not here. */ callsWait: number | null;

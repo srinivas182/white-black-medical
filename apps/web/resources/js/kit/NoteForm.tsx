@@ -6,6 +6,7 @@ import { useForm } from '@inertiajs/react';
 import { Check, HeartPulse, Lock, Signature } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NoteHelper } from './NoteHelp';
+import { OrderHere } from './OrderHere';
 import { chip } from './passport';
 import { Button, Card, Field } from './ui';
 
@@ -53,7 +54,7 @@ export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; 
         <Card area="day" title={old ? 'Correct a signed note' : 'Note'} note={old ? 'The old version stays and can be read.' : 'Fill in only what you need. Nobody else sees it before you sign.'}>
             {!old && page.help && <NoteHelper base={base} offer={page.help} template={template} onTake={(taken, id) => { const body = putInto(form.data.body, taken); form.setData((d) => ({ ...d, body: body as Record<string, string>, help: id })); draft.keep(body); }} />}
             {!old && !!page.templates?.length && <div role="group" aria-label="Kind of visit" className="my-4 flex flex-wrap gap-2">{page.templates.map((t) => <button key={t.key} type="button" aria-pressed={template === t.key} onClick={() => setTemplate(template === t.key ? '' : t.key)} className={chip(template === t.key)}>{t.title}</button>)}</div>}
-            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void sign(); }}>
+            <form id="the-note" noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void sign(); }}>
                 {noteParts.map((p) => (
                     <div key={p.key} className={p.key === 'advice' ? 'rounded-3xl bg-k-tint p-3.5' : ''}>
                         <Field label={p.title} htmlFor={`note-${p.key}`} error={errors[`body.${p.key}`]}><textarea id={`note-${p.key}`} rows={p.key === 'reason' ? 1 : 2} maxLength={longestPart} value={form.data.body[p.key] ?? ''} placeholder={p.hint} className="field-sizing-content" onChange={(e) => type(p.key, e.target.value)} /></Field>
@@ -61,6 +62,10 @@ export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; 
                         {p.key === 'found' && today && !form.data.body.found?.includes(today) && <Button quiet icon={HeartPulse} className="mt-2 !min-h-11 !px-3.5 !text-base" onClick={() => type('found', [form.data.body.found, today].filter(Boolean).join('\n'))}>Add the values of today</Button>}
                     </div>
                 ))}
+            </form>
+            {/* Forms cannot stand inside each other. The rest belongs to the note by its name. */}
+            {!old && page.orders && <div className="mt-4"><OrderHere patient={page.patient.id} o={page.orders} reason={form.data.closed ? '' : (form.data.body.reason ?? '')} plan={form.data.body.plan ?? ''} onPlan={(text) => type('plan', text)} today={page.today} /></div>}
+            <div className="mt-4 grid gap-4">
                 {!old && (
                     <details className="rounded-2xl border-[1.5px] border-line px-3.5 open:pb-3.5"><summary className="flex min-h-12 cursor-pointer items-center gap-2 font-semibold"><Lock size={18} aria-hidden />Who can read it, and which day</summary>
                         <div className="grid gap-3">
@@ -81,9 +86,9 @@ export function NoteForm({ page, old, onBack }: { page: StoryPage; old?: Entry; 
                 )}
                 {old && <Field label="What was wrong?" htmlFor="note-why" error={errors.why}><input id="note-why" autoComplete="off" maxLength={300} value={form.data.why} onChange={(e) => { form.setData('why', e.target.value); form.clearErrors(); }} /></Field>}
                 {errors.body && <p role="alert" className="font-semibold text-bad">{errors.body}</p>}
-                <div className="flex flex-wrap items-center gap-2.5"><Button type="submit" icon={old ? Check : Signature} className="min-h-14 flex-1 max-sm:w-full" disabled={busy || form.processing}>{old ? 'Sign the new version' : 'Sign the note'}</Button><Button quiet className="min-h-14 max-sm:w-full" onClick={onBack}>{old ? 'Back' : 'Close'}</Button></div>
+                <div className="flex flex-wrap items-center gap-2.5"><Button type="submit" form="the-note" icon={old ? Check : Signature} className="min-h-14 flex-1 max-sm:w-full" disabled={busy || form.processing}>{old ? 'Sign the new version' : 'Sign the note'}</Button><Button quiet className="min-h-14 max-sm:w-full" onClick={onBack}>{old ? 'Back' : 'Close'}</Button></div>
                 {!old && <p aria-live="polite" className="text-mute empty:hidden">{draft.state}</p>}
-            </form>
+            </div>
         </Card>
     );
 }

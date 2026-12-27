@@ -18,6 +18,7 @@ use App\Desk\DeskRules;
 use App\Finance\FinanceRules;
 use App\Finance\Shares;
 use App\FirstWeeks\TrainingRules;
+use App\FollowUps\FollowRules;
 use App\HomeCare\HomeCare;
 use App\Identity\AppToken;
 use App\Identity\CodeSender;
@@ -108,6 +109,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));

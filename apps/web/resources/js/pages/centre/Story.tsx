@@ -1,9 +1,13 @@
 import { farNow, type StoryPage } from '@bwm/domain/note';
+import { resultSays, type StoryOrders } from '@bwm/domain/follow';
+import { imageArea, imageSays, type ImageState } from '@bwm/domain/imaging';
+import { sampleArea, sampleSays, type SampleState } from '@bwm/domain/lab';
 import type { Entry } from '@bwm/domain/passport';
 import { router, useForm } from '@inertiajs/react';
-import { BadgeCheck, BookHeart, CalendarDays, Eye, EyeOff, FlaskConical, HeartPulse, Hourglass, Info, MessagesSquare, NotebookPen, Pencil, ScrollText, ShieldAlert, Signature, Siren, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
+import { BadgeCheck, BookHeart, CalendarDays, CircleAlert, Eye, EyeOff, FlaskConical, HeartPulse, Hourglass, Info, MessagesSquare, NotebookPen, Pencil, ScrollText, ShieldAlert, Signature, Siren, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
+import { FollowItem } from '@/kit/follow';
 import { HealthLines } from '@/kit/Health';
 import { day } from '@/kit/money';
 import { NoteForm } from '@/kit/NoteForm';
@@ -57,9 +61,31 @@ function UnderNote({ e, base, onCorrect }: { e: Entry; base: string; onCorrect: 
     );
 }
 
+/** A result in the story: what is with it now, and the way to it. */
+function UnderResult({ e }: { e: Entry }) {
+    const s = resultSays(e.result!);
+    return <p className="mt-2 flex flex-wrap items-center gap-2"><Pill area={s.area} icon={s.area === 'support' ? CircleAlert : undefined}>{s.words}</Pill><Button quiet={!e.result!.call} className="!min-h-11 !px-3.5 !text-base" aria-label={`Read ${e.title} of ${when(e.at)}`} onClick={() => router.visit(`/centre/tests/results/${e.id}`)}>Read</Button></p>;
+}
+
+/** What is new, what waits, and what has to be done later. */
+function Waiting({ o, results, today, patient }: { o: StoryOrders; results: Entry[]; today: string; patient: string }) {
+    const fresh = results.filter((e) => e.result && (e.result.call || !e.result.seen));
+    return (
+        <>
+            <Card area="support" title="Results" note={o.tests ? 'New ones and what waits. All of them stand in the story' : 'Your role does not see results'}>
+                {fresh.length > 0 && <ul className="mb-3 grid gap-2.5">{fresh.map((e) => <li key={e.id} className={`rounded-2xl border-[1.5px] p-3 ${e.result!.call ? 'border-bad bg-[#fff5f6]' : 'border-line'}`}><b className="font-head text-lg break-words">{e.title}</b>{e.text && <p className="break-words">{e.text}</p>}<UnderResult e={e} /></li>)}</ul>}
+                {o.waiting.length > 0 && <ul className="grid gap-2">{o.waiting.map((w) => <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0"><span className="min-w-0 break-words"><b>{w.what}</b>{w.urgent && ', urgent'}<span className="block text-mute">Ordered {day(w.at)}</span></span>{w.kind === 'test' ? <Pill area={sampleArea({ state: w.state as SampleState, late: false })}>{sampleSays({ state: w.state as SampleState, late: false })}</Pill> : <Pill area={imageArea({ state: w.state as ImageState, late: false })}>{imageSays({ state: w.state as ImageState, late: false })}</Pill>}</li>)}</ul>}
+                {!fresh.length && !o.waiting.length && <p>Nothing new, and nothing waits.</p>}
+                {o.tests && <Button quiet className="mt-3 w-full" onClick={() => router.visit(`/centre/tests/patients/${patient}`)}>All tests</Button>}
+            </Card>
+            {o.follow.length > 0 && <Card area="day" title="Do not forget" note="Open for this patient"><ul className="grid gap-2.5">{o.follow.map((r) => <FollowItem key={r.id} r={r} people={o.people} today={today} name={false} />)}</ul></Card>}
+        </>
+    );
+}
+
 /** Everything about the care of one patient, and the note next to it. */
-export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, ...frame }: CentreFrame & StoryPage) {
-    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second };
+export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, ...frame }: CentreFrame & StoryPage) {
+    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders };
     const base = `/centre/patients/${patient.id}`;
     const [form, setForm] = useState<'none' | 'new' | Entry>(draft || help?.mine || new URLSearchParams(window.location.search).has('listen') || visit?.state === 'inside' ? 'new' : 'none');
     const far = farNow(entries, levels.on);
@@ -90,12 +116,12 @@ export default function Story({ patient, today, visit, next, told, urgent, level
                 <div className={`grid min-w-0 gap-4 ${form === 'none' ? 'lg:col-span-2 lg:grid-cols-2' : ''}`}>
                     {told && <Card area="store" title="Written by the patient" note="Before the visit. Ask again before you rely on it."><HealthLines health={told} /></Card>}
                     {shared?.shows.includes('basics') && <Card area="money" title="Medicines" note="Shared by the patient, not checked">{now.length === 0 ? <p>Nothing written down.</p> : <ul className="grid gap-2.5">{now.map((m) => <li key={m.id} className="rounded-2xl border-[1.5px] border-line p-3"><b className="font-head text-lg break-words">{m.name}</b><span className="block break-words">{[m.how, m.from && `from ${m.from}`].filter(Boolean).join(', ')}</span></li>)}</ul>}</Card>}
-                    <Card area="support" title="Results" note="What waits and what is urgent"><p className="flex items-start gap-3"><FlaskConical aria-hidden className="mt-0.5 shrink-0 text-k" /><span>Laboratory results do not come in here yet. Look for them where you look today.</span></p>{frame.lab != null && <Button quiet className="mt-3 w-full" onClick={() => router.visit(`/centre/tests/patients/${patient.id}`)}>Where are the samples?</Button>}</Card>
+                    {orders ? <Waiting o={orders} results={entries.filter((e) => e.kind === 'test')} today={today} patient={patient.id} /> : <Card area="support" title="Results" note="What waits and what is urgent"><p className="flex items-start gap-3"><FlaskConical aria-hidden className="mt-0.5 shrink-0 text-k" /><span>Laboratory results do not come in here yet. Look for them where you look today.</span></p>{frame.lab != null && <Button quiet className="mt-3 w-full" onClick={() => router.visit(`/centre/tests/patients/${patient.id}`)}>Where are the samples?</Button>}</Card>}
                     <Card area="centres" title="From other doctors" note={shared ? 'Marked with the name of the other centre. This may not be all.' : 'Only when the patient shares it'}><Button quiet icon={BookHeart} className="w-full" onClick={() => router.visit(`${base}/passport`)}>{shared ? 'Open the health passport' : 'Ask for the health passport'}</Button></Card>
                 </div>
             </div>
             <Trends entries={entries} from={shared?.shows.includes('vitals') ? 'from all centres' : 'measured here'} note="Judge each value yourself." />
-            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => e.kind === 'advice' && frame.talks !== null ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the question of ${when(e.at)}`} onClick={() => router.visit(`/centre/talks/${e.id}`)}>Open the question</Button> : e.kind === 'script' && e.centre === frame.centre.name ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the prescription of ${when(e.at)}`} onClick={() => router.visit(`/centre/scripts/${e.id}`)}>Open the prescription</Button> : <UnderNote e={e} base={base} onCorrect={write} />} />
+            <Lines title="The story" entries={entries} find paperAt={`${base}/passport/papers`} more={more ? 'The newest 200 lines are shown.' : null} actions={(e) => e.kind === 'advice' && frame.talks !== null ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the question of ${when(e.at)}`} onClick={() => router.visit(`/centre/talks/${e.id}`)}>Open the question</Button> : e.kind === 'script' && e.centre === frame.centre.name ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the prescription of ${when(e.at)}`} onClick={() => router.visit(`/centre/scripts/${e.id}`)}>Open the prescription</Button> : e.kind === 'test' && e.result ? <UnderResult e={e} /> : e.kind === 'picture' ? <Button quiet className="mt-2 !min-h-11 !px-3.5 !text-base" aria-label={`Open the picture of ${when(e.at)}`} onClick={() => router.visit(`/centre/imaging/${e.id}`)}>Open the picture</Button> : <UnderNote e={e} base={base} onCorrect={write} />} />
             <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#e8ecff] p-4"><Info aria-hidden className="mt-0.5 shrink-0" /><span>Everybody who opens this page is written down. The desk does not see notes.</span></p>
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit(base)}>File of the patient</Button>
         </CentreShell>

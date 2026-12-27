@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Lab;
 
+use App\Access\Ability;
 use App\Activity\Activity;
 use App\Activity\ActivityLog;
 use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\FollowUps\FollowDesk;
+use App\FollowUps\FollowRules;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Scripts\ScriptCode;
@@ -17,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Ramsey\Uuid\Uuid;
 
 /**
  * Orders of tests and the way of each tube. A tube has no code, and so no label, before somebody asked the patient
@@ -26,7 +30,7 @@ final readonly class LabBook
 {
     public const string UPDATE = 'laboratory';
 
-    public function __construct(private LabRules $rules, private LabCode $codes, private LabBench $bench, private ActivityLog $log) {}
+    public function __construct(private LabRules $rules, private LabCode $codes, private LabBench $bench, private ActivityLog $log, private FollowDesk $follow, private FollowRules $followRules) {}
 
     /**
      * @param  array{tests: list<string>, reason: string, urgent: bool, in_app: bool, by: string, who: string, sure: bool, key: string, talked?: bool}  $said
@@ -78,8 +82,30 @@ final readonly class LabBook
 
             $this->log->centre($me, 'lab.wrote', ['person' => $patient->name()], patientId: $patient->id);
 
+            if ($this->follow->on($centre)) {
+                $this->follow->ordered($patient, array_values($tests->modelKeys()), $order->number, $me);
+                $this->paper($patient, $tests, $order, $centre, $me);
+            }
+
             return $order;
         });
+    }
+
+    /**
+     * Another laboratory sends its result by paper or e-mail, and our program does not see it. So somebody has to look for it.
+     *
+     * @param  Collection<int, LabTest>  $tests
+     */
+    private function paper(Patient $patient, Collection $tests, LabOrder $order, Centre $centre, StaffMember $me): void
+    {
+        $outside = $tests->filter(fn (LabTest $t): bool => ! $t->lab->own);
+
+        if ($outside->isEmpty() || ! $me->may(Ability::FollowUp)) {
+            return;
+        }
+
+        $what = $outside->contains('careful', true) ? 'a test with rules of its own' : $outside->pluck('name')->join(', ');
+        $this->follow->give($patient, "Has the result come? Order {$order->number}, {$what}", $me->id, Country::of($centre->country)->today()->addDays($this->followRules->outsideDays)->toDateString(), Uuid::uuid5($order->id, 'paper')->toString(), $centre, $me, ['source' => 'order']);
     }
 
     /**

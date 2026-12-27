@@ -15,6 +15,8 @@ use App\Diary\DaysAway;
 use App\Diary\Diary;
 use App\Diary\Visit;
 use App\Diary\VisitState;
+use App\FollowUps\FollowDesk;
+use App\FollowUps\FollowUp;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -32,7 +34,7 @@ use Illuminate\Validation\ValidationException;
 /** The work of somebody who is away or leaves, line by line, and who takes it over. */
 final readonly class HandOver
 {
-    public function __construct(private Diary $diary, private RoleBook $roles, private RoundBook $rounds, private PhoneBook $phones, private Messenger $messenger, private Looks $looks, private ActivityLog $log, private Updates $updates) {}
+    public function __construct(private Diary $diary, private RoleBook $roles, private RoundBook $rounds, private PhoneBook $phones, private Messenger $messenger, private Looks $looks, private ActivityLog $log, private Updates $updates, private FollowDesk $follow) {}
 
     /**
      * What stands in this time and still has nobody else. That a private talk waits is told, never with whom.
@@ -47,6 +49,7 @@ final readonly class HandOver
             ->where('starts_at', '>=', Carbon::parse($from, $country->timezone)->max(now()))->where('starts_at', '<', Carbon::parse($last, $country->timezone)->addDay())->orderBy('starts_at')->limit(200)->get();
         $rounds = Round::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real')])->where(['staff_member_id' => $of->id, 'state' => 'plan'])->whereBetween('day', [$from, $last])->orderBy('day')->limit(200)->get();
         $calls = PhoneCall::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real')])->where(['owner_id' => $of->id, 'state' => 'open'])->where('about', '<>', 'cover')->where('next_on', '<=', $last)->orderBy('next_on')->limit(200)->get();
+        $todo = FollowUp::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real')])->where('for_id', $of->id)->whereNull('done_at')->where('due_on', '<=', $last)->orderBy('due_on')->limit(200)->get();
 
         return [
             ...array_values($visits->map(function (Visit $v) use ($country, $names): array {
@@ -57,6 +60,7 @@ final readonly class HandOver
             ...array_values($rounds->map(fn (Round $r): array => ['id' => $r->id, 'kind' => 'round', 'day' => $r->day, 'time' => '', 'patient' => $names ? $r->patient->name() : null, 'words' => ''])->all()),
             ...array_values($this->talks($of, $last)->map(fn (CounselRoom $t): array => ['id' => $t->id, 'kind' => 'talk', 'day' => (string) $t->contact_on, 'time' => '', 'patient' => null, 'words' => 'A contact that was promised. The notes stay locked'])->all()),
             ...array_values($calls->map(fn (PhoneCall $c): array => ['id' => $c->id, 'kind' => 'call', 'day' => (string) $c->next_on, 'time' => '', 'patient' => $names ? ($c->name ?? $c->patient?->name()) : null, 'words' => ''])->all()),
+            ...array_values($todo->map(fn (FollowUp $f): array => ['id' => $f->id, 'kind' => 'follow', 'day' => $f->due_on, 'time' => '', 'patient' => $names ? $f->patient->name() : null, 'words' => $me->may(Ability::FollowUp) ? $f->title : ''])->all()),
         ];
     }
 
@@ -73,7 +77,7 @@ final readonly class HandOver
             'id' => $m->id, 'name' => $m->name, 'roles' => implode(', ', array_map($this->roles->title(...), $m->roles)),
             'can' => array_values(array_filter([
                 in_array($m->id, $diary, true) && $this->sameCare($of, $m) ? 'visit' : null, $m->may(Ability::GoRound) ? 'round' : null,
-                $m->may(Ability::Counsel) ? 'talk' : null, $m->may(Ability::SeeCalls) ? 'call' : null,
+                $m->may(Ability::Counsel) ? 'talk' : null, $m->may(Ability::SeeCalls) ? 'call' : null, $m->may(Ability::FollowUp) ? 'follow' : null,
             ])),
         ])->filter(fn (array $m): bool => $m['can'] !== [])->all());
     }
@@ -101,6 +105,7 @@ final readonly class HandOver
                 DB::transaction(fn () => match ($line['kind']) {
                     'visit' => $this->diary->handOver(Visit::query()->lockForUpdate()->findOrFail($line['id']), $colleague, $centre, $me),
                     'round' => $this->rounds->move(Round::query()->findOrFail($line['id']), $to, $line['day'], $country, $me),
+                    'follow' => $this->follow->hand($line['id'], $to, $centre, $me, false),
                     'call' => $this->phones->give(PhoneCall::query()->findOrFail($line['id']), $colleague, $me),
                     default => $this->talk(CounselRoom::query()->findOrFail($line['id']), $of, $colleague, $centre, $me),
                 });

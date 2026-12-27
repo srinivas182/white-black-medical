@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
+import { ClipboardCheck, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -99,6 +99,7 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'team.invited': { icon: UserPlus, area: 'support', say: (d) => `invited ${d.person} as ${d.roles}` },
     'team.invited_again': { icon: MailOpen, area: 'support', say: (d) => `invited ${d.person} again` },
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
+    'team.left': { icon: UserX, area: 'store', say: () => 'left the team' },
     'team.stopped': { icon: UserX, area: 'store', say: (d) => `stopped the access of ${d.person}` },
     'team.returned': { icon: UserRoundCheck, area: 'money', say: (d) => `let ${d.person} back in` },
     'support.asked': { icon: Eye, area: 'day', say: (d) => `asked to look at: ${d.what}` },
@@ -123,6 +124,7 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'note.agreed': { icon: NotebookPen, area: 'money', say: (d) => `signed the note of ${d.writer} about ${d.person} too` },
     'note.sent_back': { icon: NotebookPen, area: 'store', say: (d) => `sent the note about ${d.person} back to ${d.writer}` },
     'note.read': { icon: NotebookPen, area: 'centres', say: (d) => `read the story of ${d.person}` },
+    'follow.made': { icon: ClipboardCheck, area: 'day', say: (d) => `wrote down something to do for ${d.person}` },
     'note.signed': { icon: NotebookPen, area: 'support', say: (d) => `signed a note about ${d.person}` },
     'note.corrected': { icon: NotebookPen, area: 'control', say: (d) => `corrected a note about ${d.person}` },
     'note.opened': { icon: NotebookPen, area: 'money', say: (d) => `opened a note for ${d.person}` },

@@ -1,3 +1,4 @@
+import type { EntryResult } from './follow';
 import type { NoteCheck } from './ai-note';
 import type { NotePart } from './note';
 import type { Values, VitalSet } from './vitals';
@@ -7,7 +8,7 @@ import { say, t } from './words';
 export const paperKinds = { result: 'Test result', letter: 'Letter', prescription: 'Prescription', card: 'Vaccination card', other: 'Something else' } as const;
 export type PaperKind = keyof typeof paperKinds;
 
-export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', script: 'Prescriptions', advice: 'Asked others', paper: 'Papers' } as const;
+export const entryKinds = { visit: 'Visits', vitals: 'Measured', treatment: 'Treatment', note: 'Notes', medicine: 'Medicines', script: 'Prescriptions', advice: 'Asked others', paper: 'Papers', test: 'Test results', picture: 'Pictures' } as const;
 export type EntryKind = keyof typeof entryKinds;
 
 /** One line of the story. `at` is a day, or a day with a time. */
@@ -17,7 +18,7 @@ export interface Entry {
     /** The parts of a note that this person may read. */ parts?: { key: NotePart | string; title: string; text: string }[];
     /** Only for the care team of the centre. */ note?: { mine: boolean; closed: boolean; /** Private, and not from this person. */ locked: boolean; /** The patient may read all of it. */ open: boolean; late: string | null; signed: string; older: { id: string; at: string; why: string | null; parts: { key: NotePart; title: string; text: string }[] }[]; check?: NoteCheck | null };
     /** A computer wrote the first draft of this note, and the writer checked it. */ helped?: boolean;
-    points?: VitalSet['points'];
+    points?: VitalSet['points']; /** Of a test in the own laboratory, for the care team. */ result?: EntryResult;
 }
 export interface OwnMedicine { id: string; name: string; how: string; since: string; from: string; ended: string | null }
 export interface OwnAllergy { id: string; name: string; what: string }

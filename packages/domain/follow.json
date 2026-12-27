@@ -1,0 +1,19 @@
+{
+  "about": "Things to do for one patient, with a person and a day. And who has a result that cannot wait. The numbers are our own choice.",
+  "handMinutes": 15,
+  "mostHands": 8,
+  "openDays": 1,
+  "outsideDays": 3,
+  "strayDays": 3,
+  "mostDays": 730,
+  "weeks": 8,
+  "oftenDays": 180,
+  "often": 6,
+  "handWords": {
+    "asked": "Asked for the test",
+    "cover": "Stands in for the person who asked",
+    "duty": "On the list for urgent results",
+    "next": "The next doctor",
+    "again": "Reminded again"
+  }
+}

@@ -86,7 +86,7 @@ export function Tell({ p }: { p: WorkPage }) {
     const send = (reached: boolean) => { form.transform((d) => ({ ...d, reached, read_back: reached && d.read_back })); form.post(`/centre/bench/${p.row.id}/told`, { preserveScroll: 'errors', onSuccess: (r) => { if (taken(r)) form.reset(); } }); };
     return (
         <section role="alert" className="mb-4 rounded-3xl border-2 border-bad bg-[#fff5f6] p-5">
-            <h2 className="flex items-center gap-2 text-2xl"><Phone aria-hidden />Call now</h2><p className="mt-1 text-lg">This cannot wait. Say who the patient is and the value, and let the other person say both back.</p>
+            <h2 className="flex items-center gap-2 text-2xl"><Phone aria-hidden />Call now</h2><p className="mt-1 text-lg">This cannot wait. Say who the patient is and the value, and let the other person say both back.{p.row.holder && <> <b>{p.row.holder}</b> has it now.</>}</p>
             <ul className="mt-3 flex flex-wrap gap-2.5">{p.doctors.slice(0, 4).map((d) => <li key={d.name + d.phone}><a href={`tel:${d.phone}`} onClick={() => form.setData('who', d.name)} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-line bg-white px-4 font-head font-bold"><Phone size={19} aria-hidden />{d.name}</a></li>)}</ul>
             <form noValidate className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); send(true); }}>
                 <Field label="Who did you speak to?" htmlFor="told-who" error={errors.who}><input id="told-who" maxLength={80} autoComplete="off" value={form.data.who} onChange={(e) => { form.setData('who', e.target.value); form.clearErrors('who'); }} /></Field>

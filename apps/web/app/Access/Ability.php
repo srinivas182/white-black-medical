@@ -64,6 +64,8 @@ enum Ability
     case SeeSamples;
     /** Lists of the machines that make pictures, with names and what is pictured. */
     case SeeImages;
+    /** Has things to do for patients, with a day. */
+    case FollowUp;
     /** Asks for an X-ray or a scan. */
     case OrderImages;
     /** Gives a time at a machine, and says that somebody is here. */
@@ -204,7 +206,7 @@ enum Ability
             self::SeeImages => ['centre-owner', 'practice-manager', 'receptionist', 'nurse', 'lab-or-imaging-manager', ...self::ASK_IMAGES, ...self::IMAGES],
             self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
-            self::ReadNotes, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::ReadNotes, self::FollowUp, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::SeeShelf => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],

@@ -1516,3 +1516,47 @@ test('patient app: a result in plain words, a question, and it is clear', async 
     await expect(page.getByText('You said that it is clear.')).toBeVisible();
     await shot(page, 'patient-result');
 });
+
+test('care app: tests from the note, an urgent result, and the follow-up list', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, patient] = [number(), number()];
+    const centre = `App follow ${owner.slice(4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--follow=${patient}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, owner);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Follow-up, 4 today');
+    await expect(page.getByText('1 result needs you now')).toBeVisible();
+    await shot(page, 'care-follow');
+    await press(page, /^Done.*did he start/);
+    await page.getByLabel(/^How did it go/).fill('He takes them');
+    await press(page, 'It is done');
+    await expect(page.getByText('did he start with the new tablets', { exact: false })).toHaveCount(0);
+
+    // The urgent one, straight from the list into the story.
+    await press(page, /^Read it now/);
+    await expect(page.getByText('Cannot wait', { exact: true })).toBeVisible();
+    await shot(page, 'care-urgent');
+    await page.getByLabel('What happens now? If you want').first().fill('He comes at once');
+    await press(page, /^I have read it/);
+    await expect(page.getByText('Cannot wait', { exact: true })).toHaveCount(0);
+
+    await press(page, 'Write a note');
+    await page.getByLabel('Why the person came').fill('Weak legs');
+    await press(page, 'Order tests');
+    await expect(page.getByLabel('Why?')).toHaveValue('Weak legs');
+    await page.getByRole('checkbox', { name: 'Blood count' }).click();
+    await shot(page, 'care-order');
+    await press(page, 'Order, and write it into the note');
+    await expect(page.getByLabel('What we do')).toHaveValue(/Tests ordered: Blood count/);
+    await press(page, 'Do not forget');
+    await page.getByLabel('What has to be done?').fill('Call tomorrow');
+    await page.getByRole('radio', { name: 'In a week' }).or(page.getByRole('button', { name: 'In a week' })).first().click();
+    await press(page, 'Put it on the list');
+    await expect(page.getByLabel('What we do')).toHaveValue(/Call tomorrow/);
+    await expect(page.getByLabel('Why the person came')).toHaveValue('Weak legs');
+});
