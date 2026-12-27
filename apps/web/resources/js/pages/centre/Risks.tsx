@@ -25,7 +25,7 @@ function RiskForm({ page: p, old, onDone }: { page: RisksPage; old?: RiskRow; on
                 : <Field label="What can go wrong?" unit="no names" htmlFor="k-title" error={e.title}><input id="k-title" autoComplete="off" maxLength={200} placeholder="For example: the power fails and the fridge gets warm" value={d.title} onChange={(ev) => set('title', ev.target.value)} /></Field>}
             <Chips label="How likely is it?" about="How likely" options={three(p.words.likely)} value={d.likely} onPick={(v) => set('likely', v)} error={e.likely} />
             <Chips label="How bad would it be?" about="How bad" options={three(p.words.bad)} value={d.bad} onPick={(v) => set('bad', v)} error={e.bad} />
-            {d.likely && d.bad && <p className="flex flex-wrap items-center gap-2" role="status">That is <Level size={Number(d.likely) * Number(d.bad)} />{old && <span className="text-mute">It was {old.size}</span>}</p>}
+            {d.likely && d.bad && <p className="flex flex-wrap items-center gap-2" aria-live="polite">That is <Level size={Number(d.likely) * Number(d.bad)} />{old && <span className="text-mute">It was {old.size}</span>}</p>}
             <Field label="What do we do about it?" htmlFor="k-plan" error={e.plan}><textarea id="k-plan" rows={2} maxLength={500} value={d.plan} onChange={(ev) => set('plan', ev.target.value)} /></Field>
             {old && <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="!size-6 !min-h-0 shrink-0" checked={d.over} onChange={(ev) => form.setData('over', ev.target.checked)} />This risk is over</label>}
             <div className="grid gap-4 sm:grid-cols-2">
