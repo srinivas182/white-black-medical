@@ -13,6 +13,8 @@ use App\Bills\BillReport;
 use App\Bills\BillSettings;
 use App\Bills\CashDesk;
 use App\Bills\Payment;
+use App\Claims\Claim;
+use App\Claims\ClaimDesk;
 use App\Country\Country;
 use App\Finance\MoneyCheck;
 use App\Http\Requests\BillRequest;
@@ -70,6 +72,8 @@ final class BillsController extends CentreController
 
         return Inertia::render('centre/Bill', [
             ...$this->frame($request), 'bill' => $report->full(Bill::query()->findOrFail($bill)),
+            // Null: no claim, or not for this person.
+            'claim' => $this->me($request)->may(Ability::WorkClaims) && app(ClaimDesk::class)->on($this->centre($request)) ? Claim::query()->where('bill_id', $bill)->value('id') : null,
             'payLink' => $request->session()->get('payLink'), 'mayGiveBack' => $this->me($request)->may(Ability::GiveMoneyBack),
             'mayReceive' => $this->me($request)->may(Ability::MakeBills), 'mayCorrect' => $this->me($request)->may(Ability::CorrectBills),
         ]);

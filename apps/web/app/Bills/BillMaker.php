@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Claims\ClaimDesk;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Patients\Patient;
@@ -26,7 +27,7 @@ use InvalidArgumentException;
 /** Makes bills and credit notes of the current centre. */
 final readonly class BillMaker
 {
-    public function __construct(private ActivityLog $log, private CentreContext $context) {}
+    public function __construct(private ActivityLog $log, private CentreContext $context, private ClaimDesk $claims) {}
 
     /** Makes the bill, or asks for a yes when the discount is above the limit. */
     public function make(BillDraft $draft, Centre $centre, StaffMember $by): Bill|DiscountRequest
@@ -95,6 +96,8 @@ final readonly class BillMaker
                     'bill_id' => $note->id, 'quantity' => -$l->quantity, 'discount_cents' => -$l->discount_cents, 'amount_cents' => -$l->amount_cents, 'vat_cents' => -$l->vat_cents,
                 ]);
             }
+
+            $this->claims->billGone($bill, $by);
 
             return $note;
         });
@@ -224,6 +227,7 @@ final readonly class BillMaker
 
             // The visit has to be of this patient. A second bill for the same visit does not replace the first.
             $draft->visit === null || Visit::query()->where(['id' => $draft->visit, 'patient_id' => $draft->patient])->whereNull('bill_id')->update(['bill_id' => $bill->id]);
+            $this->claims->fromBill($bill, $centre);
 
             return $bill;
         });

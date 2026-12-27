@@ -11,6 +11,8 @@ use App\Bills\BillSettings;
 use App\Births\BirthBook;
 use App\Births\BirthReport;
 use App\Calls\OnlineReport;
+use App\Claims\ClaimDesk;
+use App\Claims\ClaimReport;
 use App\Counsel\CounselBook;
 use App\Counsel\CounselReport;
 use App\Country\Country;
@@ -119,6 +121,8 @@ final readonly class CentreHome
             'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() : 0) : null,
             // Things to do for patients. Null: not here.
             'follow' => $me->may(Ability::FollowUp) && app(FollowDesk::class)->on($centre) ? app(FollowReport::class)->waiting($centre, $me) : null,
+            // Codes that wait for this person, and claims to finish. Null: not here.
+            'claims' => ($me->may(Ability::WorkClaims) || $me->may(Ability::ConfirmCodes) || $me->may(Ability::CheckBenefits)) && app(ClaimDesk::class)->on($centre) ? app(ClaimReport::class)->waiting($me) : null,
             // Work in the own laboratory. Null: not here.
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
             // Tasks, lessons, infections and reports that wait for this person. Null: not here.

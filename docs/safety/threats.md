@@ -627,3 +627,25 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 605 | An outside laboratory never sends the paper | A follow-up "Has the result come?" after 3 days | Built, tested. **Results of outside laboratories do not come in by themselves** |
 | 606 | The message in the morning tells something about a patient | It says only that something is due | Built, tested |
 | 607 | One card on the page of a patient breaks the whole page | Happened: with imaging switched on, the file of a patient stayed white, since sprint 13. Repaired, with a picture for unknown cards and a browser test | **Repaired** |
+
+## Claims for the medical aid (sprint 14, part 3)
+| No. | What can go wrong | What we do | State |
+|---|---|---|---|
+| 608 | The program chooses an illness | It offers what was typed or used before. Only the person who treated confirms, with name and time | Built, tested |
+| 609 | A clerk writes a code that pays more | A clerk can only ask. The program never says which code pays more. A change of codes stands in the history, with the old ones | Built, tested |
+| 610 | The medical aid learns an illness that the patient wanted to keep private | No claim without a yes of the patient. A no stops a finished claim at once | Built, tested. **What was sent before cannot be called back** |
+| 611 | More goes out than is needed | Only what the regulation lists. Never a note | Built, tested |
+| 612 | The clerk reads notes of patients | Only the person who wrote the note sees it beside the claim | Built, tested |
+| 613 | The desk sees codes of illnesses | The desk sees the medical aid of a patient, not the claims | Built, tested. **In a centre where the owner does the claims, the owner sees codes** |
+| 614 | We deliver a list of codes that is not ours | None in the program. Each centre loads its own and writes why it may. The demo has invented codes | Built, tested. **WHO has not answered us yet, because nobody has asked** |
+| 615 | A centre loads a list that it may not use | It has to say yes and write its source. We cannot check it | Known |
+| 616 | An old list says yes to a code that ended | The name, day and source of the list stand on the page | Built. **Nobody is told about a new list** |
+| 617 | "The medical aid said yes" is taken as a promise | It says each time that it is no promise, and that our share is a guess | Built |
+| 618 | The answer was about another membership | An answer counts only for the same scheme, member and dependant, and from 7 days before the visit | Built, tested |
+| 619 | A claim goes out twice | One claim for each bill. The same service on the same day, and money that came already, have to be looked at | Built, tested |
+| 620 | A claim is too late | The day stands on each claim, the soonest first, red in the last 30 days. We count 4 months from the day of the treatment, the careful reading | Built, tested. **A lawyer has to confirm how to count** |
+| 621 | Somebody changes a claim after it was finished | It is locked, with a copy of everything. Opening it again needs a reason | Built, tested |
+| 622 | The bill is cancelled, the claim goes on | It ends with the bill. When it was sent, the line says: tell the medical aid | Built, tested |
+| 623 | People think that "ready" means sent | Each page says that nothing has left the program | Built. **Not tried with real people** |
+| 624 | A huge or broken file stops the program | At most 12 MB and 60,000 codes, read line by line. 45,000 made-up codes: 0.3 seconds, a search 17 ms on our computer | Built, tested |
+| 625 | A child of 12 or more has an own say about private things | The page asks for one yes for the patient | **Not built. A lawyer has to say how** |

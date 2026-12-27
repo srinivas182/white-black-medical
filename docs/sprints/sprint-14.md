@@ -6,8 +6,8 @@ Started 27 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | Results in plain words: a doctor shows a result, with an own voice, and the patient can ask (role 51) | **Done on our side. No doctor and no patient has used it** |
 | 2 | Order tests from the note, result in the story, follow-up task (roles 20, 22) | **Done on our side. No doctor has used it** |
-| 3 | Prepare claims: benefit check, codes, check before sending (role 15) | Next |
-| 4 | Link to the claims switch, test side (role 1) | |
+| 3 | Prepare claims: benefit check, codes, check before sending (role 15) | **Done on our side. Nobody who works with claims has used it, and nothing is sent yet** |
+| 4 | Link to the claims switch, test side (role 1) | Next |
 | 5 | Radiologist: licensed viewer, compare, speak the report (role 34) | |
 
 **Finished when** an urgent result always reaches a named person. **From others:** test access to a claims switch, and a licensed viewer.
@@ -123,3 +123,59 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 **One doctor for one hour:** are 15 minutes right, who comes next, may an order stay when the note is thrown away? **Ampath, Lancet or Pathcare:** who gives test access for orders and results, and what does it cost? Two phones for a real message.
+
+---
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where do the codes come from | **The centre loads its own list** and writes why it may use it. We deliver none | Put the ICD-10 table into the program: needs a licence of WHO |
+| Codes of services | The centre types them once for each service, from its own book | Deliver a tariff book: each has an owner |
+| Who confirms the illness | **Only the person who treated.** When this person has left: another one who treats | The clerk |
+| Does the program suggest a code | No. It finds what is typed, and shows what was used before | From the note, with sprint 16 |
+| Does the patient agree | Asked once, with words to say, and can be changed at any time. Without a yes: no claim | Trust a paper from years ago |
+| Asking the medical aid | By phone or on their website now, written down in five taps. **By itself with the link to the switch, part 4** | Wait for the link |
+| What stops a claim | 17 things, each with who repairs it and the way there | One long error |
+| What is only odd | 11 things. A person ticks that it was looked at | Block everything |
+| How is it sent | **By hand:** print it or type it into the website of the medical aid, and write down the reference | Nothing until the link is there |
+| Until when | 4 months from the day of the treatment, the careful reading. 60 days when it was sent back | The end of the fourth month |
+| Older bills | Brought in with one tap, when they are not too late and the medical aid has paid nothing | By hand |
+| Switch | `claims` | |
+
+## Part 3 in short
+**Claims:** what waits for a code, what to repair, what is ready, what is soon too late. What is missing most, new and finished for 8 weeks, and whom to ask before they come.
+**One claim:** the doctor finds and confirms codes beside the own note. The clerk sees what is missing, asks the doctor, finishes, prints, sends by hand, opens it again when it comes back.
+**Medical aid of a patient:** the answer of the medical aid, the yes of the patient, the main member.
+**Settings:** practice numbers, codes of services, the own list of codes.
+
+**Database, only added:** `claim_setups`, `claim_services`, `code_lists`, `claim_people`, `benefit_checks` and `claim_lines` (nobody can change a line), `claims`. The list of codes lies packed on the storage for papers, about 0.2 MB for each centre. **Demo:** `demo:centre <phone> <name> --claims=<phone of a clerk>`, with invented codes.
+
+**Limits:** nothing is sent from the program. All codes count for all services of a bill. No medicines with their codes, no laboratory bills, no injuries at work or on the road, no plan for braces, no theatre. The doctor confirms on the website, not yet in the care app. The package "Medical aid claims" cannot be sold yet. No list of real codes was tried: the table of the Department of Health should fit, but our computer cannot reach it.
+
+**Not proven:** no doctor and no clerk has used it. No medical aid has seen a claim of ours.
+
+## The law and the rules, for part 3
+Read on 27 December 2026. A lawyer has to check our reading.
+
+| Rule | Where | What we did |
+|---|---|---|
+| What stands on an account: member, patient, scheme, member number, practice and registration numbers, codes, day, each service with its price | [Regulation 5 of the Medical Schemes Act](https://www.acts.co.za/medical-/r1262_5__accounts_by_suppliers_of_services.php) | All of it on the paper of the claim. Not yet: medicines, theatre, braces |
+| Until when, 30 days for the medical aid to say what is wrong, 60 days to repair | [Regulation 6](https://www.acts.co.za/medical-/r1262_6__manner_of_payment_of_benefits.php) | The days stand on the claim |
+| An injury needs a second code for its cause | [Government notice of 2019](https://www.gov.za/sites/default/files/gcis_document/201907/42561gen354.pdf) (for injuries at work) | Shown as "look at this" |
+| The patient agrees before the illness goes to a medical aid | [An article that finds the rule unclear and advises to ask](https://www.mondaq.com/Article/823744) | Asked, written down, can be taken back |
+| The South African list | [SAMA](https://samedical.org/cms_uploader/viewArticle/954): the Master Industry Table is the one that counts, and the Department of Health gives it on its website | The centre loads it itself. **We ask WHO before we deliver it** |
+
+## Leaders, part 3
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Healthbridge](https://healthbridge.co.za/?p=14808), South Africa | Asks the medical aid while booking, shows missing referrals and wrong codes before sending, sends at once | **Far ahead: real links** |
+| [GoodX](https://learning.goodx.co.za/mod/page/view.php?id=2103), South Africa | When a visit is booked, asks by itself if there is money left | **Far ahead for the same reason** |
+| [CGM MEDEDI](https://cgm.com/zaf_en/data/downloads/benefit-check-and-quotation.html), South Africa | Answer in seconds from Discovery, Medscheme and MHG | **Ahead** |
+| [athenahealth](https://www.athenahealth.com/resources/blog/9-proof-points-ai-in-healthcare), USA | Says that it has over 30,000 rules and that 99.3% of claims go through at the first try | **Far ahead: we have 28 checks** |
+
+**Our score, own judgement, minimum 9:** what is missing, who repairs it and the way there 9, the doctor confirms beside the own note 9, the yes of the patient 9, nobody misses the last day 9, look 9. **Below our minimum:** asking the medical aid by itself **0**, sending **0**, rules of each medical aid **0**, tried by a clerk **0**.
+
+## What we need from others, for part 3
+**A person who works with claims, for two hours:** are the 28 checks right, what is missing? **The owner or a lawyer:** write to WHO about ICD-10 in a program that is sold. **A lawyer:** the words for the patient, children from 12, how the 4 months count. **The pilot centre:** its three main medical aids, and its own list of codes.
