@@ -101,7 +101,7 @@ final readonly class UpdateReport
     /** @return Builder<Centre>|Builder<Vendor> */
     private function takers(string $key): Builder
     {
-        return $this->rules->forVendors($key) ? Vendor::query()->where('stage', 'active') : Centre::query()->where('status', 'active');
+        return $this->rules->forVendors($key) ? Vendor::query()->where('stage', 'active') : Centre::query()->where('status', 'active')->when($this->rules->all[$key]['package'] ?? null, fn (Builder $q, string $package) => $q->where('package', $package));
     }
 
     /** @return list<array{id: string, name: string, asked: bool}> */

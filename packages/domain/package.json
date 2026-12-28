@@ -47,6 +47,7 @@
     "./imaging": "./src/imaging.ts",
     "./plain": "./src/plain.ts",
     "./test-words": "./src/test-words.ts",
+    "./wards": "./src/wards.ts",
     "./hosting": "./src/hosting.ts",
     "./cell-setup": "./src/cell-setup.ts",
     "./inbox": "./src/inbox.ts",

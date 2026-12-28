@@ -8,7 +8,7 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: claims fr
 | 2 | Teach centres: training for orders and results, help articles, champions | **Done on our side. Nobody has learned with it yet, and no trainer has read the lessons** |
 | 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | **Done on our side. No centre sends real claims: there is no contract, no certificate and no open medical aid** |
 | 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | **Done on our side. No server is rented, and no real second cell exists** |
-| 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | |
+| 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | **Done on our side. No hospital has used it, and no clinical or nursing lead has read it** |
 
 **Finished when** 90% is paid at the first try. **From others:** a clinical lead and a nursing lead for the hospital. **Going live is a decision of the owner.** We build what a launch needs, with made-up data, and write down what waits.
 
@@ -259,3 +259,67 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **The owner:** a hosting offer with prices, and what a month may cost. **Finance, half an hour:** type in three bills and say what is missing. **Whoever sets up the servers:** start `cell:setup` once on a real one. **Two people with a safe:** for the keys. **Decide later:** when the central list of people is built. It has to stand before the second real cell.
+
+# Part 5: Hospital base
+
+**No hospital works with it.** The hospital wave opens in sprint 28, after a clinical lead and a nursing lead have signed. This part is the ground for sprints 20 to 26.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who writes down wards, beds and shifts? | **The hospital, in its own words and numbers.** We put in none | Kinds of wards and nurses for each bed from us: that would be a rule about safety |
+| How does a stay begin? | From a visit of somebody who is here, or was here since yesterday. Whoever treats asks and says why, whoever looks after beds gives one | A stay without a visit: planned ones come with admissions in sprint 20B |
+| What becomes of the visit? | It ends when the bed is given, and nobody waits in the queue any more. **A step of the visit that is still open never stops a bed**, the page only says so | First finish everything: then a sick person waits for paperwork |
+| Two people in one bed? | **The database itself refuses it**, and one person in two beds too | Only a check in the program: two people may tap in the same second |
+| After somebody leaves | The bed has to be cleaned. A person says when it is | Free at once |
+| Who says that somebody may go? | Whoever treats. When nobody has, the stay can still end, with words why | A list of rules from us: discharge belongs to the hospital, and to sprint 26 |
+| Names on the board | **Hidden. They come with a tap and hide again after 2 minutes.** The server does not send them before | Initials: in a small town that is a name |
+| What does a porter see? | A bed is taken, free, or has to be cleaned. No number, no name, no stay | |
+| Who reads why somebody lies here? | People who treat, and the case manager. Not whoever only gives beds | |
+| Shifts | The day on which it begins counts, also over midnight. **Joined with days off and visits that exist** | A second list of days off |
+| Too little rest between two shifts | The program says how many hours are left, and does not judge. What is allowed stands in law and contract | Stop it: some hospitals have agreements |
+| Days off that come after the plan | The person stands there as "Is away", and counts as missing | |
+| Beds of the invoice | Still written by HQ. The page says so | From the board: that changes what a hospital pays, so it needs a decision |
+| Switch | `wards`, **only for the package Hospital**. New: an update can belong to one package, and others never hear of it | |
+
+## Part 5 in short
+**Beds:** who waits, four numbers, each ward with its beds and who is on duty now, two charts. **Ask for a bed. Stay:** where, since when, every step with name and time, may go, another bed, the stay ends. **Who works:** a week for each ward, who is missing, my next shifts. **Wards and shifts.**
+
+**Roles:** the 14 hospital roles could do nothing until now. All of them see the board. Doctors of the ward and the emergency room ask for a bed. Admissions clerk, bed manager and ward manager give one. Ward nurse and discharge coordinator write down that somebody has gone. Porters say that a bed is clean.
+
+**Database, only added:** `wards`, `beds`, `stays`, `bed_times`, `ward_shifts`, `ward_needs`, `ward_duties`. Each hospital sees only its own, and nothing can be deleted. **API v1:** nothing.
+
+**Limits:**
+- Only on the website, which works on a phone. Not in the care app.
+- A ward nurse and a ward doctor cannot open the file of the patient yet, only the stay. That comes with access by ward and shift (20D) and the ward day (21).
+- "Emergency nurse and doctor" is one role, so a nurse with it can ask for a bed too. The hospital decides who gets the role.
+- At night somebody with the right role has to be there to give a bed.
+- No bill for the nights, no authorisation, no identity band, no message to anybody. The patient does not see the stay in the app.
+- "Has died" ends the stay and nothing else. Reminders to the family have to be stopped in the file. A proper way comes with sprint 26.
+- Planned people get no message. They see it on the page.
+- A baby who lies with its mother has no bed of its own here, unless the hospital makes one.
+
+## The law and the rules, for part 5
+Read on 28 December 2026, public pages only. **A health lawyer and a labour lawyer have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| A hospital has to give a report when somebody leaves ([rules for health establishments](https://www.gov.za/sites/default/files/gcis_document/201802/41419gon67.pdf)) | **We do not make this report yet.** It comes with sprints 25 and 26. Until then it is written as before |
+| 12 hours of rest each day, 36 each week, unless something else is agreed ([summary of the Western Cape](https://westerncape.gov.za/your_gov/48/documents/public_info/B/19288)) | We show the hours and stop nobody. **To ask: should it stop, and does it count for this hospital?** |
+| Records of patients have to be kept safe and private (the same rules) | No name on the board without a tap, and whoever opens a stay is written down |
+
+## Leaders, part 5
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Epic](https://epicsupport.sites.uiowa.edu/node/676), USA, as a university hospital describes it | One page for a ward: say yes or no to somebody who comes, move, block beds, send home. [Porters use a phone](https://www.epic.com/software/patient-flow/) | **Far ahead: used day and night in large hospitals,** with transport, cleaning jobs and swapping two patients |
+| [Bed system of Gauteng Health](https://www.sanews.gov.za/south-africa/technology-improves-hospital-beds-management), South Africa, 2016 | Free beds of several hospitals on large screens and phones. One hospital said that waiting in casualty became two hours shorter | **Ahead: real use, and over several hospitals.** We found nothing about how it goes today |
+| Smaller hospital programs in [South African lists](https://www.capterra.co.za/directory/30096/hospital-management/software) | Beds, wards, bills in one program | **Ahead: bills for the stay.** Ours come in sprints 20 and 25 |
+
+**Their gap, as far as their pages show:** none says that names are hidden until somebody taps, or that a page of beds shows a cleaner only the bed. That does not mean that they do not do it.
+
+**Our score, own judgement, minimum 9:** one bed one person 9, names hidden 9, from visit to stay 9, shifts joined with days off 9, look 9. **Below our minimum:** used by a hospital **0**, bill for the stay **0**, care app **0**, swapping two patients **0**, several hospitals on one board **0**.
+
+## What we need from others, for part 5
+**A clinical lead and a nursing lead, one hour each:** who may ask for a bed, who may say that somebody can go, who gives beds at night. **One bed manager:** half an hour on the board. **A labour lawyer:** rest between shifts. **The owner:** should the number of beds on the invoice come from this page?

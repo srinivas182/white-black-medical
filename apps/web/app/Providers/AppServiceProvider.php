@@ -90,6 +90,7 @@ use App\TestWords\TestWordRules;
 use App\Trips\TripRules;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
+use App\Wards\WardRules;
 use App\Watch\WatchRules;
 use App\Ways\WayRules;
 use App\Words\Languages;
@@ -161,6 +162,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CodeBook::class);
         $this->app->scoped(Films::class, fn (): Films => new Films(base_path('../../packages/domain/films.json'), app(Updates::class)));
         $this->app->singleton(TrialRules::class, fn (): TrialRules => new TrialRules(base_path('../../packages/domain/claim-trial.json')));
+        $this->app->singleton(WardRules::class, fn (): WardRules => new WardRules(base_path('../../packages/domain/wards.json')));
         $this->app->singleton(TeachRules::class, fn (): TeachRules => new TeachRules(base_path('../../packages/domain/teach.json')));
         $this->app->singleton(ClaimStartRules::class, fn (): ClaimStartRules => new ClaimStartRules(base_path('../../packages/domain/claim-start.json')));
         $this->app->singleton(SetupRules::class, fn (): SetupRules => new SetupRules(base_path('../../packages/domain/cell-setup.json')));

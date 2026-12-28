@@ -1,0 +1,20 @@
+{
+  "about": "Wards, beds and stays. The hospital writes its own wards, beds, shifts and how many people it needs. None of these numbers comes from us, and no medical rule stands here.",
+  "mostBeds": 60,
+  "namesMinutes": 2,
+  "askDays": 1,
+  "planDays": 60,
+  "states": {
+    "open": { "title": "Free", "todo": "" },
+    "cleaning": { "title": "To clean", "todo": "Tap when it is clean." },
+    "repair": { "title": "Broken", "todo": "Tap when it is repaired." },
+    "closed": { "title": "Closed", "todo": "Tap when it can be used again." }
+  },
+  "ways": {
+    "home": "Goes home",
+    "elsewhere": "Goes to another hospital or place of care",
+    "left": "Left on the own wish",
+    "died": "Has died",
+    "mistake": "Was never here, a mistake"
+  }
+}

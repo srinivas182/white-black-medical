@@ -167,6 +167,25 @@ enum Ability
     /** Who has which infection. The name of a patient only for who may see patients. */
     case SeeInfections;
 
+    /** Writes down wards, beds and shifts. */
+    case SetUpWards;
+    /** How many beds are free, and who works where. No patient. */
+    case SeeBeds;
+    /** Who lies in which bed. */
+    case SeeStays;
+    /** Why somebody lies here. */
+    case ReadStays;
+    /** Asks for a bed for a patient, and says that somebody may go. The hospital gives these roles only to people who may decide it. */
+    case AskStay;
+    /** Gives a bed, and moves somebody to another one. */
+    case GiveBeds;
+    /** Writes down that somebody has gone. */
+    case EndStays;
+    /** Says that a bed is clean, broken, or can be used again. */
+    case CleanBeds;
+    /** Plans who works on which ward. */
+    case PlanWards;
+
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
     private const array CARE = [
@@ -175,6 +194,10 @@ enum Ability
     ];
 
     private const array SAMPLES = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'sample-collector', 'lab-technologist'];
+
+    private const array BED_CARE = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-manager', 'ward-doctor', 'emergency-nurse-and-doctor'];
+
+    private const array BED_WORK = ['admissions-clerk', 'bed-manager', 'case-manager', 'discharge-coordinator'];
 
     private const array IMAGES = ['radiographer-or-sonographer', 'radiologist'];
 
@@ -266,6 +289,15 @@ enum Ability
             self::LookAround => ['centre-owner', 'practice-manager', 'quality-lead', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
             // An owner or manager sees the numbers. Who is ill is for the care team and the quality lead.
             self::SeeInfections => ['quality-lead', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic'],
+            self::SetUpWards => ['centre-owner', 'practice-manager', 'bed-manager'],
+            self::SeeBeds => [...self::DESK, ...self::BED_CARE, ...self::BED_WORK, 'community-health-worker', 'human-resources', 'theatre-manager', 'surgeon', 'theatre-nurse', 'anaesthetist', 'hospital-pharmacist', 'porter-cleaning-and-kitchen'],
+            self::SeeStays => ['centre-owner', 'practice-manager', ...self::BED_CARE, ...self::BED_WORK],
+            self::ReadStays => [...self::BED_CARE, 'case-manager'],
+            self::AskStay => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife'],
+            self::GiveBeds => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager'],
+            self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
+            self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],
+            self::PlanWards => ['centre-owner', 'practice-manager', 'ward-manager', 'human-resources'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

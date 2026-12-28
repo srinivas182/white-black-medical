@@ -84,6 +84,7 @@ use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
+use App\Http\Controllers\Centre\WardsController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
@@ -1010,6 +1011,30 @@ Route::middleware('auth')->group(function (): void {
                 foreach (['later', 'care', 'end'] as $what) {
                     Route::post("/{call}/{$what}", [PhoneCallsController::class, $what]);
                 }
+            });
+            Route::whereUuid(['ward', 'bed', 'shift', 'duty'])->prefix('/beds')->group(function (): void {
+                Route::get('/', [WardsController::class, 'index'])->name('beds');
+                Route::get('/ask', [WardsController::class, 'asking']);
+                Route::post('/ask', [WardsController::class, 'ask']);
+                Route::get('/setup', [WardsController::class, 'setup']);
+                Route::post('/wards', [WardsController::class, 'addWard']);
+                Route::post('/wards/{ward}', [WardsController::class, 'changeWard']);
+                Route::post('/wards/{ward}/beds', [WardsController::class, 'addBeds']);
+                Route::post('/shifts', [WardsController::class, 'addShift']);
+                Route::post('/shifts/{shift}/off', [WardsController::class, 'shiftOff']);
+                Route::post('/needs', [WardsController::class, 'need']);
+                Route::get('/plan', [WardsController::class, 'duty']);
+                Route::post('/plan', [WardsController::class, 'plan']);
+                Route::post('/plan/{duty}/off', [WardsController::class, 'planOff']);
+                Route::post('/{bed}/state', [WardsController::class, 'state']);
+                Route::post('/{bed}/out', [WardsController::class, 'outBed']);
+            });
+            Route::whereUuid('stay')->prefix('/stays/{stay}')->group(function (): void {
+                Route::get('/', [WardsController::class, 'stay'])->name('stay');
+                Route::post('/withdraw', [WardsController::class, 'withdraw']);
+                Route::post('/bed', [WardsController::class, 'give']);
+                Route::post('/ready', [WardsController::class, 'ready']);
+                Route::post('/end', [WardsController::class, 'end']);
             });
             Route::whereUuid('trip')->prefix('/trips')->group(function (): void {
                 Route::get('/', [TripsController::class, 'index'])->name('trips');

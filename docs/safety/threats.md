@@ -1002,3 +1002,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 936 | Somebody reads what the hosting costs who may not | Messages have percent only. Amounts are for super admin and finance | Built, tested |
 | 937 | A cell is turned off because it costs too much | The program never does that | By design |
 | 938 | A cost message stays open for weeks and nobody reads the others | Once taken it calls nobody again. **It stays on the page until the month is over or the limit is changed** | Known |
+
+## Wards, beds and stays (sprint 19, part 5)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 939 | Two people get the same bed in the same second | One after the other in each hospital, and the database refuses it by itself | Built, tested |
+| 940 | A visitor reads on the screen who lies where | No names without a tap, and the server does not send them before. They hide after 2 minutes. **Whoever taps can still leave the screen open for that time** | Built, tested. Known |
+| 941 | A cleaner learns who lies in a bed, or why | Gets only the state of the bed, also with the address of the names | Built, tested |
+| 942 | Paperwork keeps a sick person from a bed | A visit with an open step does not stop it | Built, tested |
+| 943 | A dirty bed is given | Only a bed that somebody called clean can be given. **Whether it is clean nobody can see from here** | Built, tested |
+| 944 | Somebody is sent home without the word of a doctor | The page says it, and asks why. It does not stop it | Built, tested. The hospital decides |
+| 945 | The board says something else than the ward | Every step has a name and a time. **When people do not write moves down, it is wrong.** A look around the ward each shift stays necessary | Known |
+| 946 | The program is off and nobody knows who lies where | **The list on paper comes with sprint 21D.** Until then print the page | Open |
+| 947 | Somebody works two shifts without rest | The planner reads how many hours lie between. It is not stopped | Built, tested. To ask |
+| 948 | Messages go on to the family of somebody who has died in a stay | **Not stopped by the end of the stay.** Has to be done in the file | Open, sprint 26 |
+| 949 | A wrong stay is written, for example for somebody else | "Was never here, a mistake" ends it. The line stays, and the bed was taken in between | Built, tested |

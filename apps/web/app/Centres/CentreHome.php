@@ -82,6 +82,8 @@ use App\Updates\UpdateReport;
 use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
 use App\VisitPackages\PatientPackage;
+use App\Wards\WardBook;
+use App\Wards\WardReport;
 
 /** The numbers of My day, for website and app. */
 final readonly class CentreHome
@@ -125,6 +127,8 @@ final readonly class CentreHome
             'machines' => $me->may(Ability::SeeMachines) && $this->updates->has(MachineBook::UPDATE, $centre) ? app(MachineReport::class)->waiting($centre, $me) : null,
             // Patients of a care programme who are late. Null: not here.
             'overdue' => $me->may(Ability::GiveCare) && $this->updates->has(ProgrammeBook::UPDATE, $centre) ? app(ProgrammeReport::class)->waiting($centre) : null,
+            // People who wait for a bed, and beds that wait for a cleaner. Null: not here.
+            'beds' => $me->may(Ability::SeeBeds) && app(WardBook::class)->on($centre) ? app(WardReport::class)->waiting($me) : null,
             // Work of the specialists that waits for this person. Null: not here.
             'special' => [
                 'teeth' => $me->may(Ability::TreatTeeth) && $this->updates->has(ToothBook::UPDATE, $centre) ? app(ToothReport::class)->waiting($centre) : null,
