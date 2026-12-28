@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { OrdersPage } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
 import { Banknote, Check, Hourglass, Store, TrendingUp, Truck } from 'lucide-react';
@@ -41,7 +42,7 @@ export default function Orders({ numbers: n, requests, orders, months, vendors, 
                 {months.values.every((v) => v === 0) ? <Card title="Bought per month"><p>Nothing was bought yet. The chart starts with your first order.</p></Card> : <ChartCard title="Bought per month" note="Without cancelled orders" first="Month" labels={months.labels} series={[{ name: 'Bought', values: months.values }]} format={money}><ColumnChart label="Bought per month" labels={months.labels} series={[{ name: 'Bought', values: months.values }]} format={money} /></ChartCard>}
                 <Card title="Where the money goes" note="Last 6 months">{vendors.length === 0 ? <p>Nothing was bought yet.</p> : <BarList rows={vendors} format={money} />}</Card>
             </div>
-            {limit !== null && <Card area="setup" title="What your practice manager can buy alone" note="More than this needs your yes. R0 means that you say yes to everything." className="mt-4"><form noValidate className="flex max-w-md flex-wrap items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); form.put('/centre/store/limit', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Up to" unit="rand, each time" htmlFor="limit" error={form.errors.limit}><input id="limit" inputMode="decimal" autoComplete="off" value={form.data.limit} onChange={(e) => { form.setData('limit', e.target.value); form.clearErrors(); }} /></Field></div><Button type="submit" quiet icon={Check} disabled={form.processing}>Save</Button></form></Card>}
+            {limit !== null && <Card area="setup" title="What your practice manager can buy alone" note="More than this needs your yes. R0 means that you say yes to everything." className="mt-4"><form noValidate className="flex max-w-md flex-wrap items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); form.put('/centre/store/limit', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Up to" unit={`${land().moneyName}, each time`} htmlFor="limit" error={form.errors.limit}><input id="limit" inputMode="decimal" autoComplete="off" value={form.data.limit} onChange={(e) => { form.setData('limit', e.target.value); form.clearErrors(); }} /></Field></div><Button type="submit" quiet icon={Check} disabled={form.processing}>Save</Button></form></Card>}
         </CentreShell>
     );
 }

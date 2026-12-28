@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { kinds as allKinds, kindWords, systemSays, whatWords, whyOf, type ExchangeBoard, type ExchangeKind } from '@bwm/domain/exchange';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, BookOpen, CircleAlert, Eye, Plus, ShieldCheck, Waypoints } from 'lucide-react';
@@ -27,7 +28,7 @@ function New({ today, onBack }: { today: string; onBack: () => void }) {
                 <div className="grid gap-4 sm:grid-cols-3"><Field label="Agreement signed on" htmlFor="new-agreed" error={errors.agreed_on}><input id="new-agreed" type="date" max={today} value={form.data.agreed_on} onChange={(e) => { form.setData('agreed_on', e.target.value); form.clearErrors('agreed_on'); }} /></Field>
                     <Field label="Last day" unit="at most 12 months" htmlFor="new-until" error={errors.until}><input id="new-until" type="date" min={today} value={form.data.until} onChange={(e) => { form.setData('until', e.target.value); form.clearErrors('until'); }} /></Field>
                     {text('contact', 'Whom do you call?', 'name and phone', 160)}</div>
-                <label className="flex min-h-11 items-start gap-3"><input type="checkbox" className="mt-0.5 !size-6 !min-h-0 shrink-0" checked={form.data.here} onChange={(e) => { form.setData('here', e.target.checked); form.clearErrors('here'); }} /><span>They keep the data in South Africa. The agreement says so</span></label>
+                <label className="flex min-h-11 items-start gap-3"><input type="checkbox" className="mt-0.5 !size-6 !min-h-0 shrink-0" checked={form.data.here} onChange={(e) => { form.setData('here', e.target.checked); form.clearErrors('here'); }} /><span>They keep the data in {land().title}. The agreement says so</span></label>
                 {wrong(errors.here)}
                 <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onBack}>Back</Button><Button type="submit" className="min-h-14 max-sm:flex-1" disabled={form.processing}>Let it in</Button></div>
             </form>

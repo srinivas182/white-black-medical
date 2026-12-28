@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { shownCode, type ScriptFile } from '@bwm/domain/script';
 import { day } from './money';
 
@@ -13,7 +14,7 @@ export function ScriptPaper({ file: f, picture, site }: { file: ScriptFile; pict
             </header>
             <div className="grid gap-4 border-b border-line py-4 sm:grid-cols-2 print:grid-cols-2">
                 <div><p className="text-mute">Patient</p><p className="text-lg font-bold break-words">{p.name}</p><p>{p.age}, {p.sex}</p><p>ID number: {p.id || 'none in the file'}</p><p className="break-words">{p.address}</p></div>
-                <div><p className="text-mute">Prescriber</p><p className="text-lg font-bold break-words">{d.name}</p><p>{d.qualification}</p><p>HPCSA {d.registration}</p>{d.practice && <p>Practice {d.practice}</p>}</div>
+                <div><p className="text-mute">Prescriber</p><p className="text-lg font-bold break-words">{d.name}</p><p>{d.qualification}</p><p>{land().offices.council.name} {d.registration}</p>{d.practice && <p>Practice {d.practice}</p>}</div>
             </div>
             <ol className="grid">{f.items.map((i, n) => (
                 <li key={n} className="border-b border-line py-4 break-inside-avoid">

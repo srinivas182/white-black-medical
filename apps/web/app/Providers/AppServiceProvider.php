@@ -17,6 +17,7 @@ use App\Claims\CodeBook;
 use App\Claims\CodeWords;
 use App\Collecting\CollectRules;
 use App\Connections\Catalogue;
+use App\Country\CountryKit;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
 use App\Desk\DeskRules;
@@ -145,6 +146,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TripRules::class, fn (): TripRules => new TripRules(base_path('../../packages/domain/trips.json')));
         $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
+        $this->app->scoped(CountryKit::class, fn ($app): CountryKit => new CountryKit(base_path('../../packages/domain/country-kit.json'), $app->make(Updates::class), $app->make(UpdateRules::class), $app->make(ActivityLog::class)));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));
         $this->app->singleton(LaunchRules::class, fn (): LaunchRules => new LaunchRules(base_path('../../packages/domain/launch.json')));

@@ -7,6 +7,7 @@ namespace App\NoteHelp;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Notes\Note;
@@ -91,7 +92,7 @@ final readonly class SecondSignature
 
         return array_values($checks->whereNotIn('note_id', $old)->sortByDesc(fn (NoteCheck $c): bool => $c->doctor_id === $me->id)->map(fn (NoteCheck $c): array => [
             'patient' => $c->note->patient_id, 'name' => $names[$c->note->patient_id]->name(), 'kind' => $c->agreed === null ? 'sign' : 'change', 'who' => $c->agreed === null ? $c->asker->name : (string) $c->answerer?->name,
-            'words' => $c->agreed === null ? $c->question : $c->answer, 'urgent' => $c->urgent, 'mine' => $c->doctor_id === $me->id, 'at' => $c->created_at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'),
+            'words' => $c->agreed === null ? $c->question : $c->answer, 'urgent' => $c->urgent, 'mine' => $c->doctor_id === $me->id, 'at' => $c->created_at->copy()->setTimezone(Country::zone())->format('j M, H:i'),
         ])->all());
     }
 

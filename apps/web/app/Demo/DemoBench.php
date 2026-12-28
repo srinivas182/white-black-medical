@@ -49,7 +49,7 @@ final readonly class DemoBench
         BillSettings::current()->fill(['address' => "12 Main Road\nVanderbijlpark"])->save();
         // Only this package has the roles of a laboratory.
         $centre->update(['package' => 'hospital']);
-        $tech = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Refilwe Tau', ['lab-technologist'], $owner);
+        $tech = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Refilwe Tau', ['lab-technologist'], $owner);
         $tech->update(['status' => 'active']);
         $lab = $this->setup->place(null, 'Our own laboratory', true, '', true, $owner);
         $levels = [['key' => null, 'name' => 'Low control', 'unit' => 'mmol/l', 'low' => '2.8', 'high' => '3.2'], ['key' => null, 'name' => 'High control', 'unit' => 'mmol/l', 'low' => '5.8', 'high' => '6.2']];

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Country\Country;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /** The store as HQ sees it. */
 final readonly class StoreReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private Catalogue $catalogue, private VendorReport $vendors, private StoreRules $rules, private VendorLog $log, private Products $products) {}
 
     /** How many things wait for an answer of HQ. */
@@ -23,11 +22,11 @@ final readonly class StoreReport
     /** @return array<string, mixed> */
     public function overview(string $find): array
     {
-        $today = Carbon::today(self::ZONE);
+        $today = Carbon::today(Country::zone());
         $soon = Licence::query()->with('vendor')->where('stage', 'approved')->where('ends_on', '<=', $today->copy()->addDays(60)->toDateString())->whereHas('vendor', fn ($q) => $q->where('stage', 'active'))
             ->whereRaw("not exists (select 1 from vendor_licences n where n.vendor_id = vendor_licences.vendor_id and n.kind = vendor_licences.kind and n.stage = 'approved' and n.ends_on > vendor_licences.ends_on)")->orderBy('ends_on')->orderBy('id')->limit(50)->get();
         $groups = $this->catalogue->open()->toBase()->selectRaw('"group", count(*) as n')->groupBy('group')->pluck('n', 'group');
-        $weeks = array_map(fn (int $back): Carbon => now(self::ZONE)->startOfWeek()->subWeeks($back), range(7, 0));
+        $weeks = array_map(fn (int $back): Carbon => now(Country::zone())->startOfWeek()->subWeeks($back), range(7, 0));
         $new = Product::query()->where('approved_at', '>=', $weeks[0])->pluck('approved_at');
 
         return [
@@ -80,11 +79,11 @@ final readonly class StoreReport
     /** @return array<string, mixed> */
     private function licenceLine(Licence $l): array
     {
-        return ['id' => $l->id, 'title' => $this->rules->licenceTitle($l->kind), 'number' => $l->number, 'ends' => $l->ends_on, 'left' => (int) Carbon::parse(Carbon::today(self::ZONE)->toDateString())->diffInDays(Carbon::parse($l->ends_on), false), 'vendor' => ['id' => $l->vendor->id, 'name' => $l->vendor->name]];
+        return ['id' => $l->id, 'title' => $this->rules->licenceTitle($l->kind), 'number' => $l->number, 'ends' => $l->ends_on, 'left' => (int) Carbon::parse(Carbon::today(Country::zone())->toDateString())->diffInDays(Carbon::parse($l->ends_on), false), 'vendor' => ['id' => $l->vendor->id, 'name' => $l->vendor->name]];
     }
 
     private function day(?Carbon $at): string
     {
-        return $at?->copy()->setTimezone(self::ZONE)->format('j M Y') ?? '';
+        return $at?->copy()->setTimezone(Country::zone())->format('j M Y') ?? '';
     }
 }

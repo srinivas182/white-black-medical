@@ -6,7 +6,7 @@ import { Ban, CalendarCheck, Check, ChevronLeft, ChevronRight, DoorOpen, Stethos
 import { T } from './parts';
 
 export const sexes = { female: 'Female', male: 'Male', other: 'Other' } as const;
-export const idKinds = { za: 'South African ID', passport: 'Passport', none: 'No ID now' } as const;
+export { idKinds } from '@bwm/domain/place';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Written by hand: not every phone knows every language setting. */

@@ -72,7 +72,7 @@ final readonly class PatientRoom
     {
         $details = Prescriber::of($call->admitted_by ?? $visit->staff_member_id)?->details;
 
-        return $details === null ? '' : implode(', ', array_filter([$details['qualification'], "HPCSA {$details['registration']}", $details['practice'] === '' ? '' : "practice {$details['practice']}"]));
+        return $details === null ? '' : implode(', ', array_filter([$details['qualification'], Country::here()->offices['council']['name'].' '.$details['registration'], $details['practice'] === '' ? '' : "practice {$details['practice']}"]));
     }
 
     /** @param  array{version: int, want: string, place: string, reach: string}  $said */

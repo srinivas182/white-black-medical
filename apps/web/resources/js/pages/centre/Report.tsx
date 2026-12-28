@@ -1,3 +1,4 @@
+import { callNow } from '@bwm/domain/place';
 import { harms, incidentKinds, type HarmKey, type IncidentKind } from '@bwm/domain/safety';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Send, UserRound } from 'lucide-react';
@@ -12,7 +13,7 @@ export default function Report({ today, patient, kind, ...frame }: CentreFrame &
     return (
         <CentreShell at="safety" title="Report something" frame={frame}>
             <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/safety')}>Safety</Button></div>
-            <p className="mb-4 rounded-3xl bg-[#fff1cf] p-4"><b>First help the person.</b> This page can wait. For an emergency call 10177, or 112 from a cell phone.</p>
+            <p className="mb-4 rounded-3xl bg-[#fff1cf] p-4"><b>First help the person.</b> This page can wait. For an emergency call {callNow()}.</p>
             <form noValidate className="grid max-w-4xl gap-4" onSubmit={(ev) => { ev.preventDefault(); form.post('/centre/safety/report'); }}>
                 <Card title="What was it about?"><div className="grid gap-2.5 sm:grid-cols-2">{incidentKinds.map((k) => <Choice key={k.key} on={form.data.kind === k.key} title={k.title} note={k.note} onPick={() => { form.setData('kind', k.key); form.clearErrors('kind'); }} />)}</div>{wrong(e.kind)}</Card>
                 <Card title="How bad was it?"><div className="grid gap-2.5 sm:grid-cols-2">{harms.map((h) => <Choice key={h.key} on={form.data.harm === h.key} title={h.title} onPick={() => { form.setData('harm', h.key); form.clearErrors('harm'); }} />)}</div>{wrong(e.harm)}</Card>

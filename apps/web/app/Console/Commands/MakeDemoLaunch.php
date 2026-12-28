@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -40,7 +41,7 @@ final class MakeDemoLaunch extends Command
             $numbers = $trouble ? ['opened' => $looked, 'times' => intdiv($looked, 3), 'none' => $looked - intdiv($looked, 3), 'booked' => intdiv($looked, 9), 'refused' => 1, 'failed' => $ago < 2 ? 2 : 0] : ['opened' => $looked, 'times' => $looked - 2, 'none' => 1, 'booked' => intdiv($looked * 3, 5), 'came' => intdiv($looked, 2), 'missed' => $ago % 3 === 0 ? 1 : 0];
 
             foreach (array_filter($numbers) as $step => $n) {
-                DB::table('booking_counts')->upsert(['for_centre_id' => $centre, 'day' => now('Africa/Johannesburg')->subDays($ago)->toDateString(), 'step' => $step, 'n' => $n], ['for_centre_id', 'day', 'step'], ['n']);
+                DB::table('booking_counts')->upsert(['for_centre_id' => $centre, 'day' => now(Country::zone())->subDays($ago)->toDateString(), 'step' => $step, 'n' => $n], ['for_centre_id', 'day', 'step'], ['n']);
             }
         }
 

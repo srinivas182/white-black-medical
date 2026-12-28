@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Country\Country;
+use App\Country\IdNumbers;
 use App\Diary\BookingWish;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Patients\PatientDetails;
-use App\Patients\SouthAfricanId;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -28,8 +29,8 @@ final class OwnVisitRequest extends FormRequest
             'reason' => ['nullable', 'string', 'max:300'],
             // Only the first time at a centre.
             'sex' => ['nullable', 'required_with:payer,id_kind', Rule::in(['female', 'male', 'other'])],
-            'id_kind' => ['nullable', 'required_with:payer', Rule::in(['za', 'passport', 'none'])],
-            'id_number' => ['nullable', 'required_if:id_kind,za,passport', 'string', 'max:30'],
+            'id_kind' => ['nullable', 'required_with:payer', Rule::in($kinds = IdNumbers::kinds(Country::here()))],
+            'id_number' => ['nullable', 'required_if:id_kind,'.implode(',', array_diff($kinds, ['none'])), 'string', 'max:30'],
             'payer' => ['nullable', 'required_with:sex,id_kind', Rule::in(['cash', 'medical_aid'])],
             'scheme' => ['nullable', 'required_if:payer,medical_aid', 'string', 'max:80'], 'member' => ['nullable', 'required_if:payer,medical_aid', 'string', 'max:40'],
             'messages' => ['nullable', Rule::in(['yes', 'no'])],
@@ -50,17 +51,18 @@ final class OwnVisitRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $v): void {
-            $person = $v->errors()->isEmpty() && $this->string('id_kind')->toString() === 'za' ? $this->whom() : null;
+            $person = $v->errors()->isEmpty() && ! in_array($this->string('id_kind')->toString(), ['', 'none', 'passport'], true) ? $this->whom() : null;
 
             if ($person === null) {
                 return;
             }
 
-            $id = SouthAfricanId::clean($this->string('id_number')->toString());
+            [$kind, $id] = [$this->string('id_kind')->toString(), $this->string('id_number')->toString()];
+            $mistake = IdNumbers::mistake(Country::here(), $kind, $id);
 
-            if (! SouthAfricanId::isValid($id)) {
-                $v->errors()->add('id_number', 'This ID number has a typing mistake. Check all 13 numbers.');
-            } elseif (! SouthAfricanId::matchesBirthDate($id, $person->birth_date)) {
+            if ($mistake !== null) {
+                $v->errors()->add('id_number', $mistake);
+            } elseif (! IdNumbers::fitsBirthDate($kind, $id, $person->birth_date)) {
                 $v->errors()->add('id_number', "This ID number does not fit the birth date of {$person->first_name}.");
             }
         }];
@@ -84,7 +86,7 @@ final class OwnVisitRequest extends FormRequest
 
         return new PatientDetails(
             firstName: $person->first_name, lastName: $person->last_name, birthDate: $person->birth_date, sex: $this->string('sex')->toString(),
-            idKind: $kind, idNumber: $kind === 'none' ? null : mb_strtoupper(SouthAfricanId::clean($this->string('id_number')->toString())), phone: $this->owner()->phone, payer: $aid ? 'medical_aid' : 'cash', messages: $this->filled('messages') ? $this->string('messages')->toString() : null,
+            idKind: $kind, idNumber: $kind === 'none' ? null : mb_strtoupper(IdNumbers::clean($this->string('id_number')->toString())), phone: $this->owner()->phone, payer: $aid ? 'medical_aid' : 'cash', messages: $this->filled('messages') ? $this->string('messages')->toString() : null,
             medicalAid: $aid ? ['scheme' => $this->string('scheme')->squish()->toString(), 'plan' => $this->string('plan')->squish()->toString(), 'member' => $this->string('member')->squish()->toString(), 'dependant' => $this->string('dependant')->squish()->toString()] : null,
         );
     }

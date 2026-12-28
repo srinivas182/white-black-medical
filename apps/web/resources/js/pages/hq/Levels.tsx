@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { useForm } from '@inertiajs/react';
 import { BadgeCheck, Check, ExternalLink, FlaskConical, Power, TriangleAlert } from 'lucide-react';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -56,7 +57,7 @@ export default function Levels({ levels: l, approval, measures, awake, mayTest, 
                         <Card title="A doctor approved them" note="Only with a signed paper. One changed number, and it is needed again.">
                             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/hq/settings/levels', { onSuccess: () => window.scrollTo(0, 0) }); }}>
                                 <Field label="Name of the doctor" htmlFor="doctor" error={form.errors.doctor}><input id="doctor" autoComplete="off" value={form.data.doctor} onChange={(e) => form.setData('doctor', e.target.value)} /></Field>
-                                <Field label="HPCSA number" htmlFor="registration" error={form.errors.registration}><input id="registration" autoComplete="off" value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)} placeholder="MP0123456" /></Field>
+                                <Field label={`${land().offices.council.name} number`} htmlFor="registration" error={form.errors.registration}><input id="registration" autoComplete="off" value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)} placeholder="MP0123456" /></Field>
                                 <Field label="Where is the signed paper?" unit="and its date" htmlFor="note" error={form.errors.note}><input id="note" autoComplete="off" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} /></Field>
                                 <div><label className="flex min-h-12 items-center gap-3 font-normal"><input type="checkbox" className="!min-h-6 !w-6 shrink-0 accent-k" checked={form.data.read} onChange={(e) => form.setData('read', e.target.checked)} />The doctor has seen each number and each limit on this page.</label>{form.errors.read && <p role="alert" className="mt-1 font-semibold text-bad">{form.errors.read}</p>}</div>
                                 <Button type="submit" icon={Check} disabled={form.processing}>Turn the levels on</Button>

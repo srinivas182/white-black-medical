@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Finance;
 
+use App\Country\Country;
 use App\Matching\UnknownColumns;
 use App\Refusal;
 use Closure;
@@ -178,7 +179,7 @@ final class BankFileReader
         return null;
     }
 
-    /** In South Africa the day comes before the month. A month of 13 means the file is written another way: we do not guess. */
+    /** The day comes before the month, as in most countries. A month of 13 means the file is written another way: we do not guess. */
     public static function day(string $typed): string
     {
         $t = trim($typed);
@@ -202,8 +203,9 @@ final class BankFileReader
             return 0;
         }
 
-        $below = preg_match('/^[-\x{2212}(]|-$|dr$/iu', $t) === 1 || preg_match('/^(?:R|ZAR)-/i', $t) === 1;
-        $plain = preg_replace('/^[-+\x{2212}(]*(?:ZAR|R)?[-+]*|\)$|-$|(?:cr|dr)$/iu', '', $t) ?? '';
+        $sign = preg_quote(Country::here()->sign, '/').'|'.Country::here()->currency;
+        $below = preg_match('/^[-\x{2212}(]|-$|dr$/iu', $t) === 1 || preg_match("/^(?:{$sign})-/iu", $t) === 1;
+        $plain = preg_replace("/^[-+\\x{2212}(]*(?:{$sign})?[-+]*|\\)$|-$|(?:cr|dr)$/iu", '', $t) ?? '';
 
         // The last sign with one or two digits behind it is the sign for cents. All others part the thousands.
         if (preg_match('/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{1,2})0*)?$/', $plain, $f) !== 1) {

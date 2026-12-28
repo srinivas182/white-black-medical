@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ApiError, type DrawerLine, type Message } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { drawerStates } from '@bwm/domain/drawer';
@@ -50,7 +51,7 @@ export default function Cash() {
                             <>
                                 <T look="title">Start your shift</T>
                                 {mine && <T>Your last drawer waits for a yes.</T>}
-                                <Field label="Cash for change, in rand" value={amount ?? String(data.lastFloat / 100).replace('.', ',')} onChangeText={setAmount} keyboardType="decimal-pad" autoComplete="off" />
+                                <Field label={`Cash for change, in ${land().moneyName}`} value={amount ?? String(data.lastFloat / 100).replace('.', ',')} onChangeText={setAmount} keyboardType="decimal-pad" autoComplete="off" />
                                 <Button icon={Vault} label="Start my drawer" busy={working} onPress={() => void start()} />
                             </>
                         ) : <T look="title">All drawers</T>}
@@ -68,7 +69,7 @@ export default function Cash() {
                     ]} />
                     {data.open.length > 0 && <View style={{ gap: 10 }}><T look="head" style={{ fontSize: 21 }}>Still open</T>{data.open.map(row)}</View>}
                     <View style={{ gap: 10 }}><T look="head" style={{ fontSize: 21 }}>Last drawers</T>{data.history.length === 0 && <T>No drawer has been counted yet.</T>}{data.history.slice(0, 10).map(row)}</View>
-                    <Card title="To the safe" note="Rand per day, last 7 days"><Columns labels={data.days.labels} values={data.days.values.map((v) => Math.round(v / 100))} name="rand" /></Card>
+                    <Card title="To the safe" note="Rand per day, last 7 days"><Columns labels={data.days.labels} values={data.days.values.map((v) => Math.round(v / 100))} name={`${land().moneyName}`} /></Card>
                     {data.people.length > 0 && <Card title="Drawers that were right" note="Per person, last 30 days"><BarList rows={data.people} max={100} format={(v) => `${v}%`} /></Card>}
                 </>
             )}

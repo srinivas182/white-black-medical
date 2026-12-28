@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { callAbout, callChoices, type CallAbout } from '@bwm/domain/people-work';
 import { router, useForm } from '@inertiajs/react';
@@ -27,7 +28,7 @@ export default function CallNew({ today, emergency, ...frame }: CentreFrame & { 
                     <div className="grid gap-4">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="First and last name" htmlFor="name" error={form.errors.name}><input id="name" maxLength={120} autoComplete="off" value={form.data.name} onChange={(e) => set({ name: e.target.value })} /></Field>
-                            <Field label="Number to call back" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="082 123 4567" value={form.data.phone} onChange={(e) => set({ phone: e.target.value })} /></Field>
+                            <Field label="Number to call back" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" inputMode="tel" autoComplete="off" placeholder={land().phone.example} value={form.data.phone} onChange={(e) => set({ phone: e.target.value })} /></Field>
                         </div>
                         <Chips label="What is it about?" options={callChoices.map((k) => [k, callAbout[k]])} value={form.data.about} onPick={(k) => set({ about: k })} error={form.errors.about} />
                         <Field label="A few words" unit="nothing about health" htmlFor="words" error={form.errors.words}><input id="words" maxLength={200} autoComplete="off" value={form.data.words} onChange={(e) => set({ words: e.target.value })} /></Field>

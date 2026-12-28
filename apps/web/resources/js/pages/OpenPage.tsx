@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { CircleHelp, Download, Mail, Phone, ShieldCheck, Smartphone, Trash2, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Door, OpenLinks } from '@/kit/Door';
@@ -17,7 +18,7 @@ function PrivacyText({ days }: { days: number }) {
             <Card title="What the app asks your phone"><List rows={['Camera and photos: only when you add a picture.', 'A video visit opens in your browser. It asks for camera and microphone when you join.', 'Notifications: only if you turn them on. They never say anything about health.', 'The care app asks for the place once, when staff tap it at a home visit. It keeps the list of home visits for one day, locked.']} /></Card>
             <Card title="Who helps us"><List rows={['Companies that bring messages: SMS, WhatsApp, and for notifications Expo, Apple and Google. They see that a message goes to your phone, and its few neutral words.', 'The company that runs our computers.', 'Payments go straight to your centre. We never see your card number.']} /></Card>
             <Card title="How long"><List rows={[`Your account: until you delete it. It closes at once and is erased after ${days} days.`, 'Copies for emergencies: erased things leave them after the time a backup is kept.', 'The file at a medical centre stays there. The rules for health workers ask for at least 6 years, and longer for children.']} /></Card>
-            <Card title="Your rights"><List rows={['See and download everything: open Privacy after you sign in.', 'Correct what is wrong, and take back a yes at any time.', 'Say no to anything that is not needed for your care.', 'Complain to the Information Regulator of South Africa.']} /></Card>
+            <Card title="Your rights"><List rows={['See and download everything: open Privacy after you sign in.', 'Correct what is wrong, and take back a yes at any time.', 'Say no to anything that is not needed for your care.', `Complain to the ${land().offices.privacy}.`]} /></Card>
             <p className="text-mute">Draft of 26 December 2026. A health lawyer checks it before real patients use the app.</p>
         </div>
     );

@@ -7,8 +7,8 @@ Started 27 December 2026. Five parts, each its own pull request. Demo: one day o
 | 1 | Repeats and delivery: ask for the next prescription, ready, sent, handed over, a code at the counter and the door (roles 51, 63) | **Done on our side. No pharmacy, driver or patient has used it** |
 | 2 | Checks and policies: walks with photos, policies with sign-off, risk list, checklists with proof for inspections (role 19) | **Done on our side. No quality lead or inspector has used it** |
 | 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | **Done on our side. No real file of a bank or a medical aid has been read** |
-| 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | Next |
-| 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | |
+| 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | **Done on our side. No second country is chosen, and no rule was checked by a person of any country** |
+| 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | Next |
 
 **Finished when** 95% of payments match without typing. **From others:** list and manuals of the machines from the laboratory.
 
@@ -209,3 +209,71 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 **Three real files,** with names covered: one of the bank and two of medical aids. **An accountant:** credit note or bad debt, VAT. **A lawyer:** the plan, the messages, and letting go often. **A claims clerk, one hour:** a day of payments with the program. **The owner:** nothing.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| One program for many countries? | **One program, one installation per country.** A cell belongs to one country and has its own database, papers and backups | Many countries in one cell: then data of one country lies beside another |
+| Where do the rules stand? | In one file of the program, `packages/domain/countries.json`. **All tests run over a country before anybody uses it** | Typed at HQ and used at once: a typing mistake would be on each bill |
+| What does HQ type? | Answers for a country that is not in the program yet, and who has checked what | |
+| When does a check count? | **As long as the answer stays the same.** When it changes, somebody checks again | For ever |
+| Who may check? | Each point says who can answer it: lawyer, doctor, pharmacist, accountant, somebody who lives there. HQ writes down name, day and source. **We do not check that this person is who we wrote** | Accounts for outside people: later |
+| A second real country | **Empty.** No rule is taken over from South Africa and none is guessed | Fill it from the internet: wrong rules look like right ones |
+| Test country | "Testland", code XT: money without cents, other tax that changes, other phones, other paper, weekend on Friday and Saturday, 5 hours 45 minutes from world time | Only a list of things to look at: people forget |
+| Functions with rules of a country | **Closed** until somebody writes the rules: prescriptions, store, claims, papers for medical aids, inspectors, repeats, counselling, births, imaging, exchange | Open with the rules of South Africa: dangerous |
+| Opening a country | **Not possible from here.** A made-up country is refused on the live system | A button |
+| Free days | Count as no working day: repeats, orders of the store, answers to inspectors, days off | As before: Monday to Friday |
+| Switch | `countries` for the pages of HQ. **The repaired places and the free days have no switch,** for South Africa nothing else changes | |
+
+## Part 4 in short
+**HQ, Countries (role 2 and super admin):** each country with what is checked, not checked, wrong or empty, who has to answer next, checks per month. **One country:** 26 points in five groups, the answer, who has checked it, what stood there before, where the data stands, free days of the next year, functions that stay closed. **Papers with questions:** one for each helper, to print or send.
+
+**South Africa stands there too.** On the live system it begins with 0 of 26 checked, because nobody has confirmed our reading yet.
+
+**Repaired, because South Africa was written in the program:** the time zone in 103 places, the sign and form of money on the website and in three apps, phone numbers, the ID number, emergency numbers in the apps and on the page for incidents, the names of the council, the medicines office, the company office and the privacy office, papers of staff, reading of bank files, and a lock in the database for notes of a counsellor.
+
+**How we know:** a test makes a full centre in Testland, opens each page without an own number in its address for the centre, a patient and HQ, and looks for words, money and phones of South Africa. A second test reads the program itself. In the browser tests a second server runs in Testland.
+
+**Database, only added:** `country_plans`, `country_lines` (nobody can change a line). **Settings of a server:** `PLATFORM_COUNTRY`, new `PLATFORM_DATA_PLACE`. **API v1, added:** each answer says the country in `X-Country`. **Cells** tell each other country and place. **Demo:** `demo:countries`, and `PLATFORM_COUNTRY=XT php artisan demo:centre ...`
+
+**Limits:**
+- **No people in a real cell of a second country before there is one central list of people.** Still open since sprint 13, see decision 0003.
+- The apps are built for one address. Which country an app belongs to is chosen when it is built.
+- The word "VAT" and "medical aid" stay, also where people say it another way.
+- Pages of a single patient, bill or visit are not all opened in Testland, and the clickable first screens are not changed.
+- The texts for HQ under Launch, Updates and Levels name laws of South Africa.
+- Consent, ages of children and the time to keep files are the rules of South Africa for each country. The kit asks for them, the program does not read them from the country yet.
+- Lines written from right to left, other calendars and other letters are not prepared.
+- Days that a government gives once have to be added to the file.
+
+**Not proven:** no second country, no outside person has answered a point, no second cell in another country.
+
+## The law and the rules, for part 4
+Read on 28 December 2026, from pages of lawyers and journals. **Only a list of questions. A lawyer of each country has to answer them.**
+
+| Country | What we read | What it means for us |
+|---|---|---|
+| South Africa | Data may leave the country only under conditions, for example when the other side is bound to protect it as well ([Michalsons](https://www.michalsons.com/focus-areas/privacy-and-data-protection/transfers-of-personal-information-outside-south-africa), [CMS](https://cms.law/en/zaf/publication/managing-cross-border-data-transfers)) | Data stays in the cell. **To ask: support and backups from another country** |
+| Zambia | Sensitive data has to stay in the country, with a narrow exception ([Bowmans, on Africa.com](https://africa.com/headlines/cross-border-transfers-of-health-information-are-facing-increasing-scrutiny-in-africa)) | An own data centre there |
+| Botswana | New Act since January 2025, transfer has limits, and a full copy may have to be in the country ([guide at Mondaq](https://webiis10.mondaq.com/pdf/1661282.pdf)) | To ask |
+| Kenya | Transfer under conditions ([Clyde & Co](https://www.clydeco.com/en/insights/2026/03/health-data-protection-in-kenya-strategic-complian), [guidance of the office](https://www.odpc.go.ke/wp-content/uploads/2026/04/Guidance-Note-on-Cross-border-Data-Transfers.pdf)) | To ask, also the Digital Health Act |
+| Nigeria | One source says that data of citizens has to be stored there ([Strathmore](https://cipit.strathmore.edu/?p=10523)) | To ask |
+| Namibia | The guide says that there is no full law yet ([guide at Mondaq](https://webiis10.mondaq.com/pdf/1661282.pdf)) | To ask if this has changed |
+
+Free days of South Africa: [the government](https://www.gov.za/node/63) says that the Monday after a holiday on a Sunday is free too. Our list for 2026 and 2027 follows from that.
+
+## Leaders, part 4
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [InterSystems TrakCare](https://www.intersystems.com/au/trakcare/), world | Used in 29 countries and more than 600 hospitals, set up for local rules | **Far ahead: really used in many countries** |
+| [Helium Health](https://solve.mit.edu/solutions/41290), Africa | Hundreds of facilities in seven African countries | **Far ahead: real centres in Africa** |
+| [Odoo](https://www.odoo.com/documentation/20.0/applications/finance/fiscal_localizations.html), world | Ready packages with taxes and accounts per country, many in Africa | **Ahead: ready tax rules** |
+
+**Their gap, as far as their pages show:** we found no page that shows who has confirmed each local rule, on which day and from which source. **Ours does,** keeps functions closed without written rules, and tests each release in a country where everything is different.
+
+**Our score, own judgement, minimum 9:** nothing of one country hidden in what we test 9, honest list of what is missing 9, no invented rule 9, papers for helpers 9, look 9. **Below our minimum:** real second country **0**, ready tax packages **0**, central list of people **0**, rules confirmed by a person **0**.
+
+## What we need from others, for part 4
+**The owner:** which country comes second, and may it wait until South Africa works? We recommend: South Africa first, then one country with a partner there. **A health lawyer, an accountant, a pharmacist, a doctor and a claims person in South Africa:** the papers with questions are ready to print, about one hour each.

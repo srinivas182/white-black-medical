@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { type Income } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { BarList, Button, Card, Chips, Columns, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
@@ -38,7 +39,7 @@ function Shown({ period, onPeriod }: { period: Period; onPeriod: (p: Period) => 
                         { area: 'support', icon: Stethoscope, value: String(d.visits.now), label: 'Visits done', note: `Before: ${d.visits.before}` },
                         { area: 'store', icon: Hourglass, value: money(d.open.total), label: 'Still open', note: `${d.open.count} ${d.open.count === 1 ? 'bill' : 'bills'}` },
                     ]} />
-                    {period === 'day' && <Card title="Received per day" note="Rand, last 7 days"><Columns labels={d.line.labels} values={d.line.now.map((v) => Math.round(v / 100))} name="rand" /></Card>}
+                    {period === 'day' && <Card title="Received per day" note="Rand, last 7 days"><Columns labels={d.line.labels} values={d.line.now.map((v) => Math.round(v / 100))} name={`${land().moneyName}`} /></Card>}
                     <Card title="How it came in"><BarList rows={d.ways} format={money} /></Card>
                     {d.doctors.length > 0 && <Card title="By doctor" note="Received"><BarList rows={d.doctors} format={money} /></Card>}
                     {d.open.count > 0 && <Card title="How old are open bills?"><BarList rows={d.open.ages} format={money} /></Card>}

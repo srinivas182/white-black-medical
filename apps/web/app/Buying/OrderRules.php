@@ -47,13 +47,13 @@ final readonly class OrderRules
         return $this->rules['needs'];
     }
 
-    /** The end of the working day, some working days from now. Public holidays are not known here yet. */
+    /** The end of the working day, some working days from now. */
     public function workdayEnd(int $days, Country $country): Carbon
     {
-        return now($country->timezone)->startOfDay()->addWeekdays($days)->setTime(17, 0);
+        return $country->addWorkdays(now($country->timezone)->startOfDay(), $days)->setTime(17, 0);
     }
 
-    /** Some working hours from now. Work is from 8 to 17, Monday to Friday. */
+    /** Some working hours from now. Work is from 8 to 17 on working days. */
     public function workHoursEnd(int $hours, Country $country): Carbon
     {
         $at = now($country->timezone);
@@ -62,7 +62,7 @@ final readonly class OrderRules
         while (true) {
             [$opens, $closes] = [$at->copy()->setTime(8, 0), $at->copy()->setTime(17, 0)];
 
-            if ($at->isWeekend() || $at->gte($closes)) {
+            if (! $country->isWorkday($at) || $at->gte($closes)) {
                 $at = $at->copy()->addDay()->setTime(8, 0);
 
                 continue;

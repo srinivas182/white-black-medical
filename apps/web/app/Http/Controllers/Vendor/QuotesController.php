@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Country\Country;
 use App\Machines\MachineRules;
 use App\Prices\Money;
 use App\Quotes\Quote;
@@ -34,14 +35,14 @@ final class QuotesController extends VendorController
     public function show(Request $request, QuoteReport $report, MachineRules $rules): Response
     {
         $this->open($request);
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
 
         return Inertia::render('vendor/Quote', [...$this->frame($request), 'quote' => $report->one($this->quote($request), $this->me($request)), 'until' => $today->copy()->addDays($rules->number('quoteDays'))->toDateString()]);
     }
 
     public function answer(Request $request, QuoteDesk $desk, MachineRules $rules): RedirectResponse
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
         $data = $request->validate([
             'lines' => ['required', 'array', 'min:1', "max:{$rules->number('mostLines')}"], 'lines.*.product' => ['required', 'uuid', 'distinct'], 'lines.*.amount' => ['required', 'integer', 'between:1,999'], 'lines.*.price' => ['required', 'string', 'max:20'],
             'days' => ['required', 'integer', 'between:0,365'], 'until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addMonths(6)->toDateString()], 'words' => ['nullable', 'string', 'max:500'],

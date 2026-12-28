@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Patient;
 
+use App\Country\Country;
 use App\Http\Controllers\Controller;
 use App\Identity\FrontDoor;
 use App\Privacy\Leaving;
@@ -21,7 +22,7 @@ final class LeaveController extends Controller
     {
         $account = $this->account($request);
 
-        return Inertia::render('me/Leave', ['on' => $account->leave_on?->copy()->setTimezone('Africa/Johannesburg')->format('j F Y'), 'why' => $leaving->blocked($account), 'born' => $door->hasLock($account), 'days' => Leaving::DAYS]);
+        return Inertia::render('me/Leave', ['on' => $account->leave_on?->copy()->setTimezone(Country::zone())->format('j F Y'), 'why' => $leaving->blocked($account), 'born' => $door->hasLock($account), 'days' => Leaving::DAYS]);
     }
 
     public function store(Request $request, Leaving $leaving, FrontDoor $door): RedirectResponse

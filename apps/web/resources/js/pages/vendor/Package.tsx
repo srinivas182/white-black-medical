@@ -23,7 +23,7 @@ export default function Package({ next: n, account, invoices, prices, aims, ...f
             </section>
             <Tiles tiles={[
                 { area: 'store', icon: Tag, value: money(n.total), label: 'Next month', note: n.billed ? 'With VAT' : 'Not billed yet' }, { area: 'day', icon: Hourglass, value: money(sum(open)), label: 'Still open' },
-                { area: 'support', icon: CircleAlert, value: money(sum(late)), label: 'Late' }, { area: 'money', icon: HandCoins, value: 'R0', label: 'We take from your sales', note: 'No commission' },
+                { area: 'support', icon: CircleAlert, value: money(sum(late)), label: 'Late' }, { area: 'money', icon: HandCoins, value: money(0), label: 'We take from your sales', note: 'No commission' },
             ]} />
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card title="How your orders go" note="Your newest 50 orders. The dark line is the aim. Only you and HQ see this"><Aims aims={aims} /></Card>

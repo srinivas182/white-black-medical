@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { flagWords, isOdd, letterSays, rangeWords, type Phrase, type Sign, type Value, type WorkRow } from '@bwm/domain/lab-results';
 import { router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, CircleAlert, PenLine } from 'lucide-react';
@@ -36,7 +37,7 @@ export function Signed({ signs }: { signs: Sign[] }) {
             <li key={s.id} className="flex items-start gap-3 rounded-2xl bg-[#e2f5ec] p-3.5"><PenLine aria-hidden className="mt-1 shrink-0" /><div className="min-w-0">
                 {s.words && <p className="text-lg break-words">{s.words}</p>}
                 <p className="font-semibold break-words">{s.kind === 'sign' ? 'Signed by' : 'Added by'} {s.name}{s.pathologist && ', pathologist'}</p>
-                <p className="text-mute">{when(s.at)}. {s.paper ? `HPCSA ${s.paper}` : 'No valid registration is written down here'}</p>
+                <p className="text-mute">{when(s.at)}. {s.paper ? `${land().offices.council.name} ${s.paper}` : 'No valid registration is written down here'}</p>
             </div></li>))}</ul>
     );
 }

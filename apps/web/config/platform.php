@@ -47,7 +47,12 @@ return [
      */
     'shop_disk' => env('PLATFORM_SHOP_DISK', 'local'),
 
+    /*
+     | The country that this installation serves, and where its data stands, in words for people: "Cape Town, South Africa".
+     | One installation, one country. The rules stand in packages/domain/countries.json
+     */
     'country' => env('PLATFORM_COUNTRY', 'ZA'),
+    'data_place' => (string) env('PLATFORM_DATA_PLACE', ''),
 
     /*
      | Addresses under which this server answers, with commas. Any other is refused. Empty on a developer computer only.

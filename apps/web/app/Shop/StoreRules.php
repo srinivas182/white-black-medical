@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Refusal;
+
 /**
  * What may be sold with which licence, per country. Read from packages/domain/store.json, never fixed in the code.
  *
@@ -34,13 +36,19 @@ final readonly class StoreRules
     /** @return list<Kind> */
     public function kinds(): array
     {
-        return $this->book['rules'][$this->country]['kinds'];
+        return $this->own()['kinds'];
     }
 
     /** @return list<LicenceKind> */
     public function licences(): array
     {
-        return $this->book['rules'][$this->country]['licences'];
+        return $this->own()['licences'];
+    }
+
+    /** @return array{kinds: list<Kind>, licences: list<LicenceKind>} */
+    private function own(): array
+    {
+        return $this->book['rules'][$this->country] ?? throw new Refusal('Nobody has written yet who may sell what in this country. The store is closed until then.');
     }
 
     public function kindTitle(string $key): string

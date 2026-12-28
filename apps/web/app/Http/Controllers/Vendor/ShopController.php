@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Country\Country;
 use App\Http\Requests\VendorRequest;
 use App\Identity\Phone;
 use App\Service\ServiceDesk;
@@ -62,7 +63,7 @@ final class ShopController extends VendorController
     public function addLicence(Request $request, Licences $licences, StoreRules $rules): RedirectResponse
     {
         $this->admin($request);
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
         $data = $request->validate([
             'kind' => ['required', Rule::in(array_column($rules->licences(), 'key'))], 'number' => ['required', 'string', 'max:60', 'regex:/[0-9]/'],
             'ends' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addYears(20)->toDateString()], 'picture' => ['required', 'file', 'max:6144'],
@@ -93,7 +94,7 @@ final class ShopController extends VendorController
         try {
             $phone = Phone::from($data['phone'], config()->string('platform.country'));
         } catch (InvalidArgumentException) {
-            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            return back()->withErrors(['phone' => 'Check the number. '.Phone::hint()]);
         }
 
         // A page that was open before this release sends only "admin".

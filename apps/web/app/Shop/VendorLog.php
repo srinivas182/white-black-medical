@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Identity\HqMember;
 use Illuminate\Support\Carbon;
@@ -39,7 +40,7 @@ final class VendorLog
     public function latest(string $vendorId, int $most = 30): array
     {
         return array_values(DB::table('vendor_activities')->where('vendor_id', $vendorId)->orderByDesc('id')->limit($most)->get()->map(fn (object $a): array => [
-            'id' => (int) $a->id, 'actor' => $a->actor, 'action' => $a->action, 'details' => json_decode((string) $a->details, true), 'at' => Carbon::parse($a->created_at)->setTimezone('Africa/Johannesburg')->format('j M Y, H:i'),
+            'id' => (int) $a->id, 'actor' => $a->actor, 'action' => $a->action, 'details' => json_decode((string) $a->details, true), 'at' => Carbon::parse($a->created_at)->setTimezone(Country::zone())->format('j M Y, H:i'),
         ])->all());
     }
 }

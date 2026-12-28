@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { examWords, readPlaces, type OlderPicture, type PictureReport, type ReadOn, type ReadRow, type ReportWords } from '@bwm/domain/imaging';
 import type { HelpOffer } from '@bwm/domain/ai-note';
 import { router, useForm } from '@inertiajs/react';
@@ -83,7 +84,7 @@ export default function ImagingRead({ desk: d, doubts, ...frame }: CentreFrame &
                             <Choice on={x.urgent === false} onPick={() => set('urgent', false)} title="It can wait" note="The doctor who asked finds it on the list" icon={Check} area="money" />
                             <Choice on={x.urgent === true} onPick={() => set('urgent', true)} title="It cannot wait" note="One doctor gets it now, by name, then the next one, until somebody confirms it" icon={Siren} area="support" />{wrong(e.urgent)}</fieldset>
                         <Chips label="Where did you read it?" options={readPlaces(d.kind)} value={x.readOn} onPick={(k) => set('readOn', k)} error={e.readOn} />
-                        <Field label="Your HPCSA number" htmlFor="registration" error={e.registration}><input id="registration" maxLength={14} autoComplete="off" value={x.registration} onChange={(ev) => set('registration', ev.target.value)} /></Field>
+                        <Field label={`Your ${land().offices.council.name} number`} htmlFor="registration" error={e.registration}><input id="registration" maxLength={14} autoComplete="off" value={x.registration} onChange={(ev) => set('registration', ev.target.value)} /></Field>
                         {doubts.length > 0 && <div role="alert" className="rounded-2xl bg-[#fff1cf] p-4"><Doubts doubts={doubts} /><Button className="mt-3" disabled={form.processing} onClick={() => sign(true)}>It is right, sign it</Button></div>}
                         <div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button type="submit" icon={FileSignature} className="min-h-14" disabled={form.processing}>Sign the report</Button><Button quiet icon={Save} disabled={form.processing || now === kept} onClick={keep}>Keep it, sign later</Button></div>
                         <p className="text-mute">Signed with your name, number and the time. After that it can only be corrected with a new version.</p>

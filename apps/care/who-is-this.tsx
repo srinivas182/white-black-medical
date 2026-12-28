@@ -56,7 +56,7 @@ export function WhoIsThis({ patient, check }: { patient: { id: string; name: str
         <View style={{ gap: 12, backgroundColor: '#fff1cf', borderRadius: 24, padding: 17 }}>
             <Notice message={told} />
             <T look="head" style={{ fontSize: 23 }}>Who is this?</T>
-            <T>{patient.name} booked online. Look at the ID and at the face.{check.id ? ` The number should be ${check.id.number} (${idKinds[check.id.kind]}).` : ''}</T>
+            <T>{patient.name} booked online. Look at the ID and at the face.{check.id ? ` The number should be ${check.id.number} (${idKinds()[check.id.kind]}).` : ''}</T>
             {!chosen && check.maybe.map((m) => (
                 <View key={m.id} style={{ backgroundColor: '#fff', borderRadius: 20, padding: 14, gap: 9 }}>
                     <View><T look="head">{m.name}</T><T>Born {day(m.birthDate)}, file {m.number}</T><T look="mute">{m.why}</T></View>

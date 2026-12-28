@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Delivery\Proofs;
 use App\Machines\MachineRules;
@@ -151,7 +152,7 @@ final class ServiceController extends VendorController
     /** @return array{CrewMember, string} */
     private function who(Request $request): array
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
         $data = $request->validate(['who' => ['required', 'uuid'], 'day' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addYear()->toDateString()]], ['who.*' => 'Choose who goes there.', 'day.*' => 'Choose today or a later day.']);
 
         return [CrewMember::query()->where('vendor_id', $this->vendor($request)->id)->when($this->me($request)->branch_id, fn ($q, string $b) => $q->where('branch_id', $b))->findOrFail((string) $data['who']), (string) $data['day']];
@@ -160,7 +161,7 @@ final class ServiceController extends VendorController
     /** @return list<string> */
     private function due(): array
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
 
         return ['required', 'date_format:Y-m-d', 'after:'.$today->toDateString(), 'before_or_equal:'.$today->copy()->addDays(app(MachineRules::class)->number('mostLoanDays'))->toDateString()];
     }

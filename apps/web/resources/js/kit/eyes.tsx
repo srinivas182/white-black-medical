@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { lensWords, otherForm, power, type EyeSaid, type GlassesPaper } from '@bwm/domain/specialists';
 import { day } from './money';
 
@@ -23,7 +24,7 @@ export function GlassesArticle({ p, number, signed, stopped }: { p: GlassesPaper
             {signed === 'practice' && <p className="mb-4 border-2 border-ink p-2 text-center font-bold">PRACTICE ONLY. NOT A REAL PRESCRIPTION.</p>}
             {stopped && <p className="mb-4 border-2 border-bad p-2 text-center font-bold text-bad">STOPPED. DO NOT USE. {stopped}</p>}
             <header className="flex flex-wrap justify-between gap-4 border-b-2 border-ink pb-4"><div className="min-w-0"><p className="font-head text-2xl font-bold break-words">{p.centre}</p><p className="whitespace-pre-line">{p.address}</p>{p.phone && <p>Phone {p.phone}</p>}</div><div className="sm:text-right"><p className="font-head text-2xl font-bold">Glasses{number !== null && ` ${number}`}</p><p>Eyes tested on {day(p.tested)}</p><p><b>Good until {day(p.until)}</b></p></div></header>
-            <div className="grid gap-4 py-4 sm:grid-cols-2 print:grid-cols-2"><div><p className="text-mute">Patient</p><p className="text-lg font-bold break-words">{p.patient.name}</p><p>Born {day(p.patient.birthDate)}</p></div><div><p className="text-mute">Optometrist</p><p className="text-lg font-bold break-words">{p.prescriber.name}</p><p>{p.prescriber.qualification}, HPCSA {p.prescriber.registration}</p></div></div>
+            <div className="grid gap-4 py-4 sm:grid-cols-2 print:grid-cols-2"><div><p className="text-mute">Patient</p><p className="text-lg font-bold break-words">{p.patient.name}</p><p>Born {day(p.patient.birthDate)}</p></div><div><p className="text-mute">Optometrist</p><p className="text-lg font-bold break-words">{p.prescriber.name}</p><p>{p.prescriber.qualification}, {land().offices.council.name} {p.prescriber.registration}</p></div></div>
             <LensTable right={p.right} left={p.left} />
             {(r || l) && <p className="mt-2 text-mute">The same lens in the other form: {[r && `right ${power(r.sphere)} / ${power(r.cylinder)} × ${r.axis}°`, l && `left ${power(l.sphere)} / ${power(l.cylinder)} × ${l.axis}°`].filter(Boolean).join('; ')}.</p>}
             <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2 print:grid-cols-2">

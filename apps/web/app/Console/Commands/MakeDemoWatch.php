@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -52,7 +53,7 @@ final class MakeDemoWatch extends Command
 
             foreach (range(1, 1440) as $back) {
                 $minute = now()->startOfMinute()->subMinutes($back);
-                $hour = (int) $minute->copy()->setTimezone('Africa/Johannesburg')->format('G');
+                $hour = (int) $minute->copy()->setTimezone(Country::zone())->format('G');
                 $pages = $hour < 6 ? 4 : ($hour < 8 || $hour > 17 ? 60 : 240 + 9 * ($back % 13));
                 $rows[] = ['minute' => $minute, 'pages' => $pages, 'errors' => $back >= 400 && $back < 412 ? intdiv($pages, 12) + 1 : 0, 'slow' => intdiv($pages * ($hour === 9 ? 4 : 1), 100), 'sent' => intdiv($pages, 20), 'unsent' => 0];
             }

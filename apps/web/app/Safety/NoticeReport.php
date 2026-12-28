@@ -7,6 +7,7 @@ namespace App\Safety;
 use App\Backup\Backup;
 use App\Backup\RestoreTest;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Shop\Product;
 use App\Shop\Vendor;
 use Illuminate\Support\Carbon;
@@ -60,7 +61,7 @@ final readonly class NoticeReport
         return [
             'backup' => [
                 'fresh' => self::backupIsFresh(), 'proven' => self::restoreIsProven(), 'last' => $last === null ? null : $this->time($last->created_at), 'failed' => ($newest = $backups->first())?->state === 'failed' ? $newest->reason : null,
-                'missing' => $last === null ? 0 : $last->files['missing'], 'sizes' => ['labels' => $sizes->map(fn (Backup $b): string => $b->created_at->copy()->setTimezone('Africa/Johannesburg')->format('j M'))->all(), 'values' => $sizes->map(fn (Backup $b): int => (int) round($b->bytes / 1_048_576))->all()],
+                'missing' => $last === null ? 0 : $last->files['missing'], 'sizes' => ['labels' => $sizes->map(fn (Backup $b): string => $b->created_at->copy()->setTimezone(Country::zone())->format('j M'))->all(), 'values' => $sizes->map(fn (Backup $b): int => (int) round($b->bytes / 1_048_576))->all()],
                 'tests' => array_values($tests->map(fn (RestoreTest $t): array => ['id' => $t->id, 'at' => $this->time($t->created_at), 'of' => $this->time($t->backup->created_at), 'ok' => $t->ok, 'seconds' => $t->seconds, 'checks' => $t->checks])->all()),
             ],
             'notices' => $this->notices([], true),
@@ -100,6 +101,6 @@ final readonly class NoticeReport
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 }

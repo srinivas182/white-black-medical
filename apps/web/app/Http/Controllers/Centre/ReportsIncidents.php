@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Country\Country;
 use App\Patients\Patient;
 use App\Safety\Incident;
 use App\Safety\IncidentDesk;
@@ -22,7 +23,7 @@ trait ReportsIncidents
         $this->allow($request, Ability::ReportIncident);
         $data = $request->validate([
             'kind' => ['required', Rule::in($rules->kinds())], 'harm' => ['required', Rule::in($rules->harms())], 'words' => ['required', 'string', 'min:10', 'max:2000'], 'place' => ['nullable', 'string', 'max:120'],
-            'day' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('Africa/Johannesburg')->toDateString(), 'after:'.now('Africa/Johannesburg')->subYears(2)->toDateString()], 'patient' => ['nullable', 'uuid'], 'named' => ['required', 'boolean'],
+            'day' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now(Country::zone())->toDateString(), 'after:'.now(Country::zone())->subYears(2)->toDateString()], 'patient' => ['nullable', 'uuid'], 'named' => ['required', 'boolean'],
         ], ['kind.*' => 'Choose what it was about.', 'harm.*' => 'Choose how bad it was.', 'words.*' => 'Say in a few words what happened.', 'place.*' => 'Use at most 120 letters.', 'day.*' => 'Choose the day. It cannot be in the future.']);
         $me = $this->me($request);
         $patient = ($data['patient'] ?? null) !== null && $me->may(Ability::SeePatients) ? Patient::query()->whereKey($data['patient'])->firstOrFail()->id : null;

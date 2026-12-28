@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bills;
 
+use App\Country\Country;
 use App\Prices\Money;
 use InvalidArgumentException;
 
@@ -21,7 +22,7 @@ final class Sum
 
         if (preg_match('/^([0-9]{1,3})(?:[.,]([0-9]{1,2}))?\s*%$/', $typed, $found) === 1) {
             $points = (int) $found[1] * 100 + (int) str_pad($found[2] ?? '', 2, '0');
-            $cents = intdiv(2 * $total * $points + 10_000, 20_000);
+            $cents = Money::whole(intdiv(2 * $total * $points + 10_000, 20_000));
         } else {
             $cents = Money::parse($typed);
         }
@@ -36,6 +37,22 @@ final class Sum
      * @return list<int>
      */
     public static function spread(int $discount, array $amounts): array
+    {
+        $step = Country::here()->step();
+
+        // Where nobody uses cents, the parts are whole too.
+        if ($step > 1 && $discount % $step === 0) {
+            return array_map(fn (int $p): int => $p * $step, self::parts(intdiv($discount, $step), $amounts));
+        }
+
+        return self::parts($discount, $amounts);
+    }
+
+    /**
+     * @param  list<int>  $amounts
+     * @return list<int>
+     */
+    private static function parts(int $discount, array $amounts): array
     {
         $total = array_sum($amounts);
 

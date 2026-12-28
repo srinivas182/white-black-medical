@@ -6,13 +6,12 @@ namespace App\Patients;
 
 use App\Activity\Activity;
 use App\Booking\CareLink;
+use App\Country\Country;
 use Illuminate\Support\Carbon;
 
 /** Patients in the shape that screens need, and the numbers above them. */
 final class PatientReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     /** @return array{id: string, number: int, name: string, birthDate: string, age: int, payer: string, phone: ?string, unchecked: bool} */
     public function line(Patient $p): array
     {
@@ -26,9 +25,9 @@ final class PatientReport
             ...$this->line($p),
             'firstName' => $p->first_name, 'lastName' => $p->last_name, 'sex' => $p->sex, 'idKind' => $p->id_kind, 'idNumber' => $p->id_number, 'medicalAid' => $p->medical_aid, 'messages' => $p->messages, 'oldNumber' => $p->old_number,
             'app' => CareLink::query()->where(['patient_id' => $p->id, 'sees_all' => true])->exists(),
-            'since' => $p->created_at->setTimezone(self::ZONE)->format('j M Y'),
+            'since' => $p->created_at->setTimezone(Country::zone())->format('j M Y'),
             'looks' => Activity::query()->where('patient_id', $p->id)->orderByDesc('id')->limit(20)->get()->map(fn (Activity $a): array => [
-                'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'details' => $a->details, 'at' => $a->created_at->setTimezone(self::ZONE)->format('j M, H:i'),
+                'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'details' => $a->details, 'at' => $a->created_at->setTimezone(Country::zone())->format('j M, H:i'),
             ])->all(),
         ];
     }
@@ -36,9 +35,9 @@ final class PatientReport
     /** @return array{all: int, week: int, medicalAid: int, noId: int, seconds: ?int, days: array{labels: list<string>, values: list<int>}} */
     public function numbers(): array
     {
-        $first = Carbon::now(self::ZONE)->startOfDay()->subDays(6);
+        $first = Carbon::now(Country::zone())->startOfDay()->subDays(6);
         $n = Patient::query()->toBase()->selectRaw("count(*) as total, count(*) filter (where created_at >= ?) as fresh, count(*) filter (where payer = 'medical_aid') as aid, count(*) filter (where id_kind = 'none') as no_id, percentile_cont(0.5) within group (order by seconds) as seconds", [$first])->first();
-        $found = Patient::query()->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [self::ZONE])->groupBy('day')->pluck('n', 'day');
+        $found = Patient::query()->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [Country::zone()])->groupBy('day')->pluck('n', 'day');
         $labels = $values = [];
 
         for ($i = 0; $i < 7; $i++) {

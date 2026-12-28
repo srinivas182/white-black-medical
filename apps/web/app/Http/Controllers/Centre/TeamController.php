@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Country\Country;
 use App\Identity\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ final class TeamController extends CentreController
                 'phone' => Phone::from($m->phone)->masked(),
                 'roles' => $m->roles,
                 'status' => $m->status === 'invited' && ! $m->mayEnter() ? 'ended' : $m->status,
-                'ends' => $m->invitationEnds()?->setTimezone('Africa/Johannesburg')->format('j M'),
+                'ends' => $m->invitationEnds()?->setTimezone(Country::zone())->format('j M'),
             ])->all(),
             'choices' => array_map(
                 fn (array $r): array => ['key' => $r['key'], 'title' => $r['title'], 'group' => $r['group'], 'summary' => $r['summary']],
@@ -50,7 +51,7 @@ final class TeamController extends CentreController
         try {
             $phone = Phone::from($data['phone'], $this->centre($request)->country);
         } catch (InvalidArgumentException) {
-            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            return back()->withErrors(['phone' => 'Check the number. '.Phone::hint()]);
         }
 
         $member = $team->invite($phone, $data['name'], array_values($data['roles']), $this->me($request));

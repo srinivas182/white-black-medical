@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Bills\BillSettings;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Inspections\InspectionReport;
 use App\Patients\Patient;
 use App\Quality\QualityReport;
@@ -51,7 +52,7 @@ final class SafetyController extends CentreController
         $id = $request->string('patient')->toString();
         $patient = $id !== '' && $this->me($request)->may(Ability::SeePatients) ? Patient::query()->find($id) : null;
 
-        return Inertia::render('centre/Report', [...$this->frame($request), 'today' => now('Africa/Johannesburg')->toDateString(), 'patient' => $patient === null ? null : ['id' => $patient->id, 'name' => $patient->name()], 'kind' => $request->string('kind')->toString()]);
+        return Inertia::render('centre/Report', [...$this->frame($request), 'today' => now(Country::zone())->toDateString(), 'patient' => $patient === null ? null : ['id' => $patient->id, 'name' => $patient->name()], 'kind' => $request->string('kind')->toString()]);
     }
 
     public function store(Request $request, IncidentDesk $desk, SafetyRules $rules): RedirectResponse
@@ -81,7 +82,7 @@ final class SafetyController extends CentreController
     public function addStep(Request $request, string $incident, IncidentDesk $desk): RedirectResponse
     {
         $data = $request->validate(['title' => ['required', 'string', 'max:300'], 'due' => ['required', 'date_format:Y-m-d', 'after_or_equal:today']], ['title.*' => 'Say what has to be done.', 'due.*' => 'Choose a day from today on.']);
-        $desk->addStep($this->lead($request, $incident), trim($data['title']), Carbon::parse($data['due'], 'Africa/Johannesburg')->setTime(17, 0), $this->me($request));
+        $desk->addStep($this->lead($request, $incident), trim($data['title']), Carbon::parse($data['due'], Country::zone())->setTime(17, 0), $this->me($request));
 
         return $this->to($incident, 'Added', 'It stands with the other steps.');
     }

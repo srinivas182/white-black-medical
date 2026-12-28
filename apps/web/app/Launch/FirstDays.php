@@ -58,7 +58,7 @@ final readonly class FirstDays
             'none' => $r->open && $r->none >= 3 && $r->none * 2 >= $r->opened, 'drop' => $r->open && $r->opened >= 10 && $r->booked * 5 < $r->opened, 'quiet' => $r->open && $old && ! $r->ever,
         ]));
 
-        return ['id' => (string) $r->id, 'name' => (string) $r->name, 'opened' => Carbon::parse((string) $r->created_at)->setTimezone('Africa/Johannesburg')->toDateString(), 'troubles' => $troubles, 'looked' => $r->opened, 'free' => $r->times, 'none' => $r->none, 'booked' => $r->booked, 'refused' => $r->refused, 'failed' => $r->failed, 'came' => $r->came, 'missed' => $r->missed, 'unsent' => $r->unsent];
+        return ['id' => (string) $r->id, 'name' => (string) $r->name, 'opened' => Carbon::parse((string) $r->created_at)->setTimezone(Country::zone())->toDateString(), 'troubles' => $troubles, 'looked' => $r->opened, 'free' => $r->times, 'none' => $r->none, 'booked' => $r->booked, 'refused' => $r->refused, 'failed' => $r->failed, 'came' => $r->came, 'missed' => $r->missed, 'unsent' => $r->unsent];
     }
 
     /** @return array{labels: list<string>, looked: list<int>, booked: list<int>} */

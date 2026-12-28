@@ -1,3 +1,4 @@
+import { todayHere } from '@bwm/domain/place';
 import { said, say as sayIt, t } from '@bwm/domain/words';
 import { ApiError, type Message } from '@bwm/api';
 import { areas, ink } from '@bwm/design';
@@ -12,7 +13,7 @@ import { DateBoxes, dmy, iso } from '../parts';
 import { addPhoto, takePhoto, type Photo } from '../photo';
 
 const day = (at: string) => new Date(`${at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => todayHere();
 /** Null: it worked. */
 type Send = (work: () => Promise<PassportPage>, done: Message) => Promise<Record<string, string> | null>;
 

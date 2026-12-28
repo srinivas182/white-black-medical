@@ -7,6 +7,7 @@ namespace App\Demo;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Country\Country;
 use App\Identity\Phone;
 use App\Patients\Patient;
 use App\Quality\CheckList;
@@ -37,7 +38,7 @@ final readonly class DemoQuality
         $row = Update::query()->firstOrNew(['key' => TaskDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
-        $lead = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Nomvula Sithebe', ['quality-lead'], $owner);
+        $lead = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Nomvula Sithebe', ['quality-lead'], $owner);
         $lead->update(['status' => 'active']);
         StaffMember::query()->where('status', 'invited')->update(['status' => 'active']);
         $nurse = StaffMember::query()->get()->first(fn (StaffMember $m): bool => $m->name === 'Thandi Radebe') ?? $owner;
@@ -66,7 +67,7 @@ final readonly class DemoQuality
         $wound = $this->watch->kind(null, ['name' => 'Example: wound infection', 'least' => 2, 'days' => 14, 'report' => 0, 'active' => true]);
         $other = $this->watch->kind(null, ['name' => 'Example: has to be reported', 'least' => 1, 'days' => 14, 'report' => 24, 'active' => true]);
         $people = Patient::query()->orderBy('file_number')->limit(5)->get();
-        $add = fn (string $kind, int $who, int $days, string $from, string $place, bool $sure = true, bool $apart = false): Infection => $this->watch->add(['kind_id' => $kind, 'who' => $people->has($who) ? 'patient' : 'visitor', 'patient_id' => $people->get($who)?->id, 'began_on' => now('Africa/Johannesburg')->subDays($days)->toDateString(), 'sure' => $sure, 'from' => $from, 'place' => $place, 'apart' => $apart, 'words' => ''], (string) str()->uuid(), $centre, $nurse);
+        $add = fn (string $kind, int $who, int $days, string $from, string $place, bool $sure = true, bool $apart = false): Infection => $this->watch->add(['kind_id' => $kind, 'who' => $people->has($who) ? 'patient' : 'visitor', 'patient_id' => $people->get($who)?->id, 'began_on' => now(Country::zone())->subDays($days)->toDateString(), 'sure' => $sure, 'from' => $from, 'place' => $place, 'apart' => $apart, 'words' => ''], (string) str()->uuid(), $centre, $nurse);
         $this->watch->end($add($wound->id, 0, 60, 'outside', '')->id, false, now()->subDays(45)->toDateString());
         $add($wound->id, 1, 9, 'here', 'Room 2');
         $add($wound->id, 2, 6, 'here', 'Room 2');

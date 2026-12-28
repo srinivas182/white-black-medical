@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { Head } from '@inertiajs/react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ interface Data { centre: string; look: OwnLook; called: { number: number; where:
 function speak(number: number, where: string) {
     if (!('speechSynthesis' in window)) return;
     const words = new SpeechSynthesisUtterance(`Number ${number}. Please go to ${where}.`);
-    words.lang = 'en-ZA'; words.rate = 0.85;
+    words.lang = land().speech; words.rate = 0.85;
     window.speechSynthesis.speak(words);
 }
 

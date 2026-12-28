@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Centres;
 
 use App\Activity\ActivityLog;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Launch\LaunchGate;
@@ -25,6 +26,7 @@ final readonly class OpenCentre
     {
         return DB::transaction(function () use ($name, $package, $ownerPhone, $ownerName, $by): Centre {
             $this->gate->letCentreIn();
+            app()->isProduction() && Country::here()->test && throw new Refusal('This is a made-up country. Set PLATFORM_COUNTRY to a real one.');
             $this->room();
             $centre = Centre::create([
                 'name' => $name,

@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace App\Activity;
 
+use App\Country\Country;
 use Illuminate\Support\Carbon;
 
 /** Reads the log of the current centre for screens. */
 final class ActivityReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     /** @return array{labels: list<string>, values: list<int>} */
     public function perDay(int $days, string $label = 'D'): array
     {
-        $first = Carbon::now(self::ZONE)->startOfDay()->subDays($days - 1);
+        $first = Carbon::now(Country::zone())->startOfDay()->subDays($days - 1);
         $found = Activity::query()
             ->where('created_at', '>=', $first)
-            ->selectRaw('(created_at at time zone ?)::date as day, count(*) as lines', [self::ZONE])
+            ->selectRaw('(created_at at time zone ?)::date as day, count(*) as lines', [Country::zone()])
             ->groupBy('day')->toBase()->pluck('lines', 'day');
 
         $labels = $values = [];
@@ -39,7 +38,7 @@ final class ActivityReport
             'actor' => $a->actor,
             'action' => $a->action,
             'details' => $a->details,
-            'at' => $a->created_at->setTimezone(self::ZONE)->format('j M, H:i'),
+            'at' => $a->created_at->setTimezone(Country::zone())->format('j M, H:i'),
         ])->all());
     }
 }

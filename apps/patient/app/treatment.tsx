@@ -1,3 +1,4 @@
+import { money, todayHere } from '@bwm/domain/place';
 import { isOpen, mySays, type MyVisit } from '@bwm/domain/collect';
 import { say as sayIt, t as tr } from '@bwm/domain/words';
 import { rangeWords } from '@bwm/domain/lab-results';
@@ -13,9 +14,9 @@ import { useTreatment } from '../ticks';
 
 const box = { gap: 9, borderWidth: 1.5, borderColor: '#dfe3ee', borderRadius: 18, padding: 13 } as const;
 const call = (n: string) => void Linking.openURL(`tel:${n.replace(/[^\d+]/g, '')}`).catch(() => undefined);
-const rand = (cents: number) => `R${String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+$)/g, ' ')}${cents % 100 ? `,${String(cents % 100).padStart(2, '0')}` : ''}`;
+const rand = money;
 /** The day on this phone. */
-const dayNow = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayNow = () => todayHere();
 
 function Pain({ value, onPick }: { value: number | null; onPick: (n: number | null) => void }) {
     return (

@@ -60,7 +60,7 @@ final readonly class DemoOutside
         $people = [];
 
         foreach ([['Nomvula', 'Sithole', 'female', '1948-05-21'], ['Petrus', 'Nel', 'male', '1941-01-08'], ['Refilwe', 'Tau', 'female', '1988-11-30']] as $i => [$first, $last, $sex, $born]) {
-            $people[] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555030'.$i, 'cash', null), [], 41, $owner);
+            $people[] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, Phone::demo('030'.$i), 'cash', null), [], 41, $owner);
         }
 
         // Today: one now, one later, and one who asked for another day.

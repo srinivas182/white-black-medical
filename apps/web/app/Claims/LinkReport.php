@@ -82,7 +82,7 @@ final readonly class LinkReport
         $states = LinkState::query()->get()->keyBy('for_centre_id');
         $centres = Centre::query()->whereKey($states->keys()->all())->where('status', 'active')->orderBy('name')->get();
         $order = ['down' => 0, 'works' => 1, 'off' => 2];
-        $rows = $centres->map(fn (Centre $c): array => ['id' => $c->id, 'name' => $c->name, 'state' => $states[$c->id]->state, 'service' => $states[$c->id]->service, 'workedAt' => $states[$c->id]->worked_at?->copy()->setTimezone('Africa/Johannesburg')->format('Y-m-d H:i'), 'downSince' => $states[$c->id]->down_since?->copy()->setTimezone('Africa/Johannesburg')->format('Y-m-d H:i'), 'waiting' => $states[$c->id]->waiting, 'lost' => $states[$c->id]->lost])
+        $rows = $centres->map(fn (Centre $c): array => ['id' => $c->id, 'name' => $c->name, 'state' => $states[$c->id]->state, 'service' => $states[$c->id]->service, 'workedAt' => $states[$c->id]->worked_at?->copy()->setTimezone(Country::zone())->format('Y-m-d H:i'), 'downSince' => $states[$c->id]->down_since?->copy()->setTimezone(Country::zone())->format('Y-m-d H:i'), 'waiting' => $states[$c->id]->waiting, 'lost' => $states[$c->id]->lost])
             ->sortBy(fn (array $r): string => $order[$r['state']].$r['name'])->values();
 
         return ['rows' => array_values($rows->take(300)->all()), 'numbers' => ['works' => $rows->where('state', 'works')->count(), 'down' => $rows->where('state', 'down')->count(), 'off' => $rows->where('state', 'off')->count(), 'waiting' => (int) $rows->sum('waiting')], 'active' => Centre::query()->where('status', 'active')->whereNull('practice_of')->count()];

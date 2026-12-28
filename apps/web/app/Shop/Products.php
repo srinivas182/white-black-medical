@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Country\Country;
 use App\Files\SafePicture;
 use App\Identity\HqMember;
 use App\Refusal;
@@ -197,7 +198,7 @@ final readonly class Products
     /** @param  list<string>  $stages */
     private function has(string $vendorId, string $kind, array $stages): bool
     {
-        return Licence::query()->where(['vendor_id' => $vendorId, 'kind' => $kind])->whereIn('stage', $stages)->where('ends_on', '>=', now('Africa/Johannesburg')->toDateString())->exists();
+        return Licence::query()->where(['vendor_id' => $vendorId, 'kind' => $kind])->whereIn('stage', $stages)->where('ends_on', '>=', now(Country::zone())->toDateString())->exists();
     }
 
     /** Photos that neither face uses. */

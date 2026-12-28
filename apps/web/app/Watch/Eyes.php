@@ -6,6 +6,7 @@ namespace App\Watch;
 
 use App\Backup\Backup;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Safety\NoticeReport;
 use App\Tenancy\CentreSeparation;
 use Closure;
@@ -64,7 +65,7 @@ final readonly class Eyes
             $this->ask('backup', function (): array {
                 $last = Backup::query()->where('state', 'made')->latest()->first();
 
-                return [NoticeReport::backupIsFresh(), $last === null ? 'There is none' : 'Last one '.$last->created_at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i')];
+                return [NoticeReport::backupIsFresh(), $last === null ? 'There is none' : 'Last one '.$last->created_at->copy()->setTimezone(Country::zone())->format('j M, H:i')];
             }),
             $this->ask('restore', fn (): array => ($ok = NoticeReport::restoreIsProven()) ? [$ok, 'Tried this month'] : [$ok, 'Not in the last 31 days']),
             $this->ask('room', function (): array {

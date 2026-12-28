@@ -26,8 +26,6 @@ use App\Prices\VatSettings;
 /** What HQ can read inside a centre. Written by hand, line for line: nothing about patients, no keys, no phone numbers. */
 final readonly class Inside
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     private const array DAYS = [1 => 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
     public function __construct(private RoleBook $roles, private Modules $modules, private Templates $templates) {}
@@ -105,7 +103,7 @@ final readonly class Inside
     private function messages(): array
     {
         return ['columns' => ['When', 'Kind', 'By', 'State', 'Why'], 'rows' => array_values(CentreMessage::query()->latest()->latest('id')->limit(50)->get()->map(fn (CentreMessage $m): array => [
-            $m->created_at->copy()->setTimezone(self::ZONE)->format('j M, H:i'), $this->templates->get($m->template)['title'], $m->way === null ? '' : (MessageReport::WAYS[$m->way] ?? $m->way), $m->state, $m->reason ?? '',
+            $m->created_at->copy()->setTimezone(Country::zone())->format('j M, H:i'), $this->templates->get($m->template)['title'], $m->way === null ? '' : (MessageReport::WAYS[$m->way] ?? $m->way), $m->state, $m->reason ?? '',
         ])->all())];
     }
 }

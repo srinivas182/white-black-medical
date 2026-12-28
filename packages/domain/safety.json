@@ -263,6 +263,18 @@
      "title": "Another paper"
     }
    ]
+  },
+  "*": {
+   "person": [
+    { "key": "hpcsa", "title": "Registration at the council" },
+    { "key": "cover", "title": "Professional indemnity cover" },
+    { "key": "bls", "title": "First aid or life support course" },
+    { "key": "other", "title": "Another paper" }
+   ],
+   "centre": [
+    { "key": "insurance", "title": "Insurance" },
+    { "key": "other", "title": "Another paper" }
+   ]
   }
  }
 }

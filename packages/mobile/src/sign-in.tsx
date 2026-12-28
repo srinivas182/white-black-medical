@@ -1,3 +1,4 @@
+import { callNow, land } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { ApiError, type Message } from '@bwm/api';
 import { Eye, KeyRound, MessageSquareText, Smartphone, type LucideIcon } from './icons';
@@ -45,12 +46,12 @@ export function SignIn({ welcome }: { welcome: string }) {
     if (!sent) {
         return (
             <Door icon={Smartphone} title={welcome} text={t`Type your phone number. We send you a code. No password to remember.`} message={message}>
-                <Field big label={t`Phone number`} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="082 123 4567" onSubmitEditing={send} />
+                <Field big label={t`Phone number`} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder={land().phone.example} onSubmitEditing={send} />
                 <Button label={t`Send me a code`} onPress={send} busy={busy} />
                 {/* The languages come a moment later. Under the button they push nothing away from the finger. */}
                 <LanguageChoice />
                 {look && <Button quiet icon={Eye} label={t`Look around with made-up people`} onPress={() => step(look)} busy={busy} />}
-                <T look="mute">{t`This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.`}</T>
+                <T look="mute">{t`This app does not find an illness and does not replace a doctor. Is it an emergency? Call ${callNow()}.`}</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{([['/privacy', t`Privacy`], ['/support', t`Support`]] as const).map(([to, name]) => <Pressable key={to} accessibilityRole="link" accessibilityLabel={name} onPress={() => void Linking.openURL(api.page(to))} style={{ minHeight: 46, minWidth: 90, justifyContent: 'center' }}><T look="strong" style={{ textDecorationLine: 'underline' }}>{name}</T></Pressable>)}</View>
             </Door>
         );

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Centres\Centre;
+use App\Country\Country;
+use App\Country\IdNumbers;
 use App\Identity\Phone;
 use App\Patients\PatientDetails;
-use App\Patients\SouthAfricanId;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -24,7 +25,7 @@ final class PatientRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'],
             'birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:1900-01-01'],
             'sex' => ['required', Rule::in(['female', 'male', 'other'])],
-            'id_kind' => ['required', Rule::in(['za', 'passport', 'none'])],
+            'id_kind' => ['required', Rule::in(IdNumbers::kinds(Country::here()))],
             'id_number' => ['nullable', 'required_unless:id_kind,none', 'string', 'max:30'],
             'phone' => ['nullable', 'string', 'max:30'],
             'payer' => ['required', Rule::in(['cash', 'medical_aid'])],
@@ -58,18 +59,17 @@ final class PatientRequest extends FormRequest
                 return;
             }
 
-            if ($this->string('id_kind')->toString() === 'za') {
-                $id = SouthAfricanId::clean($this->string('id_number')->toString());
+            [$kind, $id] = [$this->string('id_kind')->toString(), $this->string('id_number')->toString()];
+            $mistake = IdNumbers::mistake(Country::here(), $kind, $id);
 
-                if (! SouthAfricanId::isValid($id)) {
-                    $v->errors()->add('id_number', 'This ID number has a typing mistake. Check all 13 numbers.');
-                } elseif (! SouthAfricanId::matchesBirthDate($id, $this->string('birth_date')->toString())) {
-                    $v->errors()->add('birth_date', 'The birth date does not fit the ID number. Check both.');
-                }
+            if ($mistake !== null) {
+                $v->errors()->add('id_number', $mistake);
+            } elseif (! IdNumbers::fitsBirthDate($kind, $id, $this->string('birth_date')->toString())) {
+                $v->errors()->add('birth_date', 'The birth date does not fit the ID number. Check both.');
             }
 
             if ($this->filled('phone') && $this->phone() === null) {
-                $v->errors()->add('phone', 'Check the number. It has 10 digits, for example 082 123 4567.');
+                $v->errors()->add('phone', 'Check the number. '.Phone::hint());
             }
         }];
     }
@@ -77,7 +77,7 @@ final class PatientRequest extends FormRequest
     public function details(): PatientDetails
     {
         $kind = $this->string('id_kind')->toString();
-        $clean = mb_strtoupper(SouthAfricanId::clean($this->string('id_number')->toString()));
+        $clean = mb_strtoupper(IdNumbers::clean($this->string('id_number')->toString()));
         $aid = $this->string('payer')->toString() === 'medical_aid';
 
         return new PatientDetails(
@@ -110,7 +110,7 @@ final class PatientRequest extends FormRequest
         $centre = $this->attributes->get(Centre::class);
 
         try {
-            return $this->filled('phone') ? (string) Phone::from($this->string('phone')->toString(), $centre instanceof Centre ? $centre->country : 'ZA') : null;
+            return $this->filled('phone') ? (string) Phone::from($this->string('phone')->toString(), $centre instanceof Centre ? $centre->country : null) : null;
         } catch (InvalidArgumentException) {
             return null;
         }

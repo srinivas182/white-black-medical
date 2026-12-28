@@ -17,7 +17,7 @@ final class PhoneNumber implements ValidationRule
         try {
             Phone::from(is_string($value) ? $value : '', config()->string('platform.country'));
         } catch (InvalidArgumentException) {
-            $fail('Type a mobile phone number, for example 082 123 4567.');
+            $fail('Type a mobile phone number, for example '.Phone::example().'.');
         }
     }
 }

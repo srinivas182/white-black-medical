@@ -87,7 +87,7 @@ final readonly class AskDesk
                 ($can[$n] ?? '') === 'ask' || throw new Refusal('You cannot ask for this one here. Please call your centre.');
             }
 
-            RepeatAsk::create(['patient_id' => $script->patient_id, 'prescription_id' => $script->id, 'lines' => $lines, 'words' => $words === '' ? null : $words, 'due_at' => now($country->timezone)->addWeekdays($this->rules->number('answerDays'))->utc(), 'key' => $key]);
+            RepeatAsk::create(['patient_id' => $script->patient_id, 'prescription_id' => $script->id, 'lines' => $lines, 'words' => $words === '' ? null : $words, 'due_at' => $country->addWorkdays(now($country->timezone), $this->rules->number('answerDays'))->utc(), 'key' => $key]);
             $this->log->centre(null, 'repeat.asked', ['number' => (string) $script->number], actor: 'The patient', patientId: $script->patient_id);
         });
     }

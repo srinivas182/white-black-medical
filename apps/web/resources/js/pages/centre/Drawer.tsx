@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { countTotal, piecesOf } from '@bwm/domain/drawer';
 import { router, useForm } from '@inertiajs/react';
@@ -52,7 +53,7 @@ function Move({ drawer }: { drawer: Full }) {
         <Card title="Cash without a bill" note="For example milk, or change from the bank">
             <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/centre/cash/${drawer.id}/moves`, { preserveScroll: true, onSuccess: () => form.setData({ key: newKey(), amount: '', out: true, reason: '' }) }); }} className="grid gap-3.5">
                 <div role="group" aria-label="Added or taken out?" className="grid grid-cols-2 gap-2">{([[true, 'Taken out'], [false, 'Added']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={form.data.out === v} onClick={() => form.setData('out', v)} className={`min-h-12 rounded-full border-2 font-semibold ${form.data.out === v ? 'border-k bg-k text-white' : 'border-line'}`}>{t}</button>)}</div>
-                <Field label="Amount" unit="rand" htmlFor="move" error={form.errors.amount}><input id="move" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Amount" unit={`${land().moneyName}`} htmlFor="move" error={form.errors.amount}><input id="move" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Field label="What for?" htmlFor="for" error={form.errors.reason}><input id="for" autoComplete="off" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} /></Field>
                 <Button quiet type="submit" icon={form.data.out ? ArrowUpFromLine : ArrowDownToLine} disabled={form.processing}>Write it down</Button>
             </form>

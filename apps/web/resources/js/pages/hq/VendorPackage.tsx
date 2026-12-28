@@ -15,7 +15,7 @@ export default function VendorPackage({ vendor: v, next: n, account, invoices, m
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">Package of a vendor</h2><p className="mt-1 text-lg">{v.stage === 'paused' ? 'The shop is closed for now. A closed shop gets no invoice.' : 'We take nothing from what this vendor sells.'}</p></div>
                 <p><span className="block">Next month</span><b className="num text-3xl">{money(n.total)}</b><span className="block text-mute">{n.billed ? 'will be billed' : 'not billed yet'}</span></p>
             </section>
-            {!account.address && <p className="mt-4 rounded-2xl bg-[#fff1cf] p-4"><b>The address is missing.</b> A tax invoice of more than R5 000 needs it. The admin of the vendor types it in, under Our package.</p>}
+            {!account.address && <p className="mt-4 rounded-2xl bg-[#fff1cf] p-4"><b>The address is missing.</b> A tax invoice of more than {money(500_000)} needs it. The admin of the vendor types it in, under Our package.</p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card title="When do we bill?" note="As agreed with the vendor. The month in which a shop opens is free">
                     <form noValidate onSubmit={(e) => { e.preventDefault(); terms.put(`/hq/invoices/vendors/${v.id}`, { preserveScroll: true }); }} className="grid gap-4">

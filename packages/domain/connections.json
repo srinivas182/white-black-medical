@@ -183,7 +183,7 @@
           },
           {
             "key": "accreditation",
-            "label": "Accreditation number in South Africa. Ask the service for it",
+            "label": "Accreditation number of the service. Ask them for it",
             "secret": false
           }
         ]

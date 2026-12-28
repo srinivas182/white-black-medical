@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { shownCode, type FiledItem, type ScriptFile } from '@bwm/domain/script';
 import { tooEarly, type PharmacyNext } from '@bwm/domain/repeat';
@@ -114,7 +115,7 @@ export default function Rx({ open, code, who }: { open: { file: File; look: OwnL
                 <div className="grid min-w-0 gap-4">
                     <ParcelCard key={`${next.parcel?.state}${next.parcel?.since}`} items={f.items} next={next} who={who ?? {}} alive={!v.bad} />
                     <Card area="centres" title="Patient"><p className="font-bold break-words">{p.name}</p><p>{p.age}, {p.sex}</p><p>ID number: {p.id || 'none in the file'}</p><p className="break-words">{p.address}</p></Card>
-                    <Card area="support" title="Doctor"><p className="font-bold break-words">{d.name}</p><p>{d.qualification}</p><p>HPCSA {d.registration}</p>{d.practice && <p>Practice {d.practice}</p>}<p className="mt-2 break-words">{d.centre}</p><p className="whitespace-pre-line">{d.address}</p>{d.phone && <a href={`tel:${d.phone}`} className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Phone size={19} aria-hidden />{d.phone}</a>}<p className="mt-2 text-mute">The doctor typed the numbers. Compare them with the register of the HPCSA when in doubt.</p></Card>
+                    <Card area="support" title="Doctor"><p className="font-bold break-words">{d.name}</p><p>{d.qualification}</p><p>{land().offices.council.name} {d.registration}</p>{d.practice && <p>Practice {d.practice}</p>}<p className="mt-2 break-words">{d.centre}</p><p className="whitespace-pre-line">{d.address}</p>{d.phone && <a href={`tel:${d.phone}`} className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Phone size={19} aria-hidden />{d.phone}</a>}<p className="mt-2 text-mute">The doctor typed the numbers. Compare them with the register of the {land().offices.council.name} when in doubt.</p></Card>
                     <Card area="day" title="Ask the doctor">
                         {f.questions.map((q) => <div key={q.id} className="mb-3 rounded-2xl bg-k-tint p-3"><p className="break-words">“{q.words}”</p>{q.answer ? <p className="mt-1 break-words"><b>{q.answeredBy || 'Answer'}:</b> {q.answer}</p> : <Pill area="day" icon={Clock}>No answer yet</Pill>}</div>)}
                         {asking ? <Ask who={who ?? {}} onDone={() => setAsking(false)} /> : <Button quiet icon={MessageCircleQuestion} className="w-full" onClick={() => setAsking(true)}>Write a question</Button>}

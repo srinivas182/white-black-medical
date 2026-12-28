@@ -25,6 +25,8 @@
     "./home-care": "./src/home-care.ts",
     "./desk": "./src/desk.ts",
     "./collect": "./src/collect.ts",
+    "./place": "./src/place.ts",
+    "./country-kit": "./src/country-kit.ts",
     "./matching": "./src/matching.ts",
     "./checks": "./src/checks.ts",
     "./repeat": "./src/repeat.ts",

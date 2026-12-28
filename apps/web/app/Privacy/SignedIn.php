@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Privacy;
 
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\AppToken;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ final readonly class SignedIn
         return array_values($account->tokens()->where('expires_at', '>', now())->latest('id')->get()->map(fn (AppToken $t): array => [
             'id' => (int) $t->id,
             'name' => $t->name,
-            'last' => ($t->last_used_at ?? $t->created_at)?->setTimezone('Africa/Johannesburg')->format('j M Y, H:i') ?? '',
+            'last' => ($t->last_used_at ?? $t->created_at)?->setTimezone(Country::zone())->format('j M Y, H:i') ?? '',
             'here' => $here !== null && $t->is($here),
         ])->all());
     }

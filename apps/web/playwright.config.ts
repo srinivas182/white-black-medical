@@ -24,6 +24,8 @@ export default defineConfig({
         { name: 'alone', testMatch: 'updates.spec.ts', dependencies: ['phone', 'computer', 'laptop', 'small-phone', 'apps'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     ],
     webServer: [{ command: 'QUEUE_CONNECTION=sync PLATFORM_LOOK_AROUND=true php artisan serve --port=8000 --no-reload', url: 'http://localhost:8000/up', reuseExistingServer: !process.env.CI },
+        // The same program in a made-up country with other money, days and phones. See countries.spec.ts
+        { command: 'PLATFORM_COUNTRY=XT QUEUE_CONNECTION=sync php artisan serve --port=8001 --no-reload', url: 'http://localhost:8001/up', reuseExistingServer: !process.env.CI },
         ...(['patient', 'care', 'delivery'] as const).map((app, i) => ({ command: `php -S localhost:${8091 + i} -t ../${app}/dist-web`, url: `http://localhost:${8091 + i}`, reuseExistingServer: !process.env.CI })),
     ],
 });

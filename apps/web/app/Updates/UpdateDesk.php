@@ -6,6 +6,7 @@ namespace App\Updates;
 
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Messages\Messenger;
@@ -37,7 +38,7 @@ final readonly class UpdateDesk
         }
 
         if ($news['care'] && ! $lawChecked) {
-            throw new Refusal('This one changes how care is given. Check first if SAHPRA has to be told, and tick it.');
+            throw new Refusal('This one changes how care is given. Check first if '.Country::here()->offices['medicines'].' has to be told, and tick it.');
         }
 
         if (isset($news['law']) && ! $lawChecked) {
@@ -90,7 +91,7 @@ final readonly class UpdateDesk
         return match (true) {
             $row->state === 'paused' => 'It is paused. Look first, then go on or take it back.',
             $health->verdict !== 'good' => $health->words.'.',
-            $until->isFuture() => 'Each step rests a day. The next one is open from '.$until->setTimezone('Africa/Johannesburg')->format('D j M, H:i').'.',
+            $until->isFuture() => 'Each step rests a day. The next one is open from '.$until->setTimezone(Country::zone())->format('D j M, H:i').'.',
             default => null,
         };
     }

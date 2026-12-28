@@ -19,7 +19,7 @@ function File({ id, done }: { id: string; done?: string }) {
     const p = data?.patient;
     const good: Message | null = p && done ? { kind: 'done', title: done === 'new' ? `${p.name} is registered` : done === 'checked' ? `${p.name} is checked` : 'Saved', text: done === 'new' ? `File number ${p.number}.` : done === 'checked' ? 'This is the right file now.' : 'The correction is in the log.' } : null;
     const rows: [string, string][] = p ? [
-        ['Birth date', `${day(p.birthDate)}, ${p.age} years old`], ['Sex', sexes[p.sex]], [p.idKind === 'none' ? 'ID' : idKinds[p.idKind], p.idNumber ?? 'Not given yet'], ['Phone', p.phone ?? 'None'],
+        ['Birth date', `${day(p.birthDate)}, ${p.age} years old`], ['Sex', sexes[p.sex]], [p.idKind === 'none' ? 'ID' : (idKinds()[p.idKind] ?? 'ID'), p.idNumber ?? 'Not given yet'], ['Phone', p.phone ?? 'None'],
         ['Who pays', p.medicalAid ? [p.medicalAid.scheme, p.medicalAid.plan].filter(Boolean).join(', ') : 'The patient'],
         ...(p.medicalAid ? [['Member number', p.medicalAid.member], ['Dependant code', p.medicalAid.dependant || 'Not given']] as [string, string][] : []),
         ['Patient since', p.since],

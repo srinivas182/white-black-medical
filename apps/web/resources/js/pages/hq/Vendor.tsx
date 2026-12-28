@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Check, DoorOpen, Pause, X } from 'lucide-react';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { VendorPill, type VendorRow } from './Store';
 
 interface Full extends VendorRow { company: string; company_number: string; vat_number: string; phone: string; about: string; done: string[]; reason: string | null; person: { name: string; phone: string } | null; people: number; licences: (LicenceLine & { check: string })[]; products: ProductLine[]; sameName: boolean; log: VendorEvent[] }
 const checks: Record<string, [string, string]> = {
-    company: ['The company exists', 'Look up the number at the CIPC. Name and directors must fit.'],
+    company: ['The company exists', `Look up the number at the ${land().offices.companies}. Name and directors must fit.`],
     person: ['It is really this person', 'Call a number you found yourself, not the one they typed.'],
     agreement: ['Agreement is signed', 'Package, returns, recalls and data protection.'],
 };

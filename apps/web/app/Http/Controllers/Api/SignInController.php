@@ -68,7 +68,7 @@ final class SignInController extends Controller
         try {
             return Phone::from($typed, config()->string('platform.country'));
         } catch (InvalidArgumentException) {
-            throw ValidationException::withMessages(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            throw ValidationException::withMessages(['phone' => 'Check the number. '.Phone::hint()]);
         }
     }
 }

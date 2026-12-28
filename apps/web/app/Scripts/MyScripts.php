@@ -73,7 +73,7 @@ final readonly class MyScripts
                 'items' => array_map(function (array $i, int $n) use ($p): array {
                     $given = $p->given->where('item', $n);
 
-                    return ['name' => trim("{$i['name']} {$i['strength']}"), 'how' => $i['how'], 'left' => ScriptReport::left($i, $given), 'unit' => $i['unit'], 'until' => $i['until'], 'last' => $given->last()?->created_at->copy()->setTimezone('Africa/Johannesburg')->toDateString()];
+                    return ['name' => trim("{$i['name']} {$i['strength']}"), 'how' => $i['how'], 'left' => ScriptReport::left($i, $given), 'unit' => $i['unit'], 'until' => $i['until'], 'last' => $given->last()?->created_at->copy()->setTimezone(Country::zone())->toDateString()];
                 }, $p->read()['items'], array_keys($p->read()['items'])),
             ];
         })->all());

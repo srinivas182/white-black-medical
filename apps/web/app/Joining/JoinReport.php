@@ -6,6 +6,7 @@ namespace App\Joining;
 
 use App\Access\RoleBook;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Messages\HqMessage;
 use App\Messages\MessageReport;
@@ -14,8 +15,6 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class JoinReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private RoleBook $roles, private MessageReport $messages) {}
 
     /** @return array<string, mixed> */
@@ -24,7 +23,7 @@ final readonly class JoinReport
         $month = now()->subDays(30);
         $stages = JoinRequest::query()->toBase()->selectRaw('stage, count(*) as n, count(*) filter (where decided_at >= ?) as recent', [$month])->groupBy('stage')->get()->keyBy('stage');
         $days = JoinRequest::query()->toBase()->where('decided_at', '>=', $month)->selectRaw('avg(extract(epoch from decided_at - created_at)) / 86400 as d')->value('d');
-        $weeks = array_map(fn (int $back): Carbon => now(self::ZONE)->startOfWeek()->subWeeks($back), range(7, 0));
+        $weeks = array_map(fn (int $back): Carbon => now(Country::zone())->startOfWeek()->subWeeks($back), range(7, 0));
         $asked = JoinRequest::query()->where('created_at', '>=', $weeks[0])->pluck('created_at');
         $perPackage = JoinRequest::query()->toBase()->selectRaw('package, count(*) as n')->groupBy('package')->pluck('n', 'package');
 
@@ -46,7 +45,7 @@ final readonly class JoinReport
     {
         return [
             'id' => $r->id, 'number' => $r->number, 'centre' => $r->centre_name, 'town' => $r->town, 'package' => $this->roles->packageTitle($r->package), 'stage' => $r->stage,
-            'checks' => count($r->checks), 'asked' => $r->created_at->setTimezone(self::ZONE)->format('j M Y'), 'waiting' => (int) $r->created_at->diffInDays($r->decided_at ?? now()),
+            'checks' => count($r->checks), 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y'), 'waiting' => (int) $r->created_at->diffInDays($r->decided_at ?? now()),
         ];
     }
 
@@ -61,7 +60,7 @@ final readonly class JoinReport
             'before' => JoinRequest::query()->where('phone_index', $r->phone_index)->whereKeyNot($r->id)->count(),
             'message' => ($last = HqMessage::query()->where('about', $r->opened_centre_id === null ? "join:{$r->id}" : "centre:{$r->opened_centre_id}")->latest()->first()) === null ? null : $this->messages->line($last),
             'log' => DB::table('hq_activities')->whereRaw("details->>'request' = ?", [$r->id])->orderByDesc('id')->limit(50)->get()->map(fn (object $a): array => [
-                'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'check' => json_decode((string) $a->details, true)['check'] ?? null, 'at' => Carbon::parse($a->created_at)->setTimezone(self::ZONE)->format('j M, H:i'),
+                'id' => $a->id, 'actor' => $a->actor, 'action' => $a->action, 'check' => json_decode((string) $a->details, true)['check'] ?? null, 'at' => Carbon::parse($a->created_at)->setTimezone(Country::zone())->format('j M, H:i'),
             ])->all(),
         ];
     }

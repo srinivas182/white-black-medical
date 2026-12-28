@@ -217,12 +217,13 @@ it('lets the only person in charge close the own repair, and nobody else gets st
 
 it('counts working days for the answer, and what was repaired in time', function (): void {
     $rules = app(InspectionRules::class);
-    expect($rules->answerUntil('health', '2027-09-08', 'ZA'))->toBe('2027-10-06')->and($rules->answerUntil('labour', '2027-09-08', 'ZA'))->toBeNull()->and($rules->answerUntil('health', null, 'ZA'))->toBeNull();
+    // Twenty working days. Friday 24 September is Heritage Day.
+    expect($rules->answerUntil('health', '2027-09-08', 'ZA'))->toBe('2027-10-07')->and($rules->answerUntil('labour', '2027-09-08', 'ZA'))->toBeNull()->and($rules->answerUntil('health', null, 'ZA'))->toBeNull();
     $n = ($this->board)(IN_QUALITY)['numbers'];
     expect($n)->toBe(['visits' => 3, 'open' => 2, 'late' => 1, 'look' => 0, 'repaired' => 4, 'inTime' => 3]);
     ($this->as)(IN_MANAGER)->post("/centre/inspections/{$this->visit}/answered", ['on' => '2027-09-08'])->assertSessionHas('message.kind', 'stopped');
     ($this->as)(IN_MANAGER)->post("/centre/inspections/{$this->visit}/report", ['on' => '2027-09-08'])->assertSessionHas('message.kind', 'done');
-    expect(($this->page)()['answerUntil'])->toBe('2027-10-06');
+    expect(($this->page)()['answerUntil'])->toBe('2027-10-07');
     $paper = ($this->as)(IN_QUALITY)->get("/centre/inspections/{$this->visit}/answer")->assertOk()->viewData('page')['props']['paper'];
     expect($paper['findings'])->toHaveCount(1)->and($paper['about'])->not->toHaveKey('card');
 });

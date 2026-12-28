@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Vendor;
 
 use App\Buying\OrderRules;
+use App\Country\Country;
 use App\Shop\VendorAccount;
 use App\Shop\VendorMember;
 use App\Shop\VendorMoney;
@@ -70,6 +71,6 @@ final class MoneyController extends VendorController
      */
     private function line(?VendorAccount $a, array $names, VendorMember $me): ?array
     {
-        return $a === null ? null : ['id' => $a->id, 'details' => $a->details, 'asker' => $names[$a->asked_by] ?? '', 'starts' => $a->starts_at?->copy()->setTimezone('Africa/Johannesburg')->format('D j M, H:i'), 'mayAgree' => $a->state === 'waiting' && $a->asked_by !== $me->id];
+        return $a === null ? null : ['id' => $a->id, 'details' => $a->details, 'asker' => $names[$a->asked_by] ?? '', 'starts' => $a->starts_at?->copy()->setTimezone(Country::zone())->format('D j M, H:i'), 'mayAgree' => $a->state === 'waiting' && $a->asked_by !== $me->id];
     }
 }

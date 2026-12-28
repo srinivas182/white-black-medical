@@ -132,6 +132,6 @@ final readonly class BuyReport
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 }

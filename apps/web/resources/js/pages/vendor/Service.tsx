@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { kindTitle, monthsOn, type LoanFile, type ServicePage, type VendorJob } from '@bwm/domain/machines';
 import { router, useForm } from '@inertiajs/react';
 import { BadgeCheck, CalendarClock, CalendarDays, Check, FileCheck, HandCoins, MapPin, Phone, Plus, Truck, Wrench, X } from 'lucide-react';
@@ -20,7 +21,7 @@ function PriceForm({ j, onBack }: { j: VendorJob; onBack: () => void }) {
         <form noValidate className="grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(`/vendor/service/${j.id}/price`, { preserveScroll: true, onSuccess: onBack }); }}>
             <div className="grid gap-2.5 sm:grid-cols-2"><Choice on={form.data.free === true} title="It is free" note={j.inWarranty ? 'It was in the warranty' : 'We do not ask for money'} onPick={() => { form.setData('free', true); form.clearErrors(); }} /><Choice on={form.data.free === false} title="It costs something" note="The centre says yes first" onPick={() => { form.setData('free', false); form.clearErrors(); }} /></div>
             {form.errors.free && <p role="alert" className="font-semibold text-bad">{form.errors.free}</p>}
-            {form.data.free === false && <Field label="Price" unit="R, with VAT" htmlFor="price" error={form.errors.price}><input id="price" inputMode="decimal" autoComplete="off" value={form.data.price} onChange={(e) => { form.setData('price', e.target.value); form.clearErrors('price'); }} /></Field>}
+            {form.data.free === false && <Field label="Price" unit={`${land().sign}, with VAT`} htmlFor="price" error={form.errors.price}><input id="price" inputMode="decimal" autoComplete="off" value={form.data.price} onChange={(e) => { form.setData('price', e.target.value); form.clearErrors('price'); }} /></Field>}
             {form.data.free !== null && <Field label={form.data.free ? 'Why is it free?' : 'What is in the price?'} htmlFor="price-words" error={form.errors.words}><input id="price-words" autoComplete="off" maxLength={300} value={form.data.words} placeholder={form.data.free ? 'In the warranty' : 'The way, one hour and the parts'} onChange={(e) => { form.setData('words', e.target.value); form.clearErrors('words'); }} /></Field>}
             <div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button type="submit" icon={Check} disabled={form.processing}>{form.data.free === false ? 'Send the price' : 'We come'}</Button><Button quiet onClick={onBack}>Back</Button></div>
         </form>

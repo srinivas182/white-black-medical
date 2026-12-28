@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Trips;
 
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
@@ -23,8 +24,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Cards
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private TripRules $rules, private AccountEvents $events, private Updates $updates, private Looks $looks, private CentreContext $context) {}
 
     /** A card makes sense as soon as one centre can read it. */
@@ -58,7 +57,7 @@ final readonly class Cards
                 // Only offered. Nothing goes on the card before the patient taps it.
                 'offers' => ['allergies' => array_values($mine->where('kind', 'allergy')->map($line)->unique()->all()), 'medicines' => array_values($mine->where('kind', 'medicine')->map($line)->unique()->all())],
                 'card' => $card?->body === null || $card->code === null ? null : [
-                    ...$card->body, 'code' => $card->code, 'picture' => 'data:image/svg+xml;base64,'.base64_encode(ScriptCode::draw($card->code)), 'changed' => $card->updated_at->copy()->setTimezone(self::ZONE)->format('Y-m-d'),
+                    ...$card->body, 'code' => $card->code, 'picture' => 'data:image/svg+xml;base64,'.base64_encode(ScriptCode::draw($card->code)), 'changed' => $card->updated_at->copy()->setTimezone(Country::zone())->format('Y-m-d'),
                 ],
                 'looks' => $card === null ? [] : $this->looksOf($card, $p),
             ];
@@ -117,7 +116,7 @@ final readonly class Cards
         $names = $person->keepsSecrets() ? [] : Centre::query()->whereKey($looks->pluck('for_centre_id')->unique()->all())->get()->mapWithKeys(fn (Centre $c): array => [$c->id => $this->context->run($c->id, fn (): string => $this->looks->of($c)->name())])->all();
 
         return array_values($looks->map(fn (CardLook $l): array => [
-            'id' => $l->id, 'at' => $l->created_at->copy()->setTimezone(self::ZONE)->format('Y-m-d H:i'),
+            'id' => $l->id, 'at' => $l->created_at->copy()->setTimezone(Country::zone())->format('Y-m-d H:i'),
             'by' => $person->keepsSecrets() ? null : "{$l->name}, ".($names[$l->for_centre_id] ?? ''), 'reason' => $person->keepsSecrets() ? null : $this->rules->reasons[$l->reason],
         ])->all());
     }

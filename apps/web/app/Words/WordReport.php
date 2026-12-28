@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Words;
 
+use App\Country\Country;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -32,7 +33,7 @@ final readonly class WordReport
             $places[$word['place']] = [...$here, 'all' => $here['all'] + 1, 'checked' => $here['checked'] + (int) ($is === 'checked'), 'draft' => $here['draft'] + (int) in_array($is, ['draft', 'half'], true)];
 
             if (($place === '' || $word['place'] === $place) && ($state === '' || $is === $state) && ($find === '' || mb_stripos($word['en'], $find) !== false || mb_stripos($text, $find) !== false)) {
-                $lines[] = ['id' => $id, 'en' => $word['en'], 'place' => $this->rules->places()[$word['place']]['title'], 'careful' => $word['careful'] ?? false, 'state' => $is, 'text' => $text, 'by' => $row->by ?? '', 'second' => $row->second ?? '', 'at' => $row?->checked_at?->copy()->setTimezone('Africa/Johannesburg')->format('Y-m-d'), 'version' => $row->version ?? 0, 'ours' => $row === null && $text !== ''];
+                $lines[] = ['id' => $id, 'en' => $word['en'], 'place' => $this->rules->places()[$word['place']]['title'], 'careful' => $word['careful'] ?? false, 'state' => $is, 'text' => $text, 'by' => $row->by ?? '', 'second' => $row->second ?? '', 'at' => $row?->checked_at?->copy()->setTimezone(Country::zone())->format('Y-m-d'), 'version' => $row->version ?? 0, 'ours' => $row === null && $text !== ''];
             }
         }
 
@@ -71,9 +72,9 @@ final readonly class WordReport
     /** @return array{labels: list<string>, checked: list<int>, written: list<int>} */
     private function weeks(string $lang): array
     {
-        $monday = now('Africa/Johannesburg')->startOfWeek();
+        $monday = now(Country::zone())->startOfWeek();
         $rows = DB::table('word_events')->where('lang', $lang)->where('created_at', '>=', $monday->copy()->subWeeks(7)->utc())
-            ->selectRaw("to_char(date_trunc('week', created_at at time zone 'Africa/Johannesburg'), 'YYYY-MM-DD') as week, count(*) filter (where what in ('checked', 'second')) as checked, count(*) filter (where what in ('written', 'import')) as written")
+            ->selectRaw("to_char(date_trunc('week', created_at at time zone ?), 'YYYY-MM-DD') as week, count(*) filter (where what in ('checked', 'second')) as checked, count(*) filter (where what in ('written', 'import')) as written", [Country::zone()])
             ->groupBy('week')->get()->keyBy('week');
         $weeks = array_map(fn (int $w) => $monday->copy()->subWeeks(7 - $w), range(0, 7));
         $of = fn (string $what): array => array_map(fn ($w): int => (int) ($rows->get($w->format('Y-m-d'))->{$what} ?? 0), $weeks);

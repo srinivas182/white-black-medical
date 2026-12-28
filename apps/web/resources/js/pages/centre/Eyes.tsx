@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { emptyEye, eyeRules, lensWords, middle, orderWords, power, signed, type EyeFile, type EyeSaid, type EyeTest, type GlassesOrder } from '@bwm/domain/specialists';
 import { router, useForm } from '@inertiajs/react';
@@ -65,7 +66,7 @@ function Registration({ onDone, file }: { file: EyeFile; onDone: () => void }) {
         <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post('/centre/eyes/registration', { preserveState: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
             <p>This stands on each prescription. We do not check it at the council.</p>
             <Field label="Your qualification" htmlFor="qualification" error={form.errors.qualification}><input id="qualification" maxLength={80} autoComplete="off" value={form.data.qualification} onChange={(e) => form.setData('qualification', e.target.value)} /></Field>
-            <Field label="Your HPCSA number" htmlFor="registration" error={form.errors.registration}><input id="registration" maxLength={30} autoComplete="off" value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)} /></Field>
+            <Field label={`Your ${land().offices.council.name} number`} htmlFor="registration" error={form.errors.registration}><input id="registration" maxLength={30} autoComplete="off" value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)} /></Field>
             <Button type="submit" className="justify-self-start" disabled={form.processing}>Save</Button>
         </form>
     );

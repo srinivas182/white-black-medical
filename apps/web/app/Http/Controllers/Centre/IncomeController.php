@@ -101,7 +101,7 @@ final class IncomeController extends CentreController
         }
 
         if ($cents > self::MOST_SMALL_CENTS) {
-            return back()->withErrors(['limit' => 'Choose R100 or less. A bigger difference needs a second person.']);
+            return back()->withErrors(['limit' => 'Choose '.Money::text(10_000).' or less. A bigger difference needs a second person.']);
         }
 
         $settings = BillSettings::current();

@@ -17,8 +17,9 @@ final class CellHookController extends Controller
     public function beat(Request $request, CellTalk $talk): JsonResponse
     {
         $number = ['required', 'integer', 'min:0', 'max:10000000'];
-        /** @var array{version: string, test: bool, ok: bool, alarms: int, used: int, room: int, print: string, at: int} $said */
-        $said = $request->validate(['version' => ['required', 'string', 'max:60'], 'test' => ['required', 'boolean:strict'], 'ok' => ['required', 'boolean:strict'], 'alarms' => $number, 'used' => $number, 'room' => $number, 'print' => ['required', 'string', 'size:12'], 'at' => ['required', 'integer', 'min:1']]);
+        /** @var array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, print: string, at: int} $said */
+        $said = $request->validate(['version' => ['required', 'string', 'max:60'], 'test' => ['required', 'boolean:strict'], // A cell with the program before this one does not say these two.
+            'country' => ['sometimes', 'string', 'size:2'], 'place' => ['sometimes', 'nullable', 'string', 'max:120'], 'ok' => ['required', 'boolean:strict'], 'alarms' => $number, 'used' => $number, 'room' => $number, 'print' => ['required', 'string', 'size:12'], 'at' => ['required', 'integer', 'min:1']]);
         abort_if(abs($said['at'] - now()->getTimestamp()) > CellTalk::CLOCKS, 403);
         $talk->hear(KnowTheCell::from($request), $said);
 

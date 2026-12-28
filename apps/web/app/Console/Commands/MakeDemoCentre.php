@@ -74,6 +74,7 @@ use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
 use App\Patients\SouthAfricanId;
+use App\Prices\Money;
 use App\Prices\Payer;
 use App\Prices\PriceBook;
 use App\Prices\Service;
@@ -100,7 +101,7 @@ final class MakeDemoCentre extends Command
         DB::transaction(function () use ($opener, $context, $team, $prices, $patients, $bills, $desk, $drawers): void {
             // Two demo centres at the same moment on an empty system would both make the first HQ person.
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
-            $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
+            $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from(Country::here()->test ? Phone::demo('9999') : '0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $centre = $opener->open((string) $this->argument('name'), 'centre', Phone::from((string) $this->argument('phone')), 'Dr Naledi Mokoena', $hq);
             $context->run($centre->id, fn () => $this->fill($centre, $team, $prices, $patients, $bills, $desk, $drawers));
             $this->option('late') && $this->late($centre);
@@ -121,7 +122,7 @@ final class MakeDemoCentre extends Command
         $owner->update(['roles' => ['centre-owner', 'doctor-and-solo-gp']]);
 
         foreach ([['Dr Pieter van Wyk', 'doctor-and-solo-gp'], ['Thandi Radebe', 'nurse'], ['Busisiwe Nkosi', 'receptionist']] as [$name, $role]) {
-            $team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), $name, [$role], $owner);
+            $team->invite(Phone::madeUp(), $name, [$role], $owner);
         }
 
         if ($this->option('empty')) {
@@ -161,7 +162,7 @@ final class MakeDemoCentre extends Command
 
         foreach ($people as $i => [$first, $last, $born, $sex, $scheme, $daysAgo]) {
             $aid = $scheme === null ? null : ['scheme' => $scheme, 'plan' => '', 'member' => (string) (40_000_000 + $i), 'dependant' => '00'];
-            $patient = $patients->register(new PatientDetails($first, $last, $born, $sex, 'za', $this->madeUpId($born, $sex, $i), '+2772555010'.$i, $aid === null ? 'cash' : 'medical_aid', $aid), [], 38 + $i * 4, $owner);
+            $patient = $patients->register(new PatientDetails($first, $last, $born, $sex, Country::here()->id['kind'] ?? 'none', $this->madeUpId($born, $sex, $i), Phone::demo('010'.$i), $aid === null ? 'cash' : 'medical_aid', $aid), [], 38 + $i * 4, $owner);
             $patient->forceFill(['created_at' => now()->subDays($daysAgo)])->saveQuietly();
 
             $this->visits($patient, $i, $country, $owner);
@@ -225,7 +226,7 @@ final class MakeDemoCentre extends Command
     private function onlineVisit(Centre $centre, PatientBook $patients, Team $team, StaffMember $owner, string $phone): void
     {
         CentreConnection::create(['kind' => 'call', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);
-        $team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Dr Amina Khan', ['doctor-and-solo-gp'], $owner);
+        $team->invite(Phone::madeUp(), 'Dr Amina Khan', ['doctor-and-solo-gp'], $owner);
         $patient = $patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
         $person = Account::forPhone(Phone::from($phone))->people()->create(['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17', 'relation' => 'self']);
         $link = CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $patient->id, 'checked_at' => now(), 'sees_all' => true]);
@@ -305,7 +306,7 @@ final class MakeDemoCentre extends Command
     {
         $desk = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('receptionist', $m->roles, true));
 
-        foreach ([[1, 164_000, -2_000, 'waiting', 'Gave change for a R20 note twice.'], [2, 191_050, 0, 'agreed', null], [3, 142_500, 1_000, 'agreed', 'Patient did not want the change.'], [4, 178_000, 0, 'agreed', null], [5, 120_000, 0, 'agreed', null], [6, 97_500, 0, 'agreed', null]] as [$ago, $counted, $off, $state, $reason]) {
+        foreach ([[1, 164_000, -2_000, 'waiting', 'Gave change for a '.Money::text(2_000).' note twice.'], [2, 191_050, 0, 'agreed', null], [3, 142_500, 1_000, 'agreed', 'Patient did not want the change.'], [4, 178_000, 0, 'agreed', null], [5, 120_000, 0, 'agreed', null], [6, 97_500, 0, 'agreed', null]] as [$ago, $counted, $off, $state, $reason]) {
             $day = $country->today()->subDays($ago);
             $done = $state === 'agreed';
             $drawer = Drawer::create([
@@ -366,8 +367,12 @@ final class MakeDemoCentre extends Command
         }
     }
 
-    private function madeUpId(string $born, string $sex, int $i): string
+    private function madeUpId(string $born, string $sex, int $i): ?string
     {
+        if ((Country::here()->id['kind'] ?? '') !== 'za') {
+            return Country::here()->id === null ? null : 'T'.str_pad((string) $i, 8, '0', STR_PAD_LEFT);
+        }
+
         $start = substr(str_replace('-', '', $born), 2).($sex === 'female' ? '000' : '500').$i.'08';
 
         for ($check = 0; $check < 9 && ! SouthAfricanId::isValid($start.$check); $check++);

@@ -1,3 +1,4 @@
+import { plain } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { birthPlaces, birthSources, birthWays, checkLists, helpLines, isNow, lossWords, moments, signWords, type BabyFile, type BirthFile, type CheckItem, type Moment } from '@bwm/domain/people-care';
 import { router, useForm } from '@inertiajs/react';
@@ -86,7 +87,7 @@ export default function Birth({ file: f, today, emergency, ...frame }: CentreFra
             ) : (
                 <Tiles tiles={[
                     { area: due.length ? 'day' : 'money', icon: Stethoscope, value: String(due.length), label: 'To look at now', note: due[0] && `${due[0].title}, until ${day(due[0].until)}` }, { area: 'centres', icon: CalendarCheck, value: `${done.length} of ${f.due.length}`, label: 'Looks done' },
-                    { area: 'support', icon: Scale, value: living[0]?.weight ? `${living[0].weight.toLocaleString('en-ZA').replace(/\u00a0|,/g, ' ')} g` : 'None', label: living.length > 1 ? `Weight of ${living[0]!.name}` : 'Weight at birth' }, { area: 'store', icon: FileText, value: day(f.paper).split(' ').slice(0, 2).join(' '), label: 'Home Affairs', note: 'Birth notice until this day' },
+                    { area: 'support', icon: Scale, value: living[0]?.weight ? `${plain(living[0].weight)} g` : 'None', label: living.length > 1 ? `Weight of ${living[0]!.name}` : 'Weight at birth' }, { area: 'store', icon: FileText, value: day(f.paper).split(' ').slice(0, 2).join(' '), label: 'Home Affairs', note: 'Birth notice until this day' },
                 ]} />
             )}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">

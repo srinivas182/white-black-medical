@@ -6,6 +6,7 @@ namespace App\Privacy;
 
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Employers\EmployerDesk;
 use App\Employers\EmployerPerson;
@@ -89,7 +90,7 @@ final readonly class Leaving
             $now->forceFill(['leave_on' => $on, 'session_round' => $now->session_round + 1])->save();
             $now->tokens()->delete();
             $this->events->add($now, 'leave_asked');
-            $this->messenger->fromHq('account_leaves', ['day' => $on->copy()->setTimezone('Africa/Johannesburg')->format('j F'), 'link' => route('sign-in')], $now->phone, 'account');
+            $this->messenger->fromHq('account_leaves', ['day' => $on->copy()->setTimezone(Country::zone())->format('j F'), 'link' => route('sign-in')], $now->phone, 'account');
         });
     }
 

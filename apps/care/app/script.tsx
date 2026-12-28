@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ApiError, type Message } from '@bwm/api';
 import { ink, status } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
@@ -28,7 +29,7 @@ function Numbers({ page, onDone }: { page: PrescribePage; onDone: () => Promise<
     return (
         <Card title="Your registration" note="The law wants this on every prescription. You fill it in once.">
             <Field label="Qualification" value={f.qualification} onChangeText={type('qualification')} error={errors.qualification} maxLength={80} placeholder="MBChB" autoComplete="off" />
-            <Field label="Number at the HPCSA" value={f.registration} onChangeText={type('registration')} error={errors.registration} maxLength={14} placeholder="MP 0123456" autoComplete="off" />
+            <Field label={`Number at the ${land().offices.council.name}`} value={f.registration} onChangeText={type('registration')} error={errors.registration} maxLength={14} placeholder="MP 0123456" autoComplete="off" />
             <Field label="Practice number. You can leave it empty" value={f.practice} onChangeText={type('practice')} error={errors.practice} maxLength={9} autoComplete="off" />
             <Field label="Account at the signature service, if you have one" value={f.credential} onChangeText={type('credential')} error={errors.credential} maxLength={200} autoComplete="off" />
             <Button icon={Check} label="Save my numbers" busy={busy} onPress={() => void save()} />

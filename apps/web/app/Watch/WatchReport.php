@@ -6,6 +6,7 @@ namespace App\Watch;
 
 use App\Access\HqAbility;
 use App\Access\RoleBook;
+use App\Country\Country;
 use App\Identity\HqMember;
 use Illuminate\Database\Eloquent\Collection as Rows;
 use Illuminate\Support\Carbon;
@@ -14,8 +15,6 @@ use Illuminate\Support\Facades\DB;
 /** The page of the person on call. */
 final readonly class WatchReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private WatchRules $rules, private RoleBook $roles, private CellTalk $talk) {}
 
     public function waiting(): int
@@ -96,8 +95,8 @@ final readonly class WatchReport
     /** @return list<array{id: string, name: string, role: string, nights: int}> */
     private function people(): array
     {
-        $nights = DB::table('alarm_calls')->where('created_at', '>', now()->subDays(28))->whereRaw("(extract(hour from created_at at time zone 'Africa/Johannesburg') >= 20 or extract(hour from created_at at time zone 'Africa/Johannesburg') < 7)")
-            ->selectRaw("hq_member_id, count(distinct (created_at at time zone 'Africa/Johannesburg' - interval '12 hours')::date) as n")->groupBy('hq_member_id')->pluck('n', 'hq_member_id');
+        $nights = DB::table('alarm_calls')->where('created_at', '>', now()->subDays(28))->whereRaw('(extract(hour from created_at at time zone ?) >= 20 or extract(hour from created_at at time zone ?) < 7)', [Country::zone(), Country::zone()])
+            ->selectRaw("hq_member_id, count(distinct (created_at at time zone ? - interval '12 hours')::date) as n", [Country::zone()])->groupBy('hq_member_id')->pluck('n', 'hq_member_id');
 
         return array_values(HqMember::query()->orderBy('name')->orderBy('id')->get()->filter(fn (HqMember $m): bool => $m->may(HqAbility::KeepRunning))
             ->map(fn (HqMember $m): array => ['id' => $m->id, 'name' => $m->name, 'role' => $this->roles->title($m->role), 'nights' => (int) ($nights[$m->id] ?? 0)])->all());
@@ -129,7 +128,7 @@ final readonly class WatchReport
         $of = fn (Carbon $h, string $what): int => (int) ($rows->get($h->getTimestamp())->{$what} ?? 0);
         $share = fn (string $what): array => array_map(fn (Carbon $h): float => $of($h, 'pages') === 0 ? 0.0 : round(100 * $of($h, $what) / $of($h, 'pages'), 1), $hours);
 
-        return ['labels' => array_map(fn (Carbon $h): string => $h->copy()->setTimezone(self::ZONE)->format('H:00'), $hours), 'errors' => $share('errors'), 'slow' => $share('slow'), 'pages' => array_map(fn (Carbon $h): int => $of($h, 'pages'), $hours)];
+        return ['labels' => array_map(fn (Carbon $h): string => $h->copy()->setTimezone(Country::zone())->format('H:00'), $hours), 'errors' => $share('errors'), 'slow' => $share('slow'), 'pages' => array_map(fn (Carbon $h): int => $of($h, 'pages'), $hours)];
     }
 
     /**
@@ -169,6 +168,6 @@ final readonly class WatchReport
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone(self::ZONE)->format('D j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('D j M, H:i');
     }
 }

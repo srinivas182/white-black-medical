@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Country\Country;
 use App\FirstWeeks\FirstWeeks;
 use App\FirstWeeks\Training;
 use App\Fixes\Fix;
@@ -52,20 +53,20 @@ final class MakeDemoFirstWeeks extends Command
 
             foreach (range(0, 11) as $ago) {
                 foreach ($bad ? ['good' => $ago % 2, 'ok' => 1, 'bad' => 2] : ['good' => 4 + $ago % 3, 'ok' => 1 + $ago % 2, 'bad' => $ago % 5 === 4 ? 1 : 0] as $mood => $n) {
-                    $n > 0 && DB::table('day_moods')->upsert(['for_centre_id' => $centre, 'day' => now('Africa/Johannesburg')->subDays($ago)->toDateString(), 'mood' => $mood, 'n' => $n], ['for_centre_id', 'day', 'mood'], ['n']);
+                    $n > 0 && DB::table('day_moods')->upsert(['for_centre_id' => $centre, 'day' => now(Country::zone())->subDays($ago)->toDateString(), 'mood' => $mood, 'n' => $n], ['for_centre_id', 'day', 'mood'], ['n']);
                 }
             }
 
             $train = fn (array $more): Training => Training::create(['for_centre_id' => $centre, 'hq_member_id' => $trainer->id, 'trainer' => $trainer->name, 'kind' => 'site', 'minutes' => 180, 'key' => (string) Str::uuid(), ...$more]);
 
             if (! $bad) {
-                $done = $train(['starts_at' => now('Africa/Johannesburg')->subDays(3)->setTime(9, 0)->utc(), 'topics' => ['safe', 'desk', 'money'], 'state' => 'done', 'people' => 6, 'results' => ['safe' => 'alone', 'desk' => 'alone', 'money' => 'again'], 'note' => 'The drawer needs a second look.']);
+                $done = $train(['starts_at' => now(Country::zone())->subDays(3)->setTime(9, 0)->utc(), 'topics' => ['safe', 'desk', 'money'], 'state' => 'done', 'people' => 6, 'results' => ['safe' => 'alone', 'desk' => 'alone', 'money' => 'again'], 'note' => 'The drawer needs a second look.']);
 
                 foreach (['alone', 'alone', 'alone', 'partly'] as $answer) {
                     DB::table('training_answers')->insert(['training_id' => $done->id, 'mark' => hash('sha256', (string) Str::uuid()), 'answer' => $answer]);
                 }
 
-                $train(['starts_at' => now('Africa/Johannesburg')->addDays(2)->setTime(12, 30)->utc(), 'kind' => 'video', 'minutes' => 45, 'topics' => ['money']]);
+                $train(['starts_at' => now(Country::zone())->addDays(2)->setTime(12, 30)->utc(), 'kind' => 'video', 'minutes' => 45, 'topics' => ['money']]);
             }
 
             $this->option('over') && $train(['starts_at' => now()->subHours(4), 'topics' => ['nurse', 'doctor']]);

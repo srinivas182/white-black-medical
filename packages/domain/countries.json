@@ -2,9 +2,96 @@
   {
     "code": "ZA",
     "title": "South Africa",
+    "test": false,
+    "speech": "en-ZA",
+    "languages": [
+      "zu",
+      "xh",
+      "af"
+    ],
     "currency": "ZAR",
     "sign": "R",
+    "moneyName": "rand",
+    "format": {
+      "decimals": 2,
+      "thousands": " ",
+      "point": ","
+    },
     "timezone": "Africa/Johannesburg",
+    "weekend": [
+      6,
+      7
+    ],
+    "holidays": {
+      "sundayMovesOn": true,
+      "days": [
+        {
+          "on": "01-01",
+          "title": "New Year's Day"
+        },
+        {
+          "on": "03-21",
+          "title": "Human Rights Day"
+        },
+        {
+          "easter": -2,
+          "title": "Good Friday"
+        },
+        {
+          "easter": 1,
+          "title": "Family Day"
+        },
+        {
+          "on": "04-27",
+          "title": "Freedom Day"
+        },
+        {
+          "on": "05-01",
+          "title": "Workers' Day"
+        },
+        {
+          "on": "06-16",
+          "title": "Youth Day"
+        },
+        {
+          "on": "08-09",
+          "title": "National Women's Day"
+        },
+        {
+          "on": "09-24",
+          "title": "Heritage Day"
+        },
+        {
+          "on": "12-16",
+          "title": "Day of Reconciliation"
+        },
+        {
+          "on": "12-25",
+          "title": "Christmas Day"
+        },
+        {
+          "on": "12-26",
+          "title": "Day of Goodwill"
+        }
+      ]
+    },
+    "phone": {
+      "code": "27",
+      "length": 9,
+      "trunk": "0",
+      "example": "082 123 4567"
+    },
+    "offices": {
+      "council": {
+        "name": "HPCSA",
+        "link": "https://www.hpcsa.co.za",
+        "example": "MP 0123456",
+        "pattern": "^[A-Za-z]{2,4}\\s?[0-9]{5,9}$"
+      },
+      "medicines": "SAHPRA",
+      "companies": "CIPC",
+      "privacy": "Information Regulator of South Africa"
+    },
     "vatNumber": "^4[0-9]{9}$",
     "vatNumberHint": "A South African VAT number has 10 digits and starts with 4.",
     "vatRates": [
@@ -16,7 +103,9 @@
     "idNumber": {
       "kind": "za",
       "title": "South African ID",
-      "hint": "13 numbers. They start with the birth date."
+      "hint": "13 numbers. They start with the birth date.",
+      "pattern": "^[0-9]{13}$",
+      "digits": true
     },
     "medicalAids": [
       "Discovery Health",
@@ -33,11 +122,128 @@
     "fullInvoiceAbove": 500000,
     "practiceNumber": "^[0-9]{7}$",
     "practiceNumberHint": "A practice number has 7 digits. Leave it empty if you do not have it here.",
-    "emergency": [{ "title": "Ambulance", "number": "10177" }, { "title": "From a cell phone", "number": "112" }],
+    "emergency": [
+      {
+        "title": "Ambulance",
+        "number": "10177"
+      },
+      {
+        "title": "From a cell phone",
+        "number": "112"
+      }
+    ],
     "companyNumber": "^(19|20)[0-9]{2}/[0-9]{6}/[0-9]{2}$",
     "companyNumberHint": "A company number looks like 2019/123456/07. It is on your papers of the CIPC.",
     "quietFrom": "20:00",
     "quietUntil": "07:00",
-    "cash": [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10]
+    "cash": [
+      20000,
+      10000,
+      5000,
+      2000,
+      1000,
+      500,
+      200,
+      100,
+      50,
+      20,
+      10
+    ],
+    "written": "all"
+  },
+  {
+    "code": "XT",
+    "title": "Testland",
+    "test": true,
+    "speech": "en-GB",
+    "languages": [],
+    "currency": "XTS",
+    "sign": "T$",
+    "moneyName": "test money",
+    "format": {
+      "decimals": 0,
+      "thousands": ".",
+      "point": ","
+    },
+    "timezone": "Asia/Kathmandu",
+    "weekend": [
+      5,
+      6
+    ],
+    "holidays": {
+      "sundayMovesOn": false,
+      "days": [
+        {
+          "on": "03-15",
+          "title": "Testing Day"
+        },
+        {
+          "on": "12-29",
+          "title": "Day of Made-up People"
+        }
+      ]
+    },
+    "phone": {
+      "code": "999",
+      "length": 8,
+      "trunk": "",
+      "example": "7234 5678"
+    },
+    "offices": {
+      "council": {
+        "name": "Council of Testland",
+        "link": null,
+        "example": "TL 1234",
+        "pattern": "^TL ?[0-9]{4}$"
+      },
+      "medicines": "Medicines Office of Testland",
+      "companies": "Company Office of Testland",
+      "privacy": "Data Office of Testland"
+    },
+    "vatNumber": "^TAX-[0-9]{6}$",
+    "vatNumberHint": "A tax number of Testland looks like TAX-123456.",
+    "vatRates": [
+      {
+        "from": "2020-01-01",
+        "basisPoints": 800
+      },
+      {
+        "from": "2027-07-01",
+        "basisPoints": 950
+      }
+    ],
+    "idNumber": {
+      "kind": "xt",
+      "title": "Card of Testland",
+      "hint": "The letter T and 8 numbers.",
+      "pattern": "^T[0-9]{8}$",
+      "digits": false
+    },
+    "medicalAids": [
+      "Demo Scheme Blue",
+      "Demo Scheme Green"
+    ],
+    "fullInvoiceAbove": 300000,
+    "practiceNumber": "^P[0-9]{4}$",
+    "practiceNumberHint": "A practice number of Testland looks like P1234. Leave it empty if you do not have it here.",
+    "emergency": [
+      {
+        "title": "Made-up emergency number",
+        "number": "000"
+      }
+    ],
+    "companyNumber": "^T-[0-9]{5}$",
+    "companyNumberHint": "A company number of Testland looks like T-12345.",
+    "quietFrom": "21:00",
+    "quietUntil": "08:00",
+    "cash": [
+      50000,
+      10000,
+      5000,
+      1000,
+      500,
+      100
+    ],
+    "written": []
   }
 ]

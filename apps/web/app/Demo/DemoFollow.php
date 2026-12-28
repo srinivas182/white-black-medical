@@ -31,7 +31,7 @@ final readonly class DemoFollow
         $row = Update::query()->firstOrNew(['key' => FollowDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
-        $second = $this->team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Dr Sizwe Ndlovu', ['doctor-and-solo-gp'], $owner);
+        $second = $this->team->invite(Phone::madeUp(), 'Dr Sizwe Ndlovu', ['doctor-and-solo-gp'], $owner);
         $second->update(['status' => 'active']);
         // Only somebody who works here already can get something to do. The owner of the demo has not signed in yet.
         $was = $owner->status;

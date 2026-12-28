@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { emptyItem, forms, inWords, mostItems, mostRepeats, scheduleKeys, schedules, withSchedule, type FormKey, type Prescriber, type PrescribePage, type Schedule, type ScriptItem, type ScriptWarning } from '@bwm/domain/script';
 import { Check, CircleCheck, Info, Pencil, Plus, Printer, RotateCcw, ShieldAlert, Signature, Trash2, TriangleAlert, UserCheck } from 'lucide-react';
@@ -19,7 +20,7 @@ function Registration({ old, onDone, onBack }: { old: Prescriber | null; onDone:
             <Notice message={message} />
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Qualification" htmlFor="me-qualification" error={errors.qualification}><input {...field('qualification', { maxLength: 80, placeholder: 'MBChB' })} /></Field>
-                <Field label="Number at the HPCSA" htmlFor="me-registration" error={errors.registration}><input {...field('registration', { maxLength: 14, placeholder: 'MP 0123456' })} /></Field>
+                <Field label={`Number at the ${land().offices.council.name}`} htmlFor="me-registration" error={errors.registration}><input {...field('registration', { maxLength: 14, placeholder: 'MP 0123456' })} /></Field>
                 <Field label="Practice number" unit="you can leave this empty" htmlFor="me-practice" error={errors.practice}><input {...field('practice', { maxLength: 9, inputMode: 'numeric' })} /></Field>
                 <Field label="Account at the signature service" unit="only if you have one" htmlFor="me-credential" error={errors.credential}><input {...field('credential', { maxLength: 200 })} /></Field>
             </div>

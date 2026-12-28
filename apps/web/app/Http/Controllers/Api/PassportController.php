@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Booking\DoorCode;
+use App\Country\Country;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Requests\OwnRecordRequest;
@@ -63,7 +64,7 @@ final class PassportController extends Controller
 
     public function stop(Request $request, string $record): JsonResponse
     {
-        $this->records->stop($this->account($request), $record, (bool) $request->validate(['stopped' => ['required', 'boolean']])['stopped'], now('Africa/Johannesburg')->toDateString());
+        $this->records->stop($this->account($request), $record, (bool) $request->validate(['stopped' => ['required', 'boolean']])['stopped'], now(Country::zone())->toDateString());
 
         return $this->index($request);
     }

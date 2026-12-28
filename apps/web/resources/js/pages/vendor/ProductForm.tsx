@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { shopGroups } from '@bwm/domain/shop';
 import { router, useForm } from '@inertiajs/react';
 import { Check, Plus, X } from 'lucide-react';
@@ -14,7 +15,7 @@ export function OfferFields({ data, set, errors }: { data: { price: string; stoc
     return (
         <>
             <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Price with VAT" unit="in rand" htmlFor="price" error={errors.price}><input id="price" inputMode="decimal" autoComplete="off" value={data.price} onChange={(e) => set('price', e.target.value)} placeholder="1 250" /></Field>
+                <Field label="Price with VAT" unit={`in ${land().moneyName}`} htmlFor="price" error={errors.price}><input id="price" inputMode="decimal" autoComplete="off" value={data.price} onChange={(e) => set('price', e.target.value)} placeholder="1 250" /></Field>
                 <Field label="Days until it is at the door" htmlFor="days" error={errors.days}><input id="days" inputMode="numeric" autoComplete="off" value={data.days} onChange={(e) => set('days', e.target.value)} /></Field>
             </div>
             <div role="group" aria-label="Stock" className="grid gap-2.5 sm:grid-cols-2"><Choice on={data.stock === 'here'} onPick={() => set('stock', 'here')} title="In stock" note="You can send it now" /><Choice on={data.stock === 'order'} onPick={() => set('stock', 'order')} title="On order" note="You order it from the maker" /></div>

@@ -1,3 +1,4 @@
+import { callNow } from '@bwm/domain/place';
 import { harms, incidentKinds, type HarmKey, type IncidentKind } from '@bwm/domain/safety';
 import { status } from '@bwm/design';
 import { Button, Card, Chips, Field, Panel, Screen, T, useSession } from '@bwm/mobile';
@@ -21,7 +22,7 @@ export default function Report() {
     if (sent !== null) return <Screen under={place.name} title="Report something"><Panel><T look="title">Thank you for telling us</T><T>{`It has number ${sent}.${named === 'no' ? ' Your name is not kept.' : ' You see under Safety what happens with it.'}`}</T><Button icon={ShieldAlert} label="Back to Safety" onPress={() => router.replace('/safety')} /></Panel></Screen>;
     return (
         <Screen under={place.name} title="Report something" message={told}>
-            <Card title="First help the person"><T>This page can wait. For an emergency call 10177, or 112 from a cell phone.</T></Card>
+            <Card title="First help the person"><T>This page can wait. For an emergency call {callNow()}.</T></Card>
             <Chips name="What was it about?" options={Object.fromEntries(incidentKinds.map((k) => [k.key, k.title]))} value={t.kind} onChange={(k) => { setT({ ...t, kind: k as IncidentKind }); fixed('kind'); }} />{wrong(errors.kind)}
             <Chips name="How bad was it?" options={Object.fromEntries(harms.map((h) => [h.key, h.title]))} value={t.harm} onChange={(k) => { setT({ ...t, harm: k as HarmKey }); fixed('harm'); }} />{wrong(errors.harm)}
             <Field label="What happened today?" multiline value={t.words} onChangeText={(words) => { setT({ ...t, words }); fixed('words'); }} error={errors.words} maxLength={2000} placeholder="What you saw, not who is to blame" autoComplete="off" />

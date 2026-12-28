@@ -59,7 +59,7 @@ final readonly class DemoShelf
             $item = $this->book->saveItem(null, ['name' => $name, 'strength' => $strength, 'unit' => $unit, 'schedule' => $schedule, 'book' => $schedule === '5', 'least' => $least, 'code' => $name === 'Exampril' ? '06001234567899' : null], $owner);
 
             foreach ($batches as [$batch, $days, $amount, $place]) {
-                $this->book->put($item, $place, $batch, $days === null ? null : $today->copy()->addDays($days)->toDateString(), $amount, 'Demo Wholesaler, 1 Main Road, Johannesburg', null, (string) str()->uuid(), $country, $owner);
+                $this->book->put($item, $place, $batch, $days === null ? null : $today->copy()->addDays($days)->toDateString(), $amount, 'Demo Wholesaler, 1 Main Road, Demo Town', null, (string) str()->uuid(), $country, $owner);
             }
         }
 
@@ -72,7 +72,7 @@ final readonly class DemoShelf
             $this->care->treat($patient, null, 'Wound cleaned, new bandage', [], (string) str()->uuid(), $country, $nurse, [['stock' => $bandage->id, 'count' => 1 + $i % 2]]);
         }
 
-        if (Prescriber::of($owner->id) === null) {
+        if (Prescriber::of($owner->id) === null || ! $country->hasRulesFor('scripts')) {
             return;
         }
 

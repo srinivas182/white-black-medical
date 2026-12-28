@@ -145,13 +145,13 @@
       "law": "A lawyer has read that these notifications pass through Expo, Apple and Google outside South Africa, with words that say nothing about the person."
     },
     {
-      "key": "counsel", "title": "Counsellor", "since": "2027.5", "care": true, "where": "/centre/counsel", "for": "counsel",
+      "key": "counsel", "title": "Counsellor", "country": true, "since": "2027.5", "care": true, "where": "/centre/counsel", "for": "counsel",
       "words": "Notes with an extra lock: only the counsellor opens them, and whom the patient allows. A safety plan, and nobody forgets to call.",
       "back": "The pages are closed. What was written down stays, locked.",
       "law": "A counsellor or psychologist has read the pages. A lawyer has read who may open the notes, and when a safety plan may be shared without a yes."
     },
     {
-      "key": "births", "title": "Mothers and babies", "since": "2027.5", "care": true, "where": "/centre/births", "for": "births",
+      "key": "births", "title": "Mothers and babies", "country": true, "since": "2027.5", "care": true, "where": "/centre/births", "for": "births",
       "words": "Write down a birth. Mother and baby get files that belong together, with checks on the first day, on day 3 to 6 and in week 6.",
       "back": "The pages are closed. The files of mother and baby stay.",
       "law": "A midwife or doctor has read the checks and the signs of danger, and has said yes in writing."
@@ -231,7 +231,7 @@
       "back": "The page is closed for vendors without an invoice. Who has one can still open and print it."
     },
     {
-      "key": "imaging", "title": "X-ray and scans", "since": "2027.6", "care": true, "where": "/centre/imaging", "for": "all",
+      "key": "imaging", "title": "X-ray and scans", "country": true, "since": "2027.6", "care": true, "where": "/centre/imaging", "for": "all",
       "words": "Order a picture, give it a time at the machine, ask the questions before somebody goes in, and write down dose and repeats. The register of radiation fills itself.",
       "back": "The pages are closed. Orders, pictures and the register stay, and nobody can delete them.",
       "law": "A radiographer or radiologist has read the questions and the steps. Somebody has checked the register against the code of practice of SAHPRA. A lawyer has said how long pictures are kept."
@@ -249,19 +249,19 @@
       "law": "A doctor has read the steps for a result that cannot wait, and the 15 minutes. The centre has said who stands on the list for urgent results."
     },
     {
-      "key": "claims", "title": "Prepare claims for the medical aid", "since": "2027.6", "care": true, "where": "/centre/claims", "for": "bills",
+      "key": "claims", "title": "Prepare claims for the medical aid", "country": true, "since": "2027.6", "care": true, "where": "/centre/claims", "for": "bills",
       "words": "Ask the medical aid before the visit and write down the answer. The person who treated confirms the code. Each claim is checked before it leaves, and you see who has to repair what.",
       "back": "The pages of claims are closed. Bills go on as before, and nothing of a claim is deleted.",
       "law": "The centre may use the list of codes that it loads. A lawyer has read the words that a patient agrees to before a code goes to the medical aid. A person who works with claims has read the checks."
     },
     {
-      "key": "claims-link", "title": "Link to the medical aids", "since": "2027.6", "care": true, "where": "/centre/claims/link", "for": "bills",
+      "key": "claims-link", "title": "Link to the medical aids", "country": true, "since": "2027.6", "care": true, "where": "/centre/claims/link", "for": "bills",
       "words": "The program asks the medical aid by itself when somebody books, and takes a finished claim there with one tap. When no answer comes it asks again, and never sends the same claim twice.",
       "back": "Nothing is asked or sent by itself any more. What is on its way stays in the list, and you ask and send by hand as before.",
       "law": "The centre has a contract with a service for claims. A lawyer has read which data go there, and what a patient hears about it. The service has tested our link, and claims with invented people went through."
     },
     {
-      "key": "image-reports", "title": "Reports about X-rays and scans", "since": "2027.6", "care": true, "where": "/centre/imaging/reading", "for": "all",
+      "key": "image-reports", "title": "Reports about X-rays and scans", "country": true, "since": "2027.6", "care": true, "where": "/centre/imaging/reading", "for": "all",
       "words": "The radiologist sees what waits, urgent first, puts an older picture beside it, and writes or speaks the report. A finding that cannot wait goes to one doctor by name. A patient reads it when a doctor shows it.",
       "back": "The list and the page to write a report are closed. Signed reports can still be read, and what cannot wait still goes to a doctor.",
       "law": "A radiologist has gone through the steps. A licensed viewer or archive is in use, because our pages show pictures only to look at. A lawyer has read who may write a report about an ultrasound."
@@ -279,13 +279,13 @@
       "law": "A health lawyer has read the yes on the emergency card and the handover to a hospital without an account. Somebody who drives ambulances has read the buttons. Opening a file without a card or a yes stays closed."
     },
     {
-      "key": "claims-answers", "title": "Send together, and read the answers", "since": "2027.7", "care": false, "where": "/centre/claims/answers", "for": "bills",
+      "key": "claims-answers", "title": "Send together, and read the answers", "country": true, "since": "2027.7", "care": false, "where": "/centre/claims/answers", "for": "bills",
       "words": "Send all finished claims with one tap. What the medical aid answers stands there in plain words, with the next step. You see each last day in time. Nothing is booked, and no patient is asked for money, before a person says yes.",
       "back": "The page with the answers is closed, and nothing is fetched any more. Answers and payments that were written down stay.",
       "law": "A person who works with claims has read the words for the four answers. A lawyer has read how the last days are counted."
     },
     {
-      "key": "exchange", "title": "Let other systems read", "since": "2027.7", "care": true, "where": "/centre/exchange", "for": "settings",
+      "key": "exchange", "title": "Let other systems read", "country": true, "since": "2027.7", "care": true, "where": "/centre/exchange", "for": "settings",
       "words": "Another computer system, for example of a hospital, can read what you allow, in the standard FHIR. Only patients who said yes, only what they ticked, and only until the last day. You and the patient see each time that somebody read.",
       "back": "No system reads anything any more. The list of what was read stays, and so does every yes and stop.",
       "law": "A health lawyer has read the agreement with the other side, the words that a patient says yes to, and what stays out. Somebody from outside has tested the door."
@@ -303,19 +303,19 @@
       "law": "A health lawyer has read the agreement with an employer, the paper, the words of the yes, and what happens when a worker says no. An occupational health doctor has read the page of the doctor."
     },
     {
-      "key": "code-hints", "title": "Help with codes", "since": "2027.8", "care": true, "where": "/centre/claims", "for": "bills",
+      "key": "code-hints", "title": "Help with codes", "country": true, "since": "2027.8", "care": true, "where": "/centre/claims", "for": "bills",
       "words": "While a doctor confirms the codes, the page shows which lines of your own list have the same words as the signed note, and what the note does not say yet. The doctor decides. Doctors can write short examples for each other. Nothing is sorted by money.",
       "back": "The help beside the codes is closed. Codes that were confirmed, examples and numbers stay.",
       "law": "A doctor and a trained coder have compared the help with 50 real notes without names. A lawyer has read how it is explained to doctors."
     },
     {
-      "key": "proof-pack", "title": "Papers for the medical aid", "since": "2027.8", "care": true, "where": "/centre/claims/proof", "for": "bills",
+      "key": "proof-pack", "title": "Papers for the medical aid", "country": true, "since": "2027.8", "care": true, "where": "/centre/claims/proof", "for": "bills",
       "words": "When a medical aid asks for more, you choose only what it asked for. The person who treated releases each paper, the patient says yes, and one named person can look for some days. When it pays too little, the program helps you to write a letter that asks again.",
       "back": "New papers, letters and pages are closed at once, also for people at a medical aid. What was given and written down stays.",
       "law": "A lawyer has read the letter, the yes of the patient, and what a medical aid may ask for. One medical aid has tried the page with made-up claims."
     },
     {
-      "key": "inspectors", "title": "Inspectors", "since": "2027.8", "care": true, "where": "/centre/inspections", "for": "settings",
+      "key": "inspectors", "title": "Inspectors", "country": true, "since": "2027.8", "care": true, "where": "/centre/inspections", "for": "settings",
       "words": "Let one inspector in after you have seen the card and the letter. You choose the lists, and files only one by one. The inspector looks on an own page, asks and writes findings. You say who repairs what until when, and see what is late.",
       "back": "The page for inspectors closes at once, and new visits and findings cannot be written down. What stands there stays.",
       "law": "A lawyer has read which office may see what, how a file is shown, and when a patient hears of it. One quality lead has gone through a made-up visit."
@@ -324,7 +324,7 @@
       "words": "Plan visits for samples at a home, see each bag from hand to hand with how warm it was, and type results of other laboratories from their paper.",
       "back": "Visits cannot be planned and results of other laboratories cannot be typed. A courier can still finish a bag on the way, and what is released stays.",
       "law": "A lawyer has read who may take blood at a home, how samples may travel, and what the patient is told. One laboratory has said how warm each bag may be." },
-    { "key": "repeats", "title": "Repeats and delivery", "since": "2027.9", "care": true, "where": "/centre/repeats", "for": "scripts",
+    { "key": "repeats", "title": "Repeats and delivery", "country": true, "since": "2027.9", "care": true, "where": "/centre/repeats", "for": "scripts",
       "words": "Patients ask for the next prescription, and a doctor answers. A pharmacy says what is ready, sent or handed over, with a code that only the patient has.",
       "back": "Patients cannot ask and pharmacies cannot make anything ready. What is on the way can still be handed over or brought back.",
       "law": "A pharmacist has read what may be repeated, sent and handed over, and to whom. A lawyer has read the yes for somebody else and the messages." },
@@ -335,6 +335,10 @@
     { "key": "match-payments", "title": "Match payments", "since": "2027.9", "care": false, "where": "/centre/matching", "for": "bills",
       "words": "Read the list that a medical aid sends with its payment. Each claim finds its bill, and the bank proves the money. Also: short payments, days that fit with the bank, one paper with all bills of a patient, and paying in parts. It needs Finance.",
       "back": "Lists of medical aids and plans are closed, and nobody is reminded. Payments that were written down stay, and the bank works as before.",
-      "law": "An accountant has read how money that is let go is written down. A lawyer has read the payment plan and its messages. Somebody has tried it with real files of your bank and your medical aids." }
+      "law": "An accountant has read how money that is let go is written down. A lawyer has read the payment plan and its messages. Somebody has tried it with real files of your bank and your medical aids." },
+    { "key": "countries", "title": "Countries", "since": "2027.9", "care": false, "where": "/hq/countries", "for": "all",
+      "words": "For HQ: one page for each country with language, money, tax, rules and where the data stands. What is missing before a centre may open there, and who has checked each rule.",
+      "back": "The pages are closed. What was written down stays, and centres work as before.",
+      "law": "A lawyer of the country has read its rules. No country opens from here." }
   ]
 }

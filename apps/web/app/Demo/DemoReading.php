@@ -49,7 +49,7 @@ final readonly class DemoReading
 
         $me = $this->team->invite(Phone::from($phone), 'Dr Lerato Dube', ['radiologist'], $owner);
         $me->update(['status' => 'active']);
-        $second = $this->team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Dr Sizwe Ndlovu', ['doctor-and-solo-gp'], $owner);
+        $second = $this->team->invite(Phone::madeUp(), 'Dr Sizwe Ndlovu', ['doctor-and-solo-gp'], $owner);
         $second->update(['status' => 'active']);
         $old = ImageOrder::query()->with(['patient', 'exam'])->whereNull('report_id')->where('state', 'done')->orderBy('number')->get();
         $knee = $old->firstOrFail(fn (ImageOrder $o): bool => $o->patient->first_name === 'Andries');

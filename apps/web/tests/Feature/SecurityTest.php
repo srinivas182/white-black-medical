@@ -71,6 +71,7 @@ function addressOf(Route $route, array $ids = []): string
 
         return match (true) {
             $rule === 'w[0-9a-f]{15}' => 'w0123456789abcde',
+            $rule === '[A-Z]{2}' => 'ZA',
             $rule !== null && str_starts_with($rule, '\d{4}-') => '2027-01-04',
             $rule === null, str_contains($rule, 'a-f'), str_contains($rule, '\\da-') => NOBODY,
             preg_match('~^\(?[\w-]+(\|[\w-]+)*\)?$~', $rule) === 1 => explode('|', trim($rule, '()'))[0],

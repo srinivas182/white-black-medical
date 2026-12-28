@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Shop\Vendor;
 use Illuminate\Support\Carbon;
 
 /** Questions in the shape that screens need. */
 final readonly class HelpReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     /** @var array<string, array<string, string>> */
     private array $topics;
 
@@ -49,8 +48,8 @@ final readonly class HelpReport
         $oldest = (clone $open)->min('waiting_since');
         $speed = HelpRequest::query()->toBase()->where('first_answer_at', '>=', $month)->selectRaw('percentile_cont(0.5) within group (order by extract(epoch from first_answer_at - created_at)) as s')->value('s');
         $topics = HelpRequest::query()->toBase()->where('created_at', '>=', $month)->selectRaw('kind, topic, count(*) as n')->groupBy('kind', 'topic')->orderByDesc('n')->orderBy('topic')->limit(8)->get();
-        $first = Carbon::now(self::ZONE)->startOfDay()->subDays(13);
-        $days = HelpRequest::query()->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [self::ZONE])->groupBy('day')->pluck('n', 'day');
+        $first = Carbon::now(Country::zone())->startOfDay()->subDays(13);
+        $days = HelpRequest::query()->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [Country::zone()])->groupBy('day')->pluck('n', 'day');
         $dates = array_map(fn (int $i): Carbon => $first->copy()->addDays($i), range(0, 13));
 
         return [
@@ -92,6 +91,6 @@ final readonly class HelpReport
 
     private function at(Carbon $at): string
     {
-        return $at->copy()->setTimezone(self::ZONE)->format('j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 }

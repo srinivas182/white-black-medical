@@ -20,7 +20,7 @@ final readonly class Catalogue
     /** @return Builder<Product> */
     public function open(): Builder
     {
-        $today = now('Africa/Johannesburg')->toDateString();
+        $today = now(Country::zone())->toDateString();
 
         return Product::query()->whereNotNull('shown')->where('off', false)
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('vendors')->whereColumn('vendors.id', 'products.vendor_id')->where('vendors.stage', 'active')->where('vendors.country', config()->string('platform.country')))
@@ -91,7 +91,7 @@ final readonly class Catalogue
     {
         $p = $this->open()->with('vendor')->findOrFail($id);
         // Who looked is not kept, only how often.
-        DB::table('product_views')->upsert(['product_id' => $p->id, 'day' => now('Africa/Johannesburg')->toDateString(), 'views' => 1], ['product_id', 'day'], ['views' => DB::raw('product_views.views + 1')]);
+        DB::table('product_views')->upsert(['product_id' => $p->id, 'day' => now(Country::zone())->toDateString(), 'views' => 1], ['product_id', 'day'], ['views' => DB::raw('product_views.views + 1')]);
 
         return [...$this->full($p, $p->shown ?? abort(404)), 'similar' => $this->open()->with('vendor')->where('group', $p->group)->whereKeyNot($p->id)->orderByRaw('abs(price_cents - ?)', [$p->price_cents])->orderBy('id')->limit(4)->get()->map($this->line(...))->values()->all()];
     }

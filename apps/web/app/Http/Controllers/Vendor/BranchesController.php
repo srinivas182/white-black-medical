@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Vendor;
 
 use App\Buying\OrderRules;
+use App\Country\Country;
 use App\Shop\Branch;
 use App\Shop\Branches;
 use App\Shop\BranchReport;
@@ -62,7 +63,7 @@ final class BranchesController extends VendorController
 
     public function add(Request $request, string $branch, StockBook $stock): RedirectResponse
     {
-        $data = $request->validate(['product' => ['required', 'uuid'], 'batch' => ['nullable', 'string', 'max:60', 'not_regex:/,/'], 'ends_on' => ['nullable', 'date_format:Y-m-d', 'after:'.now('Africa/Johannesburg')->toDateString()], 'amount' => ['required', 'integer', 'between:1,100000'], 'note' => ['nullable', 'string', 'max:160']],
+        $data = $request->validate(['product' => ['required', 'uuid'], 'batch' => ['nullable', 'string', 'max:60', 'not_regex:/,/'], 'ends_on' => ['nullable', 'date_format:Y-m-d', 'after:'.now(Country::zone())->toDateString()], 'amount' => ['required', 'integer', 'between:1,100000'], 'note' => ['nullable', 'string', 'max:160']],
             ['product.*' => 'Choose the product.', 'batch.*' => 'Type one batch, without a comma.', 'ends_on.*' => 'The end date is on the box. It cannot be in the past.', 'amount.*' => 'Type how many came in.', 'note.*' => 'Use at most 160 letters.']);
         $product = $this->vendor($request)->products()->with('vendor')->findOrFail((string) $data['product']);
         DB::transaction(fn () => $stock->add($this->branch($request, $branch), $product, trim($data['batch'] ?? ''), $data['ends_on'] ?? null, (int) $data['amount'], trim($data['note'] ?? ''), $this->me($request)));

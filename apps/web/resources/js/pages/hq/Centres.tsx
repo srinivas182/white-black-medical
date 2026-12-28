@@ -1,3 +1,4 @@
+import { land, plain } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Building2, Check, Clock, FlaskConical, Hospital, Layers, MailOpen, Plus, Server, Stethoscope, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -31,19 +32,19 @@ export default function Centres({ cell, packages, weeks, centres, ...frame }: Pr
                         <div><p className="mb-2 font-semibold">Package</p><div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="Package">{packages.map((p, i) => <Choice key={p.key} on={form.data.package === p.key} onPick={() => form.setData('package', p.key)} title={p.title} icon={icons[p.key]} area={areas[i % 4]} />)}</div></div>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Name of the owner" htmlFor="owner_name" error={form.errors.owner_name}><input id="owner_name" value={form.data.owner_name} onChange={(e) => form.setData('owner_name', e.target.value)} /></Field>
-                            <Field label="Phone of the owner" htmlFor="owner_phone" error={form.errors.owner_phone}><input id="owner_phone" type="tel" inputMode="tel" placeholder="082 123 4567" value={form.data.owner_phone} onChange={(e) => form.setData('owner_phone', e.target.value)} /></Field>
+                            <Field label="Phone of the owner" htmlFor="owner_phone" error={form.errors.owner_phone}><input id="owner_phone" type="tel" inputMode="tel" placeholder={land().phone.example} value={form.data.owner_phone} onChange={(e) => form.setData('owner_phone', e.target.value)} /></Field>
                         </div>
                         <Button type="submit" icon={Check} className="sm:justify-self-start" disabled={form.processing}>Open this centre</Button>
                     </form>
                 </Card>
             ) : (
                 <>
-                    <Welcome title={total === 0 ? 'Open the first centre' : `${total} ${total === 1 ? 'centre is' : 'centres are'} open`} text={`Cell ${cell.name} has room for ${(cell.size - cell.used).toLocaleString('en-ZA')} more. Every centre has its own key.`} action={frame.mayOpen ? { label: 'Open a centre', icon: Plus, run: () => go('new') } : undefined}
+                    <Welcome title={total === 0 ? 'Open the first centre' : `${total} ${total === 1 ? 'centre is' : 'centres are'} open`} text={`Cell ${cell.name} has room for ${plain((cell.size - cell.used))} more. Every centre has its own key.`} action={frame.mayOpen ? { label: 'Open a centre', icon: Plus, run: () => go('new') } : undefined}
                         flower={<Flower petals={packages.map((p, i) => ({ icon: icons[p.key] ?? Layers, area: areas[i % 4]!, label: p.title, done: p.centres > 0 }))} value={String(packages.filter((p) => p.centres > 0).length)} caption={`of ${packages.length} packages in use`} />} />
                     <Tiles tiles={packages.map((p, i) => ({ area: areas[i % 4]!, icon: icons[p.key] ?? Layers, value: String(p.centres), label: p.title, note: p.centres === 1 ? 'centre' : 'centres' }))} />
                     <div className="mt-4 grid gap-4 lg:grid-cols-2">
                         <ChartCard title="New centres" note="Per week, last 8 weeks" first="Week of" labels={weeks.labels} series={[{ name: 'Centres', values: weeks.values }]}><ColumnChart label="New centres per week" labels={weeks.labels} series={[{ name: 'Centres', values: weeks.values }]} /></ChartCard>
-                        <Card title="Centres per package" note={`${cell.used} of ${cell.size.toLocaleString('en-ZA')} places in this cell`}><BarList rows={packages.map((p) => ({ name: p.title, value: p.centres }))} /></Card>
+                        <Card title="Centres per package" note={`${cell.used} of ${plain(cell.size)} places in this cell`}><BarList rows={packages.map((p) => ({ name: p.title, value: p.centres }))} /></Card>
                     </div>
                     <Card title="All centres" note="The newest 50" className="mt-4">
                         <List rows={centres} id={(c) => c.id} caption="All centres" empty="No centre yet." columns={[

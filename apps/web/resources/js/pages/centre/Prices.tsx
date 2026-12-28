@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
 import { Banknote, CalendarClock, Check, CircleOff, FileText, FlaskConical, HeartPulse, Layers, ListPlus, Pencil, Percent, Plus, ShieldCheck, Stethoscope, TrendingUp, Undo2, Video, Wallet, type LucideIcon } from 'lucide-react';
@@ -80,7 +81,7 @@ function SetPrice({ service, today, people, onDone }: { service: Service; today:
                         <Choice on={form.data.payer === 'medical_aid'} onPick={() => form.setData('payer', 'medical_aid')} title="Medical aid" note="The scheme pays" icon={ShieldCheck} area="centres" />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="New price" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} placeholder="520" /></Field>
+                        <Field label="New price" unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} placeholder="520" /></Field>
                         <Field label="From" htmlFor="from" error={form.errors.from}><input id="from" type="date" min={today} value={form.data.from} onChange={(e) => form.setData('from', e.target.value)} /></Field>
                     </div>
                     {people.length > 0 && (
@@ -121,7 +122,7 @@ function Raise({ today, plan, onDone }: { today: string; plan?: Plan[]; onDone: 
                         <Field label="Percentage" unit="minus for lower" htmlFor="percent" error={form.errors.percent}><input id="percent" inputMode="text" className="num !text-2xl" value={percent} onChange={(e) => form.setData('percent', e.target.value)} placeholder="6,5" /></Field>
                         <Field label="From" htmlFor="raise-from" error={form.errors.from}><input id="raise-from" type="date" min={today} value={from} onChange={(e) => form.setData('from', e.target.value)} /></Field>
                     </div>
-                    <div className="grid grid-cols-3 gap-2.5" role="group" aria-label="Round to">{([['100', 'R1'], ['500', 'R5'], ['1000', 'R10']] as const).map(([v, t]) => <Choice key={v} on={step === v} onPick={() => form.setData('step', v)} title={t} note="Round to" />)}</div>
+                    <div className="grid grid-cols-3 gap-2.5" role="group" aria-label="Round to">{([['100', money(100)], ['500', money(500)], ['1000', money(1000)]] as const).map(([v, t]) => <Choice key={v} on={step === v} onPick={() => form.setData('step', v)} title={t} note="Round to" />)}</div>
                     <Button type="submit" icon={TrendingUp} disabled={form.processing || !ready || !plan?.length}>{ready && plan?.length ? `Change ${plan.length} prices` : 'Change prices'}</Button>
                 </form>
             </Panel>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Country\Country;
 use App\Identity\Phone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -11,8 +12,6 @@ use Illuminate\Support\Carbon;
 /** The outbox of HQ or of the current centre. */
 final readonly class MessageReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public const array WAYS = ['push' => 'Notification', 'whatsapp' => 'WhatsApp', 'sms' => 'SMS', 'email' => 'Email'];
 
     public function __construct(private Templates $templates) {}
@@ -23,10 +22,10 @@ final readonly class MessageReport
      */
     public function overview(Builder $query): array
     {
-        $first = Carbon::now(self::ZONE)->startOfDay()->subDays(6);
+        $first = Carbon::now(Country::zone())->startOfDay()->subDays(6);
         $states = (clone $query)->toBase()->where('created_at', '>=', $first)->selectRaw('state, count(*) as n')->groupBy('state')->pluck('n', 'state');
         $ways = (clone $query)->toBase()->where('created_at', '>=', $first)->whereNotNull('way')->selectRaw('way, count(*) as n')->groupBy('way')->pluck('n', 'way');
-        $days = (clone $query)->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [self::ZONE])->groupBy('day')->pluck('n', 'day');
+        $days = (clone $query)->toBase()->where('created_at', '>=', $first)->selectRaw('(created_at at time zone ?)::date as day, count(*) as n', [Country::zone()])->groupBy('day')->pluck('n', 'day');
         $labels = $values = [];
 
         for ($i = 0; $i < 7; $i++) {
@@ -51,7 +50,7 @@ final readonly class MessageReport
         return [
             'id' => $m->id, 'title' => $this->templates->get($m->template)['title'], 'to' => Phone::from($m->phone, config()->string('platform.country'))->masked(),
             'text' => $m->values === null ? null : $this->templates->letter($m->template, isset($m->values['code']) ? [...$m->values, 'code' => '••••••'] : $m->values, $m->phone, own: $m->way === 'whatsapp' ? null : $m->ownText())->text(),
-            'way' => $m->way === null ? null : self::WAYS[$m->way], 'state' => $m->state, 'reason' => $m->reason, 'at' => $m->created_at->setTimezone(self::ZONE)->format('j M, H:i'),
+            'way' => $m->way === null ? null : self::WAYS[$m->way], 'state' => $m->state, 'reason' => $m->reason, 'at' => $m->created_at->setTimezone(Country::zone())->format('j M, H:i'),
         ];
     }
 }

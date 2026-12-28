@@ -6,6 +6,7 @@ namespace App\Sharing;
 
 use App\Booking\CareLink;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\Person;
 use App\Look\Looks;
@@ -16,8 +17,6 @@ use Illuminate\Support\Collection;
 /** Shares in the shape that screens need. */
 final readonly class ShareReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private ShareRules $rules, private Looks $looks, private CentreContext $context) {}
 
     /** @return array<string, mixed> */
@@ -75,6 +74,6 @@ final readonly class ShareReport
 
     private function at(?Carbon $at): ?string
     {
-        return $at?->copy()->setTimezone(self::ZONE)->format('j M, H:i');
+        return $at?->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 }

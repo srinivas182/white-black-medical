@@ -19,7 +19,7 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
     const rows: [string, string][] = [
         ['Birth date', `${day(p.birthDate)}, ${p.age} years old`],
         ['Sex', sexes[p.sex as keyof typeof sexes] ?? p.sex],
-        [p.idKind === 'none' ? 'ID' : idKinds[p.idKind as keyof typeof idKinds], p.idNumber ?? (p.unchecked ? 'Not checked yet' : 'Not given yet')],
+        [p.idKind === 'none' ? 'ID' : (idKinds()[p.idKind] ?? 'ID'), p.idNumber ?? (p.unchecked ? 'Not checked yet' : 'Not given yet')],
         ['Phone', p.phone ?? 'None'],
         ['Reminders', p.messages ? { yes: 'Yes', no: 'No', stop: 'Wrote STOP, gets no messages' }[p.messages] : 'Not asked yet'],
         ...(aid ? [['Medical aid', [aid.scheme, aid.plan].filter(Boolean).join(', ')], ['Member number', aid.member], ['Dependant code', aid.dependant || 'Not given']] as [string, string][] : []),

@@ -1,3 +1,4 @@
+import { land } from './place';
 import rules from '../safety.json' with { type: 'json' };
 
 export type IncidentKind = 'care' | 'privacy' | 'device' | 'staff' | 'place';
@@ -30,7 +31,7 @@ export interface SafetyPage {
     lead: null | { numbers: { open: number; late: number; looks: number; papers: number }; incidents: IncidentRow[]; months: { labels: string[]; almost: number[]; harm: number[] }; kinds: { name: string; value: number }[]; looks: LookFlag[]; papers: PaperRow[] };
 }
 
-export const paperKinds = (who: 'person' | 'centre'): { key: string; title: string }[] => rules.papers.ZA[who];
+export const paperKinds = (who: 'person' | 'centre'): { key: string; title: string }[] => (land().code === 'ZA' ? rules.papers.ZA : rules.papers['*'])[who];
 
 /** A letter to people after a breach, with the four things that the law wants. A lawyer reads it before it goes out. */
 export function breachLetter(l: { centre: string; day: string; what: string; doing: string; advice: string; who: string; phone: string }): string {

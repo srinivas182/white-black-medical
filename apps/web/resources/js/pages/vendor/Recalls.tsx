@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { useForm } from '@inertiajs/react';
 import { Megaphone, PackageX } from 'lucide-react';
 import { useState } from 'react';
@@ -14,7 +15,7 @@ export default function Recalls({ recalls, products, ...frame }: VendorFrame & {
     const known = products.find((p) => p.id === form.data.product)?.batches ?? [];
     return (
         <VendorShell at="products" title="Call back" frame={frame}>
-            <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">Is something not safe?</h2><p className="mt-1 text-lg">Every centre that bought it from you here gets a message at once. Tell SAHPRA too, if they have to know.</p></div>{frame.me.admin && !open && <Button icon={Megaphone} className="min-h-14 max-sm:w-full" onClick={() => setOpen(true)}>Call back a product</Button>}</section>
+            <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">Is something not safe?</h2><p className="mt-1 text-lg">Every centre that bought it from you here gets a message at once. Tell {land().offices.medicines} too, if they have to know.</p></div>{frame.me.admin && !open && <Button icon={Megaphone} className="min-h-14 max-sm:w-full" onClick={() => setOpen(true)}>Call back a product</Button>}</section>
             {open && <Card area="support" title="Call back a product" note="This cannot be taken back. All buyers hear it." className="mt-4">
                 <form noValidate className="grid gap-4" onSubmit={(ev) => { ev.preventDefault(); form.post('/vendor/recalls', { onSuccess: () => { form.reset(); setOpen(false); } }); }}>
                     <div className="grid gap-4 sm:grid-cols-2">

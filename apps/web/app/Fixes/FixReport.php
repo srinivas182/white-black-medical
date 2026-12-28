@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\DB;
 /** The list of fixes in the shape that screens need. */
 final readonly class FixReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     private const int DAYS = 14;
 
     public function __construct(private TrainingRules $rules) {}
@@ -78,8 +76,8 @@ final readonly class FixReport
             $age = (int) $f->created_at->diffInHours($f->ended_at ?? now());
 
             return [
-                'id' => $f->id, 'number' => $f->number, 'title' => $f->title, 'kind' => $f->kind, 'harm' => $f->harm, 'state' => $f->state, 'words' => $f->words, 'at' => $f->created_at->copy()->setTimezone(self::ZONE)->format('j M, H:i'), 'by' => $f->by,
-                'asked' => (int) ($asked->get($f->id)->people ?? 0), 'centres' => (int) ($asked->get($f->id)->centres ?? 0), 'hours' => $age, 'late' => $f->isOpen() && $hours !== null && $age >= $hours ? $age - $hours : null, 'ended' => $f->ended_at?->copy()->setTimezone(self::ZONE)->format('j M, H:i'),
+                'id' => $f->id, 'number' => $f->number, 'title' => $f->title, 'kind' => $f->kind, 'harm' => $f->harm, 'state' => $f->state, 'words' => $f->words, 'at' => $f->created_at->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'by' => $f->by,
+                'asked' => (int) ($asked->get($f->id)->people ?? 0), 'centres' => (int) ($asked->get($f->id)->centres ?? 0), 'hours' => $age, 'late' => $f->isOpen() && $hours !== null && $age >= $hours ? $age - $hours : null, 'ended' => $f->ended_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'),
             ];
         }, $fixes));
     }
@@ -87,11 +85,11 @@ final readonly class FixReport
     /** @return array{labels: list<string>, fresh: list<int>, done: list<int>} */
     private function days(): array
     {
-        $first = Carbon::now(self::ZONE)->startOfDay()->subDays(self::DAYS - 1);
+        $first = Carbon::now(Country::zone())->startOfDay()->subDays(self::DAYS - 1);
         $days = array_map(fn (int $i): Carbon => $first->copy()->addDays($i), range(0, self::DAYS - 1));
         $from = $first->copy()->utc();
-        $fresh = DB::table('fixes')->where('created_at', '>=', $from)->selectRaw("to_char(created_at at time zone ?, 'YYYY-MM-DD') as day, count(*)::int as n", [self::ZONE])->groupByRaw('1')->pluck('n', 'day')->all();
-        $done = DB::table('fixes')->where('state', 'done')->where('ended_at', '>=', $from)->selectRaw("to_char(ended_at at time zone ?, 'YYYY-MM-DD') as day, count(*)::int as n", [self::ZONE])->groupByRaw('1')->pluck('n', 'day')->all();
+        $fresh = DB::table('fixes')->where('created_at', '>=', $from)->selectRaw("to_char(created_at at time zone ?, 'YYYY-MM-DD') as day, count(*)::int as n", [Country::zone()])->groupByRaw('1')->pluck('n', 'day')->all();
+        $done = DB::table('fixes')->where('state', 'done')->where('ended_at', '>=', $from)->selectRaw("to_char(ended_at at time zone ?, 'YYYY-MM-DD') as day, count(*)::int as n", [Country::zone()])->groupByRaw('1')->pluck('n', 'day')->all();
         $of = fn (array $n): array => array_map(fn (Carbon $d): int => (int) ($n[$d->toDateString()] ?? 0), $days);
 
         return ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'fresh' => $of($fresh), 'done' => $of($done)];

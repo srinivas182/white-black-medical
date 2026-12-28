@@ -15,8 +15,6 @@ use Illuminate\Support\Collection;
 /** The safety pages of a centre. What a person sees depends on what the person may do. */
 final readonly class SafetyReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     private const int MONTHS = 6;
 
     public function __construct(private SafetyRules $rules, private IncidentDesk $desk, private LookWatch $watch, private PaperDesk $papers, private NoticeDesk $noticeDesk, private CentreContext $context) {}
@@ -80,10 +78,10 @@ final readonly class SafetyReport
     {
         $country = Country::of(config()->string('platform.country'));
         $open = Incident::query()->where('stage', '<>', 'closed')->get();
-        $first = now(self::ZONE)->startOfMonth()->subMonths(self::MONTHS - 1);
+        $first = now(Country::zone())->startOfMonth()->subMonths(self::MONTHS - 1);
         $since = Incident::query()->where('created_at', '>=', $first)->get(['id', 'kind', 'harm', 'level', 'created_at']);
         $months = array_map(fn (int $i): Carbon => $first->copy()->addMonths($i), range(0, self::MONTHS - 1));
-        $in = fn (Carbon $m, bool $harm): int => $since->filter(fn (Incident $i): bool => ($i->level < 4) === $harm && $i->created_at->copy()->setTimezone(self::ZONE)->isSameMonth($m))->count();
+        $in = fn (Carbon $m, bool $harm): int => $since->filter(fn (Incident $i): bool => ($i->level < 4) === $harm && $i->created_at->copy()->setTimezone(Country::zone())->isSameMonth($m))->count();
         $papers = $this->paperLines($country);
         $flags = LookFlag::query()->where('state', 'open')->orderByDesc('day')->orderBy('id')->limit(50)->get();
         $staff = StaffMember::query()->get()->mapWithKeys(fn (StaffMember $m): array => [$m->id => $m->name]);
@@ -136,6 +134,6 @@ final readonly class SafetyReport
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone(self::ZONE)->format('j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 }

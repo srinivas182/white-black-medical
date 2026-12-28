@@ -17,6 +17,7 @@ use App\Claims\LinkCall;
 use App\Claims\LinkJob;
 use App\Connections\CentreConnection;
 use App\Country\Country;
+use App\Identity\Phone;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
@@ -44,7 +45,7 @@ final readonly class DemoLink
 
         // The last number of the membership decides what the test switch answers.
         foreach ([['Nandi', 'Sithole', '1988-03-14', 'female', 'Demo Scheme Blue', 7], ['Pieter', 'Swart', '1966-08-02', 'male', 'Demo Scheme Red', 5], ['Aisha', 'Khan', '1995-11-20', 'female', 'Demo Scheme Gold', 6], ['Themba', 'Zwane', '1972-05-09', 'male', 'Demo Scheme White', 9]] as $i => [$first, $last, $born, $sex, $scheme, $end]) {
-            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555080'.$i, 'medical_aid', ['scheme' => $scheme, 'plan' => '', 'member' => '6300010'.$end, 'dependant' => '01'], null), [], 40, $owner);
+            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, Phone::demo('080'.$i), 'medical_aid', ['scheme' => $scheme, 'plan' => '', 'member' => '6300010'.$end, 'dependant' => '01'], null), [], 40, $owner);
             $this->desk->member($p, "{$last} ".$first[0]);
             $this->desk->agree($p, true, 'paper', $centre, $owner);
             $claims[$first] = $this->ready($p, $centre, $country, $owner);

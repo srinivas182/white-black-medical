@@ -34,7 +34,7 @@ final readonly class DemoNotes
 
         $this->updates->forget();
         CentreConnection::create(['kind' => 'notes', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);
-        $team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Lebo Nkosi', ['clinical-associate'], $owner);
+        $team->invite(Phone::madeUp(), 'Lebo Nkosi', ['clinical-associate'], $owner);
         $lebo = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Lebo Nkosi');
         $patients = Patient::query()->orderBy('file_number')->get()->all();
 

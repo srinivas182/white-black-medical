@@ -31,7 +31,7 @@ final class VendorRequest extends FormRequest
                 try {
                     Phone::from((string) $value, $country->code);
                 } catch (InvalidArgumentException) {
-                    $fail('Check the number. It has 10 digits, for example 082 123 4567.');
+                    $fail('Check the number. '.Phone::hint());
                 }
             }],
             ...($this->isMethod('post') ? ['person' => $name] : ['about' => ['nullable', 'string', 'max:600'], 'return_days' => ['required', 'integer', 'between:0,60']]),

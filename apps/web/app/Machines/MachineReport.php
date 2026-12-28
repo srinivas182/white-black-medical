@@ -106,7 +106,7 @@ final readonly class MachineReport
 
         return [
             'id' => $m->id, 'name' => $m->name, 'serial' => $m->serial, 'place' => $m->place, 'stage' => $m->stage, 'next' => $next, 'service' => $m->service_on, 'check' => $m->check_on, 'due' => $days === null ? null : ($days < 0 ? 'late' : ($days <= self::SOON ? 'soon' : 'fine')), 'days' => $days,
-            'why' => $m->out_why === null ? null : $this->rules->title('outWhys', $m->out_why), 'whyWords' => $m->out_words, 'since' => $m->stage === 'use' ? null : $m->out_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'radiation' => $m->radiation, 'lent' => $m->loan_id !== null,
+            'why' => $m->out_why === null ? null : $this->rules->title('outWhys', $m->out_why), 'whyWords' => $m->out_words, 'since' => $m->stage === 'use' ? null : $m->out_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'radiation' => $m->radiation, 'lent' => $m->loan_id !== null,
         ];
     }
 }

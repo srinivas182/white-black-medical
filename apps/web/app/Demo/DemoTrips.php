@@ -41,9 +41,9 @@ final readonly class DemoTrips
         $row = Update::query()->firstOrNew(['key' => TripBook::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
-        $themba = $this->team->invite(Phone::from($crew === '' ? '06'.random_int(10_000_000, 99_999_999) : $crew), 'Themba Nkosi', ['paramedic'], $owner);
+        $themba = $this->team->invite(($crew === '' ? Phone::madeUp() : Phone::from($crew)), 'Themba Nkosi', ['paramedic'], $owner);
         $themba->update(['status' => 'active']);
-        $naledi = $this->team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Ayanda Molefe', ['paramedic'], $owner);
+        $naledi = $this->team->invite(Phone::madeUp(), 'Ayanda Molefe', ['paramedic'], $owner);
         $naledi->update(['status' => 'active']);
         $patient === '' || $this->card($centre, $owner, $patient);
 

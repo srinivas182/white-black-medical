@@ -34,7 +34,7 @@ final readonly class DemoDesk
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
         BillSettings::current()->fill(['address' => "12 Main Road\nVanderbijlpark"])->save();
-        $doctor = $this->team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Dr Themba Sithole', ['doctor-and-solo-gp'], $owner);
+        $doctor = $this->team->invite(Phone::madeUp(), 'Dr Themba Sithole', ['doctor-and-solo-gp'], $owner);
         $phone === '' || $this->team->invite(Phone::from($phone), 'Refilwe Maseko', ['receptionist'], $owner)->update(['status' => 'active']);
         $doctor->update(['status' => 'active']);
         $service = Service::query()->where('name', 'Doctor visit')->sole();

@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { pickTests } from '@bwm/domain/follow';
 import { imageKinds, type ImageExam, type ImageKind } from '@bwm/domain/imaging';
@@ -93,7 +94,7 @@ export function PictureForm({ f, doubts: first = [], quiet }: { f: PictureFile; 
                 <Field label="Why, and what do you want to know?" htmlFor="picture-reason" error={form.errors.reason}><input id="picture-reason" maxLength={300} autoComplete="off" value={form.data.reason} onChange={(e) => { form.setData('reason', e.target.value); form.clearErrors('reason'); }} /></Field>
                 {!f.may.self && <div className="grid gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><p>Only a doctor or another registered person may ask for a picture. Copy it from the letter.</p><div className="grid gap-3 sm:grid-cols-2">
                     <Field label="Who asks for it?" htmlFor="from" error={form.errors.from}><input id="from" maxLength={80} autoComplete="off" value={form.data.from} onChange={(e) => { form.setData('from', e.target.value); form.clearErrors('from'); }} /></Field>
-                    <Field label="Practice or HPCSA number" htmlFor="number" error={form.errors.fromNumber}><input id="number" maxLength={30} autoComplete="off" value={form.data.fromNumber} onChange={(e) => { form.setData('fromNumber', e.target.value); form.clearErrors('fromNumber'); }} /></Field></div></div>}
+                    <Field label={`Practice or ${land().offices.council.name} number`} htmlFor="number" error={form.errors.fromNumber}><input id="number" maxLength={30} autoComplete="off" value={form.data.fromNumber} onChange={(e) => { form.setData('fromNumber', e.target.value); form.clearErrors('fromNumber'); }} /></Field></div></div>}
                 <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.urgent} onChange={(e) => form.setData('urgent', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />Urgent. Also call the machine room</label>
                 {doubts.length > 0 && <div role="alert" className="rounded-2xl bg-[#fff1cf] p-4"><Doubts doubts={doubts} /><Button className="mt-3" onClick={() => void send(true)} disabled={form.processing || busy}>It is needed again</Button></div>}
                 <Button type="submit" className="min-h-14 sm:justify-self-start" disabled={form.processing || busy}>{quiet ? 'Order, and write it into the note' : 'Order'}</Button>

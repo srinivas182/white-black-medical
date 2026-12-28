@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Patient;
 
+use App\Country\Country;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OwnRecordRequest;
 use App\Http\Requests\PaperRequest;
@@ -36,7 +37,7 @@ final class PassportController extends Controller
     public function stop(Request $request, string $record, OwnRecords $records): RedirectResponse
     {
         $stopped = (bool) $request->validate(['stopped' => ['required', 'boolean']])['stopped'];
-        $records->stop($this->account($request), $record, $stopped, now('Africa/Johannesburg')->toDateString());
+        $records->stop($this->account($request), $record, $stopped, now(Country::zone())->toDateString());
 
         return $this->back($request)->with('message', $stopped ? $this->done('Marked as stopped', 'Did no doctor tell you to stop? Ask one, or a pharmacist.') : $this->done('Back on the list', 'It counts as taken now.'));
     }

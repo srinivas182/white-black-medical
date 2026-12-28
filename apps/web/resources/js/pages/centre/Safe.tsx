@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
@@ -31,7 +32,7 @@ function Write({ balance }: { balance: number }) {
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/centre/safe', { preserveScroll: true, onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') form.setData((d) => ({ ...d, amount: '', note: '', key: newKey() })); } }); }}>
                 <div role="group" aria-label="What happens with the cash?" className="grid gap-2.5 sm:grid-cols-2">{(Object.keys(kinds) as What[]).map((w) => <Choice key={w} on={form.data.what === w} onPick={() => { form.clearErrors(); form.setData('what', w); }} title={kinds[w].title} note={kinds[w].note} icon={kinds[w].icon} area={kinds[w].area} />)}</div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label={form.data.what === 'count' ? 'Counted, all together' : 'Amount'} unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                    <Field label={form.data.what === 'count' ? 'Counted, all together' : 'Amount'} unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                     <Field label={k.label} htmlFor="note" error={form.errors.note}><input id="note" autoComplete="off" maxLength={200} value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} /></Field>
                 </div>
                 <div className="flex flex-wrap gap-2.5">{form.data.what === 'bank' && balance > 0 && <Button quiet onClick={() => form.setData('amount', String(balance / 100).replace('.', ','))}>All of it: {money(balance)}</Button>}<Button type="submit" icon={Check} className="flex-1 sm:flex-none" disabled={form.processing}>{k.button}</Button></div>

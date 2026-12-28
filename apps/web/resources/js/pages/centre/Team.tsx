@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Check, Clock, MailOpen, Pencil, UserPlus, UserRoundCheck, UserX, UsersRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -57,7 +58,7 @@ export default function Team({ members, choices, ...frame }: CentreFrame & { mem
                         {open === 'new' && (
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field label="Name" htmlFor="name" error={form.errors.name}><input id="name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} /></Field>
-                                <Field label="Phone number" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" inputMode="tel" placeholder="082 123 4567" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} /></Field>
+                                <Field label="Phone number" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" inputMode="tel" placeholder={land().phone.example} value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} /></Field>
                             </div>
                         )}
                         <RolePicker choices={choices} value={form.data.roles} onChange={(v) => form.setData('roles', v)} error={form.errors.roles} />

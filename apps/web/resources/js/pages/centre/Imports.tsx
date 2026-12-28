@@ -1,3 +1,4 @@
+import { plain } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { importLimits, type ImportHead, type ImportState } from '@bwm/domain/start';
 import type { Area } from '@bwm/design';
@@ -24,7 +25,7 @@ export default function Imports({ imports, ...frame }: CentreFrame & { imports: 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
                 {!open && <Card title="The list" note="One line for each patient. The first line has the names of the columns">
                     <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/centre/import', { forceFormData: true, onError: () => form.setData('key', newKey()) }); }}>
-                        <Field label="File" unit={`CSV, up to ${importLimits.rows.toLocaleString('en-ZA')} patients`} htmlFor="file" error={form.errors.file}><input id="file" type="file" accept=".csv,.txt" onChange={(e) => { form.setData('file', e.target.files?.[0] ?? null); form.clearErrors(); }} /></Field>
+                        <Field label="File" unit={`CSV, up to ${plain(importLimits.rows)} patients`} htmlFor="file" error={form.errors.file}><input id="file" type="file" accept=".csv,.txt" onChange={(e) => { form.setData('file', e.target.files?.[0] ?? null); form.clearErrors(); }} /></Field>
                         <p className="rounded-2xl bg-k-tint p-3.5"><b>From Excel:</b> open the list, choose Save as, then CSV UTF-8. We know columns such as name, surname, birth date, ID number, phone and medical aid. No notes, no illnesses: leave such columns out.</p>
                         <div><label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-k" checked={form.data.may} onChange={(e) => { form.setData('may', e.target.checked); form.clearErrors(); }} /><span>These are patients of this centre, and we may bring their names here</span></label>{wrong(form.errors.may)}</div>
                         <Button type="submit" icon={FileUp} className="sm:justify-self-start" disabled={form.processing}>{form.processing ? 'Reading' : 'Read the list'}</Button>

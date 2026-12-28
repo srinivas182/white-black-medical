@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
 import { Ban, Check, Printer, Undo2 } from 'lucide-react';
@@ -13,7 +14,7 @@ function Pay({ i, today }: { i: InvoiceFile; today: string }) {
     return (
         <Card title={extra ? 'They paid again?' : 'Write down a payment'} note={extra ? 'Write it down too. Then this page says what to give back.' : 'After it stands on our bank statement'}>
             <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/hq/invoices/${i.id}/payments`); }} className="grid gap-4">
-                <Field label="Amount" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Amount" unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Field label="Day on the statement" htmlFor="day" error={form.errors.day}><input id="day" type="date" max={today} value={form.data.day} onChange={(e) => form.setData('day', e.target.value)} /></Field>
                 <Field label="Note" unit="if you want" htmlFor="note" error={form.errors.note}><input id="note" autoComplete="off" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} /></Field>
                 {!extra && <label className="flex min-h-12 items-center gap-3 font-normal"><input type="checkbox" className="!size-6 shrink-0" checked={form.data.more} onChange={(e) => form.setData('more', e.target.checked)} /><span>They paid more than is open</span></label>}
@@ -29,7 +30,7 @@ function GiveBack({ i, today }: { i: InvoiceFile; today: string }) {
     return (
         <Card area="store" title="Write down what we gave back" note="First send it at the bank">
             <form noValidate onSubmit={(e) => { e.preventDefault(); form.post(`/hq/invoices/${i.id}/back`); }} className="grid gap-4">
-                <Field label="Amount" unit="rand" htmlFor="back" error={form.errors.amount}><input id="back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Amount" unit={`${land().moneyName}`} htmlFor="back" error={form.errors.amount}><input id="back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Field label="Day on the statement" htmlFor="back-day" error={form.errors.day}><input id="back-day" type="date" max={today} value={form.data.day} onChange={(e) => form.setData('day', e.target.value)} /></Field>
                 <Button type="submit" icon={Check} disabled={form.processing}>We gave it back</Button>
             </form>

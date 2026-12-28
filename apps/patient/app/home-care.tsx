@@ -1,3 +1,4 @@
+import { todayHere } from '@bwm/domain/place';
 import { say as sayIt, say, t } from '@bwm/domain/words';
 import { daysFor, doneOf, homeTimes, listWords, whenWords, withTicks, type HomeList, type HomeRow } from '@bwm/domain/home-care';
 import { Button, Card, Field, Panel, Screen, T, dayText, useSession } from '@bwm/mobile';
@@ -9,7 +10,7 @@ import { useHome } from '../ticks';
 const box = { gap: 9, borderWidth: 1.5, borderColor: '#dfe3ee', borderRadius: 18, padding: 13 } as const;
 const call = (n: string) => void Linking.openURL(`tel:${n.replace(/[^\d+]/g, '')}`).catch(() => undefined);
 /** The day on this phone. */
-const dayNow = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayNow = () => todayHere();
 
 function Line({ r, onSay }: { r: HomeRow; onSay: (state: 'done' | 'not', note: string) => void }) {
     const [open, setOpen] = useState(false);

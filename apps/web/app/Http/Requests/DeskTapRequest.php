@@ -62,7 +62,7 @@ final class DeskTapRequest extends FormRequest
         $centre = $this->attributes->get(Centre::class);
 
         try {
-            return $this->filled('who.phone') ? (string) Phone::from($this->string('who.phone')->toString(), $centre instanceof Centre ? $centre->country : 'ZA') : null;
+            return $this->filled('who.phone') ? (string) Phone::from($this->string('who.phone')->toString(), $centre instanceof Centre ? $centre->country : null) : null;
         } catch (InvalidArgumentException) {
             return null;
         }
