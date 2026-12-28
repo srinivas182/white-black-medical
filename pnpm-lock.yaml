@@ -207,6 +207,8 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
+  apps/machine-link: {}
+
   apps/patient:
     dependencies:
       '@bwm/api':
