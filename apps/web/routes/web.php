@@ -13,6 +13,7 @@ use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
+use App\Http\Controllers\Centre\ChecksController;
 use App\Http\Controllers\Centre\ClaimsController;
 use App\Http\Controllers\Centre\CollectController;
 use App\Http\Controllers\Centre\CounselController;
@@ -453,10 +454,28 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/tasks', [QualityController::class, 'task']);
                 Route::post('/tasks/{task}/done', [QualityController::class, 'taskDone']);
                 Route::post('/tasks/{task}/helped', [QualityController::class, 'helped']);
+                Route::post('/tasks/{task}/judge', [ChecksController::class, 'judge']);
                 Route::post('/lessons', [QualityController::class, 'tell']);
                 Route::post('/lessons/{lesson}/read', [QualityController::class, 'read']);
                 Route::delete('/lessons/{lesson}', [QualityController::class, 'untell']);
                 Route::post('/incidents/{incident}/why', [QualityController::class, 'why']);
+            });
+            Route::whereUuid(['mark', 'policy', 'edition', 'risk'])->prefix('/checks')->group(function (): void {
+                Route::get('/photos/{mark}', [ChecksController::class, 'photo']);
+                Route::post('/photos/{mark}/away', [ChecksController::class, 'away']);
+                Route::get('/policies', [ChecksController::class, 'policies'])->name('policies');
+                Route::post('/policies', [ChecksController::class, 'savePolicy'])->middleware('throttle:60,1');
+                Route::post('/policies/ask', [ChecksController::class, 'nudge'])->middleware('throttle:10,1');
+                Route::get('/policies/{policy}', [ChecksController::class, 'policy'])->name('policy');
+                Route::post('/policies/{policy}/stop', [ChecksController::class, 'stopPolicy']);
+                Route::get('/versions/{edition}/file', [ChecksController::class, 'pdf']);
+                Route::post('/versions/{edition}/approve', [ChecksController::class, 'approve']);
+                Route::post('/versions/{edition}/read', [ChecksController::class, 'read']);
+                Route::get('/risks', [ChecksController::class, 'risks'])->name('risks');
+                Route::post('/risks', [ChecksController::class, 'addRisk']);
+                Route::post('/risks/words', [ChecksController::class, 'scale']);
+                Route::post('/risks/{risk}', [ChecksController::class, 'lookRisk']);
+                Route::get('/folder', [ChecksController::class, 'folder'])->name('folder');
             });
             Route::whereUuid(['kind', 'infection', 'alarm'])->prefix('/infections')->group(function (): void {
                 Route::get('/', [QualityController::class, 'infections'])->name('infections');

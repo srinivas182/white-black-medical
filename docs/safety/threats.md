@@ -828,3 +828,22 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 790 | A message tells the family about medicine | No word about medicine in it, but the name of the pharmacy | Built, tested. **Open: a pharmacy is a hint** |
 | 791 | Too much Schedule 5 too early | The days of the doctor. Earlier only with a reason that the doctor sees | Built, tested. **Open: nobody is stopped who goes to two doctors** |
 | 792 | A page with a code tells another site its address | No address is passed on, for all pages with a code | Repaired, tested |
+| 793 | A patient, a name or a file is on a photo of a walk | Asked each time, drawn again without place and time, locked, and the lead can erase it | Built, tested. **Open: a person can tick without looking** |
+| 794 | A photo is erased to hide something | Who and why stays for ever, with the point of the walk | Built, tested |
+| 795 | A file that is no photo is sent | Opened and drawn again before anything is written | Built, tested |
+| 796 | Somebody else in the team opens photos | Only who walks, who has the task, and who leads | Built, tested |
+| 797 | A repair is only said to be done | A photo when it is asked for, and somebody else looks | Built, tested. **Open: an old photo** |
+| 798 | Somebody judges the own repair or policy | Refused while a second person is there. Alone: allowed, and shown | Built, tested |
+| 799 | A point that is not fine is forgotten | Stands under Without a person until there is a task or the next walk is fine | Built, tested. **Only the last 60 days** |
+| 800 | People confirm a policy without reading | A tick, each version again | Built. **Cannot be prevented** |
+| 801 | A colleague is shamed for not reading | Names only for who leads quality | Built, tested |
+| 802 | A reminder tells what somebody has to read | No name of the policy in the message, at most one in three days | Built, tested |
+| 803 | A policy is changed after it was approved | A version has a print, each change is a new version | Built, tested |
+| 804 | Policies and methods of the laboratory are mixed | Each side opens only its own | Built, tested |
+| 805 | The program judges a risk | A person chooses both numbers, the program multiplies | Built, tested. **Open: a wrong judgement** |
+| 806 | Numbers look good because nobody walks | A list that waits counts as late | Built, tested |
+| 807 | The folder is taken for a certificate | It says that it is none, and shows what is late | Built, tested |
+| 808 | A lost phone shows a walk | Locked with a key in the safe of the phone, lists go at sign-out | Built, tested in a browser. **Open: a real phone** |
+| 809 | A walk gets a false day | Without internet at most 14 days back, never ahead, and the folder says when it was sent | Built, tested. **Open: a clock that was changed by a day** |
+| 810 | Text of a standard is pasted that belongs to somebody | The page says so. We deliver none | Built. **Open: we do not see it** |
+| 811 | Photos fill the store, or are missing in a backup | At most 12 for a walk, made small | **Open: time to keep, and counting in the backup check** |

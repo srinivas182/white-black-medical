@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\LabQuality;
 
+use App\Security\LockedByCentre;
 use App\Tenancy\BelongsToCentre;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $approved_by
  * @property ?Carbon $approved_at
  * @property ?string $valid_until
+ * @property ?string $alone Why nobody else has approved it. Only for a policy
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -31,13 +33,13 @@ final class LabMethodVersion extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['method_id', 'number', 'words', 'changed', 'pdf_bytes', 'pdf_print', 'state', 'made_by', 'approved_by', 'approved_at', 'valid_until'];
+    protected $fillable = ['method_id', 'number', 'words', 'changed', 'pdf_bytes', 'pdf_print', 'state', 'made_by', 'approved_by', 'approved_at', 'valid_until', 'alone'];
 
-    protected $attributes = ['words' => null, 'changed' => null, 'pdf_bytes' => null, 'pdf_print' => null, 'state' => 'draft', 'approved_by' => null, 'approved_at' => null, 'valid_until' => null];
+    protected $attributes = ['words' => null, 'changed' => null, 'pdf_bytes' => null, 'pdf_print' => null, 'state' => 'draft', 'approved_by' => null, 'approved_at' => null, 'valid_until' => null, 'alone' => null];
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'pdf_bytes' => 'integer', 'approved_at' => 'datetime'];
+        return ['alone' => LockedByCentre::class, 'number' => 'integer', 'pdf_bytes' => 'integer', 'approved_at' => 'datetime'];
     }
 
     /** With the fingerprint in the name, so a new file never takes the place of an old one. */

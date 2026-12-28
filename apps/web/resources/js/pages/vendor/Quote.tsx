@@ -5,13 +5,14 @@ import { useState } from 'react';
 import { Pairs, Warn } from '@/kit/machines';
 import { day, money } from '@/kit/money';
 import { SayWhy } from '@/kit/order';
+import { todayHere } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 import { VendorShell, type VendorFrame } from '@/kit/VendorShell';
 
 function Write({ q, until, onNo }: { q: VendorQuote; until: string; onNo: () => void }) {
     const store = (id: string) => q.store.find((p) => p.id === id);
     const start = q.lines.filter((l) => store(l.product)).map((l) => ({ product: l.product, amount: String(l.amount), price: (Math.min(l.price, store(l.product)!.price) / 100).toString() }));
-    const form = useForm({ lines: start, days: String(q.days ?? Math.max(0, ...start.map((l) => store(l.product)!.days))), until: q.until && q.until > new Date().toISOString().slice(0, 10) ? q.until : until, words: q.words ?? '' });
+    const form = useForm({ lines: start, days: String(q.days ?? Math.max(0, ...start.map((l) => store(l.product)!.days))), until: q.until && q.until > todayHere() ? q.until : until, words: q.words ?? '' });
     const errors = form.errors as Record<string, string | undefined>;
     const lines = form.data.lines.map((l) => ({ ...l, p: store(l.product), cents: cents(l.price), n: Number(l.amount) || 0 }));
     const total = lines.reduce((sum, l) => sum + l.n * (l.cents ?? 0), 0);

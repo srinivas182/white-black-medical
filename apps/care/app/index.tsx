@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { Siren, MapPinned, UserRound, Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes, ClipboardCheck } from '@bwm/mobile/icons';
+import { Siren, MapPinned, UserRound, Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes, ClipboardCheck, ClipboardList } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -41,6 +41,7 @@ export default function MyDay() {
             {home.shelf != null && (home.shelf > 0 ? <Card title={home.shelf === 1 ? 'One thing waits on the shelf' : `${home.shelf} things wait on the shelf`}><Button icon={Boxes} label="Open the shelf" onPress={() => router.push('/shelf')} /></Card> : <Button quiet icon={Boxes} label="Shelf" onPress={() => router.push('/shelf')} />)}
             {home.special?.trips != null && <Button area="store" quiet={!home.special.trips} icon={Siren} label={home.special.trips ? `Emergencies, ${home.special.trips} on now` : 'Emergency trip'} onPress={() => router.push('/trip')} />}
             {home.special?.rounds != null && <Button quiet={!home.special.rounds} icon={MapPinned} label={home.special.rounds ? `Home visits, ${home.special.rounds} open` : 'Home visits'} onPress={() => router.push('/round')} />}
+            {home.new?.includes('checks') && home.quality != null && <Button quiet={home.quality === 0} icon={ClipboardList} label={home.quality > 0 ? `Walks and policies, ${home.quality} for you` : 'Walks and policies'} onPress={() => router.push('/walks')} />}
             {home.follow != null && <Button quiet={home.follow === 0} icon={ClipboardCheck} label={home.follow > 0 ? `Follow-up, ${home.follow} today` : 'Follow-up'} onPress={() => router.push('/follow')} />}
             {home.lab != null && home.can.samples && <Button quiet icon={TestTubes} label={home.lab > 0 ? `Samples, ${home.lab} ${home.lab === 1 ? 'needs' : 'need'} somebody` : 'Samples'} onPress={() => router.push('/samples')} />}
             {home.overdue != null && <Button quiet icon={CalendarHeart} label={home.overdue > 0 ? `Programmes, ${home.overdue} to call` : 'Care programmes'} onPress={() => router.push('/programmes')} />}

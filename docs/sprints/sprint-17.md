@@ -5,8 +5,8 @@ Started 27 December 2026. Five parts, each its own pull request. Demo: one day o
 | Part | What | State |
 |---|---|---|
 | 1 | Repeats and delivery: ask for the next prescription, ready, sent, handed over, a code at the counter and the door (roles 51, 63) | **Done on our side. No pharmacy, driver or patient has used it** |
-| 2 | Checks and policies: walks with photos, policies with sign-off, risk list, checklists with proof for inspections (role 19) | Next |
-| 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | |
+| 2 | Checks and policies: walks with photos, policies with sign-off, risk list, checklists with proof for inspections (role 19) | **Done on our side. No quality lead or inspector has used it** |
+| 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | Next |
 | 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | |
 | 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | |
 
@@ -88,3 +88,64 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 1
 **One pharmacist, two hours:** the table of rules above, and ten made-up parcels. **One pharmacy with a driver, half a day.** **A lawyer:** a tap as a written yes, the code as a signature, twelve months. **The owner:** nothing.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| A new checklist? | **No.** The rounds of sprint 11 get photos, and are called walks now | A second list next to the first: double work |
+| Policies | **The same store as the methods of the laboratory:** versions, a second person, who has read. Laboratory and policies never see each other | Own tables: the same rules twice |
+| Whose list? | **Only the centre's own,** typed or pasted, at most 60 points. We deliver no text of ISO, SANAS, COHSASA, Ideal Clinic or the OHSC, and claim no accreditation | Copy an official tool: not ours to give |
+| Photo | Of places and things. Asked each time: no person, no name, no paper of a patient. Drawn again without place and time, locked. The lead can erase it, and the reason stays | A computer that finds faces: later, and it misses some |
+| A "no" | Stands under "without a person" until somebody has a task or the next walk is fine | A task by itself: then nobody feels responsible |
+| When is a repair finished? | **When somebody else has looked.** Works somebody alone: allowed, and it is shown everywhere | The person who did it says so |
+| New version of a policy | Everybody reads again | Only for big changes: who decides that? |
+| Who sees who has not read? | Only who leads quality, not the colleagues | A list on the wall |
+| Reminder | The lead sends it, at most one per person in three days, without the name of the policy | By itself each day: then nobody reads it any more |
+| How high is a risk? | A person says how likely and how bad, 1 to 3 each. **The program multiplies and decides nothing.** From 6 high, from 3 middle: our own numbers. The words can be the centre's own | Five steps: more to think about, no better answer |
+| Walk in time | Not more days since the walk before than the list says. **A list that waits today counts as late,** so nobody looks good by not walking | Count only what was done |
+| Without internet | Care app: list, answers, words and photos stay locked on the phone and go later. The day of the walk counts, up to 14 days back | Website: only place and answers stay on the device |
+| Switch | `checks`, and it needs `quality` | |
+
+## Part 2 in short
+**Page Quality:** points without a person, repairs that wait for a look, doors to policies, risks and the folder. **Walks:** words and a photo for each "no", a task for each point, paste a list. **Policies:** write or add a PDF, who has to read, approve, read, remind. **Risks:** nine boxes to press, what we do, who watches, look again, what was thought before. **Folder for an inspection:** walks in time, points that were fine, repaired in time, policies read, then all walks, repairs with photos before and after, policies and risks, to print. **Care app:** walks, own tasks with a photo, policies to read. **Inspections of sprint 16:** three new sheets for the office that asks for them, without photos.
+
+**Database, only added:** `quality_risks`, `quality_risk_lines`, `quality_scales`, `quality_task_lines`, `quality_marks`, `policy_nudges`; new columns on `quality_tasks`, `quality_rounds`, `lab_methods`, `lab_method_versions`. **API v1, added:** `/centres/{centre}/checks`, `/lists/{list}/rounds`, `/tasks/{task}/done`, `/policies/{policy}`, `/versions/{edition}/read`. **Message, added:** policy_read. **Demo:** `demo:centre <phone> <name> --quality=<phone of a quality lead> --checks`
+
+**Found on the way, and repaired:**
+- The demo of the laboratory quality broke on a Monday and a Tuesday, because days of its story fell on a weekend. Now it is tested.
+  The check "the program before this one" stopped for the same old mistake, so it gets the repaired demo file once; all its other tests ran and passed.
+- Forms took "today" from the clock of the computer. On a computer outside South Africa a letter could then be sent before it was signed, and was refused. Now the day at the centre counts on all of them. A browser test found it between 22:00 and midnight, world time.
+
+**Limits:** a PDF policy is read on the website, not in the app. A task with a photo needs internet. No plan of walks by person or shift. Photos stay until somebody erases them: **the time to keep them has to be decided.** The check of the backup does not count these photos yet. No comparison between branches. No test with questions after reading.
+
+**Not proven:** no quality lead has walked with it, no inspector has seen the folder, and the camera and the locked box were tested in a browser, not on a real phone.
+
+## The law and the rules, for part 2
+Read on 27 December 2026. **A lawyer and a quality lead have to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| Norms and standards for health establishments: among others infection prevention, waste, governance, staff, safety at work and adverse events | [Government Notice 67 of 2018](https://www.gov.za/sites/default/files/gcis_document/201802/41419gon67.pdf) | The centre makes its own lists for them. We show proof, we do not say "you comply" |
+| They count for doctors in private practice too, and the office makes its own tools | [OHSC](https://ohsc.org.za/11949-2/), [webinar for GPs](https://dev.ohsc.org.za/wp-content/uploads/2024/03/GPs-Norms-and-Standards-Regulation-25-March-2021-Webinars-v2-B.pdf) | Pages for a small practice too, also for somebody who works alone |
+| Safety representatives may look at the workplace at agreed times | [OHS Act, section 18](https://www.acts.co.za/occupational-health-/18__functions_of_health_and_safety_representatives) | A walk with days between. **To ask: who is the representative in a small centre?** |
+| Some employers have to write a health and safety policy and hang it up | [OHS Act, section 7](https://www.fedsas.org.za/FileHandler/99c5a26f-0618-48d1-b4d5-8b33ac53f271) | Policy with a version. **Hanging it up stays with the centre** |
+| A photo with a face or a name is personal information | [Michalsons on POPIA](https://www.michalsons.com/blog/is-your-use-of-employee-photos-compliant-with-data-protection-law/50408) | No people in photos, asked each time, and a way to erase |
+
+## Leaders, part 2
+From public pages, 27 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [SafetyCulture](https://safetyculture.com/lp/inspection-reporting-app), world | Inspections on the phone without internet, photos, plans, actions | **Far ahead: used everywhere, many ready lists, real phones** |
+| [RLDatix PolicyStat](https://www.rldatix.com/en-mea/solution/policy-management/), hospitals | Policies with approval, versions, owners, links to standards | **Ahead: big hospitals and standards** |
+| [Process Street](https://www.process.st/?p=107731) | Proof of the exact version, read again after a change, reminders | About the same for reading |
+| [PracticeHub](https://www.getapp.za.com/software/2049028/practicehub), Australia | Ready policies per speciality, training per role | **Ahead: ready texts and training** |
+| [elle.health](https://www.elle.health/ohsc), South Africa | The rules for GPs in plain words, a list to judge yourself, free | **Ahead: explains the South African rules** |
+| [Ideal Health Facility](https://www.idealhealthfacility.org.za/App/Document/Download/327), South Africa | The official tool of public clinics | **Official. We are not** |
+
+**Their gap, as far as their pages show:** walks, policies and risks are products of their own, next to the program for patients. **Ours stand in the same place as incidents, infections, laboratory and inspections,** and one folder shows them together, also what is late.
+
+**Our score, own judgement, minimum 9:** from a "no" to a proof that somebody else has seen 9, who has read which version 9, privacy of photos 9, honest numbers 9, look 9. **Below our minimum:** ready lists for the South African rules **0**, training with questions **0**, finding faces in photos **0**, used by anybody **0**.
+
+## What we need from others, for part 2
+**A quality lead or infection nurse, two hours:** one walk with a phone through a real centre, without patients. **Somebody who has been through an inspection of the OHSC, one hour:** is the folder what they ask for? **A lawyer:** how long photos and old policies stay, and the two questions above. **The owner:** nothing.

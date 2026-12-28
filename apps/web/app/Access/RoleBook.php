@@ -39,6 +39,12 @@ final class RoleBook
         $this->packages = array_column($packages, null, 'key');
     }
 
+    /** @return list<string> */
+    public function keys(): array
+    {
+        return array_keys($this->roles);
+    }
+
     public function title(string $role): string
     {
         return $this->roles[$role]['title'] ?? $role;

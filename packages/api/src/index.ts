@@ -15,6 +15,7 @@ import type { MachineBoard } from '@bwm/domain/machines';
 import type { HomePage, Tick } from '@bwm/domain/home-care';
 import type { MyPlan, PlanBoard } from '@bwm/domain/programmes';
 import type { BasketPage, Delivery, OrderFile, OrdersPage, PayWayKey, RequestFile } from '@bwm/domain/order';
+import type { PolicyPage, WalkPack } from '@bwm/domain/checks';
 import type { HarmKey, IncidentKind, IncidentRow, NoticeFile, NoticeRow } from '@bwm/domain/safety';
 import type { CareRoom, EndsAs, KnowsBy, MyRoom, OnlinePage, UsedWay, Want } from '@bwm/domain/room';
 import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
@@ -59,6 +60,7 @@ export interface CentreHome {
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
+    /** Tasks, lessons, walks and policies that wait. Null: not here. */ quality?: number | null;
     /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
@@ -498,6 +500,12 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         setUrgentHere: (centre: string, patient: string, urgency: Urgency, because: string) => call<CarePage>('PUT', `/centres/${centre}/patients/${patient}/urgency`, { urgency, because }),
         store: (centre: string, ask: { find?: string; group?: string; here?: boolean; sort?: ShopSort; page?: number }) => call<ShopPage>('GET', `/centres/${centre}/store?${Object.entries({ ...ask, here: ask.here ? 1 : '' }).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`),
         product: (centre: string, id: string) => call<{ product: ShopProduct }>('GET', `/centres/${centre}/store/${id}`),
+        /** Walks, own tasks and policies to read. Added in 2027.9. */
+        checks: (centre: string) => call<{ pack: WalkPack }>('GET', `/centres/${centre}/checks`),
+        sendWalk: (centre: string, list: string, form: FormData) => call<{ good: number; seen: number }>('POST', `/centres/${centre}/checks/lists/${list}/rounds`, form, 90_000),
+        taskDone: (centre: string, id: string, form: FormData) => call<{ pack: WalkPack }>('POST', `/centres/${centre}/checks/tasks/${id}/done`, form, 90_000),
+        policy: (centre: string, id: string) => call<{ policy: PolicyPage }>('GET', `/centres/${centre}/checks/policies/${id}`),
+        readPolicy: (centre: string, version: string) => call<{ pack: WalkPack }>('POST', `/centres/${centre}/checks/versions/${version}/read`, { understood: true }),
         safety: (centre: string) => call<{ notices: NoticeRow[]; mine: IncidentRow[]; waiting: number }>('GET', `/centres/${centre}/safety`),
         reportIncident: (centre: string, report: { kind: IncidentKind | ''; harm: HarmKey | ''; words: string; place: string; day: string; patient: string | null; named: boolean }) => call<{ number: number }>('POST', `/centres/${centre}/safety/report`, report),
         notice: (centre: string, id: string) => call<{ notice: NoticeFile }>('GET', `/centres/${centre}/safety/notices/${id}`),

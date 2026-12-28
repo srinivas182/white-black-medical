@@ -1,7 +1,7 @@
 import { ApiError, type CentreHome, type Message, type Place } from '@bwm/api';
 import { Button, Choice, Door, Field, T, useLoad, useSession } from '@bwm/mobile';
 import { MyAccount } from '@bwm/mobile/account';
-import { Building2, DoorOpen, MapPinned, ShieldCheck, Siren } from '@bwm/mobile/icons';
+import { Building2, DoorOpen, ListChecks, MapPinned, ShieldCheck, Siren } from '@bwm/mobile/icons';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import config from './app.json';
@@ -9,6 +9,8 @@ import { RoundList, useRound } from './round';
 import { readBox } from './round-box';
 import { TripScreen, useTrips } from './trip';
 import { readTrips } from './trip-box';
+import { readWalks } from './walk-box';
+import { useWalks, WalkList } from './walks';
 
 interface Work { place: Place; home: CentreHome; leave: () => void; /** The shift is over: ask for the second step again. */ askAgain: () => void }
 const WorkContext = createContext<Work | null>(null);
@@ -68,6 +70,12 @@ function TripWithoutInternet({ onBack }: { onBack: () => void }) {
     return <Door icon={Siren} title="Emergency trip" text="From this phone. The rest of the app needs internet." message={trips.told}><TripScreen trips={trips} /><Button quiet label="Back" onPress={onBack} /></Door>;
 }
 
+/** Cellars and store rooms are where a walk goes, and where the line ends. */
+function WalksWithoutInternet({ onBack }: { onBack: () => void }) {
+    const walks = useWalks(null);
+    return <Door icon={ListChecks} title="Walks" text="From this phone. The rest of the app needs internet." message={walks.told}><WalkList walks={walks} /><Button quiet label="Back" onPress={onBack} /></Door>;
+}
+
 /** Choose a centre, pass the second step, and work. */
 export function WorkGate({ children }: { children: ReactNode }) {
     const { api, signOut } = useSession();
@@ -84,15 +92,17 @@ export function WorkGate({ children }: { children: ReactNode }) {
             if (e.needsSecondStep) setAsking(true); else { setPlace(null); setMessage(e.shown); }
         }
     };
-    const [alone, setAlone] = useState<'round' | 'trip' | null>(null);
+    const [alone, setAlone] = useState<'round' | 'trip' | 'walks' | null>(null);
     const [kept, setKept] = useState(false);
     const [crew, setCrew] = useState(false);
+    const [walk, setWalk] = useState(false);
     // Only when the server cannot be reached: a server that says no is no reason to open an old list.
-    useEffect(() => { if (loading?.title === 'No connection' || message?.title === 'No connection') { void readBox().then((b) => setKept(b.pack !== null || b.waiting.length > 0)); void readTrips().then((b) => setCrew(b.me !== null)); } else { setKept(false); setCrew(false); } }, [loading, message]);
+    useEffect(() => { if (loading?.title === 'No connection' || message?.title === 'No connection') { void readBox().then((b) => setKept(b.pack !== null || b.waiting.length > 0)); void readTrips().then((b) => setCrew(b.me !== null)); void readWalks().then((b) => setWalk(!!b.pack?.lists.length || b.waiting.length > 0)); } else { setKept(false); setCrew(false); setWalk(false); } }, [loading, message]);
     const leave = () => { setPlace(null); setHome(null); setAsking(false); void again(); };
 
     if (alone === 'round') return <WithoutInternet onBack={() => { setAlone(null); void again(); }} />;
     if (alone === 'trip') return <TripWithoutInternet onBack={() => { setAlone(null); void again(); }} />;
+    if (alone === 'walks') return <WalksWithoutInternet onBack={() => { setAlone(null); void again(); }} />;
     if (asking && place) return <SecondStep onDone={() => void enter(place)} />;
     if (place && home) return <WorkContext value={{ place, home, leave, askAgain: () => { setHome(null); setAsking(true); } }}>{children}</WorkContext>;
 
@@ -103,7 +113,8 @@ export function WorkGate({ children }: { children: ReactNode }) {
             {data?.places.map((p) => <Choice key={p.id} title={p.name} note={p.package} icon={Building2} area="centres" onPress={() => void enter(p)} />)}
             {kept && <Button icon={MapPinned} label="My home visits, without internet" onPress={() => setAlone('round')} />}
             {crew && <Button icon={Siren} area="store" label="Emergency trip, without internet" onPress={() => setAlone('trip')} />}
-            {(none || loading) && <Button quiet={kept || crew} label="Look again" onPress={() => void again()} busy={busy} />}
+            {walk && <Button icon={ListChecks} label="Walks, without internet" onPress={() => setAlone('walks')} />}
+            {(none || loading) && <Button quiet={kept || crew || walk} label="Look again" onPress={() => void again()} busy={busy} />}
             {none && <MyAccount app="care" version={config.expo.version} say={setMessage} />}
             <Button quiet label="Sign out" onPress={() => void signOut()} />
         </Door>

@@ -198,7 +198,7 @@
     },
     {
       "key": "quality", "title": "Quality and infections", "since": "2027.6", "care": true, "where": "/centre/quality", "for": "all",
-      "words": "Rounds with your own lists, tasks with a person and a day, lessons for the whole team, and a list of infections that says when there are more than usual.",
+      "words": "Walks with your own lists, tasks with a person and a day, lessons for the whole team, and a list of infections that says when there are more than usual.",
       "back": "The pages are closed. Reports under Safety go on as before, and what was written down stays.",
       "law": "A quality lead has read the words. Somebody of the centre has copied from the official list which infections have to be reported, and how fast."
     },
@@ -327,6 +327,10 @@
     { "key": "repeats", "title": "Repeats and delivery", "since": "2027.9", "care": true, "where": "/centre/repeats", "for": "scripts",
       "words": "Patients ask for the next prescription, and a doctor answers. A pharmacy says what is ready, sent or handed over, with a code that only the patient has.",
       "back": "Patients cannot ask and pharmacies cannot make anything ready. What is on the way can still be handed over or brought back.",
-      "law": "A pharmacist has read what may be repeated, sent and handed over, and to whom. A lawyer has read the yes for somebody else and the messages." }
+      "law": "A pharmacist has read what may be repeated, sent and handed over, and to whom. A lawyer has read the yes for somebody else and the messages." },
+    { "key": "checks", "title": "Checks and policies", "since": "2027.9", "care": true, "where": "/centre/checks/policies", "for": "all",
+      "words": "Photos on your walks, repairs with proof that somebody else looks at, policies that each person confirms, a list of risks, and one folder for an inspection. It needs Quality and infections.",
+      "back": "Walks and tasks go on as before, without photos. Policies, risks and the folder are closed, and what stands there stays.",
+      "law": "A quality lead has read the words. Somebody has decided who may take photos in your rooms, and told the team." }
   ]
 }

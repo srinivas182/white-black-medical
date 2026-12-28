@@ -21,7 +21,8 @@ use Illuminate\Support\Carbon;
  * @property int $good
  * @property int $seen
  * @property string $done_by
- * @property Carbon $created_at
+ * @property Carbon $created_at When it was walked
+ * @property ?Carbon $sent_at A phone without internet kept it until then
  */
 final class CheckRound extends Model
 {
@@ -31,12 +32,12 @@ final class CheckRound extends Model
 
     protected $table = 'quality_rounds';
 
-    protected $fillable = ['list_id', 'place', 'answers', 'words', 'good', 'seen', 'done_by', 'key'];
+    protected $fillable = ['list_id', 'place', 'answers', 'words', 'good', 'seen', 'done_by', 'key', 'created_at', 'sent_at'];
 
-    protected $attributes = ['words' => null];
+    protected $attributes = ['words' => null, 'sent_at' => null];
 
     protected function casts(): array
     {
-        return ['answers' => 'array', 'words' => LockedByCentre::class, 'good' => 'integer', 'seen' => 'integer'];
+        return ['answers' => 'array', 'words' => LockedByCentre::class, 'good' => 'integer', 'seen' => 'integer', 'sent_at' => 'datetime'];
     }
 }

@@ -76,7 +76,7 @@ final readonly class DemoQuality
 
     private function report(string $words, int $days, StaffMember $by): Incident
     {
-        return $this->then($days, fn (): Incident => $this->incidents->report(['kind' => 'care', 'harm' => 'almost', 'words' => $words, 'place' => 'Desk', 'day' => now()->toDateString()], null, $by, true));
+        return self::then($days, fn (): Incident => $this->incidents->report(['kind' => 'care', 'harm' => 'almost', 'words' => $words, 'place' => 'Desk', 'day' => now()->toDateString()], null, $by, true));
     }
 
     private function hands(CheckList $list, int $good, int $days, StaffMember $by): void
@@ -87,7 +87,7 @@ final readonly class DemoQuality
             $counts[$l['key']] = ['seen' => 4, 'good' => min(4, max(0, $good - $i * 4))];
         }
 
-        $this->then($days, fn (): CheckRound => $this->rounds->round($list, 'Ground floor', [], $counts, '', (string) str()->uuid(), $by));
+        self::then($days, fn (): CheckRound => $this->rounds->round($list, 'Ground floor', [], $counts, '', (string) str()->uuid(), $by));
     }
 
     /** @param  list<int>  $wrong */
@@ -99,7 +99,7 @@ final readonly class DemoQuality
             $ticks[$l['key']] = in_array($i, $wrong, true) ? 'no' : 'yes';
         }
 
-        return $this->then($days, fn (): CheckRound => $this->rounds->round($list, $place, $ticks, [], '', (string) str()->uuid(), $by));
+        return self::then($days, fn (): CheckRound => $this->rounds->round($list, $place, $ticks, [], '', (string) str()->uuid(), $by));
     }
 
     /**
@@ -110,7 +110,7 @@ final readonly class DemoQuality
      * @param  callable(): T  $work
      * @return T
      */
-    private function then(int $days, callable $work): mixed
+    public static function then(int $days, callable $work): mixed
     {
         $before = Carbon::getTestNow();
         Carbon::setTestNow(now()->subDays($days));

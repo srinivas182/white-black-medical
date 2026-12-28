@@ -155,7 +155,8 @@ final class LabQualityController extends CentreController
     public function pdf(Request $request): Plain
     {
         $this->inside($request);
-        $version = LabMethodVersion::query()->whereNotNull('pdf_print')->findOrFail($this->named($request, 'edition'));
+        $version = MethodDesk::version($this->named($request, 'edition'), 'lab');
+        abort_if($version->pdf_print === null, 404);
         $version->state === 'draft' && $this->allow($request, Ability::KeepLab);
 
         return response(app(MethodDesk::class)->pdf($version), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => "attachment; filename=\"method-version-{$version->number}.pdf\"", 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-store']);

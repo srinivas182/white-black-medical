@@ -13,7 +13,7 @@
   },
   "seenBeforeDays": 365,
   "helpedAfterDays": 30,
-  "lineMost": 30,
+  "lineMost": 60,
   "every": { "1": "Each day", "7": "Each week", "14": "Every 2 weeks", "30": "Each month", "90": "Every 3 months" },
   "goodFrom": 80,
   "hands": [

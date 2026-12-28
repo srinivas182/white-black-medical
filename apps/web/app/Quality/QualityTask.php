@@ -26,6 +26,14 @@ use Illuminate\Support\Carbon;
  * @property ?string $note
  * @property ?string $ask_on
  * @property ?bool $helped
+ * @property ?string $risk_id
+ * @property ?string $line Which line of the walk
+ * @property bool $want_photo
+ * @property string $look Empty, wait, fine or back
+ * @property ?string $looked_by
+ * @property ?Carbon $looked_at
+ * @property bool $alone Nobody else could look
+ * @property Carbon $created_at
  */
 final class QualityTask extends Model
 {
@@ -33,12 +41,12 @@ final class QualityTask extends Model
 
     protected $table = 'quality_tasks';
 
-    protected $fillable = ['incident_id', 'round_id', 'alarm_id', 'title', 'for_id', 'due_on', 'made_by', 'done_at', 'done_by', 'note', 'ask_on', 'helped', 'key'];
+    protected $fillable = ['incident_id', 'round_id', 'alarm_id', 'title', 'for_id', 'due_on', 'made_by', 'done_at', 'done_by', 'note', 'ask_on', 'helped', 'key', 'risk_id', 'line', 'want_photo', 'look', 'looked_by', 'looked_at', 'alone'];
 
-    protected $attributes = ['incident_id' => null, 'round_id' => null, 'alarm_id' => null, 'done_at' => null, 'done_by' => null, 'note' => null, 'ask_on' => null, 'helped' => null];
+    protected $attributes = ['incident_id' => null, 'round_id' => null, 'alarm_id' => null, 'done_at' => null, 'done_by' => null, 'note' => null, 'ask_on' => null, 'helped' => null, 'risk_id' => null, 'line' => null, 'want_photo' => false, 'look' => '', 'looked_by' => null, 'looked_at' => null, 'alone' => false];
 
     protected function casts(): array
     {
-        return ['title' => LockedByCentre::class, 'note' => LockedByCentre::class, 'done_at' => 'datetime', 'helped' => 'boolean'];
+        return ['title' => LockedByCentre::class, 'note' => LockedByCentre::class, 'done_at' => 'datetime', 'helped' => 'boolean', 'want_photo' => 'boolean', 'looked_at' => 'datetime', 'alone' => 'boolean'];
     }
 }

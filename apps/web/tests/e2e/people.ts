@@ -92,3 +92,8 @@ export function paper(path: string) {
 
 /** The demo has visits at fixed times of the day. Whoever tests "available now" needs a diary that is free now, at any hour. */
 export const freeNow = (centre: string) => execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::query()->where('name', '${centre}')->sole(); app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => App\\Diary\\Visit::query()->where('starts_at', '<', now()->addMinutes(45))->where('ends_at', '>', now())->update(['state' => 'cancelled']));`]);
+/** A drawing of boxes on a floor: a photo of a place, with nobody on it. */
+export function boxes(path: string) {
+    execFileSync('php', ['-r', '$p = imagecreatetruecolor(1600, 1100); imagefill($p, 0, 0, imagecolorallocate($p, 226, 234, 240)); imagefilledrectangle($p, 0, 780, 1600, 1100, imagecolorallocate($p, 168, 156, 142)); $box = imagecolorallocate($p, 196, 150, 96); $tape = imagecolorallocate($p, 226, 196, 150); foreach ([[200, 700], [520, 640], [980, 760]] as [$x, $y]) { imagefilledrectangle($p, $x, $y, $x + 260, $y + 240, $box); imagefilledrectangle($p, $x + 110, $y, $x + 150, $y + 240, $tape); } imagejpeg($p, $argv[1], 88);', path]);
+    return path;
+}
