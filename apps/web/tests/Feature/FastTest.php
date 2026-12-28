@@ -100,7 +100,7 @@ it('works out all open bills before it puts the first ones in order', function (
     ($this->in)(function (): void {
         $me = StaffMember::query()->firstOrFail();
         $visit = app(PriceBook::class)->add(['name' => 'Visit', 'kind' => 'visit', 'minutes' => 15, 'vat_kind' => 'exempt'], $me);
-        app(PriceBook::class)->set($visit, Payer::Cash, 10_000, now()->toDateString(), null, Country::of('ZA'), $me);
+        app(PriceBook::class)->set($visit, Payer::Cash, 10_000, Country::of('ZA')->today()->toDateString(), null, Country::of('ZA'), $me);
         $p = app(PatientBook::class)->register(new PatientDetails('Sipho', 'Khumalo', '1980-01-01', 'male', 'none', null, null, 'cash', null), [], 40, $me);
         $bills = array_map(fn (int $i) => app(BillMaker::class)->make(new BillDraft($p->id, 'cash', $me->id, [['service' => $visit->id, 'quantity' => 1]], '', '', '', 10_000, (string) str()->uuid()), $this->centre, $me), range(1, 4));
         app(CashDesk::class)->receive($bills[0], PayWay::Card, 10_000, (string) str()->uuid(), Country::of('ZA'), $me);
