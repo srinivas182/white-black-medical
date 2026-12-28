@@ -1572,7 +1572,7 @@ test('care app: tests from the note, an urgent result, and the follow-up list', 
     test.setTimeout(180_000);
     const [owner, patient] = [number(), number()];
     const centre = `App follow ${owner.slice(4)}`;
-    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--follow=${patient}`]);
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--follow=${patient}`, '--inbox']);
     await page.goto('http://localhost:8092');
     await signIn(page, owner);
     await press(page, new RegExp(centre));
@@ -1600,7 +1600,11 @@ test('care app: tests from the note, an urgent result, and the follow-up list', 
     await page.getByLabel('Why the person came').fill('Weak legs');
     await press(page, 'Order tests');
     await expect(page.getByLabel('Why?')).toHaveValue('Weak legs');
-    await page.getByRole('checkbox', { name: 'Blood count' }).click();
+    // One tap for three tests, and one of them out again.
+    await page.getByRole('checkbox', { name: /^First visit: / }).click();
+    await page.getByRole('checkbox', { name: 'Kidney and salts', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Sugar', exact: true }).click();
+    await expect(page.getByRole('checkbox', { name: 'Blood count', exact: true })).toBeChecked();
     await shot(page, 'care-order');
     await press(page, 'Order, and write it into the note');
     await expect(page.getByLabel('What we do')).toHaveValue(/Tests ordered: Blood count/);

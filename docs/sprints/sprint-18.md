@@ -5,8 +5,8 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: a report 
 | Part | What | State |
 |---|---|---|
 | 1 | Patient fixes: plain words for 50 common tests, checked by a doctor, languages | **Done on our side. No registered doctor has signed a text, no translation of them exists, no patient has read one** |
-| 2 | Clinic fixes: fewer taps in orders, result inbox, training videos | Next |
-| 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | Open |
+| 2 | Clinic fixes: fewer taps in orders, result inbox, training videos | **Done on our side. No doctor or nurse has used it. The films are pictures with words, no real recordings** |
+| 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | Next |
 | 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | Open |
 | 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | Open |
 
@@ -35,7 +35,7 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: a report 
 **Centre, "Words for patients":** ready words for a test and each value, with one tap when the names are the same.
 **Patient, website and app:** the words next to the result, that a doctor has read them, and "I did not understand this".
 
-**50 texts are written.** Not written, because we did not have a good page to read: tuberculosis, HDL cholesterol, pregnancy test, stool tests, urine culture. **Tuberculosis is important here, so it should be the first one that the doctor adds.**
+**50 texts are written.** Not written, because we did not have a good page to read: tuberculosis, HDL cholesterol, pregnancy test, stool tests, urine culture. **Tuberculosis is important here, so it should be the next one. A new text comes with a new version of the program: the page can only change the fifty.**
 
 **Database, only added:** `word_readers`, `test_text_versions`, `test_text_reads` and `test_text_stucks` (nobody can change or delete a line in the last three), two columns on `plain_tests`. **API v1, added:** `why` and `ready` in a result, `/me/results/{link}/{work}/stuck`.
 
@@ -75,4 +75,73 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 **Our score, own judgement, minimum 9:** a yes only for these words 9, fast for the doctor 9, no name with "not understood" 9, look 9, honest about drafts 9. **Below our minimum:** texts signed by a real doctor **0 of 50**, languages **0**, read by a patient **0**.
 
 ## What we need from others, for part 1
-**A registered doctor, about two hours:** read 50 texts, and write the one about tuberculosis. **Two native speakers for each language, half a day each.** **Five patients:** read ten texts and say in their own words what they mean.
+**A registered doctor, about two hours:** read 50 texts, and tell us the words for tuberculosis. **Two native speakers for each language, half a day each.** **Five patients:** read ten texts and say in their own words what they mean.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where are taps lost? | We counted. Three tests: 5 taps and typing the reason. **Now 2 taps and no typing.** A browser test counts it each time | Guess |
+| What is a set? | Tests that a doctor picks and gives a name, for one person or for the whole centre. **We deliver none:** which tests belong together is medicine | Ready sets from us: nobody has signed them |
+| Who makes one for everybody? | Whoever may show results to patients, so a doctor | Everybody: then there are thirty |
+| HIV and other tests with rules of their own | **Never in a set, and never in "same as last time".** The page says only that something is left out | In a set: then somebody orders it without a talk |
+| Which questions fell away? | **None.** Who said yes, the talk alone, "ordered already", the reason | |
+| The usual reason of a set | It fills an empty field, and can be changed. What somebody typed stays | Typed each time: that is where most of the time goes |
+| One list for results | It owns nothing. Each line comes from the page that knows it, and is done there. So two pages can never say two things | A second store of results: they drift apart |
+| What stands on top? | Cannot wait, not as usual, questions, new, pictures, not told, not opened. The longest waiting one first | By time only |
+| Does the list show values? | **No, only after a tap.** Opening one is written down | At once: the screen of a desk is seen by others |
+| Read all at once? | **No button for it.** The next one opens by itself, so it is one tap each | Faster, and nobody has looked |
+| When a doctor is away | The doctor names a colleague and the days. That person sees the results, **and is asked first when one cannot wait** | Only the days off under People: that waits for a yes of the manager |
+| Nobody was named | The stand-in of the days off, then the list for urgent results, then the next doctor | They wait |
+| Who may stand in? | For a doctor only a doctor. Not somebody who is away too, and no circle | |
+| Films | Pictures of our own pages, taken by a program, with one sentence each and a ring where to tap | A real film: much more data, and old after each change of a page |
+| Switches | `order-sets` and `result-inbox`, one can be on without the other | |
+
+## Part 2 in short
+**Order:** sets, "same as on that day", keep what is picked as a set. In the note, on the page of the patient and in the care app.
+**Page "Results":** four numbers, one list with filters, the values open in the line with the range and the time before, "I have read it", tell the patient, do not forget. A chart shows how fast somebody reads.
+**When somebody is away:** who reads for whom, from when until when. One message to the colleague, and both can end it.
+**Help, "Short films":** order tests, read results, when you are away, take a sample, register a patient. Each 30 to 60 seconds and under 200 KB. Only films about pages in the own menu. No sound. With less movement for people who asked their phone for it.
+
+**Database, only added:** `order_sets`, `result_stand_ins`. Nothing in them can be deleted. **API v1, added:** `quick` beside the tests of a patient. **Message, added:** stand_in, without a name and without a patient.
+
+**Found on the way, and repaired:**
+- **An order could get lost, since sprint 10.** Somebody ordered tests, and then other tests on the same page without loading it again. The program took the second one for a double tap, showed the first order once more, and wrote nothing down. Now the page starts a new order each time, and the server refuses other tests with the old mark. Both have a test. There is no real patient on the system, so nobody was harmed.
+- The page of tests of one patient showed up to 100 results above the form for a new order. Now it shows four, and all with one tap.
+
+**Limits:**
+- **The care app has no page "Results" yet.** There everything stands under Follow-up and in the story as before, also for a stand-in when it cannot wait. New results of an absent colleague that can wait are only on the website.
+- A set has no urgent mark and no picture (X-ray).
+- An owner who reads no results cannot name a stand-in for others here, only under People.
+- The colleague is not asked for a yes. The page says: ask first. A result that cannot wait still goes on to the next person after 15 minutes.
+- Results of another laboratory come into the list only when somebody has typed them in.
+- Nobody sees who has watched a film.
+- The films are in English, and have to be taken again when a page changes: one command, then look at each picture. Days in them stand in the American order, month first: the browser that takes them does that.
+
+**Not proven:** no doctor or nurse has used it. "Fewer taps" is counted by a program, not measured with a person and a clock.
+
+## The law and the rules, for part 2
+Read on 28 December 2026. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| Results have to be handled in time, also when a doctor is absent. This is a rule for practices in England ([CQC](https://www.cqc.org.uk/node/1959)). **We found no such clear page for South Africa** | Stand-in, and after 3 days everybody. **To ask: who answers here for a result while a doctor is away?** |
+| Results of tests belong to the record ([HPCSA booklet 9](https://www.hpcsa-blogs.co.za/wp-content/uploads/2022/08/Booklet-9-Guidelines-on-Patient-Records.pdf)) | Each reading has a name and a time |
+| POPIA: health information only for whoever needs it | A stand-in sees the results only on those days, and each look is written down |
+
+## Leaders, part 2
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Healthbridge](https://healthbridge.co.za/healthbridge-clinical-go/), South Africa | One inbox for results of pathology, and a computer that sums up results | **Far ahead: real laboratories are connected** |
+| [GoodX](https://goodx.co.za/?p=472), South Africa | Order tests and get results electronically, courses online | **Far ahead for the same reason** |
+| Epic, world | [Own order sets](https://epicsupport.sites.uiowa.edu/epic-resources/efficiencies-orders), and [somebody covers the inbox](https://sites.duke.edu/nephfellow/files/2022/06/Out-Of-Office-Notification.pdf) on chosen days | **Ahead: the same ideas since years, in large hospitals** |
+
+**Why it matters:** in a check of 647 practices in the United Kingdom, more than half had [no good way to match what was asked with what came back](https://pmc.ncbi.nlm.nih.gov/articles/PMC4663465/table/BMJOPEN2015008968TB2). A review of studies in the USA found that [between 6.8 and 62 in 100 tests were not followed up](https://bjgp.org/content/72/723/e747).
+
+**Their gap, as far as their pages show:** the two from South Africa do not say what happens to results when a doctor is away. **Ours:** the stand-in is also the first who is called when a result cannot wait, and "the patient was not told" stands in the same list.
+
+**Our score, own judgement, minimum 9:** taps in an order 9, no safety question lost 9, one list 9, stand-in 9, look 9. **Below our minimum:** care app has no such page **5**, real laboratories connected **0**, used by anybody **0**, films as real recordings **0**.
+
+## What we need from others, for part 2
+**Two doctors and a nurse of the pilot centre, one hour:** order for ten made-up patients with a clock, and make their own sets. **One doctor who has been away:** what went wrong at that time? **A health lawyer:** who answers for a result while a doctor is away.

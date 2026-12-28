@@ -41,10 +41,14 @@ final readonly class BenchReport
         return $this->open()->count();
     }
 
-    /** Results that this person asked for and has not read, and results of others that nobody has read for some days. */
-    public function unread(StaffMember $me): int
+    /**
+     * Results that this person asked for and has not read, and results of others that nobody has read for some days.
+     *
+     * @param  list<string>  $for  Colleagues for whom this person stands in
+     */
+    public function unread(StaffMember $me, array $for = []): int
     {
-        return $this->mail($me)->count();
+        return $this->mail($me, $for)->count();
     }
 
     /** @return array<string, mixed> */
@@ -193,10 +197,13 @@ final readonly class BenchReport
         return LabWork::query()->where(fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('outside', false)->whereIn('state', ['todo', 'typed']))->orWhere('call', 'open')->orWhere('doubt', true)->orWhere('sign', 'open'));
     }
 
-    /** @return Builder<LabWork> */
-    private function mail(StaffMember $me): Builder
+    /**
+     * @param  list<string>  $for  Colleagues for whom this person stands in
+     * @return Builder<LabWork>
+     */
+    public function mail(StaffMember $me, array $for = []): Builder
     {
-        return LabWork::query()->whereNotNull('released_id')->whereNull('seen_at')->where(fn (Builder $q) => $q->where('ordered_by', $me->id)->orWhere(fn (Builder $q) => $q->where(['call' => 'open', 'holder_id' => $me->id]))->orWhere('released_at', '<', now()->subDays($this->rules->readDays))
+        return LabWork::query()->whereNotNull('released_id')->whereNull('seen_at')->where(fn (Builder $q) => $q->whereIn('ordered_by', [$me->id, ...$for])->orWhere(fn (Builder $q) => $q->where(['call' => 'open', 'holder_id' => $me->id]))->orWhere('released_at', '<', now()->subDays($this->rules->readDays))
             ->orWhere(fn (Builder $q) => $q->where('call', 'open')->where('released_at', '<', now()->subMinutes($this->rules->callMinutes)))
             // The person who asked has left.
             ->orWhereNotIn('ordered_by', StaffMember::query()->where('status', 'active')->select('id')));

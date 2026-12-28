@@ -1,0 +1,41 @@
+{
+  "about": "Short films for the team: pictures of our own pages with made-up patients, one after the other, with words. No sound and no real recording of a clinic. The pictures are taken by apps/web/tests/films/record.ts (pnpm --filter @bwm/web films).",
+  "kilobytes": 400,
+  "films": [
+    { "key": "order", "title": "Order tests with a few taps", "needs": "order-sets", "can": "order", "where": "/centre/patients", "steps": [
+      "Open the file of the patient and tap Tests. Or tap Order tests inside a note.",
+      "Tap a set. It picks all its tests. Same as last time works the same way.",
+      "Look at what was picked. Tap one test to take it out, or to put one more in.",
+      "Say why. The laboratory reads it. A set can bring the usual words along.",
+      "Goes the sample to another company? Ask the patient first. Then tap Order.",
+      "Done. The tubes stand on the list of samples to take."
+    ] },
+    { "key": "results", "title": "Read results one after the other", "needs": "result-inbox", "can": "order", "where": "/centre/results", "steps": [
+      "Open Results in the menu. What cannot wait stands on top.",
+      "Tap Begin. The first one opens in the list.",
+      "Look at the value, the range and the time before. Is it the right person?",
+      "Write what happens now, if you want. Then tap I have read it.",
+      "The next one opens by itself. So you go through the whole list."
+    ] },
+    { "key": "away", "title": "When you are away", "needs": "result-inbox", "can": "order", "where": "/centre/results", "steps": [
+      "Ask a colleague first. Then open Results and tap I am away.",
+      "Choose who reads your results.",
+      "Choose the first and the last day, and tap Write it down.",
+      "Your colleague gets a message, and sees your results on those days. Tap End it when you are back early."
+    ] },
+    { "key": "sample", "title": "Take a sample and label it", "needs": "laboratory", "can": "take", "where": "/centre/tests", "steps": [
+      "Ask openly: what is your full name, and when were you born? Do not say the name first.",
+      "Tick that the patient said the name. Type the birth date that the patient says.",
+      "Choose how you know who it is. Then tap Check and make the labels.",
+      "Print the labels. Stay with the patient, and stick each one on at once.",
+      "Scan the label, or type its last 4 signs. Then tap It is taken."
+    ] },
+    { "key": "register", "title": "Register a patient", "needs": null, "can": "register", "where": "/centre/patients", "steps": [
+      "Open Patients and tap Register a patient.",
+      "No ID here? Tap No ID now. Name and birth date are enough for today.",
+      "Type the names and the birth date as they stand on the paper.",
+      "Choose who pays. Then tap Register.",
+      "Done. The file is open, and you can book a visit."
+    ] }
+  ]
+}

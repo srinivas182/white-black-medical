@@ -9,6 +9,7 @@ use App\FirstWeeks\FirstWeeks;
 use App\Fixes\FixReport;
 use App\Http\Controllers\HandlesHelp;
 use App\Support\Asker;
+use App\Support\Films;
 use App\Support\HelpReport;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
@@ -26,12 +27,18 @@ final class HelpController extends CentreController
 
     public function index(Request $request): Response
     {
-        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), ...$this->helpPage($request)]);
+        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), 'films' => app(Films::class)->for($this->centre($request), $this->me($request)), ...$this->helpPage($request)]);
+    }
+
+    /** Pictures of our own pages with words, one after the other. */
+    public function films(Request $request): Response
+    {
+        return Inertia::render('centre/Films', [...$this->frame($request), 'films' => app(Films::class)->for($this->centre($request), $this->me($request)), 'open' => $request->string('film')->limit(20, '')->toString()]);
     }
 
     public function show(Request $request, string $help): Response
     {
-        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), ...$this->helpPage($request, $help)]);
+        return Inertia::render('centre/Help', [...$this->frame($request), 'looks' => $this->looks($request), 'repaired' => $this->repaired($request), 'films' => [], ...$this->helpPage($request, $help)]);
     }
 
     public function store(Request $request): RedirectResponse

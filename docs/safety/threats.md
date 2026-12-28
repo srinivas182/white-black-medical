@@ -896,3 +896,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 858 | "I did not understand" tells something about a person | No name, no centre, no free words. A locked mark stops a second tap | Built, tested. **A lawyer looks at the mark** |
 | 859 | A signed text gets old | Nothing reminds HQ | **Open: look again every three years** |
 | 860 | A patient takes the text for the word of the doctor | The words of the doctor stand on top, and the page says that these are the same for everybody | Built. **Ask five patients** |
+| 861 | A set orders a test that this patient does not need | A set only picks. Each test stands there with its name, the reason and "ordered already" are asked | Built, tested. **People tap fast: look at the sets in the pilot** |
+| 862 | An HIV test is ordered without a talk, because it is in a set | It cannot be in one, also when it gets its rules later | Built, tested |
+| 863 | A second order gets lost | A new mark for each order, and the server refuses other tests with an old mark | **It was so since sprint 10. Repaired, tested** |
+| 864 | Results of an absent doctor lie there | Stand-in, else the next one, and after 3 days all doctors | Built, tested. **New ones that can wait are not in the care app** |
+| 865 | Both think that the other one reads | The name stands in the list, each result has one reader | Built. **The page says: ask your colleague first** |
+| 866 | Somebody stands in only to see results | Only who may read results anyway, only on those days, each look is written down | Built, tested |
+| 867 | Somebody taps "I have read it" without looking | One by one, the value has to be opened first, no button for all | Built, tested. **Fast tapping is possible: look at the times after the pilot** |
+| 868 | The menu counts a result twice, or not at all | One count under Results. The care app counts as before | Built, tested |
+| 869 | A real patient is in a training film | Taken by a program from a made-up centre only | Built. **Look at each picture before it goes out** |

@@ -347,6 +347,14 @@
     { "key": "test-words", "title": "Ready words about tests", "since": "2027.9", "care": true, "where": "/centre/tests/letters/words", "for": "tests",
       "words": "For 50 common tests a patient reads what the test looks at, in simple words. A doctor of your centre chooses the words for each test with one tap. A patient can say that something is not clear. It needs results in plain words.",
       "back": "Patients see only the words that your centre wrote itself. What was chosen stays, for the next time.",
-      "law": "A registered doctor has read and signed each text, and somebody has looked up the registration. A native speaker has read each translation. Five patients have read ten texts and told them in their own words." }
+      "law": "A registered doctor has read and signed each text, and somebody has looked up the registration. A native speaker has read each translation. Five patients have read ten texts and told them in their own words." },
+    { "key": "order-sets", "title": "Order tests with two taps", "since": "2027.9", "care": true, "where": "/centre/tests", "for": "tests",
+      "words": "Keep tests that you often order together as a set, for yourself or for the whole centre. One tap picks them all. Or take the same ones as last time. All questions about safety stay.",
+      "back": "Tests are picked one by one, as before. The sets stay, for the next time.",
+      "law": "A doctor of your centre has looked at each set for everybody. A test with rules of its own, such as HIV, is never in a set." },
+    { "key": "result-inbox", "title": "One list for all results", "since": "2027.9", "care": true, "where": "/centre/results", "for": "tests",
+      "words": "Everything that waits for a doctor in one list: what cannot wait, questions of patients, new results, reports about pictures, and who has not been told. Read one after the other. When a doctor is away, a colleague stands in. It needs results of your own laboratory.",
+      "back": "Results stand under Tests and Follow-up, as before. Nobody stands in any more, except as written under People.",
+      "law": "The centre has written down who answers for a result while a doctor is away. A lawyer has read how it is done." }
   ]
 }

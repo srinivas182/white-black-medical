@@ -31,6 +31,7 @@ use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
+use App\Http\Controllers\Centre\InboxController;
 use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\InspectionsController;
 use App\Http\Controllers\Centre\LabController;
@@ -451,6 +452,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
             Route::post('/help', [CentreHelp::class, 'store'])->middleware('throttle:help');
+            Route::get('/help/films', [CentreHelp::class, 'films'])->name('help.films');
             Route::post('/help/day', [FirstWeeksController::class, 'day'])->middleware('throttle:help');
             Route::post('/help/training/{training}', [FirstWeeksController::class, 'rate'])->whereUuid('training')->middleware('throttle:help');
             Route::get('/help/{help}', [CentreHelp::class, 'show'])->whereUuid('help')->name('help.show');
@@ -764,6 +766,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/bags/{bag}/decide', [CollectController::class, 'decide']);
                 Route::get('/bags/{bag}/label', [CollectController::class, 'label']);
                 Route::post('/results/{work}/paper', [CollectController::class, 'onPaper']);
+            });
+            Route::whereUuid(['work', 'stand', 'bundle'])->prefix('/results')->group(function (): void {
+                Route::get('/', [InboxController::class, 'index'])->name('results');
+                Route::get('/look/{work}', [InboxController::class, 'look']);
+                Route::post('/stand-ins', [InboxController::class, 'stand']);
+                Route::post('/stand-ins/{stand}/end', [InboxController::class, 'end']);
+                Route::post('/sets', [InboxController::class, 'keepSet']);
+                Route::delete('/sets/{bundle}', [InboxController::class, 'dropSet']);
             });
             Route::whereUuid(['patient', 'sample', 'bag'])->prefix('/tests')->group(function (): void {
                 Route::get('/', [LabController::class, 'index'])->name('tests');

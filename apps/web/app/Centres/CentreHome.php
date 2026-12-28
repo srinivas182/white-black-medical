@@ -31,6 +31,7 @@ use App\FollowUps\FollowReport;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
 use App\Imaging\ReadReport;
+use App\Inbox\ResultInbox;
 use App\Inspections\InspectionReport;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
@@ -85,8 +86,8 @@ final readonly class CentreHome
 {
     public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, labQuality: ?int, employers: ?int, follow: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
-    public function frame(Centre $centre, StaffMember $me): array
+    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, inbox: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, labQuality: ?int, employers: ?int, follow: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    public function frame(Centre $centre, StaffMember $me, bool $app = false): array
     {
         $look = $this->looks->of($centre);
 
@@ -129,7 +130,9 @@ final readonly class CentreHome
             // People who wait for a call back today. Null: not here.
             'callsWait' => $me->may(Ability::SeeCalls) && $this->updates->has(PhoneBook::UPDATE, $centre) ? app(PhoneReport::class)->waiting($centre, $me) : null,
             // Samples that need somebody. Null: not here.
-            'lab' => $lab = $this->lab($centre, $me),
+            // The care app has no page for it yet, so there everything counts where it did before.
+            'inbox' => $inbox = ! $app && ResultInbox::mayOpen($me) && app(ResultInbox::class)->on($centre) ? app(ResultInbox::class)->waiting($centre, $me) : null,
+            'lab' => $lab = $this->lab($centre, $me, $inbox !== null),
             // For whoever plans visits and sees no test, such as reception.
             'collect' => $lab === null && $me->may(Ability::PlanPickups) && app(PickupDesk::class)->on($centre) ? app(CollectReport::class)->waiting($centre, $me) : null,
             // Patients who ask for the next prescription. Null: not here.
@@ -137,7 +140,7 @@ final readonly class CentreHome
             // People who wait for a doctor, and urgent pictures without a time. Null: not here.
             'imaging' => ($me->may(Ability::SeeImages) || $me->may(Ability::SetUpImages)) && $this->updates->has(ImageBook::UPDATE, $centre) && ($me->may(Ability::SetUpImages) || app(ImageReport::class)->isUsed()) ? ($me->may(Ability::SeeImages) ? app(ImageReport::class)->waiting() + app(ReadReport::class)->waiting($centre, $me) : 0) : null,
             // Things to do for patients. Null: not here.
-            'follow' => $me->may(Ability::FollowUp) && app(FollowDesk::class)->on($centre) ? app(FollowReport::class)->waiting($centre, $me) : null,
+            'follow' => $me->may(Ability::FollowUp) && app(FollowDesk::class)->on($centre) ? app(FollowReport::class)->waiting($centre, $me, $inbox === null) : null,
             // Codes that wait for this person, and claims to finish. Null: not here.
             'claims' => ($me->may(Ability::WorkClaims) || $me->may(Ability::ConfirmCodes) || $me->may(Ability::CheckBenefits)) && app(ClaimDesk::class)->on($centre) ? app(ClaimReport::class)->waiting($me) : null,
             // Work in the own laboratory. Null: not here.
@@ -199,9 +202,9 @@ final readonly class CentreHome
     }
 
     /** Tests, and samples from outside. Null: nothing of it is for this person. */
-    private function lab(Centre $centre, StaffMember $me): ?int
+    private function lab(Centre $centre, StaffMember $me, bool $inbox): ?int
     {
-        $here = ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + ($me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + ($me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null;
+        $here = ($me->may(Ability::SeeSamples) || $me->may(Ability::SetUpLab)) && $this->updates->has(LabBook::UPDATE, $centre) ? ($me->may(Ability::SeeSamples) ? app(LabReport::class)->waiting() : 0) + (! $inbox && $me->may(Ability::OrderTests) ? app(BenchReport::class)->unread($me) : 0) + (! $inbox && $me->may(Ability::ShowResults) && app(PlainDesk::class)->on($centre) ? app(PlainReport::class)->waiting($me) : 0) : null;
 
         return $here === null ? null : $here + app(CollectReport::class)->waiting($centre, $me);
     }

@@ -41,6 +41,10 @@ final readonly class LabBook
         $first = LabOrder::query()->where('key', $said['key'])->first();
 
         if ($first !== null) {
+            $had = LabSample::query()->where('order_id', $first->id)->whereNull('replaces_id')->get(['id', 'centre_id', 'test_ids'])->flatMap(fn (LabSample $s): array => $s->test_ids ?? []);
+            // The same tap twice is one order. Other tests with the old mark would get lost without a word.
+            $had->isNotEmpty() && $had->diff($said['tests'])->merge(collect($said['tests'])->diff($had))->isNotEmpty() && throw new Refusal("This page has sent order {$first->number} already. Load it again, then order the other tests.");
+
             return $first;
         }
 

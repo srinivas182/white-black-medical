@@ -32,10 +32,14 @@ final readonly class ReadReport
         return $this->reading->on($centre) ? $this->list($me)->count() + $this->unheard($me)->count() : 0;
     }
 
-    /** New reports for this doctor, and findings that cannot wait and stand with this person. */
-    public function toRead(Centre $centre, StaffMember $me): int
+    /**
+     * New reports for this doctor, and findings that cannot wait and stand with this person.
+     *
+     * @param  list<string>  $for  Colleagues for whom this person stands in
+     */
+    public function toRead(Centre $centre, StaffMember $me, array $for = []): int
     {
-        return $this->mine($me)->where(fn (Builder $q) => $q->where('call', '<>', 'open')->orWhere('holder_id', $me->id))->count();
+        return $this->mine($me, $for)->where(fn (Builder $q) => $q->where('call', '<>', 'open')->orWhere('holder_id', $me->id))->count();
     }
 
     /** @return array<string, mixed> The page of the radiologist */
@@ -116,16 +120,21 @@ final readonly class ReadReport
         return ImageReading::mayReport($me, 'xray') || ImageReading::mayReport($me, 'sono');
     }
 
-    /** @return list<array<string, mixed>> New reports for the doctor who asked. What cannot wait stands on top */
-    public function fresh(Centre $centre, StaffMember $me): array
+    /**
+     * New reports for the doctor who asked. What cannot wait stands on top.
+     *
+     * @param  list<string>  $for  Colleagues for whom this person stands in
+     * @return list<array<string, mixed>>
+     */
+    public function fresh(Centre $centre, StaffMember $me, array $for = []): array
     {
         $country = Country::of($centre->country);
         $names = StaffMember::query()->pluck('name', 'id');
-        $orders = $this->mine($me)->with('patient')->orderByRaw("call = 'open' desc")->oldest('reported_at')->limit(50)->get();
+        $orders = $this->mine($me, $for)->with('patient')->orderByRaw("call = 'open' desc")->oldest('reported_at')->limit(50)->get();
         $reports = PictureReport::query()->whereKey($orders->pluck('report_id')->all())->get()->keyBy('id');
 
         return array_values($orders->map(fn (ImageOrder $o): array => $this->row($o, $country, [
-            'conclusion' => $reports[(string) $o->report_id]->body['conclusion'], 'found' => $reports[(string) $o->report_id]->body['seen'], 'version' => $reports[(string) $o->report_id]->version, 'by' => (string) $names->get($reports[(string) $o->report_id]->signed_by), 'since' => (int) ($o->reported_at ?? now())->diffInMinutes(now()),
+            'conclusion' => $reports[(string) $o->report_id]->body['conclusion'], 'found' => $reports[(string) $o->report_id]->body['seen'], 'version' => $reports[(string) $o->report_id]->version, 'orderedBy' => $o->ordered_by, 'by' => (string) $names->get($reports[(string) $o->report_id]->signed_by), 'since' => (int) ($o->reported_at ?? now())->diffInMinutes(now()),
             'call' => $o->call === 'open', 'holder' => (string) $names->get((string) $o->holder_id), 'mine' => $o->holder_id === $me->id, 'hands' => $o->call === 'open' ? $this->hands->story($o, $country) : [],
         ]))->all());
     }
@@ -156,8 +165,13 @@ final readonly class ReadReport
         return ImageOrder::query()->where('call', 'open')->when(! ImageReading::mayReport($me, 'xray'), fn (Builder $q) => $q->whereIn('report_id', PictureReport::query()->where('signed_by', $me->id)->select('id')));
     }
 
-    /** @return Builder<ImageOrder> Not read yet: asked for by this person, by somebody who has left, or it cannot wait */
-    private function mine(StaffMember $me): Builder
+    /**
+     * Not read yet: asked for by this person, by somebody who has left, or it cannot wait.
+     *
+     * @param  list<string>  $for
+     * @return Builder<ImageOrder>
+     */
+    private function mine(StaffMember $me, array $for = []): Builder
     {
         $query = ImageOrder::query()->whereNotNull('report_id');
 
@@ -167,10 +181,11 @@ final readonly class ReadReport
 
         // Copied from a letter by the desk, or asked by somebody who is gone: then every doctor sees it.
         $here = StaffMember::query()->where('status', 'active')->get()->filter(fn (StaffMember $m): bool => self::mayConfirm($m))->modelKeys();
+        $own = [$me->id, ...$for];
 
         return $query->where(fn (Builder $q) => $q
             ->where(fn (Builder $q) => $q->where('call', 'open')->where(fn (Builder $q) => $me->may(Ability::ShowResults) ? $q : $q->where('holder_id', $me->id)->orWhere('ordered_by', $me->id)))
-            ->orWhere(fn (Builder $q) => $q->whereNull('report_seen_at')->where(fn (Builder $q) => $me->may(Ability::ShowResults) ? $q->where('ordered_by', $me->id)->orWhereNotIn('ordered_by', $here) : $q->where('ordered_by', $me->id))));
+            ->orWhere(fn (Builder $q) => $q->whereNull('report_seen_at')->where(fn (Builder $q) => $me->may(Ability::ShowResults) ? $q->whereIn('ordered_by', $own)->orWhereNotIn('ordered_by', $here) : $q->whereIn('ordered_by', $own))));
     }
 
     /**
