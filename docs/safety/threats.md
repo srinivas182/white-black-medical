@@ -946,4 +946,16 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 896 | A test is changed after the signature | The signature is gone by itself. After the old system is off, results go on and quality signs again. **Until then a changed test is in use** | Built, tested. **Look at it the same day** |
 | 897 | The old system is switched off, and its results are lost | A person ticks that old results are kept. **We do not check it** | Open, needs a rule |
 | 898 | The page or its file shows a patient | Tube numbers only. The file is not kept, a column with names is not read | Built, tested |
-| 899 | A doctor waits for a result here that comes from the old system | It stands under Tests. **The care app does not say it yet** | Open |
+| 899 | A doctor waits for a result here that comes from the old system | It stands under Tests, under Results, and in the care app | Built, tested |
+
+## Results for everyone (sprint 19, part 1)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 900 | Results go to more centres while patients wait too long | Five numbers are looked at before each step, and it pauses by itself | Built, tested |
+| 901 | A function goes away, and with it a result that somebody waits for | A bad number of results only pauses. **Errors of pages still take a new function back, as before** | Built, tested |
+| 902 | HQ writes a very high limit, and everything is good | Name, source and day stand beside it, and old ones stay. **Nobody checks if it is a wise one** | Open, a second person should look |
+| 903 | HQ finds out how one centre or one patient fares | Sums only, hidden under 5 centres or 10 cases. The answer good or too much stays, so with one centre HQ can guess a little | Built, tested |
+| 904 | The count at night fails, and old numbers look good | Older than two days stops the next step. **HQ gets no message about it** | Built, tested. A message would be better |
+| 905 | Wrong words stay, because new ones wait for a doctor | HQ has to say if the old ones are wrong. Then they are gone at once | Built, tested |
+| 906 | "Better" is only luck | From 100 people on each side, and only when chance is unlikely | Built, tested |
+| 907 | A value stands in the list on a phone that others see | Only after a tap, and the look is written down | Built, tested |

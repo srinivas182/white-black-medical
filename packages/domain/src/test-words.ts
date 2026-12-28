@@ -6,13 +6,16 @@ export const stuckWhys = data.whys as Record<StuckWhy, string>;
 export type TextState = 'wait' | 'asked' | 'signed';
 export const textStates: Record<TextState, string> = { asked: 'Has to be written again', wait: 'Waits for a doctor', signed: 'Signed by a doctor' };
 
+/** How many people opened a result with these words, and how many did not understand them. */
+export interface Tries { opened: number; stuck: number }
 export interface TextRow {
-    key: string; title: string; also: string[]; group: string; about: string; why: string; /** Exactly these words. */ mark: string; state: TextState; by: string; number: string; at: string | null; /** What the doctor wants changed. */ asked: string;
+    key: string; title: string; also: string[]; group: string; about: string; why: string; /** Exactly these words. */ mark: string; state: TextState; by: string; number: string; at: string | null; /** What the doctor wants changed. */ asked: string; /** New words beside the signed ones. Patients do not see them yet. */ next: { about: string; why: string; mark: string; asked: string } | null;
+    /** The words of now against the signed ones before them. Null: there were none. */ compare: { now: Tries; before: Tries } | null;
     source: string; /** How often patients did not understand the words that stand here now. */ stuck: number; stuckWhy: Record<string, number>;
 }
 export interface TextReader { id: string; kind: 'doctor' | 'speaker'; name: string; number: string; lang: string; until: string; open: boolean; last: string | null; read: number }
 export interface TextBoard {
-    rows: TextRow[]; groups: Record<string, string>; sourceName: string; readOn: string; missing: string[]; /** A test system: drafts are shown there. */ test: boolean; most: number;
+    rows: TextRow[]; groups: Record<string, string>; sourceName: string; readOn: string; missing: string[]; /** A test system: drafts are shown there. */ test: boolean; most: number; /** So many openings before we say anything. */ enough: number;
     numbers: { all: number; signed: number; wait: number; asked: number; stuck: number }; langs: { title: string; checked: number; all: number }[]; weeks: { labels: string[]; signed: number[]; stuck: number[] };
     readers: TextReader[]; choices: { key: string; title: string }[];
 }
@@ -43,3 +46,16 @@ export function whatIsNew(old: string, now: string): Piece[] {
 }
 /** How many words went away or came new: a text can also get shorter. */
 export const isShorter = (old: string, now: string): boolean => whatIsNew(old, now).every((p) => !p.fresh) && old !== now;
+
+export type Better = 'few' | 'better' | 'worse' | 'same';
+export const betterWords: Record<Better, string> = { few: 'Too few to say', better: 'Better than before', worse: 'Worse than before', same: 'No clear difference' };
+/** Of 100 people who opened it. */
+export const rate = (t: Tries): number => (t.opened === 0 ? 0 : Math.round((1000 * t.stuck) / t.opened) / 10);
+/** Two groups against each other. We speak of a difference only when chance alone would make it less than about once in twenty times. */
+export function isBetter(now: Tries, before: Tries, enough: number): Better {
+    if (now.opened < enough || before.opened < enough) return 'few';
+    const [a, b] = [Math.min(1, now.stuck / now.opened), Math.min(1, before.stuck / before.opened)];
+    const all = Math.min(1, (now.stuck + before.stuck) / (now.opened + before.opened));
+    const wide = Math.sqrt(all * (1 - all) * (1 / now.opened + 1 / before.opened));
+    return wide === 0 || Math.abs(a - b) < 1.96 * wide ? 'same' : a < b ? 'better' : 'worse';
+}

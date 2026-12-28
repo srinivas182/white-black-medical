@@ -24,6 +24,9 @@ test('HQ asks a doctor, who signs, changes and says no on one page', async ({ pa
     await row.getByRole('button', { name: `Change ${mine()}` }).click();
     const why = `Your doctor uses it together with what you say and other tests (${phone.slice(4)}).`;
     await row.getByLabel('What is it for?').fill(why);
+    // Signed by an earlier run: then somebody has to say what happens to the old words.
+    const wrong = row.getByRole('button', { name: /^They are wrong/ });
+    if (await wrong.count()) await wrong.click();
     await row.getByRole('button', { name: 'Save as a draft' }).click();
     await expect(done(page)).toContainText('Saved');
     await expect(row).toContainText('Waits for a doctor');

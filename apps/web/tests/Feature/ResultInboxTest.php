@@ -10,6 +10,7 @@ use App\Country\Country;
 use App\Demo\DemoBench;
 use App\Diary\DaysAway;
 use App\FollowUps\StoryOrders;
+use App\Identity\Account;
 use App\Identity\Phone;
 use App\Inbox\OrderSet;
 use App\Inbox\ResultStandIn;
@@ -273,4 +274,22 @@ it('keeps lists and stand-ins of one centre away from another, and nothing can b
     foreach ([OrderSet::class, ResultStandIn::class] as $model) {
         expect(fn () => ($this->in)(fn () => $model::query()->delete()))->toThrow(QueryException::class);
     }
+});
+
+it('gives the care app the same list, with the values only after a tap', function (): void {
+    $work = ($this->result)('4.2');
+    $token = Account::forPhone(Phone::from(RI_DOCTOR))->createToken('phone');
+    $token->accessToken->forceFill(['second_step_at' => now()])->save();
+    $api = function (string $way, string $path, array $said = []) use ($token): TestResponse {
+        app('auth')->forgetGuards();
+        app()->forgetScopedInstances();
+
+        return $this->withToken($token->plainTextToken)->json($way, "/api/v1/centres/{$this->centre->id}/{$path}", $said);
+    };
+    $page = $api('GET', 'results')->assertOk()->json('page');
+    expect($page['rows'][0])->toMatchArray(['kind' => 'result', 'patient' => 'Lerato Khumalo'])->and($page['elsewhere'])->toBe([])->and(json_encode($page))->not->toContain('4.2');
+    expect($api('GET', "results/{$work}")->assertOk()->json('look.values.0.value'))->toBe('4.2');
+    $api('POST', "results/{$work}/told", ['words' => 'x'])->assertUnprocessable();
+    ($this->turn)(['laboratory', 'lab-results']);
+    $api('GET', 'results')->assertNotFound();
 });

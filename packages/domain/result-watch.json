@@ -1,0 +1,21 @@
+{
+  "about": "Results for all centres. HQ writes what is too much, with a source and a name. We put none in. The numbers under rules are our own choice about counting, and none of them is a medical rule.",
+  "rules": { "days": 14, "weeks": 8, "keepWeeks": 60, "leastCentres": 5, "leastCases": 10, "enough": 30, "enoughWords": 100, "staleHours": 48 },
+  "keys": ["laboratory", "lab-results", "signing", "plain-results", "result-inbox", "test-words"],
+  "numbers": {
+    "call": { "title": "Results that cannot wait, told too late", "about": "Of 100 results that somebody has to hear at once. Too late: after the minutes of the laboratory page", "for": ["lab-results", "signing"] },
+    "read": { "title": "Results that nobody read in time", "about": "Of 100 results that were released. In time: within the days of the results page", "for": ["lab-results", "result-inbox"] },
+    "open": { "title": "Shown, and the patient has not looked", "about": "Of 100 results shown to patients. Nobody has called them either", "for": ["plain-results"] },
+    "wait": { "title": "Questions of patients answered too late", "about": "Of 100 questions. Also those that still wait", "for": ["plain-results", "result-inbox"] },
+    "stuck": { "title": "Words that patients did not understand", "about": "Taps for 100 opened results with our words", "for": ["test-words"] }
+  },
+  "needs": {
+    "no_lab": { "title": "No laboratory is written down", "next": "The centre adds one under Tests", "for": ["laboratory"] },
+    "no_own": { "title": "No own laboratory", "next": "Nothing to do. This is for own laboratories only", "for": ["lab-results", "signing", "result-inbox", "plain-results", "test-words"] },
+    "no_parts": { "title": "No test says what its result looks like", "next": "The laboratory writes it down for the first test", "for": ["lab-results"] },
+    "one_only": { "title": "Fewer than two people can release", "next": "The centre invites a second person", "for": ["lab-results"] },
+    "no_path": { "title": "A test wants a pathologist, and none works here", "next": "The centre invites one, or changes the test", "for": ["signing"] },
+    "no_doctor": { "title": "Nobody may show a result to a patient", "next": "The centre invites a doctor", "for": ["plain-results", "result-inbox"] },
+    "no_words": { "title": "No ready words were chosen", "next": "A doctor of the centre chooses them", "for": ["test-words"] }
+  }
+}

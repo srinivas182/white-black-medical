@@ -11,6 +11,7 @@ use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Messages\Messenger;
 use App\Refusal;
+use App\ResultWatch\ResultWatch;
 use App\Shop\Vendor;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ final readonly class UpdateDesk
 {
     private const string SELF = 'Black and White Medicals';
 
-    public function __construct(private UpdateRules $rules, private Updates $updates, private ActivityLog $log, private Messenger $messenger) {}
+    public function __construct(private UpdateRules $rules, private Updates $updates, private ActivityLog $log, private Messenger $messenger, private ResultWatch $results) {}
 
     /** @param list<string> $centres */
     public function start(string $key, array $centres, bool $lawChecked, HqMember $by): Update
@@ -92,7 +93,8 @@ final readonly class UpdateDesk
             $row->state === 'paused' => 'It is paused. Look first, then go on or take it back.',
             $health->verdict !== 'good' => $health->words.'.',
             $until->isFuture() => 'Each step rests a day. The next one is open from '.$until->setTimezone(Country::zone())->format('D j M, H:i').'.',
-            default => null,
+            // Results of patients have numbers of their own.
+            default => $this->results->stops($row->key),
         };
     }
 
@@ -145,6 +147,12 @@ final readonly class UpdateDesk
                     $row->update(['state' => 'paused', 'why' => $health->words]);
                     $this->write($row, null, "paused it: {$health->words}");
                     $this->tell($row, $health->words, 'is paused and needs you');
+                    $did[] = "{$key} is paused";
+                } elseif ($row->state === 'running' && ($bad = $this->results->bad($key, $row)) !== null) {
+                    // Never back by itself: a result that is gone is worse than a late one.
+                    $row->update(['state' => 'paused', 'why' => $bad]);
+                    $this->write($row, null, "paused it: {$bad}");
+                    $this->tell($row, $bad, 'is paused and needs you');
                     $did[] = "{$key} is paused";
                 }
             });

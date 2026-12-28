@@ -1,4 +1,4 @@
-import { stuckWhys, textStates, type TextBoard, type TextRow, type TextState } from '@bwm/domain/test-words';
+import { betterWords, isBetter, rate, stuckWhys, textStates, whatIsNew, type TextBoard, type TextRow, type TextState } from '@bwm/domain/test-words';
 import { share } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
 import { BadgeCheck, CircleHelp, ClipboardPen, Copy, ExternalLink, Hourglass, Pencil, Search, Undo2, UserPlus } from 'lucide-react';
@@ -15,14 +15,24 @@ const looks = { asked: ['support', ClipboardPen], wait: ['day', Hourglass], sign
 interface Door { link: string; code: string; name: string }
 
 function Write({ r, most, onDone }: { r: TextRow; most: number; onDone: () => void }) {
-    const form = useForm({ about: r.about, why: r.why, mark: r.mark });
+    const signed = r.state === 'signed';
+    const form = useForm({ about: r.next?.about ?? r.about, why: r.next?.why ?? r.why, mark: r.next?.mark ?? r.mark, old: (signed ? '' : 'stay') as 'stay' | 'wrong' | '' });
     return (
         <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(`/hq/test-words/${r.key}`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
             {([['about', 'What does it look at?'], ['why', 'What is it for?']] as const).map(([k, label]) => <Field key={k} label={label} htmlFor={`${k}-${r.key}`} error={form.errors[k]}><textarea id={`${k}-${r.key}`} rows={3} maxLength={most} value={form.data[k]} onChange={(e) => { form.setData(k, e.target.value); form.clearErrors(k); }} /></Field>)}
-            <p className="text-mute">No range, no illness of the reader and no advice.{r.state === 'signed' && ' The signature ends when one word changes.'}</p>
+            {signed && <Chips label="And the old words?" options={[['stay', 'They are right. Patients read them until a doctor signs the new ones'], ['wrong', 'They are wrong. Take them away now']]} value={form.data.old} onPick={(old) => { form.setData('old', old); form.clearErrors('old'); }} error={form.errors.old} />}
+            <p className="text-mute">No range, no illness of the reader and no advice. A doctor signs new words, and native speakers read them again in each language.</p>
             <div className="flex flex-wrap gap-2.5"><Button type="submit" disabled={form.processing}>Save as a draft</Button><Button quiet onClick={onDone}>Back</Button></div>
         </form>
     );
+}
+
+const Fresher = ({ old, now }: { old: string; now: string }) => <>{whatIsNew(old, now).map((p, i) => (p.fresh ? <mark key={i} className="rounded bg-[#d9f5e4] px-1">{p.text} </mark> : <span key={i}>{p.text} </span>))}</>;
+
+/** Did the new words help? With few readers nobody knows, and we say so. */
+function Before({ c, enough }: { c: NonNullable<TextRow['compare']>; enough: number }) {
+    const say = isBetter(c.now, c.before, enough);
+    return <div className="mt-3 rounded-2xl bg-k-tint p-3"><p><b>{betterWords[say]}</b></p><p className="text-mute">{say === 'few' ? `${c.now.opened} people opened a result with these words, ${c.before.opened} with the ones before. We compare from ${enough} each.` : `Not understood: ${rate(c.now)} of 100 now, ${rate(c.before)} of 100 before.`}</p></div>;
 }
 
 function Text({ r, b }: { r: TextRow; b: TextBoard }) {
@@ -34,6 +44,8 @@ function Text({ r, b }: { r: TextRow; b: TextBoard }) {
             {r.also.length > 0 && <p className="text-mute">Also called {r.also.join(', ')}</p>}
             <p className="mt-2 text-lg break-words">{r.about}</p><p className="mt-1 break-words">{r.why}</p>
             {r.asked && <p className="mt-2 rounded-xl bg-[#fdecef] p-3 break-words"><b>{r.by} asks: </b>{r.asked}</p>}
+            {r.next && <div data-testid="next" className="mt-3 rounded-2xl border-[1.5px] border-dashed border-k p-3.5 break-words"><b>New words, not signed yet</b><p className="mt-1 text-lg"><Fresher old={r.about} now={r.next.about} /></p><p className="mt-1"><Fresher old={r.why} now={r.next.why} /></p>{r.next.asked && <p className="mt-2 rounded-xl bg-[#fdecef] p-3"><b>A doctor asks: </b>{r.next.asked}</p>}<p className="mt-2 text-mute">Patients read the words above until a doctor has signed these.</p></div>}
+            {r.compare && <Before c={r.compare} enough={b.enough} />}
             {r.state === 'signed' && <p className="mt-2 text-mute">Signed by {r.by}, {r.number}, {day(r.at!)}</p>}
             {r.stuck > 0 && <p className="mt-2 flex items-start gap-2 font-semibold"><CircleHelp size={20} aria-hidden className="mt-0.5 shrink-0" />{r.stuck} did not understand it: {Object.entries(r.stuckWhy).map(([why, n]) => `${why.toLowerCase()} (${n})`).join(', ')}</p>}
             {open === 'write' ? <Write r={r} most={b.most} onDone={() => setOpen(null)} /> : open === 'back' ? <WordsForm path={`/hq/test-words/${r.key}/back`} label="What is wrong?" button="Take it back" more={{ mark: r.mark }} onDone={() => setOpen(null)} /> : (
@@ -72,7 +84,7 @@ function Invite({ b }: { b: TextBoard }) {
 /** What common tests look at: written by us, signed by a doctor, read by native speakers, made better by patients. */
 export default function TestWords({ page: b, invited, ...frame }: HqFrame & { page: TextBoard; invited: Door | null }) {
     const [state, setState] = useState<TextState | 'stuck' | ''>('');
-    const [find, setFind] = useState('');
+    const [find, setFind] = useState(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('find') ?? '');
     const [group, setGroup] = useState('');
     const [most, setMost] = useState(12);
     const words = find.trim().toLowerCase();

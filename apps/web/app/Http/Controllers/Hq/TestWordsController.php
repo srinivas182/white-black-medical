@@ -28,10 +28,10 @@ final class TestWordsController extends HqController
     public function write(Request $request, string $text): RedirectResponse
     {
         $this->allow($request, HqAbility::CheckWords);
-        $said = $request->validate(['about' => ['required', 'string', 'max:1000'], 'why' => ['required', 'string', 'max:1000'], 'mark' => ['required', 'string', 'size:16']], ['about.*' => 'Write what the test looks at.', 'why.*' => 'Write what it is for.']);
-        app(TestWordDesk::class)->write($text, $said['about'], $said['why'], $said['mark'], $this->me($request)->name);
+        $said = $request->validate(['about' => ['required', 'string', 'max:1000'], 'why' => ['required', 'string', 'max:1000'], 'mark' => ['required', 'string', 'size:16'], 'old' => ['required', Rule::in(['stay', 'wrong'])]], ['old.*' => 'Say what happens to the old words.', 'about.*' => 'Write what the test looks at.', 'why.*' => 'Write what it is for.']);
+        app(TestWordDesk::class)->write($text, $said['about'], $said['why'], $said['mark'], $this->me($request)->name, wrong: $said['old'] === 'wrong');
 
-        return back()->with('message', $this->done('Saved', 'A doctor has to sign these words before a patient sees them.'));
+        return back()->with('message', $this->done('Saved', 'A doctor has to sign these words before a patient on the live system sees them.'));
     }
 
     public function back(Request $request, string $text): RedirectResponse

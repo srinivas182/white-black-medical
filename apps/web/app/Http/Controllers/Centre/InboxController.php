@@ -9,6 +9,7 @@ use App\Inbox\OrderSets;
 use App\Inbox\ResultInbox;
 use App\Inbox\StandIns;
 use App\Lab\LabWork;
+use App\LabTrial\LabTrialReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,11 +19,13 @@ use Inertia\Response;
 /** All results that wait for one person, who stands in, and sets of tests. */
 final class InboxController extends CentreController
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $this->reads($request);
+        // Tests whose results still come from the other system of the laboratory: nobody may wait for them here.
+        $page = [...app(ResultInbox::class)->page($this->centre($request), $this->me($request)), 'elsewhere' => app(LabTrialReport::class)->elsewhere()];
 
-        return Inertia::render('centre/Results', [...$this->frame($request), 'page' => app(ResultInbox::class)->page($this->centre($request), $this->me($request))]);
+        return $request->expectsJson() ? response()->json(['page' => $page])->header('Cache-Control', 'no-store, private') : Inertia::render('centre/Results', [...$this->frame($request), 'page' => $page]);
     }
 
     /** One result, opened inside the list. */

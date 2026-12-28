@@ -39,7 +39,9 @@ use App\Http\Controllers\Centre\CollectController;
 use App\Http\Controllers\Centre\FollowController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
+use App\Http\Controllers\Centre\InboxController;
 use App\Http\Controllers\Centre\LabController;
+use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
@@ -306,6 +308,14 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/imaging/orders/{image}/seen', [ReadingController::class, 'seen'])->whereUuid('image');
             Route::get('/collect', [CollectController::class, 'today']);
             Route::post('/collect/{pickup}', [CollectController::class, 'step'])->whereUuid('pickup');
+            Route::whereUuid('work')->prefix('/results')->group(function (): void {
+                Route::get('/', [InboxController::class, 'index']);
+                Route::get('/{work}', [InboxController::class, 'look']);
+
+                foreach (['answer', 'called', 'told'] as $what) {
+                    Route::post("/{work}/{$what}", [LettersController::class, $what]);
+                }
+            });
             Route::whereUuid(['patient', 'sample', 'work'])->prefix('/tests')->group(function (): void {
                 Route::post('/patients/{patient}', [LabController::class, 'order']);
                 Route::post('/results/{work}/seen', [BenchController::class, 'seen']);

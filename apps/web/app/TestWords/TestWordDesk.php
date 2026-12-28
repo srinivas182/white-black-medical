@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Words about tests, and who read them. A yes belongs to exactly these words: change one letter, and it is a draft again.
+ * Words about tests, and who read them. A yes belongs to exactly these words: change one letter, and the new ones are a draft.
+ * Patients keep the signed words until a doctor has signed the new ones, unless somebody took the old ones back.
  *
- * @phpstan-type Text array{key: string, title: string, about: string, why: string, mark: string, state: string, by: string, number: string, at: ?string, asked: string}
+ * @phpstan-type Text array{key: string, title: string, about: string, why: string, mark: string, state: string, by: string, number: string, at: ?string, asked: string, next: ?array{about: string, why: string, mark: string, asked: string}}
  */
 final readonly class TestWordDesk
 {
@@ -57,17 +58,23 @@ final readonly class TestWordDesk
         return $out;
     }
 
-    /** @param  string  $seen  The words that this person had in front of the eyes */
-    public function write(string $key, string $about, string $why, string $seen, string $by, ?WordReader $reader = null): string
+    /**
+     * @param  string  $seen  The words that this person had in front of the eyes: the draft, if there is one
+     * @param  bool  $wrong  The old words are wrong, so no patient may read them any more
+     */
+    public function write(string $key, string $about, string $why, string $seen, string $by, ?WordReader $reader = null, bool $wrong = false): string
     {
-        return DB::transaction(function () use ($key, $about, $why, $seen, $by, $reader): string {
+        return DB::transaction(function () use ($key, $about, $why, $seen, $by, $reader, $wrong): string {
             $now = $this->fresh($key, $seen);
             [$about, $why] = [$this->clean($about), $this->clean($why)];
             $mark = self::mark($about, $why);
 
-            if ($mark === $now['mark']) {
+            if ($mark === ($now['next']['mark'] ?? $now['mark'])) {
                 return $mark;
             }
+
+            // Written down first: whatever happens to the draft, the old ones are gone.
+            $wrong && $now['state'] === 'signed' && TestTextRead::create(['text_key' => $key, 'mark' => $now['mark'], 'answer' => 'back', 'words' => 'These words were wrong, and new ones were written', 'name' => $by, 'test' => Languages::isTest()]);
 
             TestTextVersion::create(['text_key' => $key, 'about' => $about, 'why' => $why, 'mark' => $mark, 'by' => $by, 'reader_id' => $reader?->id]);
             $this->forget();
@@ -91,7 +98,7 @@ final readonly class TestWordDesk
     public function back(string $key, string $words, string $seen, string $by): void
     {
         DB::transaction(function () use ($key, $words, $seen, $by): void {
-            $this->fresh($key, $seen)['state'] === 'signed' || throw new Refusal('No doctor has signed these words, so there is nothing to take back.');
+            $this->fresh($key, $seen, true)['state'] === 'signed' || throw new Refusal('No doctor has signed these words, so there is nothing to take back.');
             TestTextRead::create(['text_key' => $key, 'mark' => $seen, 'answer' => 'back', 'words' => $words, 'name' => $by, 'test' => Languages::isTest()]);
             $this->forget();
         });
@@ -128,33 +135,51 @@ final readonly class TestWordDesk
     /** @return array<string, Text> */
     private function gather(): array
     {
-        $new = TestTextVersion::query()->whereRaw('id in (select distinct on (text_key) id from test_text_versions order by text_key, created_at desc, id desc)')->get()->keyBy('text_key');
+        $versions = TestTextVersion::query()->orderBy('created_at')->orderBy('id')->get()->groupBy('text_key');
         $test = Languages::isTest();
         // What somebody said on a test system counts for nothing on the live one.
         $reads = TestTextRead::query()->when(! $test, fn ($q) => $q->where('test', false))->orderBy('created_at')->orderBy('id')->get()->groupBy('text_key');
         $out = [];
 
         foreach ($this->rules->drafts() as $key => $d) {
-            $v = $new->get($key);
+            $said = $reads->get($key);
+            $v = $versions->get($key)?->last();
             [$about, $why] = $v === null ? [$d['about'], $d['why']] : [$v->about, $v->why];
             $mark = self::mark($about, $why);
-            $last = $reads->get($key)?->where('mark', $mark)->last();
+            $last = $said?->where('mark', $mark)->last();
+            $next = null;
+            // The newest yes, if nobody took it back or said no to the same words after it.
+            $yes = $last?->answer === 'yes' ? null : $said?->whereIn('answer', ['yes', 'back'])->last();
+
+            if ($yes?->answer === 'yes' && $said->where('mark', $yes->mark)->last()?->answer === 'yes') {
+                $old = $versions->get($key)?->firstWhere('mark', $yes->mark);
+                $words = $old !== null ? [$old->about, $old->why] : (self::mark($d['about'], $d['why']) === $yes->mark ? [$d['about'], $d['why']] : null);
+
+                if ($words !== null) {
+                    $next = ['about' => $about, 'why' => $why, 'mark' => $mark, 'asked' => $last === null ? '' : (string) $last->words];
+                    [$about, $why, $mark, $last] = [...$words, $yes->mark, $yes];
+                }
+            }
+
             $out[$key] = ['key' => $key, 'title' => $d['title'], 'about' => $about, 'why' => $why, 'mark' => $mark, 'state' => match ($last?->answer) {
                 'yes' => 'signed', 'no', 'back' => 'asked', default => 'wait'
-            }, 'by' => $last->name ?? '', 'number' => $last->number ?? '', 'at' => $last?->created_at->toIso8601String(), 'asked' => $last === null || $last->answer === 'yes' ? '' : (string) $last->words];
+            }, 'by' => $last->name ?? '', 'number' => $last->number ?? '', 'at' => $last?->created_at->toIso8601String(), 'asked' => $last === null || $last->answer === 'yes' ? '' : (string) $last->words, 'next' => $next];
         }
 
         return $out;
     }
 
-    /** @return Text */
-    private function fresh(string $key, string $seen): array
+    /**
+     * @param  bool  $shown  The words that patients read, and not the draft beside them
+     * @return Text
+     */
+    private function fresh(string $key, string $seen, bool $shown = false): array
     {
         isset($this->rules->drafts()[$key]) || abort(404);
         // Two people can have the same words open.
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ["test-words:{$key}"]);
         $now = $this->gather()[$key];
-        $now['mark'] === $seen || throw new Refusal('Somebody has changed these words a moment ago. Read them again first.');
+        ($shown ? $now['mark'] : $now['next']['mark'] ?? $now['mark']) === $seen || throw new Refusal('Somebody has changed these words a moment ago. Read them again first.');
 
         return $now;
     }

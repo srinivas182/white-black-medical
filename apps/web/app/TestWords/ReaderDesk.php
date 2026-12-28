@@ -142,6 +142,9 @@ final readonly class ReaderDesk
         $items = [];
 
         foreach ($this->desk->all() as $key => $t) {
+            // The draft beside words that are signed.
+            $t = $t['next'] === null ? $t : [...$t, ...$t['next'], 'state' => 'wait'];
+
             if ($t['state'] === 'signed' || in_array("{$key} {$t['mark']}", $said, true)) {
                 continue;
             }

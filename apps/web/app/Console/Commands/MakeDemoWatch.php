@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Centres\Centre;
 use App\Country\Country;
+use App\Demo\DemoTestWords;
 use App\Hosting\CellCost;
 use App\Hosting\CellSize;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\TestWords\TestWordDesk;
+use App\TestWords\WordReader;
 use App\Watch\Alarm;
 use App\Watch\Cell;
 use App\Watch\DutyWeek;
@@ -85,11 +89,50 @@ final class MakeDemoWatch extends Command
                 Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
             }
             $this->room();
+            $this->results();
         });
         array_map(fn (string $beat): bool => Cache::put($beat, now()->getTimestamp(), 3600), ['beat:timer', 'beat:workers']);
         $this->components->info('The person on call has a day to look at.');
 
         return self::SUCCESS;
+    }
+
+    /** The page Results. Every number is invented, and no patient stands behind one. */
+    private function results(): void
+    {
+        WordReader::query()->exists() || app(DemoTestWords::class)->texts();
+        app(DemoTestWords::class)->better();
+        $texts = app(TestWordDesk::class)->all();
+        $now = now();
+
+        if (DB::table('result_limits')->doesntExist()) {
+            foreach (['call' => 5, 'read' => 15, 'open' => 25, 'wait' => 10] as $key => $value) {
+                DB::table('result_limits')->insert(['key' => $key, 'value' => $value, 'source' => 'Invented for this demo', 'by' => 'Demo', 'created_at' => $now]);
+            }
+        }
+
+        DB::table('result_looks')->upsert([['day' => Country::here()->today()->toDateString(), 'counted_at' => $now, 'numbers' => json_encode(['call' => ['centres' => 31, 'of' => 96, 'bad' => 2], 'read' => ['centres' => 58, 'of' => 2_140, 'bad' => 171], 'open' => ['centres' => 44, 'of' => 1_310, 'bad' => 262], 'wait' => ['centres' => 27, 'of' => 118, 'bad' => 17], 'stuck' => ['centres' => 38, 'of' => 1_020, 'bad' => 31]])]], ['day'], ['numbers', 'counted_at']);
+        $monday = Country::here()->today()->startOfWeek();
+        DB::table('result_weeks')->where('week', '>=', $monday->copy()->subWeeks(7)->toDateString())->delete();
+        $old = DB::table('test_text_reads')->where(['text_key' => 'sodium', 'answer' => 'yes'])->orderBy('created_at')->value('mark');
+
+        foreach (range(7, 0) as $ago) {
+            $week = $monday->copy()->subWeeks($ago)->toDateString();
+            $size = 9 - $ago;
+            $add = fn (string $key, string $mark, int $shown, int $asked, array $waits = [0, 0, 0, 0]) => DB::table('result_weeks')->insert(['week' => $week, 'text_key' => $key, 'mark' => $mark, 'centres' => 6 * $size, 'shown' => $shown, 'opened' => (int) ($shown * 0.82), 'asked' => $asked, 'waits' => json_encode($waits), 'counted_at' => $now]);
+            $add('all', '', 74 * $size, 6 * $size, [2 * $size, 3 * $size, $size, intdiv($size, 3)]);
+
+            foreach (['egfr' => 7, 'creatinine' => 9, 'platelets' => 6, 'sugar' => 14, 'sodium' => 9, 'troponin' => 2] as $key => $many) {
+                $add($key, $key === 'sodium' && $ago > 2 ? (string) $old : $texts[$key]['mark'], $many * $size, intdiv($many * $size, 12));
+            }
+        }
+
+        // The newest centres. What they miss is made up.
+        $some = [['no_own'], [], ['one_only', 'no_words'], [], ['no_doctor'], [], ['no_parts'], ['no_words']];
+
+        foreach (Centre::query()->where('status', 'active')->whereNull('practice_of')->latest()->limit(40)->pluck('id')->values() as $i => $id) {
+            DB::table('result_needs')->upsert([['for_centre_id' => $id, 'needs' => json_encode($some[$i % count($some)]), 'counted_at' => $now]], ['for_centre_id'], ['needs', 'counted_at']);
+        }
     }
 
     /** The page Room and cost. Prices, sizes and times are invented, and say so. */
