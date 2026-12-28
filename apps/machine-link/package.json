@@ -1,0 +1,9 @@
+{
+  "name": "@bwm/machine-link",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "machine-link": "./link.mjs" },
+  "scripts": { "test": "node --test" }
+}

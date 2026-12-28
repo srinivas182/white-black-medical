@@ -15,6 +15,9 @@ use App\Lab\LabTest;
 use App\Lab\LabWork;
 use App\Lab\MachineDesk;
 use App\Lab\Signatures;
+use App\LabMachines\LinkDesk;
+use App\LabMachines\MachineInbox;
+use App\LabMachines\MachineSay;
 use App\Plain\PlainDesk;
 use App\Plain\PlainReport;
 use App\Updates\Updates;
@@ -50,6 +53,16 @@ final class BenchController extends CentreController
         $outside = $this->one($request)->outside;
         // From the paper of another laboratory: whose, which and of when.
         $paper = ! $outside ? [] : $request->validate(['number' => ['required', 'string', 'min:2', 'max:60'], 'signed' => ['required', 'string', 'min:2', 'max:80'], 'day' => ['required', 'date_format:Y-m-d']], ['number.*' => 'Type the number of the report.', 'signed.*' => 'Type who signed it at the laboratory.', 'day.*' => 'Type the day of the report.']);
+        $say = $request->validate(['say' => ['nullable', 'uuid'], 'looked' => ['boolean']])['say'] ?? null;
+
+        if ($say !== null) {
+            $this->talks($request);
+            $one = MachineSay::query()->where('work_id', $this->one($request)->id)->findOrFail((string) $say);
+            app(MachineInbox::class)->take($one, $said['values'], $request->boolean('looked'), $request->boolean('sure'), $this->plain($said['words'] ?? ''), $this->me($request), (int) $said['seen']);
+
+            return to_route('centre.bench.talk')->with('message', $this->done('Confirmed', 'Nobody outside the laboratory sees it before a second person has released it.'));
+        }
+
         $work = $bench->type($this->one($request), $said['values'], $this->plain($said['words'] ?? ''), $this->plain($said['reason'] ?? ''), $request->boolean('sure'), (int) $said['seen'], $this->me($request));
 
         if ($outside) {
@@ -259,6 +272,11 @@ final class BenchController extends CentreController
     {
         $this->allow($request, $ability);
         $this->here($request);
+    }
+
+    private function talks(Request $request): void
+    {
+        abort_unless(app(LinkDesk::class)->on($this->centre($request)), 404);
     }
 
     private function here(Request $request): void

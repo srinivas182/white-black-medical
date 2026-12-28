@@ -70,6 +70,7 @@ use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
+use App\Http\Controllers\Centre\TalkController;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
@@ -894,6 +895,18 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/machines', [BenchController::class, 'saveMachine']);
                 Route::post('/machines/{machine}/check', [BenchController::class, 'check']);
                 Route::post('/machines/{machine}/close', [BenchController::class, 'close']);
+                Route::get('/machines/{machine}/link', [TalkController::class, 'link'])->name('bench.link');
+
+                foreach (['way', 'codes', 'key', 'stop', 'control'] as $what) {
+                    Route::post("/machines/{machine}/link/{$what}", [TalkController::class, $what]);
+                }
+
+                Route::get('/talk', [TalkController::class, 'index'])->name('bench.talk');
+
+                foreach (['take', 'away', 'again'] as $what) {
+                    Route::post("/talk/{say}/{$what}", [TalkController::class, $what])->whereUuid('say');
+                }
+
                 Route::get('/tests/{test}', [BenchController::class, 'test'])->name('bench.test');
                 Route::post('/tests/{test}', [BenchController::class, 'saveTest']);
                 Route::get('/sign', [SignController::class, 'index'])->name('bench.sign');

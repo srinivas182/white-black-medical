@@ -339,6 +339,10 @@
     { "key": "countries", "title": "Countries", "since": "2027.9", "care": false, "where": "/hq/countries", "for": "all",
       "words": "For HQ: one page for each country with language, money, tax, rules and where the data stands. What is missing before a centre may open there, and who has checked each rule.",
       "back": "The pages are closed. What was written down stays, and centres work as before.",
-      "law": "A lawyer of the country has read its rules. No country opens from here." }
+      "law": "A lawyer of the country has read its rules. No country opens from here." },
+    { "key": "lab-machines", "title": "Machines that send by themselves", "since": "2027.9", "care": false, "where": "/centre/bench/talk", "for": "tests",
+      "words": "A small program beside the machine sends its values. A person looks and confirms, and a second person releases as before. What does not fit stands there with the reason. It needs the results of the own laboratory.",
+      "back": "Nothing comes in any more and the pages are closed. Results are typed by hand as before. What was confirmed and every message stay.",
+      "law": "The laboratory has compared each machine side by side with its screen, with its own list of tubes. Somebody has asked the office for medical devices whether this program needs a licence. A lawyer has read who may confirm." }
   ]
 }

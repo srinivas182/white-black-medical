@@ -1,5 +1,6 @@
 import data from '../lab.json' with { type: 'json' };
 import type { Tube } from './lab';
+import type { WorkTalk } from './lab-machines';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
 export type WorkState = 'todo' | 'typed' | 'out' | 'off';
@@ -17,13 +18,14 @@ export interface WorkRow {
 export interface MachineRow { id: string; name: string; state: MachineState; last: string | null; until: string | null; words: string; waits: number }
 export interface BenchBoard {
     now: string; rows: WorkRow[]; machines: MachineRow[]; numbers: { todo: number; typed: number; calls: number; doubts: number; late: number; /** The middle one of 30 days. */ minutes: number | null; told: number | null };
-    days: { labels: string[]; came: number[]; out: number[] }; may: { type: boolean; release: boolean; setUp: boolean }; /** Tests without a description of the result. */ missing: number; /** Methods to read. Null: not here. */ methods: number | null;
+    days: { labels: string[]; came: number[]; out: number[] }; may: { type: boolean; release: boolean; setUp: boolean }; /** Tests without a description of the result. */ missing: number; /** Methods to read. Null: not here. */ methods: number | null; /** Machines that send by themselves. Null: not here. */ talk: { used: boolean; waits: number; silent: { name: string; since: string | null }[] } | null;
 }
 export interface Value { key: string; name: string; unit: string; kind: PartKind; value: string; low: string; high: string; flag: Flag }
 export interface Version { id: string; version: number; /** Empty: typed by you, and you type it again. */ values: Value[]; words: string; reason: string; by: string; at: string; /** The report of another laboratory. */ paper?: { number: string; signed: string; day: string } | null; counts: boolean }
 export interface PartHere { key: string; name: string; unit: string; kind: PartKind; words: string[]; low: string; high: string; none: boolean }
 export interface WorkPage {
     row: WorkRow; /** Which laboratory. */ lab?: string; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
+    /** What a machine sent about it. Null: not here, or you type it a second time. */ talk: WorkTalk | null;
     /** How this test is done here. */ methods: { id: string; name: string; number: number; read: boolean; over: boolean }[];
     signs: Sign[]; /** Only a pathologist may release this test. */ needs: boolean; /** Why it needs a good look. */ look: string[]; phrases: Phrase[];
     lines: { id: number; words: string; by: string; at: string }[]; doctors: { name: string; phone: string }[]; /** To whom it went, one after the other. */ hands: { name: string; why: string; at: string }[];

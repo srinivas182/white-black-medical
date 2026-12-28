@@ -8,7 +8,7 @@ Started 27 December 2026. Five parts, each its own pull request. Demo: one day o
 | 2 | Checks and policies: walks with photos, policies with sign-off, risk list, checklists with proof for inspections (role 19) | **Done on our side. No quality lead or inspector has used it** |
 | 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | **Done on our side. No real file of a bank or a medical aid has been read** |
 | 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | **Done on our side. No second country is chosen, and no rule was checked by a person of any country** |
-| 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | Next |
+| 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | **Done on our side. No real machine is connected, only made-up ones** |
 
 **Finished when** 95% of payments match without typing. **From others:** list and manuals of the machines from the laboratory.
 
@@ -277,3 +277,87 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **The owner:** which country comes second, and may it wait until South Africa works? We recommend: South Africa first, then one country with a partner there. **A health lawyer, an accountant, a pharmacist, a doctor and a claims person in South Africa:** the papers with questions are ready to print, about one hour each.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| How does a machine reach us? | **A small program on a computer in the laboratory. It only calls out, over https.** Nobody can reach the laboratory from outside | A door into the laboratory: no |
+| Which languages | ASTM records in frames, HL7 version 2 in blocks, a file in a folder. Read from openly readable manuals and guides. **No text of a paid standard is copied, and we do not say that we follow one** | Ready drivers of a company: costs a contract |
+| Where is a message understood? | On our server. The program only takes it over safely. A repair needs no visit to the laboratory | In the program |
+| When does the machine hear "I have it"? | When the message lies on the disc there. Without internet it waits, in the same order | When our server has it: then a cut of the line stops the machine |
+| What is a message worth? | **It is a proposal.** One person confirms, a second one releases, as with typed values | Release by rules, as leaders do: only when the laboratory and a lawyer want it |
+| What do the codes mean? | A person chooses each one and says that it was compared. Codes that came in stand there already. **We never guess** | A ready list: we know no machine yet |
+| Another unit | To a person. **Nothing is converted** | Factors: invented by us, so no |
+| A comma in a number | To a person, because it can mean a thousand | |
+| Signs of the machine | To a person, only those that the laboratory names need no second look | |
+| Typed already | The machine never writes over it. The second person sees both values | |
+| Its own control | It comes in as a proposal too. **Outside: the machine stops at once, also for typing by hand. A newer good one does not hide it** | A check without a person |
+| The machine asks what to do for a tube | Not answered yet. The person chooses the test at the machine, as today | Both ways: after the first real machine |
+| The key | One for each machine, shown once, ended at once. It can only put in, never read | One for the laboratory |
+| Law of a country in it | None, so it is not marked as a function with rules of a country | |
+| Switch | `lab-machines` | |
+
+## Part 5 in short
+**Laboratory, Sent by machines (role 31):** what waits with values and reasons, confirm, look first, put away with a reason, read again. Controls, silent machines since when, results without typing, minutes until confirmed, per day by machine and by hand, why somebody had to look.
+**Machines, How it sends:** language, key with ready settings, codes and controls, the last messages as they came.
+**One test:** the values of the machine stand in the fields. **Whoever releases sees at once when a typed value is not the one that the machine sent**, also for results typed by hand.
+
+**Reasons that stop it:** not readable, tube unknown, not received, old label, code unknown, not asked for, other unit, other machine, two values, impossible value, typed already, control unknown. **Reasons that want a look:** sign of the machine, sent twice, a value missing, message broke off.
+
+**The program:** `apps/machine-link`, one folder, nothing else to install but Node. `machines.mjs` in it is three made-up machines for tests.
+
+**When it fails:** results are typed by hand as before. The page says since when a machine is silent.
+
+**Database, only added:** `lab_links`, `lab_messages` (nobody can change or delete a message, locked with the key of the centre), `lab_says`. **New door:** `/api/machines/{centre}/say` and `/beat`. API v1 is not changed. **Demo:** `demo:centre ... --results= --machines`
+
+**How we know:** the real program runs in the browser test, a made-up machine sends to it, one person confirms, a second one releases. Other tests: broken frames, a full disc, no internet and a restart, a lost answer, an ended key, rubbish instead of a message.
+
+**Limits:**
+- **No real machine was ever connected.** Manuals differ, so each one needs a day side by side with its screen.
+- One way only: the machine does not learn from us which tests to do.
+- A machine with a serial plug needs a small box that puts it on the network.
+- Pictures and curves of a machine are not shown.
+- The program does not start by itself after a restart of the computer. The laboratory sets that up once.
+- The program does not update itself.
+- Nobody gets a message on the phone when a machine is silent. It stands on the page.
+- No rules for a slow drift of the controls.
+- When a person types a control again by hand, one that was outside still has to be looked at.
+
+## The law and the rules, for part 5
+Read on 28 December 2026. **We are no lawyers. Each line is a question for one.**
+
+| What we read | What it means for us |
+|---|---|
+| The office for medical devices puts software that steers or influences a device into the class of that device, and an instrument for tests into class A ([guide of SAHPRA, version 5](https://sahpra.org.za/wp-content/uploads/2022/01/SAHPGL-MD-04_v5-Guideline-for-Classification-of-MD-and-IVDs.pdf)). In the parts we could read, we found nothing about software of a laboratory | Our program steers nothing and judges nothing. **To ask the office: does it count as a device, and does somebody need a licence?** Before a real machine |
+| Nobody may make or sell a medical device without a licence for the company ([SAHPRA](https://sahpra.org.za/?p=799)) | The same question, for the company |
+| Tests of body fluid for a diagnosis belong to the profession of medical technology. Copying results that are recorded already does not ([rules of 2004](https://www.gov.za/sites/default/files/gcis_document/201409/26497b0.pdf)) | Confirming is for who may type results today. **To ask: is a look at a sign of the machine more than copying?** Whether these rules were changed since then we did not find out |
+| ISO 15189 | Only by name. We copied nothing and claim nothing. The laboratory shows for itself that values arrive as they were measured |
+
+## Leaders, part 5
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Data Innovations](https://datainnovations.com/?p=1768), world | More than 1,200 ready drivers. Some laboratories [release 95% of the core chemistry by rules](https://www.captodayonline.com/broadening-productivity-spectrum-middleware/?print=pdf) | **Far ahead: real machines, rules, both ways** |
+| [DisaLab](https://www.softwareadvice.com/lim/disa-lab-profile/), South Africa | Laboratory system since the 1980s, a user says that it connects many machines | **Far ahead: real laboratories in many African countries** |
+| [OpenELIS Global](https://uwdigi.atlassian.net/wiki/spaces/oeg/pages/640319495/New+Features+and+Functionality+Roadmap), open, Africa | ASTM, HL7 and files. New machines come as [an extra piece of program](https://uwdigi.atlassian.net/wiki/x/FIBLDg) | **Ahead: used in countries** |
+
+**Why it matters:** in one study 3.7% of 6,930 values typed by hand were not the same as the ones sent by the machine ([JAMIA 2019](https://academic.oup.com/jamia/article/26/3/269/5287977)).
+
+**Their gap, as far as their pages show:** a new machine often needs a programmer or a driver. **Ours:** a person of the laboratory chooses the codes on a page. And a value typed by hand is compared with the machine before anybody releases it.
+
+**Our score, own judgement, minimum 9:** nothing lost 9, reasons in plain words 9, nothing guessed 9, look 9, typed values compared 9. **Below our minimum:** real machines **0**, ready drivers **0**, both ways **0**, release by rules **0 on purpose**.
+
+## What we need from others, for part 5
+**The pilot laboratory:** a list of its machines (maker, model, year), the manual "host interface" or "LIS" of each, one day per machine side by side, and somebody who may decide which signs need no second look. **The office for medical devices, or an adviser:** one written answer whether this program is a device. **A lawyer:** who may confirm.
+
+## Looking back at sprint 17
+| Part | What a centre can do now | What only a real person can prove |
+|---|---|---|
+| 1 | Next prescription asked, answered and followed to the door | A pharmacy and a driver |
+| 2 | Checks with photos, policies signed, risks, one folder for an inspection | A quality lead, an inspector |
+| 3 | A payment of a medical aid finds its bills | Three real files |
+| 4 | One program for several countries | A second country, and people who confirm the rules |
+| 5 | Machines send, a person confirms | A real machine |
+
+**"95% of payments match without typing" is not proven.** It works with made-up files. The real number comes with real files.

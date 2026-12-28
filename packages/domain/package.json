@@ -32,6 +32,7 @@
     "./repeat": "./src/repeat.ts",
     "./lab": "./src/lab.ts",
     "./lab-results": "./src/lab-results.ts",
+    "./lab-machines": "./src/lab-machines.ts",
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
     "./people-care": "./src/people-care.ts",

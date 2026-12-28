@@ -6,13 +6,14 @@ namespace App\Lab;
 
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
+use App\LabMachines\LinkDesk;
 use App\Refusal;
 use Illuminate\Validation\ValidationException;
 
 /** Is the machine right today? Without a good check nobody can type a result for it. */
 final readonly class MachineDesk
 {
-    public function __construct(private ActivityLog $log) {}
+    public function __construct(private ActivityLog $log, private LinkDesk $links) {}
 
     /** @param  array{name: string, hours: int, levels: list<array{key: ?string, name: string, unit: string, low: string, high: string}>, active: bool}  $said */
     public function save(?LabMachine $old, array $said, StaffMember $me): LabMachine
@@ -79,7 +80,7 @@ final readonly class MachineDesk
     {
         return match (true) {
             $last === null, $last->ok && $last->created_at->lte(now()->subHours($machine->hours)) => 'due',
-            $last->ok => 'ready',
+            $last->ok => $this->links->isControlOutside($machine->id) ? 'bad' : 'ready',
             default => $last->kind === 'closed' ? 'closed' : 'bad',
         };
     }
