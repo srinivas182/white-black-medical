@@ -44,7 +44,8 @@ final class MakeDemoTeaching extends Command
         }
 
         DB::transaction(function () use ($centre, $account, $context, $rules, $updates): void {
-            DB::select("select pg_advisory_xact_lock(hashtext('demo:teach'))");
+            // The same lock as all demos that change who has what, else one takes a function away from the other.
+            DB::select("select pg_advisory_xact_lock(hashtext('demo:updates'))");
 
             foreach ([TeachDesk::UPDATE, 'laboratory', 'lab-results', 'plain-results', 'order-sets', 'result-inbox'] as $key) {
                 $row = Update::query()->firstOrNew(['key' => $key], ['state' => 'running', 'percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
