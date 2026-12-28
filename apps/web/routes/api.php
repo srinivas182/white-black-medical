@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\DrawersController;
 use App\Http\Controllers\Api\FhirController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\LookAroundController;
+use App\Http\Controllers\Api\MachineDoorController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PassportController;
@@ -84,6 +85,12 @@ Route::prefix('fhir/r4/{place}')->name('api.fhir.')->whereUuid('place')->group(f
     Route::get('/.well-known/smart-configuration', [FhirController::class, 'smart'])->middleware('throttle:60,1');
     Route::post('/token', [FhirController::class, 'token'])->middleware('throttle:exchange-key');
     Route::get('/{type}/{id?}', [FhirController::class, 'read'])->whereIn('type', array_keys(ExchangeRules::TYPES))->where('id', '[A-Za-z0-9\\-]{1,64}')->middleware('throttle:exchange')->name('read');
+});
+
+// Machines of a laboratory, each with a key of its own. They only put something in, and get nothing back.
+Route::prefix('machines/{place}')->name('api.machines.')->whereUuid('place')->middleware('throttle:lab-machine')->group(function (): void {
+    Route::post('/say', [MachineDoorController::class, 'say']);
+    Route::post('/beat', [MachineDoorController::class, 'beat']);
 });
 
 Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function (): void {

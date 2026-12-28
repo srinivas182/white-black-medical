@@ -36,6 +36,7 @@ use App\Identity\MessageCodeSender;
 use App\Imaging\ImageRules;
 use App\Inspections\InspectionRules;
 use App\Lab\LabRules;
+use App\LabMachines\LinkRules;
 use App\LabQuality\LabQualityRules;
 use App\Launch\LaunchRules;
 use App\Look\Looks;
@@ -135,6 +136,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ProofRules::class, fn (): ProofRules => new ProofRules(base_path('../../packages/domain/proof.json')));
         $this->app->singleton(CodeWords::class, fn (): CodeWords => new CodeWords(base_path('../../packages/domain/code-hints.json')));
         $this->app->singleton(EmployerRules::class, fn (): EmployerRules => new EmployerRules(base_path('../../packages/domain/employers.json'), app(ExchangeRules::class)));
+        $this->app->singleton(LinkRules::class, fn (): LinkRules => new LinkRules(base_path('../../packages/domain/lab-machines.json')));
         $this->app->singleton(ExchangeRules::class, fn (): ExchangeRules => new ExchangeRules(base_path('../../packages/domain/exchange.json')));
         $this->app->singleton(Measuring::class, fn (): Measuring => new Measuring(base_path('../../packages/domain/vitals.json')));
         // Marks of our own begin with our own address.
@@ -207,6 +209,8 @@ final class AppServiceProvider extends ServiceProvider
         // A hospital has one address for many people. The code itself cannot be guessed.
         // A key is random and long, so guessing is hopeless. This only keeps the noise down.
         RateLimiter::for('exchange-key', fn (Request $request): Limit => Limit::perMinute(30)->by('exchange-key:'.$request->ip()));
+        // After a night without internet a whole queue comes at once.
+        RateLimiter::for('lab-machine', fn (Request $request): Limit => Limit::perMinute(600)->by('lab-machine:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('exchange', fn (Request $request): Limit => Limit::perMinute(600)->by('exchange:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('over', fn (Request $request): Limit => Limit::perMinute(120)->by('over:'.$request->ip()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));

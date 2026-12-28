@@ -22,13 +22,11 @@ export function useTrips(centre: string | null) {
     const [offline, setOffline] = useState(centre === null);
     const [told, setTold] = useState<Message | null>(null);
     const now = useRef<TripBox>({ me: null, trips: [] });
-    const sending = useRef(false);
+    const sending = useRef<Promise<void> | null>(null);
     const save = useCallback(async (change: Partial<TripBox>) => { now.current = { ...now.current, ...change }; const ok = await writeTrips(now.current); setBox(now.current); return ok; }, []);
     const put = useCallback((key: string, how: (t: Kept) => Kept) => save({ trips: now.current.trips.map((t) => (t.key === key ? how(t) : t)).filter((t) => !mayForget(t)) }), [save]);
 
-    const again = useCallback(async () => {
-        if (sending.current) return;
-        sending.current = true;
+    const once = useCallback(async () => {
         try {
             const at = centre ?? now.current.me?.centre.id;
             if (!at) return;
@@ -56,8 +54,10 @@ export function useTrips(centre: string | null) {
         } catch (e) {
             if (!(e instanceof ApiError)) throw e;
             if (later(e)) setOffline(true); else setTold(e.shown);
-        } finally { sending.current = false; }
+        }
     }, [api, centre, put, save]);
+    /** One at a time. Whoever asks while it runs waits for the same answer, and does not go on without it. */
+    const again = useCallback((): Promise<void> => sending.current ??= once().finally(() => { sending.current = null; }), [once]);
 
     useEffect(() => {
         void readTrips().then((b) => { now.current = b; setBox(b); return again(); });
@@ -68,6 +68,8 @@ export function useTrips(centre: string | null) {
 
     const full = (): false => { setTold({ kind: 'failed', title: 'This phone is full', text: 'We could not keep it. Write on paper, make some room, and tap again.' }); return false; };
     const begin = async (): Promise<string | null> => {
+        // Tapped before the first answer is here, on a slow phone.
+        if (!now.current.me) await again();
         const me = now.current.me;
         if (!me) { setTold({ kind: 'stopped', title: 'Open this page once with internet', text: 'Then a trip can begin anywhere. Write on paper now.' }); return null; }
         const at = new Date().toISOString();
@@ -91,7 +93,10 @@ export function useTrips(centre: string | null) {
     /** Only with internet. What waits goes first. */
     const online = async <A,>(t: KeptTrip & { centre: string }, work: (id: string) => Promise<A>): Promise<A | null> => {
         setTold(null);
+        const ran = sending.current !== null;
         await again();
+        // It ran already when this was tapped, so it did not take the newest lines along.
+        if (ran && now.current.trips.some((x) => x.key === t.key && (!x.page || x.waiting.length > 0))) await again();
         const id = now.current.trips.find((x) => x.key === t.key)?.page?.id;
         if (!id) { setTold({ kind: 'stopped', title: 'This needs internet', text: 'Go on with the trip. For the card, read the words on the paper.' }); return null; }
         try { return await work(id); } catch (e) { if (!(e instanceof ApiError)) throw e; setTold({ ...e.shown, text: Object.values(e.fields)[0] ?? e.shown.text }); return null; }

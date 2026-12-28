@@ -1,10 +1,12 @@
 import { shownSample, tubes } from '@bwm/domain/lab';
-import { nextStep, rangeWords, type WorkPage } from '@bwm/domain/lab-results';
+import { different } from '@bwm/domain/lab-machines';
+import { nextStep, rangeWords, type Version, type WorkPage } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Check, ClipboardCheck, PenLine, Phone, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { Cap, when } from '@/kit/lab';
+import { Reasons } from '@/kit/says';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { Comment, Signed, Values } from '@/kit/results';
@@ -21,16 +23,30 @@ function Fields({ p, data, set, errors }: { p: WorkPage; data: Record<string, st
             <input id={`v-${x.key}`} inputMode={x.kind === 'number' ? 'decimal' : undefined} maxLength={x.kind === 'number' ? 12 : 500} autoComplete="off" className={x.kind === 'number' ? 'font-head !text-xl !font-bold sm:!w-52' : ''} value={data[x.key] ?? ''} onChange={(e) => set(x.key, e.target.value)} /></Field>)}</>;
 }
 
+/** Where person and machine do not say the same. A slip of the finger is found here. */
+function Compare({ p, version }: { p: WorkPage; version: Version }) {
+    const from = p.talk?.from[version.id];
+    const says = from ? [from.values] : (p.talk?.says ?? []).map((s) => Object.fromEntries(s.rows.filter((x) => x.key).map((x) => [x.key, x.value])));
+    if (says.length === 0) return null;
+    const off = says.flatMap((v) => different(version.values, v));
+    return off.length ? <div role="note" className="mt-3 rounded-2xl bg-[#fff0f2] p-3.5"><p className="font-semibold">The machine sent something else. Look at it before you release.</p><ul className="mt-1 grid gap-1">{off.map((d, i) => <li key={i} className="break-words">{d.name}: here <b>{d.here}</b>, from the machine <b>{d.machine}</b></li>)}</ul></div>
+        : <p role="note" className="mt-3 rounded-2xl bg-[#e2f5ec] p-3.5">{from ? `Came from ${from.machine} by itself, ${when(from.at)}. ` : ''}The values are the same as the machine sent.</p>;
+}
+
+/** What the machine sent for this test. It fills the fields, and the person still looks at each one. */
 function Type({ p, corrects, onBack }: { p: WorkPage; corrects: boolean; onBack?: () => void }) {
+    const say = corrects ? undefined : p.talk?.says.find((s) => !s.hard);
     const old = corrects ? p.versions.find((v) => v.counts) : undefined;
-    const form = useForm({ seen: p.row.version, values: Object.fromEntries(p.parts.map((x) => [x.key, old?.values.find((v) => v.key === x.key)?.value ?? ''])) as Record<string, string>, words: '', reason: '', sure: false as boolean, ...(p.row.outside ? { number: '', signed: '', day: '' } : {}) } as { seen: number; values: Record<string, string>; words: string; reason: string; sure: boolean; number?: string; signed?: string; day?: string });
+    const form = useForm({ seen: p.row.version, values: Object.fromEntries(p.parts.map((x) => [x.key, old?.values.find((v) => v.key === x.key)?.value ?? say?.rows.find((v) => v.key === x.key)?.value ?? ''])) as Record<string, string>, words: '', reason: '', sure: false as boolean, looked: false as boolean, say: say?.id ?? null, ...(p.row.outside ? { number: '', signed: '', day: '' } : {}) } as { seen: number; values: Record<string, string>; words: string; reason: string; sure: boolean; looked: boolean; say: string | null; number?: string; signed?: string; day?: string });
     const errors = form.errors as Errors;
     const set = (key: string, value: string) => { form.setData('values', { ...form.data.values, [key]: value }); form.clearErrors(`values.${key}` as 'values'); };
     return (
         <Card area="day" title={corrects ? 'Correct the result' : p.row.outside ? 'What stands on the paper?' : 'What does the machine show?'} note={p.row.outside ? `Compare name and birth date on the report of ${p.lab} first` : 'Compare name and code on the tube first'}>
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/type`, { preserveScroll: 'errors' }); }}>
                 {p.row.outside && <div className="grid gap-3 sm:grid-cols-3">{([['number', 'Number of the report', 'text'], ['signed', 'Signed there by', 'text'], ['day', 'Day of the report', 'date']] as const).map(([k, label, type]) => <Field key={k} label={label} htmlFor={`paper-${k}`} error={errors[k]}><input id={`paper-${k}`} type={type} maxLength={type === 'date' ? undefined : 60} autoComplete="off" value={form.data[k] ?? ''} onChange={(e) => { form.setData(k, e.target.value); form.clearErrors(k); }} /></Field>)}</div>}
+                {say && form.data.say && <div className="grid gap-2 rounded-2xl bg-[#e8ecff] p-3.5"><p><b>{say.machine} sent these values, {when(say.came)}.</b> Compare them with the machine before you confirm.</p><Reasons r={say} /><Button quiet className={`${small} justify-self-start`} onClick={() => { form.setData({ ...form.data, say: null, values: Object.fromEntries(p.parts.map((x) => [x.key, ''])) }); form.clearErrors(); }}>Type it by hand instead</Button></div>}
                 <Fields p={p} data={form.data.values} set={set} errors={errors} />
+                {say && form.data.say && say.reasons.length > 0 && <div><label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.looked} onChange={(e) => { form.setData('looked', e.target.checked); form.clearErrors('looked'); }} className="!size-6 !min-h-0 shrink-0" />I looked at the machine and the tube</label>{wrong(errors.looked)}</div>}
                 {Object.values(errors).some((t) => t?.includes('hardly possible')) && <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-[#fff1cf] px-3.5 font-semibold"><input type="checkbox" checked={form.data.sure} onChange={(e) => form.setData('sure', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />I looked at the {p.row.outside ? 'paper' : 'machine'} again. It is right</label>}
                 {corrects && <Field label="Why is it corrected?" unit="the doctor reads it" htmlFor="reason" error={errors.reason}><input id="reason" maxLength={300} autoComplete="off" value={form.data.reason} onChange={(e) => { form.setData('reason', e.target.value); form.clearErrors('reason'); }} /></Field>}
                 <Field label="Words for the doctor" unit="if it helps, for example: a little clotted" htmlFor="words" error={errors.words}><input id="words" maxLength={500} autoComplete="off" value={form.data.words} onChange={(e) => form.setData('words', e.target.value)} /></Field>
@@ -51,7 +67,7 @@ function Release({ p }: { p: WorkPage }) {
             {p.needs && !p.may.sign && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>This cannot wait for the pathologist.</b> Release it now and call. The pathologist signs later.</p>}
             {!p.blind && p.look.length > 0 && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Take a good look:</b> {p.look.join('. ')}.</p>}
             {now.paper && <p className="mb-3 rounded-2xl bg-k-tint p-3.5 break-words"><b>Take the paper in your hand:</b> report {now.paper.number} of {day(now.paper.day)}, signed by {now.paper.signed}, {p.lab}.</p>}
-            {!p.blind && <><Values values={now.values} before={p.before} />{now.words && <p className="mt-3 break-words"><b>Words for the doctor:</b> {now.words}</p>}{now.reason && <p className="mt-1 break-words"><b>Correction:</b> {now.reason}</p>}{p.before && <p className="mt-2 text-mute">Before: {when(p.before.at)}. A big jump can be a mixed-up tube.</p>}</>}
+            {!p.blind && <><Values values={now.values} before={p.before} /><Compare p={p} version={now} />{now.words && <p className="mt-3 break-words"><b>Words for the doctor:</b> {now.words}</p>}{now.reason && <p className="mt-1 break-words"><b>Correction:</b> {now.reason}</p>}{p.before && <p className="mt-2 text-mute">Before: {when(p.before.at)}. A big jump can be a mixed-up tube.</p>}</>}
             <form noValidate className="mt-4 grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bench/${p.row.id}/release`, { preserveScroll: 'errors' }); }}>
                 {p.blind && <Fields p={p} data={form.data.values} set={(k, v) => { form.setData('values', { ...form.data.values, [k]: v }); form.clearErrors(`values.${k}` as 'values'); }} errors={errors} />}
                 {p.may.comment && <Comment id="comment" value={form.data.comment} set={(v) => { form.setData('comment', v); form.clearErrors('comment'); }} phrases={p.phrases} error={errors.comment} />}
@@ -121,7 +137,7 @@ export default function BenchWork({ page: p, ...frame }: CentreFrame & { page: W
                     {typing && !r.held && (p.parts.length ? <Type p={p} corrects={false} /> : <p className="rounded-3xl bg-[#fff1cf] p-4"><b>Nobody has written down what a result of this test looks like.</b> Your laboratory does it once, under Tests, Laboratories and tests.</p>)}
                     {r.state === 'typed' && (p.may.release ? <Release p={p} /> : <Card area="centres" title="Waits for a second person" note="Whoever typed it cannot release it">{p.versions[0] && p.versions[0].values.length > 0 && <Values values={p.versions[0].values} />}</Card>)}
                     {p.may.later && <Later p={p} />}
-                    {out && <Card area="money" title="The result that counts" note={`Version ${out.version}, typed by ${out.by}. Out ${r.out ? when(r.out) : ''}`}><Values values={out.values} />{out.paper && <p className="mt-3 break-words">From report {out.paper.number} of {day(out.paper.day)}, signed by {out.paper.signed}, {p.lab}</p>}{out.words && <p className="mt-3 break-words">{out.words}</p>}{out.reason && <p className="mt-2 break-words"><b>Corrected because:</b> {out.reason}</p>}<Signed signs={p.signs} /><p className="mt-3 text-mute">{r.seen ? `Read: ${when(r.seen.slice(0, 16))}${r.seen.slice(16)}` : `${r.orderedBy} has not read it yet`}</p>
+                    {out && <Card area="money" title="The result that counts" note={`Version ${out.version}, typed by ${out.by}. Out ${r.out ? when(r.out) : ''}`}><Values values={out.values} /><Compare p={p} version={out} />{out.paper && <p className="mt-3 break-words">From report {out.paper.number} of {day(out.paper.day)}, signed by {out.paper.signed}, {p.lab}</p>}{out.words && <p className="mt-3 break-words">{out.words}</p>}{out.reason && <p className="mt-2 break-words"><b>Corrected because:</b> {out.reason}</p>}<Signed signs={p.signs} /><p className="mt-3 text-mute">{r.seen ? `Read: ${when(r.seen.slice(0, 16))}${r.seen.slice(16)}` : `${r.orderedBy} has not read it yet`}</p>
                         {p.may.type && !correct && r.state !== 'typed' && !r.held && <Button quiet icon={ClipboardCheck} className={`${small} mt-3`} onClick={() => setCorrect(true)}>{r.state === 'todo' ? 'Type the correction' : 'Correct it'}</Button>}
                         {p.may.comment && r.state === 'out' && !p.may.later && (more ? <More p={p} onDone={() => setMore(false)} /> : <Button quiet icon={PenLine} className={`${small} mt-3 ml-2.5`} onClick={() => setMore(true)}>Add words</Button>)}</Card>}
                     {correct && out && <Type p={p} corrects onBack={() => setCorrect(false)} />}

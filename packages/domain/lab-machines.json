@@ -1,0 +1,28 @@
+{
+  "ways": { "astm": "ASTM records", "hl7": "HL7 version 2", "file": "A file in a folder" },
+  "samplePlaces": ["SPM-2", "OBR-2", "OBR-3"],
+  "columns": { "sample": "Number of the tube", "code": "Code of the test", "value": "Value", "unit": "Unit", "flag": "Sign of the machine" },
+  "beatMinutes": 5,
+  "silentMinutes": 15,
+  "mostBytes": 1000000,
+  "numbersDays": 30,
+  "troubles": { "machine": "The machine does not answer", "port": "Its place on the network is taken", "folder": "The folder cannot be read", "refused": "A message was too big or broken and stays on the computer in the laboratory" },
+  "reasons": {
+    "unread": { "words": "We could not read this message", "next": "Look at the machine and type by hand. Show the message to the person who set the machine up.", "hard": true },
+    "sample": { "words": "No tube here has this number", "next": "Look at the label on the tube. Then type by hand.", "hard": true },
+    "here": { "words": "The tube is not received yet", "next": "Tap Received at the tube, then read the message again.", "hard": true },
+    "code": { "words": "The machine used a code that nobody has explained", "next": "Set the code up once, then read the message again.", "hard": true },
+    "test": { "words": "Nobody asked for this test on this tube", "next": "Look at the tube and at the order.", "hard": true },
+    "unit": { "words": "The machine wrote another unit", "next": "Nothing is converted here. Look at the settings of the machine, and type by hand.", "hard": true },
+    "other": { "words": "This test belongs to another machine here", "next": "Look at the setup of the test. Then type by hand.", "hard": true },
+    "two": { "words": "Two different values for the same thing in one message", "next": "Look at the machine to see which one is right, and type by hand.", "hard": true },
+    "value": { "words": "The value is not one that this test can have", "next": "Look at the machine and type by hand.", "hard": true },
+    "late": { "words": "Somebody typed this result before the machine sent it", "next": "Compare both. If the machine is right, correct the result.", "hard": true },
+    "level": { "words": "This control is not on the list of this machine", "next": "Set the control up once, then read the message again.", "hard": true },
+    "flag": { "words": "The machine put a sign beside a value", "next": "Read in the manual of the machine what the sign means.", "hard": false },
+    "twice": { "words": "The machine sent this tube more than once", "next": "Compare the values. What you confirm counts, and the other one is put away.", "hard": false },
+    "old": { "words": "The tube carries an old label that does not count any more", "next": "Compare name and tube. If it is the right tube, give it the new label and measure it again.", "hard": true },
+    "part": { "words": "Not every value has come", "next": "Open it and type what is missing.", "hard": false },
+    "cut": { "words": "The message broke off", "next": "Compare with the machine. Something may be missing.", "hard": false }
+  }
+}

@@ -869,3 +869,21 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 831 | A person has files in two countries | No people in a second real cell before one central list exists | **Open since sprint 13** |
 | 832 | Amounts without cents do not add up | Rounded where a percent is taken, parts are whole and add up | Built, tested |
 | 833 | A free day is missing or wrong, and a deadline moves | Tested against the list of the government for 2026 and 2027 | Built, tested. **Days that are given once: by hand** |
+| 834 | A result of one patient lands with another | Only the whole number of the tube counts. Unknown, old or not received: to a person | Built, tested. **Wrong label on the tube: compare the name** |
+| 835 | The machine releases a result by itself | It only proposes. One person confirms, another one releases | Built, tested |
+| 836 | A wrong unit makes a wrong value | The unit has to be the one that a person compared. Nothing is converted | Built, tested. **A person can compare badly: side by side with the screen** |
+| 837 | A code is set to the wrong test | A person chooses, has to say that it was compared, never two codes for one value | Built, tested. **The day side by side is the real protection** |
+| 838 | A comma means a thousand and becomes a point | Any comma goes to a person | Built, tested |
+| 839 | A control outside is passed over by measuring again | The one outside stays until somebody looked, results wait, a newer one waits too | Built, tested. **Put away with a reason is possible, and stands in the activity** |
+| 840 | A message gets lost on the way | On the disc before the machine hears yes, away only when the server has it | Built, tested. **A broken disc in the laboratory: measure again** |
+| 841 | A message arrives twice and becomes two results | Kept once by its fingerprint. A new one for the same tube goes to a person | Built, tested |
+| 842 | The machine writes over a typed result | Never. Both values stand side by side | Built, tested |
+| 843 | Somebody steals the key and sends false values | One key for each machine, ended at once, only putting in. A person still confirms | Built, tested. **The key lies on a computer in the laboratory: lock the room** |
+| 844 | Somebody in the network of the laboratory pretends to be the machine | A person compares with the screen | **Open: the network of machines has to be separate** |
+| 845 | Somebody gets into the laboratory through our program | It opens nothing to the internet, only calls https, follows no other address | Built, tested. **It listens inside the laboratory: firewall** |
+| 846 | Names of patients stand in a message of a machine | Locked with the key of the centre, shown only to the laboratory, never in the log | Built, tested. **How long to keep messages: open** |
+| 847 | A machine is silent and nobody sees it | Sign of life each 5 minutes, the page says since when | Built, tested. **No message to a phone** |
+| 848 | Rubbish or a huge message stops the server | At most 1 MB, a limit per minute, reading never breaks | Built, tested |
+| 849 | People tick without looking | The reason stands above the tick, whoever confirmed is written down, a second person releases | Built. **Look at how often after the pilot** |
+| 850 | The program is an unlicensed medical device | Nobody connects a real machine before the answer | **Open: ask the office for medical devices** |
+| 851 | The program in the laboratory gets old | The meaning is read on the server, the program does little | **Open: no update by itself** |

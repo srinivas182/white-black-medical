@@ -1,6 +1,6 @@
 import { machineWords, rangeWords, type Level, type MachineFull } from '@bwm/domain/lab-results';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, CircleX, Gauge, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Cable, Check, CircleX, Gauge, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { LineChart } from '@/kit/charts';
@@ -46,13 +46,13 @@ function MachineForm({ old, onDone }: { old: MachineFull | null; onDone: () => v
     );
 }
 
-function Machine({ m, may }: { m: MachineFull; may: { check: boolean; setUp: boolean } }) {
+function Machine({ m, may, talks }: { m: MachineFull; may: { check: boolean; setUp: boolean }; talks: boolean }) {
     const [open, setOpen] = useState<'' | 'check' | 'close' | 'edit'>('');
     const [area, words] = machineWords[m.state];
     return (
         <Card area={m.state === 'ready' ? 'money' : 'day'} title={m.name} note={m.active ? `A good check counts for ${m.hours} hours` : 'Not used any more'}>
             <div className="mb-3 flex flex-wrap items-center gap-2"><Pill area={area}>{words}</Pill><span className="break-words">{m.state === 'ready' ? `Good until ${when(m.until!)}` : m.words || 'Nobody can type a result for it before a good check'}{m.waits > 0 && `. ${m.waits} ${m.waits === 1 ? 'test waits' : 'tests wait'}`}</span></div>
-            {open === '' && <div className="flex flex-wrap gap-2.5">{may.check && m.active && <Button icon={Gauge} aria-label={`Check ${m.name}`} onClick={() => setOpen('check')}>Check it</Button>}{may.check && m.active && m.state === 'ready' && <Button quiet icon={CircleX} aria-label={`Close ${m.name}`} onClick={() => setOpen('close')}>Close it</Button>}{may.setUp && <Button quiet aria-label={`Change ${m.name}`} onClick={() => setOpen('edit')}>Change</Button>}</div>}
+            {open === '' && <div className="flex flex-wrap gap-2.5">{may.check && m.active && <Button icon={Gauge} aria-label={`Check ${m.name}`} onClick={() => setOpen('check')}>Check it</Button>}{may.check && m.active && m.state === 'ready' && <Button quiet icon={CircleX} aria-label={`Close ${m.name}`} onClick={() => setOpen('close')}>Close it</Button>}{may.setUp && <Button quiet aria-label={`Change ${m.name}`} onClick={() => setOpen('edit')}>Change</Button>}{may.setUp && talks && m.active && <Button quiet icon={Cable} aria-label={`How ${m.name} sends`} onClick={() => router.visit(`/centre/bench/machines/${m.id}/link`)}>How it sends</Button>}</div>}
             {open === 'check' && <CheckForm m={m} onDone={() => setOpen('')} />}
             {open === 'close' && <WordsForm path={`/centre/bench/machines/${m.id}/close`} label="What is wrong with it?" button="Close it" onDone={() => setOpen('')} />}
             {open === 'edit' && <MachineForm old={m} onDone={() => setOpen('')} />}
@@ -70,7 +70,7 @@ export default function BenchMachines({ page: p, ...frame }: CentreFrame & { pag
             <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit(p.may.check ? '/centre/bench' : '/centre/tests/setup')}>{p.may.check ? 'Laboratory' : 'Back'}</Button></div>
             <section className="hero mb-4 flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">{shut ? `${shut} ${shut === 1 ? 'machine needs' : 'machines need'} a check` : p.machines.length ? 'Every machine is right' : 'No machine yet'}</h2><p className="mt-1 text-lg">When a check fails, the machine closes. What it measured since the last good check is looked at again.</p></div>{p.may.setUp && !add && <Button icon={Plus} className="max-sm:w-full" onClick={() => setAdd(true)}>Add a machine</Button>}</section>
             {add && <Card title="New machine" className="mb-4"><MachineForm old={null} onDone={() => setAdd(false)} /></Card>}
-            {p.machines.length ? <div className="grid items-start gap-4 lg:grid-cols-2">{p.machines.map((m) => <Machine key={m.id} m={m} may={p.may} />)}</div> : <NothingYet>Tests by hand need no machine. Add one, and choose it at each test that it does.</NothingYet>}
+            {p.machines.length ? <div className="grid items-start gap-4 lg:grid-cols-2">{p.machines.map((m) => <Machine key={m.id} m={m} may={p.may} talks={frame.new.includes('lab-machines')} />)}</div> : <NothingYet>Tests by hand need no machine. Add one, and choose it at each test that it does.</NothingYet>}
         </CentreShell>
     );
 }

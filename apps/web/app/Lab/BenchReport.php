@@ -13,6 +13,8 @@ use App\Centres\StaffMember;
 use App\Collecting\OutsideResults;
 use App\Country\Country;
 use App\FollowUps\ResultHands;
+use App\LabMachines\LinkDesk;
+use App\LabMachines\TalkReport;
 use App\LabQuality\FixDesk;
 use App\LabQuality\MethodReport;
 use App\Patients\Patient;
@@ -66,6 +68,8 @@ final readonly class BenchReport
             'days' => $this->days($country), 'may' => ['type' => $me->may(Ability::TypeResults), 'release' => $me->may(Ability::ReleaseResults), 'setUp' => $me->may(Ability::SetUpLab)],
             // Methods that this person has not read. Null: not here.
             'methods' => app(FixDesk::class)->on($centre) ? app(MethodReport::class)->unread($centre, $me) : null,
+            // Machines that send by themselves. Null: not here.
+            'talk' => app(LinkDesk::class)->on($centre) ? app(TalkReport::class)->short($country) : null,
             'missing' => LabTest::query()->whereNull('parts')->where('active', true)->whereIn('lab_id', LabPlace::query()->where(['own' => true, 'active' => true])->select('id'))->count(),
         ];
     }
@@ -108,6 +112,7 @@ final readonly class BenchReport
             'before' => $this->before($work, $patient, $country), 'advice' => (string) $work->advice, 'blind' => $blind,
             'lines' => array_values(LabResultLine::query()->where('work_id', $work->id)->orderByDesc('id')->get()->map(fn (LabResultLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $this->time($l->created_at, $country)])->all()),
             'hands' => $this->hands->story($work, $country),
+            'talk' => $inLab && ! $letter && ! $blind && app(LinkDesk::class)->on($centre) ? app(TalkReport::class)->forWork($work, $me, $country) : null,
             'doctors' => $work->call === 'open' ? $this->doctors($work->ordered_by) : [],
             'may' => [
                 'type' => $me->may(Ability::TypeResults), 'release' => $me->may(Ability::ReleaseResults) && ($work->typed_by !== $me->id || $blind), 'tell' => $inLab, 'sure' => $me->may(Ability::ReleaseResults),
@@ -217,8 +222,9 @@ final readonly class BenchReport
     private function machine(LabMachine $m, Country $country): array
     {
         $last = $this->machines->last($m);
+        $state = $this->machines->state($m, $last);
 
-        return ['id' => $m->id, 'name' => $m->name, 'state' => $this->machines->state($m, $last), 'last' => $last === null ? null : $this->time($last->created_at, $country), 'until' => $last?->ok === true ? $this->time($last->created_at->copy()->addHours($m->hours), $country) : null, 'words' => (string) $last?->words, 'waits' => LabWork::query()->where(['machine_id' => $m->id, 'state' => 'todo'])->count()];
+        return ['id' => $m->id, 'name' => $m->name, 'state' => $state, 'last' => $last === null ? null : $this->time($last->created_at, $country), 'until' => $last?->ok === true ? $this->time($last->created_at->copy()->addHours($m->hours), $country) : null, 'words' => $state === 'bad' && $last?->ok === true ? 'It sent a control outside the limits. Somebody has to look at it' : (string) $last?->words, 'waits' => LabWork::query()->where(['machine_id' => $m->id, 'state' => 'todo'])->count()];
     }
 
     /** @return ?array{at: string, values: list<array<string, string>>} The same test of the same person before: a big jump can be a mixed-up tube */
