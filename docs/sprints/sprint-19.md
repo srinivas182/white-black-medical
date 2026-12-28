@@ -7,7 +7,7 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: claims fr
 | 1 | Results for everyone: all centres, watch questions, improve words | **Done on our side. No real centre has it, and no number on the page comes from a real patient** |
 | 2 | Teach centres: training for orders and results, help articles, champions | **Done on our side. Nobody has learned with it yet, and no trainer has read the lessons** |
 | 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | **Done on our side. No centre sends real claims: there is no contract, no certificate and no open medical aid** |
-| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | Done |
+| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | **Done on our side. No server is rented, and no real second cell exists** |
 | 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | |
 
 **Finished when** 90% is paid at the first try. **From others:** a clinical lead and a nursing lead for the hospital. **Going live is a decision of the owner.** We build what a launch needs, with made-up data, and write down what waits.
@@ -230,6 +230,8 @@ From public pages, 28 December 2026. We have not used these products ourselves, 
 **On call:** two new things to look at, "cost" and "price", and "nearly full" comes earlier.
 
 **Database, only added:** `cell_setup_runs`, `cell_marks`, `cost_limits`, `cost_charges`. None of them can be changed or deleted by the program. **Between cells:** three new numbers, and a cell with the older program is still heard. **API v1:** nothing.
+
+**Repaired on the way:** a list of the old laboratory system was refused as a whole when a tube had a new label and its old number had letters only.
 
 **Limits:**
 - Each cell has its own HQ. Limits and bills stand in the cell where they are typed. We recommend the first one.
