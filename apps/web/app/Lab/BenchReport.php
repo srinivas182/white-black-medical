@@ -17,6 +17,7 @@ use App\LabMachines\LinkDesk;
 use App\LabMachines\TalkReport;
 use App\LabQuality\FixDesk;
 use App\LabQuality\MethodReport;
+use App\LabTrial\TrialState;
 use App\Patients\Patient;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -112,6 +113,8 @@ final readonly class BenchReport
             'versions' => array_values($shown->map(fn (LabResult $r): array => ['id' => $r->id, 'version' => $r->version, 'values' => $blind && $r->id === $work->result_id ? [] : $r->values, 'words' => $blind && $r->id === $work->result_id ? '' : (string) $r->words, 'reason' => (string) $r->reason, 'by' => (string) ($names[$r->typed_by] ?? ''), 'at' => $this->time($r->created_at, $country), 'counts' => $r->id === $work->released_id, 'paper' => $work->outside ? app(OutsideResults::class)->of($r->id) : null])->all()),
             'signs' => array_values($signs->map(fn (LabSign $s): array => ['id' => $s->id, 'kind' => $s->kind, 'words' => (string) $s->words, 'name' => $s->name, 'paper' => (string) $s->paper, 'pathologist' => $s->pathologist, 'at' => $this->time($s->created_at, $country), 'counts' => $s->result_id === $work->released_id])->all()),
             'methods' => app(FixDesk::class)->on($centre) && $inLab ? app(MethodReport::class)->forTest($work->test_id, $centre, $me) : [],
+            // The other system leads for this test: its name. Null: ours does.
+            'trial' => $inLab && ! $letter && ! $work->outside && $work->released_id === null && app(TrialState::class)->holds($work->test_id) ? app(TrialState::class)->trialOf($work->test_id)?->system : null,
             'needs' => $needs, 'look' => array_map(fn (string $k): string => $this->rules->alone[$k], $alone), 'phrases' => $signing && $me->may(Ability::ReleaseResults) && ! $letter ? $this->signs->phrases() : [],
             'before' => $this->before($work, $patient, $country), 'advice' => (string) $work->advice, 'blind' => $blind,
             'lines' => array_values(LabResultLine::query()->where('work_id', $work->id)->orderByDesc('id')->get()->map(fn (LabResultLine $l): array => ['id' => $l->id, 'words' => $l->words, 'by' => $l->actor, 'at' => $this->time($l->created_at, $country)])->all()),

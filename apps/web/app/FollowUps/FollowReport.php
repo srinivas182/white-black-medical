@@ -149,7 +149,7 @@ final readonly class FollowReport
 
         return array_values(LabSample::query()->with(['lab', 'patient' => fn ($q) => $q->withoutGlobalScope('real')])->whereIn('order_id', $orders->keys()->all())->where('state', '<>', 'off')->where('settled', false)->oldest()->limit(300)->get()
             // Out of our sight when it has reached another laboratory: then a follow-up looks for the paper.
-            ->filter(fn (LabSample $s): bool => $s->state !== 'here' || ($s->lab->own && ($works[$s->id] ?? collect())->contains(fn (LabWork $w): bool => $w->released_id === null && $w->state !== 'off')))
+            ->filter(fn (LabSample $s): bool => $s->state !== 'here' || ($s->lab->own && ($works[$s->id] ?? collect())->contains(fn (LabWork $w): bool => $w->released_id === null && ! in_array($w->state, ['off', 'pilot'], true))))
             ->map(fn (LabSample $s): array => ['id' => $s->id, 'patientId' => $s->patient->merged_into ?? $s->patient_id, 'patient' => $s->patient->name(), 'tests' => array_intersect($s->test_ids ?? [], $careful) === [] ? $s->tests : [StoryOrders::CAREFUL], 'days' => (int) $s->created_at->diffInDays(now()), 'state' => $s->state, 'ordered' => $s->created_at->copy()->setTimezone($country->timezone)->toDateString()])->take(60)->all());
     }
 

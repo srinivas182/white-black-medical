@@ -933,3 +933,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 887 | Somebody types a wrong price and packages get a wrong price | Each number has a name, a day and where it comes from, and the old one stays. It changes no package | Built, tested |
 | 888 | A new function brings a slow question back | The test of 12D counts questions on every page. **It cannot see a plan that is bad only with many rows. Run the load test before each big release** | Open, a habit |
 
+## Laboratory pilot (sprint 18, part 5)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 889 | A result that nobody has compared reaches a doctor or a patient | Ours cannot release it before quality has signed, also when HQ switches the page off | Built, tested |
+| 890 | A value that cannot wait stands only in ours, and nobody calls | It says so at once to the person who typed, and stands on top. **Our program calls nobody then: the old system leads** | Built, tested. **Tell the team before the first day** |
+| 891 | The old system gave a wrong result, and we only write that down | The reason counts only after a tick that the doctor knows. **A tick is not a call** | Built, tested |
+| 892 | Two tubes are taken for one | Number of the tube and test, never a name. A code that is no tube number is refused | Built, tested |
+| 893 | An old name is matched with the wrong test, once and for all | The person sees an example beside it. A wrong one makes many differences at once. **It cannot be changed on the page yet: stop and begin again** | Open |
+| 894 | People widen what may differ until all is green | Each limit has a source, a name and a time, and stays on the paper. Who changed it after the start cannot sign | Built, tested |
+| 895 | A small difference hides that one says high and the other does not | The flags are compared too, and this stands on top although it is allowed | Built, tested |
+| 896 | A test is changed after the signature | The signature is gone by itself. After the old system is off, results go on and quality signs again. **Until then a changed test is in use** | Built, tested. **Look at it the same day** |
+| 897 | The old system is switched off, and its results are lost | A person ticks that old results are kept. **We do not check it** | Open, needs a rule |
+| 898 | The page or its file shows a patient | Tube numbers only. The file is not kept, a column with names is not read | Built, tested |
+| 899 | A doctor waits for a result here that comes from the old system | It stands under Tests. **The care app does not say it yet** | Open |

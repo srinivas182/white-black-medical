@@ -39,6 +39,8 @@ use App\Lab\LabBook;
 use App\Lab\LabReport;
 use App\LabQuality\FixDesk;
 use App\LabQuality\LabQualityReport;
+use App\LabTrial\LabTrialDesk;
+use App\LabTrial\LabTrialReport;
 use App\Look\Looks;
 use App\Machines\MachineBook;
 use App\Machines\MachineReport;
@@ -154,6 +156,8 @@ final readonly class CentreHome
             // Work in the own laboratory. Null: not here.
             // Late, waiting for a look, or over its day in the own laboratory. Null: not here.
             'labQuality' => $me->may(Ability::KeepLab) && $this->updates->has(FixDesk::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(LabQualityReport::class)->waiting($centre) : null,
+            // Two systems side by side in the laboratory. Only where one began, or for whoever can begin it.
+            'labTrial' => ($me->may(Ability::KeepLab) || $me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && app(LabTrialDesk::class)->on($centre) && app(BenchReport::class)->isUsed() && ($me->may(Ability::KeepLab) || app(LabTrialReport::class)->trial() !== null) ? app(LabTrialReport::class)->waiting() : null,
             // Papers to sign and months to invoice for employers. Null: not here.
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,

@@ -10,6 +10,8 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Collecting\OutsideResults;
 use App\FollowUps\ResultHands;
+use App\LabTrial\LabTrialDesk;
+use App\LabTrial\TrialState;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -63,7 +65,11 @@ final readonly class LabBench
     {
         $works = LabWork::query()->where('sample_id', $sample->id)->lockForUpdate()->get();
         $works->contains(fn (LabWork $w): bool => $w->released_id !== null) && throw new Refusal('A result of this tube is out already. Correct the result, and say why.');
-        $works->each(fn (LabWork $w) => $w->update(['state' => 'off']));
+        $works->each(function (LabWork $w): void {
+            $pilot = $w->state === 'pilot';
+            $w->update(['state' => 'off']);
+            $pilot && app(LabTrialDesk::class)->ours($w);
+        });
     }
 
     /**
@@ -79,14 +85,19 @@ final readonly class LabBench
         $parts = $test->parts ?? [];
         $parts === [] && throw new Refusal('Nobody has written down yet what a result of this test looks like.');
         $corrects = $now->released_id !== null;
+        // Another system leads for this test: ours is only compared, and nobody outside the laboratory gets it.
+        $pilot = ! $corrects && ! $now->outside && app(TrialState::class)->holds($test->id);
+        $now->state === 'pilot' && ! $pilot && throw new Refusal('The other system has given this result. Here it is kept only to compare.');
+        $now->state === 'pilot' && mb_strlen($reason) < 3 && throw ValidationException::withMessages(['reason' => 'Write why it is typed again.']);
         $corrects && mb_strlen($reason) < 3 && throw ValidationException::withMessages(['reason' => 'Write why it is corrected. The doctor reads it.']);
         $machine = $test->machine_id === null ? null : LabMachine::query()->findOrFail($test->machine_id);
         $machine !== null && $this->machines->state($machine, $this->machines->last($machine)) !== 'ready' && throw new Refusal("{$machine->name} has no good check now. Check the machine first.");
         $sample = LabSample::query()->findOrFail($now->sample_id);
         $values = $this->reader->read($parts, $typed, $this->person($now), $sample->taken_at ?? $now->came_at, $sure);
-        $result = LabResult::create(['work_id' => $now->id, 'version' => $now->version + 1, 'values' => $values, 'words' => $words === '' ? null : $words, 'reason' => $corrects ? $reason : null, 'machine_id' => $machine?->id, 'typed_by' => $me->id]);
-        $now->update(['state' => 'typed', 'version' => $result->version, 'result_id' => $result->id, 'typed_by' => $me->id, 'typed_at' => now(), 'machine_id' => $machine?->id]);
-        $this->line($now, "Typed, version {$result->version}".($corrects ? ". Correction: {$reason}" : '').($sure ? '. A value that is hardly possible was looked at again' : ''), $me);
+        $result = LabResult::create(['work_id' => $now->id, 'version' => $now->version + 1, 'values' => $values, 'words' => $words === '' ? null : $words, 'reason' => $corrects || $now->state === 'pilot' ? $reason : null, 'machine_id' => $machine?->id, 'typed_by' => $me->id]);
+        $now->update(['state' => $pilot ? 'pilot' : 'typed', 'version' => $result->version, 'result_id' => $result->id, 'typed_by' => $me->id, 'typed_at' => now(), 'machine_id' => $machine?->id]);
+        $pilot && app(LabTrialDesk::class)->ours($now);
+        $this->line($now, "Typed, version {$result->version}".($pilot ? '. Only to compare, the other system leads' : '').($corrects ? ". Correction: {$reason}" : '').($sure ? '. A value that is hardly possible was looked at again' : ''), $me);
 
         return $now;
     }
@@ -108,6 +119,8 @@ final readonly class LabBench
         $cannotWait = $now;
         $now = $this->fresh($work, $seen);
         $now->state === 'typed' || throw new Refusal('There is nothing to release. Look at the list again.');
+        // It was changed after somebody signed, so the other system leads again.
+        $now->released_id === null && ! $now->outside && app(TrialState::class)->holds($now->test_id) && throw new Refusal('This test was changed, so the other system leads again. Send it back, and it is typed only to compare.');
         $result = LabResult::query()->findOrFail($now->result_id);
         $twice = false;
 

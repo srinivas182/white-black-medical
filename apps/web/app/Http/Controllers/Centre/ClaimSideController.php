@@ -24,7 +24,7 @@ final class ClaimSideController extends CentreController
     {
         $this->here($request);
 
-        return Inertia::render('centre/ClaimSides', [...$this->frame($request), 'page' => app(SideBySide::class)->page($this->centre($request))]);
+        return Inertia::render('centre/ClaimSides', [...$this->frame($request), 'page' => app(SideBySide::class)->page($this->centre($request)), 'joint' => $this->me($request)->may(Ability::SeeSwitching)]);
     }
 
     public function store(Request $request): RedirectResponse

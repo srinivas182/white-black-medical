@@ -84,7 +84,7 @@ final readonly class ValueReader
     }
 
     /** @param  Range  $r */
-    private static function flag(float $n, array $r): string
+    public static function flag(float $n, array $r): string
     {
         return match (true) {
             ($r['callLow'] !== '' && $n < (float) $r['callLow']) || ($r['callHigh'] !== '' && $n > (float) $r['callHigh']) => 'call',

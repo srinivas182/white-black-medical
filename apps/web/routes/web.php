@@ -37,6 +37,7 @@ use App\Http\Controllers\Centre\IncomeController;
 use App\Http\Controllers\Centre\InspectionsController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LabQualityController;
+use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
@@ -896,6 +897,23 @@ Route::middleware('auth')->group(function (): void {
 
                 foreach (['columns' => 'columns', 'save' => 'save', 'throw' => 'throwAway', 'undo' => 'undo'] as $path => $what) {
                     Route::post("/{import}/{$path}", [ImportController::class, $what]);
+                }
+            });
+            Route::get('/switching', [LabTrialController::class, 'both'])->name('switching');
+            Route::whereUuid(['pilot', 'pair', 'test'])->prefix('/lab-trial')->group(function (): void {
+                Route::get('/', [LabTrialController::class, 'index'])->name('lab-trial');
+                Route::get('/{pilot}/paper', [LabTrialController::class, 'paper'])->name('lab-trial.paper');
+                Route::post('/', [LabTrialController::class, 'start']);
+                Route::post('/read', [LabTrialController::class, 'read'])->middleware('throttle:30,1');
+                Route::post('/end', [LabTrialController::class, 'end']);
+                Route::post('/stop', [LabTrialController::class, 'stop']);
+
+                foreach (['say', 'answer'] as $what) {
+                    Route::post("/results/{pair}/{$what}", [LabTrialController::class, $what]);
+                }
+
+                foreach (['limits', 'sign', 'leave'] as $what) {
+                    Route::post("/tests/{test}/{$what}", [LabTrialController::class, $what]);
                 }
             });
             Route::whereUuid(['repair', 'guide', 'edition'])->prefix('/lab-quality')->name('lab-quality.')->group(function (): void {

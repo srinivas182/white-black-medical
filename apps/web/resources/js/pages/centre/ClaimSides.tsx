@@ -43,7 +43,7 @@ function Row({ r, open, onOpen }: { r: SideRow; open: boolean; onOpen: (id: stri
 }
 
 /** Before a centre leaves its old system: do both say the same, and is the money right to the cent? */
-export default function ClaimSides({ page: p, ...frame }: CentreFrame & { page: SidePage }) {
+export default function ClaimSides({ page: p, joint, ...frame }: CentreFrame & { page: SidePage; /** May open the page with the laboratory. */ joint: boolean }) {
     const [only, setOnly] = useState<'all' | SideRow['state']>('all');
     const [open, setOpen] = useState('');
     const n = p.numbers;
@@ -53,7 +53,7 @@ export default function ClaimSides({ page: p, ...frame }: CentreFrame & { page: 
     const owed = p.schemes.filter((s) => s.open > 0).sort((a, b) => b.open - a.open);
     return (
         <CentreShell at="claims" title="Side by side" frame={frame}>
-            <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button>{joint && <Button quiet icon={Scale} onClick={() => router.visit('/centre/switching')}>With the laboratory</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{n.many === 0 ? 'No claim has gone out yet' : n.open ? `${n.open} ${n.open === 1 ? 'claim needs' : 'claims need'} a look` : n.done < n.many ? `${n.many - n.done} still to compare` : 'Both systems say the same'}</h2>
                 <p className="mt-1 text-lg">Look in your old system, and type what it says. Keep it until {p.aim} claims in a row are right for each medical aid.</p></section>
             <Tiles tiles={[{ area: 'centres', icon: ListChecks, value: `${n.done} of ${n.many}`, label: 'Compared', note: `${p.days} days` }, { area: 'money', icon: CircleCheckBig, value: String(n.same), label: 'The same to the cent' }, { area: 'support', icon: CircleAlert, value: String(n.open), label: 'Need a look' }, { area: 'control', icon: Coins, value: String(m.items.length + m.more), label: 'Money does not fit', note: `${m.looked} claims checked` }]} />

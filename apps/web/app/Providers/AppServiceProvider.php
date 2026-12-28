@@ -42,6 +42,7 @@ use App\Inspections\InspectionRules;
 use App\Lab\LabRules;
 use App\LabMachines\LinkRules;
 use App\LabQuality\LabQualityRules;
+use App\LabTrial\LabTrialRules;
 use App\Launch\LaunchRules;
 use App\Look\Looks;
 use App\Machines\MachineRules;
@@ -137,6 +138,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
         $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
+        $this->app->singleton(LabTrialRules::class, fn (): LabTrialRules => new LabTrialRules(base_path('../../packages/domain/lab-trial.json')));
         $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
         $this->app->singleton(MatchRules::class, fn (): MatchRules => new MatchRules(base_path('../../packages/domain/matching.json')));
         $this->app->singleton(ChecksRules::class, fn (): ChecksRules => new ChecksRules(base_path('../../packages/domain/checks.json')));

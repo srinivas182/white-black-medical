@@ -8,7 +8,7 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: a report 
 | 2 | Clinic fixes: fewer taps in orders, result inbox, training videos | **Done on our side. No doctor or nurse has used it. The films are pictures with words, no real recordings** |
 | 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | **Done on our side. There is no certificate, no real switch and no real medical aid. All of it ran against our own test switch** |
 | 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | **Done on a small machine with invented centres. Not measured on real hosting, and HQ has not typed one price yet** |
-| 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | Next |
+| 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | **Done on our side. No real laboratory has used it. All results are made up** |
 
 **Finished when** there is no different result, and the certificate of the switch is here. **From others:** the pilot laboratory, and the date of the switch. **Both are missing, so this sprint ends with our side only.** We build and test it with made-up data.
 
@@ -263,3 +263,85 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 4
 **The owner:** which hosting, and an offer with prices for the page. **Then, before the second hundred centres:** the same test on that hosting, about half a day. **Finance, half an hour:** is something missing in the cost?
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which system leads? | **The old one, until quality has signed a test.** Ours writes the result down as "only to compare". No doctor, no patient and no other program gets it | Ours leads from the first day: then a mistake of ours reaches a patient |
+| Does that hang on the update switch? | **No.** When HQ switches the page off, results stay held back | Yes: then one click at HQ would send out results that nobody has compared |
+| One date for all, or test by test? | Test by test. Sugar can lead here while the blood count still waits | All on one day: a small problem then stops everything |
+| How do we match? | The number on the tube and the test. **Never a name.** Our program does not read a column with names, and refuses a file where names stand as tube numbers | Name and birth date: two people can share both |
+| What may differ? | **The laboratory types it for each value, with its source and a name. Empty means exactly the same.** We put none in | A list from us: that is not ours to say |
+| Fewer digits | 5.43 and 5.4 is the same, and the page says so in its own group | Count it as different: then half the list is noise |
+| "<0.1" and "0.1" | Different | |
+| Another unit | We do not convert. A person writes how it was calculated | Convert by program: a wrong factor would look like "the same" |
+| What could change the care? | One says high, low or call, and the other does not. Also words that differ, another unit, a value that is missing, and a number without a range. **On top, also when the laboratory allows the difference** | Only big differences: 5.1 and 5.2 can be on two sides of a line |
+| Who looks at that? | Not the person who typed it. With words. If the old system was wrong: only after somebody ticked that the doctor knows | |
+| Copying | Ours is shown only after theirs is typed | |
+| When can quality sign? | The 14 days are over, as many results as the laboratory wants are compared, nothing is open. **We name no number** | A percentage: 99 of 100 can still hide the one that matters |
+| Who signs? | Quality lead or pathologist. Where the laboratory wants a pathologist, a second person signs too. Whoever changed what may differ after the comparing began cannot sign | |
+| Our program was wrong and is repaired | The count for this test begins again | |
+| The test changes after it was signed (range, unit, machine, code of the machine, method) | The signature is gone, and the old system leads again. **After the old system is switched off, results go on, and quality signs again with words** | Stop all results: nobody could get one any more |
+| Stop before the end | What is not signed stays with the old system. A stop is no signature | |
+| Switch | `lab-trial` | |
+
+## Part 5 in short
+**Laboratory, "Compare lab":** begin with the name of the old system, the first day, the tests and how many results. Type on the list of the laboratory as always. Then read the file of the old system, or type it. The program asks once which column is what, and what the old names and words mean.
+**The page:** what could change the care, then all that is open, each test with what is missing for a signature, day by day, and a paper for the folder.
+**One test** on the list says which system leads. A value that cannot wait says: look in the old system, has somebody called?
+**Doctors** see under Tests which results still come from the old system.
+**The owner, "Leave the old systems":** laboratory and claims on one page, what is left to do, and if an old system can go. Numbers only.
+
+**Database, only added:** seven tables (`lab_trials` and what belongs to it). Nobody can delete a line. What was said, why it differs, what may differ and signatures cannot be changed either. Results have one new state, `pilot`. **API v1:** nothing changed.
+
+**Limits:**
+- The file is read by hand, for example once a day. There is no wire to an old system.
+- A list has at most 5,000 lines, and the page shows the first 200 results. The numbers count all.
+- One comparison at a time for a laboratory.
+- We compare values. We do not compare how the paper of a result looks, or prices.
+- A tube without the same number in both systems stands there twice, once for each side.
+- Pictures, bacteria and tissue are not part of it. Our laboratory has no such results yet.
+
+**Not proven:** no laboratory has worked with it, no real file of an old system was read, and nobody has signed anything real.
+
+## The law and the rules, for part 5
+Read on 28 December 2026, public pages only. **A health lawyer and a quality lead have to check our reading.**
+
+| Rule | What we did |
+|---|---|
+| [SANAS](https://www.bsigroup.com/siteassets/pdf/en/about-us/r-04-14.pdf): only who is accredited may say so or show the sign | The paper says that it is no certificate, and that it does not say that the laboratory is accredited |
+| ISO 15189 has a new edition since December 2022, and the one before ended in December 2025, says [SADCAS](https://www.sadcas.org/sites/default/files/2024-03/SADCAS_TR_29_-_SADCAS_Policy_-_ISO_15189_-_2022_Transition%5BIssue_1%5D.pdf) | We copied no text of it. The quality lead checks this paper against the own copy |
+| POPIA: only what is needed | Tubes have a number, never a name. The owner sees counts. Who does not work with results sees no value |
+
+## Leaders, part 5
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [NHLS with TrakCare](https://www.dailymaverick.co.za/article/national-health-laboratory-service-system-out-of-action-causing-massive-disruptions-to-health-facilities-), South Africa | Over 300 laboratories, for more than 80% of the people | **Far ahead: real work, each day** |
+| [Lancet with LabOS](https://www.biospace.com/lancet-laboratories-chooses-labos-to-replace-their-laboratory-information-system), Africa | Chose a new system for 150 laboratories and hospitals | **Far ahead in size** |
+| [Epic Beaker](https://www.tegria.com/?p=23972), USA | A partner compared 20,000 old cases by program, and 99.76% matched | **Ahead in number.** That was old data moved over. Ours compares each new result and asks a person why |
+| [CrelioHealth](https://blog.creliohealth.com/creliohealth-vs-legacy-enterprise-lims-a-diagnostic-labs-guide-to-switching-without-downtime/), world | Runs both systems side by side for a time | The idea is the same. Its page shows no tool for the comparing |
+| [MEDFAR](https://www.medfarsolutions.com/en-us/?p=9764), Canada | Advises: look at every difference, compare the flags too, write down before what is good enough, sign with names | We built these four into the program |
+| [Data Innovations](https://datainnovations.com/one-pager-av-workflow-validation), USA | Its people test the rules of a laboratory as a paid service, with papers for inspectors | **Ahead: people who do it with you** |
+
+**Their gap, as far as their pages show:** comparing is a service or a project with lists, and the page of an owner that joins laboratory and claims is on none of them. That does not mean that nobody has it.
+
+**Our score, own judgement, minimum 9:** no result goes out before a signature 9, differences that matter on top 9, reasons with names 9, signature is lost when the test changes 9, one page for the owner 9, look 9. **Below our minimum:** tried in a real laboratory **0**, a file of a real old system **0**, a direct wire to the old system **0**.
+
+## What we need from others, for part 5
+**A pilot laboratory:** two weeks, a quality lead, and one file from the old system (first with made-up patients). **The quality lead, two hours:** what may differ for each test, how many results, and is something missing on the paper? **A pathologist, one hour:** is it right what we call "could change the care"? **A health lawyer:** results of one patient in two systems for two weeks.
+
+## End of sprint 18
+**Finished on our side:** all five parts, each with tests and made-up data. An owner can see laboratory and claims beside the old systems on one page.
+
+**Not finished, because it waits for others.** The plan wanted "no different result, and the certificate of the switch". Neither is here:
+| What | Who |
+|---|---|
+| A real laboratory that works in both systems for two weeks | The owner chooses it |
+| The certificate of a claims switch, and three real medical aids | The switch, with a date and a contract |
+| Signed plain words for 50 tests, and their languages | A registered doctor, two native speakers for each language |
+| Two doctors and a nurse who use the inbox and the order sets | The pilot centre |
+| Numbers on the real hosting, and prices | The owner |
+
+**Until then no real result and no real claim leaves this program.**
