@@ -105,6 +105,7 @@ use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
+use App\Http\Controllers\Hq\RoomController as HqRoomController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
@@ -1480,6 +1481,8 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/countries/{land}', [CountriesController::class, 'show'])->where('land', '[A-Z]{2}')->name('country');
             Route::get('/countries/{land}/questions/{who}', [CountriesController::class, 'paper'])->where('land', '[A-Z]{2}')->whereAlpha('who');
             Route::post('/countries/{land}/{point}', [CountriesController::class, 'say'])->where('land', '[A-Z]{2}')->whereAlpha('point')->middleware('throttle:60,1');
+            Route::get('/room', [HqRoomController::class, 'index'])->name('room');
+            Route::post('/room', [HqRoomController::class, 'store'])->middleware('throttle:60,1');
             Route::get('/cells', [CellsController::class, 'index'])->name('cells');
             Route::post('/cells', [CellsController::class, 'store'])->middleware('throttle:10,1');
             Route::post('/cells/{cell}/remove', [CellsController::class, 'remove'])->where('cell', '[a-z0-9-]{2,30}');

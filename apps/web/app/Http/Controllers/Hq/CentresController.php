@@ -33,6 +33,7 @@ final class CentresController extends HqController
 
     public function index(Request $request): Response
     {
+        $find = $request->string('find')->squish()->limit(60, '')->toString();
         $perPackage = Centre::query()->whereNull('practice_of')->selectRaw('package, count(*) as n')->groupBy('package')->toBase()->pluck('n', 'package');
         $weeks = array_map(fn (int $back): Carbon => now(Country::zone())->startOfWeek()->subWeeks($back), range(7, 0));
         $recent = Centre::query()->whereNull('practice_of')->where('created_at', '>=', $weeks[0])->pluck('created_at');
@@ -47,7 +48,9 @@ final class CentresController extends HqController
                 'labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks),
                 'values' => array_map(fn (Carbon $w): int => $recent->filter(fn (Carbon $c): bool => $c->betweenIncluded($w, $w->copy()->endOfWeek()))->count(), $weeks),
             ],
-            'centres' => Centre::query()->whereNull('practice_of')->latest()->limit(50)->get()->map(fn (Centre $c): array => [
+            // With 1 000 centres the newest 50 are not enough.
+            'find' => $find,
+            'centres' => Centre::query()->whereNull('practice_of')->when($find !== '', fn ($q) => $q->where('name', 'ilike', '%'.addcslashes($find, '%_\\').'%'))->latest()->latest('id')->limit(50)->get()->map(fn (Centre $c): array => [
                 'id' => $c->id, 'name' => $c->name, 'package' => $this->roles->packageTitle($c->package), 'cell' => $c->cell, 'opened' => $c->created_at->format('j M Y'),
                 // HQ knows only if somebody has come in, not who or what they do.
                 'state' => $c->first_opened_at !== null ? 'working' : (isset($ends[$c->id]) && now()->lt($ends[$c->id]) ? 'invited' : 'ended'),

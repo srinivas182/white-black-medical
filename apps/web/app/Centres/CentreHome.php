@@ -84,9 +84,9 @@ use App\VisitPackages\PatientPackage;
 /** The numbers of My day, for website and app. */
 final readonly class CentreHome
 {
-    public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages) {}
+    public function __construct(private RoleBook $roles, private ActivityReport $report, private Looks $looks, private SafetyReport $safety, private OnlineReport $online, private ScriptReport $scripts, private Updates $updates, private UpdateReport $news, private PackageDesk $packages, private MenuNumbers $menu) {}
 
-    /** @return array{centre: array<string, string>, look: array{colour: ?string, logo: ?string}, support: ?array<string, mixed>, me: array{id: string, name: string, roles: list<string>}, can: array<string, bool>, safety: int, asks: int, imaging: ?int, inbox: ?int, talks: ?int, shelf: ?int, machines: ?int, special: array<string, ?int>, practising: bool, bench: ?int, labQuality: ?int, employers: ?int, follow: ?int, quality: ?int, leaveAsks: ?int, callsWait: ?int, finance: ?int, myShare: ?int, online: int, owed: ?int, new: list<string>} */
+    /** @return array<string, mixed> Who and where, and the numbers for the menu, see waiting() */
     public function frame(Centre $centre, StaffMember $me, bool $app = false): array
     {
         $look = $this->looks->of($centre);
@@ -97,10 +97,20 @@ final readonly class CentreHome
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
             'can' => ['samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
-            // Patients who want the rest of a package back. Null: no packages here.
-            'owed' => $me->may(Ability::SeeBills) && $this->packages->known($centre) ? PatientPackage::query()->whereNotNull('asked_back_at')->whereNull('ended_at')->count() : null,
             // New functions that this centre has now.
             'new' => $this->updates->of($centre),
+            // Somebody practises. Everything is made up.
+            'practising' => app(PracticeGate::class)->isHere(),
+            ...$this->menu->of($centre, $me, $app, fn (): array => $this->waiting($centre, $me, $app)),
+        ];
+    }
+
+    /** @return array<string, mixed> What waits for this person, for the menu. Null: not here, or not for this person */
+    private function waiting(Centre $centre, StaffMember $me, bool $app): array
+    {
+        return [
+            // Patients who want the rest of a package back. Null: no packages here.
+            'owed' => $me->may(Ability::SeeBills) && $this->packages->known($centre) ? PatientPackage::query()->whereNotNull('asked_back_at')->whereNull('ended_at')->count() : null,
             // Notices, new incidents and looks that wait for this person.
             'safety' => $this->safety->waiting($me) + (app(InspectionReport::class)->short($me, $centre)['waiting'] ?? 0),
             // Questions of pharmacies.
@@ -123,8 +133,6 @@ final readonly class CentreHome
                 'trips' => $me->may(Ability::RideAlong) && $this->updates->has(TripBook::UPDATE, $centre) ? app(TripReport::class)->waiting($me) : null,
                 'therapy' => $me->may(Ability::GiveTherapy) && $this->updates->has(TherapyBook::UPDATE, $centre) ? app(TherapyReport::class)->waiting() : null,
             ],
-            // Somebody practises. Everything is made up.
-            'practising' => app(PracticeGate::class)->isHere(),
             // Days off that wait for an answer. Null: does not look after people, or not here.
             'leaveAsks' => $me->may(Ability::LookAfterPeople) && $this->updates->has(LeaveDesk::UPDATE, $centre) ? app(WorkReport::class)->waiting() : null,
             // People who wait for a call back today. Null: not here.

@@ -1,6 +1,6 @@
 import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
-import { Building2, Check, FlaskConical, Hospital, Layers, Pencil, Stethoscope, Tag, type LucideIcon } from 'lucide-react';
+import { Gauge, Building2, Check, FlaskConical, Hospital, Layers, Pencil, Stethoscope, Tag, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -47,6 +47,7 @@ export default function Packages({ packages, modules, vendors, shops, maySell, .
                 <IconBox icon={Tag} />
                 <div><h2 className="text-3xl">What we sell</h2><p className="mt-1 text-lg">{examples === 0 ? 'All prices are your own.' : `${examples} prices are still the standard ones. They count on invoices. Change them at any time.`}</p></div>
             </section>
+            <Button quiet icon={Gauge} className="mt-4 max-sm:w-full" onClick={() => router.visit('/hq/room')}>What a centre costs us</Button>
             <h2 className="mt-6 mb-3 text-2xl">Packages</h2>
             <div className="grid items-start gap-4 lg:grid-cols-2">
                 {packages.map((p, i) => (

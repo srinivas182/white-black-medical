@@ -1,0 +1,30 @@
+{
+  "about": "What a cell costs each month, and what makes it full. Every price is typed in by HQ from an offer or an invoice of the hosting. We deliver none.",
+  "full": 80,
+  "keepDays": 400,
+  "busyDays": 14,
+  "monthDays": 30,
+  "jobShare": 50,
+  "often": 60,
+  "splitWeeks": 12,
+  "groups": { "fixed": "Each month, however many centres", "use": "By how much is used", "room": "What this cell can take" },
+  "numbers": [
+    { "key": "servers", "group": "fixed", "kind": "money", "title": "Servers of the website", "hint": "All of them together" },
+    { "key": "workers", "group": "fixed", "kind": "money", "title": "Servers for work in the background", "hint": "0 when they are the same ones" },
+    { "key": "database", "group": "fixed", "kind": "money", "title": "Database machine", "hint": "With its second one, if there is one" },
+    { "key": "memory", "group": "fixed", "kind": "money", "title": "Short memory (Redis)", "hint": "For sign-ins and waiting work" },
+    { "key": "other", "group": "fixed", "kind": "money", "title": "Everything else", "hint": "Backups, address, protection, watching" },
+    { "key": "db_gb", "group": "use", "kind": "money", "title": "1 GB in the database", "hint": "For one month" },
+    { "key": "file_gb", "group": "use", "kind": "money", "title": "1 GB of files", "hint": "For one month" },
+    { "key": "messages", "group": "use", "kind": "money", "title": "100 messages", "hint": "Only those that HQ pays" },
+    { "key": "pages", "group": "room", "kind": "number", "title": "Pages a second it can do", "hint": "Measured with tools/load.mjs on this hosting" },
+    { "key": "disk_gb", "group": "room", "kind": "number", "title": "Space of the database in GB", "hint": "As ordered" }
+  ],
+  "limits": {
+    "centres": { "title": "Centres", "todo": "Prepare the next cell. New centres go there." },
+    "pages": { "title": "Pages in the busiest minute", "todo": "Add a server for the website. If the database is the slow part, prepare the next cell." },
+    "disk": { "title": "Space of the database", "todo": "Order more space. That is quick, and needs no new cell." },
+    "jobs": { "title": "Work that comes again and again", "todo": "Look which one takes long. It has to be finished before it starts again." },
+    "lines": { "title": "Lines to the database", "todo": "Put a pool in front of the database, or take a bigger machine." }
+  }
+}

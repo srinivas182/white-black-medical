@@ -7,8 +7,8 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: a report 
 | 1 | Patient fixes: plain words for 50 common tests, checked by a doctor, languages | **Done on our side. No registered doctor has signed a text, no translation of them exists, no patient has read one** |
 | 2 | Clinic fixes: fewer taps in orders, result inbox, training videos | **Done on our side. No doctor or nurse has used it. The films are pictures with words, no real recordings** |
 | 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | **Done on our side. There is no certificate, no real switch and no real medical aid. All of it ran against our own test switch** |
-| 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | Next |
-| 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | Open |
+| 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | **Done on a small machine with invented centres. Not measured on real hosting, and HQ has not typed one price yet** |
+| 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | Next |
 
 **Finished when** there is no different result, and the certificate of the switch is here. **From others:** the pilot laboratory, and the date of the switch. **Both are missing, so this sprint ends with our side only.** We build and test it with made-up data.
 
@@ -186,7 +186,7 @@ Read on 28 December 2026. **A health lawyer has to check our reading.**
 |---|---|
 | A medical aid has [30 days to say what is wrong with a claim, and there are 60 days to repair it](https://www.hpcsa-blogs.co.za/?p=2770) (Medical Schemes Act, section 59 and regulation 6) | Both days are counted since sprint 15. A lost claim costs money, so nothing leaves without a certificate |
 | Regulation 6 as printed by the state ([2002](https://www.gov.za/sites/default/files/gcis_document/201409/240070.pdf)) | The same |
-| POPIA: health information only for its purpose | Trials use made-up people only. What the old system says is locked with the key of the centre |
+| POPIA: health information only for its purpose | Trials use made-up people only. The words typed at a comparison are locked with the key of the centre. Amounts are not locked, only separated by centre |
 | **We found no public page of a switch in South Africa that says how a program is approved** | To ask first: their list of cases, the test place, the price and the date |
 
 ## Leaders, part 3
@@ -206,3 +206,60 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 3
 **The owner:** which switch, and one contact there with a date. **The switch:** its list of cases, test members, the price, and what the paper looks like. **A claims person, two hours:** compare 20 claims of an old system, without names. **A health lawyer:** may a claim stand in two systems at the same time during the trial? It must be sent from one of them only.
+
+# Part 4: load test and cost
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Which centres? | 600 small, 300 middle, 70 large, 30 laboratories. **Our own choice, no real numbers exist** | All the same size: then nobody finds what goes wrong with a large one |
+| How to find slow questions? | Open every page as one person, in a centre of each size, and let the database say which question took long | Only many people at once: then a slow page hides behind the others |
+| The numbers in the menu | Kept for a minute for each person. Anything written in the centre throws them away at once | Count them each time: about 100 questions for each page |
+| What if another place changes something? | A new package or a message of another doctor can show up to a minute later **in the menu**. The page itself is always fresh | |
+| New index | Built beside the work, nobody waits | In the usual way: the log would stand still for some seconds |
+| Prices of the hosting | **HQ types them, with where they come from. We put none in.** Old ones stay | Prices from a website: they change, and depend on the contract |
+| Who pays how much of it? | Machines evenly, space by patients, messages by who sent them | By pages: we do not count pages for each centre, and do not want to |
+| How many centres fit in? | Each limit by itself: centres, pages, space, regular work. **The lowest one decides**, at 80 percent | One fixed number: 1 000 was a guess of ours |
+| When to begin the next cell? | 12 weeks before this one is full, at the speed of the last 12 weeks | When it is full: too late, a cell takes about two weeks and a person |
+| Switch | None: it changes nothing in how a centre works. The page is for HQ only | |
+
+## Part 4 in short
+**HQ, "Room and cost"** (from Packages and Cells): how many centres still fit in, when it is full, what decides that, what one centre costs now and when the cell is full, from how many centres on the hosting is paid, by package beside what it brings, what fills the database, and how long the regular work takes. A super admin types prices, finance reads.
+**Each night** the cell measures itself: only sums leave a centre. A package with fewer than 5 centres shows no size and no cost, else everybody would see how big that one is.
+**HQ, "Centres":** a search. Before, only the newest 50 could be opened.
+**Pages** are faster, see [the load test](../testing/load.md).
+
+**Found on the way, and repaired:** the income page of a very large centre took 70 seconds. My day took up to 5 seconds in a full cell. One old message could close the page of all messages.
+
+**Database, only added:** `hosting_numbers` (nobody can change or delete a line), `cell_sizes`, `job_times`, one index on `activities`. **API v1:** nothing changed.
+
+**Limits:**
+- "Twice as many centres need twice as much" is a guess. It is good enough for planning, and not exact.
+- Work of people, on-call and support are not in the cost.
+- Messages are counted, not their parts: a long SMS can cost twice.
+- The number of pages a second has to be measured by hand on the real hosting.
+- The page knows only its own cell.
+- What a centre brings comes from the invoices of last month. Before the first invoices it is empty.
+
+**Not proven:** nothing was measured on real hosting, and no price is known.
+
+## The law and the rules, for part 4
+Read on 28 December 2026. **A health lawyer has to check our reading.** POPIA wants personal information to be used only for its purpose. The page of HQ counts patients of a package together, never of one centre. No other rule touches this part.
+
+## Leaders, part 4
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Altron HealthTech](https://healthtech.altron.com/), South Africa | Says it has handled more than 107 million transactions and over 15 million patient records | **Far ahead: real load for 30 years** |
+| [Healthbridge](https://issuu.com/outlookpublishing/docs/healthbridge), South Africa | More than 1,000 practices moved to its cloud | **Far ahead: we have tried 1,000 invented ones** |
+| [athenahealth](https://www.athenahealth.com/about/faq), USA | One system for all practices, from one doctor to large groups | **Far ahead in size.** We split into cells, so that a fault stays in one of them |
+| [Epic](https://vendorservices.epic.com/Resources/OEC13), USA | Over 2 billion calls between programs each day, and it teaches others how to build for that | **Far ahead** |
+| [AWS](https://aws.amazon.com/blogs/apn/calculating-tenant-costs-in-saas-environments), world | Describes how to work out the cost of one customer | The idea is the same. Ours stands on a page that finance can read |
+
+**Their gap, as far as their pages show:** none of the three programs for practices says how fast its pages are, or shows a test. That does not mean that they have none. **Ours:** the numbers stand in this repository, also the bad ones.
+
+**Our score, own judgement, minimum 9:** finding slow questions 9, repairs with before and after 9, cost page 9, no single centre in the numbers 9, look 9. **Below our minimum:** measured on real hosting **0**, many people saving at the same time **4**, real prices **0**, pages a second on a small machine **6**.
+
+## What we need from others, for part 4
+**The owner:** which hosting, and an offer with prices for the page. **Then, before the second hundred centres:** the same test on that hosting, about half a day. **Finance, half an hour:** is something missing in the cost?

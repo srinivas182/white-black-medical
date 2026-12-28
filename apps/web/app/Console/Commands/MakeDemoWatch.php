@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Country\Country;
+use App\Hosting\CellCost;
+use App\Hosting\CellSize;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Watch\Alarm;
 use App\Watch\Cell;
 use App\Watch\DutyWeek;
+use App\Watch\Eyes;
 use App\Watch\WatchRules;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -81,10 +84,43 @@ final class MakeDemoWatch extends Command
             foreach ([['za-test', 'Test cell', true, 6, 1000, 0, '2027.2'], ['za-2', 'Cape Town 2', false, 834, 1000, 0, '2027.1']] as [$name, $title, $test, $used, $room, $alarms, $version]) {
                 Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
             }
+            $this->room();
         });
         array_map(fn (string $beat): bool => Cache::put($beat, now()->getTimestamp(), 3600), ['beat:timer', 'beat:workers']);
         $this->components->info('The person on call has a day to look at.');
 
         return self::SUCCESS;
+    }
+
+    /** The page Room and cost. Prices, sizes and times are invented, and say so. */
+    private function room(): void
+    {
+        if (DB::table('hosting_numbers')->doesntExist()) {
+            foreach (['servers' => 420_000, 'workers' => 140_000, 'database' => 610_000, 'memory' => 95_000, 'other' => 180_000, 'db_gb' => 280, 'messages' => 2_500, 'pages' => 60, 'disk_gb' => 200] as $key => $value) {
+                DB::table('hosting_numbers')->insert(['key' => $key, 'value' => $value, 'source' => 'Invented for this demo', 'by' => 'Demo', 'created_at' => now()]);
+            }
+        }
+
+        $gb = CellCost::GB;
+        // As many as there really are, so that the page fits together.
+        $size = max(1.0, Eyes::used() / 212);
+        $all = [['solo-gp', 128, 900, 6], ['centre', 71, 3_400, 42], ['hospital', 9, 14_000, 260], ['diagnostics', 4, 6_000, 90]];
+
+        foreach (range(59, 0) as $ago) {
+            $part = 1 - $ago / 150;
+            $packages = [];
+
+            foreach ($all as [$key, $many, $patients, $messages]) {
+                $n = max(1, (int) round($many * $size * $part));
+                $packages[$key] = ['centres' => $n, 'patients' => $n * $patients, 'messages' => $n * $messages];
+            }
+
+            CellSize::query()->updateOrCreate(['day' => Country::here()->today()->subDays($ago)->toDateString()], ['centres' => array_sum(array_column($packages, 'centres')), 'database_bytes' => (int) (38 * $gb * $part * $part), 'file_bytes' => (int) (61 * $gb * $part * $part), 'messages' => array_sum(array_column($packages, 'messages')) + 9_000, 'packages' => $packages,
+                'tables' => [['name' => 'bills', 'bytes' => 7 * $gb], ['name' => 'activities', 'bytes' => 6 * $gb], ['name' => 'visits', 'bytes' => 5 * $gb], ['name' => 'messages', 'bytes' => 3 * $gb], ['name' => 'patients', 'bytes' => 2 * $gb]]]);
+        }
+
+        foreach ([['watch:look', 1, 1_400, 3_100], ['claims:carry', 5, 21_000, 48_000], ['results:watch', 5, 9_000, 17_000], ['notes:clean', 15, 6_000, 11_000], ['visits:remind', 60, 34_000, 71_000], ['backup:make', 0, 610_000, 840_000]] as [$job, $every, $usual, $longest]) {
+            DB::table('job_times')->upsert([['day' => Country::here()->today()->toDateString(), 'job' => $job, 'every' => $every, 'runs' => 20, 'failed' => 0, 'total_ms' => 20 * $usual, 'longest_ms' => $longest]], ['day', 'job'], ['every', 'runs', 'failed', 'total_ms', 'longest_ms']);
+        }
     }
 }

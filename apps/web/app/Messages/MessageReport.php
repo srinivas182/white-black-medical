@@ -8,6 +8,7 @@ use App\Country\Country;
 use App\Identity\Phone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 
 /** The outbox of HQ or of the current centre. */
 final readonly class MessageReport
@@ -49,8 +50,22 @@ final readonly class MessageReport
     {
         return [
             'id' => $m->id, 'title' => $this->templates->get($m->template)['title'], 'to' => Phone::from($m->phone, config()->string('platform.country'))->masked(),
-            'text' => $m->values === null ? null : $this->templates->letter($m->template, isset($m->values['code']) ? [...$m->values, 'code' => '••••••'] : $m->values, $m->phone, own: $m->way === 'whatsapp' ? null : $m->ownText())->text(),
+            'text' => $m->values === null ? null : $this->text($m, $m->values),
             'way' => $m->way === null ? null : self::WAYS[$m->way], 'state' => $m->state, 'reason' => $m->reason, 'at' => $m->created_at->setTimezone(Country::zone())->format('j M, H:i'),
         ];
+    }
+
+    /**
+     * An old message whose text has got a new blank since then. One line that cannot be shown must not close the whole page.
+     *
+     * @param  array<string, string>  $values
+     */
+    private function text(Message $m, array $values): string
+    {
+        try {
+            return $this->templates->letter($m->template, isset($values['code']) ? [...$values, 'code' => '••••••'] : $values, $m->phone, own: $m->way === 'whatsapp' ? null : $m->ownText())->text();
+        } catch (InvalidArgumentException) {
+            return 'This old message cannot be shown any more.';
+        }
     }
 }

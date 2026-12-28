@@ -28,6 +28,8 @@ enum HqAbility
     case CheckWords;
     /** What has to be true before a centre opens in a country. */
     case KeepCountries;
+    /** What a cell costs, and how full it is. */
+    case SeeCosts;
 
     public function allowed(string $role): bool
     {
@@ -37,7 +39,7 @@ enum HqAbility
             self::SetPackages, self::HandleUpdates => ['hq-super-admin'],
             self::KeepRunning => ['hq-super-admin', 'hq-support'],
             self::SeeTrends => ['hq-super-admin', 'hq-data-analyst'],
-            self::HandleInvoices => ['hq-super-admin', 'hq-finance'],
+            self::HandleInvoices, self::SeeCosts => ['hq-super-admin', 'hq-finance'],
             self::HandleHelp => ['hq-super-admin', 'hq-support', 'hq-onboarding-and-training'],
             self::HandleSafety => ['hq-super-admin', 'hq-compliance-and-privacy'],
             self::HandleStore => ['hq-super-admin', 'hq-vendor-manager'],
@@ -54,7 +56,7 @@ enum HqAbility
             self::OpenCentres => 'Open centres', self::HandleRequests => 'Handle requests', self::ManageSettings => 'Change settings and keys', self::SetWarningLevels => 'Set warning levels', self::SetPackages => 'Set packages and prices',
             self::HandleInvoices => 'Handle invoices', self::HandleStore => 'Handle the store', self::MoveOrders => 'Move late orders', self::HandleHelp => 'Answer help', self::HandleSafety => 'Handle safety and breaches',
             self::HandleUpdates => 'Switch new functions on', self::SeeTrends => 'See numbers over many centres', self::CheckWords => 'Handle languages',
-            self::KeepRunning => 'Take alarms', self::KeepCountries => 'Prepare countries',
+            self::KeepRunning => 'Take alarms', self::KeepCountries => 'Prepare countries', self::SeeCosts => 'See what the hosting costs',
         };
     }
 }
