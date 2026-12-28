@@ -14,10 +14,12 @@ use App\Bills\SafeMove;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\Matching\Remit;
 use App\Prices\Money;
 use App\Refusal;
 use App\Tenancy\CentreContext;
 use App\Updates\Updates;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -28,10 +30,13 @@ final readonly class BankDesk
 
     public function __construct(private ActivityLog $log, private Months $months, private FinanceRules $rules, private Matcher $matcher, private CashDesk $cash, private Safe $safe, private Costs $costs, private CentreContext $context, private Updates $updates) {}
 
-    /** @return array{added: int, known: int} */
-    public function read(string $file, bool $other, Country $country, StaffMember $by): array
+    /**
+     * @param  ?Closure(list<string>): ?array<string, int>  $known  Columns that a person has chosen before
+     * @return array{added: int, known: int}
+     */
+    public function read(string $file, bool $other, Country $country, StaffMember $by, ?Closure $known = null): array
     {
-        $found = BankFileReader::read($file);
+        $found = BankFileReader::read($file, $known);
         $lines = $found['lines'];
         $today = $country->today();
         count($lines) <= $this->rules->bank['mostLines'] || throw new Refusal('This file is too long. Download fewer months.');
@@ -125,7 +130,7 @@ final readonly class BankDesk
     }
 
     /** All lines where exactly one thing fits, and a name, a number or the whole day agrees. */
-    public function matchSure(Country $country, StaffMember $by): int
+    public function matchSure(Country $country, StaffMember $by, bool $itself = false): int
     {
         $this->months->alone();
         $lines = $this->openLines()->get();
@@ -140,6 +145,7 @@ final readonly class BankDesk
 
             try {
                 $this->match($lineId, $sure['kind'], $sure['ids'], $country, $by);
+                $itself && BankMatch::query()->where('line_id', $lineId)->whereNull('undone_at')->update(['by_itself' => true]);
                 $n++;
             } catch (Refusal) {
                 // For example the own deposit: somebody else has to look at it. The line stays open.
@@ -155,6 +161,7 @@ final readonly class BankDesk
         $line = BankLine::query()->findOrFail($lineId);
         $matches = BankMatch::query()->where('line_id', $line->id)->whereNull('undone_at')->get();
         $matches->isNotEmpty() || throw new Refusal('This line is open already.');
+        Remit::query()->where('line_id', $line->id)->exists() && throw new Refusal('This is the payment of a medical aid with a list. Open it under "Medical aids" and change it there.');
 
         foreach ($matches as $m) {
             $cost = in_array($m->kind, ['cost', 'fee'], true) ? CentreCost::query()->findOrFail($m->target_id) : null;
@@ -180,6 +187,7 @@ final readonly class BankDesk
         $suggestions = $this->matcher->suggest($open);
         $done = $only === 'done' ? BankLine::query()->whereIn('id', $this->matched())->orderByDesc(BankMatch::query()->selectRaw('max(created_at)')->whereColumn('line_id', 'bank_lines.id')->whereNull('undone_at'))->orderByDesc('day')->orderByDesc('id')->limit(self::SHOWN)->get() : collect();
         $matches = BankMatch::query()->whereIn('line_id', $done->pluck('id'))->whereNull('undone_at')->get()->groupBy('line_id');
+        $remits = Remit::query()->whereIn('line_id', $done->pluck('id'))->pluck('id', 'line_id');
         $first = $country->today()->startOfMonth()->subMonthsNoOverflow(5);
         $months = array_map(fn (int $i): string => $first->copy()->addMonthsNoOverflow($i)->toDateString(), range(0, 5));
         $sums = BankLine::query()->toBase()->where('day', '>=', $months[0])->selectRaw("to_char(day, 'YYYY-MM-01') as month, coalesce(sum(cents) filter (where cents > 0), 0) as came, coalesce(-sum(cents) filter (where cents < 0), 0) as went")->groupBy('month')->get()->keyBy('month');
@@ -188,7 +196,7 @@ final readonly class BankDesk
         return [
             'only' => $only,
             'lines' => array_values($only === 'done'
-                ? $done->map(fn (BankLine $l): array => [...$this->front($l), 'suggestions' => [], 'match' => $this->said($matches->get($l->id)?->all() ?? [], $names->all())])->all()
+                ? $done->map(fn (BankLine $l): array => [...$this->front($l), 'suggestions' => [], 'match' => $this->said($matches->get($l->id)?->all() ?? [], $names->all()), 'remit' => $remits->get($l->id)])->all()
                 : $open->take(self::SHOWN)->map(fn (BankLine $l): array => [...$this->front($l), 'suggestions' => $suggestions[$l->id] ?? [], 'match' => null])->all()),
             'numbers' => ['open' => BankLine::query()->whereNotIn('id', $this->matched())->count(), 'sure' => count(array_filter($suggestions, fn (array $s): bool => $s !== [] && $s[0]['sure'])), 'in' => $of($months[5], 'came'), 'out' => $of($months[5], 'went')],
             'files' => array_values(BankFile::query()->orderByDesc('created_at')->limit(6)->get()->map(fn (BankFile $f): array => ['id' => $f->id, 'day' => $f->created_at->copy()->setTimezone($country->timezone)->toDateString(), 'from' => $f->from_on, 'to' => $f->to_on, 'added' => $f->added, 'known' => $f->known, 'account' => $f->account_end, 'by' => $names[$f->made_by] ?? ''])->all()),
@@ -354,7 +362,7 @@ final readonly class BankDesk
 
         return [
             'title' => match ($first->kind) {
-                'deposit' => 'Deposit from the safe', 'cost' => count($matches) > 1 ? count($matches).' costs' : 'Cost: '.(CentreCost::query()->find($first->target_id)->about['name'] ?? ''), 'statement' => 'Share of a doctor', 'other' => 'Something else',
+                'deposit' => 'Deposit from the safe', 'cost' => count($matches) > 1 ? count($matches).' costs' : 'Cost: '.(CentreCost::query()->find($first->target_id)->about['name'] ?? ''), 'statement' => 'Share of a doctor', 'other' => 'Something else', 'remit' => 'Payment of a medical aid. Not every claim in it is known yet',
                 default => ($payments === 1 ? '1 payment' : "{$payments} payments").($fee > 0 ? ', and a fee of '.Money::text($fee) : ''),
             },
             'by' => $names[$first->made_by] ?? '', 'words' => $first->words ?? '',

@@ -847,3 +847,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 809 | A walk gets a false day | Without internet at most 14 days back, never ahead, and the folder says when it was sent | Built, tested. **Open: a clock that was changed by a day** |
 | 810 | Text of a standard is pasted that belongs to somebody | The page says so. We deliver none | Built. **Open: we do not see it** |
 | 811 | Photos fill the store, or are missing in a backup | At most 12 for a walk, made small | **Open: time to keep, and counting in the backup check** |
+| 812 | A payment lands on the wrong bill | Sure only when number and medical aid fit and one more thing agrees, and nothing speaks against it. Else a person | Built, tested. **Real files not proven** |
+| 813 | A list of a medical aid says money that never came | Nothing is written down before the bank shows it | Built, tested |
+| 814 | The same list or line twice counts twice | A mark for each file and line, equal lines counted | Built, tested |
+| 815 | Somebody lets money go for a friend, or hides money | Reason, second person, credit note, on the page for everybody who works with it. Alone: allowed and shown | Built, tested. **Alone nobody checks: the owner has to look** |
+| 816 | A message tells others that somebody owes money | No amount, no word about debt, and a centre cannot change these texts | Built, tested. **Wording: lawyer** |
+| 817 | A plan becomes a credit by law | No interest, no fee, and no field for them | Built. **Lawyer** |
+| 818 | A patient agrees to a plan without understanding it | All days and amounts before the yes, no is as easy, nothing extra | Built. **Effect on the 3 years: lawyer** |
+| 819 | Names and member numbers in lists of medical aids | The file is not kept, names and numbers are locked | Built, tested. **Time to keep the lines open** |
+| 820 | A person chooses the wrong columns, and it is kept | Examples stand next to each name, sure needs more than one thing that fits | Built. **Changing a kept choice: later** |
+| 821 | The percent looks good and is not | Open claims and lines of the bank count too. Payments that are not at the bank do not count, and stand apart | Built, tested |
+| 822 | One line of the bank for two payments | Not split. It stays in the list of money nobody knows | **Open** |
+| 823 | A payment is taken back after the day was closed | The day opens again by itself | Built, tested |

@@ -14,7 +14,7 @@ export interface MonthChoice { month: string; title: string; closed: boolean }
 
 export type SuggestKind = 'payments' | 'deposit' | 'cost' | 'statement' | 'bill';
 export interface Suggestion { kind: SuggestKind; ids: string[]; title: string; more: string; fee: number; sure: boolean }
-export interface BankLine { id: string; day: string; cents: number; words: string; suggestions: Suggestion[]; match: { title: string; by: string; words: string } | null; locked: boolean }
+export interface BankLine { id: string; day: string; cents: number; words: string; suggestions: Suggestion[]; match: { title: string; by: string; words: string } | null; /** A payment of a medical aid with its own page. */ remit?: string | null; locked: boolean }
 export interface BankPage { lines: BankLine[]; only: 'open' | 'done'; numbers: { open: number; sure: number; in: number; out: number }; files: { id: string; day: string; from: string; to: string; added: number; known: number; account: string | null; by: string }[]; months: { labels: string[]; in: number[]; out: number[] } }
 
 export interface ShareTerms { id: string; from: string; basis: Basis; percent: number; fixed: number; services: { id: string; name: string; percent: number | null; cents: number | null }[]; words: string; by: string }

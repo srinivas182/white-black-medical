@@ -28,6 +28,8 @@ final readonly class Matcher
     /** How long card money needs, with a weekend in it. */
     private const int CARD_DAYS = 4;
 
+    private const array PLAIN = ['demo', 'medical', 'scheme', 'schemes', 'fund', 'funds', 'aid', 'health', 'healthcare', 'medihealth', 'society', 'plan', 'the', 'and', 'for', 'pty', 'ltd', 'south', 'africa', 'african'];
+
     private const string CARD = '/\b(card|cards|merchant|speedpoint|settlement|terminal|pos)\b/u';
 
     public function __construct(private FinanceRules $rules) {}
@@ -357,10 +359,13 @@ final readonly class Matcher
         return $number > 99 && preg_match('/(?<!\d)0*'.$number.'(?!\d)/', $words) === 1;
     }
 
-    /** The longest word of the name stands in the line, as a whole word. */
-    private static function named(string $words, string $name): bool
+    /** The longest word that is really a name stands in the line, as a whole word. "Medical" or "scheme" stands in the name of nearly every medical aid. */
+    public static function named(string $words, string $name): bool
     {
-        $parts = array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($name)) ?: [], fn (string $p): bool => mb_strlen($p) > 3);
+        $all = array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($name)) ?: [], fn (string $p): bool => mb_strlen($p) > 2);
+        $own = array_diff($all, self::PLAIN);
+        // A short word is enough only when plain words stand beside it, as in "Scheme Red".
+        $parts = array_filter($own, fn (string $p): bool => mb_strlen($p) > 3 || count($own) < count($all));
         usort($parts, fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
 
         return $parts !== [] && preg_match('/(?<!\p{L})'.preg_quote($parts[0], '/').'(?!\p{L})/u', $words) === 1;

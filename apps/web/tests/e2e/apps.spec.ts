@@ -1678,6 +1678,24 @@ test('patient app: my bills, a question about one, and the likely cost before bo
     await shot(page, 'patient-cost');
 });
 
+test('patient app: say yes to paying in parts', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, clerk, patient] = [number(), number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App parts ${owner.slice(4)}`, `--claims=${clerk}`, '--link', '--answers', `--money=${patient}`, '--matching'], { timeout: 120_000 });
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('14');
+    await page.getByLabel('Month').fill('6');
+    await page.getByLabel('Year').fill('1989');
+    await press(page, 'Open');
+    await press(page, /bills? waits? for you/);
+    await expect(page.getByText('Pay R145 in 2 parts?')).toBeVisible();
+    await shot(page, 'patient-parts');
+    await press(page, 'Yes, I pay in parts');
+    await expect(page.getByText(/^Next: R72,50 on /)).toBeVisible();
+    await shot(page, 'patient-parts-yes');
+});
+
 test('patient app: read the paper for the medical aid first, then yes or no', async ({ page }) => {
     test.setTimeout(180_000);
     const [owner, clerk, patient] = [number(), number(), number()];

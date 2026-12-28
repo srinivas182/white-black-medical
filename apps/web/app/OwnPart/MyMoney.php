@@ -17,6 +17,9 @@ use App\Claims\Claim;
 use App\Country\Country;
 use App\Identity\Account;
 use App\Look\Looks;
+use App\Matching\PayPlan;
+use App\Matching\PlanDesk;
+use App\Matching\RemitDesk;
 use App\Online\PayLinks;
 use App\Patients\Patient;
 use App\Privacy\AccountEvents;
@@ -33,26 +36,27 @@ final readonly class MyMoney
 
     public function __construct(private LinkedFiles $files, private OwnMoney $money, private PayLinks $links, private Looks $looks, private OwnPartRules $rules) {}
 
-    /** @return array{rows: list<array<string, mixed>>} */
+    /** @return array{rows: list<array<string, mixed>>, plans: list<array<string, mixed>>} */
     public function page(Account $account): array
     {
-        $rows = [];
+        [$rows, $plans] = [[], []];
 
         foreach (CareLink::query()->with('person')->whereIn('person_id', $account->people()->select('id'))->oldest()->get() as $link) {
             $link->seesAll() && array_push($rows, ...($this->files->inside($link, fn (Centre $centre): array => $this->money->on($centre) ? $this->rows($link, $centre, $this->bills($link)) : []) ?? []));
+            $link->seesAll() && array_push($plans, ...($this->files->inside($link, fn (Centre $centre): array => $this->money->on($centre) && app(RemitDesk::class)->on($centre) ? $this->plans($link, $centre) : []) ?? []));
         }
 
         usort($rows, fn (array $a, array $b): int => [$b['due'] > 0, $b['day'], $b['number']] <=> [$a['due'] > 0, $a['day'], $a['number']]);
 
-        return ['rows' => $rows];
+        return ['rows' => $rows, 'plans' => $plans];
     }
 
     /** @return ?int How many bills wait for this person. Null: no bill at all */
     public function waits(Account $account): ?int
     {
-        $rows = $this->page($account)['rows'];
+        ['rows' => $rows, 'plans' => $plans] = $this->page($account);
 
-        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => $r['due'] > 0 || $r['answered'] || $r['decide']));
+        return $rows === [] ? null : count(array_filter($plans, fn (array $p): bool => $p['state'] === 'offered')) + count(array_filter($rows, fn (array $r): bool => $r['due'] > 0 || $r['answered'] || $r['decide']));
     }
 
     /** @return array<string, mixed> */
@@ -71,6 +75,31 @@ final readonly class MyMoney
                 'proof' => app(ProofReport::class)->forPatient($bill, $centre),
             ]];
         });
+    }
+
+    /** Yes or no to paying in parts. Only then it counts. */
+    public function agree(Account $account, string $linkId, string $planId, bool $yes): void
+    {
+        $link = CareLink::mine($account, $linkId);
+        abort_unless($link->seesAll(), 404);
+        $done = $this->files->inside($link, function (Centre $centre) use ($link, $planId, $yes): bool {
+            abort_unless(app(RemitDesk::class)->on($centre), 404);
+            app(PlanDesk::class)->agree(PayPlan::query()->whereIn('patient_id', CareBook::files(Patient::query()->findOrFail($link->patient_id)))->findOrFail($planId), $yes, 'app');
+
+            return true;
+        });
+        $done === null && throw new Refusal('This centre is closed now.');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function plans(CareLink $link, Centre $centre): array
+    {
+        $patient = Patient::query()->find($link->patient_id);
+        $plans = $patient === null ? collect() : PayPlan::query()->with(['days', 'bills'])->whereIn('patient_id', CareBook::files($patient))->whereIn('state', ['offered', 'agreed'])->latest()->limit(5)->get()->toBase();
+        $stands = app(PlanDesk::class)->stand($plans, Country::of($centre->country));
+        $phone = BookingSettings::current()->phone;
+
+        return array_values($plans->filter(fn (PayPlan $p): bool => $stands[$p->id]['state'] !== 'kept')->map(fn (PayPlan $p): array => ['id' => $p->id, 'link' => $link->id, 'who' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name(), 'phone' => $phone === '' ? null : $phone, 'cents' => $p->cents, ...$stands[$p->id]])->all());
     }
 
     public function ask(Account $account, string $link, string $bill, string $words, string $key): void

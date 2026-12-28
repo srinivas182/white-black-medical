@@ -100,7 +100,7 @@ final readonly class DemoAnswers
     }
 
     /** @param  list<string>  $names */
-    private function claim(Patient $patient, array $names, Centre $centre, Country $country, StaffMember $owner): Claim
+    public function claim(Patient $patient, array $names, Centre $centre, Country $country, StaffMember $owner): Claim
     {
         $prices = PriceList::load();
         $services = Service::query()->whereIn('name', $names)->get();

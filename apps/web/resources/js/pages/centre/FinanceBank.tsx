@@ -1,7 +1,9 @@
 import { costKinds, fits, type BankLine, type BankPage, type CostKind } from '@bwm/domain/finance';
+import { matchRules, type AskColumns } from '@bwm/domain/matching';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowDownLeft, ArrowUpRight, Check, FileUp, Landmark, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { ColumnPick } from '@/kit/matching';
 import { ChartCard, LineChart } from '@/kit/charts';
 import { FinanceShell } from '@/kit/finance';
 import { day, money } from '@/kit/money';
@@ -12,17 +14,18 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
 interface Choices { payments: { id: string; number: number; bill: number; day: string; way: string; cents: number }[]; costs: { id: string; title: string; day: string; cents: number }[] }
-interface Props extends CentreFrame { bank: BankPage & { choices: Choices } }
+interface Props extends CentreFrame { bank: BankPage & { choices: Choices }; columns: AskColumns | null }
 const rand = (v: number) => money(Math.round(v * 100));
 const send = (line: string, what: string, data: Record<string, string | string[]> = {}) => router.post(`/centre/finance/bank/${line}/${what}`, data, { preserveScroll: true });
 
-function ReadFile({ onDone }: { onDone: () => void }) {
-    const form = useForm<{ file: File | null; other: boolean }>({ file: null, other: false });
+function ReadFile({ onDone, ask }: { onDone: () => void; ask: AskColumns | null }) {
+    const form = useForm<{ file: File | null; other: boolean; mark: string; chosen: Record<string, string> }>({ file: null, other: false, mark: '', chosen: {} });
     const { errors: e } = form;
     return (
-        <form noValidate className="grid gap-3" onSubmit={(x) => { x.preventDefault(); form.post('/centre/finance/bank', { preserveScroll: true, onSuccess: (p) => { form.reset(); if (taken(p)) onDone(); } }); }}>
+        <form noValidate className="grid gap-3" onSubmit={(x) => { x.preventDefault(); form.transform((d) => ({ ...d, mark: ask?.mark ?? '', chosen: ask ? d.chosen : {} })); form.post('/centre/finance/bank', { preserveScroll: true, onSuccess: (p) => { form.reset(); if (taken(p)) onDone(); } }); }}>
             <Field label="File of your bank" unit="OFX or CSV" htmlFor="file" error={e.file}><input id="file" type="file" accept=".ofx,.csv,.txt,.qfx" onChange={(x) => { form.setData('file', x.target.files?.[0] ?? null); form.clearErrors(); }} /></Field>
             {e.other && <div className="rounded-2xl bg-[#fff1cf] p-3.5"><p role="alert" className="font-semibold">{e.other}</p><label className="mt-1 flex min-h-12 items-center gap-3 font-normal"><input type="checkbox" className="!size-6 shrink-0" checked={form.data.other} onChange={(x) => form.setData('other', x.target.checked)} /><span>Yes, this account belongs to the centre too</span></label></div>}
+            {ask && <ColumnPick ask={ask} titles={matchRules.bankColumns} value={form.data.chosen} onChange={(c) => { form.setData('chosen', c); form.clearErrors(); }} error={(e as Record<string, string>).columns} />}
             <Button type="submit" icon={FileUp} disabled={form.processing || !form.data.file}>Read the file</Button>
             <p className="text-mute">Download it on the page of your bank. We read it once and do not keep it. We never ask for the password of your bank.</p>
         </form>
@@ -77,7 +80,7 @@ function Line({ line: l, choices, parts }: { line: BankLine; choices: Choices; p
                 <span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{l.words || 'No words'}</b><span className="text-mute">{day(l.day)}, {l.cents > 0 ? 'money in' : 'money out'}</span></span>
                 <b className="num whitespace-nowrap text-xl">{money(l.cents)}</b>
             </div>
-            {l.match && <div className="mt-3 flex flex-wrap items-center gap-3"><Pill area="money" icon={Check}>Matched</Pill><span className="min-w-40 flex-1 break-words">{l.match.title}{l.match.words && `: ${l.match.words}`}<span className="block text-mute">By {l.match.by}</span></span><Button quiet className={small} aria-label={`Undo ${label}`} onClick={() => send(l.id, 'undo')}>Undo</Button></div>}
+            {l.match && <div className="mt-3 flex flex-wrap items-center gap-3"><Pill area="money" icon={Check}>Matched</Pill><span className="min-w-40 flex-1 break-words">{l.match.title}{l.match.words && `: ${l.match.words}`}<span className="block text-mute">By {l.match.by}</span></span><Button quiet className={small} aria-label={`${l.remit ? 'Open' : 'Undo'} ${label}`} onClick={() => (l.remit ? router.visit(`/centre/matching/${l.remit}`) : send(l.id, 'undo'))}>{l.remit ? 'Open' : 'Undo'}</Button></div>}
             {!l.match && !hand && <div className="mt-3 grid gap-2">
                 {l.suggestions.map((s) => (
                     <div key={s.kind + s.ids.join()} className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${s.sure ? 'bg-[#e2f5ec]' : 'border-[1.5px] border-dashed border-line'}`}>
@@ -93,8 +96,8 @@ function Line({ line: l, choices, parts }: { line: BankLine; choices: Choices; p
     );
 }
 
-export default function FinanceBank({ bank: b, ...frame }: Props) {
-    const [reading, setReading] = useState(b.files.length === 0);
+export default function FinanceBank({ bank: b, columns, ...frame }: Props) {
+    const [reading, setReading] = useState(b.files.length === 0 || columns !== null);
     const n = b.numbers;
     const series = [{ name: 'In', values: b.months.in.map((v) => v / 100) }, { name: 'Out', values: b.months.out.map((v) => v / 100) }];
     return (
@@ -103,7 +106,7 @@ export default function FinanceBank({ bank: b, ...frame }: Props) {
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{b.files.length === 0 ? 'Start with a file of your bank' : n.open === 0 ? 'Every line has its place' : `${n.open} ${n.open === 1 ? 'line waits' : 'lines wait'}`}</h2><p className="mt-1 text-lg">{b.files.length === 0 ? 'We compare it with your payments and costs.' : 'We suggest. You decide.'}</p></div>
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:w-full">{n.sure > 0 && <Button icon={Sparkles} className="min-h-14" onClick={() => router.post('/centre/finance/bank/sure', {}, { preserveScroll: true })}>{n.sure === 1 ? 'Match the sure one' : `Match ${n.sure} sure ones`}</Button>}{!reading && <Button quiet icon={FileUp} className="min-h-14" onClick={() => setReading(true)}>Read a file</Button>}</div>
             </section>
-            {reading && <Card title="Read a file" className="mt-4"><ReadFile onDone={() => setReading(false)} /></Card>}
+            {reading && <Card title="Read a file" className="mt-4"><ReadFile ask={columns} onDone={() => setReading(false)} /></Card>}
             <Tiles tiles={[
                 { area: 'centres', icon: Landmark, value: String(n.open), label: 'Without a match', note: 'Of all files' },
                 { area: 'support', icon: Sparkles, value: String(n.sure), label: 'Sure ones', note: 'Only one thing fits' },

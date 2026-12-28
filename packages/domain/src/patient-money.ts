@@ -46,7 +46,19 @@ export interface MyBill extends MyBillRow {
     phone: string | null; lines: { name: string; quantity: number; amount: number }[]; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[]; /** Papers for the medical aid. Null: nobody asked. */ proof?: MyProof | null;
 }
 export interface BillLine { id: number; mine: boolean; words: string; name: string; at: string }
-export interface MyBills { rows: MyBillRow[] }
+export interface PlanDay { due: string; cents: number; paid: number; state: 'paid' | 'late' | 'now' | 'later' }
+export interface PlanStand { paid: number; state: 'offered' | 'agreed' | 'broken' | 'kept' | 'no' | 'ended'; days: PlanDay[]; next: PlanDay | null; missed: number }
+/** Paying in parts. No interest and no fee. */
+export interface MyPlan extends PlanStand { id: string; link: string; who: string; centre: string; phone: string | null; cents: number }
+export interface MyBills { rows: MyBillRow[]; /** Added in 2027.9. */ plans?: MyPlan[] }
+
+export const planDayWords = (d: Pick<PlanDay, 'state'>): string => ({ paid: t`Paid`, late: t`Missed`, now: t`Now`, later: t`Later` })[d.state];
+/** One plan in two sentences. */
+export function planWords(p: MyPlan, money: (cents: number) => string, day: (iso: string) => string): { title: string; note: string } {
+    if (p.state === 'offered') return { title: t`Pay ${money(p.cents)} in ${p.days.length} parts?`, note: t`${p.centre} offers it. It costs nothing extra. It counts only when you say yes.` };
+    if (p.state === 'broken') return { title: t`We missed you`, note: t`Is it too much right now? Call the centre and find another way together.` };
+    return { title: p.next ? t`Next: ${money(p.next.cents - p.next.paid)} on ${day(p.next.due)}` : t`Everything is settled`, note: t`${money(p.paid)} of ${money(p.cents)} is paid.` };
+}
 
 /** One line on top of the bills: what to do now. */
 export function moneyHead(rows: Pick<MyBillRow, 'due' | 'state' | 'decide'>[], money: (cents: number) => string): { title: string; note: string } {

@@ -1,0 +1,23 @@
+{
+  "about": "Payments that find their place: payment statements of medical aids, short payments and payment plans. The numbers are our own choices. No name of a real medical aid and no reason code stands here. We hold no money and start no payment.",
+  "mostBytes": 2000000,
+  "mostLines": 3000,
+  "daysBefore": 4,
+  "daysAfter": 14,
+  "reportDays": 90,
+  "openDays": 14,
+  "goal": 95,
+  "plan": { "mostTimes": 12, "firstDays": 40, "graceDays": 3, "tellDays": 3, "leastCents": 5000 },
+  "columns": {
+    "ours": { "title": "Your bill number", "names": ["your reference", "account number", "account no", "invoice", "invoice number", "bill", "bill number", "patient account", "practice reference"] },
+    "member": { "title": "Number of the member", "names": ["member", "member number", "membership number", "member no", "membership no"] },
+    "patient": { "title": "Name of the patient", "names": ["patient", "patient name", "beneficiary", "dependant name"] },
+    "day": { "title": "Day of the visit", "names": ["service date", "date of service", "treatment date", "visit date"] },
+    "asked": { "title": "What you asked for", "names": ["claimed", "claimed amount", "amount claimed", "charged"] },
+    "paid": { "title": "What they paid", "names": ["paid", "paid amount", "amount paid", "benefit paid", "paid to provider"] },
+    "words": { "title": "Why less", "names": ["reason", "remark", "remarks", "message", "reason description", "comment"] },
+    "reference": { "title": "Number of the payment", "names": ["payment reference", "remittance number", "payment number", "eft reference"] },
+    "on": { "title": "Day of the payment", "names": ["payment date", "paid date", "date paid", "eft date"] }
+  },
+  "bankColumns": { "day": "Day", "amount": "Amount, in one column", "in": "Money in", "out": "Money out", "words": "Words", "words2": "More words" }
+}

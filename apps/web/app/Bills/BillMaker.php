@@ -106,6 +106,31 @@ final readonly class BillMaker
         return $note;
     }
 
+    /** Money that the centre does not ask for any more. A credit note over a part, spread over the lines, with the VAT in it. */
+    public function letGo(Bill $bill, int $cents, string $reason, Centre $centre, StaffMember $by): Bill
+    {
+        $this->oneAtATime();
+        $bill->corrects_id === null && ! $bill->creditNote()->exists() || throw new Refusal('This bill is corrected already. Only one credit note fits to a bill.');
+        ! PatientPackage::query()->where('bill_id', $bill->id)->exists() || throw new Refusal('This bill is for visits paid ahead. Open the package and give the rest back there.');
+        $lines = $bill->lines()->get()->values();
+        $parts = Sum::spread($cents, array_values($lines->map(fn (BillLine $l): int => $l->amount_cents)->all()));
+        $vat = array_values($lines->map(fn (BillLine $l, int $i): int => $parts[$i] === $l->amount_cents ? $l->vat_cents : Money::vatInside($parts[$i], $l->vat_rate))->all());
+
+        return DB::transaction(function () use ($bill, $cents, $lines, $parts, $vat, $reason, $centre, $by): Bill {
+            $note = Bill::create([
+                ...$bill->only(['patient_id', 'staff_member_id', 'payer']), 'number' => $this->nextNumber(), 'corrects_id' => $bill->id, 'day' => Country::of($centre->country)->today()->toDateString(),
+                'total_cents' => -$cents, 'vat_cents' => -array_sum($vat), 'discount_cents' => $cents, 'details' => [...$bill->details, 'reason' => $reason, 'corrects' => $bill->number], 'key' => (string) str()->uuid(), 'made_by' => $by->id,
+            ]);
+
+            foreach ($lines as $i => $l) {
+                // Nothing was taken out of the bill: no service less, only money.
+                $parts[$i] === 0 || BillLine::create([...$l->only(['service_id', 'name', 'price_cents', 'vat_kind', 'vat_rate']), 'bill_id' => $note->id, 'quantity' => 0, 'discount_cents' => $parts[$i], 'amount_cents' => -$parts[$i], 'vat_cents' => -$vat[$i]]);
+            }
+
+            return $note;
+        });
+    }
+
     /** Takes the visits off a package bill that were not used. The used ones stay on it. */
     public function creditRest(Bill $bill, int $quantity, string $reason, Centre $centre, StaffMember $by): Bill
     {
