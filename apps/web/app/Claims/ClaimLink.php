@@ -6,6 +6,7 @@ namespace App\Claims;
 
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\ClaimStart\ClaimStarts;
 use App\Connections\Catalogue;
 use App\Connections\ClaimService;
 use App\Connections\Connection;
@@ -44,10 +45,18 @@ final readonly class ClaimLink
         return $link !== null && $this->gate->isApproved($link->service);
     }
 
+    /** May something new go out? HQ lets each centre begin with a real switch. What is on its way goes on in any case. */
+    public function begins(Centre $centre): bool
+    {
+        $link = $this->works($centre) ? $this->connections->proven('claims') : null;
+
+        return $link !== null && ClaimStarts::may($centre, $link->service);
+    }
+
     /** Somebody has a visit soon, or stands at the desk. The visits after that are asked about in the morning. */
     public function booked(Patient $patient, Visit $visit, Centre $centre, ?StaffMember $by): void
     {
-        if ($patient->payer === 'medical_aid' && Carbon::parse($visit->starts_at)->lt(Country::of($centre->country)->today()->addDays($this->rules->aheadDays)) && $this->works($centre) && $this->needs($patient, $centre)) {
+        if ($patient->payer === 'medical_aid' && Carbon::parse($visit->starts_at)->lt(Country::of($centre->country)->today()->addDays($this->rules->aheadDays)) && $this->begins($centre) && $this->needs($patient, $centre)) {
             $this->line('ask', $patient, null, 'booked', $centre, $by);
         }
     }
@@ -55,7 +64,7 @@ final readonly class ClaimLink
     /** Whoever comes in the next days and was not asked about yet. */
     public function morning(Centre $centre): int
     {
-        if (! $this->works($centre)) {
+        if (! $this->begins($centre)) {
             return 0;
         }
 
@@ -76,7 +85,7 @@ final readonly class ClaimLink
     /** One tap at the desk. */
     public function ask(Patient $patient, Centre $centre, StaffMember $me): void
     {
-        $this->mustWork($centre);
+        $this->mustBegin($centre);
         $patient->medical_aid === null && throw new Refusal('First write the medical aid into the file.');
         $patient->unchecked && throw new Refusal('First check who this is.');
         $this->isOpen($patient->medical_aid['scheme']) || throw new Refusal("HQ has not opened {$patient->medical_aid['scheme']} for this link yet. Call them, as before.");
@@ -96,7 +105,7 @@ final readonly class ClaimLink
     /** A finished claim. The patient has agreed, or the claim would not be finished. */
     public function send(string $id, Centre $centre, StaffMember $me, ?string $batch = null): void
     {
-        $this->mustWork($centre);
+        $this->mustBegin($centre);
         $claim = Claim::query()->findOrFail($id);
         $scheme = (string) ($claim->packet['aid']['scheme'] ?? '');
         $this->isOpen($scheme) || throw new Refusal("HQ has not opened {$scheme} for this link yet. Send this claim by hand, as before.");
@@ -368,6 +377,12 @@ final readonly class ClaimLink
             'state' => $link === null || ! $link->active ? 'off' : ($ok ? 'works' : 'down'), 'service' => $link->service ?? $row->service,
             'worked_at' => $ok ? now() : $row->worked_at, 'down_since' => $ok || $link === null || ! $link->active ? null : ($row->down_since ?? now()), 'waiting' => $count('waiting'), 'lost' => $count('lost'),
         ])->save();
+    }
+
+    private function mustBegin(Centre $centre): void
+    {
+        $this->mustWork($centre);
+        $this->begins($centre) || throw new Refusal('HQ has not opened your centre for real claims yet. Send it by hand, as before. What is missing stands on the page of the link.');
     }
 
     private function mustWork(Centre $centre): void

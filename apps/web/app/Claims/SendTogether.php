@@ -21,7 +21,7 @@ final readonly class SendTogether
      */
     public function send(array $ids, Centre $centre, StaffMember $me): array
     {
-        $this->link->works($centre) || throw new Refusal('The link to the medical aids is not connected. The owner does it under Settings.');
+        $this->link->begins($centre) || throw new Refusal('The link to the medical aids is not connected, or HQ has not opened your centre for real claims yet. Look on the page of the link.');
 
         return DB::transaction(function () use ($ids, $centre, $me): array {
             $claims = Claim::query()->with(['bill.lines', 'bill.payments'])->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->toBase();

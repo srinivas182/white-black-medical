@@ -47,6 +47,7 @@ use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
 use App\Http\Controllers\Centre\OrdersController as CentreOrders;
+use App\Http\Controllers\Centre\OwnChecksController;
 use App\Http\Controllers\Centre\OwnPartController;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
@@ -93,6 +94,7 @@ use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CentresController;
 use App\Http\Controllers\Hq\ClaimLinksController;
+use App\Http\Controllers\Hq\ClaimStartsController;
 use App\Http\Controllers\Hq\CountriesController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\ExchangeController as HqExchange;
@@ -708,7 +710,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{system}/key', [ExchangeController::class, 'key'])->middleware('throttle:20,1');
                 Route::post('/{system}/stop', [ExchangeController::class, 'stop']);
             });
-            Route::whereUuid(['claim', 'patient', 'service', 'codes', 'example', 'ask', 'proof', 'appeal', 'opening', 'asking'])->prefix('/claims')->group(function (): void {
+            Route::whereUuid(['claim', 'patient', 'service', 'codes', 'example', 'ask', 'proof', 'appeal', 'opening', 'asking', 'check'])->prefix('/claims')->group(function (): void {
                 Route::get('/', [ClaimsController::class, 'index'])->name('claims');
                 Route::get('/codes', [ClaimsController::class, 'codes'])->middleware('throttle:240,1');
                 Route::post('/older', [ClaimsController::class, 'bringIn']);
@@ -744,6 +746,10 @@ Route::middleware('auth')->group(function (): void {
                 }
                 Route::post('/openings/{opening}/stop', [ProofController::class, 'stop']);
                 Route::post('/askings/{asking}', [ProofController::class, 'answer']);
+                Route::get('/better', [OwnChecksController::class, 'index'])->name('claims.better');
+                Route::post('/better', [OwnChecksController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/better/{check}/on', [OwnChecksController::class, 'on']);
+                Route::post('/better/{check}/off', [OwnChecksController::class, 'off']);
                 Route::get('/link', [ClaimsController::class, 'link'])->name('claims.link');
                 Route::get('/side', [ClaimSideController::class, 'index'])->name('claims.side');
                 Route::post('/{claim}/side', [ClaimSideController::class, 'store']);
@@ -1525,6 +1531,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/invoices/{invoice}/back', [InvoicesController::class, 'giveBack'])->whereUuid('invoice');
             Route::post('/invoices/{invoice}/credit', [InvoicesController::class, 'credit'])->whereUuid('invoice');
             Route::get('/messages', [HqSettings::class, 'messages'])->name('messages');
+            Route::get('/claims-live', [ClaimStartsController::class, 'index'])->name('claims-live');
+            Route::post('/claims-live/limits', [ClaimStartsController::class, 'limit'])->middleware('throttle:60,1');
+
+            foreach (['open', 'stop', 'count'] as $what) {
+                Route::post("/claims-live/{centre}/{$what}", [ClaimStartsController::class, $what])->whereUuid('centre')->middleware('throttle:60,1');
+            }
+
             Route::get('/claims-links', ClaimLinksController::class)->name('claims-links');
             Route::prefix('/switch-trial')->group(function (): void {
                 Route::get('/', [SwitchTrialController::class, 'index'])->name('switch-trial');

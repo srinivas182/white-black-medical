@@ -82,7 +82,7 @@ final readonly class AnswerReport
         $lately = ClaimAnswer::query()->where('day', '>=', $since)->latest('day')->limit(5000)->get()->toBase();
 
         return [
-            'works' => $this->link->works($centre), 'most' => $this->rules->answers['mostSend'],
+            'works' => $this->link->begins($centre), 'most' => $this->rules->answers['mostSend'],
             'ready' => array_values($ready->map(fn (Claim $c): array => [...$row($c), 'why' => $this->together->why($c, array_column($problems[$c->id] ?? [], 'key'))])->all()),
             'work' => array_values($work->where('step', '<>', 'done')->sortBy(fn (array $r): string => ['needs' => '0', 'read' => '1', 'rest' => '2'][$r['step']].$r['answered'])->take(self::MOST)->all()),
             'last' => array_slice($last, 0, self::MOST),

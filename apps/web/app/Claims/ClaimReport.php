@@ -9,6 +9,7 @@ use App\Bills\BillLine;
 use App\Care\CareBook;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\ClaimStart\OwnChecks;
 use App\ClaimTrial\SideBySide;
 use App\Country\Country;
 use App\Diary\Visit;
@@ -62,7 +63,7 @@ final readonly class ClaimReport
             'answers' => $work ? $this->answers->short($centre) : null,
             'link' => $work || $check ? $this->link->short($centre) : null,
             'proof' => $work || $confirm ? (app(ProofDesk::class)->on($centre) ? app(ProofReport::class)->short($me) : null) : null,
-            'side' => $work && app(SideBySide::class)->on($centre), 'learns' => app(CodeHints::class)->on($centre) && ($confirm || $me->may(Ability::SeeCodeNumbers)), 'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
+            'better' => $work && app(OwnChecks::class)->on($centre), 'side' => $work && app(SideBySide::class)->on($centre), 'learns' => app(CodeHints::class)->on($centre) && ($confirm || $me->may(Ability::SeeCodeNumbers)), 'openCents' => array_sum(array_column(array_filter($rows, fn (array $r): bool => in_array($r['state'], ['open', 'ready'], true)), 'cents')),
             'missing' => array_map(fn (int|string $k): array => ['key' => (string) $k, 'count' => $missing[$k]], array_slice(array_keys($missing), 0, 8)),
             'weeks' => $this->weeks($country, $work ? null : $me->id),
             'setup' => ['number' => $setup['centre'] !== '', 'codes' => ClaimService::query()->where('code', '<>', '')->count(), 'services' => Service::query()->where('offered', true)->count(), 'list' => $this->codes->now() !== null],

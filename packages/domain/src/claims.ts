@@ -14,7 +14,7 @@ export interface ClaimRow {
 export interface ToCheck { visitId: string; patientId: string; patient: string; scheme: string; at: string }
 export interface ClaimBoard {
     may: { work: boolean; confirm: boolean; check: boolean; setup: boolean }; rows: ClaimRow[]; toCheck: ToCheck[]; older: number;
-    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; /** The page with what helps. */ learns?: boolean; /** Two systems side by side. */ side?: boolean; /** Papers for medical aids. Null: not here. */ proof?: { waiting: number } | null; missing: { key: ProblemKey; count: number }[];
+    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; /** The page with what helps. */ learns?: boolean; /** Two systems side by side. */ side?: boolean; /** Paid at the first try, and own checks. */ better?: boolean; /** Papers for medical aids. Null: not here. */ proof?: { waiting: number } | null; missing: { key: ProblemKey; count: number }[];
     weeks: { labels: string[]; made: number[]; ready: number[] }; setup: { number: boolean; codes: number; services: number; list: boolean }; /** Null: no link here. */ link: { works: boolean; waiting: number; lost: number } | null;
     /** Null: answers are not read here. */ answers: { waiting: number; soon: number } | null;
 }
@@ -65,6 +65,7 @@ export function leftWords(days: number): string {
 /** What waits for an answer of a medical aid. */
 export interface LinkJob { state: 'waiting' | 'done' | 'refused' | 'lost' | 'stopped'; tries: number; note: string; at: string; /** The next try. Null: it is out for the first time. */ next: string | null }
 export interface LinkPage {
+    /** Before the first real claim. Null: it has begun. */ start?: { open: boolean; needs: string[] } | null;
     works: boolean; state: 'works' | 'down' | 'off'; workedAt: string | null; downSince: string | null; numbers: { asked: number; sent: number; waiting: number; lost: number; ms: number | null };
     days: { labels: string[]; answered: number[]; silent: number[] }; open: (LinkJob & { kind: 'ask' | 'send' | 'back'; patient: string; patientId: string; claimId: string | null })[];
     log: { id: number; what: 'ask' | 'send' | 'status' | 'answer' | 'back'; result: 'yes' | 'no' | 'new' | 'silent' | 'failed'; ms: number; at: string; patient: string }[];

@@ -13,6 +13,7 @@ use App\Bills\Payment;
 use App\Bills\PayWay;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\ClaimStart\Tries;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Messages\Messenger;
@@ -33,7 +34,7 @@ final readonly class ClaimAnswers
 {
     public const string UPDATE = 'claims-answers';
 
-    public function __construct(private ClaimRules $rules, private ClaimDesk $desk, private CashDesk $cash, private Updates $updates, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private LastDays $days) {}
+    public function __construct(private ClaimRules $rules, private ClaimDesk $desk, private CashDesk $cash, private Updates $updates, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private LastDays $days, private Tries $tries) {}
 
     public function on(Centre $centre): bool
     {
@@ -135,6 +136,7 @@ final readonly class ClaimAnswers
                 $said['needs'] => 'needs', $paid + $cents >= $claim->bill->total_cents => 'paid', $cents > 0 => 'less', default => 'none',
             };
             $answer = ClaimAnswer::create(['claim_id' => $claim->id, 'key' => $key, 'way' => $way, 'kind' => $kind, 'day' => $said['day'], 'until' => $kind === 'paid' ? null : Carbon::parse($said['day'])->addDays($this->rules->fixDays)->toDateString(), 'cents' => $cents, 'body' => ['reference' => $said['reference'], 'words' => $said['words'], 'lines' => $lines], 'made_by' => $me?->id]);
+            $this->tries->ends($claim, $kind, $said['words'] !== '' ? $said['words'] : (string) (collect($lines)->first(fn (array $l): bool => $l['words'] !== '')['words'] ?? ''));
             $claim->update(['answer_id' => $answer->id, 'answer_kind' => $kind]);
             $this->line($claim, "Answer: {$this->rules->answers['kinds'][$kind]['title']}".($kind === 'less' ? ', '.Money::text($cents).' of '.Money::text($claim->bill->total_cents) : ''), $me->name ?? 'The medical aid');
             $me === null || $this->log->centre($me, 'claim.answer', ['number' => (string) $claim->bill->number], patientId: $claim->patient_id);

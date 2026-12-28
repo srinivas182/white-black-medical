@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Claims;
 
 use App\Centres\Centre;
+use App\ClaimStart\ClaimStartReport;
 use App\ClaimTrial\SideBySide;
 use App\Country\Country;
 use App\Patients\Patient;
@@ -35,7 +36,7 @@ final readonly class LinkReport
 
         $job = LinkJob::query()->where(['kind' => 'ask', 'patient_id' => $patient->id])->latest()->latest('id')->first();
 
-        return ['works' => $this->link->works($centre), 'job' => $job === null || $job->state === 'done' ? null : $this->job($job, Country::of($centre->country))];
+        return ['works' => $this->link->begins($centre), 'job' => $job === null || $job->state === 'done' ? null : $this->job($job, Country::of($centre->country))];
     }
 
     /** @return ?array<string, mixed> Of one claim */
@@ -47,7 +48,7 @@ final readonly class LinkReport
 
         $job = LinkJob::query()->where(['kind' => 'send', 'claim_id' => $claim->id])->latest()->latest('id')->first();
 
-        return ['works' => $this->link->works($centre), 'job' => $job === null ? null : [...$this->job($job, Country::of($centre->country)), 'reason' => (string) ($job->answer['reason'] ?? ''), 'cents' => $job->answer['cents'] ?? null]];
+        return ['works' => $this->link->begins($centre), 'job' => $job === null ? null : [...$this->job($job, Country::of($centre->country)), 'reason' => (string) ($job->answer['reason'] ?? ''), 'cents' => $job->answer['cents'] ?? null]];
     }
 
     /** @return ?array{state: string, reason: string} Of a cancelled bill. Null: it did not go through the link, or the function is off */
@@ -81,7 +82,7 @@ final readonly class LinkReport
         $middle = $answered->pluck('ms')->sort()->values();
 
         return [
-            'works' => $this->link->works($centre), 'state' => $state->state ?? 'off', 'workedAt' => $state?->worked_at?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i'), 'downSince' => $state?->down_since?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i'),
+            'start' => app(ClaimStartReport::class)->own($centre), 'works' => $this->link->works($centre), 'state' => $state->state ?? 'off', 'workedAt' => $state?->worked_at?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i'), 'downSince' => $state?->down_since?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i'),
             'numbers' => ['asked' => $answered->where('what', 'ask')->count(), 'sent' => $answered->where('what', 'send')->count(), 'waiting' => $open->where('state', 'waiting')->count(), 'lost' => $open->where('state', 'lost')->where('kind', 'send')->count(), 'ms' => $middle->isEmpty() ? null : $middle[intdiv($middle->count(), 2)]],
             'days' => ['labels' => array_map(fn (string $d): string => Carbon::parse($d)->format('j M'), $days), 'answered' => $count($answered), 'silent' => $count($calls->whereNotIn('result', ['yes', 'no', 'new']))],
             'open' => array_values($open->map(fn (LinkJob $j): array => [...$this->job($j, $country), 'kind' => $j->kind, 'patient' => $names[$j->patient_id], 'patientId' => $j->patient_id, 'claimId' => $j->claim_id])->all()),
