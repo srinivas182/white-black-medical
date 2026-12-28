@@ -269,7 +269,7 @@ it('reads a list, asks once for columns, names and words, and matches by the num
     ($this->list)("Nr;What;Says;Naam\nKXWRTHPQMN;K+;4.4;x\n")->assertSessionHas('message.kind', 'done');
     // The same for the number on an old label.
     ($this->in)(fn () => LabSample::query()->where('code', 'KXWRTHPQMN')->sole()->update(['code' => 'MNPQ7RSTWX', 'old_codes' => [$ca, 'KXWRTHPQMN']]));
-    ($this->list)("Nr;What;Says;Naam\nKXWRTHPQMN;K+;4.4;x\n")->assertSessionHas('message.title', 'Nothing new');
+    ($this->list)("Nr;What;Says;Naam\nKXWRTHPQMN;K+;4.4;x\n")->assertSessionHas('message.title', 'One result is read');
     // Everything is known now, and nothing counts twice.
     ($this->list)($csv)->assertSessionHas('message.title', 'Nothing new');
     ($this->list)("\0\1\2")->assertSessionHas('message.kind', 'stopped');
