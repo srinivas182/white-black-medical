@@ -15,6 +15,9 @@ use App\Lab\LabTest;
 use App\Lab\LabWork;
 use App\Lab\ValueReader;
 use App\Patients\Patient;
+use App\TestWords\TestWordDesk;
+use App\Updates\Updates;
+use App\Words\Languages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -25,7 +28,29 @@ final readonly class PlainReport
 {
     private const int WEEKS = 8;
 
-    public function __construct(private PlainRules $rules, private PlainDesk $desk) {}
+    public function __construct(private PlainRules $rules, private PlainDesk $desk, private TestWordDesk $texts, private Updates $updates) {}
+
+    /**
+     * What a patient reads about a test and its values: the ready words that a doctor of the centre chose, else the own words of the centre.
+     *
+     * @return array{about: string, why: string, key: string, parts: array<string, string>, partKeys: array<string, string>, signed: bool}
+     */
+    public function wordsOf(string $testId, Centre $centre): array
+    {
+        $w = PlainTest::query()->where('test_id', $testId)->first() ?? new PlainTest;
+        $own = $w->checked_at !== null;
+        $open = ($w->text_key !== null || $w->part_keys !== null) && $this->updates->has(TestWordDesk::UPDATE, $centre) ? $this->texts->open() : [];
+        $text = $open[(string) $w->text_key] ?? null;
+        $keys = array_filter($w->part_keys ?? [], fn (string $k): bool => isset($open[$k]));
+
+        return [
+            'about' => $text['about'] ?? ($own ? $w->about : ''), 'why' => $text['why'] ?? '', 'key' => $text['key'] ?? '',
+            // A value that is the whole test: the same words once are enough.
+            'parts' => [...($own ? $w->parts : []), ...array_map(fn (string $k): string => $k === ($text['key'] ?? '') ? '' : $open[$k]['about'], $keys)], 'partKeys' => $keys,
+            // On a test system drafts are shown, and nobody there is a real doctor.
+            'signed' => ! Languages::isTest(),
+        ];
+    }
 
     /**
      * What waits for this doctor: questions, and results that a patient has not opened.
@@ -40,12 +65,12 @@ final readonly class PlainReport
     {
         $country = Country::of($centre->country);
         $letter = ResultLetter::query()->where('work_id', $work->id)->whereNull('gone_at')->latest()->first();
-        $words = PlainTest::query()->where('test_id', $work->test_id)->whereNotNull('checked_at')->first();
+        $words = $this->wordsOf($work->test_id, $centre);
         $result = LabResult::query()->find($work->released_id);
         $time = fn (?Carbon $at): ?string => $at?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i');
 
         return [
-            'sees' => $this->desk->sees($work), 'about' => (string) $words?->about, 'valueWords' => (object) ($words->parts ?? []), 'phrases' => $this->phrases(), 'may' => $me->may(Ability::ShowResults), 'odd' => $result !== null && $this->desk->isOdd($work, $result),
+            'sees' => $this->desk->sees($work), 'about' => trim("{$words['about']} {$words['why']}"), 'valueWords' => (object) $words['parts'], 'phrases' => $this->phrases(), 'may' => $me->may(Ability::ShowResults), 'odd' => $result !== null && $this->desk->isOdd($work, $result),
             'letter' => $letter === null ? null : ['id' => $letter->id, 'head' => $letter->head, 'next' => $letter->next, 'nextOn' => $letter->next_on, 'lang' => $letter->lang, 'voice' => $letter->voice_seconds, 'opened' => $time($letter->opened_at), 'clear' => $time($letter->clear_at), 'asked' => $letter->asked_at !== null, 'called' => $time($letter->called_at)],
             'lines' => $this->lines($work, $country, 'centre'),
         ];
@@ -87,18 +112,23 @@ final readonly class PlainReport
     }
 
     /** @return array<string, mixed> The words about each test */
-    public function words(StaffMember $me): array
+    public function words(Centre $centre, StaffMember $me): array
     {
+        $ready = $this->updates->has(TestWordDesk::UPDATE, $centre) ? $this->texts->open() : null;
+        $named = $ready === null ? [] : $this->texts->names();
         $names = StaffMember::query()->pluck('name', 'id');
         $words = PlainTest::query()->get()->keyBy('test_id');
 
         return [
-            'tests' => array_values(LabTest::query()->with('lab')->where('active', true)->whereNotNull('parts')->orderBy('name')->get()->map(function (LabTest $t) use ($words, $names): array {
+            'tests' => array_values(LabTest::query()->with('lab')->where('active', true)->whereNotNull('parts')->orderBy('name')->get()->map(function (LabTest $t) use ($words, $names, $ready, $named): array {
                 $w = $words->get($t->id);
+                $same = fn (string $name): string => isset($ready[$named[mb_strtolower(trim($name))] ?? '']) ? $named[mb_strtolower(trim($name))] : '';
 
-                return ['id' => $t->id, 'name' => $t->name, 'lab' => $t->lab->name, 'parts' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => $p['name']], $t->parts ?? []), 'about' => (string) $w?->about, 'values' => (object) ($w->parts ?? []), 'state' => $w === null ? 'none' : ($w->checked_at === null ? 'wait' : 'good'), 'mark' => $w === null ? '' : PlainDesk::mark($w), 'by' => (string) $names->get((string) $w?->written_by), 'checked' => (string) $names->get((string) $w?->checked_by)];
+                return ['id' => $t->id, 'name' => $t->name, 'lab' => $t->lab->name, 'parts' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => $p['name']], $t->parts ?? []), 'about' => (string) $w?->about, 'values' => (object) ($w->parts ?? []), 'textKey' => (string) ($ready[(string) $w?->text_key]['key'] ?? ''), 'partKeys' => (object) array_filter($w->part_keys ?? [], fn (string $k): bool => isset($ready[$k])), 'suggest' => ['test' => $same($t->name), 'parts' => (object) array_filter(array_column(array_map(fn (array $p): array => [$p['key'], $same($p['name'])], $t->parts ?? []), 1, 0))], 'state' => $w === null || $w->about === '' ? 'none' : ($w->checked_at === null ? 'wait' : 'good'), 'mark' => $w === null ? '' : PlainDesk::mark($w), 'by' => (string) $names->get((string) $w?->written_by), 'checked' => (string) $names->get((string) $w?->checked_by)];
             })->all()),
             'phrases' => $this->phrases(), 'may' => ['check' => $me->may(Ability::ShowResults)],
+            // Null: the centre does not have them yet.
+            'ready' => $ready === null ? null : array_values(array_map(fn (array $x): array => ['key' => $x['key'], 'title' => $x['title'], 'about' => $x['about'], 'why' => $x['why'], 'signed' => $x['state'] === 'signed'], $ready)),
         ];
     }
 
@@ -132,15 +162,31 @@ final readonly class PlainReport
         $country = Country::of($centre->country);
         $old = LabWork::query()->whereIn('patient_id', CareBook::files($patient))->where('test_id', $w->test_id)->whereNotNull('shown_id')->where('came_at', '>', $w->came_at)->exists();
         $row = $this->row($link, $who, $w, $letter, $centre, self::phone(), $country, $old);
-        $words = PlainTest::query()->where('test_id', $w->test_id)->whereNotNull('checked_at')->first();
+        $words = $this->wordsOf($w->test_id, $centre);
         $result = $row['again'] ? null : LabResult::query()->findOrFail($w->shown_id);
         $past = $result === null ? [] : $this->past($patient, $w, $country);
 
         return [
             ...$row, 'advice' => $row['again'] ? '' : (string) $w->advice, 'by' => (string) StaffMember::query()->whereKey($w->shown_by)->value('name'), 'lang' => $letter->lang ?? 'en', 'voice' => $row['again'] ? null : $letter?->voice_seconds,
-            'about' => (string) $words?->about, 'clear' => $letter?->clear_at !== null, 'mayAsk' => $letter !== null && ! $row['again'], 'lines' => $this->lines($w, $country, 'patient'),
-            'values' => $result === null ? [] : array_map(fn (array $v): array => ['key' => $v['key'], 'name' => $v['name'], 'value' => $v['value'], 'unit' => $v['unit'], 'low' => $v['low'], 'high' => $v['high'], 'about' => (string) ($words->parts[$v['key']] ?? ''), 'past' => $past[$v['key'].'|'.$v['unit']] ?? []], $result->values),
+            'about' => $words['about'], 'why' => $words['why'], 'ready' => $row['again'] ? null : $this->ready($words, $row['test'], $result->values ?? []), 'clear' => $letter?->clear_at !== null, 'mayAsk' => $letter !== null && ! $row['again'], 'lines' => $this->lines($w, $country, 'patient'),
+            'values' => $result === null ? [] : array_map(fn (array $v): array => ['key' => $v['key'], 'name' => $v['name'], 'value' => $v['value'], 'unit' => $v['unit'], 'low' => $v['low'], 'high' => $v['high'], 'about' => $words['parts'][$v['key']] ?? '', 'past' => $past[$v['key'].'|'.$v['unit']] ?? []], $result->values),
         ];
+    }
+
+    /**
+     * @param  array{key: string, partKeys: array<string, string>, signed: bool}  $words
+     * @param  list<array{key: string, name: string}>  $values
+     * @return ?array{keys: list<array{key: string, name: string}>, signed: bool} Null: these are words of the centre, and it hears itself what is not clear
+     */
+    private function ready(array $words, string $test, array $values): ?array
+    {
+        $names = $words['key'] === '' ? [] : [$words['key'] => $test];
+
+        foreach ($values as $v) {
+            isset($words['partKeys'][$v['key']]) && $names += [$words['partKeys'][$v['key']] => $v['name']];
+        }
+
+        return $names === [] ? null : ['keys' => array_map(fn (string $k, string $n): array => ['key' => $k, 'name' => $n], array_keys($names), array_values($names)), 'signed' => $words['signed']];
     }
 
     public static function phone(): ?string

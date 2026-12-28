@@ -887,3 +887,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 849 | People tick without looking | The reason stands above the tick, whoever confirmed is written down, a second person releases | Built. **Look at how often after the pilot** |
 | 850 | The program is an unlicensed medical device | Nobody connects a real machine before the answer | **Open: ask the office for medical devices** |
 | 851 | The program in the laboratory gets old | The meaning is read on the server, the program does little | **Open: no update by itself** |
+| 852 | A patient reads a wrong medical text of ours | Drafts never on the live system. A doctor signs exactly these words, one change ends it | Built, tested. **No real doctor has signed one** |
+| 853 | Somebody who is no doctor signs | HQ looks up the number and says so, link and code go two ways | Built, tested. **HQ can be careless: a second person should look** |
+| 854 | A yes from a test system counts for real patients | Each yes knows where it was given, and does not count on the live one | Built, tested |
+| 855 | Somebody guesses the link or the code of a reader | 40 signs and a code, five tries, 21 days, closed at once. Only texts are behind it | Built, tested |
+| 856 | The text stands under the wrong test | The name is only a proposal, a doctor of the centre says yes | Built, tested. **People tap fast: look at it in the pilot** |
+| 857 | A translation says something else | Two different native speakers, only for the words of now | Built, tested. **Nobody has read one** |
+| 858 | "I did not understand" tells something about a person | No name, no centre, no free words. A locked mark stops a second tap | Built, tested. **A lawyer looks at the mark** |
+| 859 | A signed text gets old | Nothing reminds HQ | **Open: look again every three years** |
+| 860 | A patient takes the text for the word of the doctor | The words of the doctor stand on top, and the page says that these are the same for everybody | Built. **Ask five patients** |

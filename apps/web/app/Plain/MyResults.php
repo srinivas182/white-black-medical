@@ -14,6 +14,7 @@ use App\Imaging\PictureLetters;
 use App\Lab\LabWork;
 use App\Patients\Patient;
 use App\Refusal;
+use App\TestWords\TestWordDesk;
 
 /** Results in the account of a patient. Nothing of a child from 12 years on in the account of a parent. */
 final readonly class MyResults
@@ -107,6 +108,17 @@ final readonly class MyResults
         $this->inside($account, $link, function (Centre $centre, CareLink $link, Patient $patient) use ($work): void {
             $letter = $this->desk->letter($this->find($patient, $work)) ?? throw new Refusal('This result is looked at again now. Please call the centre.');
             $letter->update(['opened_at' => $letter->opened_at ?? now(), 'clear_at' => $letter->clear_at ?? now()]);
+        });
+    }
+
+    /** Only which text and why. The centre and we never learn who it was. */
+    public function stuck(Account $account, string $link, string $work, string $key, string $why, string $lang): void
+    {
+        $this->inside($account, $link, function (Centre $centre, CareLink $link, Patient $patient) use ($account, $work, $key, $why, $lang): void {
+            $words = $this->report->wordsOf($this->find($patient, $work)->test_id, $centre);
+            // Nobody counts for a text that does not stand on the page.
+            in_array($key, [$words['key'], ...array_values($words['partKeys'])], true) || abort(404);
+            app(TestWordDesk::class)->stuck($key, $why, $lang, $account->id);
         });
     }
 

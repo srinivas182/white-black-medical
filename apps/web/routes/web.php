@@ -107,6 +107,7 @@ use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
+use App\Http\Controllers\Hq\TestWordsController;
 use App\Http\Controllers\Hq\TrainingController;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
@@ -142,6 +143,7 @@ use App\Http\Controllers\Patient\WorkPapersController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PulseController;
+use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
@@ -216,6 +218,13 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     foreach (['open', 'ask', 'find', 'close'] as $step) {
         Route::post("/inspector/{$step}", [InspectorController::class, $step]);
     }
+    Route::get('/reader', [ReaderController::class, 'show'])->name('reader');
+    Route::get('/reader/{token}', [ReaderController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('reader.enter');
+    foreach (['yes', 'no', 'word', 'close'] as $step) {
+        // A doctor can read fifty short texts in one go.
+        Route::post("/reader/{$step}", [ReaderController::class, $step])->withoutMiddleware('throttle:pharmacy')->middleware('throttle:120,1');
+    }
+    Route::post('/reader/open', [ReaderController::class, 'open']);
     Route::get('/scheme', [SchemeController::class, 'show'])->name('scheme');
     Route::get('/scheme/papers/{proof}', [SchemeController::class, 'paper'])->whereUuid('proof');
     Route::get('/scheme/letter', [SchemeController::class, 'letter']);
@@ -379,6 +388,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/{link}/{work}/voice', [ResultsController::class, 'voice']);
             Route::post('/{link}/{work}/ask', [ResultsController::class, 'ask']);
             Route::post('/{link}/{work}/clear', [ResultsController::class, 'clear']);
+            Route::post('/{link}/{work}/stuck', [ResultsController::class, 'stuck']);
         });
         Route::whereUuid(['link', 'plan', 'pickup'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [TreatmentController::class, 'index'])->name('me.treatment');
@@ -764,6 +774,7 @@ Route::middleware('auth')->group(function (): void {
                     Route::get('/words', [LettersController::class, 'words'])->name('letters.words');
                     Route::post('/words/{test}', [LettersController::class, 'describe']);
                     Route::post('/words/{test}/check', [LettersController::class, 'check']);
+                    Route::post('/words/{test}/ready', [LettersController::class, 'ready']);
                     Route::post('/sentences', [LettersController::class, 'sentence']);
                     Route::delete('/sentences/{sentence}', [LettersController::class, 'sentenceGone']);
                     Route::get('/{work}/voice', [LettersController::class, 'voice']);
@@ -1395,6 +1406,11 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
+            Route::get('/test-words', [TestWordsController::class, 'index'])->name('test-words');
+            Route::post('/test-words/readers', [TestWordsController::class, 'invite'])->middleware('throttle:30,1');
+            Route::post('/test-words/readers/{reader}/stop', [TestWordsController::class, 'stop'])->whereUuid('reader');
+            Route::post('/test-words/{text}', [TestWordsController::class, 'write'])->where('text', '[a-z0-9-]{2,40}');
+            Route::post('/test-words/{text}/back', [TestWordsController::class, 'back'])->where('text', '[a-z0-9-]{2,40}');
             Route::get('/words/{lang?}', [WordsController::class, 'index'])->whereAlpha('lang')->name('words');
             Route::whereAlpha('lang')->prefix('/words/{lang}')->group(function (): void {
                 Route::get('/table', [WordsController::class, 'table']);
