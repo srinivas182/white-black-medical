@@ -6,8 +6,8 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: claims fr
 |---|---|---|
 | 1 | Results for everyone: all centres, watch questions, improve words | **Done on our side. No real centre has it, and no number on the page comes from a real patient** |
 | 2 | Teach centres: training for orders and results, help articles, champions | **Done on our side. Nobody has learned with it yet, and no trainer has read the lessons** |
-| 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | Next |
-| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | |
+| 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | **Done on our side. No centre sends real claims: there is no contract, no certificate and no open medical aid** |
+| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | Next |
 | 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | |
 
 **Finished when** 90% is paid at the first try. **From others:** a clinical lead and a nursing lead for the hospital. **Going live is a decision of the owner.** We build what a launch needs, with made-up data, and write down what waits.
@@ -137,3 +137,67 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 **Somebody who trains centres, one hour:** read the 13 steps and 13 answers beside the pages. **Three people of a centre** (doctor, nurse, laboratory), fifteen minutes each: do the lessons while we watch. **A lawyer:** the two questions above.
+
+# Part 3: Claims live
+
+**The goal of the sprint, 90% paid at the first try, is not proven.** Everything runs with made-up medical aids. We can only show that it is counted right.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who lets a centre begin? | **A super admin of HQ, one centre after the other.** Before that nothing new goes to a real switch, also when certificate and medical aid are there | By itself when all is green: then nobody has talked to the centre |
+| What has to be there? | A link, the real switch, its certificate, one open medical aid, the practice number, a code for a service, somebody who confirms codes. **Without these it is not possible** | Trust a list on paper |
+| What may be missing? | The list of codes, and the weeks side by side. Then HQ writes why. A new practice has no old system to compare with | Always all: a new practice could never begin |
+| How many? | Ten, as the plan says. Then somebody of HQ writes another number, with who decided it | No end |
+| What does "paid at the first try" mean? | The first thing that comes back after a claim went out the first time is: paid in full. A question, a part, a no, or silence is not. **Repaired and paid later does not make it good.** Our own mistake, taken back before an answer, counts for nothing | Only "accepted by the switch": that looks much better and helps nobody |
+| What is watched each night? | Refused at the door, no answer after all tries, not paid at the first try, no word in the time that is allowed | Only the first |
+| What is too much? | **HQ writes it, with who decided it and when. We put none in.** Without it no centre can begin | A number from us |
+| When it is too much | The next centre waits, and the person on call gets a message. **Claims on their way go on, and open centres stay open** | Stop everything: then nobody is paid |
+| What does HQ see? | Of a centre that said yes: how many were sent, paid, wait. Money only as a sum over all centres. Medical aids and weeks only from 5 centres on. **A name of a medical aid that HQ did not write itself is called "Other"** | All: a centre could type anything into that field |
+| Better checks | A claims person writes one from seven kinds. **It is tried on the claims of the last 180 days: how many came back, and how many were paid all the same.** A second person turns it on | A computer writes them: nobody would know why |
+| What does a check do? | It warns before the claim is finished. It never changes a claim, never stops it, never chooses a code | |
+| Nightly counts that fail | New on "On call": results or claims not counted for 30 hours. That closes the gap 904 of part 1 | |
+| Switch | `claims-better` for the page and the own checks. **The yes of HQ before the first real claim has no switch: it is a lock** | |
+
+## Part 3 in short
+**HQ, Claims links, "Claims live":** what to do now, four numbers, each centre with what is missing, let it begin, stop, look again; what is too much; answers by week; paid at the first try by medical aid; money that waits.
+**Centre, Claims, "Paid at the first try":** the number against the goal, what comes back most, own checks with what they would have done, by week, how they came back.
+**Centre, Claims, link:** "Before your first real claim".
+
+**Database, only added:** `claim_tries` and `own_checks` (each centre only its own), `claim_opens`, `claim_needs`, `claim_nights`, `claim_limits`. **API v1:** nothing.
+**Each night at 05:12:** `claims:measure`.
+
+**Limits:**
+- Claims from before this part have no first try, so the count begins now.
+- An own check knows the medical aid, the service, what is missing, days and amount. It does not know the illness, on purpose.
+- It cannot be shared with other centres. HQ does not see it.
+- In a practice with one person nobody can turn a check on.
+- "Look again" and the page of a centre count the weeks side by side anew. With 300 claims that takes a moment.
+- The care app does not have it.
+
+## The law and the rules, for part 3
+Read on 28 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| A medical aid has to pay, or say within 30 days what is wrong and why. Then there are 60 days to correct it ([HPCSA](https://www.hpcsa-blogs.co.za/?p=2770), [the regulation](https://www.gov.za/sites/default/files/gcis_document/201409/233790.pdf)) | "Nothing said in the time that is allowed" uses the 30 days. The 60 days stand in the program since sprint 14 |
+| POPIA: only what is needed | HQ sees how many, never who. The centre says yes to that before it begins, and the name of that person is written down |
+
+## Leaders, part 3
+From public pages, 28 December 2026. We have not used these products ourselves, and their numbers are their own.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Healthbridge](https://healthbridge.co.za/reducing-medical-claim-rejections/), South Africa | Checks the member at the booking, checks the claim, and tells practices to look for patterns in what comes back | **Far ahead: real claims to real medical aids** |
+| [GoodX](https://goodx.co.za/blog/medical-billing-software-south-africa-2026/), South Africa | An answer within seconds, and rules that are kept up to date | **Far ahead, for the same reason** |
+| [Waystar](https://www.waystar.com/our-platform/claim-management/claim-manager/), USA | Says that 98.5% go through the first check, with own rules that a computer helps to write | **Ahead: millions of rules** |
+| [athenahealth](https://www.athenahealth.com/resources/blog/9-proof-points-ai-in-healthcare), USA | Says that over 99.3% go out clean, with rules learned from all its practices | **Ahead: it learns from everybody** |
+
+**Read these numbers with care:** "clean" often means taken by the switch, not paid. athenahealth itself says that [others count it in different ways](https://www.athenahealth.com/knowledge-hub/healthcare-technology/reasons-why-athenaone-is-best-EHR-system). For another product it gives [about 87 to 94% paid at the first try](https://www.athenahealth.com/case-studies/revenue-cycle-management). Ours counts paid in full.
+
+**Their gap, as far as their pages show:** none says that a new check is tried on the own old claims, with how often it would have warned for nothing, and that a second person has to turn it on. That does not mean that they do not do it.
+
+**Our score, own judgement, minimum 9:** nothing real goes out by itself 9, honest count of the first try 9, checks tried on old claims 9, HQ sees no patient 9, look 9. **Below our minimum:** real claims **0**, rules of medical aids **0** (we have none and may not copy them), learning from all centres **2**, care app **0**.
+
+## What we need from others, for part 3
+**The owner:** which claims switch, with a contract and test keys. **The switch:** its trial and certificate. **Somebody who works with claims, one hour:** the four limits, and if the seven kinds of checks are the right ones. **A health lawyer:** may HQ see how many claims of a centre go well, with this yes?

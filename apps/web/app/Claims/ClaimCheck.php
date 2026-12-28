@@ -8,6 +8,7 @@ use App\Bills\BillLine;
 use App\Bills\Payment;
 use App\Bills\PayWay;
 use App\Centres\Centre;
+use App\ClaimStart\OwnChecks;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Tenancy\CentreContext;
@@ -18,7 +19,7 @@ use Illuminate\Support\Collection;
 /** Looks at claims before they leave. It never chooses a code, and it never says which code pays more. */
 final readonly class ClaimCheck
 {
-    public function __construct(private ClaimRules $rules, private CodeBook $codes, private ClaimNumbers $numbers) {}
+    public function __construct(private ClaimRules $rules, private CodeBook $codes, private ClaimNumbers $numbers, private OwnChecks $own) {}
 
     /**
      * @param  Collection<int, Claim>  $claims
@@ -36,6 +37,7 @@ final readonly class ClaimCheck
         $doubles = $this->doubles($claims);
         $centre = Centre::query()->find(app(CentreContext::class)->requireCentreId());
         $limits = $centre !== null && app(CodeHints::class)->on($centre);
+        $checks = $this->own->active($centre);
         $found = [];
 
         foreach ($claims as $c) {
@@ -51,6 +53,8 @@ final readonly class ClaimCheck
             $end = $c->back_until ?? $c->until;
             $days = (int) Carbon::parse($today)->diffInDays(Carbon::parse($end), false);
             $days < 0 ? $add('late') : ($days <= $this->rules->soonDays && $add('soon'));
+            $words = $this->own->warning($c, $checks, $today);
+            $words === '' || $add('own', $words);
             $found[$c->id] = $problems;
         }
 

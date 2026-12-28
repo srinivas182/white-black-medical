@@ -10,6 +10,7 @@ use App\Bills\Bill;
 use App\Bills\PayWay;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\ClaimStart\Tries;
 use App\Country\Country;
 use App\Diary\Visit;
 use App\Patients\Patient;
@@ -25,7 +26,7 @@ final readonly class ClaimDesk
 {
     public const string UPDATE = 'claims';
 
-    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimPacket $packet, private Updates $updates, private ActivityLog $log) {}
+    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimPacket $packet, private Updates $updates, private ActivityLog $log, private Tries $tries) {}
 
     public function on(Centre $centre): bool
     {
@@ -46,6 +47,7 @@ final readonly class ClaimDesk
         if ($claim !== null) {
             $sent = in_array($claim->state, ['given', 'going'], true);
             $claim->update(['state' => 'gone']);
+            $this->tries->ends($claim, 'stopped');
             $this->line($claim, $sent ? 'The bill was cancelled. The claim was sent already: tell the medical aid' : 'The bill was cancelled', $by->name);
         }
     }
@@ -139,6 +141,7 @@ final readonly class ClaimDesk
         DB::transaction(function () use ($id, $way, $on, $reference, $me): void {
             $claim = $this->locked($id, ['ready']);
             $claim->update(['state' => 'given', 'given' => ['way' => $way, 'on' => $on, 'reference' => $reference, 'by' => $me->name]]);
+            $this->tries->leaves($claim, 'hand', $on);
             $this->line($claim, $this->rules->words('giveWays')[$way].', '.Carbon::parse($on)->format('j M Y').($reference === '' ? '' : ". Reference {$reference}"), $me->name);
             $this->log->centre($me, 'claim.given', ['number' => (string) $claim->bill->number], patientId: $claim->patient_id);
         });
@@ -150,6 +153,7 @@ final readonly class ClaimDesk
         return DB::transaction(function () use ($id, $me): Claim {
             $claim = $this->locked($id, ['ready']);
             $claim->update(['state' => 'going']);
+            $this->tries->leaves($claim, 'link');
             $this->line($claim, 'Sent through the link', $me->name);
             $this->log->centre($me, 'claim.sent', ['number' => (string) $claim->bill->number], patientId: $claim->patient_id);
 
@@ -170,6 +174,7 @@ final readonly class ClaimDesk
         }
 
         $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null, 'given' => null, 'back_until' => $today->copy()->addDays($this->rules->fixDays)->toDateString()]);
+        $this->tries->ends($claim, 'refused', $said['reason']);
         $this->line($claim, "Refused: {$said['reason']}", 'The medical aid');
     }
 
@@ -177,6 +182,7 @@ final readonly class ClaimDesk
     public function withdrawn(Claim $claim): void
     {
         $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null]);
+        $this->tries->ends($claim, 'stopped');
         $this->line($claim, 'Stopped before it arrived: the patient does not want the code to go to the medical aid', 'The program');
     }
 
@@ -185,6 +191,7 @@ final readonly class ClaimDesk
     {
         $claim = $this->locked($id, ['going']);
         $claim->update(['state' => 'ready']);
+        $this->tries->ends($claim, 'silent');
         $this->line($claim, "Not waiting for the link any more: {$why}", $me->name);
     }
 
@@ -197,6 +204,7 @@ final readonly class ClaimDesk
             // The days began when the medical aid answered, not when somebody opens it here.
             $until = $theirs ? (ClaimAnswer::query()->find($claim->answer_id)->until ?? Country::of($centre->country)->today()->addDays($this->rules->fixDays)->toDateString()) : $claim->back_until;
             $claim->update(['state' => 'open', 'looked' => [], 'packet' => null, 'ready_by' => null, 'ready_at' => null, 'given' => null, 'closed' => null, 'back_until' => $until, 'answer_id' => null, 'answer_kind' => null]);
+            $this->tries->ends($claim, $theirs ? 'refused' : 'stopped', $theirs ? $why : '');
             $this->line($claim, ($theirs ? 'The medical aid sent it back: ' : 'Opened again: ').$why, $me->name);
         });
     }

@@ -6,10 +6,13 @@ namespace App\Watch;
 
 use App\Backup\Backup;
 use App\Centres\Centre;
+use App\ClaimStart\ClaimStartRules;
+use App\ClaimStart\ClaimWatch;
 use App\Country\Country;
 use App\Safety\NoticeReport;
 use App\Tenancy\CentreSeparation;
 use Closure;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -68,6 +71,22 @@ final readonly class Eyes
                 return [NoticeReport::backupIsFresh(), $last === null ? 'There is none' : 'Last one '.$last->created_at->copy()->setTimezone(Country::zone())->format('j M, H:i')];
             }),
             $this->ask('restore', fn (): array => ($ok = NoticeReport::restoreIsProven()) ? [$ok, 'Tried this month'] : [$ok, 'Not in the last 31 days']),
+            $this->ask('counts', function (): array {
+                $late = [];
+
+                foreach (['result_looks' => 'results', 'claim_nights' => 'claims'] as $table => $what) {
+                    $at = DB::table($table)->max('counted_at');
+                    // Never counted: this system is new.
+                    $at !== null && Carbon::parse((string) $at)->lt(now()->subHours(app(ClaimStartRules::class)->number('nightHours'))) && $late[] = $what;
+                }
+
+                return [$late === [], $late === [] ? 'Counted' : 'Not counted last night: '.implode(' and ', $late)];
+            }),
+            $this->ask('claims', function (): array {
+                $bad = array_column(array_filter(app(ClaimWatch::class)->looks(), fn (array $l): bool => $l['verdict'] === 'bad'), 'title');
+
+                return [$bad === [], $bad === [] ? 'Inside the limits' : implode('. ', $bad)];
+            }),
             $this->ask('room', function (): array {
                 $used = self::used();
                 $room = max(1, config()->integer('platform.cell_room'));

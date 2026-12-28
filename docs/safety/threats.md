@@ -955,7 +955,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 901 | A function goes away, and with it a result that somebody waits for | A bad number of results only pauses. **Errors of pages still take a new function back, as before** | Built, tested |
 | 902 | HQ writes a very high limit, and everything is good | Name, source and day stand beside it, and old ones stay. **Nobody checks if it is a wise one** | Open, a second person should look |
 | 903 | HQ finds out how one centre or one patient fares | Sums only, hidden under 5 centres or 10 cases. The answer good or too much stays, so with one centre HQ can guess a little | Built, tested |
-| 904 | The count at night fails, and old numbers look good | Older than two days stops the next step. **HQ gets no message about it** | Built, tested. A message would be better |
+| 904 | The count at night fails, and old numbers look good | Older than two days stops the next step. Since part 3 the person on call gets a message after 30 hours | Built, tested |
 | 905 | Wrong words stay, because new ones wait for a doctor | HQ has to say if the old ones are wrong. Then they are gone at once | Built, tested |
 | 906 | "Better" is only luck | From 100 people on each side, and only when chance is unlikely | Built, tested |
 | 907 | A value stands in the list on a phone that others see | Only after a tap, and the look is written down | Built, tested |
@@ -973,3 +973,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 915 | A lesson teaches something that has changed | The version of the step goes up by hand. **Nothing reminds us** | Open, a habit |
 | 916 | Somebody passes the lesson and still does it wrong | The page says that it is no medical training. The safety checks of the pages stay the same for everybody | Known |
 | 917 | News for champions holds something about a patient | Only people of HQ who open centres write it, and HQ has no patients. **Nothing checks the words** | Known |
+
+## Claims live (sprint 19, part 3)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 918 | A centre sends real claims before anybody has talked to it | Nothing new goes to a real switch without a yes of HQ, for each centre. Certificate and medical aid alone are not enough | Built, tested |
+| 919 | HQ opens a centre where something important is missing | It is looked at again in the same moment. Seven things cannot be left out, two only with a reason | Built, tested |
+| 920 | A stop by HQ leaves claims on the way without an answer | A stop is only for new ones. Questions what became of a claim, and answers, go on | Built, tested |
+| 921 | "Paid at the first try" looks better than it is | A part, a question, a no and silence are not paid. A claim repaired later stays not paid at the first try. Percent are rounded down | Built, tested |
+| 922 | An own check warns so often that nobody reads it | It shows how often it would have warned for nothing. One for every claim is not possible. At most 20. **A bad one can still be turned on** | Built, tested |
+| 923 | A check is used to choose a code that pays more | It knows no code and no illness, only how many codes. It changes nothing | Built, tested |
+| 924 | The name of a patient stands in an own check or in the reason of a medical aid | Both are locked, and only the centre reads them. **The page asks not to write a name, and nothing checks it** | Known |
+| 925 | A medical aid's name typed by a centre brings something private to HQ | Only names that HQ wrote itself. All others are "Other medical aids" | Built, tested |
+| 926 | HQ writes a very high limit, and everything is good | Name, source and day stand beside it. Nobody checks if it is a wise one, as in 902 | Open |
+| 927 | The count of last night broke and nobody sees it | On call gets a message after 30 hours, for results and for claims. **Not for the count of lessons** | Built, tested |

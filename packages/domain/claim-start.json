@@ -1,0 +1,31 @@
+{
+  "about": "Before the first real claim of a centre, the look at all claims each night, and the own checks of a centre. The numbers here only say how we count. What is too much is written down by HQ, with a name and a source. No reason and no rule of any medical aid stands here.",
+  "rules": { "days": 30, "weeks": 8, "staleHours": 48, "nightHours": 30, "leastCentres": 5, "leastCases": 10, "enough": 20, "first": 10, "aim": 90, "backDays": 180, "backMost": 2000, "fewWarnings": 5, "mostChecks": 20 },
+  "numbers": {
+    "refused": { "title": "Refused at the door", "about": "The switch or the medical aid did not take the claim at all" },
+    "silent": { "title": "No answer after all tries", "about": "Nobody knows if the claim has arrived, and a person has to call" },
+    "first": { "title": "Not paid in full at the first try", "about": "Refused, paid in part, not paid, or they want to know more" },
+    "late": { "title": "Sent, and nothing said in the time that is allowed", "about": "Longer than the days that a medical aid has for its answer" }
+  },
+  "needs": {
+    "no_link": { "title": "No link to a switch", "todo": "The owner connects it under Settings, and tests it.", "who": "centre", "hard": true },
+    "test_only": { "title": "Only the test switch is connected", "todo": "The owner types the keys of the real switch. It needs a contract first.", "who": "centre", "hard": true },
+    "no_certificate": { "title": "The switch has not certified our program", "todo": "HQ goes through the trial with the switch, and writes down its certificate.", "who": "hq", "hard": true },
+    "no_aid": { "title": "No medical aid is open at this switch", "todo": "HQ opens them one by one.", "who": "hq", "hard": true },
+    "no_number": { "title": "The practice number is missing", "todo": "Type it in the settings of claims.", "who": "centre", "hard": true },
+    "no_service": { "title": "No service has a code", "todo": "Type the codes of the services in the settings of claims.", "who": "centre", "hard": true },
+    "no_doctor": { "title": "Nobody can confirm a code", "todo": "Somebody who treats needs an own sign-in.", "who": "centre", "hard": true },
+    "no_list": { "title": "No list of codes for illnesses is loaded", "todo": "Load the list of the centre. Without it nobody checks if a code exists.", "who": "centre", "hard": false },
+    "no_side": { "title": "Not compared with the old system for long enough", "todo": "Type what the old system says under Side by side, until it is enough for one medical aid.", "who": "centre", "hard": false }
+  },
+  "checks": {
+    "always": { "title": "Look at every claim like this", "number": null },
+    "no_auth": { "title": "The number of the yes of the medical aid is missing", "number": null },
+    "no_referral": { "title": "Who sent the patient is missing", "number": null },
+    "no_dependant": { "title": "The number of the dependant is missing", "number": null },
+    "one_code": { "title": "Only one code stands on it", "number": null },
+    "days": { "title": "It goes out late after the visit", "number": "Days after the visit" },
+    "amount": { "title": "It is a large amount", "number": "More than this amount" }
+  },
+  "results": { "paid": "Paid in full", "less": "Paid in part", "none": "Not paid", "needs": "They want to know more", "refused": "Refused at the door", "silent": "No answer" }
+}
