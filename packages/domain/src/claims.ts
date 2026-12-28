@@ -14,7 +14,7 @@ export interface ClaimRow {
 export interface ToCheck { visitId: string; patientId: string; patient: string; scheme: string; at: string }
 export interface ClaimBoard {
     may: { work: boolean; confirm: boolean; check: boolean; setup: boolean }; rows: ClaimRow[]; toCheck: ToCheck[]; older: number;
-    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; /** The page with what helps. */ learns?: boolean; /** Papers for medical aids. Null: not here. */ proof?: { waiting: number } | null; missing: { key: ProblemKey; count: number }[];
+    numbers: { doctor: number; repair: number; ready: number; soon: number }; openCents: number; /** The page with what helps. */ learns?: boolean; /** Two systems side by side. */ side?: boolean; /** Papers for medical aids. Null: not here. */ proof?: { waiting: number } | null; missing: { key: ProblemKey; count: number }[];
     weeks: { labels: string[]; made: number[]; ready: number[] }; setup: { number: boolean; codes: number; services: number; list: boolean }; /** Null: no link here. */ link: { works: boolean; waiting: number; lost: number } | null;
     /** Null: answers are not read here. */ answers: { waiting: number; soon: number } | null;
 }
@@ -29,6 +29,7 @@ export interface ClaimFile extends ClaimRow {
     aid: MedicalAidPage['aid']; member: string; check: Check | null; share: { aid: number; patient: number } | null; looked: ProblemKey[]; ready: { by: string; at: string } | null;
     given: { way: string; on: string; reference: string; by: string } | null; backUntil: string | null; closed: string; history: { id: number; words: string; by: string; at: string }[];
     may: { work: boolean; confirm: boolean; codes: boolean; check: boolean }; /** Of the person who treated, for this person only. */ note: string | null; before: Code[]; often: Code[]; hasList: boolean; /** Compare the note with the list. */ hints: boolean; /** Write down what came back because of a code. */ learns: boolean; /** Papers and letters for this claim. */ proof?: boolean; link: { works: boolean; job: (LinkJob & { reason: string; cents: number | null }) | null } | null;
+    /** The bill was cancelled after the claim had gone out. Null: nothing to take back here. */ takeBack?: { state: 'none' | LinkJob['state']; reason: string } | null;
     /** Null: answers are not read here, or it is not sent. */ answer: AnswerSide | null;
 }
 
@@ -65,8 +66,8 @@ export function leftWords(days: number): string {
 export interface LinkJob { state: 'waiting' | 'done' | 'refused' | 'lost' | 'stopped'; tries: number; note: string; at: string; /** The next try. Null: it is out for the first time. */ next: string | null }
 export interface LinkPage {
     works: boolean; state: 'works' | 'down' | 'off'; workedAt: string | null; downSince: string | null; numbers: { asked: number; sent: number; waiting: number; lost: number; ms: number | null };
-    days: { labels: string[]; answered: number[]; silent: number[] }; open: (LinkJob & { kind: 'ask' | 'send'; patient: string; patientId: string; claimId: string | null })[];
-    log: { id: number; what: 'ask' | 'send' | 'status' | 'answer'; result: 'yes' | 'no' | 'new' | 'silent' | 'failed'; ms: number; at: string; patient: string }[];
+    days: { labels: string[]; answered: number[]; silent: number[] }; open: (LinkJob & { kind: 'ask' | 'send' | 'back'; patient: string; patientId: string; claimId: string | null })[];
+    log: { id: number; what: 'ask' | 'send' | 'status' | 'answer' | 'back'; result: 'yes' | 'no' | 'new' | 'silent' | 'failed'; ms: number; at: string; patient: string }[];
 }
 export interface HqLinks { rows: { id: string; name: string; state: 'works' | 'down' | 'off'; service: string; workedAt: string | null; downSince: string | null; waiting: number; lost: number }[]; numbers: { works: number; down: number; off: number; waiting: number }; active: number }
 export const linkSays: Record<LinkPage['state'], { area: Area; words: string }> = { works: { area: 'money', words: 'Works' }, down: { area: 'store', words: 'No answer' }, off: { area: 'control', words: 'Not connected' } };
@@ -75,6 +76,7 @@ export function callSays(c: Pick<LinkPage['log'][number], 'what' | 'result'>): s
     if (c.result === 'silent') return 'No answer';
     if (c.result === 'failed') return 'The service refused our keys';
     if (c.what === 'answer') return c.result === 'yes' ? 'Says what it pays' : 'Has not decided yet';
+    if (c.what === 'back') return c.result === 'yes' ? 'Claim taken back' : 'Not taken back';
     if (c.what === 'ask') return c.result === 'yes' ? 'Is a member' : 'Not a member, or they could not say';
     return c.result === 'yes' ? 'The medical aid has the claim' : c.result === 'no' ? 'Claim refused' : 'It had not arrived, so it goes out again';
 }

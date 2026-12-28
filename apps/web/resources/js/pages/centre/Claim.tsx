@@ -134,6 +134,18 @@ function CloseForm({ c, onDone }: { c: ClaimFile; onDone: () => void }) {
     );
 }
 
+/** The bill was cancelled, but the medical aid has the claim and could still pay. */
+function TakeBack({ c, t }: { c: ClaimFile; t: NonNullable<ClaimFile['takeBack']> }) {
+    const waits = t.state === 'waiting';
+    useEffect(() => { if (!waits) return; const i = setInterval(() => router.reload({ only: ['claim'] }), 4_000); return () => clearInterval(i); }, [waits]);
+    return (
+        <Card area={t.state === 'done' ? 'money' : 'support'} title={t.state === 'done' ? 'Taken back at the medical aid' : 'The medical aid still has this claim'}>
+            {t.state === 'done' ? <p>They do not pay it. The reference stands below under What happened.</p> : waits ? <p role="status">We ask them now. Most answers come within a minute.</p>
+                : <><p>The bill is cancelled, so nobody is to pay it.{t.state === 'refused' && <> <b>They say:</b> {t.reason}</>}{t.state === 'lost' && ' They did not answer.'}</p><Button className="mt-3 min-h-14 max-sm:w-full" onClick={() => router.post(`/centre/claims/${c.id}/take-back`, {}, { preserveScroll: true })}>{t.state === 'none' ? 'Take it back there' : 'Ask again'}</Button></>}
+        </Card>
+    );
+}
+
 export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: ClaimFile }) {
     const [more, setMore] = useState<'' | 'extra' | 'ask' | 'back' | 'theirs' | 'close'>('');
     const [code, setCode] = useState(false);
@@ -157,6 +169,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
                     {c.state === 'given' && c.given && <Card area="centres" title={linked ? 'The medical aid has it' : 'Sent by hand'}><p>{c.given.way}, {day(c.given.on)}{!linked && `, by ${c.given.by}`}.{c.given.reference && ` Reference ${c.given.reference}.`}</p>{linked && !c.answer?.now && c.link?.job && c.link.job.cents !== null && <p className="mt-2 rounded-2xl bg-k-tint p-3">They say they pay <b>{money(c.link.job.cents)}</b>{c.link.job.cents < c.cents && <>, the patient {money(c.cents - c.link.job.cents)}</>}. The money comes straight to your account.</p>}</Card>}
                     {c.answer && <AnswerCard key={`${c.answer.now?.id}${c.answer.now?.confirmed?.at}`} c={c} a={c.answer} />}
                     {c.proof && <Card area="control" title="Papers and letters" note="When they want to know more, or pay too little"><Button quiet icon={Files} className="max-sm:w-full" onClick={() => router.visit(`/centre/claims/${c.id}/proof`)}>Open</Button></Card>}
+                    {c.takeBack && <TakeBack c={c} t={c.takeBack} />}
                     {c.state === 'closed' && <Card title="No claim"><p>{c.closed}.</p></Card>}
                     {open && c.may.work && (c.needs.auth || c.needs.referral || c.auth || c.referral || more === 'extra') && <Extra key={`${c.auth}${c.authUntil}${c.referral}`} c={c} />}
                 </div>

@@ -355,6 +355,10 @@
     { "key": "result-inbox", "title": "One list for all results", "since": "2027.9", "care": true, "where": "/centre/results", "for": "tests",
       "words": "Everything that waits for a doctor in one list: what cannot wait, questions of patients, new results, reports about pictures, and who has not been told. Read one after the other. When a doctor is away, a colleague stands in. It needs results of your own laboratory.",
       "back": "Results stand under Tests and Follow-up, as before. Nobody stands in any more, except as written under People.",
-      "law": "The centre has written down who answers for a result while a doctor is away. A lawyer has read how it is done." }
+      "law": "The centre has written down who answers for a result while a doctor is away. A lawyer has read how it is done." },
+    { "key": "claims-trial", "title": "Claims side by side", "since": "2027.9", "care": true, "where": "/centre/claims/side", "for": "claims",
+      "words": "Before you leave your old system: type what it says about each claim, and see where the two differ and why. Below it stands if all money of claims fits, to the cent. A claim of a cancelled bill can be taken back at the medical aid. It needs the link and the answers.",
+      "back": "The page is gone. What was compared stays, for the next time. A cancelled claim is taken back by phone, as before.",
+      "law": "The switch has given a certificate, and HQ has written it down. HQ has opened each medical aid. Somebody who works with claims has compared 25 claims in a row for each of them." }
   ]
 }

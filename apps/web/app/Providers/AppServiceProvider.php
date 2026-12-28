@@ -15,6 +15,7 @@ use App\Checks\ChecksRules;
 use App\Claims\ClaimRules;
 use App\Claims\CodeBook;
 use App\Claims\CodeWords;
+use App\ClaimTrial\TrialRules;
 use App\Collecting\CollectRules;
 use App\Connections\Catalogue;
 use App\Country\CountryKit;
@@ -149,6 +150,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ClaimRules::class, fn (): ClaimRules => new ClaimRules(base_path('../../packages/domain/claims.json')));
         $this->app->scoped(CodeBook::class);
         $this->app->scoped(Films::class, fn (): Films => new Films(base_path('../../packages/domain/films.json'), app(Updates::class)));
+        $this->app->singleton(TrialRules::class, fn (): TrialRules => new TrialRules(base_path('../../packages/domain/claim-trial.json')));
         $this->app->singleton(InboxRules::class, fn (): InboxRules => new InboxRules(base_path('../../packages/domain/inbox.json')));
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));

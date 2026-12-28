@@ -28,7 +28,7 @@ final readonly class ClaimLink
 {
     public const string UPDATE = 'claims-link';
 
-    public function __construct(private Connections $connections, private Catalogue $catalogue, private ClaimRules $rules, private ClaimDesk $desk, private ClaimNumbers $numbers, private Updates $updates, private ClaimAnswers $answers) {}
+    public function __construct(private Connections $connections, private Catalogue $catalogue, private ClaimRules $rules, private ClaimDesk $desk, private ClaimNumbers $numbers, private Updates $updates, private ClaimAnswers $answers, private SwitchGate $gate) {}
 
     public function on(Centre $centre): bool
     {
@@ -38,7 +38,10 @@ final readonly class ClaimLink
     /** Can something go out now? Only through a service that has passed its test. */
     public function works(Centre $centre): bool
     {
-        return $this->on($centre) && $this->connections->proven('claims') !== null;
+        $link = $this->on($centre) ? $this->connections->proven('claims') : null;
+
+        // A real switch only with its certificate. HQ writes that down.
+        return $link !== null && $this->gate->isApproved($link->service);
     }
 
     /** Somebody has a visit soon, or stands at the desk. The visits after that are asked about in the morning. */
@@ -76,6 +79,7 @@ final readonly class ClaimLink
         $this->mustWork($centre);
         $patient->medical_aid === null && throw new Refusal('First write the medical aid into the file.');
         $patient->unchecked && throw new Refusal('First check who this is.');
+        $this->isOpen($patient->medical_aid['scheme']) || throw new Refusal("HQ has not opened {$patient->medical_aid['scheme']} for this link yet. Call them, as before.");
         $waiting = LinkJob::query()->where(['kind' => 'ask', 'patient_id' => $patient->id, 'state' => 'waiting'])->first();
 
         if ($waiting !== null) {
@@ -93,8 +97,39 @@ final readonly class ClaimLink
     public function send(string $id, Centre $centre, StaffMember $me, ?string $batch = null): void
     {
         $this->mustWork($centre);
+        $claim = Claim::query()->findOrFail($id);
+        $scheme = (string) ($claim->packet['aid']['scheme'] ?? '');
+        $this->isOpen($scheme) || throw new Refusal("HQ has not opened {$scheme} for this link yet. Send this claim by hand, as before.");
         $claim = $this->desk->leaves($id, $me);
         $this->line('send', ClaimCheck::patients(collect([$claim]))[$claim->patient_id], $claim, 'tap', $centre, $me, $batch);
+    }
+
+    /** Does the link of this centre reach this medical aid? */
+    public function isOpen(string $scheme): bool
+    {
+        $link = $this->connections->proven('claims');
+
+        return $link !== null && $this->gate->isOpen($link->service, $scheme);
+    }
+
+    /** The bill was cancelled after the claim had gone. Nobody is to pay it. */
+    public function takeBack(string $id, Centre $centre, StaffMember $me): void
+    {
+        $this->mustWork($centre);
+        $claim = Claim::query()->lockForUpdate()->findOrFail($id);
+        $claim->state === 'gone' || throw new Refusal('Only the claim of a cancelled bill can be taken back.');
+        $this->sent($claim) ?? throw new Refusal('This claim did not go through the link. Call the medical aid.');
+        $before = LinkJob::query()->where(['kind' => 'back', 'claim_id' => $id])->latest()->latest('id')->first();
+        $before === null || ! in_array($before->state, ['waiting', 'done'], true) || throw new Refusal($before->state === 'done' ? 'It is taken back already.' : 'We are asking already. Wait a few minutes.');
+        // Asked again: the try that nobody answered counts no more.
+        $before?->update($before->state === 'lost' ? ['state' => 'stopped'] : []);
+        $this->line('back', ClaimCheck::patients(collect([$claim]))[$claim->patient_id], $claim, 'tap', $centre, $me);
+    }
+
+    /** The newest time that it went out, also when nobody knows if it arrived. Its ID is what the medical aid knows. */
+    public function sent(Claim $claim): ?LinkJob
+    {
+        return LinkJob::query()->where(['kind' => 'send', 'claim_id' => $claim->id])->where(fn ($q) => $q->where('state', 'done')->orWhereExists(fn ($q) => $q->selectRaw('1')->from('link_calls')->whereColumn('job_id', 'link_jobs.id')->where('what', 'send')))->latest()->latest('id')->first();
     }
 
     /** No answer after all tries. With the same key, so asking again is safe. */
@@ -143,14 +178,14 @@ final readonly class ClaimLink
             return;
         }
 
-        if ($claim !== null && $claim->state !== 'going') {
+        if ($claim !== null && $claim->state !== ($job->kind === 'back' ? 'gone' : 'going')) {
             // The bill was cancelled.
             $job->update(['state' => 'stopped', 'done_at' => now()]);
 
             return;
         }
 
-        $link = $this->on($centre) ? $this->connections->proven('claims') : null;
+        $link = $this->works($centre) ? $this->connections->proven('claims') : null;
 
         if ($link === null) {
             $job->update(['tries' => $job->tries - 1, 'note' => 'The link is off.', 'next_at' => now()->addMinutes(15)]);
@@ -161,7 +196,11 @@ final readonly class ClaimLink
 
         try {
             $service = $this->catalogue->claims($link->service);
-            $claim === null ? $this->question($job, $service, $link, $centre) : $this->claim($job, $claim, $service, $link, $centre);
+            match (true) {
+                $claim === null => $this->question($job, $service, $link, $centre),
+                $job->kind === 'back' => $this->takeOut($job, $claim, $service, $link),
+                default => $this->claim($job, $claim, $service, $link, $centre),
+            };
             $this->tell($centre, $link, true);
         } catch (SendFailed $failed) {
             $this->later($job, $failed);
@@ -252,6 +291,14 @@ final readonly class ClaimLink
         $this->desk->answered($claim, $said, $centre);
     }
 
+    private function takeOut(LinkJob $job, Claim $claim, ClaimService $service, Connection $link): void
+    {
+        $sent = $this->sent($claim) ?? throw new Refusal('This claim did not go through the link.');
+        $said = $this->timed($job, 'back', fn (): array => $service->takeBack($link->keys, $sent->id), fn (?array $a): string => ($a['accepted'] ?? false) === true ? 'yes' : 'no');
+        $job->update(['state' => $said['accepted'] ? 'done' : 'refused', 'answer' => $said, 'done_at' => now(), 'note' => null]);
+        ClaimLine::create(['claim_id' => $claim->id, 'words' => $said['accepted'] ? "Taken back at the medical aid. Reference {$said['reference']}" : "Not taken back: {$said['reason']}", 'actor' => 'The medical aid']);
+    }
+
     /**
      * @template T of array<string, mixed>|null
      *
@@ -292,7 +339,7 @@ final readonly class ClaimLink
         $aid = $patient->medical_aid;
         $from = Country::of($centre->country)->today()->subDays($this->rules->checkDays)->toDateString();
 
-        return $aid !== null && ! $patient->unchecked && ! LinkJob::query()->where(['kind' => 'ask', 'patient_id' => $patient->id, 'state' => 'waiting'])->exists()
+        return $aid !== null && ! $patient->unchecked && $this->isOpen($aid['scheme']) && ! LinkJob::query()->where(['kind' => 'ask', 'patient_id' => $patient->id, 'state' => 'waiting'])->exists()
             && ! BenefitCheck::query()->where('patient_id', $patient->id)->where('day', '>=', $from)->get()->contains(fn (BenefitCheck $b): bool => $b->member === ClaimCheck::membership($aid));
     }
 
