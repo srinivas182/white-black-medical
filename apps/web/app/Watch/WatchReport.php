@@ -8,6 +8,7 @@ use App\Access\HqAbility;
 use App\Access\RoleBook;
 use App\Country\Country;
 use App\Identity\HqMember;
+use App\Safety\NoticeReport;
 use Illuminate\Database\Eloquent\Collection as Rows;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,10 @@ final readonly class WatchReport
     public function cells(): array
     {
         $own = $this->talk->own();
-        $line = fn (array $r): array => ['test' => $r['test'], 'version' => $r['version'], 'used' => $r['used'], 'room' => $r['room'], 'alarms' => $r['alarms'], 'samePhones' => $r['print'] === $own['print']];
+        $line = fn (array $r): array => ['test' => $r['test'], 'version' => $r['version'], 'used' => $r['used'], 'room' => $r['room'], 'alarms' => $r['alarms'], 'samePhones' => $r['print'] === $own['print'],
+            'country' => $r['country'] ?? null, 'place' => $r['place'] ?? null, 'weeks' => $r['weeks'] ?? null, 'setup' => $r['setup'] ?? null, 'backup' => isset($r['backup']) ? $this->time(Carbon::createFromTimestamp($r['backup'])) : null,
+            // Null: a cell with an older program does not say it.
+            'backupFresh' => array_key_exists('backup', $r) ? $r['backup'] !== null && $r['backup'] > now()->subHours(NoticeReport::BACKUP_HOURS)->getTimestamp() : null];
 
         return [
             ['name' => $me = config()->string('platform.cell'), 'title' => $me, 'own' => true, 'address' => null, 'state' => $own['ok'] ? 'works' : 'trouble', 'seen' => null, ...$line($own)],
@@ -56,7 +60,7 @@ final readonly class WatchReport
                 'state' => match (true) {
                     $c->report === null => 'waiting', ($c->silentFor() ?? 0) >= $this->rules->silentMinutes => 'silent', $c->report['ok'] => 'works', default => 'trouble'
                 },
-                ...($c->report === null ? ['test' => false, 'version' => null, 'used' => null, 'room' => null, 'alarms' => 0, 'samePhones' => true] : $line($c->report)),
+                ...($c->report === null ? ['test' => false, 'version' => null, 'used' => null, 'room' => null, 'alarms' => 0, 'samePhones' => true, 'country' => null, 'place' => null, 'weeks' => null, 'setup' => null, 'backup' => null, 'backupFresh' => null] : $line($c->report)),
             ])->all()),
         ];
     }

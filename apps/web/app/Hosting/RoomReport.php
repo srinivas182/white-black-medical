@@ -29,18 +29,54 @@ final readonly class RoomReport
         $size = CellSize::query()->orderByDesc('day')->first();
         $jobs = $this->jobs->rows();
         $limits = $this->limits($numbers, $size, $jobs);
-        $fits = array_filter(array_column($limits, 'fits'), is_int(...));
-        $room = $fits === [] ? config()->integer('platform.cell_room') : min($fits);
+        $room = $this->fits($limits);
         $used = Eyes::used();
         $perWeek = $this->perWeek();
 
         return [
             'cell' => config()->string('platform.cell'), 'used' => $used, 'fits' => $room, 'perWeek' => $perWeek, 'full' => $this->rules->full, 'splitWeeks' => $this->rules->splitWeeks,
-            'weeksLeft' => $used >= $room ? 0 : ($perWeek <= 0 ? null : (int) floor(($room - $used) / $perWeek)), 'limits' => $limits, 'jobs' => $jobs, 'sets' => $sets,
+            'weeksLeft' => self::weeksLeft($used, $room, $perWeek), 'limits' => $limits, 'jobs' => $jobs, 'sets' => $sets,
             'numbers' => array_values(array_map(fn (array $n): array => [...$n, 'value' => $numbers[$n['key']]->value ?? null, 'source' => (string) ($numbers[$n['key']]->source ?? ''), 'by' => (string) ($numbers[$n['key']]->by ?? ''), 'on' => isset($numbers[$n['key']]) ? $this->day((string) $numbers[$n['key']]->created_at) : null], $this->rules->numbers)),
             'size' => $size === null ? null : ['day' => $size->day, 'centres' => $size->centres, 'database' => $size->database_bytes, 'files' => $size->file_bytes, 'messages' => $size->messages, 'tables' => $size->tables],
             'days' => $this->days(), 'cost' => $size === null || $size->centres < 1 ? null : $this->cost($numbers, $size, $room),
         ];
+    }
+
+    /** @return array{used: int, fits: int, weeksLeft: ?int} The same as on the page. For the person on call and for the other cells */
+    public function soon(): array
+    {
+        $size = CellSize::query()->orderByDesc('day')->first();
+        $fits = $this->fits($this->limits($this->numbers(), $size, $this->jobs->rows()));
+
+        return ['used' => $used = Eyes::used(), 'fits' => $fits, 'weeksLeft' => self::weeksLeft($used, $fits, $this->perWeek())];
+    }
+
+    /** @return array{month: ?int, complete: bool, losing: list<string>} What this cell costs as counted, and packages that cost more than they bring */
+    public function counted(): array
+    {
+        $size = CellSize::query()->orderByDesc('day')->first();
+
+        if ($size === null || $size->centres < 1) {
+            return ['month' => null, 'complete' => false, 'losing' => []];
+        }
+
+        /** @var array{month: array{total: int}, missing: list<string>, packages: list<array{title: string, cost: ?int, income: ?int}>} $cost */
+        $cost = $this->cost($this->numbers(), $size, $size->centres);
+
+        return ['month' => $cost['month']['total'], 'complete' => $cost['missing'] === [], 'losing' => array_column(array_filter($cost['packages'], fn (array $p): bool => $p['cost'] !== null && $p['income'] !== null && $p['cost'] > $p['income']), 'title')];
+    }
+
+    /** @param  list<array{fits: ?int}>  $limits */
+    private function fits(array $limits): int
+    {
+        $fits = array_filter(array_column($limits, 'fits'), is_int(...));
+
+        return $fits === [] ? config()->integer('platform.cell_room') : min($fits);
+    }
+
+    private static function weeksLeft(int $used, int $fits, float $perWeek): ?int
+    {
+        return $used >= $fits ? 0 : ($perWeek <= 0 ? null : (int) floor(($fits - $used) / $perWeek));
     }
 
     /** A new number stands beside the old one, so that a year later somebody still knows what it was. */

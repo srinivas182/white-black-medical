@@ -161,7 +161,10 @@ final readonly class LabFileReader
     /** Now and then one of our own numbers has letters only. */
     private function isOurs(string $code): bool
     {
-        return LabSample::query()->where('code', mb_strtoupper($code))->exists();
+        $code = mb_strtoupper($code);
+
+        // The old number of a tube that got a new label is ours too.
+        return LabSample::query()->where(fn ($q) => $q->where('code', $code)->orWhereJsonContains('old_codes', $code))->exists();
     }
 
     /**

@@ -23,3 +23,5 @@ Plan only. Nothing is running yet: an AWS account in the name of the joint ventu
 | Place | AWS Cape Town | AWS Cape Town | AWS Cape Town, two zones |
 
 Steps of a release: see [updates.md](updates.md). Table changes come in two steps (add first, remove in a later release), so going back is always possible. `PLATFORM_VERSION` says which version runs.
+
+The file of a new cell is filled by `php artisan cell:setup`, see `docs/cells.md`.

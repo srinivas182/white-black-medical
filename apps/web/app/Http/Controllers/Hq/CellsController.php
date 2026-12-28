@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
 use App\Watch\CellTalk;
+use App\Watch\NextPlace;
 use App\Watch\WatchReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,11 +16,11 @@ use Inertia\Response;
 /** The other cells: do they live, how full are they, and which program do they have. */
 final class CellsController extends HqController
 {
-    public function index(Request $request, WatchReport $report): Response
+    public function index(Request $request, WatchReport $report, NextPlace $place): Response
     {
         $this->allow($request, HqAbility::HandleUpdates);
 
-        return Inertia::render('hq/Cells', [...$this->frame($request), 'cells' => $report->cells(), 'secret' => $request->session()->get('cell_secret')]);
+        return Inertia::render('hq/Cells', [...$this->frame($request), 'cells' => $report->cells(), 'place' => $place->find(), 'secret' => $request->session()->get('cell_secret')]);
     }
 
     public function store(Request $request, CellTalk $talk): RedirectResponse

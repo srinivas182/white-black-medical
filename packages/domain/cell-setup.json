@@ -1,0 +1,22 @@
+{
+  "about": "How a new cell comes to life. The program does its steps with one command, and can do them again without harm. The other steps belong to a person, because they need the hosting company, a safe, or a yes. No price and no name of a hosting company stands here.",
+  "nearly": 80,
+  "keepRuns": 10,
+  "fresh": ["migrations", "app_contact", "app_rules", "accounts", "hq_members", "hq_activities", "cells", "backups", "cell_setup_runs", "restore_tests"],
+  "steps": [
+    { "key": "servers", "who": "person", "title": "Servers, database machine, short memory and file store", "todo": "Order them at the hosting, in the country of the centres. The same sizes as the first cell." },
+    { "key": "address", "who": "person", "title": "An address with https", "todo": "For example a name with the number of the cell. Its certificate has to renew itself." },
+    { "key": "safe", "who": "person", "title": "The two keys from the safe", "todo": "PHONE_INDEX_KEY is the same in all cells. BACKUP_PUBLIC_KEY locks the backups. Type both into the file on the new server, never into a message." },
+    { "key": "machine", "who": "program", "title": "This server has what it needs", "todo": "Install what is missing, then start the command again." },
+    { "key": "keys", "who": "program", "title": "Own keys and passwords", "todo": "They are made on this server and stay in one file. Nobody sees them, also not here." },
+    { "key": "database", "who": "program", "title": "Database with its users", "todo": "Give the name and password of the administrator of the database for this one command. They are not kept." },
+    { "key": "tables", "who": "program", "title": "All tables", "todo": "Read the message, repair it, and start the command again. Nothing is lost." },
+    { "key": "first", "who": "program", "title": "The first person of HQ", "todo": "Start the command with --phone and --person." },
+    { "key": "others", "who": "program", "title": "Knows the other cells", "todo": "In the first cell open Cells, add this one, and take the secret. Then start the command with --other and the secret." },
+    { "key": "backup", "who": "program", "title": "A first backup", "todo": "Without a backup no centre may come in." },
+    { "key": "look", "who": "program", "title": "Apart, empty and new", "todo": "Do not use this cell. Call the technical team." },
+    { "key": "restore", "who": "person", "title": "The backup was put back once", "todo": "First two people copy APP_KEY of the new server into the safe: without it no backup can be read. Then put the backup back on the closed server, as docs/safety/backup.md says." },
+    { "key": "outside", "who": "person", "title": "Watched from outside", "todo": "A service opens /pulse each minute and rings a phone." },
+    { "key": "yes", "who": "person", "title": "Two people say yes", "todo": "Page Launch of the new cell. And no real people before there is one central list of people." }
+  ]
+}

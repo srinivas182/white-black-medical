@@ -40,3 +40,17 @@ export function roomHead(p: Pick<RoomPage, 'used' | 'fits' | 'weeksLeft' | 'spli
     if (p.weeksLeft <= p.splitWeeks) return { area: 'day', title: 'Prepare the next cell now', text: `${left}. At this speed it is full in about ${p.weeksLeft} ${p.weeksLeft === 1 ? 'week' : 'weeks'}.` };
     return { area: 'money', title: left, text: `At this speed it is full in about ${p.weeksLeft} weeks. The next cell can wait.` };
 }
+
+export interface CostRow { /** Empty: all cells together. */ cell: string; title: string; limit: number | null; source: string; by: string; on: string | null; charged: number; before: number; share: number | null; /** What we count for a full month. Null: another cell. */ counted: number | null; complete: boolean; state: 'none' | 'good' | 'near' | 'over' }
+export interface CostLine { id: number; cell: string; month: string; cents: number; source: string; by: string; on: string; gone: boolean; back: boolean }
+export interface CostPage { month: string; warn: number; maySet: boolean; rows: CostRow[]; months: { labels: string[]; values: number[] }; choices: { key: string; title: string }[]; lines: CostLine[] }
+export const costLook: Record<CostRow['state'], { area: Area; words: string }> = { none: { area: 'control', words: 'No limit' }, good: { area: 'money', words: 'Inside' }, near: { area: 'day', words: 'Nearly reached' }, over: { area: 'support', words: 'Over it' } };
+/** The worst first. */
+export function costHead(rows: CostRow[], warn: number): string {
+    const over = rows.filter((r) => r.state === 'over');
+    const near = rows.filter((r) => r.state === 'near');
+    if (over.length) return `${over[0]!.title}: more than a month may cost. Nothing is switched off because of that.`;
+    if (near.length) return `${near[0]!.title}: nearly at the limit. Look now, while there is time.`;
+    if (rows.every((r) => r.state === 'none')) return 'Say what a month may cost. Without a limit nobody gets a message.';
+    return `Inside the limits. The person on call gets a message at ${warn} percent.`;
+}

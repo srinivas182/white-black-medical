@@ -67,7 +67,7 @@ final class MakeDemoWatch extends Command
 
             array_map(fn (array $part) => DB::table('watch_minutes')->upsert($part, ['minute'], ['pages', 'errors', 'slow', 'sent', 'unsent']), array_chunk($rows, 500));
 
-            $words = ['workers' => 'Alive', 'queue' => '3 waiting', 'jobs' => 'None', 'messages' => '0 of 214 messages did not go out', 'lines' => '21% in use', 'disk' => '64% free', 'apart' => 'All closed', 'backup' => 'Last one '.now()->format('j M').', 01:31', 'restore' => 'Tried this month', 'counts' => 'Counted', 'claims' => 'Inside the limits', 'room' => '212 of 1 000 centres', 'errors' => '0 of 1 316 pages broke', 'slow' => '31 of 243 pages were slow'];
+            $words = ['workers' => 'Alive', 'queue' => '3 waiting', 'jobs' => 'None', 'messages' => '0 of 214 messages did not go out', 'lines' => '21% in use', 'disk' => '64% free', 'apart' => 'All closed', 'backup' => 'Last one '.now()->format('j M').', 01:31', 'restore' => 'Tried this month', 'counts' => 'Counted', 'claims' => 'Inside the limits', 'cost' => 'Inside what HQ allows', 'price' => 'No package costs more than it brings', 'room' => '212 of 1 000 centres', 'errors' => '0 of 1 316 pages broke', 'slow' => '31 of 243 pages were slow'];
             DB::table('watch_checks')->upsert(array_map(fn (string $k): array => ['kind' => $k, 'about' => '', 'ok' => $k !== 'slow', 'words' => $words[$k], 'in_row' => 9, 'looked_at' => now()], array_values(array_intersect(array_keys($rules->kinds), array_keys($words)))), ['kind', 'about'], ['ok', 'words', 'in_row', 'looked_at']);
 
             $make = fn (string $kind, int $ago, ?HqMember $by, ?int $after, ?int $over, ?string $lesson): Alarm => Alarm::create(['kind' => $kind, 'about' => $about, 'level' => $rules->kinds[$kind]['level'], 'words' => ['slow' => '31 of 243 pages were slow', 'errors' => '61 of 812 pages broke', 'messages' => '19 of 44 messages did not go out', 'workers' => 'Last sign of life 6 min ago', 'queue' => '641 waiting'][$kind], 'step' => 1, 'called_at' => now()->subMinutes($ago),
@@ -85,10 +85,11 @@ final class MakeDemoWatch extends Command
 
             $print = substr(hash_hmac('sha256', 'the same key?', config()->string('platform.phone_index_key')), 0, 12);
 
-            foreach ([['za-test', 'Test cell', true, 6, 1000, 0, '2027.2'], ['za-2', 'Cape Town 2', false, 834, 1000, 0, '2027.1']] as [$name, $title, $test, $used, $room, $alarms, $version]) {
-                Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
+            foreach ([['za-test', 'Test cell', true, 6, 1000, 0, '2027.2', 140, true], ['za-2', 'Cape Town 2', false, 834, 1000, 0, '2027.1', 9, true], ['za-3', 'Durban 1', false, 12, 1000, 0, '2027.2', 82, true]] as [$name, $title, $test, $used, $room, $alarms, $version, $weeks, $setup]) {
+                Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'country' => Country::here()->code, 'place' => 'Invented', 'backup' => now()->subHours(5)->getTimestamp(), 'weeks' => $weeks, 'setup' => $setup, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
             }
             $this->room();
+            $this->costs($first->name);
             $this->results();
         });
         array_map(fn (string $beat): bool => Cache::put($beat, now()->getTimestamp(), 3600), ['beat:timer', 'beat:workers']);
@@ -133,6 +134,36 @@ final class MakeDemoWatch extends Command
         foreach (Centre::query()->where('status', 'active')->whereNull('practice_of')->latest()->limit(40)->pluck('id')->values() as $i => $id) {
             DB::table('result_needs')->upsert([['for_centre_id' => $id, 'needs' => json_encode($some[$i % count($some)]), 'counted_at' => $now]], ['for_centre_id'], ['needs', 'counted_at']);
         }
+    }
+
+    /** Limits, bills and the steps to the third cell. All of it is invented. */
+    private function costs(string $name): void
+    {
+        $base = ['source' => 'Invented for this demo', 'by' => 'Demo', 'created_at' => now()];
+
+        if (DB::table('cost_limits')->doesntExist()) {
+            foreach (['' => 7_000_000, config()->string('platform.cell') => 2_600_000, 'za-2' => 1_800_000, 'za-3' => 1_600_000] as $cell => $cents) {
+                DB::table('cost_limits')->insert(['cell' => $cell, 'cents' => $cents, ...$base]);
+            }
+        }
+
+        if (DB::table('cost_charges')->doesntExist()) {
+            foreach (range(5, 0) as $ago) {
+                $month = Country::here()->today()->startOfMonth()->subMonthsNoOverflow($ago)->toDateString();
+
+                foreach ([[config()->string('platform.cell'), 1_790_000 - 60_000 * $ago], ['za-2', 1_490_000 - 60_000 * $ago], ['za-3', $ago > 1 ? 0 : 610_000 - 200_000 * $ago]] as [$cell, $cents]) {
+                    $cents > 0 && DB::table('cost_charges')->insert(['cell' => $cell, 'month' => $month, 'cents' => $cents, 'key' => (string) str()->uuid(), ...$base]);
+                }
+            }
+        }
+
+        if (DB::table('cell_marks')->where('cell', 'za-3')->doesntExist()) {
+            foreach (['servers' => 'Ordered and running, offer number 12', 'address' => 'The address answers with https', 'safe' => 'Both keys typed in by two people', 'restore' => 'Put back on the closed server, all good'] as $step => $words) {
+                DB::table('cell_marks')->insert(['cell' => 'za-3', 'step' => $step, 'done' => true, 'words' => $words, 'by' => $name, 'created_at' => now()]);
+            }
+        }
+
+        DB::table('cell_setup_runs')->where('try', true)->exists() || DB::table('cell_setup_runs')->insert(['cell' => 'try-demo', 'try' => true, 'ok' => true, 'version' => '2027.2', 'seconds' => 14, 'steps' => '[]', 'created_at' => now()->subDays(2)]);
     }
 
     /** The page Room and cost. Prices, sizes and times are invented, and say so. */

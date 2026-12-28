@@ -8,6 +8,7 @@ use App\Access\HqAbility;
 use App\Joining\Joining;
 use App\Joining\JoinReport;
 use App\Joining\JoinRequest;
+use App\Watch\NextPlace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ final class RequestsController extends HqController
     {
         $this->allow($request, HqAbility::HandleRequests);
 
-        return Inertia::render('hq/JoinRequest', [...$this->frame($request), 'request' => $report->full(JoinRequest::query()->findOrFail($join))]);
+        return Inertia::render('hq/JoinRequest', [...$this->frame($request), 'request' => $report->full(JoinRequest::query()->findOrFail($join)), 'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null]);
     }
 
     public function check(Request $request, string $join, Joining $joining): RedirectResponse
@@ -44,6 +45,7 @@ final class RequestsController extends HqController
     {
         $this->allow($request, HqAbility::OpenCentres);
         $name = trim($request->validate(['name' => ['required', 'string', 'max:120']], ['name.*' => 'Type the name of the centre.'])['name']);
+        app(NextPlace::class)->letHere($request);
         $centre = $joining->approve(JoinRequest::query()->findOrFail($join), $name, $this->me($request));
 
         return to_route('hq.request', $join)->with('message', $this->done("{$centre->name} is open", 'The owner has 7 days to sign in. The message is in the outbox.'));

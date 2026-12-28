@@ -1,8 +1,9 @@
-import { bytesWords, everyWords, limitArea, limitWords, roomHead, spaced, tightest, tookWords, type RoomCost, type RoomNumber, type RoomPage } from '@bwm/domain/hosting';
+import { bytesWords, everyWords, limitArea, limitWords, roomHead, spaced, tightest, tookWords, type CostPage, type RoomCost, type RoomNumber, type RoomPage } from '@bwm/domain/hosting';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Building2, CircleAlert, Coins, Database, Hourglass } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
+import { Costs } from '@/kit/Costs';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { List } from '@/kit/List';
 import { day, money } from '@/kit/money';
@@ -45,7 +46,7 @@ function Cost({ c }: { c: RoomCost }) {
 }
 
 /** How full is this cell, when does the next one have to stand, and what does one centre cost? */
-export default function Room({ page: p, ...frame }: HqFrame & { page: RoomPage }) {
+export default function Room({ page: p, costs, ...frame }: HqFrame & { page: RoomPage; costs: CostPage }) {
     const [change, setChange] = useState('');
     const head = roomHead(p);
     const first = tightest(p.limits);
@@ -65,6 +66,7 @@ export default function Room({ page: p, ...frame }: HqFrame & { page: RoomPage }
                         {l.share !== null && l.share >= p.full && <p className="mt-1 font-semibold">{l.todo}</p>}
                     </li>))}</ul>
             </Card>
+            <Costs p={costs} />
             {p.cost ? <Cost c={p.cost} /> : <Card title="What one centre costs" className="mt-4"><p>The program measures this cell each night. Tomorrow you see it here.</p></Card>}
             <Card title="Prices and sizes" note="From an offer, an invoice or a test. We put none in" className="mt-4">
                 <div className="grid gap-5">{groups.map(([g, title]) => <section key={g}><h3 className="mb-2 text-xl">{title}</h3><ul className="grid gap-2.5 lg:grid-cols-2">{p.numbers.filter((n) => n.group === g).map((n) => (
