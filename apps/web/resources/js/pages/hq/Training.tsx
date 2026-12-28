@@ -81,6 +81,7 @@ export default function TrainingBoard({ page: p, ...frame }: HqFrame & { page: T
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{next ? (next.late ? `How was ${next.centre}?` : `${next.centre}, ${day(next.day)} at ${next.time}`) : 'No training is planned'}</h2><p className="mt-1 text-lg">{next ? (next.late ? 'Write down what they can do alone, and what you have to show again.' : `${next.trainer} goes there. The sheet says what to show and what to let them try.`) : 'A person beside you in the first week helps more than any book.'}</p></div>
                 {!plan && <Button icon={CalendarPlus} className="min-h-14 max-sm:w-full" onClick={() => open()}>Plan a training</Button>}
             </section>
+            <div className="mt-4"><Button quiet icon={GraduationCap} onClick={() => router.visit('/hq/training/results')}>Lessons about results</Button></div>
             {plan && <Plan key={plan.id} p={p} first={plan.id} again={plan.again} onDone={() => setPlan(null)} />}
             <Tiles tiles={[
                 { area: 'centres', icon: Sprout, value: String(p.numbers.centres), label: 'New centres', note: 'Last 60 days' }, { area: 'day', icon: GraduationCap, value: String(p.numbers.week), label: 'Trainings', note: 'Until a week from now' },

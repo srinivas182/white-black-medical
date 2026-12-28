@@ -959,3 +959,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 905 | Wrong words stay, because new ones wait for a doctor | HQ has to say if the old ones are wrong. Then they are gone at once | Built, tested |
 | 906 | "Better" is only luck | From 100 people on each side, and only when chance is unlikely | Built, tested |
 | 907 | A value stands in the list on a phone that others see | Only after a tap, and the look is written down | Built, tested |
+
+## Short lessons, answers and champions (sprint 19, part 2)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 908 | The lessons become a control of people | Done or not. No wrong answers, no time, no number of tries, not even in the database. The day is there only for the person | Built, tested |
+| 909 | HQ sees who has not learned | HQ gets one word for each centre. **In a centre with one person that word is about this person** | Built, tested. Known |
+| 910 | Somebody is made champion without wanting it | Only the own yes counts, and nobody can give it for somebody else | Built, tested |
+| 911 | HQ keeps the name of somebody who stopped or left | It goes at once with "I stop", with a new champion, and when the access ends | Built, tested |
+| 912 | A search holds the name of a patient, and HQ reads it | Sent only with a tap, letters only, kept scrambled, readable only when 5 people in 3 centres miss the same. **A very common name could pass that** | Built, tested |
+| 913 | Somebody guesses the scrambled words with a list of names | They are scrambled with the key of the system. Who has the key and the database could still try. Gone after 90 days | Known |
+| 914 | An answer names a button that has a new name | A test fails | Built, tested |
+| 915 | A lesson teaches something that has changed | The version of the step goes up by hand. **Nothing reminds us** | Open, a habit |
+| 916 | Somebody passes the lesson and still does it wrong | The page says that it is no medical training. The safety checks of the pages stay the same for everybody | Known |
+| 917 | News for champions holds something about a patient | Only people of HQ who open centres write it, and HQ has no patients. **Nothing checks the words** | Known |

@@ -33,6 +33,7 @@ Schedule::command('repeats:remind')->dailyAt('10:40')->timezone(Country::zone())
 Schedule::command('plans:remind')->dailyAt('10:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('reports:watch')->dailyAt('06:40')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('finance:watch')->dailyAt('05:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('teach:count')->dailyAt('05:05')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('results:measure')->dailyAt('04:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('cell:measure')->dailyAt('04:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();

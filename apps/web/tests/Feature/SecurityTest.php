@@ -43,7 +43,7 @@ const OPEN = [
 ];
 
 /** Pages that everybody who works in a centre may open, also a porter. */
-const FOR_THE_TEAM = ['centre', 'centre/help', 'centre/help/films', 'centre/quality', 'centre/checks/policies', 'centre/safety', 'centre/safety/report', 'centre/practice', 'centre/mine', 'centre/prices', 'centre/work', 'centre/my-share'];
+const FOR_THE_TEAM = ['centre', 'centre/help', 'centre/help/films', 'centre/help/learn', 'centre/quality', 'centre/checks/policies', 'centre/safety', 'centre/safety/report', 'centre/practice', 'centre/mine', 'centre/prices', 'centre/work', 'centre/my-share'];
 
 /** Steps for everybody of the team. They only reach something of the person, or they are reports. */
 const TEAM_STEPS = '~^centre/(counsel/close|arrive|home|help|practice|mine|safety/(report|notices)|work/leaves|quality/(tasks|lessons)|statements|my-share)(/|$)~';
@@ -233,6 +233,7 @@ it('never opens anything of another centre, not with the right number either', f
     $this->artisan('demo:centre', ['phone' => '0821400009', 'name' => 'Theirs too', '--claims' => '', '--link' => true, '--answers' => true, '--trial' => true, '--money' => '', '--proof' => true, '--matching' => true, '--codes' => true, '--inspectors' => true, '--quality' => '0821400077', '--checks' => true, '--tests' => '', '--outside' => '', '--repeats' => '', '--late' => true, '--shelf' => true])->assertSuccessful();
     $this->artisan('demo:centre', ['phone' => '0821400008', 'name' => 'Theirs as well', '--sign' => '0821400088', '--lab-quality' => '', '--machines' => true, '--lab-trial' => ''])->assertSuccessful();
     $this->artisan('demo:centre', ['phone' => '0821400007', 'name' => 'Theirs again', '--letters' => '0821400066', '--exchange' => true, '--employers' => '', '--follow' => '0821400066', '--inbox' => true])->assertSuccessful();
+    $this->artisan('demo:teach', ['owner' => '0821400007', '--ask' => true])->assertSuccessful();
     $theirs = Centre::query()->orderBy('created_at')->get();
     $this->artisan('demo:shop', ['phone' => '0831400001', 'name' => 'Shop'])->assertSuccessful();
     ($this->allOn)();

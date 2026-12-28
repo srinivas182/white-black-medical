@@ -5,8 +5,8 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: claims fr
 | Part | What | State |
 |---|---|---|
 | 1 | Results for everyone: all centres, watch questions, improve words | **Done on our side. No real centre has it, and no number on the page comes from a real patient** |
-| 2 | Teach centres: training for orders and results, help articles, champions | Next |
-| 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | |
+| 2 | Teach centres: training for orders and results, help articles, champions | **Done on our side. Nobody has learned with it yet, and no trainer has read the lessons** |
+| 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | Next |
 | 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | |
 | 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | |
 
@@ -74,3 +74,66 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 1
 **A doctor and the quality lead, half an hour:** the five limits, for example how many urgent results may be told too late. **A health lawyer:** how long may a patient wait for an answer? **The owner:** which centres get results first, and when.
+
+# Part 2: Teach centres
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| One long course or small steps? | 13 steps of one or two minutes in four courses: order and read, take samples, laboratory, tell patients. Each person sees only what belongs to the own work and to pages that are open there | One course for all: a nurse then sits through the laboratory |
+| What does a step ask? | One question about the program, with three answers. Where we have a film, it can be watched there. **No medicine is taught and nobody gets a certificate** | A test with marks: people are then afraid of it |
+| A wrong answer | It says so, and is **not kept anywhere** | Count the tries: that is a mark in disguise |
+| What does the manager see? | Course done or not. Not when, not how often | Everything: then it becomes a control of people |
+| Something in the program changes | Only the step about it is new again, for everybody | Do the whole course again |
+| Answers | 13 short ones, three lines at the most, in the words of the buttons. **A test fails when a button in an answer does not exist** | Long pages: nobody reads them beside a patient |
+| Did it help? | Yes or no. We keep how many, with a scrambled mark so nobody counts twice. HQ sees a number from 10 people on | With a name |
+| Words that nobody finds | Only when somebody taps "Tell HQ". The words are kept scrambled. **They can be read only when 5 people in 3 centres miss the same.** Thrown away after 90 days | Write down every search: names of patients would be in it |
+| Champion | One person in each centre. A manager asks, **that person says yes or no**. Only a yes brings the name to HQ. She can stop or hand over at any time, and the one before stays until the next one says yes | The manager names somebody |
+| Pay, points, a race | None, on purpose | |
+| What does HQ see? | For each centre: everybody, some, or nobody has learned it. Never who, never how many. Courses in percent from 5 centres on | Numbers of people: in a small centre that is a name |
+| Who is called first? | Centres where something is missing (from part 1) **and** nobody has learned it. When all have learned it, the page says that training will not help there | A list by name of the centre |
+| Trainers of HQ | A new topic "Orders, samples and results" when they plan a training | |
+| Switch | `teach`. Off: the pages and the card on My day are gone, and what was done stays | |
+
+## Part 2 in short
+**Centre, Help, "Short lessons":** the next step, four numbers, the courses, answers with a search, the champion, and for managers the team. **My day:** how many minutes are left, or the question to be the champion.
+**HQ, Training, "Lessons about results":** what to do now, centres trained, with a champion, to call, answers that fail; where training and trouble meet; courses; did our answers help; looked for and not found; champions, and news for them.
+
+**Database, only added:** `lesson_steps` and `champions` (each centre sees only its own), `champion_names`, `champion_news`, `teach_counts`, `answer_votes`, `answer_gaps`, `answer_wishes`. **API v1:** nothing.
+**Each night at 05:05:** `teach:count`. It also throws old searches away.
+
+**Limits:**
+- Only on the website, which works on a phone. Not in the care app.
+- English only. Staff pages have no other language yet.
+- Steps are not counted in the practice centre, and the lessons do not check what somebody did there.
+- The version of a step is raised by us, by hand, when the program changes. Nothing forces us, except for the names of buttons in the answers.
+- A question with three answers shows that somebody has read it, not that somebody can do it. The topic of the trainer is for that.
+- What somebody has learned stays while the centre exists, also after the person has left.
+
+**Not proven:** nobody has learned with it. All numbers in the pictures are invented. Whether trained centres make fewer mistakes can only be seen with real ones.
+
+## The law and the rules, for part 2
+Read on 28 December 2026, public pages only. **A lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| POPIA wants a yes to be free, about one thing, and with knowledge of it. Nobody may be pushed ([a law firm explains](https://www.cliffedekkerhofmeyr.com/en/news/publications/2020/Employment/employment-alert-2-november-POPI-and-consent-dont-get-caught-in-your-own-net.html)) | The champion reads what HQ sees before the yes. A no has no reason and no consequence here. **To ask: is a yes at work free enough when a manager asks?** |
+| Records about staff need a purpose, and may not be kept longer than needed ([another one](https://bowmanslaw.com/insights/south-africa-ai-in-the-workplace-2-of-6-popia-considerations/)) | Done or not, and nothing more. **To ask: how long may it stay after somebody has left?** |
+
+## Leaders, part 2
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [GoodX](https://courses.goodx.co.za/), South Africa | Free online courses for each role, with exercises in a copy of the program, and certificates. Paid courses with points for health workers | **Far ahead: many more courses, and people use them.** Ours are smaller and stand inside the program |
+| [athenahealth](https://www.athenahealth.com/knowledge-hub/ehr/implementation), USA | A person leads the training, live classes, own learning, a catalogue, and training for somebody who becomes the expert of the practice | **Ahead: people who train, and many years** |
+| [Epic](https://klasresearch.com/archcollaborative/report/epic-ehr-initiatives-2023/506), USA | Courses for doctors who want to become very good at it. Those who took part find it worth it, and want more chances to use it | **Ahead: measured** |
+
+**What studies say:** in [one hospital](https://link.springer.com/article/10.1186/s12911-015-0154-6) helpers on two wards did not work equally well, and how managers chose them played a part. A [training of a large clinic](https://pmc.ncbi.nlm.nih.gov/articles/PMC9382368) made people more sure of themselves, still after six months. Both were hospitals in the USA, so nobody knows if it is the same in a small centre here.
+
+**Their gap, as far as their pages show:** none says that it shows where missing training and a missing setup come together, or that only the changed step comes back. That does not mean that they do not do it.
+
+**Our score, own judgement, minimum 9:** small steps for each role 9, only what changed is new 9, answers in the words of the buttons 9, champion with an own yes 9, HQ sees who to call and no names of learners 9, look 9. **Below our minimum:** used by a real person **0**, number of courses beside GoodX **3**, lessons in the care app **0**, other languages for staff **0**.
+
+## What we need from others, for part 2
+**Somebody who trains centres, one hour:** read the 13 steps and 13 answers beside the pages. **Three people of a centre** (doctor, nurse, laboratory), fifteen minutes each: do the lessons while we watch. **A lawyer:** the two questions above.

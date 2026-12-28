@@ -75,6 +75,7 @@ use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TalkController;
 use App\Http\Controllers\Centre\TalksController;
+use App\Http\Controllers\Centre\TeachController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
@@ -113,6 +114,7 @@ use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
 use App\Http\Controllers\Hq\SwitchTrialController;
+use App\Http\Controllers\Hq\TeachingController;
 use App\Http\Controllers\Hq\TestWordsController;
 use App\Http\Controllers\Hq\TrainingController;
 use App\Http\Controllers\Hq\TrendsController;
@@ -458,6 +460,13 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
             Route::post('/help', [CentreHelp::class, 'store'])->middleware('throttle:help');
             Route::get('/help/films', [CentreHelp::class, 'films'])->name('help.films');
+            Route::prefix('/help/learn')->group(function (): void {
+                Route::get('/', [TeachController::class, 'index'])->name('learn');
+
+                foreach (['step' => 'learn', 'vote' => 'vote', 'missed' => 'missed', 'champion' => 'ask', 'champion/answer' => 'answer', 'champion/stop' => 'stop'] as $path => $what) {
+                    Route::post("/{$path}", [TeachController::class, $what])->middleware('throttle:60,1');
+                }
+            });
             Route::post('/help/day', [FirstWeeksController::class, 'day'])->middleware('throttle:help');
             Route::post('/help/training/{training}', [FirstWeeksController::class, 'rate'])->whereUuid('training')->middleware('throttle:help');
             Route::get('/help/{help}', [CentreHelp::class, 'show'])->whereUuid('help')->name('help.show');
@@ -1458,6 +1467,8 @@ Route::middleware('auth')->group(function (): void {
                     Route::post('/{word}/back', [WordsController::class, 'back']);
                 });
             });
+            Route::get('/training/results', [TeachingController::class, 'index'])->name('teaching');
+            Route::post('/training/results', [TeachingController::class, 'news'])->middleware('throttle:30,1');
             Route::get('/training', [TrainingController::class, 'index'])->name('training');
             Route::post('/training', [TrainingController::class, 'store'])->middleware('throttle:30,1');
             Route::get('/training/{training}', [TrainingController::class, 'show'])->whereUuid('training')->name('training.show');
