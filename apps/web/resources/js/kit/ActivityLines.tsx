@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
+import { BedDouble, Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -93,6 +93,23 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'claim.check': { icon: ClipboardCheck, area: 'day', say: (d) => `wrote an own check for claims: ${d.what}` },
     'claim.check_on': { icon: ClipboardCheck, area: 'money', say: (d) => `turned on an own check for claims: ${d.what}` },
     'claim.check_off': { icon: ClipboardCheck, area: 'control', say: (d) => `turned off an own check for claims: ${d.what}` },
+    'ward.saved': { icon: BedDouble, area: 'setup', say: (d) => `wrote down a ward: ${d.what}` },
+    'ward.beds': { icon: BedDouble, area: 'setup', say: (d) => `added ${d.many} beds to ${d.what}` },
+    'ward.shift': { icon: CalendarDays, area: 'setup', say: (d) => `wrote down a shift: ${d.what}` },
+    'ward.shift_off': { icon: CalendarDays, area: 'control', say: (d) => `closed a shift: ${d.what}` },
+    'ward.need': { icon: CalendarDays, area: 'setup', say: (d) => `wrote down how many people work on ${d.what}: ${d.many}` },
+    'ward.duty': { icon: CalendarDays, area: 'support', say: (d) => `planned ${d.person} for ${d.what} on ${d.day}` },
+    'ward.duty_off': { icon: CalendarDays, area: 'control', say: (d) => `took ${d.person} out of the plan of ${d.what} on ${d.day}` },
+    'bed.state': { icon: BedDouble, area: 'store', say: (d) => `${d.what}: ${d.state}${d.why ? `. ${d.why}` : ''}` },
+    'bed.out': { icon: BedDouble, area: 'control', say: (d) => `took a bed off the board: ${d.what}` },
+    'stay.asked': { icon: BedDouble, area: 'day', say: (d) => `asked for a bed for ${d.person}, stay ${d.number}` },
+    'stay.no': { icon: BedDouble, area: 'control', say: (d) => `wrote that ${d.person} needs no bed. ${d.why}` },
+    'stay.in': { icon: BedDouble, area: 'centres', say: (d) => `gave ${d.person} a bed: ${d.bed}` },
+    'stay.moved': { icon: BedDouble, area: 'support', say: (d) => `moved ${d.person} to ${d.bed}. ${d.why}` },
+    'stay.ready': { icon: BedDouble, area: 'money', say: (d) => `said that ${d.person} may go` },
+    'stay.not_ready': { icon: BedDouble, area: 'control', say: (d) => `took back that ${d.person} may go` },
+    'stay.gone': { icon: BedDouble, area: 'control', say: (d) => `ended the stay of ${d.person}: ${d.way}` },
+    'stay.read': { icon: Eye, area: 'centres', say: (d) => `looked at the stay of ${d.person}` },
     'teach.asked': { icon: GraduationCap, area: 'support', say: (d) => `asked ${d.person} to be the champion who helps colleagues` },
     'teach.champion': { icon: GraduationCap, area: 'support', say: () => 'said yes to be the champion who helps colleagues' },
     'teach.ended': { icon: GraduationCap, area: 'day', say: () => 'ended the task of the champion' },

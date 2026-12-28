@@ -371,6 +371,10 @@
     { "key": "claims-better", "title": "Paid at the first try", "since": "2027.9", "care": false, "where": "/centre/claims/better", "for": "claims",
       "words": "How many claims are paid at the first try, and what comes back most. Write a check of your own, see what it would have done to old claims, and let a second person turn it on. It only warns. It never changes a claim, and it never chooses a code. It needs claims.",
       "back": "The page is closed, and no own check warns any more. They stay, for the next time.",
-      "law": "Somebody who works with claims has tried it on old claims. No rule of a medical aid is copied into it without the right to do so." }
+      "law": "Somebody who works with claims has tried it on old claims. No rule of a medical aid is copied into it without the right to do so." },
+    { "key": "wards", "title": "Wards, beds and stays", "since": "2027.10", "care": true, "where": "/centre/beds", "for": "beds", "package": "hospital",
+      "words": "For hospitals. Write down your wards and beds. A visit becomes a stay when a doctor asks for a bed and somebody gives one. One bed never holds two people. See what is free, what has to be cleaned, and who works on which ward. Names stay hidden until you tap.",
+      "back": "The page is gone. Everything stays written down, also who lies where. Print or write down the list of the beds before you go back.",
+      "law": "The clinical lead and the nursing lead have said which roles may ask for a bed, and who may say that somebody can go. The hospital has written its own shifts, and a labour lawyer has read them." }
   ]
 }

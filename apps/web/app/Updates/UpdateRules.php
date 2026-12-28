@@ -11,7 +11,7 @@ use App\Shop\Vendor;
 /**
  * The new functions that this program holds, and the numbers for the waves. In packages/domain/updates.json.
  *
- * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, country?: bool, law?: string, who?: string}
+ * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, country?: bool, law?: string, who?: string, package?: string}
  */
 final readonly class UpdateRules
 {
@@ -48,7 +48,9 @@ final readonly class UpdateRules
 
     public function isFor(string $key, Centre|Vendor $who): bool
     {
-        return isset($this->all[$key]) && $this->forVendors($key) === $who instanceof Vendor && $this->hasRules($key, Country::of($who->country));
+        return isset($this->all[$key]) && $this->forVendors($key) === $who instanceof Vendor && $this->hasRules($key, Country::of($who->country))
+            // Some functions belong to one package only, for example wards to hospitals.
+            && (! isset($this->all[$key]['package']) || ($who instanceof Centre && $who->package === $this->all[$key]['package']));
     }
 
     /** A function with rules of a country stays closed until somebody has written them for that country. */

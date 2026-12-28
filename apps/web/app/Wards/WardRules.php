@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Wards;
+
+/** Words of beds and stays, from packages/domain/wards.json. */
+final readonly class WardRules
+{
+    /** @var array<string, array{title: string, todo: string}> */
+    public array $states;
+
+    /** @var array<string, string> */
+    public array $ways;
+
+    public int $mostBeds;
+
+    /** So many days a visit can become a stay after it began */
+    public int $askDays;
+
+    public int $planDays;
+
+    public function __construct(string $file)
+    {
+        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int} $data */
+        $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays']];
+    }
+}

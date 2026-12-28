@@ -1,0 +1,72 @@
+import { dayWords, stayWays, type StayPage, type StayWay } from '@bwm/domain/wards';
+import { router, useForm } from '@inertiajs/react';
+import { ArrowLeft, ArrowLeftRight, BedDouble, Check, DoorOpen, Undo2, X } from 'lucide-react';
+import { useState } from 'react';
+import { CentreShell } from '@/kit/CentreShell';
+import { day } from '@/kit/money';
+import type { CentreFrame } from '@/kit/page';
+import { Chips, taken, WordsForm } from '@/kit/special';
+import { Button, Card, Field, Pill } from '@/kit/ui';
+
+function Give({ s, onDone }: { s: StayPage; onDone: () => void }) {
+    const form = useForm({ bed: '', why: '' });
+    const first = s.state === 'asked';
+    return (
+        <Card area="centres" title={first ? 'Give a bed' : 'Move to another bed'} note="Only beds that are clean and free">
+            {s.free.length === 0 ? <p>No bed is free now. Somebody has to clean one, or somebody goes home first.</p> : (
+                <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/stays/${s.id}/bed`, { onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+                    {s.free.map((w) => <Chips key={w.ward} label={w.ward} about={`${w.ward}, bed`} options={w.beds.map((b) => [b.id, b.name] as [string, string])} value={form.data.bed} onPick={(v) => { form.setData('bed', v); form.clearErrors('bed'); }} />)}
+                    {form.errors.bed && <p role="alert" className="font-semibold text-bad">{form.errors.bed}</p>}
+                    {!first && <Field label="Why does this person move?" unit="nothing about the illness" htmlFor="move-why" error={form.errors.why}><input id="move-why" maxLength={200} autoComplete="off" value={form.data.why} onChange={(e) => form.setData('why', e.target.value)} /></Field>}
+                    <div className="flex flex-wrap gap-2.5">{!first && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" icon={BedDouble} disabled={form.processing}>{first ? 'Give this bed' : 'Move'}</Button></div>
+                </form>)}
+        </Card>
+    );
+}
+
+function End({ s, onDone }: { s: StayPage; onDone: () => void }) {
+    const form = useForm<{ way: StayWay | ''; words: string }>({ way: s.ready ? 'home' : '', words: '' });
+    return (
+        <Card area="control" title="The stay ends">
+            {!s.ready && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>Nobody who treats this patient has said "may go".</b> Ask first. If the stay ends all the same, write why.</p>}
+            <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/stays/${s.id}/end`, { onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+                <Chips label="How does it end?" options={Object.entries(stayWays) as [StayWay, string][]} value={form.data.way} onPick={(v) => { form.setData('way', v); form.clearErrors('way'); }} error={form.errors.way} />
+                <Field label="Words" unit={s.ready ? 'if something has to be known' : 'why it ends now'} htmlFor="end-words" error={form.errors.words}><textarea id="end-words" rows={2} maxLength={500} value={form.data.words} onChange={(e) => form.setData('words', e.target.value)} /></Field>
+                <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>The stay ends now</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+/** One stay: where somebody lies, and every step with a name and a time. */
+export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPage }) {
+    const [does, setDoes] = useState<'' | 'move' | 'end' | 'no'>('');
+    const here = s.state === 'in';
+    const pill = { asked: ['day', 'Waits for a bed'], in: s.ready ? ['support', 'May go'] : ['centres', 'Is here'], gone: ['control', 'Has gone'], no: ['control', 'No stay'] }[s.state] as ['day', string];
+    const back = () => setDoes('');
+    return (
+        <CentreShell at="beds" title={`Stay ${s.number}`} frame={frame}>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds')}>Beds</Button>{s.files && <Button quiet onClick={() => router.visit(`/centre/patients/${s.patient.id}`)}>File of the patient</Button>}</div>
+            <section className="hero rounded-3xl p-5 lg:p-7">
+                <Pill area={pill[0]}>{pill[1]}</Pill>
+                <h2 className="mt-2 text-3xl break-words">{s.patient.name}</h2><p className="mt-1">Born {day(s.patient.birthDate)}, {s.patient.age} years old, file {s.patient.number}</p>
+                <p className="mt-2 font-head text-xl font-bold">{s.place ?? (s.state === 'asked' ? (s.wish ? `Asked for ${s.wish}` : 'Any ward') : 'No bed any more')}</p>
+                {s.since && <p>Since {day(s.since.slice(0, 10))}, {s.since.slice(11)}{s.days ? `, ${dayWords(s.days)}` : ''}</p>}
+                {here && !does && <div className="mt-4 flex flex-wrap gap-2.5">
+                    {s.can.ask && <Button quiet={s.ready} icon={s.ready ? Undo2 : Check} className="min-h-14 max-sm:w-full" onClick={() => router.post(`/centre/stays/${s.id}/ready`, { yes: !s.ready })}>{s.ready ? 'Not yet, take it back' : 'This patient may go'}</Button>}
+                    {s.can.give && <Button quiet icon={ArrowLeftRight} className="min-h-14 max-sm:w-full" onClick={() => setDoes('move')}>Another bed</Button>}
+                    {s.can.end && <Button quiet={!s.ready} icon={DoorOpen} className="min-h-14 max-sm:w-full" onClick={() => setDoes('end')}>The stay ends</Button>}
+                </div>}
+            </section>
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                <div className="grid gap-4">
+                    {(does === 'move' || (s.state === 'asked' && s.can.give)) && <Give s={s} onDone={back} />}
+                    {does === 'end' && <End s={s} onDone={back} />}
+                    {s.why !== null && <Card title="Why this person stays"><p className="break-words whitespace-pre-wrap">{s.why}</p></Card>}
+                    {s.state === 'asked' && s.can.ask && (does === 'no' ? <WordsForm path={`/centre/stays/${s.id}/withdraw`} label="Why is no bed needed?" button="No bed is needed" onDone={back} /> : <Button quiet icon={X} className="justify-self-start" onClick={() => setDoes('no')}>No bed is needed any more</Button>)}
+                </div>
+                <Card title="What happened" note="With name and time. Nobody can change it"><ol className="grid gap-3">{s.lines.map((l, i) => <li key={i} className="border-b border-line pb-3 last:border-0 last:pb-0"><b className="font-head text-lg break-words">{l.what}</b>{l.words && <span className="block break-words">{l.words}</span>}<span className="block text-mute">{day(l.at.slice(0, 10))}, {l.at.slice(11)}{l.by && `, ${l.by}`}</span></li>)}</ol></Card>
+            </div>
+        </CentreShell>
+    );
+}

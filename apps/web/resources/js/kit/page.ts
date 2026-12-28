@@ -33,6 +33,7 @@ export interface CentreFrame {
     /** Visits for samples, for whoever sees no test. Null: not here, or it stands under Tests. */ collect: number | null;
     /** All that waits about results. Null: not here, then it counts under Tests. */ inbox?: number | null;
     /** Samples that are refused, lost or late. Null: not here. */ lab: number | null;
+    /** Who waits for a bed, and beds to clean. Null: not here. */ beds?: number | null;
     /** What waits in Finance. Null: not here. */ finance: number | null;
     /** Statements that wait for this doctor. Null: nothing agreed here. */ myShare: number | null;
     /** Patients in the online waiting room. */ online: number;
