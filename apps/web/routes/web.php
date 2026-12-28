@@ -38,6 +38,7 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
+use App\Http\Controllers\Centre\MatchingController;
 use App\Http\Controllers\Centre\MoneyCheckController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PhoneCallsController;
+use App\Http\Controllers\Centre\PlansController;
 use App\Http\Controllers\Centre\PracticeDoorController;
 use App\Http\Controllers\Centre\PricesController;
 use App\Http\Controllers\Centre\ProgrammesController;
@@ -366,6 +368,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/{link}/{bill}/ask', [MoneyController::class, 'ask']);
             Route::post('/{link}/{bill}/pay', [MoneyController::class, 'pay']);
             Route::post('/{link}/{bill}/papers', [MoneyController::class, 'papers']);
+            Route::post('/{link}/plans/{payplan}', [MoneyController::class, 'plan'])->whereUuid('payplan');
         });
         Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment')->name('me.picture');
         Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
@@ -1122,6 +1125,26 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/patients/{patient}/urgency', [CareController::class, 'urgency'])->whereUuid('patient');
             Route::get('/cash', [DrawersController::class, 'index'])->name('cash');
             Route::post('/cash', [DrawersController::class, 'start']);
+            Route::whereUuid(['remit', 'one', 'bill', 'gone'])->prefix('/matching')->group(function (): void {
+                Route::get('/', [MatchingController::class, 'index'])->name('matching');
+                Route::post('/', [MatchingController::class, 'read'])->middleware('throttle:60,1');
+                Route::post('/days', [MatchingController::class, 'day']);
+                Route::post('/bills/{bill}/let-go', [MatchingController::class, 'letGo']);
+                Route::post('/let-go/{gone}', [MatchingController::class, 'sayLetGo']);
+                Route::get('/{remit}', [MatchingController::class, 'show'])->name('matching.one');
+                Route::post('/{remit}/bank', [MatchingController::class, 'tie']);
+                Route::post('/{remit}/bank/undo', [MatchingController::class, 'untie']);
+                Route::post('/{remit}/{one}', [MatchingController::class, 'settle']);
+                Route::post('/{remit}/{one}/aside', [MatchingController::class, 'aside']);
+                Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
+            });
+            Route::whereUuid(['patient', 'payplan'])->prefix('/plans')->group(function (): void {
+                Route::get('/', [PlansController::class, 'index'])->name('plans');
+                Route::get('/statement/{patient}', [PlansController::class, 'statement']);
+                Route::post('/statement/{patient}', [PlansController::class, 'send'])->middleware('throttle:60,1');
+                Route::post('/for/{patient}', [PlansController::class, 'store']);
+                Route::post('/{payplan}/end', [PlansController::class, 'end']);
+            });
             Route::whereUuid(['cost', 'order', 'repeat', 'line', 'person', 'extra', 'statement'])->prefix('/finance')->group(function (): void {
                 Route::get('/', [FinanceController::class, 'index'])->name('finance');
                 Route::get('/costs', [FinanceController::class, 'costs'])->name('finance.costs');

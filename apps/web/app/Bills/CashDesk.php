@@ -83,6 +83,16 @@ final readonly class CashDesk
         return $this->write($bill, $way, -$cents, null, $reason, $key, $this->drawers->forMoney($way, $by), $country, $by);
     }
 
+    /** A medical aid took money back out of a later payment. The bank shows it, so it is written down. Never more than it ever paid for this bill. */
+    public function aidTookBack(Bill $bill, int $cents, string $reason, Country $country, StaffMember $by): Payment
+    {
+        $this->drawers->oneAtATime();
+        $paid = (int) $bill->payments()->where('way', PayWay::MedicalAid)->sum('amount_cents');
+        $cents > 0 && $cents <= $paid || throw new Refusal('The medical aid takes back '.Money::text($cents, $country->sign).', but it paid only '.Money::text(max(0, $paid), $country->sign)." for bill {$bill->number}.");
+
+        return $this->write($bill, PayWay::MedicalAid, -$cents, null, $reason, (string) str()->uuid(), null, $country, $by);
+    }
+
     /** A typing mistake, or money given back. The first line stays. */
     public function undo(Payment $payment, string $reason, Country $country, StaffMember $by): Payment
     {

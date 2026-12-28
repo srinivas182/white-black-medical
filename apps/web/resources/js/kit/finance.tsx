@@ -15,7 +15,7 @@ const parts: [FinancePart, string, string][] = [['home', 'In one look', '/centre
 export function FinanceShell({ at, frame, children }: { at: FinancePart; frame: CentreFrame; children: ReactNode }) {
     return (
         <CentreShell at="finance" title="Finance" frame={frame}>
-            <nav aria-label="Parts of finance" className="mb-4 flex flex-wrap gap-2">{parts.filter(([k]) => (k !== 'doctors' || frame.can.shares) && (k !== 'check' || frame.new.includes('money_check'))).map(([k, title, path]) => <button key={k} type="button" aria-current={k === at ? 'page' : undefined} className={chip(k === at)} onClick={() => router.visit(path)}>{title}</button>)}</nav>
+            <nav aria-label="Parts of finance" className="mb-4 flex flex-wrap gap-2">{parts.filter(([k]) => (k !== 'doctors' || frame.can.shares) && (k !== 'check' || frame.new.includes('money_check'))).map(([k, title, path]) => <button key={k} type="button" aria-current={k === at ? 'page' : undefined} className={chip(k === at)} onClick={() => router.visit(path)}>{title}</button>)}{frame.new.includes('match-payments') && <button type="button" className={chip(false)} onClick={() => router.visit('/centre/matching')}>Medical aids</button>}</nav>
             {children}
         </CentreShell>
     );

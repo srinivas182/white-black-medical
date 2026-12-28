@@ -331,6 +331,10 @@
     { "key": "checks", "title": "Checks and policies", "since": "2027.9", "care": true, "where": "/centre/checks/policies", "for": "all",
       "words": "Photos on your walks, repairs with proof that somebody else looks at, policies that each person confirms, a list of risks, and one folder for an inspection. It needs Quality and infections.",
       "back": "Walks and tasks go on as before, without photos. Policies, risks and the folder are closed, and what stands there stays.",
-      "law": "A quality lead has read the words. Somebody has decided who may take photos in your rooms, and told the team." }
+      "law": "A quality lead has read the words. Somebody has decided who may take photos in your rooms, and told the team." },
+    { "key": "match-payments", "title": "Match payments", "since": "2027.9", "care": false, "where": "/centre/matching", "for": "bills",
+      "words": "Read the list that a medical aid sends with its payment. Each claim finds its bill, and the bank proves the money. Also: short payments, days that fit with the bank, one paper with all bills of a patient, and paying in parts. It needs Finance.",
+      "back": "Lists of medical aids and plans are closed, and nobody is reminded. Payments that were written down stay, and the bank works as before.",
+      "law": "An accountant has read how money that is let go is written down. A lawyer has read the payment plan and its messages. Somebody has tried it with real files of your bank and your medical aids." }
   ]
 }

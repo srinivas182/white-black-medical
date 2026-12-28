@@ -38,6 +38,17 @@ final class MoneyController extends Controller
             : back()->with('message', $this->done('Your question is at the desk', 'The answer comes here, under the bill.'));
     }
 
+    /** Yes or no to paying in parts. */
+    public function plan(Request $request, MyMoney $mine): RedirectResponse|JsonResponse
+    {
+        $request->validate(['yes' => ['required', 'boolean']]);
+        $yes = $request->boolean('yes');
+        $mine->agree($this->account($request), $this->named($request, 'link'), $this->named($request, 'payplan'), $yes);
+
+        return $request->is('api/*') ? $this->json(['mine' => $mine->page($this->account($request))])
+            : back()->with('message', $yes ? $this->done('You pay in parts', 'It costs nothing extra. We remind you before each day.') : $this->done('Your no is written down', 'Call the centre if you want another plan.'));
+    }
+
     /** Yes or no to papers about health for the medical aid. A no closes what was open. */
     public function papers(Request $request, MyMoney $mine): RedirectResponse|JsonResponse
     {

@@ -7,6 +7,9 @@ namespace App\Http\Controllers\Centre;
 use App\Finance\BankDesk;
 use App\Finance\FinanceRules;
 use App\Finance\OtherAccount;
+use App\Matching\RemitDesk;
+use App\Matching\Shapes;
+use App\Matching\UnknownColumns;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -23,25 +26,34 @@ final class BankController extends CentreController
     {
         $this->open($request);
 
-        return Inertia::render('centre/FinanceBank', [...$this->frame($request), 'bank' => $desk->page($request->string('only')->toString() === 'done' ? 'done' : 'open', $this->country($request))]);
+        return Inertia::render('centre/FinanceBank', [...$this->frame($request), 'bank' => $desk->page($request->string('only')->toString() === 'done' ? 'done' : 'open', $this->country($request)), 'columns' => $request->session()->get('columns')]);
     }
 
     /** The file is read and thrown away. Only day, amount and short words are kept. */
     public function read(Request $request, BankDesk $desk, FinanceRules $rules): RedirectResponse
     {
         $this->open($request);
-        $request->validate(['file' => ['required', 'file', 'max:'.intdiv($rules->bank['mostBytes'], 1000)], 'other' => ['nullable', 'boolean']], ['file.required' => 'Choose the file that you downloaded from your bank.', 'file.*' => 'This file is too big. Download fewer months.']);
+        $said = $request->validate(['file' => ['required', 'file', 'max:'.intdiv($rules->bank['mostBytes'], 1000)], 'other' => ['nullable', 'boolean'], 'mark' => ['nullable', 'string', 'size:64'], 'chosen' => ['array:day,amount,in,out,words,words2'], 'chosen.*' => ['nullable', 'integer', 'between:0,29']], ['file.required' => 'Choose the file that you downloaded from your bank.', 'file.*' => 'This file is too big. Download fewer months.']);
         $file = $request->file('file');
+        $with = app(RemitDesk::class)->on($this->centre($request));
+        $chosen = $with ? array_map(intval(...), array_filter($said['chosen'] ?? [], is_numeric(...))) : [];
+
+        if ($chosen !== [] && (! isset($chosen['day']) || (! isset($chosen['amount']) && ! isset($chosen['in'], $chosen['out'])))) {
+            return back()->withErrors(['columns' => 'Choose the day, and the amount: one column, or in and out.'])->with('columns', $request->session()->get('columns'));
+        }
 
         try {
-            $n = $desk->read($file instanceof UploadedFile ? (string) $file->get() : '', $request->boolean('other'), $this->country($request), $this->me($request));
+            $n = $desk->read($file instanceof UploadedFile ? (string) $file->get() : '', $request->boolean('other'), $this->country($request), $this->me($request), $with ? app(Shapes::class)->known('bank', $chosen, $said['mark'] ?? '', $this->me($request)) : null);
+        } catch (UnknownColumns $e) {
+            return back()->withErrors(['columns' => $e->getMessage()])->with('columns', ['mark' => $e->mark, 'names' => $e->names, 'examples' => $e->examples]);
         } catch (OtherAccount $e) {
             return back()->withErrors(['other' => $e->getMessage()]);
         }
 
+        $itself = $with && $n['added'] > 0 ? app(RemitDesk::class)->auto($this->centre($request), $this->me($request)) : 0;
         $known = $n['known'] === 0 ? '' : ($n['known'] === 1 ? ' One line was here already.' : " {$n['known']} lines were here already.");
 
-        return to_route('centre.finance.bank')->with('message', $n['added'] === 0 ? $this->done('Nothing new', 'Every line of this file was here already.') : $this->done($n['added'] === 1 ? 'One new line' : "{$n['added']} new lines", "Now see where they belong. We did not keep the file.{$known}"));
+        return to_route('centre.finance.bank')->with('message', $n['added'] === 0 ? $this->done('Nothing new', 'Every line of this file was here already.') : $this->done($n['added'] === 1 ? 'One new line' : "{$n['added']} new lines", ($itself === 0 ? 'Now see where they belong.' : 'What is sure is matched by itself. Look at the rest.')." We did not keep the file.{$known}"));
     }
 
     public function match(Request $request, BankDesk $desk): RedirectResponse

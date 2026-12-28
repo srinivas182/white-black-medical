@@ -1,6 +1,6 @@
 import { answerAreas, answerWords, canGo, lastArea, lastWords, leftWords, stepWords, type AnswerBoard, type LeftOver } from '@bwm/domain/claims';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, CalendarClock, Hourglass, MailOpen, RefreshCw, Send, Timer } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Hourglass, Landmark, MailOpen, RefreshCw, Send, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -46,7 +46,7 @@ export default function ClaimAnswers({ page: p, left, ...frame }: CentreFrame & 
     useEffect(() => { if (!moving) return; const t = setInterval(() => router.reload({ only: ['page'] }), 10_000); return () => clearInterval(t); }, [moving]);
     return (
         <CentreShell at="claims" title="Send and read answers" frame={frame}>
-            <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button>{frame.new.includes('match-payments') && <Button quiet icon={Landmark} onClick={() => router.visit('/centre/matching')}>Match payments</Button>}</div>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{n.work ? `${n.work} ${n.work === 1 ? 'answer needs' : 'answers need'} you` : 'Every answer is read'}</h2>
                     <p className="mt-1 text-lg">An answer is only words. Money is written down when you have seen it in your account, and no patient is asked before you decide.</p></div>

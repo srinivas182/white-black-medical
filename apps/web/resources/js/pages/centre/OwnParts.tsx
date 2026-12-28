@@ -1,6 +1,6 @@
 import type { OwnPage, OwnRow } from '@bwm/domain/patient-money';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Clock, HandCoins, MessageCircleQuestion, Scale, Send } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, Clock, HandCoins, MessageCircleQuestion, Scale, Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -26,7 +26,7 @@ export default function OwnParts({ page: p, maySend, ...frame }: CentreFrame & {
     const open = (r: OwnRow, label: string, quiet = false) => <Button className={small} quiet={quiet} aria-label={`${label}: bill ${r.number} of ${r.patient}`} onClick={() => router.visit(`/centre/bills/${r.id}`)}>{label}</Button>;
     return (
         <CentreShell at="bills" title="What patients pay" frame={frame}>
-            <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/bills')}>Bills</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/bills')}>Bills</Button>{frame.new.includes('match-payments') && <Button quiet icon={CalendarCheck} onClick={() => router.visit('/centre/plans')}>Overviews and payment plans</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{n.questions ? `${n.questions} ${n.questions === 1 ? 'patient has a question' : 'patients have a question'}` : n.rest ? `${n.rest} ${n.rest === 1 ? 'bill waits' : 'bills wait'} for a decision` : n.open ? `${money(n.open)} still to come` : 'Nothing is open'}</h2><p className="mt-1 text-lg">While a medical aid looks at a claim, nobody asks the patient for money.</p></section>
             <Tiles tiles={[{ area: 'store', icon: HandCoins, value: money(n.open), label: 'Own parts open', note: `${n.count} ${n.count === 1 ? 'bill' : 'bills'}` }, { area: 'day', icon: Scale, value: String(n.rest), label: 'To decide' }, { area: 'support', icon: MessageCircleQuestion, value: String(n.questions), label: 'Questions' }, { area: 'setup', icon: Clock, value: String(n.late), label: 'Late', note: `Over ${p.lateDays} days` }]} />
             {p.questions.length > 0 && <Card area="support" title="Questions" note="The oldest first" className="mt-4"><ul className="grid gap-2.5 lg:grid-cols-2">{p.questions.map((q) => <li key={q.id} className="rounded-2xl border-[1.5px] border-line p-3.5"><b className="font-head text-lg break-words">{q.patient}</b><p className="text-mute">Bill {q.number}, asked {when(q.at)}</p><p className="mt-1.5 break-words">{q.words}</p><div className="mt-2.5">{open(q, 'Answer')}</div></li>)}</ul></Card>}

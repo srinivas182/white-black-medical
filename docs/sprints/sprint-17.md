@@ -6,8 +6,8 @@ Started 27 December 2026. Five parts, each its own pull request. Demo: one day o
 |---|---|---|
 | 1 | Repeats and delivery: ask for the next prescription, ready, sent, handed over, a code at the counter and the door (roles 51, 63) | **Done on our side. No pharmacy, driver or patient has used it** |
 | 2 | Checks and policies: walks with photos, policies with sign-off, risk list, checklists with proof for inspections (role 19) | **Done on our side. No quality lead or inspector has used it** |
-| 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | Next |
-| 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | |
+| 3 | Match payments: files of the bank and of medical aids, short payments, statements and payment plans (roles 15, 16) | **Done on our side. No real file of a bank or a medical aid has been read** |
+| 4 | Country kit: language, money, tax and rules per country, own data place, a test country (role 2) | Next |
 | 5 | Real machines: three machines of the pilot laboratory, a person confirms, by hand when it fails (role 31) | |
 
 **Finished when** 95% of payments match without typing. **From others:** list and manuals of the machines from the laboratory.
@@ -149,3 +149,63 @@ From public pages, 27 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 **A quality lead or infection nurse, two hours:** one walk with a phone through a real centre, without patients. **Somebody who has been through an inspection of the OHSC, one hour:** is the folder what they ask for? **A lawyer:** how long photos and old policies stay, and the two questions above. **The owner:** nothing.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| When is money written down? | **Only when the bank shows it.** The list of a medical aid alone changes nothing | With the list: then the books say more than the account |
+| What is sure? | Our bill number and the medical aid fit, and day, amount or member too, and nothing speaks against it. Without our number: member, day and amount leave exactly one bill | A score in percent: nobody can check it |
+| What is never sure? | A number we do not know, two lines for one bill, money taken back, more than open, another medical aid. **A person says yes, with one tap** | Take the nearest: a guess with other people's money |
+| Unknown columns | A person says once which column is what. Kept for this kind of file | A template for each bank from us: we have no real files |
+| Paid short | Three ways: the patient pays, ask again, let it go. **Nobody asks the patient before a person decides** | By itself to the patient: wrong as long as the medical aid has to pay |
+| Let it go | A credit note over a part, with a reason and a second person. Works somebody alone: allowed, and it is shown | One person: too easy to hide money |
+| Undo | Writes the opposite. The history cannot be changed | Delete |
+| Payment plan | **No interest and no fee.** At most 12 parts, each R50 or more. It counts after a yes in the account or on paper | With interest: then the law on credit applies |
+| Reminder | One 3 days before, one kind message after a missed day (3 days grace). **No amount, no word about debt, and the text cannot be changed by a centre.** Then a person calls | Hand over to a debt collector: we do not build that |
+| Overview for a patient | Bill numbers and amounts, **not what was done** | All services: private things on a paper |
+| Day closed | Only when the bank shows all money of the day that is not cash. A later change opens it again | A tick by hand |
+| The percent | Claims in payments that are at the bank, and lines with money in, matched by themselves, last 90 days | Only the easy ones: looks better, says less |
+| Switch | `match-payments` | |
+
+## Part 3 in short
+**Match payments:** lists of medical aids, what needs one tap, paid short, money let go, days closed, charts. **One payment:** each claim with its bill, why it fits, what speaks against it, take back, what happened. **Bank:** own columns, and what is sure goes by itself. **Overviews and payment plans:** who still pays, one paper for each, plans that run, are missed or kept. **Patient, website and app:** yes or no to a plan, and what is next.
+
+**The aim of the sprint:** 120 claims in three payments, with typing mistakes among them, matched to **95% or more, and none to a wrong bill**. The files are made up by us. **That says how the rules work, not how good real files are.** The demo centre, with more trouble in it, shows less, and the page says so.
+
+**Database, only added:** `file_shapes`, `remits`, `remit_lines`, `remit_notes`, `bank_days`, `bill_let_gos`, `pay_plans`, `pay_plan_bills`, `pay_plan_days`, and the column `by_itself` on `bank_matches`. **API v1, added:** `plans` in `/me/money`, `POST /me/money/{link}/plans/{plan}`. **Messages, added:** statement_ready, plan_day, plan_missed. **Each day 10:50:** `plans:remind`. **Demo:** `demo:centre <phone> <name> --claims= --link --answers --money=<phone of a patient> --matching`
+
+**Limits:** only CSV lists of medical aids, no PDF, Excel or e-mail. One line of the bank for two payments of a medical aid is not split. Nothing is fetched from a bank or a medical aid. The patient sees no overview as a paper in the app, only the bills. A plan is not changed, it is ended and made again.
+
+**Not proven:** no real file, no claims clerk, no patient with a real plan.
+
+## The law and the rules, for part 3
+Read on 28 December 2026. **A lawyer and an accountant have to check our reading.**
+
+| Rule | Where | What we did |
+|---|---|---|
+| An unpaid account with interest counts as credit after 20 business days | [National Credit Act, section 5](https://www.acts.co.za/national-credit/5__limited_application_of_act_to_incidental_credit_agreements) | No interest and no fee anywhere |
+| A medical aid pays within 30 days, says within 30 days what is wrong, and gives 60 days to correct it | [Regulation 6](https://www.acts.co.za/medical/r1262_6__manner_of_payment_of_benefits), [HPCSA](https://www.hpcsa-blogs.co.za/?p=2770) | Days until paid for each medical aid, and "ask again" at each short payment |
+| The account to a patient shows what the patient pays | [HPCSA booklet 19](https://hpcsa.co.za/Content/upload/professional_practice/ethics/Booklet_19_Guidelines_on_matters_relating_to_ethical_billing_prcatices_June_2024.pdf) | The overview has only the part of the patient |
+| What a practice knows about a patient is private | [Medical Protection](https://www.medicalprotection.org/southafrica/casebook-and-resources/factsheets/factsheets/sa-confidentiality-general-principles) | Messages without an amount, nobody else is told |
+| Debts end after 3 years, and saying "I owe it" starts the time again | [Legal 500](https://www.legal500.com/intelligence/south-africa/finance-and-banking/prescription-revisited) | **To ask: does a yes to a plan do this, and must we tell the patient?** |
+
+**Also to ask:** may a centre let the part of the patient go often? Is a credit note right for money let go, or is it a bad debt, and what about VAT?
+
+## Leaders, part 3
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [GoodX](https://goodx.co.za/?p=472), South Africa | Payment lists straight from medical aids, matched, refusals shown | **Far ahead: really connected** |
+| [CGM MEDEDI](https://www.cgm.com/zaf_en/news/articles/monthly-blog-posts/simple-finance-management-makes-cents-to-your-healthcare-practice-1.html), South Africa | Reads payments of medical aids in minutes | **Ahead: real lists, many practices** |
+| [Waystar](https://nirmitee.io/blog/best-payment-posting-software-2026-comparison-healthcare/), USA | Posts about 95% by itself according to a comparison, finds payments that are too low | **Ahead: compares with contracts** |
+| [athenahealth](https://athenahealth.com/solutions/practice-management), USA | Posting by itself, payment plans | **Ahead: proven at scale** |
+| [PCC](https://learn.pcc.com/help/post-insurance-payments/), USA | Posting with a list of exceptions | About the same way of working |
+| [RemitClear](https://apps.xero.com/za/app/remitclear), for Xero | Reads PDF, Excel, CSV and e-mail | **Ahead: more kinds of files** |
+
+**Their gap, as far as their pages show:** they say how much is matched, not why one claim is on one bill. **Ours writes the reason in plain words at each claim,** waits for the bank, and follows the same rand to the patient, with a plan without interest.
+
+**Our score, own judgement, minimum 9:** never a guess 9, reason in plain words 9, undo with history 9, plan that is kind and clear 9, look 9. **Below our minimum:** straight from the medical aid **0**, PDF, Excel and e-mail **0**, compare with contracts **0**, used with real files **0**.
+
+## What we need from others, for part 3
+**Three real files,** with names covered: one of the bank and two of medical aids. **An accountant:** credit note or bad debt, VAT. **A lawyer:** the plan, the messages, and letting go often. **A claims clerk, one hour:** a day of payments with the program. **The owner:** nothing.

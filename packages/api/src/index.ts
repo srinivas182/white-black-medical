@@ -314,6 +314,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         newCardNumber: (person: string) => call<{ mine: MyCards }>('POST', `/me/emergency/${person}/number`, {}),
         deleteCard: (person: string) => call<{ mine: MyCards }>('DELETE', `/me/emergency/${person}`),
         myMoney: () => call<{ mine: MyBills }>('GET', '/me/money'),
+        /** Yes or no to paying in parts. Added in 2027.9. */
+        answerPayPlan: (link: string, plan: string, yes: boolean) => call<{ mine: MyBills }>('POST', `/me/money/${link}/plans/${plan}`, { yes }),
         myBill: (link: string, bill: string) => call<{ page: { bill: MyBill } }>('GET', `/me/money/${link}/${bill}`),
         askBill: (link: string, bill: string, words: string, key: string) => call<{ page: { bill: MyBill } }>('POST', `/me/money/${link}/${bill}/ask`, { words, key }),
         /** Yes or no to papers about health for the medical aid. */

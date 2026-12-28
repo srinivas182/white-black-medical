@@ -131,6 +131,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::post('/{link}/{bill}/ask', [MoneyController::class, 'ask']);
                 Route::post('/{link}/{bill}/pay', [MoneyController::class, 'pay']);
                 Route::post('/{link}/{bill}/papers', [MoneyController::class, 'papers']);
+                Route::post('/{link}/plans/{payplan}', [MoneyController::class, 'plan'])->whereUuid('payplan');
             });
             Route::get('/me/pictures/{link}/{image}', [ResultsController::class, 'picture'])->whereUuid(['link', 'image'])->middleware('throttle:treatment');
             Route::whereUuid(['link', 'work'])->prefix('/me/results')->middleware('throttle:treatment')->group(function (): void {
