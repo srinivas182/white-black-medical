@@ -30,7 +30,7 @@ final readonly class DemoSigning
         $row = Update::query()->firstOrNew(['key' => Signatures::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
-        $doctor = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Anika van Wyk', ['pathologist'], $owner);
+        $doctor = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Anika van Wyk', ['pathologist'], $owner);
         $doctor->update(['status' => 'active']);
         WorkPaper::create(['staff_member_id' => $doctor->id, 'kind' => 'hpcsa', 'number' => 'MP 0000001', 'ends_on' => now()->addMonths(9)->toDateString()]);
         $tech = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('lab-technologist', $m->roles, true));

@@ -10,6 +10,7 @@ use App\Bills\Payment;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -77,7 +78,7 @@ final class FillForLoad extends Command
 
     private function people(Centre $centre, StaffMember $owner, Service $service, PatientBook $book, int $many): void
     {
-        $now = Carbon::now('Africa/Johannesburg');
+        $now = Carbon::now(Country::zone());
         $fixed = ['centre_id' => $centre->id, 'created_at' => now(), 'updated_at' => now()];
         [$number, $receipt] = [0, 0];
 

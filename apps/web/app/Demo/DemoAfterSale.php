@@ -8,6 +8,7 @@ use App\Buying\Order;
 use App\Buying\Returns;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Machines\CentreMachine;
 use App\Machines\MachineBook;
@@ -37,7 +38,7 @@ final readonly class DemoAfterSale
     public function fill(Vendor $vendor, Branch $branch, CrewMember $me, VendorMember $by, Centre $centre): void
     {
         $this->on([ServiceDesk::UPDATE => $vendor->id, MachineBook::UPDATE => $centre->id, QuoteDesk::UPDATE => $centre->id]);
-        $day = fn (int $ahead): string => now('Africa/Johannesburg')->addDays($ahead)->toDateString();
+        $day = fn (int $ahead): string => now(Country::zone())->addDays($ahead)->toDateString();
         $owner = fn (): StaffMember => StaffMember::query()->get()->firstOrFail(fn (StaffMember $s): bool => $s->isOwner());
         $add = fn (string $name, string $serial, string $place, ?int $service, array $more = []): CentreMachine => $this->inside($centre, fn (): CentreMachine => $this->machines->add(['name' => $name, 'serial' => $serial, 'place' => $place, 'vendor_id' => $vendor->id, 'service_months' => 12, 'service_on' => $service === null ? null : $day($service), 'warranty_until' => $day(200), ...$more], $owner()));
         $ask = fn (CentreMachine $m, string $kind, string $words, bool $stop): ServiceJob => $this->inside($centre, fn (): ServiceJob => $this->service->ask($m, $kind, $words, self::DOOR, $stop, $centre, $owner()));

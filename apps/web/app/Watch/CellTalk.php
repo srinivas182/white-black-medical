@@ -6,6 +6,7 @@ namespace App\Watch;
 
 use App\Activity\ActivityLog;
 use App\Centres\Workplaces;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Refusal;
@@ -26,13 +27,13 @@ final readonly class CellTalk
 
     public function __construct(private Workplaces $workplaces, private ActivityLog $log) {}
 
-    /** @return array{version: string, test: bool, ok: bool, alarms: int, used: int, room: int, print: string} */
+    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, print: string} */
     public function own(): array
     {
         $open = Alarm::query()->whereNull('ended_at')->where('kind', '<>', 'test')->pluck('level');
 
         return [
-            'version' => config()->string('platform.version'), 'test' => config()->boolean('platform.cell_test'), 'ok' => ! $open->contains('now'), 'alarms' => $open->count(),
+            'version' => config()->string('platform.version'), 'test' => config()->boolean('platform.cell_test'), 'country' => Country::here()->code, 'place' => mb_substr(config()->string('platform.data_place'), 0, 120), 'ok' => ! $open->contains('now'), 'alarms' => $open->count(),
             'used' => Eyes::used(), 'room' => config()->integer('platform.cell_room'),
             // Two cells find the same person only with the same key for phone numbers. This shows it without showing the key.
             'print' => substr(hash_hmac('sha256', 'the same key?', config()->string('platform.phone_index_key')), 0, 12),
@@ -48,7 +49,7 @@ final readonly class CellTalk
         return count(array_filter($answers));
     }
 
-    /** @param  array{version: string, test: bool, ok: bool, alarms: int, used: int, room: int, print: string, at: int}  $said */
+    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, print: string, at: int}  $said */
     public function hear(Cell $cell, array $said): void
     {
         $at = Carbon::createFromTimestamp($said['at']);

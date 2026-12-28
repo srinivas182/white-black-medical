@@ -1,0 +1,48 @@
+{
+  "about": "What has to be true before a centre may open in a country, and who can say so. The list is ours and not a legal list: a lawyer of the country may add to it. No answer for a real country is invented here.",
+  "works": {
+    "lawyer": { "title": "Health lawyer", "one": "a health lawyer" },
+    "doctor": { "title": "Doctor", "one": "a doctor" },
+    "pharmacist": { "title": "Pharmacist", "one": "a pharmacist" },
+    "accountant": { "title": "Accountant", "one": "an accountant" },
+    "native": { "title": "Somebody who lives there", "one": "somebody who lives there" },
+    "claims": { "title": "Claims person", "one": "a claims person" },
+    "technical": { "title": "Technical team", "one": "the technical team" },
+    "owner": { "title": "Owners of the platform", "one": "an owner" }
+  },
+  "groups": [
+    { "key": "people", "title": "People and words", "area": "centres" },
+    { "key": "money", "title": "Money and tax", "area": "money" },
+    { "key": "care", "title": "Rules for care", "area": "support" },
+    { "key": "data", "title": "Where the data stands", "area": "control" },
+    { "key": "business", "title": "Our business there", "area": "store" }
+  ],
+  "items": [
+    { "key": "languages", "group": "people", "work": "native", "title": "Languages", "ask": "Which languages must patients be able to read, and who checks our texts?" },
+    { "key": "id", "group": "people", "work": "lawyer", "title": "Number of a person", "ask": "Which paper do people show, how does its number look, and may a centre keep it?" },
+    { "key": "phone", "group": "people", "work": "native", "title": "Phone numbers", "ask": "How does a cell phone number look, with and without the number of the country?" },
+    { "key": "emergency", "group": "people", "work": "doctor", "title": "Emergency numbers", "ask": "Whom do people call in an emergency? Has somebody called these numbers from a cell phone?" },
+    { "key": "days", "group": "people", "work": "native", "title": "Working days and holidays", "ask": "Which days are free each year, and what happens when one falls on a weekend?" },
+    { "key": "age", "group": "people", "work": "lawyer", "title": "From what age somebody decides", "ask": "From what age may a child say yes to treatment, and who may see the file until then?" },
+    { "key": "currency", "group": "money", "work": "accountant", "title": "Money", "ask": "Which money, how is an amount written, and does anybody still use cents?" },
+    { "key": "tax", "group": "money", "work": "accountant", "title": "Tax on services", "ask": "Which rate since when, and which health services are without tax?" },
+    { "key": "bill", "group": "money", "work": "accountant", "title": "What stands on a bill", "ask": "What must a bill and a credit note show, and how long are they kept?" },
+    { "key": "funds", "group": "money", "work": "claims", "title": "Who pays for patients", "ask": "Which medical aids or insurers are there, and how do they take claims?" },
+    { "key": "codes", "group": "money", "work": "claims", "title": "Codes for illness and services", "ask": "Which codes, who gives the licence, and what does it cost?" },
+    { "key": "council", "group": "care", "work": "doctor", "title": "Register of doctors and nurses", "ask": "Which council, how does a number look, and where can we look it up?" },
+    { "key": "scripts", "group": "care", "work": "pharmacist", "title": "Prescriptions", "ask": "What must a prescription show, what may be repeated, and does a signature on a screen count?" },
+    { "key": "online", "group": "care", "work": "lawyer", "title": "Visits online", "ask": "May a doctor see a patient online the first time, and across a border?" },
+    { "key": "notices", "group": "care", "work": "doctor", "title": "What the state must hear", "ask": "Which illnesses, births and incidents have to be told, to whom and how fast?" },
+    { "key": "keep", "group": "care", "work": "lawyer", "title": "How long files are kept", "ask": "How many years for adults, children and pictures, and what happens then?" },
+    { "key": "functions", "group": "care", "work": "lawyer", "title": "Functions with own rules", "ask": "Which functions hold rules of a country, and has somebody written them for this one?" },
+    { "key": "law", "group": "data", "work": "lawyer", "title": "Law on personal data", "ask": "Which law, does somebody have to be told before we begin, and what counts for health?" },
+    { "key": "place", "group": "data", "work": "lawyer", "title": "Where the data may stand", "ask": "Must health data stay in the country? May a backup, or our support, be somewhere else?" },
+    { "key": "server", "group": "data", "work": "technical", "title": "The own cell", "ask": "Which data centre, which address, and has a backup been put back there?" },
+    { "key": "breach", "group": "data", "work": "lawyer", "title": "When data gets out", "ask": "Who has to be told, and within how many hours?" },
+    { "key": "company", "group": "business", "work": "lawyer", "title": "Our company there", "ask": "In whose name do we sell, and which agreement do centres sign?" },
+    { "key": "prices", "group": "business", "work": "owner", "title": "Prices of packages", "ask": "What does each package cost there, in the money of the country?" },
+    { "key": "services", "group": "business", "work": "technical", "title": "Messages and payments", "ask": "Which services for SMS, WhatsApp and online payment work there, and are they tried?" },
+    { "key": "help", "group": "business", "work": "owner", "title": "Help by phone", "ask": "Who answers, in which language, and at what time of the day there?" },
+    { "key": "pilot", "group": "business", "work": "owner", "title": "First centre", "ask": "Which centre begins, and who stands beside it in the first weeks?" }
+  ]
+}

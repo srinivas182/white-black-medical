@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Demo\DemoAfterSale;
 use App\Demo\DemoDelivery;
 use App\Identity\Account;
@@ -54,13 +55,13 @@ final class MakeDemoShop extends Command
 
         DB::transaction(function () use ($vendors, $licences, $products, $money, $branches, $book, $team, $delivery, $after): void {
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
-            $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from('0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
+            $hq = HqMember::query()->first() ?? HqMember::create(['account_id' => Account::forPhone(Phone::from(Country::here()->test ? Phone::demo('9999') : '0800000000'))->id, 'name' => 'Lindiwe Maseko', 'role' => 'hq-super-admin']);
             $name = (string) $this->argument('name');
             $vendor = $vendors->register(Account::forPhone(Phone::from((string) $this->argument('phone'))), 'Zanele Mthembu', 'ZA', ['name' => $name, 'company' => "{$name} (Pty) Ltd", 'company_number' => sprintf('2019/%06d/07', random_int(0, 999_999)), 'vat_number' => '4123456789', 'town' => 'Durban', 'phone' => '+27315550100']);
             $by = $vendor->members()->firstOrFail();
             $vendors->update($vendor, ['name' => $vendor->name, 'company' => $vendor->company, 'company_number' => $vendor->company_number, 'vat_number' => $vendor->vat_number, 'town' => 'Durban', 'phone' => $vendor->phone, 'about' => 'We bring supplies to clinics in all nine provinces, and show your staff how to use each machine.', 'return_days' => 14], $by);
             $asking = (bool) $this->option('asking');
-            $today = now('Africa/Johannesburg');
+            $today = now(Country::zone());
 
             if (! $asking) {
                 $vendors->check($vendor, Vendor::CHECKS, $hq);
@@ -105,7 +106,7 @@ final class MakeDemoShop extends Command
     /** Soweto has little, Durban has most, Cape Town has a batch that ends soon. */
     private function fillBranches(Vendor $vendor, VendorMember $by, string $phone, Branches $branches, StockBook $stock, VendorTeam $team): void
     {
-        $day = fn (int $ahead): string => now('Africa/Johannesburg')->addDays($ahead)->toDateString();
+        $day = fn (int $ahead): string => now(Country::zone())->addDays($ahead)->toDateString();
         $goods = $vendor->products()->with('vendor')->get()->keyBy('name');
 
         foreach ([

@@ -48,7 +48,7 @@ final readonly class ImageBook
         // Only a registered person may ask for a picture. Who types a letter from outside writes down who that is.
         if (! $me->may(Ability::OrderImages) || $said['from'] !== '') {
             mb_strlen($said['from']) < 3 && throw ValidationException::withMessages(['from' => 'Write the name of the doctor who asks for it.']);
-            mb_strlen($said['fromNumber']) < 4 && throw ValidationException::withMessages(['fromNumber' => 'Write the practice or HPCSA number from the letter.']);
+            mb_strlen($said['fromNumber']) < 4 && throw ValidationException::withMessages(['fromNumber' => 'Write the practice number, or the number at the '.Country::here()->offices['council']['name'].', from the letter.']);
         }
 
         $before = $said['sure'] ? [] : $this->before($patient, $exam, Country::of($centre->country));
@@ -321,7 +321,7 @@ final readonly class ImageBook
 
     private function clock(Carbon $at): string
     {
-        return $at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 
     private function disk(): Filesystem

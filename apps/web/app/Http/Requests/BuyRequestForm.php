@@ -21,7 +21,7 @@ final class BuyRequestForm extends FormRequest
                 try {
                     Phone::from((string) $value, config()->string('platform.country'));
                 } catch (InvalidArgumentException) {
-                    $fail('Check the number. It has 10 digits, for example 082 123 4567.');
+                    $fail('Check the number. '.Phone::hint());
                 }
             }],
         ];

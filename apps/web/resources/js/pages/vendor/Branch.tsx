@@ -1,3 +1,4 @@
+import { plain } from '@bwm/domain/place';
 import { lastsWords, type ShelfState } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Boxes, CalendarClock, Check, ClipboardList, Hourglass, Pencil, Plus, Power, Timer, Truck } from 'lucide-react';
@@ -70,7 +71,7 @@ export default function Branch({ branch: b, may, numbers: n, goods, products, ot
             {open === 'add' && <Add branch={b.id} products={products} onBack={() => setOpen('')} />}
             {open === 'change' && <Card title="Change the branch" className="mt-4 max-w-4xl"><BranchForm branch={b} onBack={() => setOpen('')} /></Card>}
             <Tiles tiles={[
-                { area: 'day', icon: Hourglass, value: String(n.waiting), label: 'Need your yes', note: `${n.send} to send` }, { area: 'centres', icon: Boxes, value: n.pieces.toLocaleString('en-ZA'), label: 'Pieces here', note: `${goods.length} products` },
+                { area: 'day', icon: Hourglass, value: String(n.waiting), label: 'Need your yes', note: `${n.send} to send` }, { area: 'centres', icon: Boxes, value: plain(n.pieces), label: 'Pieces here', note: `${goods.length} products` },
                 { area: 'money', icon: Timer, value: all === 0 ? 'None' : `${Math.round((100 * n.took) / all)}%`, label: 'Answered in time', note: 'Last 90 days' }, { area: 'support', icon: CalendarClock, value: String(n.soon), label: 'Batches to look at', note: 'Ended, end soon, called back' },
             ]} />
             <Card title="On the shelf" note="What ends first goes out first" className="mt-4" action={open !== 'add' && n.waiting + n.send > 0 ? <Button quiet icon={Plus} className="!min-h-11" aria-label="Add goods" onClick={() => { setOpen('add'); window.scrollTo(0, 0); }}>Add</Button> : undefined}>

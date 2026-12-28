@@ -9,6 +9,7 @@ use App\Buying\Order;
 use App\Buying\OrderDesk;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Delivery\CrewReport;
 use App\Delivery\Delivery;
@@ -52,7 +53,7 @@ final readonly class DemoDelivery
             $ended = now()->subDays($ago);
             $delivery->items()->update(['given' => 1]);
             $delivery->update(['stage' => 'done', 'ended_at' => $ended, 'heard_at' => $ended, 'left_at' => $ended->copy()->subHour(), 'packed_at' => $ended->copy()->subHours(3), 'proof' => $i % 6 === 0 ? 'centre' : 'code', 'receiver' => 'Nomsa Dlamini', 'code' => null, 'trips' => $i % 5 === 1 ? 2 : 1, 'why' => $i % 5 === 1 ? ['nobody', 'nobody', 'address', 'refused'][intdiv($i, 5)] : null]);
-            $order->forceFill(['stage' => 'received', 'received_at' => $ended, 'sent_at' => $ended->copy()->subHour(), 'created_at' => $ended->copy()->subDays(2), 'pay_state' => 'paid', 'deliver_by' => $ended->copy()->setTimezone('Africa/Johannesburg')->toDateString()])->save();
+            $order->forceFill(['stage' => 'received', 'received_at' => $ended, 'sent_at' => $ended->copy()->subHour(), 'created_at' => $ended->copy()->subDays(2), 'pay_state' => 'paid', 'deliver_by' => $ended->copy()->setTimezone(Country::zone())->toDateString()])->save();
         }
 
         // Machines first: one planned for today, one without a day.
@@ -60,7 +61,7 @@ final readonly class DemoDelivery
         $this->pack($machine, $me);
         $this->give($this->drive($machine, $me), $me);
         $job = SetupJob::query()->where('order_id', $machine->id)->orderBy('number')->firstOrFail();
-        $this->setup->plan($job, $me, now('Africa/Johannesburg')->toDateString(), $by);
+        $this->setup->plan($job, $me, now(Country::zone())->toDateString(), $by);
 
         // On the road, one of them to be paid at the door.
         foreach ([[['Nitrile gloves, powder free' => 4, 'Digital thermometer, fast' => 2], 'later'], [['Stethoscope, two sides' => 1], 'delivery']] as [$goods, $way]) {
@@ -96,7 +97,7 @@ final readonly class DemoDelivery
         $order->refresh();
         // Fixed on this branch: the other ones would take some of it.
         $order->update(['branch_id' => $branch->id, 'branch_by' => null]);
-        $this->orders->accept($order, now('Africa/Johannesburg')->addDays(2)->toDateString(), null, $by);
+        $this->orders->accept($order, now(Country::zone())->addDays(2)->toDateString(), null, $by);
 
         return $order->refresh();
     }

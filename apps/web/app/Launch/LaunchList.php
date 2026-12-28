@@ -8,6 +8,7 @@ use App\Activity\ActivityLog;
 use App\Apps\AppRules;
 use App\Booking\BookingWatch;
 use App\Connections\HqConnection;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Protection\Drill;
 use App\Protection\ProtectionReport;
@@ -40,7 +41,7 @@ final readonly class LaunchList
 
             $tick = $ticks->get($c['key']);
 
-            return [...$c, 'note' => $tick === null ? $c['note'] : (string) $tick->note, 'done' => $tick !== null, 'by' => $tick === null ? null : $tick->done_by.', '.Carbon::parse($tick->done_at)->setTimezone('Africa/Johannesburg')->format('j M Y')];
+            return [...$c, 'note' => $tick === null ? $c['note'] : (string) $tick->note, 'done' => $tick !== null, 'by' => $tick === null ? null : $tick->done_by.', '.Carbon::parse($tick->done_at)->setTimezone(Country::zone())->format('j M Y')];
         }, $this->rules->checks);
     }
 

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Hq;
 use App\Access\HqAbility;
 use App\Care\Measures;
 use App\Care\WarningLevels;
+use App\Country\Country;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,8 +27,8 @@ final class LevelsController extends HqController
     {
         $this->allow($request, HqAbility::SetWarningLevels);
         $data = $request->validate(
-            ['doctor' => ['required', 'string', 'min:5', 'max:120'], 'registration' => ['required', 'string', 'regex:/^[A-Za-z]{2,4}\s?\d{5,8}$/'], 'note' => ['required', 'string', 'min:10', 'max:300'], 'read' => ['accepted']],
-            ['doctor.*' => 'Type the full name of the doctor.', 'registration.*' => 'Type the HPCSA number, for example MP0123456.', 'note.*' => 'Write where the signed approval is kept, and its date.', 'read.*' => 'The doctor must have seen each number and each limit.'],
+            ['doctor' => ['required', 'string', 'min:5', 'max:120'], 'registration' => ['required', 'string', 'regex:/'.Country::here()->offices['council']['pattern'].'/'], 'note' => ['required', 'string', 'min:10', 'max:300'], 'read' => ['accepted']],
+            ['doctor.*' => 'Type the full name of the doctor.', 'registration.*' => 'Type the number at the '.Country::here()->offices['council']['name'].', for example '.Country::here()->offices['council']['example'].'.', 'note.*' => 'Write where the signed approval is kept, and its date.', 'read.*' => 'The doctor must have seen each number and each limit.'],
         );
         $levels->approve(trim((string) $data['doctor']), strtoupper(str_replace(' ', '', (string) $data['registration'])), trim((string) $data['note']), $this->me($request));
 

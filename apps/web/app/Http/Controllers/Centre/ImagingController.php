@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Activity\ActivityLog;
+use App\Country\Country;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageExam;
 use App\Imaging\ImageMachine;
@@ -82,7 +83,7 @@ final class ImagingController extends CentreController
     {
         $this->open($request, Ability::PlanImages);
         $said = $request->validate(['machine' => ['required', 'uuid'], 'at' => ['required', 'date_format:Y-m-d H:i']], ['machine.*' => 'Choose a machine.', 'at.*' => 'Choose a time.']);
-        $book->plan($this->one($request), $said['machine'], Carbon::parse($said['at'], 'Africa/Johannesburg')->utc(), $this->me($request));
+        $book->plan($this->one($request), $said['machine'], Carbon::parse($said['at'], Country::zone())->utc(), $this->me($request));
 
         return back()->with('message', $this->done('It has a time', 'Tell the patient the time, and how to prepare.'));
     }
@@ -227,7 +228,7 @@ final class ImagingController extends CentreController
     public function accept(Request $request, ImageSetup $setup): RedirectResponse
     {
         $this->open($request, Ability::SetUpImages);
-        $said = $request->validate(['mark' => ['required', 'string', 'size:64'], 'registration' => ['required', 'string', 'regex:/^[A-Za-z]{2,4} ?\d{5,9}$/'], 'read' => ['accepted']], ['registration.*' => 'Type your HPCSA number, for example DR 0012345.', 'read.*' => 'Tick that you have read each one.']);
+        $said = $request->validate(['mark' => ['required', 'string', 'size:64'], 'registration' => ['required', 'string', 'regex:/'.Country::here()->offices['council']['pattern'].'/'], 'read' => ['accepted']], ['registration.*' => 'Type your number at the '.Country::here()->offices['council']['name'].', for example '.Country::here()->offices['council']['example'].'.', 'read.*' => 'Tick that you have read each one.']);
         $setup->accept($said['mark'], strtoupper($said['registration']), $this->me($request));
 
         return back()->with('message', $this->done('Thank you', 'From now on these questions are asked before each picture.'));

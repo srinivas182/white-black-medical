@@ -1,3 +1,4 @@
+import { plain, land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Bug, Building2, FileText, Pause, Play, Rocket, ThumbsUp, TriangleAlert, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -32,7 +33,7 @@ function Start({ u, centres, rules }: { u: UpdateLine; centres: Pick[]; rules: P
             <form noValidate className="grid gap-4" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
                 <Field label={`Find a ${u.who}`} htmlFor="find" error={e.centres}><input id="find" type="search" autoComplete="off" maxLength={80} value={find ?? ''} onChange={(ev) => setFind(ev.target.value)} /></Field>
                 <div className="grid gap-1 sm:grid-cols-2">{shown.map((c) => { const on = picked.some((p) => p.id === c.id); return <label key={c.id} className="flex min-h-11 min-w-0 items-center gap-3 font-normal"><input type="checkbox" checked={on} disabled={!on && picked.length >= rules.most} onChange={() => { setPicked(on ? picked.filter((p) => p.id !== c.id) : [...picked, c]); form.clearErrors(); }} className="!size-5 shrink-0" /><span className="min-w-0 break-words">{c.name}{c.asked && <b className="text-good">, wants to be first</b>}</span></label>; })}</div>
-                {u.care && !u.law && <label className="flex min-h-11 items-center gap-3 rounded-2xl bg-[#fff1cf] p-3.5 font-normal"><input type="checkbox" checked={form.data.law} onChange={(ev) => form.setData('law', ev.target.checked)} className="!size-6 shrink-0" /><span><b>This changes how care is given.</b> We have checked if SAHPRA has to be told, and a doctor has tried it.</span></label>}
+                {u.care && !u.law && <label className="flex min-h-11 items-center gap-3 rounded-2xl bg-[#fff1cf] p-3.5 font-normal"><input type="checkbox" checked={form.data.law} onChange={(ev) => form.setData('law', ev.target.checked)} className="!size-6 shrink-0" /><span><b>This changes how care is given.</b> We have checked if {land().offices.medicines} has to be told, and a doctor has tried it.</span></label>}
                 {u.law && <label className="flex min-h-11 items-center gap-3 rounded-2xl bg-[#fff1cf] p-3.5 font-normal"><input type="checkbox" checked={form.data.law} onChange={(ev) => form.setData('law', ev.target.checked)} className="!size-6 shrink-0" /><span className="min-w-0 break-words"><b>We have it on paper.</b> {u.law}</span></label>}
                 <div><Button type="submit" icon={Rocket} className="min-h-14 max-sm:w-full" disabled={form.processing || picked.length === 0}>{picked.length === 0 ? `Choose a ${u.who} first` : `Give it to ${picked.length} ${picked.length === 1 ? u.who : `${u.who}s`}`}</Button></div>
             </form>
@@ -71,7 +72,7 @@ export default function Update({ update: u, first, chart, errors, voices, events
             {open === 'go-on' && <Why key="go-on" path={`${path}/go-on`} title="Let it go on?" note="Only after you have looked. The numbers begin again." button="Yes, go on" icon={Play} onBack={() => setOpen('')} />}
             {['ready', 'back'].includes(u.state) && <Start u={u} centres={centres} rules={rules} />}
             {h && <Tiles tiles={[
-                { area: 'centres', icon: Building2, value: `${u.has} of ${u.of}`, label: u.who === 'vendor' ? 'Vendors have it' : 'Centres have it' }, { area: 'control', icon: FileText, value: h.with.pages.toLocaleString('en-ZA'), label: 'Pages opened with it', note: `At least ${h.enough} for each step` },
+                { area: 'centres', icon: Building2, value: `${u.has} of ${u.of}`, label: u.who === 'vendor' ? 'Vendors have it' : 'Centres have it' }, { area: 'control', icon: FileText, value: plain(h.with.pages), label: 'Pages opened with it', note: `At least ${h.enough} for each step` },
                 { area: 'store', icon: Bug, value: part(h.with.errors, h.with.pages), label: 'Pages with an error', note: `Without it ${part(h.without.errors, h.without.pages)}` }, { area: 'money', icon: ThumbsUp, value: `${h.good} yes, ${h.wrong} no`, label: 'Centres say it works' },
             ]} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\Phone;
 use App\Packages\Invoice;
@@ -42,7 +43,7 @@ final class MakeDemoVendorPackage extends Command
             DB::select("select pg_advisory_xact_lock(hashtext('demo:centre'))");
             $row = Update::query()->firstOrNew(['key' => VendorInvoices::UPDATE], ['state' => 'running', 'percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
             $row->fill(['first' => array_values(array_unique([...$row->first, $vendor->id]))])->save();
-            $today = now('Africa/Johannesburg');
+            $today = now(Country::zone());
             $month = $today->copy()->startOfMonth();
             $vendor->update(['decided_at' => $month->copy()->subMonths(4)]);
             DB::table('vendor_terms')->upsert(['vendor_id' => $vendor->id, 'billed_from' => $month->copy()->subMonths(2)->toDateString(), 'address' => "14 Example Road\nDurban\n4001", 'created_at' => now(), 'updated_at' => now()], ['vendor_id'], ['billed_from', 'address', 'updated_at']);

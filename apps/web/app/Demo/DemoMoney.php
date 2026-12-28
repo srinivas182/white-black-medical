@@ -24,6 +24,7 @@ use App\OwnPart\OwnPart;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
+use App\Prices\Money;
 use App\Prices\Payer;
 use App\Prices\PriceList;
 use App\Prices\Service;
@@ -44,7 +45,7 @@ final readonly class DemoMoney
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
         CentreConnection::query()->firstOrCreate(['kind' => 'online'], ['service' => 'test', 'keys' => ['word' => 'yes'], 'active' => true, 'test_ok' => true, 'tested_at' => now()]);
-        $phone = (string) Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone);
+        $phone = (string) ($phone === '' ? Phone::madeUp() : Phone::from($phone));
         $key = fn (): string => (string) str()->uuid();
         $aid = fn (Bill $b, int $cents) => $this->cash->receive($b, PayWay::MedicalAid, $cents, $key(), $country, $owner);
 
@@ -56,13 +57,13 @@ final readonly class DemoMoney
         $own = $this->sent($nomvula, 'Doctor visit', $centre, $country, $owner);
         $aid($own, $own->total_cents - 14_500);
         $this->money->set($own->id, 14_500, 'left', 'You can also pay in two parts. Just ask us.', true, $owner);
-        $this->money->ask($own, 'My medical aid said that I have R300 left. Why do I pay this?', 'Nomvula', $key());
+        $this->money->ask($own, 'My medical aid said that I have '.Money::text(30_000).' left. Why do I pay this?', 'Nomvula', $key());
         $this->sent($thabiso, 'Follow-up visit', $centre, $country, $owner);
         $aid($paid = $this->sent($thabiso, 'Blood sugar test', $centre, $country, $owner), $paid->open());
 
         // Others, for the desk.
         foreach ([['Lerato', 'Mokoena', '1994-01-20', 'female', 12_000, 'price', 2], ['Johan', 'Vermeulen', '1961-10-08', 'male', 21_000, 'rule', 11], ['Fatima', 'Jacobs', '1979-08-17', 'female', 18_000, 'left', 38], ['Sizwe', 'Mthembu', '1985-05-29', 'male', 9_000, 'price', 19], ['Carla', 'Pillay', '1998-12-01', 'female', 16_000, 'left', 30]] as $i => [$first, $last, $born, $sex, $cents, $why, $days]) {
-            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555060'.$i, 'medical_aid', ['scheme' => ['Demo Scheme Blue', 'Demo Scheme Red', 'Demo Scheme Gold', 'Demo Scheme White', 'Demo Scheme Red'][$i], 'plan' => '', 'member' => '6500020'.$i, 'dependant' => '00']), [], 40, $owner);
+            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, Phone::demo('060'.$i), 'medical_aid', ['scheme' => ['Demo Scheme Blue', 'Demo Scheme Red', 'Demo Scheme Gold', 'Demo Scheme White', 'Demo Scheme Red'][$i], 'plan' => '', 'member' => '6500020'.$i, 'dependant' => '00']), [], 40, $owner);
             $this->desk->member($p, "{$last} ".$first[0]);
             $this->desk->agree($p, true, 'paper', $centre, $owner);
             $bill = $this->sent($p, 'Doctor visit', $centre, $country, $owner);
@@ -76,7 +77,7 @@ final readonly class DemoMoney
         }
 
         foreach ([['Musa', 'Ndlovu', '1976-02-11', 'male', 11_000], ['Anele', 'Sibiya', '1992-09-03', 'female', 8_500]] as $i => [$first, $last, $born, $sex, $rest]) {
-            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555065'.$i, 'medical_aid', ['scheme' => 'Demo Scheme Blue', 'plan' => '', 'member' => '6500030'.$i, 'dependant' => '00']), [], 40, $owner);
+            $p = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, Phone::demo('065'.$i), 'medical_aid', ['scheme' => 'Demo Scheme Blue', 'plan' => '', 'member' => '6500030'.$i, 'dependant' => '00']), [], 40, $owner);
             $this->desk->member($p, "{$last} ".$first[0]);
             $this->desk->agree($p, true, 'paper', $centre, $owner);
             $bill = $this->sent($p, 'Doctor visit', $centre, $country, $owner);

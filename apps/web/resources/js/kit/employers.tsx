@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { billSays, employerRules, listLooks, type BillRow, type GroupDay, type Worker } from '@bwm/domain/employers';
 import { router, useForm } from '@inertiajs/react';
 import { Building2, CalendarDays, FileBadge, ReceiptText, UsersRound } from 'lucide-react';
@@ -36,7 +37,7 @@ export function ListForm({ path, onDone }: { path: string; onDone: () => void })
     return (
         <form noValidate className="grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(path, { onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
             <p>One person in each line: <b>name; staff number; work; phone</b>. You can paste four columns from Excel. Staff number and phone can stay empty. <b>Write nothing about health.</b></p>
-            <Field label="People" htmlFor="l-list" error={form.errors.list}><textarea id="l-list" rows={6} placeholder="Sipho Dube; 1042; Driver; 082 123 4567" value={form.data.list} onChange={(e) => { form.setData('list', e.target.value); form.clearErrors(); }} /></Field>
+            <Field label="People" htmlFor="l-list" error={form.errors.list}><textarea id="l-list" rows={6} placeholder={`Sipho Dube; 1042; Driver; ${land().phone.example}`} value={form.data.list} onChange={(e) => { form.setData('list', e.target.value); form.clearErrors(); }} /></Field>
             {looks.people > 0 && <p><UsersRound aria-hidden className="mr-2 inline" size={20} />{looks.people} {looks.people === 1 ? 'person' : 'people'}.{looks.without.length > 0 && <b className="text-bad"> The work is missing in line {looks.without.slice(0, 8).join(', ')}.</b>}{looks.people > employerRules.listMost && <b className="text-bad"> At most {employerRules.listMost} at once.</b>}</p>}
             <div className="flex flex-wrap gap-2.5 max-sm:*:flex-auto"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing || looks.people === 0}>Add to the list</Button></div>
         </form>

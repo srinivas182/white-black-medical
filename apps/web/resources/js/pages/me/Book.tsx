@@ -1,3 +1,4 @@
+import { firstIdKind, land } from '@bwm/domain/place';
 import { said, t } from '@bwm/domain/words';
 import { newKey } from '@bwm/domain/bill';
 import { readIdNumber } from '@bwm/domain/id-number';
@@ -29,7 +30,7 @@ export default function Book({ centre, family, services, people, service, staff,
     const [picked, setPicked] = useState('');
     const [atOnce, setAtOnce] = useState<FreeNow | null>(null);
     const [slot, setSlot] = useState<{ time: string; staff: string } | null>(null);
-    const form = useForm({ key: newKey(), reason: '', sex: '', id_kind: 'za', id_number: '', payer: '', scheme: '', member: '', plan: '', dependant: '', messages: '' });
+    const form = useForm({ key: newKey(), reason: '', sex: '', id_kind: firstIdKind(), id_number: '', payer: '', scheme: '', member: '', plan: '', dependant: '', messages: '' });
     const { data, errors } = form;
     const person = family.find((f) => f.id === who);
     const first = !visit && !!person?.first;
@@ -86,8 +87,8 @@ export default function Book({ centre, family, services, people, service, staff,
                     {first && (service || atOnce) && (
                         <Card title={t`${name} is new here`} note={t`Only this once. The centre needs it for the file.`} className="lg:p-7">
                             <div className="grid gap-5">
-                                <Chips name={t`Kind of ID`} options={said(idKinds)} value={data.id_kind} onChange={(v) => change({ id_kind: v, id_number: '' })} />
-                                {data.id_kind !== 'none' && <Field label={data.id_kind === 'za' ? t`ID number` : t`Passport number`} htmlFor="id_number" error={errors.id_number}><input {...text('id_number')} inputMode={data.id_kind === 'za' ? 'numeric' : 'text'} className="!text-xl" onChange={(e) => { const found = data.id_kind === 'za' ? readIdNumber(e.target.value) : null; change({ id_number: e.target.value, ...(found && { sex: found.sex }) }); }} /></Field>}
+                                <Chips name={t`Kind of ID`} options={said(idKinds())} value={data.id_kind} onChange={(v) => change({ id_kind: v, id_number: '' })} />
+                                {data.id_kind !== 'none' && <Field label={data.id_kind !== 'passport' ? t`ID number` : t`Passport number`} htmlFor="id_number" error={errors.id_number}><input {...text('id_number')} inputMode={land().idNumber?.digits && data.id_kind !== 'passport' ? 'numeric' : 'text'} className="!text-xl" onChange={(e) => { const found = data.id_kind === 'za' ? readIdNumber(e.target.value) : null; change({ id_number: e.target.value, ...(found && { sex: found.sex }) }); }} /></Field>}
                                 <Chips name={t`Sex`} options={said(sexes)} value={data.sex} onChange={(v) => change({ sex: v })} error={errors.sex} />
                                 <Chips name={t`Who pays?`} options={{ cash: t`We pay ourselves`, medical_aid: t`Medical aid` }} value={data.payer} onChange={(v) => change({ payer: v })} error={errors.payer} />
                                 <Chips name={t`May the centre send reminders to your phone?`} options={{ yes: t`Yes, send`, no: t`No, do not` }} value={data.messages} onChange={(v) => change({ messages: v })} />

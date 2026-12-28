@@ -105,14 +105,14 @@ final readonly class LeaveDesk
         $leave->update(['proof' => true]);
     }
 
-    /** Working days between two days. Public holidays are not known here: a person corrects the number. */
+    /** Working days between two days. A public holiday is no working day. A person can correct the number. */
     public function days(StaffMember $of, string $first, string $last): int
     {
         $week = StaffWork::query()->where('staff_member_id', $of->id)->value('week') ?? 5;
         $n = 0;
 
         for ($d = Carbon::parse($first); $d->toDateString() <= $last; $d->addDay()) {
-            $n += $d->dayOfWeekIso <= max(1, $week) ? 1 : 0;
+            $n += $d->dayOfWeekIso <= max(1, $week) && Country::here()->holiday($d) === null ? 1 : 0;
         }
 
         return $n;

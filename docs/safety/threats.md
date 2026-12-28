@@ -859,3 +859,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 821 | The percent looks good and is not | Open claims and lines of the bank count too. Payments that are not at the bank do not count, and stand apart | Built, tested |
 | 822 | One line of the bank for two payments | Not split. It stays in the list of money nobody knows | **Open** |
 | 823 | A payment is taken back after the day was closed | The day opens again by itself | Built, tested |
+| 824 | A rule of South Africa is used in another country | Rules in one file, functions with own rules stay closed, each page opened in a made-up country | Built, tested. **Consent, ages and time to keep files: open** |
+| 825 | Somebody writes a made-up rule for a real country | A new country begins empty. Who has checked it, when and from where has to be written | Built. **Whether the person is real: HQ** |
+| 826 | An old check covers a new answer | The check belongs to the exact words. After a change it does not count | Built, tested |
+| 827 | A centre opens in the made-up country on the live system | Refused, and the country is not on the list there | Built, tested |
+| 828 | Data of one country lies in another | One cell, one country. The place stands on the page | Built. **The place is typed by a person: look at the contract of the hosting** |
+| 829 | Patients see the wrong emergency number | From the country, on all pages and apps | Built, tested. **Each number called once: a doctor** |
+| 830 | An app shows the money of another country before the first answer | The server says the country with each answer | Built. **Before that it is South Africa** |
+| 831 | A person has files in two countries | No people in a second real cell before one central list exists | **Open since sprint 13** |
+| 832 | Amounts without cents do not add up | Rounded where a percent is taken, parts are whole and add up | Built, tested |
+| 833 | A free day is missing or wrong, and a deadline moves | Tested against the list of the government for 2026 and 2027 | Built, tested. **Days that are given once: by hand** |

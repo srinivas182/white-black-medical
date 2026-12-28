@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import { costKinds, costStates, type Cost, type CostKind, type CostPage, type CostState } from '@bwm/domain/finance';
@@ -41,8 +42,8 @@ function NewCost({ today, vat, onDone }: { today: string; vat: boolean; onDone: 
                 <div className="grid gap-4 sm:grid-cols-2">
                     {text('name', 'What is it?')}
                     {text('from', 'From whom?', { unit: 'not needed' })}
-                    {text('amount', 'Amount', { unit: 'rand, with VAT', money: true })}
-                    {vat && text('vat', 'VAT on the bill', { unit: 'rand, empty when none', money: true })}
+                    {text('amount', 'Amount', { unit: `${land().moneyName}, with VAT`, money: true })}
+                    {vat && text('vat', 'VAT on the bill', { unit: `${land().moneyName}, empty when none`, money: true })}
                     <Field label="Day on the bill" htmlFor="day" error={e.day}><input id="day" type="date" max={today} value={d.day} onChange={(x) => form.setData((y) => ({ ...y, day: x.target.value, due: y.due < x.target.value ? x.target.value : y.due }))} /></Field>
                     <Field label="Pay until" htmlFor="due" error={e.due}><input id="due" type="date" min={d.day} value={d.due} onChange={(x) => form.setData('due', x.target.value)} /></Field>
                     {text('words', 'A few words', { unit: 'not needed' })}

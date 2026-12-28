@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { claimRules, type MedicalAidPage } from '@bwm/domain/claims';
 import { router, useForm } from '@inertiajs/react';
@@ -24,7 +25,7 @@ function Asked({ id }: { id: string }) {
                 <Chips label="How did you ask?" options={list('checkWays')} value={form.data.way} onPick={(way) => put({ way })} error={form.errors.way} />
                 <Chips label="Is this person a member?" options={list('active')} value={form.data.active} onPick={(active) => put({ active })} error={form.errors.active} />
                 <Chips label="Is there money left for this visit?" options={list('left')} value={form.data.left} onPick={(left) => put({ left })} error={form.errors.left} />
-                <div className="grid gap-3 sm:grid-cols-2"><Field label="How much is left?" unit="rand, if they said it" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => put({ amount: e.target.value })} /></Field><Field label="Reference" unit="if you got one" htmlFor="reference" error={form.errors.reference}><input id="reference" maxLength={60} autoComplete="off" value={form.data.reference} onChange={(e) => put({ reference: e.target.value })} /></Field></div>
+                <div className="grid gap-3 sm:grid-cols-2"><Field label="How much is left?" unit={`${land().moneyName}, if they said it`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => put({ amount: e.target.value })} /></Field><Field label="Reference" unit="if you got one" htmlFor="reference" error={form.errors.reference}><input id="reference" maxLength={60} autoComplete="off" value={form.data.reference} onChange={(e) => put({ reference: e.target.value })} /></Field></div>
                 <Field label="What else?" unit="if you want" htmlFor="words" error={form.errors.words}><input id="words" maxLength={300} autoComplete="off" value={form.data.words} onChange={(e) => put({ words: e.target.value })} /></Field>
                 <Button type="submit" className="min-h-14 sm:justify-self-start" disabled={form.processing}>Write it down</Button>
             </form>

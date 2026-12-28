@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Apps\AppRules;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\AppToken;
 use Closure;
@@ -33,6 +34,8 @@ final readonly class KnowTheApp
         }
 
         $answer = $next($request);
+        // Money, days and numbers are written in the way of this country.
+        $answer->headers->set('X-Country', Country::here()->code);
         $token = ($account = $request->user()) instanceof Account ? $account->currentAccessToken() : null;
 
         if ($token instanceof AppToken && $token->exists && [$token->app, $token->app_version] !== $app) {

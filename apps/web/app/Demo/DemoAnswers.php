@@ -17,6 +17,7 @@ use App\Claims\ClaimAnswers;
 use App\Claims\ClaimDesk;
 use App\Claims\ClaimRules;
 use App\Country\Country;
+use App\Identity\Phone;
 use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
@@ -53,7 +54,7 @@ final readonly class DemoAnswers
         $known = [];
 
         foreach (self::PEOPLE as $i => [$first, $last, $end]) {
-            $p = $this->patients->register(new PatientDetails($first, $last, (1955 + 2 * $i).'-0'.(1 + $i % 9).'-1'.($i % 9), $i % 2 === 0 ? 'female' : 'male', 'none', null, '+277255506'.str_pad((string) $i, 2, '0', STR_PAD_LEFT), 'medical_aid', ['scheme' => self::SCHEMES[$i % 5], 'plan' => '', 'member' => (string) (710_000 + $i).$end, 'dependant' => '0'.($i % 2)], null), [], 40, $owner);
+            $p = $this->patients->register(new PatientDetails($first, $last, (1955 + 2 * $i).'-0'.(1 + $i % 9).'-1'.($i % 9), $i % 2 === 0 ? 'female' : 'male', 'none', null, Phone::demo('06'.str_pad((string) $i, 2, '0', STR_PAD_LEFT)), 'medical_aid', ['scheme' => self::SCHEMES[$i % 5], 'plan' => '', 'member' => (string) (710_000 + $i).$end, 'dependant' => '0'.($i % 2)], null), [], 40, $owner);
             $this->desk->member($p, "{$last} ".$first[0]);
             $this->desk->agree($p, true, 'paper', $centre, $owner);
             $this->desk->ready($this->claim($p, $i % 3 === 0 ? ['Doctor visit', 'Blood sugar test'] : ['Doctor visit'], $centre, $country, $owner)->id, array_keys(array_filter($this->rules->problems, fn (array $x): bool => ! $x['stop'])), $centre, $owner);

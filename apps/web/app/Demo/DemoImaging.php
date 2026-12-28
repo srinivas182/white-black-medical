@@ -37,7 +37,7 @@ final readonly class DemoImaging
         $this->updates->forget();
         // Only this package has the roles for the machines.
         $centre->update(['package' => 'hospital']);
-        $me = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Thandi Radebe', ['radiographer-or-sonographer'], $owner);
+        $me = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Thandi Radebe', ['radiographer-or-sonographer'], $owner);
         $me->update(['status' => 'active']);
         $machine = fn (string $name, string $kind, string $place, string $unit, string $licence): ImageMachine => $this->setup->machine(null, ['name' => $name, 'kind' => $kind, 'place' => $place, 'dap_unit' => $unit, 'from' => '00:00', 'until' => '23:45', 'licence' => $licence, 'licence_until' => $licence === '' ? null : now()->addMonths(9)->toDateString(), 'active' => true], $me);
         $room = $machine('X-ray room 1', 'xray', 'Ground floor', 'cGy·cm²', 'DEMO-1');

@@ -1,3 +1,4 @@
+import { plain } from '@bwm/domain/place';
 import { shortName } from '@bwm/domain/reports';
 import { Building2, CalendarX, Clock, EyeOff, ShieldCheck, Stethoscope } from 'lucide-react';
 import { ChartCard, ColumnChart, LineChart } from '@/kit/charts';
@@ -9,7 +10,7 @@ import { Card, IconBox } from '@/kit/ui';
 interface Month { name: string; centres: number; visits: number; missed: number | null; wait: number | null }
 interface Part { name: string; visits: number | null; missed: number | null; wait: number | null }
 interface Props extends HqFrame { trends: { taking: number; all: number; least: number; safe: number; round: number; most: number; last: { month: string; centres: number; people: number; visits: number; missed: number | null; wait: number | null } | null; months: Month[]; ages: Part[]; weekdays: Part[] } }
-const big = (n: number) => n.toLocaleString('en-ZA').replace(/\u00a0|,/g, ' ');
+const big = (n: number) => plain(n);
 
 /** One card with the groups of a cut. Closed groups are named, never drawn as nothing. */
 function Groups({ title, note, first, rows }: { title: string; note: string; first: string; rows: Part[] }) {

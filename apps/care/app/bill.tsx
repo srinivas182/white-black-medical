@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ApiError, type BillFile, type Message } from '@bwm/api';
 import { status } from '@bwm/design';
 import { handWays, newKey, payWays, refundStates, type PayWay } from '@bwm/domain/bill';
@@ -113,7 +114,7 @@ function Pay({ bill, onPaid }: { bill: BillFile; onPaid: (next: { bill: BillFile
         <Card title="Write down a payment" note="After the money is in your drawer or account">
             {handWays.map((w) => <Choice key={w} title={payWays[w]} icon={looks[w][0]} area={looks[w][1]} on={way === w} onPress={() => { setWay(w); setErrors({}); }} />)}
             {errors.way && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{errors.way}</T>}
-            <Field big label="Amount in rand" value={amount} onChangeText={(v) => { setAmount(v); setErrors({}); }} error={errors.amount} keyboardType="decimal-pad" autoComplete="off" />
+            <Field big label={`Amount in ${land().moneyName}`} value={amount} onChangeText={(v) => { setAmount(v); setErrors({}); }} error={errors.amount} keyboardType="decimal-pad" autoComplete="off" />
             <Button icon={Check} label="Save the payment" onPress={() => void save()} busy={busy} />
         </Card>
     );

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inspections;
 
+use App\Country\Country;
 use Illuminate\Support\Carbon;
 
 /** Numbers and words of packages/domain/inspect.json. */
@@ -43,11 +44,11 @@ final readonly class InspectionRules
         return $this->offices[$country] ?? [];
     }
 
-    /** The last day for a written answer, in working days from Monday to Friday. Public holidays are not known here. Null: we know no such day. */
+    /** The last day for a written answer, in working days of the country. Null: we know no such day. */
     public function answerUntil(string $office, ?string $reportOn, string $country): ?string
     {
         $days = $this->offices($country)[$office]['answerDays'] ?? null;
 
-        return $days === null || $reportOn === null ? null : Carbon::parse($reportOn)->addWeekdays($days)->toDateString();
+        return $days === null || $reportOn === null ? null : Country::of($country)->addWorkdays(Carbon::parse($reportOn), $days)->toDateString();
     }
 }

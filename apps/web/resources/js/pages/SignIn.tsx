@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
 import { KeyRound, MessageSquareText, Smartphone } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string |
                 <LanguageChoice />
                 <form onSubmit={send} noValidate className="grid gap-4">
                     <Field label={t`Phone number`} htmlFor="phone" error={phone.errors.phone}>
-                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder="082 123 4567" className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} />
+                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder={land().phone.example} className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} />
                     </Field>
                     <Button type="submit" className="min-h-14" disabled={phone.processing}>{t`Send me a code`}</Button>
                 </form>

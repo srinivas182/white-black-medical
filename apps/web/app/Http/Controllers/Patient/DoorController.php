@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Patient;
 
 use App\Booking\DoorCode;
+use App\Country\Country;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\KnowThePerson;
 use App\Identity\Account;
@@ -57,7 +58,7 @@ final class DoorController extends Controller
     {
         $from = $owner->from($account);
 
-        return $from === null ? null : ['day' => $from->copy()->setTimezone('Africa/Johannesburg')->format('Y-m-d'), 'ready' => $from->isPast()];
+        return $from === null ? null : ['day' => $from->copy()->setTimezone(Country::zone())->format('Y-m-d'), 'ready' => $from->isPast()];
     }
 
     public function claim(Request $request, NewOwner $owner): RedirectResponse

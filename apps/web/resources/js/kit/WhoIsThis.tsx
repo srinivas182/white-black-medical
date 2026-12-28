@@ -15,7 +15,7 @@ export function WhoIsThis({ patient, check }: { patient: { id: string; name: str
     return (
         <section aria-label="Check who this is" className="mt-4 rounded-3xl bg-[#fff1cf] p-4 sm:p-5">
             <h2 className="text-2xl">Who is this?</h2>
-            <p className="mt-1">{patient.name} booked online. Look at the ID and at the face{check.id ? <>. The number should be <b className="break-words">{check.id.number}</b> ({idKinds[check.id.kind as keyof typeof idKinds]})</> : ''}.</p>
+            <p className="mt-1">{patient.name} booked online. Look at the ID and at the face{check.id ? <>. The number should be <b className="break-words">{check.id.number}</b> ({idKinds()[check.id.kind]})</> : ''}.</p>
             {check.maybe.length > 0 && (
                 <>
                     <h3 className="mt-4 text-lg">This may be the same person</h3>

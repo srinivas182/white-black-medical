@@ -39,8 +39,8 @@ final readonly class DemoLabQuality
         $row = Update::query()->firstOrNew(['key' => FixDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
-        $lead = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Thandi Maseko', ['laboratory-quality-lead'], $owner);
-        $second = $this->team->invite(Phone::from('06'.random_int(10_000_000, 99_999_999)), 'Pule Radebe', ['lab-technologist'], $owner);
+        $lead = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Thandi Maseko', ['laboratory-quality-lead'], $owner);
+        $second = $this->team->invite(Phone::madeUp(), 'Pule Radebe', ['lab-technologist'], $owner);
         array_map(fn (StaffMember $m): bool => $m->update(['status' => 'active']), [$lead, $second]);
         $tech = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => in_array('lab-technologist', $m->roles, true) && $m->id !== $second->id);
         $tests = LabTest::query()->with('lab')->get()->keyBy('name');

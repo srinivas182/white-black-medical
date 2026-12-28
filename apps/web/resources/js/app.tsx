@@ -1,3 +1,4 @@
+import { setLand } from '@bwm/domain/place';
 import { hush, speak, spoken } from '@bwm/domain/words';
 import { createInertiaApp, router } from '@inertiajs/react';
 import type { ComponentType } from 'react';
@@ -44,6 +45,8 @@ async function learn(props: Record<string, unknown> | undefined): Promise<void> 
 void createInertiaApp({
     title: (title) => (title ? `${title}, Black and White Medicals` : 'Black and White Medicals'),
     resolve: async (name, page) => {
+        // Money, days and numbers in the way of this country, before anything is drawn.
+        setLand(page?.props.land as string | undefined);
         const load = pages[`./pages/${name}.tsx`];
         if (!load) throw new Error(`Page ${name} does not exist.`);
         const [found] = await Promise.all([load(), learn(page?.props)]);

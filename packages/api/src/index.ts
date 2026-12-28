@@ -1,3 +1,4 @@
+import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
 import type { MySystems } from '@bwm/domain/exchange';
@@ -82,7 +83,7 @@ export interface PricedService { id: string; name: string; kind: string; minutes
 export interface PatientLine { id: string; number: number; name: string; birthDate: string; age: number; payer: 'cash' | 'medical_aid'; phone: string | null; /** Nobody at the desk has seen who it is. */ unchecked?: boolean }
 export interface MedicalAid { scheme: string; plan: string; member: string; dependant: string }
 export interface PatientFile extends PatientLine {
-    firstName: string; lastName: string; sex: 'female' | 'male' | 'other'; idKind: 'za' | 'passport' | 'none'; idNumber: string | null;
+    firstName: string; lastName: string; sex: 'female' | 'male' | 'other'; idKind: string; idNumber: string | null;
     medicalAid: MedicalAid | null; messages: 'yes' | 'no' | 'stop' | null; since: string; /** The patient sees all visits in the app. */ app?: boolean; looks: ActivityLine[];
 }
 export interface PatientNumbers { all: number; week: number; medicalAid: number; noId: number; seconds: number | null; days: { labels: string[]; values: number[] } }
@@ -159,7 +160,7 @@ export interface Income {
 }
 export interface Compared { now: number; before: number; /** Null: nothing to compare with. */ percent: number | null }
 export interface WalkIn { key: string; service: string; person: string; urgency: Urgency; because: string }
-export interface IdCheck { id: { kind: 'za' | 'passport'; number: string } | null; maybe: Double[] }
+export interface IdCheck { id: { kind: string; number: string } | null; maybe: Double[] }
 
 /** A visit of the family, in the patient app. */
 export interface MyVisit { id: string; link: string; centre: string; centreId: string; who: string; whoId: string; staff: string; service: string; day: string; time: string; minutes: number; state: VisitState; ahead: boolean; /** Seen from home. */ video?: boolean }
@@ -240,6 +241,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
             clearTimeout(timer);
         }
 
+        // Which country the server is in: then money and days are written that way.
+        setLand(response.headers?.get('X-Country'));
         if (response.status === 204) return undefined as T;
         const data = (await response.json().catch(() => null)) as { message?: Message | string; errors?: Record<string, string[]>; code?: string; doubles?: Double[]; store?: StoreLinks } | null;
         if (response.ok && data) return data as T;

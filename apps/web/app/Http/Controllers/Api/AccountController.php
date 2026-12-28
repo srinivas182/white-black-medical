@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Country\Country;
 use App\Http\Controllers\Controller;
 use App\Identity\Account;
 use App\Identity\AppToken;
@@ -77,7 +78,7 @@ final class AccountController extends Controller
 
         return response()->json([
             'notices' => ['ready' => app(PushDesk::class)->connection() !== null, 'on' => $phone !== null, 'off' => $phone->off ?? [], 'quiet' => $phone->quiet ?? true, 'groups' => app(PushRules::class)->of($app === 'care' ? 'care' : 'patient')],
-            'leave' => ['on' => $account->leave_on?->copy()->setTimezone('Africa/Johannesburg')->format('j F Y'), 'why' => app(Leaving::class)->blocked($account), 'born' => app(FrontDoor::class)->hasLock($account), 'days' => Leaving::DAYS],
+            'leave' => ['on' => $account->leave_on?->copy()->setTimezone(Country::zone())->format('j F Y'), 'why' => app(Leaving::class)->blocked($account), 'born' => app(FrontDoor::class)->hasLock($account), 'days' => Leaving::DAYS],
             'pages' => ['privacy' => route('privacy'), 'support' => route('support')],
         ])->header('Cache-Control', 'no-store, private');
     }

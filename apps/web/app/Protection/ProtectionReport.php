@@ -17,8 +17,6 @@ use Illuminate\Support\Facades\DB;
 /** One page: is the server set up safely, was it practised, is a breach open, who may do what. */
 final readonly class ProtectionReport
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     public function __construct(private ProtectionRules $rules, private ServerCheck $server, private RoleBook $roles) {}
 
     /** The number in the menu: steps of a breach and practices that wait. */
@@ -39,7 +37,7 @@ final readonly class ProtectionReport
         $drills = $this->drills();
         $checks = $this->server->rows($request);
         $first = Country::of(config()->string('platform.country'))->today()->startOfMonth()->subMonthsNoOverflow(5);
-        $gone = DB::table('account_erasures')->where('created_at', '>=', $first->copy()->shiftTimezone(self::ZONE))->selectRaw("to_char(created_at at time zone ?, 'YYYY-MM') as at, count(*) as n", [self::ZONE])->groupByRaw('1')->pluck('n', 'at');
+        $gone = DB::table('account_erasures')->where('created_at', '>=', $first->copy()->shiftTimezone(Country::zone()))->selectRaw("to_char(created_at at time zone ?, 'YYYY-MM') as at, count(*) as n", [Country::zone()])->groupByRaw('1')->pluck('n', 'at');
         $months = array_map(fn (int $i): Carbon => $first->copy()->addMonthsNoOverflow($i), range(0, 5));
         $tests = RestoreTest::query()->with('backup')->latest()->orderByDesc('id')->limit(12)->get()->reverse()->values();
         $last = $tests->last();
@@ -49,7 +47,7 @@ final readonly class ProtectionReport
             'numbers' => ['checksOpen' => count(array_filter($checks, fn (array $c): bool => ! $c['ok'])), 'stepsOpen' => array_sum(array_column($breaches, 'open')), 'drillsDue' => $this->due($drills),
                 'leaving' => Account::query()->whereNotNull('leave_on')->count(), 'erased' => (int) $gone->sum()],
             'gone' => ['labels' => array_map(fn (Carbon $m): string => $m->format('M'), $months), 'values' => array_map(fn (Carbon $m): int => (int) ($gone[$m->format('Y-m')] ?? 0), $months)],
-            'restores' => ['labels' => array_values($tests->map(fn (RestoreTest $t): string => $t->created_at->copy()->setTimezone(self::ZONE)->format('j M'))->all()), 'seconds' => array_values($tests->map(fn (RestoreTest $t): int => $t->seconds)->all()), 'rows' => $last === null ? null : (int) array_sum($last->backup->tables)],
+            'restores' => ['labels' => array_values($tests->map(fn (RestoreTest $t): string => $t->created_at->copy()->setTimezone(Country::zone())->format('j M'))->all()), 'seconds' => array_values($tests->map(fn (RestoreTest $t): int => $t->seconds)->all()), 'rows' => $last === null ? null : (int) array_sum($last->backup->tables)],
         ];
     }
 
@@ -81,7 +79,7 @@ final readonly class ProtectionReport
         return array_map(function (array $d) use ($today, $hand, $test): array {
             $line = $hand->get($d['key']);
             $last = match (true) {
-                $d['auto'] => $test === null ? null : ['day' => $test->created_at->copy()->setTimezone(self::ZONE)->toDateString(), 'by' => 'The closed server', 'ok' => $test->ok, 'minutes' => (int) ceil($test->seconds / 60), 'words' => $test->ok ? count($test->checks).' checks, all good' : (string) (collect($test->checks)->firstWhere('ok', false)['title'] ?? '')],
+                $d['auto'] => $test === null ? null : ['day' => $test->created_at->copy()->setTimezone(Country::zone())->toDateString(), 'by' => 'The closed server', 'ok' => $test->ok, 'minutes' => (int) ceil($test->seconds / 60), 'words' => $test->ok ? count($test->checks).' checks, all good' : (string) (collect($test->checks)->firstWhere('ok', false)['title'] ?? '')],
                 default => $line === null ? null : ['day' => $line->day, 'by' => $line->by, 'ok' => $line->ok, 'minutes' => $line->minutes, 'words' => $line->words],
             };
             $about = ['key' => $d['key'], 'title' => $d['title'], 'note' => $d['note'], 'auto' => $d['auto'], 'days' => $d['days']];
@@ -117,6 +115,6 @@ final readonly class ProtectionReport
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone(self::ZONE)->format('j M Y, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M Y, H:i');
     }
 }

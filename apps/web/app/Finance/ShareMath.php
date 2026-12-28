@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Finance;
 
+use App\Prices\Money;
+
 /** The sums of a share, in whole cents and without a database. The first one is also in packages/domain/src/finance.ts. */
 final class ShareMath
 {
@@ -15,7 +17,7 @@ final class ShareMath
     public static function part(int $base, array $rate, int $quantity = 1): int
     {
         $size = abs($base);
-        $part = isset($rate['cents']) ? min($size, $rate['cents'] * abs($quantity)) : intdiv(2 * $size * ($rate['points'] ?? 0) + 10_000, 20_000);
+        $part = isset($rate['cents']) ? min($size, $rate['cents'] * abs($quantity)) : Money::whole(intdiv(2 * $size * ($rate['points'] ?? 0) + 10_000, 20_000));
 
         return $base < 0 ? -$part : $part;
     }

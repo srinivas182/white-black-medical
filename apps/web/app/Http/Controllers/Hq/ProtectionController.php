@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Country\Country;
 use App\Protection\Protection;
 use App\Protection\ProtectionReport;
 use App\Protection\ProtectionRules;
@@ -32,7 +33,7 @@ final class ProtectionController extends HqController
             'title' => ['required', 'string', 'max:160'], 'words' => ['required', 'string', 'min:10', 'max:4000'], 'whose' => ['required', Rule::in(['centres', 'own', 'both'])],
             'day' => ['required', 'date_format:Y-m-d'], 'time' => ['required', 'date_format:H:i'], 'key' => ['required', 'uuid'],
         ], ['title.*' => 'Type a short title.', 'words.*' => 'Say in one or two sentences what happened.', 'whose.*' => 'Choose whose data it is.', 'day.*' => 'Choose the day.', 'time.*' => 'Type the time, for example 14:30.']);
-        $found = Carbon::createFromFormat('Y-m-d H:i', "{$data['day']} {$data['time']}", 'Africa/Johannesburg') ?? abort(422);
+        $found = Carbon::createFromFormat('Y-m-d H:i', "{$data['day']} {$data['time']}", Country::zone()) ?? abort(422);
 
         if ($found->isFuture() || $found->isBefore(now()->subYears(2))) {
             return back()->withErrors(['day' => $found->isFuture() ? 'This time is still to come.' : 'This is more than two years ago.']);
@@ -60,7 +61,7 @@ final class ProtectionController extends HqController
             'minutes' => ['required', 'integer', 'min:1', 'max:20000'], 'words' => ['required', 'string', 'min:3', 'max:2000'], 'key' => ['required', 'uuid'],
         ], ['day.*' => 'Choose the day it was done.', 'minutes.*' => 'Type how many minutes it took.', 'words.*' => 'Say what you saw, and what has to change.', 'ok.*' => 'Choose if it went well.']);
 
-        if ($data['day'] > now('Africa/Johannesburg')->toDateString()) {
+        if ($data['day'] > now(Country::zone())->toDateString()) {
             return back()->withErrors(['day' => 'This day is still to come.']);
         }
 

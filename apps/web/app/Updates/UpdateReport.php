@@ -6,6 +6,7 @@ namespace App\Updates;
 
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Shop\Vendor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -126,7 +127,7 @@ final readonly class UpdateReport
     private function chart(Update $row): array
     {
         $days = DB::table('update_counts')->where('update_key', $row->key)->where('hour', '>=', now()->subDays(13)->startOfDay())->orderBy('hour')->get()
-            ->groupBy(fn (object $c): string => Carbon::parse((string) $c->hour)->setTimezone('Africa/Johannesburg')->format('j M'));
+            ->groupBy(fn (object $c): string => Carbon::parse((string) $c->hour)->setTimezone(Country::zone())->format('j M'));
         $part = fn ($of, bool $with): float => ($pages = $of->where('with_it', $with)->sum('pages')) === 0 ? 0.0 : round(100 * $of->where('with_it', $with)->sum('errors') / $pages, 1);
 
         return ['labels' => array_values($days->keys()->all()), 'with' => array_values($days->map(fn ($of): float => $part($of, true))->all()), 'without' => array_values($days->map(fn ($of): float => $part($of, false))->all())];
@@ -134,6 +135,6 @@ final readonly class UpdateReport
 
     private function time(string $at): string
     {
-        return Carbon::parse($at)->setTimezone('Africa/Johannesburg')->format('D j M, H:i');
+        return Carbon::parse($at)->setTimezone(Country::zone())->format('D j M, H:i');
     }
 }

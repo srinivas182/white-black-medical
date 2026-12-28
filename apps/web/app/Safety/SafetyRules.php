@@ -75,11 +75,11 @@ final readonly class SafetyRules
     /** @return list<string> */
     public function papers(string $who): array
     {
-        return array_column($this->book['papers'][$this->country][$who], 'key');
+        return array_column(($this->book['papers'][$this->country] ?? $this->book['papers']['*'])[$who], 'key');
     }
 
     public function paperTitle(string $who, string $kind): string
     {
-        return array_column($this->book['papers'][$this->country][$who], 'title', 'key')[$kind] ?? $kind;
+        return array_column(($this->book['papers'][$this->country] ?? $this->book['papers']['*'])[$who], 'title', 'key')[$kind] ?? $kind;
     }
 }

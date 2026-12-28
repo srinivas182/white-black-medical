@@ -67,8 +67,8 @@ final readonly class DemoSpecialists
 
         $all = Patient::query()->get()->keyBy(fn (Patient $p): string => $p->first_name);
         // Without a visit, so somebody has to call.
-        $grace = $this->patients->register(new PatientDetails('Grace', 'Naidoo', '1959-10-02', 'female', 'none', null, '+27725550122', 'cash', null, 'yes'), [], 40, $owner);
-        $zanele = $this->patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, $phone === '' ? '+27725550120' : (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
+        $grace = $this->patients->register(new PatientDetails('Grace', 'Naidoo', '1959-10-02', 'female', 'none', null, Phone::demo('0122'), 'cash', null, 'yes'), [], 40, $owner);
+        $zanele = $this->patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, $phone === '' ? Phone::demo('0120') : (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
 
         if ($phone !== '') {
             $person = Account::forPhone(Phone::from($phone))->people()->firstOrCreate(['relation' => 'self'], ['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17']);

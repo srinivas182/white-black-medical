@@ -43,7 +43,7 @@ final readonly class DemoProgrammes
         $start = fn (Patient $p, string $kind, string $base = '', array $months = [], string $by = 'patient'): CarePlan => $this->book->start($p, $kind, $base, $months, ['by' => $by, 'because' => ''], true, true, $country, $owner);
 
         // Regular care that runs for half a year. Two of them are late now.
-        foreach ([['Bongani', 'Mthembu', '1958-05-21', 'male', '+27725550121'], ['Grace', 'Naidoo', '1949-10-02', 'female', '+27725550122']] as [$first, $last, $born, $sex, $number]) {
+        foreach ([['Bongani', 'Mthembu', '1958-05-21', 'male', Phone::demo('0121')], ['Grace', 'Naidoo', '1949-10-02', 'female', Phone::demo('0122')]] as [$first, $last, $born, $sex, $number]) {
             // Without a visit, so somebody has to call.
             $all[$first] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, $number, 'cash', null, 'yes'), [], 40, $owner);
         }
@@ -65,7 +65,7 @@ final readonly class DemoProgrammes
         $start($all['Nomsa'], 'pregnancy', $today->copy()->addDays(74)->toDateString());
 
         foreach ([['Amo', 'Dube', 45, 'female'], ['Themba', 'Zulu', 200, 'male']] as $i => [$first, $last, $days, $sex]) {
-            $child = $this->patients->register(new PatientDetails($first, $last, $today->copy()->subDays($days)->toDateString(), $sex, 'none', null, $phone !== '' && $i === 0 ? (string) Phone::from($phone) : '+27725550120', 'cash', null, 'yes'), [], 40, $owner);
+            $child = $this->patients->register(new PatientDetails($first, $last, $today->copy()->subDays($days)->toDateString(), $sex, 'none', null, $phone !== '' && $i === 0 ? (string) Phone::from($phone) : Phone::demo('0120'), 'cash', null, 'yes'), [], 40, $owner);
             $plan = $start($child, 'vaccines', by: 'parent');
 
             if ($i !== 0) {

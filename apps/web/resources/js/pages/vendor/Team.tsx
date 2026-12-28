@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
 import { Check, Clock, UserPlus, X, type LucideIcon } from 'lucide-react';
@@ -27,7 +28,7 @@ export default function Team({ team, branches, ...frame }: VendorFrame & { team:
             {adding && (
                 <Card title="Invite" className="mt-4 max-w-4xl">
                     <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/vendor/team', { onSuccess: () => setAdding(false) }); }}>
-                        <div className="grid gap-4 sm:grid-cols-2"><Field label="Name" htmlFor="name" error={form.errors.name}><input id="name" autoComplete="off" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} /></Field><Field label="Phone number" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" autoComplete="off" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} placeholder="082 123 4567" /></Field></div>
+                        <div className="grid gap-4 sm:grid-cols-2"><Field label="Name" htmlFor="name" error={form.errors.name}><input id="name" autoComplete="off" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} /></Field><Field label="Phone number" htmlFor="phone" error={form.errors.phone}><input id="phone" type="tel" autoComplete="off" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} placeholder={land().phone.example} /></Field></div>
                         <div role="group" aria-label="What may this person do?" className="grid gap-2.5 sm:grid-cols-2">{roles.map((r) => <Choice key={r.key} on={form.data.role === r.key && !form.data.branch} onPick={() => form.setData((d) => ({ ...d, role: r.key, branch: '' }))} title={r.title} note={r.note} />)}{branches.map((b) => <Choice key={b.id} on={form.data.branch === b.id} onPick={() => form.setData((d) => ({ ...d, role: 'vendor-catalogue-and-order-staff', branch: b.id }))} title={`Only ${b.name}`} note="Its orders and its shelf, nothing else" />)}</div>
                         <div className="flex flex-wrap gap-2.5"><Button type="submit" icon={Check} className="max-sm:w-full" disabled={form.processing}>Send the invitation</Button><Button quiet className="max-sm:w-full" onClick={() => setAdding(false)}>Back</Button></div>
                     </form>

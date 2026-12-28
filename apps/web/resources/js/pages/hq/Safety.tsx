@@ -1,3 +1,4 @@
+import { plain } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { CircleAlert, DatabaseBackup, Eye, Megaphone, Send, ShieldCheck, TimerReset } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -51,7 +52,7 @@ function Tell({ count, centres, products, onBack }: Found & { onBack: () => void
                 </> : <Field label="Title" htmlFor="title" error={e.title}><input id="title" autoComplete="off" maxLength={160} value={form.data.title} onChange={(ev) => { form.setData('title', ev.target.value); form.clearErrors('title'); }} /></Field>}
                 <Field label={recall ? 'What is wrong with it?' : 'What happened, and when'} htmlFor="words" error={e.words}><textarea id="words" rows={3} maxLength={1000} value={form.data.words} onChange={(ev) => { form.setData('words', ev.target.value); form.clearErrors('words'); }} /></Field>
                 <Field label="What a centre has to do" htmlFor="todo" error={e.todo}><textarea id="todo" rows={2} maxLength={500} value={form.data.todo} onChange={(ev) => { form.setData('todo', ev.target.value); form.clearErrors('todo'); }} /></Field>
-                {!recall && <><label className="flex min-h-11 items-center gap-3 font-normal"><input type="checkbox" checked={form.data.all} onChange={(ev) => form.setData('all', ev.target.checked)} className="!size-5 shrink-0" /><b>All {count.toLocaleString('en-ZA')} centres</b></label>{!form.data.all && search('Find centres', e.centres)}</>}
+                {!recall && <><label className="flex min-h-11 items-center gap-3 font-normal"><input type="checkbox" checked={form.data.all} onChange={(ev) => form.setData('all', ev.target.checked)} className="!size-5 shrink-0" /><b>All {plain(count)} centres</b></label>{!form.data.all && search('Find centres', e.centres)}</>}
                 <div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>{recall ? 'Tell all buyers now' : form.data.all ? 'Tell all centres now' : picked.length === 1 ? 'Tell 1 centre now' : `Tell ${picked.length} centres now`}</Button><Button quiet className="min-h-14" onClick={onBack}>Back</Button></div>
             </form>
         </Card>

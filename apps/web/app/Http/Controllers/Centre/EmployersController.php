@@ -82,7 +82,7 @@ final class EmployersController extends CentreController
         try {
             $phone = Phone::from($said['phone']);
         } catch (InvalidArgumentException) {
-            throw new Refusal('Look at the phone number again. It needs 10 numbers, for example 082 123 4567.');
+            throw new Refusal('Look at the phone number again. It needs 10 numbers, for example '.Phone::example().'.');
         }
 
         $id = $this->named($request, 'employer');

@@ -1,3 +1,4 @@
+import { firstIdKind, land } from '@bwm/domain/place';
 import { ApiError, type Double, type Message, type PatientFile } from '@bwm/api';
 import { status } from '@bwm/design';
 import { readIdNumber } from '@bwm/domain/id-number';
@@ -31,7 +32,7 @@ function Form({ patient }: { patient?: PatientFile }) {
     const started = useRef(Date.now());
     const [y = '', m = '', d = ''] = (patient?.birthDate ?? '').split('-');
     const [form, setForm] = useState({
-        id_kind: patient?.idKind ?? 'za', id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '', d, m, y, sex: patient?.sex ?? '', phone: patient?.phone ?? '',
+        id_kind: patient?.idKind ?? firstIdKind(), id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '', d, m, y, sex: patient?.sex ?? '', phone: patient?.phone ?? '',
         payer: patient?.payer ?? '', scheme: patient?.medicalAid?.scheme ?? '', plan: patient?.medicalAid?.plan ?? '', member: patient?.medicalAid?.member ?? '', dependant: patient?.medicalAid?.dependant ?? '', messages: patient?.messages === 'yes' || patient?.messages === 'no' ? patient.messages : '',
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -81,8 +82,8 @@ function Form({ patient }: { patient?: PatientFile }) {
                     {!sure && <Button quiet label="No, this is somebody else" busy={busy} onPress={() => void save(doubles.map((x) => x.id))} />}
                 </View>
             )}
-            <Chips name="Kind of ID" options={idKinds} value={form.id_kind} onChange={(k) => set({ id_kind: k, id_number: '' })} />
-            {form.id_kind !== 'none' && <Field big label={form.id_kind === 'za' ? 'ID number' : 'Passport number'} value={form.id_number} onChangeText={typeId} error={errors.id_number} keyboardType={form.id_kind === 'za' ? 'number-pad' : 'default'} autoCapitalize="characters" autoComplete="off" />}
+            <Chips name="Kind of ID" options={idKinds()} value={form.id_kind} onChange={(k) => set({ id_kind: k, id_number: '' })} />
+            {form.id_kind !== 'none' && <Field big label={form.id_kind !== 'passport' ? 'ID number' : 'Passport number'} value={form.id_number} onChangeText={typeId} error={errors.id_number} keyboardType={land().idNumber?.digits && form.id_kind !== 'passport' ? 'number-pad' : 'default'} autoCapitalize="characters" autoComplete="off" />}
             {read && <T accessibilityLiveRegion="polite">The number is right. Birth date and sex are filled in.</T>}
             <Field label="First name" value={form.first_name} onChangeText={(v) => set({ first_name: v })} error={errors.first_name} autoComplete="off" autoCorrect={false} />
             <Field label="Last name" value={form.last_name} onChangeText={(v) => set({ last_name: v })} error={errors.last_name} autoComplete="off" autoCorrect={false} />

@@ -1,4 +1,5 @@
 import { t } from '@bwm/domain/words';
+export { todayHere } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import type { HistoryLine, SpecialBoard, SpecialPatient, SpecialRow } from '@bwm/domain/specialists';
 import { router, useForm } from '@inertiajs/react';
@@ -13,8 +14,6 @@ import { Button, Card, Field, Pill } from './ui';
 
 export const small = '!min-h-11 !px-3.5 !text-base';
 export const wrong = (text?: string) => text && <p role="alert" className="mt-1.5 font-semibold text-bad">{text}</p>;
-/** The day at the centre, also when the clock of this computer lives in another country. Sprint 17 part 4 gives each country its own zone. */
-export const todayHere = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 /** Did the server take it? A refusal comes back as a page too. */
 export const taken = (page: { props: Record<string, unknown> }): boolean => (page.props.message as { kind?: string } | null)?.kind === 'done';
 

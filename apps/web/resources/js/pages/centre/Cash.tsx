@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Banknote, Landmark, Printer, ReceiptText, Scale, Target, Vault } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
@@ -20,7 +21,7 @@ function Start({ last }: { last: number }) {
     const form = useForm({ amount: String(last / 100).replace('.', ',') });
     return (
         <form noValidate onSubmit={(e) => { e.preventDefault(); form.post('/centre/cash'); }} className="flex flex-wrap items-end gap-3 max-sm:w-full">
-            <div className="min-w-48 flex-1"><Field label="Cash for change" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field></div>
+            <div className="min-w-48 flex-1"><Field label="Cash for change" unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field></div>
             <Button type="submit" icon={Vault} className="max-sm:w-full" disabled={form.processing}>Start my drawer</Button>
         </form>
     );
@@ -30,7 +31,7 @@ function Limit({ cents }: { cents: number }) {
     const form = useForm({ limit: String(cents / 100).replace('.', ',') });
     return (
         <Card title="Small differences" note="Up to this amount a person finishes the own drawer with a reason, without a yes. Three times in 30 days. 0 means: always ask.">
-            <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.put('/centre/cash/limit', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Up to" unit="rand, 100 at most" htmlFor="limit" error={form.errors.limit}><input id="limit" inputMode="decimal" autoComplete="off" value={form.data.limit} onChange={(e) => form.setData('limit', e.target.value)} /></Field></div><Button quiet type="submit" disabled={form.processing}>Save the limit</Button></form>
+            <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.put('/centre/cash/limit', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Up to" unit={`${land().moneyName}, 100 at most`} htmlFor="limit" error={form.errors.limit}><input id="limit" inputMode="decimal" autoComplete="off" value={form.data.limit} onChange={(e) => form.setData('limit', e.target.value)} /></Field></div><Button quiet type="submit" disabled={form.processing}>Save the limit</Button></form>
         </Card>
     );
 }

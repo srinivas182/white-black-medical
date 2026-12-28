@@ -25,6 +25,7 @@ use App\Finance\Months;
 use App\Finance\ShareDesk;
 use App\Identity\Phone;
 use App\Patients\Patient;
+use App\Prices\Money;
 use App\Prices\Service;
 use App\Updates\Update;
 use App\Updates\Updates;
@@ -44,7 +45,7 @@ final readonly class DemoFinance
         $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
         $this->updates->forget();
 
-        $doctor = $this->team->invite(Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Dr Anele Mokoena', ['doctor-and-solo-gp'], $owner);
+        $doctor = $this->team->invite(($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Dr Anele Mokoena', ['doctor-and-solo-gp'], $owner);
         $doctor->update(['status' => 'active']);
         $first = $country->today()->startOfMonth()->subMonthsNoOverflow(4);
         $month = fn (int $ago): string => $country->today()->startOfMonth()->subMonthsNoOverflow($ago)->toDateString();
@@ -150,7 +151,7 @@ final readonly class DemoFinance
                 $this->drawers->count($drawer, [100 => $ago === 8 ? 1_310 : 1_330], (string) str()->uuid(), $country, $desk);
 
                 if ($ago === 8) {
-                    $this->drawers->explain($drawer, 'Gave R20 too much change', $country, $desk);
+                    $this->drawers->explain($drawer, 'Gave '.Money::text(2_000).' too much change', $country, $desk);
                     $drawer->refresh()->state === 'waiting' && $this->drawers->answer($drawer, true, null, $country, $owner);
                 }
 

@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey, readDiscount } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
 import { Banknote, CreditCard, Minus, Plus, ReceiptText } from 'lucide-react';
@@ -66,7 +67,7 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
                                 {patient.medicalAid && <Choice on={data.payer === 'medical_aid'} onPick={() => form.setData('payer', 'medical_aid')} title="Medical aid" note={patient.medicalAid} icon={CreditCard} area="support" />}
                             </div>
                             <Field label="Treated by" htmlFor="doctor" error={errors.doctor}><select id="doctor" value={data.doctor} onChange={(e) => form.setData('doctor', e.target.value)}><option value="">Not on the bill</option>{doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
-                            <Field label="Discount" unit="rand or %" htmlFor="discount" error={discount === null ? 'Type it like 50 or 10%, not more than the bill.' : undefined}><input id="discount" autoComplete="off" value={data.discount} onChange={(e) => form.setData('discount', e.target.value)} placeholder="None" /></Field>
+                            <Field label="Discount" unit={`${land().moneyName} or %`} htmlFor="discount" error={discount === null ? 'Type it like 50 or 10%, not more than the bill.' : undefined}><input id="discount" autoComplete="off" value={data.discount} onChange={(e) => form.setData('discount', e.target.value)} placeholder="None" /></Field>
                             {!!discount && <Field label="Reason for the discount" htmlFor="reason" error={errors.reason}><input id="reason" autoComplete="off" value={data.reason} onChange={(e) => form.setData('reason', e.target.value)} placeholder="For example: pensioner" /></Field>}
                             {addressAbove !== null && total > addressAbove && <Field label="Address of the patient" htmlFor="bill_to" error={errors.bill_to}><textarea id="bill_to" rows={2} value={data.bill_to} onChange={(e) => form.setData('bill_to', e.target.value)} /><p className="mt-1.5 text-mute">The law asks for it on a bill above {money(addressAbove)} with VAT.</p></Field>}
                         </div>

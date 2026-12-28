@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Buying\OrderReturn;
 use App\Buying\ReturnDesk;
 use App\Buying\Returns;
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Delivery\Proofs;
 use App\Machines\MachineRules;
@@ -43,7 +44,7 @@ final class ReturnsController extends VendorController
 
     public function plan(Request $request, ReturnDesk $desk): RedirectResponse
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
         $data = $request->validate(['who' => ['required', 'uuid'], 'day' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addYear()->toDateString()]], ['who.*' => 'Choose who goes there.', 'day.*' => 'Choose today or a later day.']);
         $who = CrewMember::query()->where('vendor_id', $this->vendor($request)->id)->findOrFail((string) $data['who']);
 

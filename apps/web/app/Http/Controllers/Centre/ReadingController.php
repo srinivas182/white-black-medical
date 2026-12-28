@@ -8,6 +8,7 @@ use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Connections\Catalogue;
 use App\Connections\Connections;
+use App\Country\Country;
 use App\Imaging\ImageOrder;
 use App\Imaging\ImageReading;
 use App\Imaging\ImageRules;
@@ -84,8 +85,8 @@ final class ReadingController extends CentreController
         $order = $this->toRead($request);
         $said = $request->validate([
             'seen' => ['required', 'string', 'min:3', 'max:6000'], 'conclusion' => ['required', 'string', 'min:3', 'max:2000'], 'limits' => ['nullable', 'string', 'max:500'], 'compared' => ['nullable', 'array', 'max:'.$rules->report['mostCompared']], 'compared.*' => ['uuid', 'distinct'],
-            'urgent' => ['required', 'boolean'], 'readOn' => ['required', Rule::in(array_keys($rules->report['readOn']))], 'registration' => ['required', 'string', 'regex:/^[A-Za-z]{2,4} ?\d{5,9}$/'], 'why' => ['nullable', 'string', 'max:300'], 'help' => ['nullable', 'uuid'], 'version' => ['required', 'integer', 'min:0'], 'sure' => ['boolean'],
-        ], ['seen.*' => 'Write what you have seen.', 'conclusion.*' => 'Write the conclusion. The doctor reads this first.', 'urgent.*' => 'Can it wait, or not?', 'readOn.*' => 'Choose where you have read it.', 'registration.*' => 'Type your HPCSA number, for example MP 0123456.', 'compared.max' => 'Choose at most '.$rules->report['mostCompared'].'.']);
+            'urgent' => ['required', 'boolean'], 'readOn' => ['required', Rule::in(array_keys($rules->report['readOn']))], 'registration' => ['required', 'string', 'regex:/'.Country::here()->offices['council']['pattern'].'/'], 'why' => ['nullable', 'string', 'max:300'], 'help' => ['nullable', 'uuid'], 'version' => ['required', 'integer', 'min:0'], 'sure' => ['boolean'],
+        ], ['seen.*' => 'Write what you have seen.', 'conclusion.*' => 'Write the conclusion. The doctor reads this first.', 'urgent.*' => 'Can it wait, or not?', 'readOn.*' => 'Choose where you have read it.', 'registration.*' => 'Type your number at the '.Country::here()->offices['council']['name'].', for example '.Country::here()->offices['council']['example'].'.', 'compared.max' => 'Choose at most '.$rules->report['mostCompared'].'.']);
         $doubts = $reading->sign($order, [
             'seen' => trim($said['seen']), 'conclusion' => trim($said['conclusion']), 'limits' => trim($said['limits'] ?? ''), 'compared' => array_values($said['compared'] ?? []), 'urgent' => $request->boolean('urgent'), 'readOn' => $said['readOn'],
             'registration' => strtoupper($said['registration']), 'why' => $this->plain($said['why'] ?? ''), 'help' => $said['help'] ?? null, 'version' => (int) $said['version'], 'sure' => $request->boolean('sure'),

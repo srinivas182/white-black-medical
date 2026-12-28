@@ -42,7 +42,7 @@ final readonly class DemoPeopleCare
 
         $this->updates->forget();
         $owner->update(['roles' => ['centre-owner', 'counsellor-psychologist-or-social-worker', 'midwife']]);
-        $this->team->invite(Phone::from($walker === '' ? '06'.random_int(10_000_000, 99_999_999) : $walker), 'Sizwe Mthembu', ['community-health-worker'], $owner);
+        $this->team->invite(($walker === '' ? Phone::madeUp() : Phone::from($walker)), 'Sizwe Mthembu', ['community-health-worker'], $owner);
         $sizwe = StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Sizwe Mthembu');
         $sizwe->update(['status' => 'active']);
         $new = fn (string $first, string $last, string $born, string $sex, string $phone): Patient => $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, $phone, 'cash', null, 'yes'), [], 40, $owner);
@@ -59,7 +59,7 @@ final readonly class DemoPeopleCare
         $id = fn (): string => (string) str()->uuid();
         $yes = ['by' => 'patient', 'because' => ''];
 
-        foreach ([['Palesa', 'Mokoena', '1998-05-12', 'female', '+27725550201', [-34, -20, -6], 0, true], ['Themba', 'Ngcobo', '1984-09-30', 'male', '+27725550202', [-70, -40, -12], 6, false], ['Fatima', 'Adams', '1971-01-08', 'female', '+27725550203', [-3], 11, false]] as [$first, $last, $born, $sex, $phone, $talks, $next, $plan]) {
+        foreach ([['Palesa', 'Mokoena', '1998-05-12', 'female', Phone::demo('0201'), [-34, -20, -6], 0, true], ['Themba', 'Ngcobo', '1984-09-30', 'male', Phone::demo('0202'), [-70, -40, -12], 6, false], ['Fatima', 'Adams', '1971-01-08', 'female', Phone::demo('0203'), [-3], 11, false]] as [$first, $last, $born, $sex, $phone, $talks, $next, $plan]) {
             $room = $this->counsel->begin($new($first, $last, $born, $sex, $phone), $yes, $id(), $country, $me);
             ExtraLock::inside($me, function () use ($room, $talks, $next, $plan, $day, $id, $country, $me): void {
                 foreach ($talks as $i => $ago) {
@@ -83,8 +83,8 @@ final readonly class DemoPeopleCare
         $baby = fn (string $name, string $sex, int $weight, bool $died = false): array => ['name' => $name, 'sex' => $sex, 'weight' => $weight, 'length' => 50, 'head' => 34, 'apgar' => $died ? [null, null, null] : [8, 9, 10], 'died' => $died, 'words' => ''];
         $day = fn (int $ago): string => $today->copy()->subDays($ago)->toDateString();
         $mothers = [
-            ['Nandi', 'Zulu', '1996-02-19', '+27725550211', 4, 'vaginal', 39, [$baby('Lwazi', 'male', 3250)]], ['Chantel', 'Jacobs', '1990-07-03', '+27725550212', 1, 'caesarean', 38, [$baby('Mia', 'female', 2980), $baby('Zoe', 'female', 2840)]],
-            ['Refilwe', 'Molefe', '2001-11-25', '+27725550213', 20, 'vaginal', 40, [$baby('Kagiso', 'male', 3510)]], ['Anna', 'Smit', '1987-04-09', '+27725550214', 9, 'vaginal', 33, [$baby('Emma', 'female', 1900, true)]],
+            ['Nandi', 'Zulu', '1996-02-19', Phone::demo('0211'), 4, 'vaginal', 39, [$baby('Lwazi', 'male', 3250)]], ['Chantel', 'Jacobs', '1990-07-03', Phone::demo('0212'), 1, 'caesarean', 38, [$baby('Mia', 'female', 2980), $baby('Zoe', 'female', 2840)]],
+            ['Refilwe', 'Molefe', '2001-11-25', Phone::demo('0213'), 20, 'vaginal', 40, [$baby('Kagiso', 'male', 3510)]], ['Anna', 'Smit', '1987-04-09', Phone::demo('0214'), 9, 'vaginal', 33, [$baby('Emma', 'female', 1900, true)]],
         ];
 
         foreach ($mothers as [$first, $last, $born, $phone, $ago, $way, $weeks, $babies]) {
@@ -117,9 +117,9 @@ final readonly class DemoPeopleCare
         $id = fn (): string => (string) str()->uuid();
         $task = fn (string ...$k): array => array_map(fn (string $x): array => ['key' => $x, 'title' => ['talk' => 'Ask how it goes, and listen', 'medicine' => 'Ask if the medicine is taken as the clinic said', 'count' => 'Look how much medicine is left', 'booklet' => 'Look into the Road to Health booklet', 'invite' => 'Ask to come to the clinic', 'home' => 'Look if the home is safe: falls, water, food'][$x]], array_values($k));
         $people = [
-            [$new('Gogo Maria', 'Sithole', '1944-06-01', 'female', '+27725550221'), '14 Mahlangu Street, blue gate', 'She lives alone since May', 'The dog is friendly', $task('talk', 'medicine', 'home')],
-            [$new('Joseph', 'Tau', '1959-03-17', 'male', '+27725550222'), '3 Kgosi Road, behind the church', 'He missed two visits', '', $task('talk', 'medicine', 'invite')],
-            [$new('Lebo', 'Phiri', '1999-12-05', 'female', '+27725550223'), '88 Moroka Street, flat 4', 'First weeks with the baby', '', $task('talk', 'booklet')],
+            [$new('Gogo Maria', 'Sithole', '1944-06-01', 'female', Phone::demo('0221')), '14 Mahlangu Street, blue gate', 'She lives alone since May', 'The dog is friendly', $task('talk', 'medicine', 'home')],
+            [$new('Joseph', 'Tau', '1959-03-17', 'male', Phone::demo('0222')), '3 Kgosi Road, behind the church', 'He missed two visits', '', $task('talk', 'medicine', 'invite')],
+            [$new('Lebo', 'Phiri', '1999-12-05', 'female', Phone::demo('0223')), '88 Moroka Street, flat 4', 'First weeks with the baby', '', $task('talk', 'booklet')],
         ];
 
         foreach ($people as [$patient, $address, $why, $careful, $tasks]) {

@@ -1,3 +1,4 @@
+import { localPhone } from './place';
 import data from '../people-work.json' with { type: 'json' };
 
 const of = <T>(x: unknown): T => x as T;
@@ -47,7 +48,7 @@ export const callEnds = of<Record<CallEnd, string>>(data.calls.ends);
 export const triesBeforeGone = data.calls.triesBeforeGone;
 /** A missed call has no name: then the number is what a person looks for. */
 export const NO_NAME = 'No name yet';
-export const callTitle = (c: { name: string; phone: string | null }): string => (c.name === NO_NAME && c.phone ? c.phone.replace(/^(\+27)(\d\d)(\d{3})(\d{4})$/, '0$2 $3 $4') : c.name);
+export const callTitle = (c: { name: string; phone: string | null }): string => (c.name === NO_NAME && c.phone ? localPhone(c.phone) : c.name);
 export interface CallRow { id: string; name: string; phone: string | null; about: CallAbout; way: 'in' | 'out' | 'missed'; state: 'open' | 'done'; ended: CallEnd | null; next: string | null; part: string; late: boolean; tries: number; owner: string | null; mine: boolean; at: string }
 export interface CallBoard {
     rows: CallRow[]; done: CallRow[]; numbers: { now: number; open: number; today: number; first: number | null };

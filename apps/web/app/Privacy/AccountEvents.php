@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Privacy;
 
+use App\Country\Country;
 use App\Identity\Account;
 
 /** The own history of a patient: sign-ins, people, answers, downloads. */
 final class AccountEvents
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     /** @param  array<string, string>  $details */
     public function add(Account $account, string $action, array $details = []): void
     {
@@ -24,7 +23,7 @@ final class AccountEvents
             'id' => $e->id,
             'action' => $e->action,
             'text' => $this->say($e),
-            'at' => $e->created_at->setTimezone(self::ZONE)->format('j M Y, H:i'),
+            'at' => $e->created_at->setTimezone(Country::zone())->format('j M Y, H:i'),
         ])->all());
     }
 

@@ -1,4 +1,4 @@
-import countries from '../countries.json';
+import { land } from './place';
 import book from '../help.json';
 
 /** Ask me: fixed answers, written by people. No machine writes here, and nothing here is medical advice. */
@@ -39,7 +39,7 @@ const ill = /\b(chest pain|heart attack|stroke|bleed\w*|unconscious|not breathin
 /** Somebody types about health. Then the phone numbers come before any answer. It only looks for words: it judges nothing. */
 export const soundsIll = (typed: string): boolean => ill.test(typed);
 
-export const emergency = (country = 'ZA'): { title: string; number: string }[] => countries.find((c) => c.code === country)?.emergency ?? [];
+export const emergency = (): { title: string; number: string }[] => land().emergency;
 
 /** 95 → 1 hour */
 export function waited(minutes: number): string {

@@ -1,3 +1,4 @@
+import { step } from './place';
 import data from '../matching.json' with { type: 'json' };
 import type { PlanStand } from './patient-money';
 
@@ -44,9 +45,10 @@ export const planSays: Record<PlanStand['state'], { area: Area; words: string }>
 
 /** The parts of a plan before it is made. The server does the same sum. */
 export function planParts(cents: number, times: number, first: string): { due: string; cents: number }[] {
-    const small = Math.floor(cents / times);
-    const more = cents - small * times;
-    return Array.from({ length: times }, (_, i) => ({ due: monthsLater(first, i), cents: small + (i < more ? 1 : 0) }));
+    const one = cents % step() === 0 ? step() : 1;
+    const small = Math.floor(cents / one / times);
+    const more = cents / one - small * times;
+    return Array.from({ length: times }, (_, i) => ({ due: monthsLater(first, i), cents: (small + (i < more ? 1 : 0)) * one }));
 }
 /** The 31st becomes the last day of a shorter month. */
 export function monthsLater(day: string, n: number): string {

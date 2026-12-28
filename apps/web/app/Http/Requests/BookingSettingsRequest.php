@@ -35,7 +35,7 @@ final class BookingSettingsRequest extends FormRequest
             try {
                 $this->filled('phone') && Phone::from($this->string('phone')->toString());
             } catch (InvalidArgumentException) {
-                $v->errors()->add('phone', 'Check the number. It has 10 digits, for example 011 123 4567.');
+                $v->errors()->add('phone', 'Check the number. '.Phone::hint());
             }
         }];
     }

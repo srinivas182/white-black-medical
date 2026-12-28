@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Country\Country;
 use App\Http\Requests\ScriptRequest;
 use App\Look\Looks;
 use App\Patients\Patient;
@@ -76,8 +77,8 @@ final class ScriptsController extends CentreController
     public function register(Request $request, ScriptDesk $desk): JsonResponse
     {
         $this->allow($request, Ability::Prescribe);
-        $data = $request->validate(['qualification' => ['required', 'string', 'min:2', 'max:80'], 'registration' => ['required', 'string', 'regex:/^[A-Za-z]{0,4} ?[0-9]{4,9}$/'], 'practice' => ['nullable', 'string', 'regex:/^[0-9]{5,9}$/'], 'credential' => ['nullable', 'string', 'max:200']],
-            ['qualification.*' => 'Type your qualification, for example MBChB.', 'registration.*' => 'Type your number at the HPCSA, for example MP 0123456.', 'practice.*' => 'A practice number has only figures. You can leave it empty.', 'credential.*' => 'This is too long.']);
+        $data = $request->validate(['qualification' => ['required', 'string', 'min:2', 'max:80'], 'registration' => ['required', 'string', 'regex:/'.Country::here()->offices['council']['pattern'].'/'], 'practice' => ['nullable', 'string', 'regex:/^[0-9]{5,9}$/'], 'credential' => ['nullable', 'string', 'max:200']],
+            ['qualification.*' => 'Type your qualification, for example MBChB.', 'registration.*' => 'Type your number at the '.Country::here()->offices['council']['name'].', for example '.Country::here()->offices['council']['example'].'.', 'practice.*' => 'A practice number has only figures. You can leave it empty.', 'credential.*' => 'This is too long.']);
         $desk->register(['qualification' => trim($data['qualification']), 'registration' => strtoupper(trim($data['registration'])), 'practice' => $data['practice'] ?? '', 'credential' => trim($data['credential'] ?? '')], $this->me($request));
 
         return response()->json(['message' => $this->done('Saved', 'These numbers stand on every new prescription of yours.')]);

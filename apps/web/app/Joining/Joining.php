@@ -7,6 +7,7 @@ namespace App\Joining;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -88,7 +89,7 @@ final readonly class Joining
     public function of(Account $account): array
     {
         return array_values(JoinRequest::query()->where('phone_index', $account->phone_index)->where('stage', '<>', 'approved')->latest()->limit(3)->get()
-            ->map(fn (JoinRequest $r): array => ['number' => $r->number, 'centre' => $r->centre_name, 'stage' => $r->stage, 'reason' => $r->reason, 'asked' => $r->created_at->setTimezone('Africa/Johannesburg')->format('j M Y')])->all());
+            ->map(fn (JoinRequest $r): array => ['number' => $r->number, 'centre' => $r->centre_name, 'stage' => $r->stage, 'reason' => $r->reason, 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y')])->all());
     }
 
     /**

@@ -93,7 +93,7 @@ final readonly class CentreHome
         return [
             'look' => $look->front(),
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
-            'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
+            'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
             'can' => ['samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
             // Patients who want the rest of a package back. Null: no packages here.
@@ -188,7 +188,7 @@ final readonly class CentreHome
         $drafts = NoteDraft::query()->where('written_by', $me->id)->oldest('updated_at')->limit(20)->get();
         $names = Patient::query()->whereKey($drafts->pluck('patient_id'))->get()->keyBy('id');
 
-        return array_values($drafts->filter(fn (NoteDraft $d): bool => $names->has($d->patient_id))->map(fn (NoteDraft $d): array => ['patient' => $d->patient_id, 'name' => $names[$d->patient_id]->name(), 'at' => $d->updated_at->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i')])->all());
+        return array_values($drafts->filter(fn (NoteDraft $d): bool => $names->has($d->patient_id))->map(fn (NoteDraft $d): array => ['patient' => $d->patient_id, 'name' => $names[$d->patient_id]->name(), 'at' => $d->updated_at->copy()->setTimezone(Country::zone())->format('j M, H:i')])->all());
     }
 
     private function visitsToday(): int

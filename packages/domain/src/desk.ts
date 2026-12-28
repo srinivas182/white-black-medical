@@ -1,3 +1,4 @@
+import { isPhone, phoneHint } from './place';
 import data from '../desk.json' with { type: 'json' };
 import type { Urgency } from './queue';
 import type { VisitState } from './visit';
@@ -85,7 +86,7 @@ export function cardErrors(c: Card, today: string): Partial<Record<keyof Card, s
     if (!/\p{L}/u.test(c.last)) e.last = 'Type the last name.';
     if (!/^\d{4}-\d\d-\d\d$/.test(c.birth) || c.birth > today || c.birth <= '1900-01-01') e.birth = 'Check the birth date. It cannot be in the future.';
     if (!['female', 'male', 'other'].includes(c.sex)) e.sex = 'Choose one.';
-    if (c.phone.trim() !== '' && !/^(\+\d{10,14}|0\d{9})$/.test(c.phone.replace(/[\s().-]/g, ''))) e.phone = 'Check the number. It has 10 digits, for example 082 123 4567.';
+    if (c.phone.trim() !== '' && !isPhone(c.phone)) e.phone = `Check the number. ${phoneHint()}`;
     if (c.file.trim() !== '' && !/^\d{1,8}$/.test(c.file.trim())) e.file = 'Only the number of the file.';
     return e;
 }

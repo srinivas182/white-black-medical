@@ -46,10 +46,10 @@ final readonly class DemoEmployers
         Prescriber::query()->firstOrCreate(['staff_member_id' => $owner->id], ['details' => ['qualification' => 'MBChB (Demo)', 'registration' => 'MP 0000009', 'practice' => '0000009', 'credential' => 'demo-doctor-9']]);
         $today = $country->today();
         $in = fn (int $days): string => $today->copy()->addDays($days)->toDateString();
-        $about = fn (string $name, string $contact, int $until): array => ['name' => $name, 'contact' => $contact, 'address' => "4 Demo Street\nJohannesburg, 2001", 'vat_number' => null, 'agreed_on' => $in(-150), 'until' => $in($until), 'pay_days' => 30, 'checks' => [['name' => 'Health check for work', 'cents' => 45_000, 'vat_kind' => 'standard'], ['name' => 'Check for drivers', 'cents' => 62_000, 'vat_kind' => 'standard']]];
+        $about = fn (string $name, string $contact, int $until): array => ['name' => $name, 'contact' => $contact, 'address' => "4 Demo Street\nDemo Town", 'vat_number' => null, 'agreed_on' => $in(-150), 'until' => $in($until), 'pay_days' => 30, 'checks' => [['name' => 'Health check for work', 'cents' => 45_000, 'vat_kind' => 'standard'], ['name' => 'Check for drivers', 'cents' => 62_000, 'vat_kind' => 'standard']]];
         $builders = $this->desk->open($about('Demo Builders', 'Nomsa Zulu, 010 555 0130', 200), $centre, $owner);
         $buses = $this->desk->open($about('Demo Bus Lines', 'Jan Botha, 010 555 0131', 20), $centre, $owner);
-        $person = $this->desk->invite($builders->id, Phone::from($phone === '' ? '06'.random_int(10_000_000, 99_999_999) : $phone), 'Nomsa Zulu', $centre, $owner);
+        $person = $this->desk->invite($builders->id, ($phone === '' ? Phone::madeUp() : Phone::from($phone)), 'Nomsa Zulu', $centre, $owner);
 
         $names = [['Sipho', 'Dube', 'Driver'], ['Anna', 'Smit', 'Office'], ['Themba', 'Khoza', 'Works on roofs'], ['Lindiwe', 'Moyo', 'Welder'], ['Peter', 'Adams', 'Driver'], ['Grace', 'Baloyi', 'Cook'], ['Johan', 'Nel', 'Electrician'], ['Zodwa', 'Sithole', 'Works on roofs'], ['Musa', 'Mabaso', 'Bricklayer'], ['Karen', 'Louw', 'Office'], ['Tebogo', 'Phiri', 'Bricklayer'], ['Sizwe', 'Cele', 'Welder']];
         $this->groups->addWorkers($builders->id, array_map(fn (array $n, int $i): array => ['name' => "{$n[0]} {$n[1]}", 'number' => (string) (1040 + $i), 'job' => $n[2], 'phone' => null], $names, array_keys($names)), $centre);
@@ -109,7 +109,7 @@ final readonly class DemoEmployers
 
     private function day(Employer $e, string $day, int $check, StaffMember $owner): EmployerDay
     {
-        return EmployerDay::create(['employer_id' => $e->id, 'day' => $day, 'starts' => '08:00', 'ends' => '11:00', 'minutes' => 20, 'at_once' => 1, 'place' => $check === 0 ? 'there' : 'here', 'address' => $check === 0 ? '4 Demo Street, Johannesburg' : null, 'check_name' => $e->checks[$check]['name'], 'cents' => $e->checks[$check]['cents'], 'vat_kind' => 'standard', 'made_by' => $owner->id]);
+        return EmployerDay::create(['employer_id' => $e->id, 'day' => $day, 'starts' => '08:00', 'ends' => '11:00', 'minutes' => 20, 'at_once' => 1, 'place' => $check === 0 ? 'there' : 'here', 'address' => $check === 0 ? '4 Demo Street, Demo Town' : null, 'check_name' => $e->checks[$check]['name'], 'cents' => $e->checks[$check]['cents'], 'vat_kind' => 'standard', 'made_by' => $owner->id]);
     }
 
     /** @param  array<int, EmployerWorker>  $workers */

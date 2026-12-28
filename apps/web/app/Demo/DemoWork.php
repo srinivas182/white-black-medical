@@ -38,7 +38,7 @@ final readonly class DemoWork
         }
 
         $this->updates->forget();
-        $this->team->invite(Phone::from($agent === '' ? '06'.random_int(10_000_000, 99_999_999) : $agent), 'Kabelo Molefe', ['call-centre-agent'], $owner);
+        $this->team->invite(($agent === '' ? Phone::madeUp() : Phone::from($agent)), 'Kabelo Molefe', ['call-centre-agent'], $owner);
         StaffMember::query()->where('status', 'invited')->update(['status' => 'active']);
         $all = StaffMember::query()->get()->keyBy(fn (StaffMember $m): string => $m->name);
         $this->people($centre, $owner, $country, $all->all());
@@ -86,15 +86,15 @@ final readonly class DemoWork
         $make = fn (string $way, ?string $name, string $phone, string $about, ?int $in, array $more = []): PhoneCall => PhoneCall::create(['way' => $way, 'name' => $name, 'phone' => $phone, 'about' => $about, 'next_on' => $in === null ? null : $today->copy()->addDays($in)->toDateString(), 'made_by' => $way === 'missed' ? null : $agent->id, 'key' => $id(), ...$more]);
         $said = fn (PhoneCall $c, string $what, ?StaffMember $by, ?string $note = null): PhoneTry => PhoneTry::create(['call_id' => $c->id, 'what' => $what, 'note' => $note, 'made_by' => $by?->id]);
 
-        $said($make('missed', null, '+27725550301', 'other', 0), 'missed', null);
-        $said($make('missed', null, '+27725550302', 'other', 0), 'missed', null);
-        $c = $make('in', 'Nomvula Zungu', '+27725550303', 'bill', -1, ['tries' => 1, 'words' => 'Asks why the bill came twice', 'part' => 'morning']);
+        $said($make('missed', null, Phone::demo('0301'), 'other', 0), 'missed', null);
+        $said($make('missed', null, Phone::demo('0302'), 'other', 0), 'missed', null);
+        $c = $make('in', 'Nomvula Zungu', Phone::demo('0303'), 'bill', -1, ['tries' => 1, 'words' => 'Asks why the bill came twice', 'part' => 'morning']);
         $said($c, 'began', $agent);
         $said($c, 'no', $agent);
         $c = $make('in', 'Lerato Khumalo', (string) $lerato->phone, 'care', 0, ['patient_id' => $lerato->id, 'owner_id' => $nurse->id]);
         $said($c, 'began', $agent);
         $said($c, 'care', $agent, $nurse->name);
-        $said($make('in', 'Peter Adams', '+27725550304', 'paper', 2, ['words' => 'Letter for his employer']), 'began', $agent);
+        $said($make('in', 'Peter Adams', Phone::demo('0304'), 'paper', 2, ['words' => 'Letter for his employer']), 'began', $agent);
 
         // Calls of the last two weeks, always the same ones.
         $names = ['Anele Dlamini', 'Maria Botha', 'James Peters', 'Zodwa Khoza', 'Yusuf Khan', 'Grace Mahlangu'];
@@ -107,7 +107,7 @@ final readonly class DemoWork
             for ($i = 0; $i < ($ago === 0 ? 3 : 5 + ($ago * 5) % 7); $i++) {
                 $about = $kinds[($ago + $i) % 7];
                 $missed = $i % 4 === 3;
-                $call = $make($missed ? 'missed' : 'in', $names[($ago * 2 + $i) % 6], '+277255504'.str_pad((string) ($ago * 7 + $i), 2, '0', STR_PAD_LEFT), $about, $missed || $i === 1 ? -$ago : null, ['state' => 'done', 'ended' => $ends[$about], 'ended_at' => $on]);
+                $call = $make($missed ? 'missed' : 'in', $names[($ago * 2 + $i) % 6], Phone::demo('04'.str_pad((string) ($ago * 7 + $i), 2, '0', STR_PAD_LEFT)), $about, $missed || $i === 1 ? -$ago : null, ['state' => 'done', 'ended' => $ends[$about], 'ended_at' => $on]);
                 $call->forceFill(['created_at' => $on, 'ended_at' => $on])->saveQuietly();
             }
         }

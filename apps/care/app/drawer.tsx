@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ApiError, type DrawerFile, type Message } from '@bwm/api';
 import { newKey } from '@bwm/domain/bill';
 import { countTotal, drawerStates, piecesOf } from '@bwm/domain/drawer';
@@ -111,7 +112,7 @@ function Move({ busy, send }: { busy: boolean; send: (move: { key: string; amoun
     const go = async (out: boolean) => { if (await send({ key, amount, out, reason })) { setKey(newKey()); setAmount(''); setReason(''); } };
     return (
         <Card title="Cash without a bill" note="For example milk, or change from the bank">
-            <Field label="Amount in rand" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" autoComplete="off" />
+            <Field label={`Amount in ${land().moneyName}`} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" autoComplete="off" />
             <Field label="What for?" value={reason} onChangeText={setReason} autoComplete="off" />
             <Button quiet label="Taken out" busy={busy} onPress={() => void go(true)} />
             <Button quiet label="Added" busy={busy} onPress={() => void go(false)} />

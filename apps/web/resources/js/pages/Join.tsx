@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { useForm } from '@inertiajs/react';
 import { Building2, FlaskConical, Handshake, Hospital, PartyPopper, PhoneCall, Send, ShieldCheck, Stethoscope, type LucideIcon } from 'lucide-react';
@@ -41,7 +42,7 @@ export default function Join({ packages, sent }: { packages: { key: string; titl
                     <Field label="Town or suburb" htmlFor="town" error={errors.town}><input {...text('town')} autoComplete="address-level2" /></Field>
                     <Field label="Practice number" unit="if known" htmlFor="practice_number" error={errors.practice_number}><input {...text('practice_number')} inputMode="numeric" autoComplete="off" placeholder="7 numbers" /></Field>
                     <Field label="Your name" htmlFor="contact_name" error={errors.contact_name}><input {...text('contact_name')} autoComplete="name" /></Field>
-                    <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="082 123 4567" /></Field>
+                    <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder={land().phone.example} /></Field>
                 </div>
                 <Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>Send my request</Button>
                 <p>Do you sell equipment or supplies? <a href="/sell" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open a shop</a></p>

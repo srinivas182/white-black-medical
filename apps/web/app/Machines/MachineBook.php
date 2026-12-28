@@ -116,7 +116,7 @@ final readonly class MachineBook
         $machine->keeps_data && ! $erased && throw new Refusal('Data of patients is inside. Delete it first, or have the memory destroyed, and tick it.');
         ServiceJob::ofCentre($machine->centre_id)->where('machine_id', $machine->id)->whereNotIn('stage', ServiceJob::ENDED)->exists() && throw new Refusal('A vendor still works on it. Finish or cancel that first.');
         $machine->update(['stage' => 'gone', 'out_at' => now()]);
-        $this->line($machine, 'gone', $why.($machine->keeps_data ? '. Data of patients was deleted' : '').($machine->radiation ? '. SAHPRA has to know it too' : ''), $by->name);
+        $this->line($machine, 'gone', $why.($machine->keeps_data ? '. Data of patients was deleted' : '').($machine->radiation ? '. '.Country::here()->offices['medicines'].' has to know it too' : ''), $by->name);
         $this->log->centre($by, 'machine.gone', ['machine' => $machine->name, 'why' => $why]);
     }
 

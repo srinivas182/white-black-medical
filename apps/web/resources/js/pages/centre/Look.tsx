@@ -1,3 +1,4 @@
+import { money } from '@/kit/money';
 import { areas, contrast, ink, readable, readableColour } from '@bwm/design';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { Check, Contrast, CreditCard, ImagePlus, Images, MessageSquareText, Palette, Tag, Trash2, TriangleAlert } from 'lucide-react';
@@ -38,7 +39,7 @@ function Preview({ name, registered, logo, colour, address }: { name: string; re
                 {at === 'bill' && (
                     <>
                         <div className={`flex flex-wrap justify-between gap-3 border-b-2 pb-3 ${colour ? 'border-k' : 'border-ink'}`}><div><OwnLogo logo={logo} className="mb-2 h-12 max-w-44 !p-0" /><p className="font-head text-lg font-bold break-words">{registered}</p>{address && <p className="whitespace-pre-line">{address}</p>}</div><div><p className="font-head text-2xl font-bold">Invoice</p><p>Number 1024</p></div></div>
-                        <p className="flex justify-between gap-3 py-3"><span>Doctor visit</span><span>R560</span></p><p className="flex justify-between gap-3 border-t border-line pt-3 font-bold"><span>Total</span><span>R560</span></p>
+                        <p className="flex justify-between gap-3 py-3"><span>Doctor visit</span><span>{money(56_000)}</span></p><p className="flex justify-between gap-3 border-t border-line pt-3 font-bold"><span>Total</span><span>{money(56_000)}</span></p>
                         {name !== registered && <p className="mt-3 text-mute">Bills keep your registered name, because the tax office reads them.</p>}
                     </>
                 )}

@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { handWays, newKey, payWays, refundStates, type PayWay } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
 import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Package, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
@@ -23,7 +24,7 @@ function Pay({ bill }: { bill: BillFile }) {
             <form onSubmit={save} noValidate className="grid gap-4">
                 <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How is it paid?">{handWays.map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
                 {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
-                <Field label="Amount" unit="rand" htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Amount" unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Button type="submit" icon={Check} disabled={form.processing}>Save the payment</Button>
             </form>
         </Card>
@@ -52,7 +53,7 @@ function HandBack({ bill }: { bill: BillFile }) {
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/hand-back`, { preserveState: true }); }}>
                 <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How do you give it back?">{handWays.filter((w) => w !== 'medical_aid').map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
                 {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
-                <Field label="Amount" unit="rand" htmlFor="hand-back" error={form.errors.amount}><input id="hand-back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="Amount" unit={`${land().moneyName}`} htmlFor="hand-back" error={form.errors.amount}><input id="hand-back" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 {(form.errors.why || form.data.why) && <Field label="Why another way?" htmlFor="other-way" error={form.errors.why}><input id="other-way" maxLength={200} autoComplete="off" value={form.data.why} onChange={(e) => form.setData('why', e.target.value)} placeholder="For example: the card is closed" /></Field>}
                 <Button type="submit" icon={Check} disabled={form.processing}>I have given it back</Button>
             </form>
@@ -65,7 +66,7 @@ function GiveBack({ bill, online, left, mayAgree, onBack }: { bill: BillFile; on
     return (
         <Card title="Give money back" note="It goes to the card or account it came from." className="mt-4 lg:max-w-3xl">
             <form onSubmit={(e) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/online/${online}/back`, { onSuccess: onBack }); }} noValidate className="grid gap-4">
-                <Field label="How much?" unit="rand" htmlFor="back-amount" error={form.errors.amount}><input id="back-amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
+                <Field label="How much?" unit={`${land().moneyName}`} htmlFor="back-amount" error={form.errors.amount}><input id="back-amount" inputMode="decimal" autoComplete="off" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Field label="Reason" htmlFor="reason" error={form.errors.reason}><input id="reason" autoComplete="off" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} placeholder="For example: paid twice" /></Field>
                 <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onBack}>Keep it</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={form.processing}>{mayAgree ? 'Yes, give it back' : 'Ask for a yes'}</Button></div>
             </form>

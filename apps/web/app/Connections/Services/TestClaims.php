@@ -6,6 +6,7 @@ namespace App\Connections\Services;
 
 use App\Connections\ClaimService;
 use App\Connections\SendFailed;
+use App\Country\Country;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
@@ -77,7 +78,7 @@ final readonly class TestClaims implements ClaimService
         $words = ['2' => 'TEST: This service is not in the plan of the member.', '3' => 'TEST: The money of this year is used up.', '7' => 'TEST: We pay less for this service than you ask.'][$claim['last']] ?? '';
 
         return [
-            'number' => 'S1', 'day' => now('Africa/Johannesburg')->toDateString(), 'reference' => 'TEST S'.strtoupper(substr(hash('sha256', $key), 0, 6)), 'needs' => $claim['last'] === '8',
+            'number' => 'S1', 'day' => now(Country::zone())->toDateString(), 'reference' => 'TEST S'.strtoupper(substr(hash('sha256', $key), 0, 6)), 'needs' => $claim['last'] === '8',
             'words' => $claim['last'] === '8' ? 'TEST: Please send a short report of the visit.' : '',
             'lines' => array_map(function (int $asked) use ($claim, $words, &$left): array {
                 $pays = match ($claim['last']) {

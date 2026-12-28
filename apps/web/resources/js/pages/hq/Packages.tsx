@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Building2, Check, FlaskConical, Hospital, Layers, Pencil, Stethoscope, Tag, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -21,7 +22,7 @@ function PriceForm({ price, onDone }: { price: Price; onDone: () => void }) {
     const form = useForm({ item: price.item, price: String(price.cents / 100).replace('.', ','), from: least });
     return (
         <form noValidate onSubmit={(e) => { e.preventDefault(); form.post('/hq/packages/prices', { preserveScroll: true, onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') onDone(); } }); }} className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5">
-            <Field label="Price per month" unit="rand, VAT inside" htmlFor={`p-${price.item}`} error={form.errors.price}><input id={`p-${price.item}`} inputMode="decimal" autoComplete="off" value={form.data.price} onChange={(e) => form.setData('price', e.target.value)} /></Field>
+            <Field label="Price per month" unit={`${land().moneyName}, VAT inside`} htmlFor={`p-${price.item}`} error={form.errors.price}><input id={`p-${price.item}`} inputMode="decimal" autoComplete="off" value={form.data.price} onChange={(e) => form.setData('price', e.target.value)} /></Field>
             <Field label="From" htmlFor={`f-${price.item}`} error={form.errors.from}><input id={`f-${price.item}`} type="date" min={least} value={form.data.from} onChange={(e) => form.setData('from', e.target.value)} /></Field>
             <p className="text-mute">Who pays already hears of a new price 30 days before.</p>
             <div className="flex flex-wrap gap-2.5 *:flex-auto"><Button quiet onClick={onDone}>Back</Button><Button type="submit" icon={Check} disabled={form.processing}>Save the price</Button></div>

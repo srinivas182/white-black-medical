@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Vendor;
 
 use App\Buying\Order;
+use App\Country\Country;
 use App\Delivery\CrewMember;
 use App\Delivery\CrewReport;
 use App\Delivery\CrewTeam;
@@ -86,7 +87,7 @@ final class DeliveriesController extends VendorController
         try {
             $phone = Phone::from($data['phone'], $this->vendor($request)->country);
         } catch (InvalidArgumentException) {
-            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            return back()->withErrors(['phone' => 'Check the number. '.Phone::hint()]);
         }
 
         $own = $this->me($request)->branch_id;
@@ -150,7 +151,7 @@ final class DeliveriesController extends VendorController
     /** @return list<string> */
     private function day(): array
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
 
         return ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addYear()->toDateString()];
     }

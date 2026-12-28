@@ -47,7 +47,7 @@ final readonly class DemoRepeats
         $people = [];
 
         foreach ([['Grace', 'Mabena', 'female', '1961-02-14'], ['Themba', 'Zulu', 'male', '1955-09-03'], ['Lerato', 'Kgosi', 'female', '1979-06-21'], ['Johan', 'Botha', 'male', '1949-12-01'], ['Fatima', 'Jacobs', 'female', '1968-04-30']] as $i => [$first, $last, $sex, $born]) {
-            $people[] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, '+2772555040'.$i, 'cash', null), [], 41, $owner);
+            $people[] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, Phone::demo('040'.$i), 'cash', null), [], 41, $owner);
         }
 
         [$grace, $themba, $lerato, $johan, $fatima] = $people;

@@ -10,6 +10,7 @@ use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Centres\Team;
+use App\Country\Country;
 use App\Identity\Phone;
 use App\Tenancy\CentreContext;
 use App\Watch\Eyes;
@@ -33,7 +34,7 @@ final class CentresController extends HqController
     public function index(Request $request): Response
     {
         $perPackage = Centre::query()->whereNull('practice_of')->selectRaw('package, count(*) as n')->groupBy('package')->toBase()->pluck('n', 'package');
-        $weeks = array_map(fn (int $back): Carbon => now('Africa/Johannesburg')->startOfWeek()->subWeeks($back), range(7, 0));
+        $weeks = array_map(fn (int $back): Carbon => now(Country::zone())->startOfWeek()->subWeeks($back), range(7, 0));
         $recent = Centre::query()->whereNull('practice_of')->where('created_at', '>=', $weeks[0])->pluck('created_at');
 
         $ends = DB::table('workplaces')->whereNotNull('invitation_ends_at')->whereIn('centre_id', Centre::query()->whereNull('first_opened_at')->select('id'))->groupBy('centre_id')->selectRaw('centre_id, max(invitation_ends_at) as ends')->pluck('ends', 'centre_id');
@@ -68,7 +69,7 @@ final class CentresController extends HqController
         try {
             $phone = Phone::from($data['owner_phone'], config()->string('platform.country'));
         } catch (InvalidArgumentException) {
-            return back()->withErrors(['owner_phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            return back()->withErrors(['owner_phone' => 'Check the number. '.Phone::hint()]);
         }
 
         $centre = $opener->open($data['name'], $data['package'], $phone, $data['owner_name'], $this->me($request));

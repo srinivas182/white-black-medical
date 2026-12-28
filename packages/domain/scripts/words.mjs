@@ -33,6 +33,7 @@ const files = {
 };
 /** Lists of ours that a page puts through say(). */
 const lists = {
+    home: { 'place.ts': ['otherIdKinds'] },
     visits: { 'visit.ts': ['visitStates'], 'queue.ts': ['checkInWords'] },
     treatment: { 'collect.ts': ['mySays'], 'visit.ts': ['healthQuestions'], 'home-care.ts': ['weekdays', 'listWords'], 'programmes.ts': ['stateWords', 'myStateWords'], 'specialists.ts': ['planWords'], 'lab.ts': ['patientSays'], 'plain.ts': ['sideWords'] },
     passport: { 'passport.ts': ['paperKinds', 'entryKinds'], 'script.ts': ['stateWords'], 'vitals.ts': ['trends'] },
@@ -83,6 +84,13 @@ function walk(node, visit, parent = null, deep = false) {
 }
 const program = (path) => parse(read(path), { sourceType: 'module', plugins: ['jsx', 'typescript'] }).program;
 const plain = (node) => (node.type === 'StringLiteral' ? node.value : node.type === 'TemplateLiteral' && node.expressions.length === 0 ? node.quasis[0].value.cooked : null);
+
+// The name of the paper that most people have, in each real country.
+for (const c of json('countries.json')) if (!c.test) {
+    if (c.idNumber) add('home', c.idNumber.title);
+    // As in app/Identity/Phone.php, hint().
+    add('door', `Check the number. It has ${c.phone.length + c.phone.trunk.length} digits, for example ${c.phone.example}.`);
+}
 
 for (const [place, paths] of Object.entries(files)) {
     for (const path of paths) {

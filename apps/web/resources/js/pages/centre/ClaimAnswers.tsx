@@ -1,3 +1,4 @@
+import { shortMoney } from '@bwm/domain/place';
 import { answerAreas, answerWords, canGo, lastArea, lastWords, leftWords, stepWords, type AnswerBoard, type LeftOver } from '@bwm/domain/claims';
 import { router } from '@inertiajs/react';
 import { ArrowLeft, CalendarClock, Hourglass, Landmark, MailOpen, RefreshCw, Send, Timer } from 'lucide-react';
@@ -41,7 +42,7 @@ function Together({ p, left }: { p: AnswerBoard; left: LeftOver[] }) {
 export default function ClaimAnswers({ page: p, left, ...frame }: CentreFrame & { page: AnswerBoard; left: LeftOver[] }) {
     const n = p.numbers;
     const series = [{ name: 'Asked for', values: p.weeks.asked }, { name: 'They pay', values: p.weeks.paid }];
-    const rand = (c: number) => (c >= 100_000 ? `R${Math.round(c / 100_000)}k` : `R${Math.round(c / 100)}`);
+    const rand = shortMoney;
     const moving = p.works && n.waiting > 0;
     useEffect(() => { if (!moving) return; const t = setInterval(() => router.reload({ only: ['page'] }), 10_000); return () => clearInterval(t); }, [moving]);
     return (
@@ -71,7 +72,7 @@ export default function ClaimAnswers({ page: p, left, ...frame }: CentreFrame & 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <ChartCard title="Asked for, and what they pay" note="By the day of the answer, 8 weeks" first="Week from" labels={p.weeks.labels} series={series} format={money}><LineChart label="Asked for, and what they pay" labels={p.weeks.labels} series={series} format={money} axis={rand} /></ChartCard>
                 <Card title="Why they pay less" note="Money that did not come, 90 days. Their own words">{p.reasons.length ? <BarList rows={p.reasons} format={money} /> : <p>They paid everything.</p>}</Card>
-                <Card title="What each medical aid pays" note="Of each R100 that you ask for, 90 days">{p.schemes.length ? <BarList rows={p.schemes} max={100} format={(v) => `R${v}`} /> : <p>No answers yet.</p>}</Card>
+                <Card title="What each medical aid pays" note={`Of each ${money(10_000)} that you ask for, 90 days`}>{p.schemes.length ? <BarList rows={p.schemes} max={100} format={(v) => `R${v}`} /> : <p>No answers yet.</p>}</Card>
                 <Card title="Sent together" note="The last 5 groups">{p.groups.length ? <ul className="grid gap-2">{p.groups.map((g) => <li key={g.number} className="border-b border-line pb-2 last:border-0"><b>Group {g.number}</b>, {g.many} {g.many === 1 ? 'claim' : 'claims'}, {money(g.cents)}<span className="block text-mute">{when(g.at)}. {g.arrived} arrived, {g.refused} refused, {g.answered} answered</span></li>)}</ul> : <p>Nothing was sent as a group yet.</p>}</Card>
             </div>
         </CentreShell>

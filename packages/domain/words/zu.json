@@ -20,7 +20,7 @@
   "About us": "Ngathi",
   "number for the whole family": "inombolo yomndeni wonke",
   "Your care, in one place.": "Ukunakekelwa kwakho, endaweni eyodwa.",
-  "This app does not find an illness and does not replace a doctor. Is it an emergency? Call 10177, or 112 from a mobile phone.": "Lolu hlelo aluxilongi isifo futhi aluthathi indawo kadokotela. Kuyisimo esiphuthumayo? Shayela u-10177, noma u-112 ngomakhalekhukhwini.",
+  "This app does not find an illness and does not replace a doctor. Is it an emergency? Call {0}.": "Lolu hlelo aluxilongi isifo futhi aluthathi indawo kadokotela. Kuyisimo esiphuthumayo? Shayela u-{0}.",
   "Another number or a new code": "Enye inombolo noma ikhodi entsha",
   "Type your phone number.": "Bhala inombolo yakho yocingo.",
   "Check the number. It has 10 digits, for example 082 123 4567.": "Hlola inombolo. Inamadijithi angu-10, isibonelo 082 123 4567.",

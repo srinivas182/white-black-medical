@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { kindTitle, monthsOn, outWhys, workKinds, type CentreJob, type MachineFile, type WorkKind } from '@bwm/domain/machines';
 import { router, useForm } from '@inertiajs/react';
@@ -75,7 +76,7 @@ function Gone({ m, onBack }: { m: MachineFile; onBack: () => void }) {
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/machines/${m.id}/gone`); }}>
                 <Field label="Where does it go?" htmlFor="reason" error={form.errors.reason}><input id="reason" autoComplete="off" maxLength={300} placeholder="For example: sold to Hope Clinic" value={form.data.reason} onChange={(e) => { form.setData('reason', e.target.value); form.clearErrors('reason'); }} /></Field>
                 {m.data && <Tick on={form.data.erased} onTurn={(on) => form.setData('erased', on)}>Names and pictures of patients were deleted from it</Tick>}
-                {m.radiation && <Warn><b>It makes X-rays.</b> SAHPRA has to hear when it is sold, moved or scrapped.</Warn>}
+                {m.radiation && <Warn><b>It makes X-rays.</b> {land().offices.medicines} has to hear when it is sold, moved or scrapped.</Warn>}
                 <div className="flex flex-wrap gap-2.5 max-sm:*:w-full"><Button type="submit" icon={LogOut} disabled={form.processing}>Take it off the list</Button><Button quiet onClick={onBack}>Back</Button></div>
             </form>
         </Card>

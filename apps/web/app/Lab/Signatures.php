@@ -7,6 +7,7 @@ namespace App\Lab;
 use App\Access\Ability;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Safety\WorkPaper;
 use App\Updates\Updates;
 
@@ -25,7 +26,7 @@ final readonly class Signatures
     /** The number stands under the signature. When none is written down the page says so: nobody is locked out by a computer. */
     public function write(LabWork $work, string $result, string $kind, string $words, ?string $group, StaffMember $me): LabSign
     {
-        $paper = WorkPaper::query()->where(['staff_member_id' => $me->id, 'kind' => 'hpcsa', 'gone' => false])->where('ends_on', '>=', now('Africa/Johannesburg')->toDateString())->first();
+        $paper = WorkPaper::query()->where(['staff_member_id' => $me->id, 'kind' => 'hpcsa', 'gone' => false])->where('ends_on', '>=', now(Country::zone())->toDateString())->first();
 
         return LabSign::create(['work_id' => $work->id, 'result_id' => $result, 'kind' => $kind, 'group_id' => $group, 'words' => $words === '' ? null : $words, 'signed_by' => $me->id, 'name' => $me->name, 'paper' => $paper?->number, 'pathologist' => $me->may(Ability::SignResults)]);
     }

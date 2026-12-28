@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { advicePromises, type AdvicePage } from '@bwm/domain/talk';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -24,7 +25,7 @@ function NumberStep() {
     return (
         <Door title="A doctor asks for your advice" text="You need no account. First show that it is you.">
             <form noValidate className="mt-6 grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/advice/number'); }}>
-                <Field label="Your number at the HPCSA" htmlFor="number" error={form.errors.number}><input id="number" autoComplete="off" autoCapitalize="characters" maxLength={30} placeholder="MP 0123456" className="font-head !text-2xl !font-bold uppercase" value={form.data.number} onChange={(e) => { form.setData('number', e.target.value); form.clearErrors(); }} /></Field>
+                <Field label={`Your number at the ${land().offices.council.name}`} htmlFor="number" error={form.errors.number}><input id="number" autoComplete="off" autoCapitalize="characters" maxLength={30} placeholder="MP 0123456" className="font-head !text-2xl !font-bold uppercase" value={form.data.number} onChange={(e) => { form.setData('number', e.target.value); form.clearErrors(); }} /></Field>
                 <Button type="submit" icon={KeyRound} className="min-h-14 text-xl" disabled={form.processing}>Send me a code</Button>
             </form>
         </Door>
@@ -52,7 +53,7 @@ function Open({ p }: { p: AdvicePage }) {
         <main data-area="support" style={ownStyle(p.look.colour)} className="mx-auto min-h-dvh w-full max-w-6xl px-4 py-6 sm:px-8"><Head title="Advice for a doctor" />
             <header className="mb-4 flex flex-wrap items-center gap-3">{p.look.logo ? <OwnLogo logo={p.look.logo} /> : <MiniFlower />}<div className="min-w-0 flex-1"><p className="font-head text-xl font-bold break-words">{p.centre}</p><p className="break-words text-mute">You are {p.me}, {p.number}</p></div><Button quiet icon={LogOut} className="print:hidden" onClick={() => router.post('/advice/close')}>Close</Button></header>
             <Notice message={useMessage()} />
-            <section className="hero rounded-3xl p-5 lg:p-7"><h1 className="text-3xl break-words">{p.asker.name} asks for your advice</h1><p className="mt-1 text-lg break-words">{p.asker.roles.join(', ')}{p.asker.number && `, HPCSA ${p.asker.number}`}. Asked {when(p.at)}{p.until && `, open until ${when(p.until)}`}.</p>
+            <section className="hero rounded-3xl p-5 lg:p-7"><h1 className="text-3xl break-words">{p.asker.name} asks for your advice</h1><p className="mt-1 text-lg break-words">{p.asker.roles.join(', ')}{p.asker.number && `, ${land().offices.council.name} ${p.asker.number}`}. Asked {when(p.at)}{p.until && `, open until ${when(p.until)}`}.</p>
                 <a href={`tel:${p.asker.phone}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-5 font-head text-[1.05rem] font-bold print:hidden"><Phone size={20} aria-hidden />Call {p.asker.phone}</a></section>
             {p.urgent && !given && <p className="mt-4 flex items-start gap-3 rounded-3xl bg-[#fde7ea] p-4"><Siren aria-hidden className="shrink-0 text-bad" /><span><b>It is needed today.</b> If this person is in danger now, call. Do not write.</span></p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">

@@ -1,3 +1,4 @@
+import { readMoney } from './place';
 import type { Door } from './machines';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -21,9 +22,6 @@ export const quoteWords: Record<QuoteStage, { centre: string; vendor: string; ar
 export const under = (store: number, price: number): number => (store <= 0 ? 0 : Math.max(0, Math.floor((100 * (store - price)) / store)));
 
 /** "1 450,50" and "1450.5" are the same. Null: this is no price. The server reads it again. */
-export function cents(typed: string): number | null {
-    const text = typed.replace(/[\sR]/gi, '').replace(',', '.');
-    return /^\d{1,9}(\.\d{1,2})?$/.test(text) ? Math.round(Number(text) * 100) : null;
-}
+export const cents = readMoney;
 /** Does this price need a yes of head office? One line counts, not the sum. */
 export const needsHead = (lines: { store: number; price: number }[], limit: number): boolean => lines.some((l) => l.price * 100 < l.store * (100 - limit));

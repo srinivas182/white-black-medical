@@ -6,6 +6,7 @@ namespace App\Shop;
 
 use App\Access\RoleBook;
 use App\Buying\Order;
+use App\Country\Country;
 use App\Packages\Invoice;
 use App\Packages\VendorInvoices;
 use App\Updates\Updates;
@@ -38,10 +39,10 @@ final readonly class VendorReport
     /** @return array<string, mixed> */
     public function home(Vendor $v): array
     {
-        $first = Carbon::today('Africa/Johannesburg')->subDays(self::DAYS - 1);
+        $first = Carbon::today(Country::zone())->subDays(self::DAYS - 1);
         $mine = $v->products()->select('id');
         $days = DB::table('product_views')->whereIn('product_id', clone $mine)->where('day', '>=', $first->toDateString())->selectRaw('day, sum(views) as n')->groupBy('day')->pluck('n', 'day');
-        $month = DB::table('product_views')->whereIn('product_id', clone $mine)->where('day', '>', Carbon::today('Africa/Johannesburg')->subDays(30)->toDateString())->selectRaw('product_id, sum(views) as n')->groupBy('product_id')->orderByDesc('n')->orderBy('product_id')->get();
+        $month = DB::table('product_views')->whereIn('product_id', clone $mine)->where('day', '>', Carbon::today(Country::zone())->subDays(30)->toDateString())->selectRaw('product_id, sum(views) as n')->groupBy('product_id')->orderByDesc('n')->orderBy('product_id')->get();
         $names = $v->products()->pluck('name', 'id');
         $lines = $this->lines($v);
         $dates = array_map(fn (int $i): Carbon => $first->copy()->addDays($i), range(0, self::DAYS - 1));
@@ -82,7 +83,7 @@ final readonly class VendorReport
 
         return [
             ...$line, 'words' => $p->wanted, 'photos' => array_map(fn (string $id): array => ['id' => $id, 'address' => $this->catalogue->address($id)], $p->wanted['photos']), 'needs' => $this->needed($p->vendor, $this->rules->needs($p->wanted['kind'], $p->wanted['radiation'])),
-            'views' => (int) DB::table('product_views')->where('product_id', $p->id)->where('day', '>', Carbon::today('Africa/Johannesburg')->subDays(30)->toDateString())->sum('views'), 'changed' => $p->shown !== null && $p->shown != $p->wanted,
+            'views' => (int) DB::table('product_views')->where('product_id', $p->id)->where('day', '>', Carbon::today(Country::zone())->subDays(30)->toDateString())->sum('views'), 'changed' => $p->shown !== null && $p->shown != $p->wanted,
             'seen' => $this->products->mark($p),
         ];
     }
@@ -105,7 +106,7 @@ final readonly class VendorReport
     /** @return list<array{id: string, kind: string, title: string, number: string, ends: string, left: int, state: string, reason: ?string}> */
     public function licences(Vendor $v): array
     {
-        $today = Carbon::today('Africa/Johannesburg')->toDateString();
+        $today = Carbon::today(Country::zone())->toDateString();
         $all = $v->licences()->orderByDesc('ends_on')->orderByDesc('id')->get();
 
         return array_values($all->map(function (Licence $l) use ($today, $all): array {

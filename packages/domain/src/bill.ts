@@ -1,3 +1,5 @@
+import { readMoney, wholeMoney } from './place';
+
 /** Shows the total while somebody makes a bill. The server works it out again and refuses a different total (app/Bills/Sum.php). */
 
 /** Reads "50", "R50" or "10%" and gives cents. Null: not a right discount. */
@@ -7,11 +9,11 @@ export function readDiscount(typed: string, total: number): number | null {
     const percent = /^(\d{1,3})(?:[.,](\d{1,2}))?\s*%$/.exec(text);
     const cents = (m: RegExpExecArray) => Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
     let found: number;
-    if (percent) found = Math.floor((2 * total * cents(percent) + 10_000) / 20_000);
+    if (percent) found = wholeMoney(Math.floor((2 * total * cents(percent) + 10_000) / 20_000));
     else {
-        const amount = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(text.replace(/[\sR]/gi, ''));
-        if (!amount) return null;
-        found = cents(amount);
+        const amount = readMoney(text);
+        if (amount === null) return null;
+        found = amount;
     }
     return found <= total ? found : null;
 }

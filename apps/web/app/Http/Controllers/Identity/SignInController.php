@@ -37,7 +37,7 @@ final class SignInController extends Controller
         try {
             $phone = Phone::from($typed, config()->string('platform.country'));
         } catch (InvalidArgumentException) {
-            return back()->withErrors(['phone' => 'Check the number. It has 10 digits, for example 082 123 4567.']);
+            return back()->withErrors(['phone' => 'Check the number. '.Phone::hint()]);
         }
 
         // The answer is the same for a known and an unknown number.

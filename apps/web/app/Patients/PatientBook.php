@@ -6,6 +6,7 @@ namespace App\Patients;
 
 use App\Activity\ActivityLog;
 use App\Centres\StaffMember;
+use App\Country\IdNumbers;
 use App\Identity\Phone;
 use App\Refusal;
 use App\Tenancy\CentreContext;
@@ -103,7 +104,7 @@ final readonly class PatientBook
 
         // A passport number has letters and numbers.
         $query->where(function ($q) use ($names, $typed): void {
-            $q->where('id_mark', $this->marks->of('id', mb_strtoupper(SouthAfricanId::clean($typed))))->orWhere('old_number', $typed);
+            $q->where('id_mark', $this->marks->of('id', mb_strtoupper(IdNumbers::clean($typed))))->orWhere('old_number', $typed);
 
             if ($names !== []) {
                 $q->orWhereRaw('name_marks @> ?::text[]', [self::textArray($names)]);

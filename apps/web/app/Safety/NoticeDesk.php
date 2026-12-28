@@ -9,6 +9,7 @@ use App\Buying\OrderLine;
 use App\Care\Treatment;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Patients\Patient;
 use App\Refusal;
@@ -117,7 +118,7 @@ final readonly class NoticeDesk
             ->filter(fn (Treatment $t): bool => ! $undone->has($t->id) && collect($t->items)->contains(fn (array $i): bool => $i['batch'] !== '' && self::plain($i['batch']) === self::plain($batch)))->collect();
         $names = Patient::query()->whereKey($found->pluck('patient_id')->unique()->all())->get()->keyBy('id');
 
-        return array_values($found->filter(fn (Treatment $t): bool => $names->has($t->patient_id))->map(fn (Treatment $t): array => ['id' => $t->patient_id, 'name' => $names[$t->patient_id]->name(), 'what' => implode(', ', array_column(array_filter($t->items, fn (array $i): bool => self::plain($i['batch']) === self::plain($batch)), 'name')), 'day' => $t->created_at->copy()->setTimezone('Africa/Johannesburg')->toDateString()])->all());
+        return array_values($found->filter(fn (Treatment $t): bool => $names->has($t->patient_id))->map(fn (Treatment $t): array => ['id' => $t->patient_id, 'name' => $names[$t->patient_id]->name(), 'what' => implode(', ', array_column(array_filter($t->items, fn (array $i): bool => self::plain($i['batch']) === self::plain($batch)), 'name')), 'day' => $t->created_at->copy()->setTimezone(Country::zone())->toDateString()])->all());
     }
 
     /** "Lot 7a" and "LOT-7A" are the same box. */

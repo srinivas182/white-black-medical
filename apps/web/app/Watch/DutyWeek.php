@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Watch;
 
 use App\Access\HqAbility;
+use App\Country\Country;
 use App\Identity\HqMember;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -30,7 +31,7 @@ final class DutyWeek extends Model
     /** The Monday of the week that is on now. On a Monday before 08:00 it is still the week before. */
     public static function current(): Carbon
     {
-        return now('Africa/Johannesburg')->subHours(8)->startOfWeek();
+        return now(Country::zone())->subHours(8)->startOfWeek();
     }
 
     /**

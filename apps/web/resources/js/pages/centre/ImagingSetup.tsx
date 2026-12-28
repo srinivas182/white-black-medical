@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { dapUnits, doses, imageKinds, imageRules, imageSources, type ImageExam, type ImageKind, type ImageMachine } from '@bwm/domain/imaging';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, BookOpenCheck, Plus } from 'lucide-react';
@@ -20,7 +21,7 @@ function MachineForm({ m, onDone }: { m?: ImageMachine; onDone: () => void }) {
     return (
         <form noValidate className="grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post('/centre/imaging/setup/machines', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
             <div className="grid gap-3 sm:grid-cols-2">{put('name', 'Name of the machine')}<Field label="What is it?" htmlFor="m-kind" error={form.errors.kind}><select id="m-kind" value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value as ImageKind)}>{kinds.map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</select></Field>{put('place', 'Where?')}<div className="grid grid-cols-2 gap-3">{put('from', 'From', 'time')}{put('until', 'Until', 'time')}</div>
-                {now.radiation && <>{put('licence', 'Number of the SAHPRA licence')}{put('licenceUntil', 'Licence until', 'date')}</>}
+                {now.radiation && <>{put('licence', `Number of the ${land().offices.medicines} licence`)}{put('licenceUntil', 'Licence until', 'date')}</>}
                 {now.dose.includes('dap') && <Field label="Unit of the dose on its screen" htmlFor="m-dap"><select id="m-dap" value={form.data.dapUnit} onChange={(e) => form.setData('dapUnit', e.target.value)}>{dapUnits.map((u) => <option key={u}>{u}</option>)}</select></Field>}</div>
             {m && <label className={tick}><input type="checkbox" checked={form.data.active} onChange={(e) => form.setData('active', e.target.checked)} className={box} />In use</label>}
             <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Save the machine</Button></div>
@@ -55,7 +56,7 @@ function Accept({ mark }: { mark: string }) {
     const form = useForm({ mark, registration: '', read: false as boolean });
     return (
         <form noValidate className="mt-4 grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post('/centre/imaging/setup/accept', { preserveScroll: true }); }}>
-            <Field label="Your HPCSA number" htmlFor="reg" error={form.errors.registration}><input id="reg" autoComplete="off" value={form.data.registration} onChange={(e) => { form.setData('registration', e.target.value); form.clearErrors('registration'); }} /></Field>
+            <Field label={`Your ${land().offices.council.name} number`} htmlFor="reg" error={form.errors.registration}><input id="reg" autoComplete="off" value={form.data.registration} onChange={(e) => { form.setData('registration', e.target.value); form.clearErrors('registration'); }} /></Field>
             <div><label className={`${tick} font-semibold`}><input type="checkbox" checked={form.data.read} onChange={(e) => { form.setData('read', e.target.checked); form.clearErrors('read'); }} className={box} />I have read each one. They fit our machines and our patients</label>{wrong(form.errors.read)}</div>
             <Button type="submit" icon={BookOpenCheck} className="sm:justify-self-start" disabled={form.processing}>Ask these from now on</Button>
         </form>

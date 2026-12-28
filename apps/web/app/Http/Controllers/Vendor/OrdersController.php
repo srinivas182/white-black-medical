@@ -9,6 +9,7 @@ use App\Buying\Order;
 use App\Buying\OrderDesk;
 use App\Buying\OrderReport;
 use App\Buying\Returns;
+use App\Country\Country;
 use App\Shop\VendorMember;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ final class OrdersController extends VendorController
 
     public function accept(Request $request, string $order, OrderDesk $desk): RedirectResponse
     {
-        $today = now('Africa/Johannesburg');
+        $today = now(Country::zone());
         $data = $request->validate(['deliver_by' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before:'.$today->copy()->addYear()->toDateString()], 'invoice' => ['nullable', 'string', 'max:40']], ['deliver_by.*' => 'Choose the day when it is there at the latest.', 'invoice.*' => 'Use at most 40 letters.']);
 
         return $this->step($request, $order, 'You said yes', 'The centre gets a message now.', fn (Order $o, VendorMember $me) => $desk->accept($o, $data['deliver_by'], trim($data['invoice'] ?? '') ?: null, $me));

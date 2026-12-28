@@ -1,3 +1,4 @@
+import { land, firstIdKind, idKinds } from '@bwm/domain/place';
 import { readIdNumber } from '@bwm/domain/id-number';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { Banknote, Check, CreditCard, FolderOpen, IdCard, Sparkles, UserPlus } from 'lucide-react';
@@ -12,8 +13,8 @@ export interface PatientFile {
 interface Double { id: string; number: number; name: string; birthDate: string; why: string; sure: boolean }
 
 export const sexes = { female: 'Female', male: 'Male', other: 'Other' } as const;
-export const idKinds = { za: 'South African ID', passport: 'Passport', none: 'No ID now' } as const;
-export const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export { idKinds };
+export const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export function Chips<K extends string>({ name, options, value, onChange, error }: { name: string; options: Record<K, string>; value: string; onChange: (v: K) => void; error?: string }) {
     return (
@@ -54,7 +55,7 @@ export function PatientForm({ patient, medicalAids, onBack }: { patient?: Patien
     const started = useRef(Date.now());
     const [read, setRead] = useState(false);
     const form = useForm({
-        id_kind: patient?.idKind ?? 'za', id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '',
+        id_kind: patient?.idKind ?? firstIdKind(), id_number: patient?.idNumber ?? '', first_name: patient?.firstName ?? '', last_name: patient?.lastName ?? '',
         birth_date: patient?.birthDate ?? '', sex: patient?.sex ?? '', phone: patient?.phone ?? '', payer: patient?.payer ?? '',
         scheme: patient?.medicalAid?.scheme ?? '', plan: patient?.medicalAid?.plan ?? '', member: patient?.medicalAid?.member ?? '', dependant: patient?.medicalAid?.dependant ?? '',
         messages: patient?.messages === 'yes' || patient?.messages === 'no' ? patient.messages : '',
@@ -76,13 +77,13 @@ export function PatientForm({ patient, medicalAids, onBack }: { patient?: Patien
     };
 
     return (
-        <Card title={patient ? `Correct ${patient.name}` : 'Register a patient'} note={patient ? 'The log keeps what was changed and by whom.' : 'Start with the ID number: it fills in the rest.'} className="lg:max-w-4xl lg:p-7">
+        <Card title={patient ? `Correct ${patient.name}` : 'Register a patient'} note={patient ? 'The log keeps what was changed and by whom.' : land().idNumber?.kind === 'za' ? 'Start with the ID number: it fills in the rest.' : 'Look at the paper that shows who it is.'} className="lg:max-w-4xl lg:p-7">
             <form onSubmit={(e: FormEvent) => { e.preventDefault(); send([]); }} noValidate className="grid gap-5">
-                <Chips name="Kind of ID" options={idKinds} value={data.id_kind} onChange={(v) => { setRead(false); change({ id_kind: v, id_number: '' }); }} />
+                <Chips name="Kind of ID" options={idKinds()} value={data.id_kind} onChange={(v) => { setRead(false); change({ id_kind: v, id_number: '' }); }} />
                 {data.id_kind !== 'none' && (
                     <div>
-                        <Field label={data.id_kind === 'za' ? 'ID number' : 'Passport number'} htmlFor="id_number" error={errors.id_number}>
-                            <input {...text('id_number')} onChange={(e) => typeId(e.target.value)} inputMode={data.id_kind === 'za' ? 'numeric' : 'text'} placeholder={data.id_kind === 'za' ? '13 numbers' : ''} className="!text-xl" />
+                        <Field label={data.id_kind !== 'passport' ? 'ID number' : 'Passport number'} htmlFor="id_number" error={errors.id_number}>
+                            <input {...text('id_number')} onChange={(e) => typeId(e.target.value)} inputMode={land().idNumber?.digits && data.id_kind !== 'passport' ? 'numeric' : 'text'} placeholder={data.id_kind === 'za' ? '13 numbers' : data.id_kind === 'passport' ? '' : land().idNumber?.hint} className="!text-xl" />
                         </Field>
                         <p role="status" className="mt-1.5 flex items-center gap-1.5 empty:hidden">{read && <><Sparkles size={19} aria-hidden className="text-k" />The number is right. Birth date and sex are filled in.</>}</p>
                     </div>
@@ -91,7 +92,7 @@ export function PatientForm({ patient, medicalAids, onBack }: { patient?: Patien
                     <Field label="First name" htmlFor="first_name" error={errors.first_name}><input {...text('first_name')} /></Field>
                     <Field label="Last name" htmlFor="last_name" error={errors.last_name}><input {...text('last_name')} /></Field>
                     <Field label="Birth date" htmlFor="birth_date" error={errors.birth_date}><input {...text('birth_date')} type="date" /></Field>
-                    <Field label="Phone number" unit="if there is one" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" placeholder="082 123 4567" /></Field>
+                    <Field label="Phone number" unit="if there is one" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" placeholder={land().phone.example} /></Field>
                 </div>
                 {data.phone.trim() !== '' && <Chips name="May we send reminders to this phone?" options={{ yes: 'Yes', no: 'No' }} value={data.messages} onChange={(v) => change({ messages: v })} />}
                 {patient?.messages === 'stop' && <p className="rounded-2xl bg-[#fff1cf] p-3.5">This person wrote STOP. Choose Yes only if they ask for messages again.</p>}

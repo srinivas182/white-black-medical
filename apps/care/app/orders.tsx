@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ink } from '@bwm/design';
 import { Button, Card, Columns, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
 import { Banknote, Hourglass, Store, TrendingUp, Truck } from '@bwm/mobile/icons';
@@ -26,7 +27,7 @@ export default function Orders() {
                     <T look="head">{o.vendor}</T><T look="mute">Number {o.number}, {o.at}</T><T look="head">{money(o.total)}</T><OrderTags o={o} />{o.todo && <T look="strong">For you: {o.todo}</T>}
                 </Pressable>
             ))}
-            {d && d.months.values.some((v) => v > 0) && <Card title="Bought per month" note="In rand, without cancelled orders"><Columns labels={d.months.labels} values={d.months.values.map((v) => Math.round(v / 100))} name="rand" /></Card>}
+            {d && d.months.values.some((v) => v > 0) && <Card title="Bought per month" note={`In ${land().moneyName}, without cancelled orders`}><Columns labels={d.months.labels} values={d.months.values.map((v) => Math.round(v / 100))} name={`${land().moneyName}`} /></Card>}
             <Button quiet icon={Store} label="Store" onPress={() => router.navigate('/store')} />
         </Screen>
     );

@@ -6,6 +6,7 @@ namespace App\Privacy;
 
 use App\Booking\PatientDesk;
 use App\Centres\Workplaces;
+use App\Country\Country;
 use App\Employers\MyWork;
 use App\Exchange\ExchangeReport;
 use App\HomeCare\HomeCare;
@@ -48,11 +49,11 @@ final readonly class MyData
         $names = $people->mapWithKeys(fn (Person $p): array => [$p->id => "{$p->first_name} {$p->last_name}"]);
 
         return [
-            'made' => now('Africa/Johannesburg')->format('Y-m-d H:i'),
+            'made' => now(Country::zone())->format('Y-m-d H:i'),
             'phone' => $account->phone,
             'people' => $people->map(fn (Person $p): array => ['name' => $names[$p->id], 'birth_date' => $p->birth_date, 'relation' => $p->relation])->all(),
             'answers' => Consent::query()->whereIn('person_id', $people->modelKeys())->oldest('id')->get()->map(fn (Consent $c): array => [
-                'person' => $names[$c->person_id], 'question' => $titles[$c->purpose] ?? $c->purpose, 'answer' => $c->answer ? 'yes' : 'no', 'words' => $c->text_version, 'at' => $c->created_at->setTimezone('Africa/Johannesburg')->format('Y-m-d H:i'),
+                'person' => $names[$c->person_id], 'question' => $titles[$c->purpose] ?? $c->purpose, 'answer' => $c->answer ? 'yes' : 'no', 'words' => $c->text_version, 'at' => $c->created_at->setTimezone(Country::zone())->format('Y-m-d H:i'),
             ])->all(),
             'workplaces' => array_column($this->workplaces->of($account), 'name'),
             'requests' => $this->joining->of($account),

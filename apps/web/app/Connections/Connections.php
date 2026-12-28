@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections;
 
+use App\Country\Country;
 use App\Messages\Letter;
 use App\Packages\Modules;
 use App\Refusal;
@@ -149,7 +150,7 @@ final readonly class Connections
             return [...$kind, 'closed' => $kind['kind'] === 'online' && ! $this->modules->open('online'), 'shared' => $c === null && $this->ready($kind['kind']) !== null, 'connected' => $offer === null ? null : [
                 'service' => $c->service, 'title' => $offer['title'], 'active' => $c->active, 'shares' => $c instanceof HqConnection && $c->shared,
                 'values' => collect($offer['fields'])->mapWithKeys(fn (array $f): array => [$f['key'] => $f['secret'] ? '' : ($c->keys[$f['key']] ?? '')])->all(),
-                'testedAt' => $c->tested_at?->setTimezone('Africa/Johannesburg')->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,
+                'testedAt' => $c->tested_at?->setTimezone(Country::zone())->format('j M, H:i'), 'testOk' => $c->test_ok, 'testNote' => $c->test_note,
                 'practice' => $c->kind === 'online' && $this->catalogue->payments($c->service)->isPractice($c->keys),
                 'hook' => $c->kind === 'phone' ? ['address' => route('hooks.calls', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'online' ? ['address' => route('hooks.payments', ['centre' => $this->context->requireCentreId(), 'hook' => $c->id]), 'word' => null] : ($c->kind === 'whatsapp' ? ['address' => route('hooks.whatsapp', ['place' => $this->context->currentCentreId() ?? 'hq', 'hook' => $c->id]), 'word' => $c->id] : null)),
             ]];

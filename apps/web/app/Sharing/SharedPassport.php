@@ -9,6 +9,7 @@ use App\Centres\Centre;
 use App\Centres\CentreDoor;
 use App\Centres\CentreHome;
 use App\Centres\StaffMember;
+use App\Country\Country;
 use App\Notes\PatientStory;
 use App\Passport\Paper;
 use App\Passport\Papers;
@@ -84,7 +85,7 @@ final readonly class SharedPassport
 
     private function until(Share $share): ?string
     {
-        return $share->ends_at?->copy()->setTimezone('Africa/Johannesburg')->format('j M, H:i');
+        return $share->ends_at?->copy()->setTimezone(Country::zone())->format('j M, H:i');
     }
 
     /** @return string|Response|null The JPG */

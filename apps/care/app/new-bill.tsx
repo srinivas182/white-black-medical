@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { ApiError, type BillForm, type Message, type Payer } from '@bwm/api';
 import { ink } from '@bwm/design';
 import { newKey, readDiscount } from '@bwm/domain/bill';
@@ -78,7 +79,7 @@ function Form({ form: f, visit, service, person }: { form: BillForm; visit?: str
             )}
             {f.doctors.length > 1 && <T look="strong">Treated by</T>}
             {f.doctors.length > 1 && f.doctors.map((d) => <Choice key={d.id} title={d.name} icon={UserRound} area="centres" on={doctor === d.id} onPress={() => setDoctor(doctor === d.id ? '' : d.id)} />)}
-            <Field label="Discount in rand or %" value={discount} onChangeText={setDiscount} placeholder="None" autoComplete="off" />
+            <Field label={`Discount in ${land().moneyName} or %`} value={discount} onChangeText={setDiscount} placeholder="None" autoComplete="off" />
             {!!off && <Field label="Reason for the discount" value={reason} onChangeText={setReason} autoComplete="off" />}
             {f.addressAbove !== null && total > f.addressAbove && <Field label="Address of the patient" value={address} onChangeText={setAddress} multiline autoComplete="off" />}
             <Panel>

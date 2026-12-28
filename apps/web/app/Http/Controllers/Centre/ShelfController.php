@@ -80,7 +80,7 @@ final class ShelfController extends CentreController
             $give = ShelfGive::query()->with('script')->where('state', '!=', 'stopped')->findOrFail($this->part($request, 'give'));
             $doc = $give->script->read();
 
-            return ['give' => $r->give($give->load(['item', 'maker', 'checker']), $this->centre($request), $this->me($request)), 'centre_line' => ['name' => $doc['prescriber']['centre'], 'address' => $doc['prescriber']['address'], 'phone' => $doc['prescriber']['phone']], 'day' => ($give->checked_at ?? now())->copy()->setTimezone('Africa/Johannesburg')->toDateString()];
+            return ['give' => $r->give($give->load(['item', 'maker', 'checker']), $this->centre($request), $this->me($request)), 'centre_line' => ['name' => $doc['prescriber']['centre'], 'address' => $doc['prescriber']['address'], 'phone' => $doc['prescriber']['phone']], 'day' => ($give->checked_at ?? now())->copy()->setTimezone(Country::zone())->toDateString()];
         });
     }
 

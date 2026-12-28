@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop;
 
 use App\Activity\ActivityLog;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Packages\VendorPlan;
 use App\Refusal;
@@ -17,8 +18,6 @@ use stdClass;
 /** Do the first vendors do what they promise? Numbers only: HQ does not see here who bought, nor what. */
 final readonly class FirstOrders
 {
-    private const string ZONE = 'Africa/Johannesburg';
-
     /** The newest shops, with one question about paying for each. */
     private const int SHOWN = 40;
 
@@ -75,13 +74,13 @@ final readonly class FirstOrders
     private function judge(Builder $orders, bool $each = false): Collection
     {
         $now = now();
-        $today = Carbon::now(self::ZONE)->toDateString();
+        $today = Carbon::now(Country::zone())->toDateString();
 
         return DB::query()->fromSub($orders->select('orders.*'), 'o')
             ->selectRaw(($each ? 'o.vendor_id, ' : '')."count(*)::int as orders,
                 count(*) filter (where o.accepted_at is not null or o.stage = 'refused' or coalesce(o.ended_at, ?) > o.answer_by)::int as answered_of, count(*) filter (where o.accepted_at <= o.answer_by or (o.stage = 'refused' and o.ended_at <= o.answer_by))::int as answered,
                 count(*) filter (where o.deliver_by is not null and (o.received_at is not null or (o.stage in ('accepted', 'on_way') and o.deliver_by < ?)))::int as arrived_of, count(*) filter (where (o.received_at at time zone ?)::date <= o.deliver_by)::int as arrived,
-                count(*) filter (where o.received_at is not null)::int as clean_of, count(*) filter (where o.received_at is not null and not exists (select 1 from order_returns r where r.order_id = o.id and r.stage <> 'withdrawn' and r.reason in ".self::FAULTS.'))::int as clean', [$now, $today, self::ZONE])
+                count(*) filter (where o.received_at is not null)::int as clean_of, count(*) filter (where o.received_at is not null and not exists (select 1 from order_returns r where r.order_id = o.id and r.stage <> 'withdrawn' and r.reason in ".self::FAULTS.'))::int as clean', [$now, $today, Country::zone()])
             ->when($each, fn ($q) => $q->groupBy('o.vendor_id'))->get();
     }
 
@@ -120,11 +119,11 @@ final readonly class FirstOrders
             $under = fn (string $key): bool => ($a = array_column($aims, null, 'key')[$key])['of'] >= self::JUDGE && $a['good'] * 100 < $a['aim'] * $a['of'];
             // The newest line of each step counts.
             $done = ($trials->get($v->id) ?? collect())->keyBy('step');
-            $trial = array_map(fn (array $s): array => [...$s, 'done' => ($t = $done->get($s['key'])) === null ? null : ['ok' => $t->ok, 'words' => $t->words, 'by' => $t->by, 'day' => Carbon::parse($t->created_at)->setTimezone(self::ZONE)->toDateString()]], $this->plan->trial);
+            $trial = array_map(fn (array $s): array => [...$s, 'done' => ($t = $done->get($s['key'])) === null ? null : ['ok' => $t->ok, 'words' => $t->words, 'by' => $t->by, 'day' => Carbon::parse($t->created_at)->setTimezone(Country::zone())->toDateString()]], $this->plan->trial);
             $orders = (int) ($ever[$v->id] ?? 0);
 
             return [
-                'id' => $v->id, 'name' => $v->name, 'town' => $v->town, 'opened' => ($v->decided_at ?? $v->created_at)->copy()->setTimezone(self::ZONE)->toDateString(), 'branches' => (int) ($branches[$v->id] ?? 0), 'products' => (int) ($products[$v->id] ?? 0), 'orders' => $orders, 'aims' => $aims, 'trial' => $trial,
+                'id' => $v->id, 'name' => $v->name, 'town' => $v->town, 'opened' => ($v->decided_at ?? $v->created_at)->copy()->setTimezone(Country::zone())->toDateString(), 'branches' => (int) ($branches[$v->id] ?? 0), 'products' => (int) ($products[$v->id] ?? 0), 'orders' => $orders, 'aims' => $aims, 'trial' => $trial,
                 'troubles' => array_keys(array_filter([
                     'answer' => $under('answered'), 'late' => $under('arrived'), 'faults' => $under('clean'), 'money' => $this->money->ways($v) === [], 'product' => ! isset($products[$v->id]),
                     'trial' => count(array_filter($trial, fn (array $s): bool => $s['done'] !== null && $s['done']['ok'])) < count($trial), 'quiet' => $orders === 0 && ($v->decided_at ?? $v->created_at)->lt(now()->subDays($this->plan->quietDays)),
@@ -138,10 +137,10 @@ final readonly class FirstOrders
     /** @return array{labels: list<string>, ordered: list<int>, arrived: list<int>} */
     private function weeks(): array
     {
-        $weeks = array_map(fn (int $back): Carbon => Carbon::now(self::ZONE)->startOfWeek()->subWeeks($back), range(7, 0));
+        $weeks = array_map(fn (int $back): Carbon => Carbon::now(Country::zone())->startOfWeek()->subWeeks($back), range(7, 0));
         $from = $weeks[0]->copy()->utc();
-        $ordered = $this->orders()->where('created_at', '>=', $from)->selectRaw("to_char(date_trunc('week', created_at at time zone ?), 'YYYY-MM-DD') as week, count(*)::int as n", [self::ZONE])->groupByRaw('1')->pluck('n', 'week');
-        $arrived = $this->orders()->where('received_at', '>=', $from)->selectRaw("to_char(date_trunc('week', received_at at time zone ?), 'YYYY-MM-DD') as week, count(*)::int as n", [self::ZONE])->groupByRaw('1')->pluck('n', 'week');
+        $ordered = $this->orders()->where('created_at', '>=', $from)->selectRaw("to_char(date_trunc('week', created_at at time zone ?), 'YYYY-MM-DD') as week, count(*)::int as n", [Country::zone()])->groupByRaw('1')->pluck('n', 'week');
+        $arrived = $this->orders()->where('received_at', '>=', $from)->selectRaw("to_char(date_trunc('week', received_at at time zone ?), 'YYYY-MM-DD') as week, count(*)::int as n", [Country::zone()])->groupByRaw('1')->pluck('n', 'week');
 
         return ['labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks), 'ordered' => array_map(fn (Carbon $w): int => (int) ($ordered[$w->toDateString()] ?? 0), $weeks), 'arrived' => array_map(fn (Carbon $w): int => (int) ($arrived[$w->toDateString()] ?? 0), $weeks)];
     }

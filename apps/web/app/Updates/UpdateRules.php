@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Updates;
 
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Shop\Vendor;
 
 /**
  * The new functions that this program holds, and the numbers for the waves. In packages/domain/updates.json.
  *
- * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, law?: string, who?: string}
+ * @phpstan-type News array{key: string, title: string, since: string, care: bool, where: string, for: string, words: string, back: string, country?: bool, law?: string, who?: string}
  */
 final readonly class UpdateRules
 {
@@ -47,7 +48,13 @@ final readonly class UpdateRules
 
     public function isFor(string $key, Centre|Vendor $who): bool
     {
-        return isset($this->all[$key]) && $this->forVendors($key) === $who instanceof Vendor;
+        return isset($this->all[$key]) && $this->forVendors($key) === $who instanceof Vendor && $this->hasRules($key, Country::of($who->country));
+    }
+
+    /** A function with rules of a country stays closed until somebody has written them for that country. */
+    public function hasRules(string $key, Country $country): bool
+    {
+        return ! ($this->all[$key]['country'] ?? false) || $country->hasRulesFor($key);
     }
 
     /** The next wave in percent, or null when everybody has it. */

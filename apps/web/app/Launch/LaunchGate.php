@@ -6,6 +6,7 @@ namespace App\Launch;
 
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Refusal;
 use Illuminate\Http\Request;
@@ -130,6 +131,6 @@ final readonly class LaunchGate
 
     private function time(Carbon $at): string
     {
-        return $at->copy()->setTimezone('Africa/Johannesburg')->format('j M Y, H:i');
+        return $at->copy()->setTimezone(Country::zone())->format('j M Y, H:i');
     }
 }

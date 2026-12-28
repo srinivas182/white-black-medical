@@ -107,7 +107,7 @@ it('keeps every count, and a second tap counts once', function (): void {
     ($this->count)($id, [50 => 1], TILL, $key);
     ($this->count)($id, [50 => 1], TILL, $key);
     ($this->count)($id, [20000 => 2, 10000 => 1, 2000 => 1])->assertSessionHas('message.kind', 'done');
-    expect(inDrawers($this->centre, fn () => DrawerCount::query()->where('drawer_id', $id)->oldest()->pluck('total_cents')->all()))->toBe([50, 52000]);
+    expect(inDrawers($this->centre, fn () => DrawerCount::query()->where('drawer_id', $id)->oldest()->orderBy('id')->pluck('total_cents')->all()))->toBe([50, 52000]);
 });
 
 it('refuses notes that do not exist and wrong numbers', function (array $pieces): void {

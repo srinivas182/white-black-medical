@@ -231,7 +231,7 @@ final readonly class PhoneBook
         try {
             return trim($typed) === '' ? null : (string) Phone::from($typed, $country->code);
         } catch (InvalidArgumentException) {
-            throw ValidationException::withMessages(['phone' => 'Check the number, for example 082 123 4567.']);
+            throw ValidationException::withMessages(['phone' => 'Check the number, for example '.Phone::example().'.']);
         }
     }
 

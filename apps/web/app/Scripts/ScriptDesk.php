@@ -52,6 +52,7 @@ final readonly class ScriptDesk
             return $first;
         }
 
+        Country::of($centre->country)->hasRulesFor('scripts') || throw new Refusal('Nobody has written the rules for prescriptions in '.Country::of($centre->country)->title.' yet. Write it on paper.');
         $patient->unchecked && throw new Refusal('First check who this is.');
         $prescriber = (Prescriber::of($me->id) ?? throw new Refusal('First fill in your registration number.'))->details;
         $country = Country::of($centre->country);

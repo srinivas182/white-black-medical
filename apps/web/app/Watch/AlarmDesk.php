@@ -6,6 +6,7 @@ namespace App\Watch;
 
 use App\Access\HqAbility;
 use App\Activity\ActivityLog;
+use App\Country\Country;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Messages\Messenger;
@@ -111,7 +112,7 @@ final readonly class AlarmDesk
     public function plan(string $monday, string $first, ?string $second, HqMember $by): void
     {
         $people = HqMember::query()->whereKey(array_filter([$first, $second]))->get()->filter(fn (HqMember $m): bool => $m->may(HqAbility::KeepRunning));
-        $start = Carbon::parse($monday, 'Africa/Johannesburg');
+        $start = Carbon::parse($monday, Country::zone());
 
         if ($first === $second) {
             throw new Refusal('Choose two different people. The second one is there when the first one sleeps.');
@@ -218,7 +219,7 @@ final readonly class AlarmDesk
 
     private function isTime(Alarm $alarm): bool
     {
-        $here = now('Africa/Johannesburg');
+        $here = now(Country::zone());
 
         if ($alarm->level === 'day' && ! $here->betweenIncluded($here->copy()->setTimeFromTimeString($this->rules->dayFrom), $here->copy()->setTimeFromTimeString($this->rules->dayUntil))) {
             return false;

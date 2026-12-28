@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Moving;
 
+use App\Country\Country;
+use App\Country\IdNumbers;
 use App\Identity\Phone;
 use App\Patients\SouthAfricanId;
 use Illuminate\Support\Carbon;
@@ -32,18 +34,21 @@ final readonly class PersonReader
         $last === '' && $wrong[] = 'The last name is missing.';
         [$kind, $id, $born, $sex] = ['none', null, $this->day($get('birth_date'), $order, $today), self::SEX[mb_strtolower($get('sex'))] ?? null];
         // Excel cuts the zero in front.
-        $typed = SouthAfricanId::clean($get('id_number'));
-        $typed = preg_match('/^\d{11,12}$/', $typed) === 1 && SouthAfricanId::isValid(str_pad($typed, 13, '0', STR_PAD_LEFT)) ? str_pad($typed, 13, '0', STR_PAD_LEFT) : $typed;
+        $typed = mb_strtoupper(IdNumbers::clean($get('id_number')));
+        $own = Country::of($country)->id['kind'] ?? '';
+        $typed = $own === 'za' && preg_match('/^\d{11,12}$/', $typed) === 1 && SouthAfricanId::isValid(str_pad($typed, 13, '0', STR_PAD_LEFT)) ? str_pad($typed, 13, '0', STR_PAD_LEFT) : $typed;
 
-        if ($typed !== '' && SouthAfricanId::isValid($typed)) {
+        if ($own === 'za' && SouthAfricanId::isValid($typed)) {
             [$kind, $id] = ['za', $typed];
             $born ??= $get('birth_date') === '' ? $this->bornOf($typed, $today) : null;
             $sex ??= (int) $typed[6] >= 5 ? 'male' : 'female';
             $born !== null && ! SouthAfricanId::matchesBirthDate($typed, $born) && $wrong[] = 'The birth date does not fit the ID number.';
+        } elseif ($typed !== '' && $own !== '' && IdNumbers::mistake(Country::of($country), $own, $typed) === null) {
+            [$kind, $id] = [$own, $typed];
         } elseif ($typed !== '') {
             $wrong[] = 'The ID number has a mistake.';
         } elseif (preg_match('/[A-Za-z0-9]{4,}/', $get('passport')) === 1) {
-            [$kind, $id] = ['passport', mb_strtoupper(mb_substr(SouthAfricanId::clean($get('passport')), 0, 30))];
+            [$kind, $id] = ['passport', mb_strtoupper(mb_substr(IdNumbers::clean($get('passport')), 0, 30))];
         }
 
         $born === null && $wrong[] = $get('birth_date') === '' ? 'The birth date is missing.' : 'The birth date cannot be read, or lies in the future.';
@@ -55,7 +60,7 @@ final readonly class PersonReader
             $number = (string) preg_replace('/[\s().-]/', '', $get('phone'));
 
             try {
-                $phone = (string) Phone::from(preg_match('/^[1-9]\d{8}$/', $number) === 1 ? "0{$number}" : $number, $country);
+                $phone = (string) Phone::from(Phone::withFront($number, $country), $country);
             } catch (InvalidArgumentException) {
                 $look[] = 'The phone number has a mistake and is left out.';
             }
