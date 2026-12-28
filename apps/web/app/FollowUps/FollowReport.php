@@ -27,14 +27,18 @@ final readonly class FollowReport
 {
     public function __construct(private FollowRules $rules, private ResultHands $hands, private ReadReport $pictures) {}
 
-    /** Due today or late, what nobody has, and results that cannot wait and stand with this person. */
-    public function waiting(Centre $centre, StaffMember $me): int
+    /**
+     * Due today or late, what nobody has, and results that cannot wait and stand with this person.
+     *
+     * @param  bool  $results  False: results have a list of their own in the menu
+     */
+    public function waiting(Centre $centre, StaffMember $me, bool $results = true): int
     {
         $today = Country::of($centre->country)->today();
 
-        return $this->open()->where('due_on', '<=', $today->toDateString())->where(fn (Builder $q) => $this->mineOrStray($q, $me, $today))->count()
-            + LabWork::query()->where(['call' => 'open', 'holder_id' => $me->id])->count()
-            + $this->pictures->toRead($centre, $me);
+        $mine = $this->open()->where('due_on', '<=', $today->toDateString())->where(fn (Builder $q) => $this->mineOrStray($q, $me, $today))->count();
+
+        return $results ? $mine + LabWork::query()->where(['call' => 'open', 'holder_id' => $me->id])->count() + $this->pictures->toRead($centre, $me) : $mine;
     }
 
     /** @return array<string, mixed> */

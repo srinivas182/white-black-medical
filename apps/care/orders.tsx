@@ -1,5 +1,6 @@
 import { newKey } from '@bwm/domain/bill';
 import { addLine, orderLine, pickTests, resultSays, type StoryOrders } from '@bwm/domain/follow';
+import { hasSet, tapSet } from '@bwm/domain/inbox';
 import { tubes } from '@bwm/domain/lab';
 import type { Entry } from '@bwm/domain/passport';
 import { Button, Card, Chips, Field, T, useSession } from '@bwm/mobile';
@@ -36,6 +37,9 @@ export function OrderHere({ patient, o, reason, plan, onPlan, today }: { patient
     const picked = list.filter((t) => d.tests.includes(t.id));
     const out = [...new Set(picked.map((t) => o.tests!.labs.find((l) => l.id === t.labId)).filter((l) => l && !l.own).map((l) => l!.name))];
     const careful = picked.filter((t) => t.careful);
+    const quick = o.tests?.quick;
+    // One tap for tests that belong together. The questions under it stay.
+    const one = (id: string, title: string, names: string[], ids: string[], why: string, partly: boolean) => <Tap key={id} on={hasSet(d.tests, ids)} label={`${title}: ${names.join(', ')}${partly ? '. Not all: choose the rest by hand' : ''}`} onPress={() => set({ tests: tapSet(d.tests, ids), reason: d.reason.trim() === '' ? why : d.reason })} />;
     const exam = o.exams?.find((e) => e.id === d.exam);
     const tests = async (sure: boolean) => { const r = await step(() => api.orderTests(place.id, patient, { key: key.current, tests: d.tests, reason: d.reason.trim(), urgent: d.urgent, by: d.by || null, who: d.who.trim(), sure, talked: d.talked })); if (r?.doubts) setDoubts(r.doubts); else if (r?.order) add(orderLine('tests', picked.map((t) => (t.careful ? 'a test with rules of its own' : t.name)), r.order.number)); };
     const picture = async (sure: boolean) => { const r = await step(() => api.orderPicture(place.id, patient, { key: key.current, exam: d.exam, side: d.side || null, reason: d.reason.trim(), urgent: d.urgent, sure })); if (r?.doubts) setDoubts(r.doubts); else if (r?.order) add(orderLine('picture', [[exam?.name, d.side].filter(Boolean).join(', ')], r.order.number)); };
@@ -48,6 +52,7 @@ export function OrderHere({ patient, o, reason, plan, onPlan, today }: { patient
             {made.map((m) => <View key={m} style={{ flexDirection: 'row', gap: 8 }}><Check size={20} /><T look="strong" style={{ flex: 1 }}>{m}</T></View>)}
             {tab === '' && <>{o.tests && <Button quiet icon={TestTubes} label="Order tests" onPress={() => go('tests')} />}{o.exams && <Button quiet icon={ScanLine} label="Order a picture" onPress={() => go('picture')} />}<Button quiet icon={ClipboardCheck} label="Do not forget" onPress={() => go('later')} /></>}
             {tab === 'tests' && <Card title="Order tests">
+                {quick?.last && one('last', `Same as on ${day(quick.last.at)}`, quick.last.names, quick.last.tests, '', quick.last.partly)}{quick?.sets.map((s) => one(s.id, s.name, s.names, s.tests, s.reason, s.partly))}
                 {list.length > 12 && <Field label="Find a test" value={d.find} onChangeText={(find) => setD((v) => ({ ...v, find }))} maxLength={40} autoComplete="off" />}
                 {list.length === 0 && <T>The list of tests is empty. Somebody fills it in on the website.</T>}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{pickTests(list, o.tests?.often ?? [], d.find, d.tests).slice(0, 40).map((t) => <Tap key={t.id} on={d.tests.includes(t.id)} label={t.name} onPress={() => set({ tests: d.tests.includes(t.id) ? d.tests.filter((x) => x !== t.id) : [...d.tests, t.id] })} />)}</View>

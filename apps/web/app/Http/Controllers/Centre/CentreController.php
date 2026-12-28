@@ -50,6 +50,6 @@ abstract class CentreController extends Controller
      */
     protected function frame(Request $request): array
     {
-        return app(CentreHome::class)->frame($this->centre($request), $this->me($request));
+        return app(CentreHome::class)->frame($this->centre($request), $this->me($request), $request->is('api/*'));
     }
 }

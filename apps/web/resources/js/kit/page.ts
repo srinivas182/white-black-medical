@@ -31,6 +31,7 @@ export interface CentreFrame {
     /** Days off that wait for an answer. Null: not here. */ leaveAsks: number | null; /** People who wait for a call back. Null: not here. */ callsWait: number | null;
     /** Patients who ask for the next prescription. Null: not here. */ repeats: number | null;
     /** Visits for samples, for whoever sees no test. Null: not here, or it stands under Tests. */ collect: number | null;
+    /** All that waits about results. Null: not here, then it counts under Tests. */ inbox?: number | null;
     /** Samples that are refused, lost or late. Null: not here. */ lab: number | null;
     /** What waits in Finance. Null: not here. */ finance: number | null;
     /** Statements that wait for this doctor. Null: nothing agreed here. */ myShare: number | null;

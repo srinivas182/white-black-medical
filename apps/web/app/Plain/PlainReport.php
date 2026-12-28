@@ -54,10 +54,56 @@ final readonly class PlainReport
 
     /**
      * What waits for this doctor: questions, and results that a patient has not opened.
+     *
+     * @param  list<string>  $for  Colleagues for whom this doctor stands in
      */
-    public function waiting(StaffMember $me): int
+    public function waiting(StaffMember $me, array $for = []): int
     {
-        return $this->mine($this->asked(), $me)->count() + $this->mine($this->unopened(), $me)->count();
+        return $this->mine($this->asked(), $me, $for)->count() + $this->mine($this->unopened(), $me, $for)->count();
+    }
+
+    /**
+     * Read, but nobody has told the patient for days. The own ones, and those of somebody who has left.
+     *
+     * @param  list<string>  $who
+     * @return Builder<LabWork>
+     */
+    public function notTold(array $who): Builder
+    {
+        // Not read yet: then it stands in the list for that already.
+        return $this->untold()->whereNotNull('seen_at')->where(fn (Builder $q) => $q->whereIn('ordered_by', $who)->orWhereNotIn('ordered_by', StaffMember::query()->where('status', 'active')->select('id')));
+    }
+
+    /**
+     * The same as on the page of the doctors, for the one list of results.
+     *
+     * @param  list<string>  $for
+     * @return list<array{string, LabWork, Carbon, string, string, bool}> Kind, result, since when, whose it is, words, late
+     */
+    public function forInbox(StaffMember $me, array $for): array
+    {
+        $questions = $this->mine($this->asked(), $me, $for)->orderBy('asked_at')->orderBy('id')->limit(100)->get();
+        $unopened = $this->mine($this->unopened(), $me, $for)->orderBy('created_at')->orderBy('id')->limit(100)->get();
+        $real = ['patient' => fn ($q) => $q->withoutGlobalScope('real')];
+        $works = LabWork::query()->with($real)->whereKey($questions->merge($unopened)->pluck('work_id')->unique()->all())->get()->keyBy('id');
+        $last = ResultTalk::query()->whereIn('work_id', $questions->pluck('work_id')->all())->where('side', 'patient')->orderBy('id')->get()->keyBy('work_id');
+        $out = [];
+
+        foreach ($questions as $l) {
+            $since = $l->asked_at ?? $l->created_at;
+            $out[] = ['question', $works[$l->work_id], $since, $l->shown_by, (string) $last->get($l->work_id)?->words, $since->lte(now()->subHours($this->rules->answerHours))];
+        }
+
+        foreach ($unopened as $l) {
+            // Somebody who asks has seen it.
+            $l->asked_at !== null || $out[] = ['unopened', $works[$l->work_id], $l->created_at, $l->shown_by, $this->rules->heads[$l->head]['title'], $l->head === 'talk'];
+        }
+
+        foreach ($this->notTold([$me->id, ...$for])->with($real)->orderBy('released_at')->orderBy('id')->limit(100)->get() as $w) {
+            $out[] = ['tell', $w, $w->released_at ?? $w->came_at, $w->ordered_by, '', $w->flag !== ''];
+        }
+
+        return $out;
     }
 
     /** @return array<string, mixed> Beside one result */
@@ -261,11 +307,12 @@ final readonly class PlainReport
      * The own ones, and those of others that have waited too long or whose doctor has left.
      *
      * @param  Builder<ResultLetter>  $query
+     * @param  list<string>  $for
      * @return Builder<ResultLetter>
      */
-    private function mine(Builder $query, StaffMember $me): Builder
+    private function mine(Builder $query, StaffMember $me, array $for = []): Builder
     {
-        return $query->where(fn (Builder $q) => $q->where('shown_by', $me->id)->orWhere('asked_at', '<=', now()->subHours($this->rules->answerHours))->orWhereNotIn('shown_by', StaffMember::query()->where('status', 'active')->select('id')));
+        return $query->where(fn (Builder $q) => $q->whereIn('shown_by', [$me->id, ...$for])->orWhere('asked_at', '<=', now()->subHours($this->rules->answerHours))->orWhereNotIn('shown_by', StaffMember::query()->where('status', 'active')->select('id')));
     }
 
     /** @return array{labels: list<string>, shown: list<int>, opened: list<int>} */

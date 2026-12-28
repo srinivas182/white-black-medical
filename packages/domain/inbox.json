@@ -1,0 +1,9 @@
+{
+  "about": "One list of results for a doctor, who stands in, and sets of tests. The numbers are our own choice, and none of them is a medical rule.",
+  "mostSets": 24,
+  "lastDays": 730,
+  "standDays": 60,
+  "aheadDays": 180,
+  "mostRows": 60,
+  "weeks": 8
+}

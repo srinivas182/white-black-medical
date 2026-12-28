@@ -1,9 +1,11 @@
+import type { FilmKey } from '@bwm/domain/films';
 import type { HelpPage } from '@bwm/domain/help';
 import type { Repaired } from '@bwm/domain/training';
 import { router } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
+import { FilmList } from '@/kit/film';
 import { RepairedCard } from '@/kit/first-weeks';
 import { HelpDesk } from '@/kit/help';
 import { hourWords, LookPill, type LookLine } from '@/kit/support';
@@ -27,11 +29,12 @@ function Question({ look }: { look: LookLine }) {
     );
 }
 
-export default function Help({ looks, repaired, ...page }: CentreFrame & HelpPage & { looks: LookLine[]; repaired: Repaired[] }) {
+export default function Help({ looks, repaired, films, ...page }: CentreFrame & HelpPage & { looks: LookLine[]; repaired: Repaired[]; films: FilmKey[] }) {
     const old = looks.filter((l) => l.state !== 'asked');
     return (
         <CentreShell at="help" title="Help" frame={page}>
             {looks.filter((l) => l.state === 'asked').map((l) => <Question key={l.id} look={l} />)}
+            {films.length > 0 && !page.thread && <Card title="Short films" note="Pictures with words. No sound needed" className="mb-4"><FilmList keys={films} /></Card>}
             <HelpDesk key={page.thread?.id} {...page} at="/centre/help" />
             {repaired.length > 0 && <RepairedCard list={repaired} />}
             {old.length > 0 && <Card title="When HQ looked inside" note="Every page they opened is in Activity" className="mt-4"><ul className="grid gap-3 lg:grid-cols-2">{old.map((l) => <li key={l.id} className="grid gap-2 rounded-2xl border-[1.5px] border-line p-3.5"><span className="flex flex-wrap items-center justify-between gap-2"><b className="font-head text-lg">{l.who}</b><LookPill state={l.state} /></span><span>{Object.values(l.areas).join(', ')}</span><span className="text-mute">{l.by ? `Answered by ${l.by}` : ''}{l.until ? `, ${l.state === 'open' ? 'until' : 'ended'} ${l.until}` : ''}</span></li>)}</ul></Card>}

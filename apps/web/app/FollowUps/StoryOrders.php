@@ -15,6 +15,7 @@ use App\Imaging\ImageOrder;
 use App\Imaging\ImageReading;
 use App\Imaging\ImageReport;
 use App\Imaging\PictureReport;
+use App\Inbox\OrderSets;
 use App\Lab\LabBook;
 use App\Lab\LabOrder;
 use App\Lab\LabReport;
@@ -36,7 +37,7 @@ final readonly class StoryOrders
     /** Instead of the name of a test such as HIV, on pages that lie open on a desk. */
     public const string CAREFUL = 'A test with rules of its own';
 
-    public function __construct(private FollowDesk $desk, private FollowReport $follow, private FollowRules $rules, private LabReport $lab, private ImageReport $images, private ImageReading $reading, private StoryLines $lines, private Updates $updates, private SpecialistBook $people) {}
+    public function __construct(private FollowDesk $desk, private FollowReport $follow, private FollowRules $rules, private LabReport $lab, private ImageReport $images, private ImageReading $reading, private StoryLines $lines, private Updates $updates, private SpecialistBook $people, private OrderSets $sets) {}
 
     /** @return array{orders: ?array<string, mixed>} */
     public function onStory(Patient $patient, Centre $centre, StaffMember $me): array
@@ -50,7 +51,7 @@ final readonly class StoryOrders
         $list = $tests ? $this->lab->list(false) : ['labs' => [], 'tests' => []];
 
         return ['orders' => [
-            'tests' => $tests ? ['labs' => $list['labs'], 'tests' => $list['tests'], 'often' => $this->often($me)] : null,
+            'tests' => $tests ? ['labs' => $list['labs'], 'tests' => $list['tests'], 'often' => $this->often($me), 'quick' => $this->sets->offer($patient, $centre, $me)] : null,
             'exams' => $pictures ? $this->images->exams(true) : null,
             'inApp' => $this->people->sees($patient),
             'waiting' => $this->waiting($patient, Country::of($centre->country), $tests, $pictures),

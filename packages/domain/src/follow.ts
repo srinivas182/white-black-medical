@@ -1,5 +1,6 @@
 import data from '../follow.json' with { type: 'json' };
 import type { FreshReport, ImageExam, ImageState } from './imaging';
+import type { QuickOrder } from './inbox';
 import type { LabPlace, LabTest, SampleState } from './lab';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -18,7 +19,7 @@ export interface FollowPage {
 }
 /** What can be ordered from the note, and what waits. */
 export interface StoryOrders {
-    tests: { labs: LabPlace[]; tests: LabTest[]; /** What this person orders most. */ often: string[] } | null; exams: ImageExam[] | null; inApp: boolean;
+    tests: { labs: LabPlace[]; tests: LabTest[]; /** What this person orders most. */ often: string[]; /** Null: the centre does not have it. */ quick?: QuickOrder | null } | null; exams: ImageExam[] | null; inApp: boolean;
     waiting: { id: string; kind: 'test' | 'picture'; what: string; state: SampleState | ImageState; at: string; urgent: boolean }[]; follow: FollowRow[]; people: Person[]; me: string;
 }
 /** On a line of the story. */

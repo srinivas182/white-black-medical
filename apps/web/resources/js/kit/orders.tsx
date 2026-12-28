@@ -2,20 +2,60 @@ import { land } from '@bwm/domain/place';
 import { newKey } from '@bwm/domain/bill';
 import { pickTests } from '@bwm/domain/follow';
 import { imageKinds, type ImageExam, type ImageKind } from '@bwm/domain/imaging';
+import { hasSet, mayKeep, tapSet, type OrderSet, type QuickOrder } from '@bwm/domain/inbox';
 import { tubes, type LabPlace, type LabTest } from '@bwm/domain/lab';
 import { useForm } from '@inertiajs/react';
+import { Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ask } from './ask';
 import { Doubts } from './imaging';
+import { day } from './money';
 import { chip } from './passport';
-import { Chips, taken, wrong } from './special';
+import { Chips, small, taken, wrong } from './special';
 import { Button, Field, Notice, type Message } from './ui';
 
-export interface OrderFile { patient: { id: string }; inApp: boolean; labs: LabPlace[]; tests: LabTest[] }
+export interface OrderFile { patient: { id: string }; inApp: boolean; labs: LabPlace[]; tests: LabTest[]; quick?: QuickOrder | null }
 export interface PictureFile { patient: { id: string }; exams: ImageExam[]; may: { self: boolean } }
 /** From inside a note. */
 export interface Quiet { reason: string; onDone: (kind: 'tests' | 'picture', what: string[], number: number) => void }
 interface Answered { order?: { number: number }; doubts?: string[] }
+
+/** Sets, and what the patient had the last time. One tap picks them, and every question about safety stays. */
+function Quick({ q, picked, reason, onPick, onChange }: { q: QuickOrder; picked: LabTest[]; reason: string; onPick: (tests: string[], reason: string) => void; onChange: (sets: OrderSet[]) => void }) {
+    const [keep, setKeep] = useState(false);
+    const [d, setD] = useState({ name: '', reason: '', all: false });
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [message, setMessage] = useState<Message | null>(null);
+    const [busy, setBusy] = useState(false);
+    const ids = picked.map((t) => t.id);
+    const save = async () => {
+        setBusy(true); setMessage(null); setErrors({});
+        const got = await ask<{ set: { id: string } }>('POST', '/centre/results/sets', { ...d, tests: ids });
+        setBusy(false);
+        if (!got.ok) { setErrors(got.errors); setMessage(Object.keys(got.errors).length ? null : got.message); return; }
+        onChange([...q.sets, { id: got.data.set.id, name: d.name.trim(), tests: ids, names: picked.map((t) => t.name), partly: false, reason: d.reason.trim(), mine: !d.all, may: true }]);
+        setKeep(false); setD({ name: '', reason: '', all: false });
+    };
+    const drop = async (s: OrderSet) => { const got = await ask('DELETE', `/centre/results/sets/${s.id}`, {}); if (got.ok) onChange(q.sets.filter((x) => x.id !== s.id)); else setMessage(got.message); };
+    const one = (id: string, title: string, names: string[], tests: string[], why: string, partly: boolean) => { const on = hasSet(ids, tests); return (
+        <button key={id} type="button" aria-pressed={on} onClick={() => onPick(tapSet(ids, tests), reason.trim() === '' ? why : reason)} className={`min-h-14 rounded-2xl border-2 px-4 py-2 text-left max-sm:w-full ${on ? 'border-k bg-k text-white' : 'border-k-light bg-white hover:border-k'}`}><b className="block break-words">{title}</b><span className="block text-base break-words">{names.join(', ')}{partly && '. Not all: choose the rest by hand'}</span></button>
+    ); };
+    return (
+        <div className="grid gap-3">
+            <Notice message={message} />
+            {(q.sets.length > 0 || q.last) && <fieldset><legend className="mb-1.5 font-semibold">With one tap</legend><div className="flex flex-wrap gap-2">
+                {q.last && one('last', `Same as on ${day(q.last.at)}`, q.last.names, q.last.tests, '', q.last.partly)}{q.sets.map((s) => one(s.id, s.name, s.names, s.tests, s.reason, s.partly))}</div></fieldset>}
+            {q.sets.some((s) => s.may) && <details><summary className="min-h-11 cursor-pointer py-2 font-semibold">Change the sets</summary><ul className="grid gap-2">{q.sets.filter((s) => s.may).map((s) => <li key={s.id} className="flex items-center justify-between gap-3 border-t border-line pt-2"><span className="min-w-0 break-words"><b>{s.name}</b><span className="block text-mute">{s.mine ? 'Only for you' : 'For the whole centre'}</span></span><Button quiet className={small} aria-label={`Take the set ${s.name} away`} onClick={() => void drop(s)}>Away</Button></li>)}</ul></details>}
+            {mayKeep(picked, q.sets) && (keep ? (
+                <div role="group" aria-label="Keep these as a set" className="grid gap-3 rounded-2xl border-[1.5px] border-line p-3.5"><p><b>{picked.map((t) => t.name).join(', ')}</b></p>
+                    <Field label="Name of the set" htmlFor="set-name" error={errors.name}><input id="set-name" maxLength={40} autoComplete="off" value={d.name} onChange={(e) => { setD({ ...d, name: e.target.value }); setErrors({}); }} /></Field>
+                    <Field label="Usual reason" unit="you can change it each time" htmlFor="set-reason" error={errors.reason}><input id="set-reason" maxLength={120} autoComplete="off" value={d.reason} onChange={(e) => setD({ ...d, reason: e.target.value })} /></Field>
+                    {q.share && <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={d.all} onChange={(e) => setD({ ...d, all: e.target.checked })} className="!size-6 !min-h-0 shrink-0" />For everybody in the centre</label>}
+                    <div className="flex flex-wrap gap-2.5"><Button disabled={busy} onClick={() => void save()}>Keep the set</Button><Button quiet onClick={() => setKeep(false)}>Back</Button></div></div>
+            ) : <Button quiet icon={Layers} className={`${small} justify-self-start`} onClick={() => setKeep(true)}>Keep these as a set</Button>)}
+        </div>
+    );
+}
 
 /** Orders tests. On its own page it is sent as a page. In the note it is sent quietly, so nothing that was typed gets lost. */
 export function OrderForm({ f, doubts: first = [], often = [], quiet }: { f: OrderFile; doubts?: string[]; often?: string[]; quiet?: Quiet }) {
@@ -32,6 +72,7 @@ export function OrderForm({ f, doubts: first = [], often = [], quiet }: { f: Ord
     useEffect(() => setDoubts(first), [first.join()]); // eslint-disable-line react-hooks/exhaustive-deps
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<Message | null>(null);
+    const [quick, setQuick] = useState(f.quick ?? null);
     const send = async (sure: boolean) => {
         if (quiet) {
             setBusy(true); setMessage(null);
@@ -40,11 +81,12 @@ export function OrderForm({ f, doubts: first = [], often = [], quiet }: { f: Ord
             if (!got.ok) { form.setError(got.errors as never); setMessage(Object.keys(got.errors).length ? null : got.message); } else if (got.data.doubts) setDoubts(got.data.doubts); else quiet.onDone('tests', picked.map((t) => (t.careful ? 'a test with rules of its own' : t.name)), got.data.order!.number);
             return;
         }
-        form.transform((d) => ({ ...d, sure, by: d.by || null })); form.post(`/centre/tests/patients/${f.patient.id}`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) form.reset(); window.scrollTo(0, 0); } });
+        form.transform((d) => ({ ...d, sure, by: d.by || null })); form.post(`/centre/tests/patients/${f.patient.id}`, { preserveScroll: true, onSuccess: (p) => { /* A new key too: with the old one the next order would only show this one again. After a second question, reset() brings back the filled form. */ if (taken(p)) form.setData({ key: newKey(), tests: [], reason: '', urgent: false, in_app: false, by: '', who: '', sure: false, talked: false }); window.scrollTo(0, 0); } });
     };
     return (
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void send(false); }}>
                 <Notice message={message} />
+                {quick && <Quick q={quick} picked={picked} reason={form.data.reason} onChange={(sets) => setQuick({ ...quick, sets })} onPick={(tests, reason) => { form.setData((d) => ({ ...d, sure: false, tests, reason })); form.clearErrors('tests', 'reason'); setDoubts([]); }} />}
                 {f.tests.length > 12 && <Field label="Find a test" htmlFor="find-test"><input id="find-test" value={find} onChange={(e) => setFind(e.target.value)} /></Field>}
                 <fieldset><legend className="mb-1.5 font-semibold">Which tests?</legend><div className="flex flex-wrap gap-2">{pickTests(f.tests, often, find, form.data.tests).map((t) => <button key={t.id} type="button" aria-pressed={form.data.tests.includes(t.id)} className={chip(form.data.tests.includes(t.id))} onClick={() => toggle(t.id)}>{t.name}</button>)}</div>{wrong(errors.tests)}</fieldset>
                 {picked.length > 0 && <div className="rounded-2xl bg-k-tint p-3.5"><p><b>{cups.length} {cups.length === 1 ? 'tube' : 'tubes'}:</b> {cups.map((t) => tubes[t.tube].toLowerCase()).join(', ')}</p>{before.map((b) => <p key={b}><b>Tell the patient:</b> {b}</p>)}</div>}
