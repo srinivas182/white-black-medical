@@ -10,6 +10,7 @@ use App\Identity\Account;
 use App\Identity\Phone;
 use App\Messages\Messenger;
 use App\Refusal;
+use App\Teaching\ChampionDesk;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,7 @@ final readonly class Team
         }
 
         $member->update(['status' => 'stopped']);
+        app(ChampionDesk::class)->left($member);
         DB::table('workplaces')->where(['account_id' => $member->account_id, 'centre_id' => $member->centre_id])->delete();
         $this->log->centre($by, 'team.stopped', ['person' => $member->name]);
     }
@@ -72,6 +74,7 @@ final readonly class Team
         foreach (StaffMember::query()->where('account_id', $account->id)->get() as $member) {
             $member->isOwner() && $member->status === 'active' && $this->keepAnOwner($member);
             $member->update(['status' => 'stopped']);
+            app(ChampionDesk::class)->left($member);
             DB::table('workplaces')->where(['account_id' => $account->id, 'centre_id' => $member->centre_id])->delete();
             $this->log->centre($member, 'team.left', ['person' => $member->name]);
         }

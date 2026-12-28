@@ -2,7 +2,7 @@ import type { FilmKey } from '@bwm/domain/films';
 import type { HelpPage } from '@bwm/domain/help';
 import type { Repaired } from '@bwm/domain/training';
 import { router } from '@inertiajs/react';
-import { Check, X } from 'lucide-react';
+import { Check, GraduationCap, X } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { FilmList } from '@/kit/film';
@@ -34,6 +34,7 @@ export default function Help({ looks, repaired, films, ...page }: CentreFrame & 
     return (
         <CentreShell at="help" title="Help" frame={page}>
             {looks.filter((l) => l.state === 'asked').map((l) => <Question key={l.id} look={l} />)}
+            {page.new.includes('teach') && !page.thread && <Card area="support" title="Orders and results in small steps" note="One or two minutes each, only about your work" className="mb-4"><div className="flex flex-wrap gap-2.5"><Button icon={GraduationCap} onClick={() => router.visit('/centre/help/learn')}>Open the lessons</Button></div></Card>}
             {films.length > 0 && !page.thread && <Card title="Short films" note="Pictures with words. No sound needed" className="mb-4"><FilmList keys={films} /></Card>}
             <HelpDesk key={page.thread?.id} {...page} at="/centre/help" />
             {repaired.length > 0 && <RepairedCard list={repaired} />}

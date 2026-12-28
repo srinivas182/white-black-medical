@@ -63,8 +63,14 @@ final readonly class ResultWatchReport
         return $out;
     }
 
-    /** @return array{functions: list<array<string, mixed>>, held: list<array<string, mixed>>, heldMore: int} */
-    private function functions(): array
+    /** @return list<array{id: string, name: string, needs: list<string>}> Centres that have a function and cannot use it */
+    public function held(): array
+    {
+        return $this->functions(false)['held'];
+    }
+
+    /** @return array{functions: list<array<string, mixed>>, held: list<array{id: string, name: string, needs: list<string>}>, heldMore: int} */
+    private function functions(bool $short = true): array
     {
         $centres = Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->whereNull('practice_of')->orderBy('name')->get();
         /** @var Collection<string, list<string>> $needs */
@@ -97,7 +103,7 @@ final readonly class ResultWatchReport
             ];
         }
 
-        return ['functions' => $functions, 'held' => array_slice(array_values($held), 0, self::MOST), 'heldMore' => max(0, count($held) - self::MOST)];
+        return ['functions' => $functions, 'held' => $short ? array_slice(array_values($held), 0, self::MOST) : array_values($held), 'heldMore' => max(0, count($held) - self::MOST)];
     }
 
     /** @return array{labels: list<string>, shown: list<int>, opened: list<int>, asked: list<int>, stuck: list<int>, waits: list<int>, hidden: int} */

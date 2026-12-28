@@ -50,6 +50,7 @@
     "./hosting": "./src/hosting.ts",
     "./inbox": "./src/inbox.ts",
     "./films": "./src/films.ts",
+    "./teach": "./src/teach.ts",
     "./trips": "./src/trips.ts",
     "./patient-money": "./src/patient-money.ts",
     "./follow": "./src/follow.ts",

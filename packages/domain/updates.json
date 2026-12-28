@@ -363,6 +363,10 @@
     { "key": "lab-trial", "title": "Old and new laboratory side by side", "since": "2027.9", "care": true, "where": "/centre/lab-trial", "for": "tests",
       "words": "Two weeks in both systems. Every result of ours is compared with the other one, typed or from a file. Each difference gets a reason and a name. Quality signs test by test, and until then no doctor and no patient gets a result of these tests from here. It needs results of your own laboratory.",
       "back": "The page is gone. What was held back stays held back, and the other system goes on. Nothing that was signed is lost.",
-      "law": "The laboratory has written down what may differ for each test, with its source. Quality and, where it is needed, a pathologist sign with their names." }
+      "law": "The laboratory has written down what may differ for each test, with its source. Quality and, where it is needed, a pathologist sign with their names." },
+    { "key": "teach", "title": "Short lessons, answers and a champion", "since": "2027.9", "care": false, "where": "/centre/help/learn", "for": "tests",
+      "words": "Orders, samples and results in steps of one or two minutes, only about your own work. Short answers with a search. One person of your team can be the champion who helps the others, and only with an own yes. The manager sees who has done a course, never how.",
+      "back": "The page is closed. What was done stays, for the next time. HQ goes on seeing nothing new.",
+      "law": "Somebody who trains centres has read every step beside the page it is about. A lawyer has read that the name of a champion comes to HQ only with an own yes." }
   ]
 }

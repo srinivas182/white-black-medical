@@ -1,3 +1,4 @@
+import { minutesOf, type TeachCard } from '@bwm/domain/teach';
 import { answerWords, moodWords, trainingKinds, type Answer, type FirstWeeks, type Mood, type Repaired } from '@bwm/domain/training';
 import { router } from '@inertiajs/react';
 import { Frown, GraduationCap, Hammer, Meh, Smile } from 'lucide-react';
@@ -37,6 +38,15 @@ export function RepairedCard({ list }: { list: Repaired[] }) {
     return (
         <Card title="You told us, we repaired it" note="Of the last 60 days" className="mt-4">
             <ul className="grid gap-3 lg:grid-cols-2">{list.map((r) => <li key={r.id} className="rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-center gap-2"><b className="min-w-40 flex-1 font-head text-lg break-words">{r.title}</b>{r.yours && <Pill area="money" icon={Hammer}>Your centre asked</Pill>}</div><p className="break-words">{r.words}</p><p className="text-mute">{day(r.day)}</p></li>)}</ul>
+        </Card>
+    );
+}
+
+/** On My day: lessons that are left, or the question to be the champion. */
+export function TeachHint({ t }: { t: TeachCard }) {
+    return (
+        <Card area="support" title={t.asked ? 'Do you want to be the champion?' : 'Orders and results in small steps'} note={t.asked ? 'A colleague asks you to help the others with the program' : `${t.left} ${t.left === 1 ? 'step' : 'steps'} left, ${minutesOf(t.minutes)} together`} className="mt-4">
+            <div className="flex flex-wrap items-center gap-3"><IconBox icon={GraduationCap} /><p className="min-w-48 flex-1">{t.asked ? 'You decide. Read first what it means.' : 'Do one now, and the next one another day.'}</p><Button quiet className="max-sm:w-full" onClick={() => router.visit('/centre/help/learn')}>{t.asked ? 'Read and answer' : 'Open the lessons'}</Button></div>
         </Card>
     );
 }

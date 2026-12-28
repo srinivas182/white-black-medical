@@ -1,12 +1,13 @@
 import type { WaitingCheck } from '@bwm/domain/ai-note';
 import type { Guide } from '@bwm/domain/start';
+import type { TeachCard } from '@bwm/domain/teach';
 import type { FirstWeeks } from '@bwm/domain/training';
 import { router } from '@inertiajs/react';
 import { CalendarDays, Check, Footprints, GraduationCap, ChevronRight, HeartPulse, History, MailOpen, NotebookPen, Package, ReceiptText, ShieldCheck, Signature, Siren, UserPlus, Users, Wallet } from 'lucide-react';
 import { ActivityLines, type Line } from '@/kit/ActivityLines';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
-import { FirstWeeksCards } from '@/kit/first-weeks';
+import { FirstWeeksCards, TeachHint } from '@/kit/first-weeks';
 import { Flower } from '@/kit/Flower';
 import { NewCard, type News } from '@/kit/news';
 import type { CentreFrame } from '@/kit/page';
@@ -15,7 +16,7 @@ import { Tiles, type Tile } from '@/kit/Tiles';
 import { Button, Card, IconBox, Pill } from '@/kit/ui';
 
 interface Props extends CentreFrame {
-    weeks: FirstWeeks | null; news: News[]; guide?: Guide | null;
+    weeks: FirstWeeks | null; teach: TeachCard | null; news: News[]; guide?: Guide | null;
     team: { active: number; invited: number };
     roles: { name: string; value: number }[];
     patients: number;
@@ -27,7 +28,7 @@ interface Props extends CentreFrame {
     drafts: { patient: string; name: string; at: string }[]; checks: WaitingCheck[];
 }
 
-export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, checks, news, guide, weeks, ...frame }: Props) {
+export default function Home({ team, roles, patients, visitsToday, hasPrices, hasAddress, week, latest, drafts, checks, news, guide, weeks, teach, ...frame }: Props) {
     const first = frame.me.name.replace(/^Dr /, '').split(' ')[0];
     const today = week?.values.at(-1) ?? 0;
     const teamReady = team.active + team.invited > 1;
@@ -65,6 +66,7 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
                 flower={<Flower petals={guide ? guide.steps.map((s) => ({ icon: icons[s.key] ?? Check, label: s.title, area: s.area, done: s.done || s.skipped })) : steps.map((s) => ({ ...s }))} now={guide ? guide.steps.findIndex((s) => s.key === guide.next?.key) : steps.findIndex((s) => !('done' in s && s.done))} value={guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />
             {weeks && <FirstWeeksCards w={weeks} />}
+            {teach && <TeachHint t={teach} />}
             {checks.length > 0 && (
                 <Card area="support" title={checks[0]!.kind === 'sign' ? (checks.length === 1 ? 'One note waits for your signature' : `${checks.length} notes wait for your signature`) : checks.length === 1 ? 'A doctor asks for a change' : `Doctors ask for ${checks.length} changes`} note={checks[0]!.kind === 'sign' ? 'A clinical associate works under a doctor. Read it, then sign or send it back.' : 'Correct the note, then it goes back to the doctor.'} className="mt-4">
                     <ul className="grid gap-2.5 lg:grid-cols-2">{checks.map((c) => <li key={c.patient + c.at}><button type="button" onClick={() => router.visit(`/centre/patients/${c.patient}/story`)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-k-tint p-3 text-left"><IconBox icon={Signature} size={36} /><span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{c.name}</b><span className="block break-words text-mute">{c.who}, {c.at}</span>{c.words && <span className="block break-words">{c.words}</span>}{c.urgent && <Pill area="store" icon={Siren}>Cannot wait</Pill>}</span><ChevronRight aria-hidden className="shrink-0 text-k" /></button></li>)}</ul>

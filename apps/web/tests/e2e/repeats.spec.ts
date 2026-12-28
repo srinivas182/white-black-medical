@@ -62,6 +62,8 @@ test('a patient asks again, the doctor signs, and the medicine comes to the righ
     await shop.goto(`/rx/${script.replace('-', '')}`);
     await shop.getByLabel('Birth date of the patient').fill('1961-02-14');
     await press(shop, 'Open it');
+    // Says what stands there instead, if it ever fails.
+    await expect(shop.getByRole('main')).toContainText('Not here now?', { timeout: 20_000 });
     await press(shop, 'Make it ready');
     await shop.getByLabel(/^Invental/).fill('28');
     await shop.getByLabel('Pharmacy and town').fill('Corner Pharmacy, Soweto');

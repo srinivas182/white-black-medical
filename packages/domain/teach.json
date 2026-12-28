@@ -1,0 +1,492 @@
+{
+  "about": "Short lessons and answers about orders, samples and results. They teach the program, never medicine, and nobody gets a certificate. When a step changes in a way that people have to know, its version goes up: then only this step is new for everybody.",
+  "rules": {
+    "leastCentres": 5,
+    "leastPeople": 5,
+    "leastPlaces": 3,
+    "keepDays": 90,
+    "enoughVotes": 10
+  },
+  "courses": [
+    {
+      "key": "order",
+      "title": "Order tests and read results",
+      "who": "Doctors and nurses who order",
+      "can": "order",
+      "area": "day",
+      "steps": [
+        {
+          "key": "pick",
+          "version": 1,
+          "title": "Order with a few taps",
+          "minutes": 2,
+          "needs": "order-sets",
+          "film": "order",
+          "where": "/centre/patients",
+          "words": [
+            "Open the file of the patient and go to the tests, or tap Order tests in a note.",
+            "A set picks all its tests with one tap. You can take one out, or put one more in."
+          ],
+          "question": "You tap a set, and one of its tests is not needed today. What do you do?",
+          "answers": [
+            "Make a new set first",
+            "Tap this test, and it is taken out",
+            "Order all of them"
+          ],
+          "right": 1,
+          "why": "A set only picks. What you order is what stands there when you tap Order."
+        },
+        {
+          "key": "rules",
+          "version": 1,
+          "title": "Tests with rules of their own",
+          "minutes": 2,
+          "needs": "laboratory",
+          "film": null,
+          "where": "/centre/patients",
+          "words": [
+            "Some tests have rules of their own, for example an HIV test. The page asks if you have talked with the patient alone.",
+            "Such a test is never part of a set, and never comes with the same tests as last time."
+          ],
+          "question": "You use a set. Where do you find an HIV test?",
+          "answers": [
+            "In the set, at the end",
+            "Nowhere, it has to be ordered on paper",
+            "On the list of tests, by itself"
+          ],
+          "right": 2,
+          "why": "So nobody orders it without the talk before."
+        },
+        {
+          "key": "read",
+          "version": 1,
+          "title": "Read one result after the other",
+          "minutes": 2,
+          "needs": "result-inbox",
+          "film": "results",
+          "where": "/centre/results",
+          "words": [
+            "Results shows everything that waits for you. What cannot wait stands on top.",
+            "A value comes up only after a tap. The next one opens by itself when you have read one."
+          ],
+          "question": "Why does the list show no values?",
+          "answers": [
+            "Because others can see the screen, and each look is written down",
+            "Because the laboratory has not sent them",
+            "Because you have to print them"
+          ],
+          "right": 0,
+          "why": "One tap opens the value, with the range and the time before."
+        },
+        {
+          "key": "away",
+          "version": 1,
+          "title": "When you are away",
+          "minutes": 2,
+          "needs": "result-inbox",
+          "film": "away",
+          "where": "/centre/results",
+          "words": [
+            "Under Results you write down who reads for you, and on which days.",
+            "That person sees your results on those days, and is asked first when one cannot wait."
+          ],
+          "question": "What do you do before you write it down?",
+          "answers": [
+            "Nothing, the program asks HQ",
+            "Ask the colleague",
+            "Read all old results again"
+          ],
+          "right": 1,
+          "why": "The program sends a message, but it does not ask for a yes."
+        }
+      ]
+    },
+    {
+      "key": "take",
+      "title": "Take samples",
+      "who": "Everybody who takes samples",
+      "can": "take",
+      "area": "setup",
+      "steps": [
+        {
+          "key": "who",
+          "version": 1,
+          "title": "Who is in front of you?",
+          "minutes": 2,
+          "needs": "laboratory",
+          "film": "sample",
+          "where": "/centre/tests",
+          "words": [
+            "Ask openly: what is your full name, and when were you born?",
+            "Type the birth date that the patient says. The page does not show you the right one."
+          ],
+          "question": "How do you ask?",
+          "answers": [
+            "Are you Mrs Khumalo?",
+            "I read the name aloud, and the patient nods",
+            "What is your full name, and when were you born?"
+          ],
+          "right": 2,
+          "why": "A nervous patient says yes to any name."
+        },
+        {
+          "key": "label",
+          "version": 1,
+          "title": "Label at once",
+          "minutes": 1,
+          "needs": "laboratory",
+          "film": null,
+          "where": "/centre/tests",
+          "words": [
+            "Print the labels when you know who it is.",
+            "Stick each one on beside the patient, then read the code. So no tube is without a name."
+          ],
+          "question": "When does the label go on?",
+          "answers": [
+            "At once, beside the patient",
+            "At the end of the morning, all together",
+            "In the laboratory"
+          ],
+          "right": 0,
+          "why": "Most mixed-up tubes were labelled later, somewhere else. That is why the page asks for the code now."
+        },
+        {
+          "key": "back",
+          "version": 1,
+          "title": "A tube comes back",
+          "minutes": 1,
+          "needs": "laboratory",
+          "film": null,
+          "where": "/centre/tests",
+          "words": [
+            "Sometimes a laboratory cannot use a tube. It says why.",
+            "The sample stands under Tests with the reason, until somebody takes a new one or says that it is not needed."
+          ],
+          "question": "The laboratory could not use a tube. What do you do?",
+          "answers": [
+            "Wait for a letter",
+            "Open Tests, read the reason, and take a new one",
+            "Order all tests again"
+          ],
+          "right": 1,
+          "why": "The reason helps the next time too."
+        }
+      ]
+    },
+    {
+      "key": "bench",
+      "title": "Work in the laboratory",
+      "who": "The laboratory",
+      "can": "bench",
+      "area": "money",
+      "steps": [
+        {
+          "key": "type",
+          "version": 1,
+          "title": "Type, and a second person releases",
+          "minutes": 2,
+          "needs": "lab-results",
+          "film": null,
+          "where": "/centre/bench",
+          "words": [
+            "A machine needs a good check before anybody can type a result of it.",
+            "You type what the machine shows. A second person compares it and releases it."
+          ],
+          "question": "You have typed a result. Who releases it?",
+          "answers": [
+            "I do, when I am sure",
+            "The doctor who asked",
+            "Somebody else, who compares it with the machine"
+          ],
+          "right": 2,
+          "why": "Two pairs of eyes. Only when nobody else is there, the program lets you type it a second time."
+        },
+        {
+          "key": "call",
+          "version": 1,
+          "title": "A value that cannot wait",
+          "minutes": 2,
+          "needs": "lab-results",
+          "film": null,
+          "where": "/centre/bench",
+          "words": [
+            "After the release a red box says Call now. Tell the person who the patient is and the value, and let the person say both back.",
+            "Write down who you spoke to. It stays on top until then."
+          ],
+          "question": "Nobody answers the phone. What now?",
+          "answers": [
+            "Tap Not reached, and call the next person",
+            "Try again tomorrow",
+            "Send a letter"
+          ],
+          "right": 0,
+          "why": "Each try is written down with its time."
+        },
+        {
+          "key": "correct",
+          "version": 1,
+          "title": "A released value is wrong",
+          "minutes": 2,
+          "needs": "lab-results",
+          "film": null,
+          "where": "/centre/bench",
+          "words": [
+            "Nothing that was released is ever deleted.",
+            "Type the correction and say why. It is released again by a second person, and the doctor gets a message."
+          ],
+          "question": "What happens to the old value?",
+          "answers": [
+            "It is deleted",
+            "It stays, and everybody in the laboratory can read both",
+            "The patient has to agree first"
+          ],
+          "right": 1,
+          "why": "So a doctor who acted on the old one can understand what happened."
+        }
+      ]
+    },
+    {
+      "key": "show",
+      "title": "Tell patients their results",
+      "who": "Doctors who show results",
+      "can": "show",
+      "area": "store",
+      "steps": [
+        {
+          "key": "tell",
+          "version": 1,
+          "title": "Show it with your own words",
+          "minutes": 2,
+          "needs": "plain-results",
+          "film": null,
+          "where": "/centre/tests/letters",
+          "words": [
+            "Open the result, choose what it means and what comes next, and write a few short words.",
+            "Then tap Show it to the patient."
+          ],
+          "question": "When does a patient see a value in the app?",
+          "answers": [
+            "As soon as the laboratory has it",
+            "After a doctor has shown it",
+            "After nine days"
+          ],
+          "right": 1,
+          "why": "So nobody reads a value alone without your words."
+        },
+        {
+          "key": "ask",
+          "version": 1,
+          "title": "A patient asks",
+          "minutes": 2,
+          "needs": "plain-results",
+          "film": null,
+          "where": "/centre/tests/letters",
+          "words": [
+            "A question of a patient stands under Results and patients until somebody answers it.",
+            "You can write the answer, or call."
+          ],
+          "question": "You answered on the phone. What do you do in the program?",
+          "answers": [
+            "Nothing, it is done",
+            "Tap Take it away",
+            "Write it down, and tap We talked by phone"
+          ],
+          "right": 2,
+          "why": "Then colleagues see it too, and the question is off the list."
+        },
+        {
+          "key": "open",
+          "version": 1,
+          "title": "A patient has not looked",
+          "minutes": 1,
+          "needs": "plain-results",
+          "film": null,
+          "where": "/centre/tests/letters",
+          "words": [
+            "After some days without a look, the result stands under Not opened.",
+            "Call, and write down what was said."
+          ],
+          "question": "What does it mean when a result stands there?",
+          "answers": [
+            "The patient has not opened it yet",
+            "The value is dangerous",
+            "The laboratory has lost it"
+          ],
+          "right": 0,
+          "why": "It may be an old phone number, or no internet."
+        }
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "key": "order-set",
+      "title": "Keep tests that I often order together",
+      "can": "order",
+      "needs": "order-sets",
+      "where": "/centre/patients",
+      "words": "set bundle favourite panel group usual",
+      "steps": [
+        "Pick the tests for one patient.",
+        "Tap **Keep these as a set**, and give it a short name.",
+        "From now on one tap picks them all. Tests with rules of their own stay out."
+      ]
+    },
+    {
+      "key": "find-sample",
+      "title": "Where is the sample now?",
+      "can": "samples",
+      "needs": "laboratory",
+      "where": "/centre/tests",
+      "words": "lost tube track late missing",
+      "steps": [
+        "Open Tests. Each sample stands there with its last step.",
+        "Tap a sample to see its whole way, with times and names.",
+        "What is late, refused or lost stands on top."
+      ]
+    },
+    {
+      "key": "no-sample",
+      "title": "A sample is not needed any more",
+      "can": "samples",
+      "needs": "laboratory",
+      "where": "/centre/tests",
+      "words": "cancel stop order wrong remove",
+      "steps": [
+        "Open Tests, and then the sample.",
+        "Tap **Not needed any more** or **Cancel this sample**, and say why.",
+        "A tube that is in the laboratory already cannot be taken back here. Call the laboratory."
+      ]
+    },
+    {
+      "key": "send-bag",
+      "title": "Send samples to another laboratory",
+      "can": "take",
+      "needs": "laboratory",
+      "where": "/centre/tests",
+      "words": "courier bag transport pack box outside",
+      "steps": [
+        "Open Tests, and tap **Pack a bag**.",
+        "Choose the samples, who takes them along, and until when they have to be there.",
+        "Tap **It goes now**. When the bag does not come in time, the samples stand on top as late."
+      ]
+    },
+    {
+      "key": "who-released",
+      "title": "My result does not leave the laboratory",
+      "can": "bench",
+      "needs": "lab-results",
+      "where": "/centre/bench",
+      "words": "release stuck waiting second person sign blocked",
+      "steps": [
+        "A second person has to release it. You cannot release what you typed.",
+        "No good check of the machine? Tap **Check the machine** first.",
+        "Some tests want a pathologist. Then it stands under **Sign results**."
+      ]
+    },
+    {
+      "key": "back-result",
+      "title": "The result does not fit the machine",
+      "can": "bench",
+      "needs": "lab-results",
+      "where": "/centre/bench",
+      "words": "wrong value typed mistake second person send back",
+      "steps": [
+        "Open the result that waits for you.",
+        "Tap **Something is wrong**, say what, and send it back.",
+        "It stands on the list of tests to do again. Nobody outside has seen it."
+      ]
+    },
+    {
+      "key": "read-all",
+      "title": "Read all my results",
+      "can": "order",
+      "needs": "result-inbox",
+      "where": "/centre/results",
+      "words": "inbox list new unread waiting",
+      "steps": [
+        "Open Results. What cannot wait stands on top.",
+        "Tap **Read**, look at the value and the range, then tap **I have read it**.",
+        "The next one opens by itself. **Do not forget** puts something on your list for later."
+      ]
+    },
+    {
+      "key": "stand-in",
+      "title": "Somebody reads for me",
+      "can": "order",
+      "needs": "result-inbox",
+      "where": "/centre/results",
+      "words": "holiday leave away colleague cover sick",
+      "steps": [
+        "Ask your colleague first.",
+        "Open Results, and tap **I am away**.",
+        "Choose the person and the days, and tap **Write it down**. You can end it on the same page."
+      ]
+    },
+    {
+      "key": "show-patient",
+      "title": "Let a patient see a result",
+      "can": "show",
+      "needs": "plain-results",
+      "where": "/centre/tests/letters",
+      "words": "release portal app share explain send",
+      "steps": [
+        "Open the result, and choose what it means and what comes next.",
+        "Write a few short words. Ready sentences help.",
+        "Tap **Show it to the patient**. The app says that something is new, never what."
+      ]
+    },
+    {
+      "key": "patient-knows",
+      "title": "I told the patient in the room",
+      "can": "show",
+      "needs": "plain-results",
+      "where": "/centre/tests/letters",
+      "words": "told phone spoken without app no phone",
+      "steps": [
+        "Open **Results and patients**.",
+        "Tap **The patient knows it**, and write how.",
+        "It is off the list. In the app the patient sees nothing of it."
+      ]
+    },
+    {
+      "key": "take-back",
+      "title": "I showed a wrong result",
+      "can": "show",
+      "needs": "plain-results",
+      "where": "/centre/tests/letters",
+      "words": "mistake hide remove undo wrong patient",
+      "steps": [
+        "Open the result at once, and tap **Take it away**.",
+        "Call the patient. The app may have been open already.",
+        "Was it the result of somebody else? Then report it under Safety too."
+      ]
+    },
+    {
+      "key": "plain-words",
+      "title": "Words that explain a test",
+      "can": "show",
+      "needs": "plain-results",
+      "where": "/centre/tests/letters/words",
+      "words": "explain about meaning ready text plain language",
+      "steps": [
+        "Open Results and patients, and then the words.",
+        "Choose ready words with **Use these words**, or write your own.",
+        "A doctor of your centre has to say yes. Until then no patient sees them."
+      ]
+    },
+    {
+      "key": "two-labs",
+      "title": "Leave our old laboratory system",
+      "can": "keep",
+      "needs": "lab-trial",
+      "where": "/centre/lab-trial",
+      "words": "switch migrate parallel old new compare trial",
+      "steps": [
+        "Open Compare lab, and tap **Begin**. The old system leads.",
+        "Type or read in what the old one says, with **Read a list**.",
+        "Quality signs each test with **Sign with my name**. Only then results go out from here."
+      ]
+    }
+  ]
+}
