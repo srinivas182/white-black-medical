@@ -7,6 +7,8 @@
   "jobShare": 50,
   "often": 60,
   "splitWeeks": 12,
+  "costWarn": 80,
+  "costMonths": 6,
   "groups": { "fixed": "Each month, however many centres", "use": "By how much is used", "room": "What this cell can take" },
   "numbers": [
     { "key": "servers", "group": "fixed", "kind": "money", "title": "Servers of the website", "hint": "All of them together" },

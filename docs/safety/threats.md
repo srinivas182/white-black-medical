@@ -929,7 +929,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 883 | A number of the menu from another centre comes up to a minute late | Accepted: the page itself is fresh | Known |
 | 884 | HQ sees how big one centre is | Sums by package, hidden under 5 centres | Built, tested |
 | 885 | The load test runs against a real system | `load:fill` needs a database that ends in `_load`, `tools/load.mjs` only this machine | Built |
-| 886 | A cell gets full and nobody has prepared the next one | Room and cost says it 12 weeks before. **Nobody is called by itself before 80 percent of the centres** | Built. A message would be better |
+| 886 | A cell gets full and nobody has prepared the next one | Room and cost says it 12 weeks before. The person on call gets a message at the same time, or at 80 percent | Built, tested |
 | 887 | Somebody types a wrong price and packages get a wrong price | Each number has a name, a day and where it comes from, and the old one stays. It changes no package | Built, tested |
 | 888 | A new function brings a slow question back | The test of 12D counts questions on every page. **It cannot see a plan that is bad only with many rows. Run the load test before each big release** | Open, a habit |
 
@@ -987,3 +987,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 925 | A medical aid's name typed by a centre brings something private to HQ | Only names that HQ wrote itself. All others are "Other medical aids" | Built, tested |
 | 926 | HQ writes a very high limit, and everything is good | Name, source and day stand beside it. Nobody checks if it is a wise one, as in 902 | Open |
 | 927 | The count of last night broke and nobody sees it | On call gets a message after 30 hours, for results and for claims. **Not for the count of lessons** | Built, tested |
+
+## More cells (sprint 19, part 4)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 928 | Keys of a new cell are seen by somebody | Made on that server, in one file for its owner only. Taken out of every message. The database gets a lock, not the password | Built, tested |
+| 929 | A new cell gets a new key for phone numbers, and people are not found | It stops without the key from the safe, and never makes one up. Cells also compare a mark of it each minute | Built, tested |
+| 930 | The setup runs on a server that belongs to another cell | It stops when the name in the file is another one | Built, tested |
+| 931 | Something of one cell comes into another | The last step counts every table. Tried with each change. **When both use one database machine, its administrator can still reach both** | Built, tested. Known |
+| 932 | A try-out destroys something real | It never runs on the live system, and only removes a database whose name begins with `bwm_try_` | Built, tested |
+| 933 | The key of a new cell is lost, and no backup can be read | A step of two people: `APP_KEY` into the safe, before the restore. **The program cannot see if they did it** | Open, a habit |
+| 934 | A real centre goes into a second cell before there is one list of people | It stands beside every advice and on the setup page. **A super admin could still do it** | Known |
+| 935 | A bill is typed in twice, wrong or not at all | One bill for each form, wrong ones are taken back. As counted warns also without a bill. **Nothing notices a missing one** | Built, tested. Open |
+| 936 | Somebody reads what the hosting costs who may not | Messages have percent only. Amounts are for super admin and finance | Built, tested |
+| 937 | A cell is turned off because it costs too much | The program never does that | By design |
+| 938 | A cost message stays open for weeks and nobody reads the others | Once taken it calls nobody again. **It stays on the page until the month is over or the limit is changed** | Known |

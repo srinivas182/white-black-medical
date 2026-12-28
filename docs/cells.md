@@ -1,0 +1,39 @@
+# Cells
+
+A cell is one whole program with its own database, keys, address and about 1 000 centres. When one breaks, the others go on. Why it is so: `docs/decisions/0003`. How a new program goes round: `docs/updates.md`.
+
+## Is it time for the next one?
+HQ, Room and cost: weeks until this cell is full. The person on call gets a message **12 weeks before**, or at 80 percent, whatever comes first.
+
+## A new cell
+HQ, Cells, "Add a cell", then "Setup". The page has 14 steps. Eight are done by one command on the new server:
+
+```
+export CELL_ADMIN_USER=…  CELL_ADMIN_PASSWORD=…  CELL_SECRET=…
+php artisan cell:setup za-3 --address=https://… --other="za-1|Cape Town 1|https://…" --phone=… --person="…"
+```
+
+| Step | What the command does | When it stops |
+|---|---|---|
+| Server | Looks for the parts of PHP and if the file with the keys can be written | Install what is missing |
+| Keys | Makes the key of the program and three passwords **on that server**. They stand only in `.env`, readable for its owner | `PHONE_INDEX_KEY` and `BACKUP_PUBLIC_KEY` have to be typed in from the safe. It never makes them up |
+| Database | Makes the database and three users. The user of the program cannot change a table | Name and password of the administrator are wrong. They are not kept |
+| Tables | All tables, as `bwm_owner` | |
+| First person | The first super admin | `--phone` and `--person` are missing |
+| Other cells | Writes down the first cell, with the secret | `CELL_SECRET` is missing. The very first cell has `--alone` |
+| Backup | Makes a first one | |
+| Look | All tables closed, no centre, no patient, no row where none should be | **Do not use this cell** |
+
+It can be started again at any time: what is there stays. Secrets come from the surroundings of the command, never as a word in it, because those words stay in the history of a server. **Close that window afterwards.**
+
+Six steps belong to people: servers, address, the two keys, **`APP_KEY` into the safe and one restore**, a watch from outside, and the yes of two people. The program rents nothing and pays nothing.
+
+## Try it without a server
+`php artisan cell:setup --try`, on a test system: all steps in a new database, a backup that is put back and compared, all steps a second time to see that nothing changes. Then everything is thrown away. It takes about 10 seconds. A test does the same with each change.
+
+It uses the database users of that computer, because users belong to the whole database machine. Three cells that run and get updates: `deploy/practice/cells.sh`.
+
+## Where does a new centre go?
+Cells, and the page "Open a centre", say it with the reason. This cell, as long as it is less than 80 percent full. Then the emptiest other one that works, has a fresh backup, the same country and the same key for phone numbers. When another one is better, a person has to say yes to still open it here. It is opened in the program of the other cell, nothing is moved by itself.
+
+**No real person goes into a second cell before there is one central list of people.**

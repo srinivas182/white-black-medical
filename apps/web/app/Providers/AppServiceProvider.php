@@ -11,6 +11,7 @@ use App\Buying\OrderRules;
 use App\Calls\RoomRules;
 use App\Care\Measures;
 use App\Care\WarningLevels;
+use App\CellSetup\SetupRules;
 use App\Checks\ChecksRules;
 use App\Claims\ClaimRules;
 use App\Claims\CodeBook;
@@ -162,6 +163,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TrialRules::class, fn (): TrialRules => new TrialRules(base_path('../../packages/domain/claim-trial.json')));
         $this->app->singleton(TeachRules::class, fn (): TeachRules => new TeachRules(base_path('../../packages/domain/teach.json')));
         $this->app->singleton(ClaimStartRules::class, fn (): ClaimStartRules => new ClaimStartRules(base_path('../../packages/domain/claim-start.json')));
+        $this->app->singleton(SetupRules::class, fn (): SetupRules => new SetupRules(base_path('../../packages/domain/cell-setup.json')));
         $this->app->singleton(ResultWatchRules::class, fn (): ResultWatchRules => new ResultWatchRules(base_path('../../packages/domain/result-watch.json')));
         $this->app->singleton(HostingRules::class, fn (): HostingRules => new HostingRules(base_path('../../packages/domain/hosting.json')));
         $this->app->singleton(InboxRules::class, fn (): InboxRules => new InboxRules(base_path('../../packages/domain/inbox.json')));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Hosting\CostDesk;
 use App\Hosting\HostingRules;
 use App\Hosting\RoomReport;
 use App\Prices\Money;
@@ -19,11 +20,11 @@ use InvalidArgumentException;
 /** How full this cell is, and what one centre costs. */
 final class RoomController extends HqController
 {
-    public function index(Request $request, RoomReport $report): Response
+    public function index(Request $request, RoomReport $report, CostDesk $costs): Response
     {
         $this->allow($request, HqAbility::SeeCosts);
 
-        return Inertia::render('hq/Room', [...$this->frame($request), 'page' => $report->page($this->me($request)->may(HqAbility::ManageSettings))]);
+        return Inertia::render('hq/Room', [...$this->frame($request), 'page' => $report->page($this->me($request)->may(HqAbility::ManageSettings)), 'costs' => $costs->page($this->me($request)->may(HqAbility::ManageSettings))]);
     }
 
     public function store(Request $request, HostingRules $rules, RoomReport $report): RedirectResponse

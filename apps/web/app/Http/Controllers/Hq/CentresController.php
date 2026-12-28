@@ -14,6 +14,7 @@ use App\Country\Country;
 use App\Identity\Phone;
 use App\Tenancy\CentreContext;
 use App\Watch\Eyes;
+use App\Watch\NextPlace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,7 @@ final class CentresController extends HqController
         return Inertia::render('hq/Centres', [
             ...$this->frame($request),
             'cell' => ['name' => config()->string('platform.cell'), 'used' => Eyes::used(), 'size' => config()->integer('platform.cell_room')],
+            'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null,
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], 'centres' => (int) ($perPackage[$p['key']] ?? 0)], $this->roles->packages()),
             'weeks' => [
                 'labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks),
@@ -58,7 +60,7 @@ final class CentresController extends HqController
         ]);
     }
 
-    public function store(Request $request, OpenCentre $opener): RedirectResponse
+    public function store(Request $request, OpenCentre $opener, NextPlace $place): RedirectResponse
     {
         $this->allow($request, HqAbility::OpenCentres);
 
@@ -75,6 +77,7 @@ final class CentresController extends HqController
             return back()->withErrors(['owner_phone' => 'Check the number. '.Phone::hint()]);
         }
 
+        $place->letHere($request);
         $centre = $opener->open($data['name'], $data['package'], $phone, $data['owner_name'], $this->me($request));
 
         return to_route('hq.centres')->with('message', $this->done("{$centre->name} is open", "{$data['owner_name']} can sign in with their phone number and invite the team."));

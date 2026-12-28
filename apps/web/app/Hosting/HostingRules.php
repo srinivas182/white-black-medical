@@ -38,10 +38,15 @@ final readonly class HostingRules
     /** So many weeks before it is full the next cell has to be begun */
     public int $splitWeeks;
 
+    /** From so many percent of what a month may cost somebody gets a message */
+    public int $costWarn;
+
+    public int $costMonths;
+
     public function __construct(string $file)
     {
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         $this->numbers = array_column($data['numbers'], null, 'key');
-        [$this->groups, $this->limits, $this->full, $this->keepDays, $this->busyDays, $this->monthDays, $this->jobShare, $this->often, $this->splitWeeks] = [$data['groups'], $data['limits'], $data['full'], $data['keepDays'], $data['busyDays'], $data['monthDays'], $data['jobShare'], $data['often'], $data['splitWeeks']];
+        [$this->groups, $this->limits, $this->full, $this->keepDays, $this->busyDays, $this->monthDays, $this->jobShare, $this->often, $this->splitWeeks, $this->costWarn, $this->costMonths] = [$data['groups'], $data['limits'], $data['full'], $data['keepDays'], $data['busyDays'], $data['monthDays'], $data['jobShare'], $data['often'], $data['splitWeeks'], $data['costWarn'], $data['costMonths']];
     }
 }

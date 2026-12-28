@@ -9,6 +9,8 @@ use App\Centres\Centre;
 use App\ClaimStart\ClaimStartRules;
 use App\ClaimStart\ClaimWatch;
 use App\Country\Country;
+use App\Hosting\CostDesk;
+use App\Hosting\HostingRules;
 use App\Safety\NoticeReport;
 use App\Tenancy\CentreSeparation;
 use Closure;
@@ -91,7 +93,22 @@ final readonly class Eyes
                 $used = self::used();
                 $room = max(1, config()->integer('platform.cell_room'));
 
-                return [100 * $used < $this->rules->nearlyFull * $room, number_format($used, 0, '.', ' ').' of '.number_format($room, 0, '.', ' ').' centres'];
+                $weeks = CellTalk::slow()['weeks'];
+                // It takes weeks to get the next cell ready, so the speed counts too.
+                $soon = $weeks !== null && $weeks <= app(HostingRules::class)->splitWeeks;
+
+                return [100 * $used < $this->rules->nearlyFull * $room && ! $soon, number_format($used, 0, '.', ' ').' of '.number_format($room, 0, '.', ' ').' centres'.($soon ? ", full in about {$weeks} ".($weeks === 1 ? 'week' : 'weeks') : '')];
+            }),
+            $this->ask('cost', function (): array {
+                // Percent only: who is on call may not see amounts.
+                $bad = self::costs()['bad'];
+
+                return [$bad === [], $bad === [] ? 'Inside what HQ allows' : implode('. ', $bad)];
+            }),
+            $this->ask('price', function (): array {
+                $losing = self::costs()['losing'];
+
+                return [$losing === [], $losing === [] ? 'No package costs more than it brings' : 'Costs more than it brings: '.implode(', ', $losing)];
             }),
             ...array_values(Cell::query()->whereNotNull('seen_at')->orderBy('name')->get()->map(fn (Cell $c): array => $this->cell($c))->all()),
         ];
@@ -109,6 +126,13 @@ final readonly class Eyes
     public static function used(): int
     {
         return Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->count();
+    }
+
+    /** @return array{bad: list<string>, losing: list<string>} */
+    private static function costs(): array
+    {
+        /** @var array{bad: list<string>, losing: list<string>} */
+        return Cache::remember('cell:costs', 600, fn (): array => app(CostDesk::class)->looks());
     }
 
     /** @return Look */

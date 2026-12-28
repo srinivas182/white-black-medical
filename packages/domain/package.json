@@ -48,6 +48,7 @@
     "./plain": "./src/plain.ts",
     "./test-words": "./src/test-words.ts",
     "./hosting": "./src/hosting.ts",
+    "./cell-setup": "./src/cell-setup.ts",
     "./inbox": "./src/inbox.ts",
     "./films": "./src/films.ts",
     "./teach": "./src/teach.ts",

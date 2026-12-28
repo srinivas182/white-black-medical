@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Watch;
 
 use App\Activity\ActivityLog;
+use App\Backup\Backup;
 use App\Centres\Workplaces;
 use App\Country\Country;
+use App\Hosting\RoomReport;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Refusal;
@@ -27,7 +29,7 @@ final readonly class CellTalk
 
     public function __construct(private Workplaces $workplaces, private ActivityLog $log) {}
 
-    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, print: string} */
+    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, print: string} */
     public function own(): array
     {
         $open = Alarm::query()->whereNull('ended_at')->where('kind', '<>', 'test')->pluck('level');
@@ -35,9 +37,21 @@ final readonly class CellTalk
         return [
             'version' => config()->string('platform.version'), 'test' => config()->boolean('platform.cell_test'), 'country' => Country::here()->code, 'place' => mb_substr(config()->string('platform.data_place'), 0, 120), 'ok' => ! $open->contains('now'), 'alarms' => $open->count(),
             'used' => Eyes::used(), 'room' => config()->integer('platform.cell_room'),
+            ...self::slow(),
             // Two cells find the same person only with the same key for phone numbers. This shows it without showing the key.
             'print' => substr(hash_hmac('sha256', 'the same key?', config()->string('platform.phone_index_key')), 0, 12),
         ];
+    }
+
+    /** @return array{backup: ?int, weeks: ?int, setup: ?bool} The last good backup, weeks until it is full, and if its setup came to the end */
+    public static function slow(): array
+    {
+        /** @var array{backup: ?int, weeks: ?int, setup: ?bool} */
+        return Cache::remember('cell:slow', 600, function (): array {
+            $run = DB::table('cell_setup_runs')->where('try', false)->where('cell', config()->string('platform.cell'))->orderByDesc('id')->first();
+
+            return ['backup' => Backup::query()->where('state', 'made')->latest()->first()?->created_at->getTimestamp(), 'weeks' => app(RoomReport::class)->soon()['weeksLeft'], 'setup' => $run === null ? null : (bool) $run->ok];
+        });
     }
 
     /** Each minute, to all the others. Whoever does not hear us raises the alarm there. */
@@ -49,7 +63,7 @@ final readonly class CellTalk
         return count(array_filter($answers));
     }
 
-    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, print: string, at: int}  $said */
+    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, print: string, at: int}  $said */
     public function hear(Cell $cell, array $said): void
     {
         $at = Carbon::createFromTimestamp($said['at']);

@@ -38,7 +38,7 @@ final readonly class OpenCentre
 
             $this->context->run($centre->id, fn () => $this->team->invite($ownerPhone, $ownerName, ['centre-owner'], null));
             $this->tellOwner($centre, $ownerName, (string) $ownerPhone);
-            $this->log->hq($by, 'centre.opened', ['centre' => $name, 'package' => $package]);
+            $this->log->hq($by, 'centre.opened', ['centre' => $name, 'package' => $package, 'cell' => $centre->cell]);
 
             return $centre;
         });

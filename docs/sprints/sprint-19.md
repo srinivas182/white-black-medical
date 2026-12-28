@@ -7,7 +7,7 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: claims fr
 | 1 | Results for everyone: all centres, watch questions, improve words | **Done on our side. No real centre has it, and no number on the page comes from a real patient** |
 | 2 | Teach centres: training for orders and results, help articles, champions | **Done on our side. Nobody has learned with it yet, and no trainer has read the lessons** |
 | 3 | Claims live: first 10 centres, daily watch, better checks (role 15) | **Done on our side. No centre sends real claims: there is no contract, no certificate and no open medical aid** |
-| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | Next |
+| 4 | More cells: third cell, automatic cell setup, cost alarms (role 1) | Done |
 | 5 | Hospital base: wards, beds and stays, hospital roles and shifts, visit becomes a stay | |
 
 **Finished when** 90% is paid at the first try. **From others:** a clinical lead and a nursing lead for the hospital. **Going live is a decision of the owner.** We build what a launch needs, with made-up data, and write down what waits.
@@ -201,3 +201,59 @@ From public pages, 28 December 2026. We have not used these products ourselves, 
 
 ## What we need from others, for part 3
 **The owner:** which claims switch, with a contract and test keys. **The switch:** its trial and certificate. **Somebody who works with claims, one hour:** the four limits, and if the seven kinds of checks are the right ones. **A health lawyer:** may HQ see how many claims of a centre go well, with this yes?
+
+# Part 4: More cells
+
+**There is no real second cell, and we have rented nothing.** All of it is tried with databases on one computer.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| How is a cell set up? | **One command on the new server, eight steps, each says done, stopped or failed and what to do.** It can be started again without harm | A list on paper: somebody forgets a step. A tool that orders servers too: needs a hosting account and spends money |
+| Who makes the keys? | The new server itself. Nobody sees them. Two keys come from the safe, and it stops without them | Make all new: then nobody finds a person of another cell, or can open a backup |
+| How do we know that it works? | `--try`: the whole cell in a database that is thrown away, twice, with a backup that is put back. A test does it with each change | Only try it on the day it is needed |
+| Where does a new centre go? | Into this cell under 80 percent. Then the emptiest other one that works, has a fresh backup, the same country and the same key. **It says why, and a person decides** | By itself: nobody would know where their centre is |
+| When does somebody hear that a cell gets full? | 12 weeks before, by the speed of new centres, or at 80 percent | Only at 80 percent, as until now |
+| Who writes what a month may cost? | A super admin, for each cell and for all together, with who decided it | A number from us |
+| Where do the costs come from? | Bills typed in by a person, finance or super admin. **No account of a hosting is connected** | Read them from the hosting: when there is one |
+| When is it too much? | A message at 80 percent of this month, when last month went over it, or when a full month as counted goes over it | Only after the limit |
+| What happens then? | A message. **Nothing is switched off because of money** | Switch off: a clinic would stand still |
+| A package costs more than it brings | A message, and the page shows it. No centre is touched | |
+| What does the person on call read? | Percent and names of cells, never an amount. That person may not see costs | |
+| A wrong bill | Taken back with a line of its own and a reason. The old one stays | Delete it |
+| Switch | None: only pages of HQ. Centres notice nothing | |
+
+## Part 4 in short
+**HQ, Cells:** all cells with room, weeks until full, last backup, version and alarms; where the next centre goes. **Setup:** 14 steps, what is next, the command, who ticked what.
+**HQ, Room and cost:** what a month may cost, bills, six months as a chart.
+**Open a centre, and a request:** where it goes and why.
+**On call:** two new things to look at, "cost" and "price", and "nearly full" comes earlier.
+
+**Database, only added:** `cell_setup_runs`, `cell_marks`, `cost_limits`, `cost_charges`. None of them can be changed or deleted by the program. **Between cells:** three new numbers, and a cell with the older program is still heard. **API v1:** nothing.
+
+**Limits:**
+- Each cell has its own HQ. Limits and bills stand in the cell where they are typed. We recommend the first one.
+- As counted: only this cell. Of the others we only know the bills.
+- The advice does not know which cell is near the centre, or what its package is.
+- It is an advice. Whoever opens a centre can say yes to a worse place.
+- The page of another cell only knows if its setup came to the end, not which step stopped.
+
+## The law and the rules, for part 4
+Nothing new was needed for people: no name of a patient or a centre goes between cells. **A lawyer has still to say in which country the servers may stand**, as written since sprint 18.
+
+## Leaders, part 4
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Amazon Web Services](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html) | Its guide describes cells with a largest size, and a program above them that makes cells and moves customers | **Far ahead: it orders the servers too, and moves customers.** We do neither |
+| [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html) | Messages for what was spent and what is expected, from bills that are renewed at least once a day | **Ahead: we type bills in** |
+| [Google Cloud](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) | Budgets with steps, and for some services a hard end | **Ahead for the same reason.** A hard end is wrong for a clinic |
+| [Altron HealthTech](https://healthtech.altron.com/practice-management-and-electronic-health-records), [Healthbridge](https://healthbridge.co.za/), [GoodX](https://goodx.co.za/), South Africa | Say that they are in the cloud. Altron says from one doctor to a group | **Far ahead: they run for real practices each day** |
+
+**Their gap, as far as their pages show:** none of the three from South Africa says how practices are kept apart when a server breaks, or that a new one is tried out before. The big clouds do not know what a medical package brings in, so they cannot say that it costs more than that. That does not mean that nobody does it.
+
+**Our score, own judgement, minimum 9:** setup that can run again 9, tried with each change 9, where a centre goes 9, message before it is full 9, costs against packages 9, look 9. **Below our minimum:** a real second cell **0**, ordering servers **0** (not without the owner), bills read by themselves **0**, moving a centre between cells **0**, one central list of people **0**.
+
+## What we need from others, for part 4
+**The owner:** a hosting offer with prices, and what a month may cost. **Finance, half an hour:** type in three bills and say what is missing. **Whoever sets up the servers:** start `cell:setup` once on a real one. **Two people with a safe:** for the keys. **Decide later:** when the central list of people is built. It has to stand before the second real cell.
