@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Claims;
 
 use App\Centres\Centre;
+use App\ClaimTrial\SideBySide;
 use App\Country\Country;
 use App\Patients\Patient;
 use Illuminate\Support\Carbon;
@@ -47,6 +48,18 @@ final readonly class LinkReport
         $job = LinkJob::query()->where(['kind' => 'send', 'claim_id' => $claim->id])->latest()->latest('id')->first();
 
         return ['works' => $this->link->works($centre), 'job' => $job === null ? null : [...$this->job($job, Country::of($centre->country)), 'reason' => (string) ($job->answer['reason'] ?? ''), 'cents' => $job->answer['cents'] ?? null]];
+    }
+
+    /** @return ?array{state: string, reason: string} Of a cancelled bill. Null: it did not go through the link, or the function is off */
+    public function taking(Claim $claim, Centre $centre): ?array
+    {
+        if (! app(SideBySide::class)->on($centre) || ! $this->link->works($centre) || $this->link->sent($claim) === null) {
+            return null;
+        }
+
+        $job = LinkJob::query()->where(['kind' => 'back', 'claim_id' => $claim->id])->latest()->latest('id')->first();
+
+        return ['state' => $job->state ?? 'none', 'reason' => (string) ($job->answer['reason'] ?? '')];
     }
 
     /** @return array<string, mixed> */

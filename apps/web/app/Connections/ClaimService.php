@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Connections;
 
 /**
- * A switch that carries questions and claims to the medical aids. Every real one gets an adapter with these four steps.
+ * A switch that carries questions and claims to the medical aids. Every real one gets an adapter with these steps, and has to pass every case of the trial, see App\ClaimTrial\SwitchTrial.
  * "active" is yes, no or unknown. "left" is enough, part, none or unknown.
  *
  * @phpstan-type MemberAnswer array{active: string, left: string, cents: ?int, reference: string}
@@ -53,6 +53,17 @@ interface ClaimService
      * @throws SendFailed
      */
     public function outcome(array $keys, string $key): ?array;
+
+    /**
+     * The bill was cancelled, so nothing may be paid. Asking twice is the same as asking once.
+     *
+     * @param  array<string, string>  $keys
+     * @param  string  $key  Of the claim that was sent
+     * @return array{accepted: bool, reference: string, reason: string}
+     *
+     * @throws SendFailed
+     */
+    public function takeBack(array $keys, string $key): array;
 
     /**
      * @param  array<string, string>  $keys

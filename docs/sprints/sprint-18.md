@@ -6,8 +6,8 @@ Started 28 December 2026. Five parts, each its own pull request. Demo: a report 
 |---|---|---|
 | 1 | Patient fixes: plain words for 50 common tests, checked by a doctor, languages | **Done on our side. No registered doctor has signed a text, no translation of them exists, no patient has read one** |
 | 2 | Clinic fixes: fewer taps in orders, result inbox, training videos | **Done on our side. No doctor or nurse has used it. The films are pictures with words, no real recordings** |
-| 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | Next |
-| 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | Open |
+| 3 | Claims approval: switch certification, three medical aids, money exact (role 15) | **Done on our side. There is no certificate, no real switch and no real medical aid. All of it ran against our own test switch** |
+| 4 | Load test: 1,000 centres in one cell, slow queries, cost per centre (role 1) | Next |
 | 5 | Laboratory pilot: two weeks side by side, compare every result, sign-off of quality (roles 31, 32, 36) | Open |
 
 **Finished when** there is no different result, and the certificate of the switch is here. **From others:** the pilot laboratory, and the date of the switch. **Both are missing, so this sprint ends with our side only.** We build and test it with made-up data.
@@ -145,3 +145,64 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 ## What we need from others, for part 2
 **Two doctors and a nurse of the pilot centre, one hour:** order for ten made-up patients with a clock, and make their own sets. **One doctor who has been away:** what went wrong at that time? **A health lawyer:** who answers for a result while a doctor is away.
+
+# Part 3: claims approval
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who gives the certificate? | **Only the switch.** We run the cases, print each message, and leave a line for their answer. The person, number and day of their paper are typed in by a super admin | We call ourselves ready: that would be a lie |
+| Which cases? | 18 of our own, from what offices and switches write in public. The switch will have more, and other ones | Wait for their list, and lose weeks |
+| What does the lock do? | A real switch is closed until its newest trial passed every case and a certificate is written down. **Then each medical aid is opened by itself.** When the certificate ends, nothing goes out, and centres send by hand | One switch for all |
+| Does our own test switch need one? | No. It lives in our program, and the live system does not have it | |
+| How are two systems compared? | A person types what the old system says, **and sees ours only after that**. Else everybody copies | Read the old system by program: each one is different, and needs a contract |
+| When is it enough? | **25 claims in a row for each medical aid.** Our own number, between 2 files of 20 to 25 that one office asks for and what a small practice can do. A mistake of the old system does not count and does not stop it. A mistake of ours, or "we do not know yet", starts it again | A number of days: a quiet week proves nothing |
+| What is "right to the cent"? | Asked for = paid by the medical aid + paid by others + taken off + still open. What is open comes from the database, the others from the program: two ways to count | One way, which agrees with itself |
+| A bill is cancelled after its claim went out | **It can be taken back at the medical aid with one tap.** Before, the page only said "tell the medical aid" | By phone |
+| Switch | `claims-trial`, needs the link and the answers. The lock for real switches is always on | |
+
+## Part 3 in short
+**HQ, "Trial of the switch":** one tap runs 18 cases, what failed stands first, each message can be opened. A paper for the switch. The certificate, and the medical aids that are open. Support can run it, only a super admin can write a certificate down.
+**Centre, "Side by side":** four numbers, both answers next to each other, a reason for each difference, how many in a row for each medical aid, and the money of all claims with what does not fit, the amount and the next step.
+**Three made-up medical aids:** one pays at once, one pays four fifths, one says nothing at first and then pays half of the first line. Each was tried from the bill to the payment with odd cents.
+**Random test:** 60 bills in a random way each time, with a part paid, a patient who pays some, a rest that is let go, and sometimes a few cents too little. The check has to find exactly the differences that were put in.
+
+**Database, only added:** `switch_trials` and `claim_sides` (nobody can change or delete a line), `switch_certificates`, `switch_aids`. **API v1:** nothing changed.
+
+**Limits:**
+- **A real switch needs an adapter first.** It is written when there is a contract and their description. Its trial then needs their test members: our cases use ours. A place for its test keys at HQ comes with it.
+- The names of medical aids have to be written nearly the same as HQ opened them. Capital letters, spaces and signs do not matter, other words do.
+- Side by side looks at 90 days and at most 300 claims.
+- The comparison is typed by hand, and a person can type wrongly. That is why "typed wrong" is a reason.
+- A claim that was sent by hand cannot be taken back here.
+- One bill in the comparison is one amount. It does not compare line by line.
+
+**Not proven:** no switch has seen it, no claims person has used it, and no old system stood beside it.
+
+## The law and the rules, for part 3
+Read on 28 December 2026. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| A medical aid has [30 days to say what is wrong with a claim, and there are 60 days to repair it](https://www.hpcsa-blogs.co.za/?p=2770) (Medical Schemes Act, section 59 and regulation 6) | Both days are counted since sprint 15. A lost claim costs money, so nothing leaves without a certificate |
+| Regulation 6 as printed by the state ([2002](https://www.gov.za/sites/default/files/gcis_document/201409/240070.pdf)) | The same |
+| POPIA: health information only for its purpose | Trials use made-up people only. What the old system says is locked with the key of the centre |
+| **We found no public page of a switch in South Africa that says how a program is approved** | To ask first: their list of cases, the test place, the price and the date |
+
+## Leaders, part 3
+From public pages, 28 December 2026. We have not used these products ourselves.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Healthbridge](https://healthbridge.co.za/?p=1813), South Africa | Answers while the patient is there, and claims that match themselves with payments | **Far ahead: real medical aids are connected since 2000** |
+| [SwitchOn of Altron](https://healthtech.altron.com/switchon), before MediSwitch, South Africa | Over 8,000 practices, by its own count of 2021 | **Far ahead. It is one of the switches we need** |
+| [MediKredit](https://bhf.universal.co.za/medikredit/), South Africa | Connected with most programs for practices, and more than 22,000 doctor practices | **The same** |
+| [Stedi](https://www.stedi.com/test-mode), USA | A test mode with made-up answers and payments, for programmers | **Ahead as a test place. The nearest to our trial** |
+| [Nebraska Medicaid](https://dhhs.ne.gov/Pages/Electronic-Data-Interchange-Testing.aspx), USA | Two good test files of 20 to 25 claims before real ones | An office, not a product. It shows what an approval asks for |
+
+**Their gap, as far as their pages show:** none of them shows a clinic how to compare the old and the new system claim by claim before it changes. **Ours:** that page, with the reason for each difference, and a lock that no sale can skip.
+
+**Our score, own judgement, minimum 9:** cases and messages 9, the lock 10, side by side 9, money to the cent 9, look 9. **Below our minimum:** certificate **0**, real medical aids **0**, used by a claims person **0**, tried beside a real old system **0**.
+
+## What we need from others, for part 3
+**The owner:** which switch, and one contact there with a date. **The switch:** its list of cases, test members, the price, and what the paper looks like. **A claims person, two hours:** compare 20 claims of an old system, without names. **A health lawyer:** may a claim stand in two systems at the same time during the trial? It must be sent from one of them only.

@@ -1,0 +1,41 @@
+{
+  "about": "What a switch has to do before a claim of a real patient may go through it, and three made-up medical aids to try it with. The cases and the numbers are our own choice, from what switches and offices write in public. No paid standard was copied.",
+  "aim": 25,
+  "sideDays": 90,
+  "sideMost": 300,
+  "paperDays": 14,
+  "aids": [
+    { "scheme": "Test Aid Fast", "does": "Answers at once, and pays all of it" },
+    { "scheme": "Test Aid Careful", "does": "Pays four fifths of each line, down to the cent" },
+    { "scheme": "Test Aid Slow", "does": "Says nothing the first time we ask. Then it pays half of the first line, and all of the others" }
+  ],
+  "groups": { "ask": "Ask before the visit", "send": "Send a claim", "pay": "What it pays", "line": "When the line breaks", "back": "Take a claim back" },
+  "cases": [
+    { "key": "member", "group": "ask", "title": "Somebody is a member", "wants": "Yes, with a reference" },
+    { "key": "no_member", "group": "ask", "title": "Somebody is not a member", "wants": "No, and never a guess about the money" },
+    { "key": "part_left", "group": "ask", "title": "Only a little money is left", "wants": "Yes, with the amount in cents" },
+    { "key": "accepted", "group": "send", "title": "A claim arrives", "wants": "Taken, with a reference" },
+    { "key": "refused", "group": "send", "title": "A claim is refused", "wants": "Not taken, with a reason in words" },
+    { "key": "twice", "group": "send", "title": "The same claim twice", "wants": "The same answer and the same reference: it counts once" },
+    { "key": "paid", "group": "pay", "title": "Paid in full", "wants": "Each line paid to the cent" },
+    { "key": "less", "group": "pay", "title": "Paid in part", "wants": "Less on each line, with a reason, and never more than was asked" },
+    { "key": "none", "group": "pay", "title": "Paid nothing", "wants": "Zero on each line, with a reason" },
+    { "key": "needs", "group": "pay", "title": "It wants to know more", "wants": "Says so in words, and pays nothing yet" },
+    { "key": "late", "group": "pay", "title": "The answer comes later", "wants": "First: not decided yet. Later: the answer" },
+    { "key": "cents", "group": "pay", "title": "Odd cents", "wants": "Whole cents, one line for each line, in the same order" },
+    { "key": "second_try", "group": "line", "title": "No answer, then one", "wants": "Silence is not a no. The second try gets the answer" },
+    { "key": "broken", "group": "line", "title": "The line breaks after the claim arrived", "wants": "The question what became of it finds the claim, and it does not go out again" },
+    { "key": "never", "group": "line", "title": "The claim never arrived", "wants": "It says that it knows nothing, so the claim can be sent again" },
+    { "key": "keys", "group": "line", "title": "Wrong keys", "wants": "Says that the keys are wrong. That needs a person, no second try" },
+    { "key": "back", "group": "back", "title": "A claim is taken back", "wants": "Taken out, with a reference. After that it pays nothing" },
+    { "key": "back_paid", "group": "back", "title": "Taken back too late", "wants": "Not taken out, with a reason: it is paid already" }
+  ],
+  "kinds": { "wait": "No answer yet", "paid": "Pays all of it", "less": "Pays a part", "none": "Pays nothing", "needs": "Wants to know more", "refused": "Refused, not taken" },
+  "reasons": {
+    "typed": { "title": "Typed wrong, here or there", "breaks": false },
+    "later": { "title": "One of the two has a newer answer", "breaks": false },
+    "theirs": { "title": "The other system is wrong", "breaks": false },
+    "ours": { "title": "Our program is wrong", "breaks": true },
+    "open": { "title": "We do not know yet", "breaks": true }
+  }
+}

@@ -1,6 +1,6 @@
 import { claimSays, leftWords, problemOf, sorted, whoWords, type ClaimBoard, type ClaimRow } from '@bwm/domain/claims';
 import { router } from '@inertiajs/react';
-import { Files, GraduationCap, CircleCheckBig, Clock, MailOpen, Plug, PlugZap, Settings, Stethoscope, Wrench } from 'lucide-react';
+import { Files, GraduationCap, CircleCheckBig, Clock, MailOpen, Plug, PlugZap, Scale, Settings, Stethoscope, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, LineChart } from '@/kit/charts';
 import { CentreShell } from '@/kit/CentreShell';
@@ -39,6 +39,7 @@ export default function Claims({ board: b, ...frame }: CentreFrame & { board: Cl
                 {b.answers && <Button icon={MailOpen} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/answers')}>Send and read answers{b.answers.waiting > 0 && `, ${b.answers.waiting} new`}</Button>}
                 {b.link && b.may.work && <Button quiet icon={b.link.works ? PlugZap : Plug} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/link')}>{b.link.works ? 'The link works' : 'Link not connected'}{b.link.lost > 0 && `, ${b.link.lost} without an answer`}</Button>}
                 {b.proof && <Button quiet icon={Files} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/proof')}>Papers and letters{b.proof.waiting > 0 && `, ${b.proof.waiting} wait`}</Button>}
+                {b.side && <Button quiet icon={Scale} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/side')}>Side by side</Button>}
                 {b.learns && <Button quiet icon={GraduationCap} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/learning')}>Help with codes</Button>}
                 {b.may.setup && <Button quiet icon={Settings} className="max-sm:w-full" onClick={() => router.visit('/centre/claims/setup')}>Settings of claims</Button>}
             </section>

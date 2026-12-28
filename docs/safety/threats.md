@@ -905,3 +905,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 867 | Somebody taps "I have read it" without looking | One by one, the value has to be opened first, no button for all | Built, tested. **Fast tapping is possible: look at the times after the pilot** |
 | 868 | The menu counts a result twice, or not at all | One count under Results. The care app counts as before | Built, tested |
 | 869 | A real patient is in a training film | Taken by a program from a made-up centre only | Built. **Look at each picture before it goes out** |
+
+## Claims approval (sprint 18, part 3)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 870 | A claim of a real patient goes through a switch that never approved us | Closed without a certificate, asked again at each step, also for claims that wait | Built, tested |
+| 871 | Somebody writes down a certificate that does not exist | Super admin only, with person, number and day, the newest trial has to be complete, and the name of who typed it stays. **A lie by a super admin is still possible: two people should look at the paper** | Built, tested |
+| 872 | A good trial of an old program is used for a new one | Each trial has the version of the program. **The program does not end a certificate after an update. HQ has to run the trial after each update that touches claims** | Open |
+| 873 | A medical aid is open by mistake because its name looks like another one | Whole name, not a part of it | Built, tested |
+| 874 | Both systems send the same claim, and it is paid twice | The page says: compare. **It cannot stop the old system from sending. Agree on one sender before the trial** | Open, needs a rule |
+| 875 | People copy our answer instead of looking | Ours is shown only after theirs is typed | Built, tested |
+| 876 | A difference is explained away | Each reason has a name and a time and cannot be changed. "Ours is wrong" needs words | Built, tested. **Read them each week during the trial** |
+| 877 | Real patients in a trial or on its paper | The people of a trial are fixed in the program, and nobody can type one | Built, tested |
+| 878 | A cancelled bill is still paid | It stands on top of the page until it is taken back, and asking twice counts once | Built, tested with the test switch only |
+| 879 | One cent is lost on the way and nobody sees it | Whole cents only, two ways to count, random test | Built, tested |
+
