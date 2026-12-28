@@ -11,5 +11,6 @@
   { "key": "share", "title": "Share with a doctor", "core": false, "careful": true },
   { "key": "passport", "title": "Health passport", "core": false, "careful": true },
   { "key": "online", "title": "Online visit", "core": false, "careful": true },
-  { "key": "treatment", "title": "Treatment and care at home", "core": false, "careful": true }
+  { "key": "treatment", "title": "Treatment and care at home", "core": false, "careful": true },
+  { "key": "tests", "title": "What tests look at", "core": false, "careful": true }
 ]

@@ -343,6 +343,10 @@
     { "key": "lab-machines", "title": "Machines that send by themselves", "since": "2027.9", "care": false, "where": "/centre/bench/talk", "for": "tests",
       "words": "A small program beside the machine sends its values. A person looks and confirms, and a second person releases as before. What does not fit stands there with the reason. It needs the results of the own laboratory.",
       "back": "Nothing comes in any more and the pages are closed. Results are typed by hand as before. What was confirmed and every message stay.",
-      "law": "The laboratory has compared each machine side by side with its screen, with its own list of tubes. Somebody has asked the office for medical devices whether this program needs a licence. A lawyer has read who may confirm." }
+      "law": "The laboratory has compared each machine side by side with its screen, with its own list of tubes. Somebody has asked the office for medical devices whether this program needs a licence. A lawyer has read who may confirm." },
+    { "key": "test-words", "title": "Ready words about tests", "since": "2027.9", "care": true, "where": "/centre/tests/letters/words", "for": "tests",
+      "words": "For 50 common tests a patient reads what the test looks at, in simple words. A doctor of your centre chooses the words for each test with one tap. A patient can say that something is not clear. It needs results in plain words.",
+      "back": "Patients see only the words that your centre wrote itself. What was chosen stays, for the next time.",
+      "law": "A registered doctor has read and signed each text, and somebody has looked up the registration. A native speaker has read each translation. Five patients have read ten texts and told them in their own words." }
   ]
 }

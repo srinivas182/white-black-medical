@@ -1,0 +1,622 @@
+{
+  "about": "What common tests look at, in plain words. Drafts by us, written in our own words. Each has the page that we read, and the day. No doctor has read them. On a live system no patient sees one before a registered doctor has signed exactly these words. No range, no diagnosis and no advice about treatment belongs here.",
+  "read": "2026-12-28",
+  "sourceName": "MedlinePlus, National Library of Medicine (USA)",
+  "missing": [
+    "Tuberculosis",
+    "HDL cholesterol",
+    "Pregnancy test",
+    "Stool tests",
+    "Urine culture"
+  ],
+  "rules": {
+    "readerDays": 21,
+    "tries": 5,
+    "openMinutes": 120,
+    "most": 400
+  },
+  "whys": {
+    "long": "It is too long",
+    "word": "There is a word that I do not know",
+    "what": "I still do not know what the test is for"
+  },
+  "groups": {
+    "blood": "Blood",
+    "kidney": "Kidneys, salts and urine",
+    "sugar": "Sugar",
+    "heart": "Heart and fats",
+    "liver": "Liver",
+    "hormones": "Hormones",
+    "vitamins": "Vitamins",
+    "defence": "Defence of the body",
+    "infections": "Infections and checks"
+  },
+  "texts": [
+    {
+      "key": "blood-count",
+      "title": "Full blood count",
+      "also": [
+        "FBC",
+        "CBC",
+        "Blood count"
+      ],
+      "group": "blood",
+      "about": "This test counts the different cells in your blood and looks at their size.",
+      "why": "It is often part of a check-up. It also helps to follow an illness or a treatment that can change your blood.",
+      "source": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+    },
+    {
+      "key": "haemoglobin",
+      "title": "Haemoglobin",
+      "also": [
+        "Hb",
+        "HGB",
+        "Hemoglobin"
+      ],
+      "group": "blood",
+      "about": "Haemoglobin is a protein with iron in it. It sits in your red blood cells and carries oxygen from your lungs to your whole body.",
+      "why": "It shows how well your blood can carry oxygen.",
+      "source": "https://medlineplus.gov/lab-tests/iron-tests/"
+    },
+    {
+      "key": "red-cells",
+      "title": "Red blood cells",
+      "also": [
+        "RBC",
+        "Red cells"
+      ],
+      "group": "blood",
+      "about": "Red blood cells bring oxygen from your lungs to the rest of your body. This test counts them.",
+      "why": "It is one part of the full blood count.",
+      "source": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+    },
+    {
+      "key": "white-cells",
+      "title": "White blood cells",
+      "also": [
+        "WBC",
+        "White cells",
+        "WCC"
+      ],
+      "group": "blood",
+      "about": "White blood cells help your body to fight infections. This test counts them.",
+      "why": "It is one part of the full blood count.",
+      "source": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+    },
+    {
+      "key": "platelets",
+      "title": "Platelets",
+      "also": [
+        "PLT",
+        "Thrombocytes"
+      ],
+      "group": "blood",
+      "about": "Platelets are very small blood cells. They stick together and stop the bleeding when you cut yourself.",
+      "why": "It helps your doctor to see how your blood stops a bleeding.",
+      "source": "https://medlineplus.gov/lab-tests/mpv-blood-test/"
+    },
+    {
+      "key": "haematocrit",
+      "title": "Haematocrit",
+      "also": [
+        "HCT",
+        "PCV",
+        "Hematocrit"
+      ],
+      "group": "blood",
+      "about": "This test shows how much of your blood is made of red blood cells.",
+      "why": "It is often part of the full blood count.",
+      "source": "https://medlineplus.gov/lab-tests/hematocrit-test/"
+    },
+    {
+      "key": "mcv",
+      "title": "Size of the red blood cells",
+      "also": [
+        "MCV"
+      ],
+      "group": "blood",
+      "about": "This test looks at how big your red blood cells are, on average.",
+      "why": "The size can help your doctor to find out why somebody has too few healthy red blood cells.",
+      "source": "https://medlineplus.gov/lab-tests/mcv-mean-corpuscular-volume/"
+    },
+    {
+      "key": "iron",
+      "title": "Iron tests",
+      "also": [
+        "Iron",
+        "Iron studies"
+      ],
+      "group": "blood",
+      "about": "These tests look at the iron in your blood. Your body needs iron to make red blood cells.",
+      "why": "They help your doctor to see if your body has enough iron.",
+      "source": "https://medlineplus.gov/lab-tests/iron-tests/"
+    },
+    {
+      "key": "ferritin",
+      "title": "Ferritin",
+      "also": [],
+      "group": "blood",
+      "about": "Ferritin is a protein that stores iron in your body.",
+      "why": "It shows how much iron your body has put away for later.",
+      "source": "https://medlineplus.gov/lab-tests/ferritin-blood-test/"
+    },
+    {
+      "key": "esr",
+      "title": "ESR",
+      "also": [
+        "Sedimentation rate",
+        "Erythrocyte sedimentation rate"
+      ],
+      "group": "blood",
+      "about": "This test looks at how fast your red blood cells sink to the bottom of a glass tube.",
+      "why": "Together with other tests it helps to see if there is inflammation somewhere in your body. It does not show where.",
+      "source": "https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/"
+    },
+    {
+      "key": "crp",
+      "title": "CRP",
+      "also": [
+        "C-reactive protein"
+      ],
+      "group": "blood",
+      "about": "CRP is a protein that your liver makes. There is more of it when there is inflammation in your body.",
+      "why": "It helps your doctor to see and follow inflammation. It does not show where it comes from.",
+      "source": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+    },
+    {
+      "key": "clotting",
+      "title": "INR",
+      "also": [
+        "PT",
+        "Prothrombin time",
+        "PT/INR"
+      ],
+      "group": "blood",
+      "about": "This test looks at how long your blood takes to clot. A clot is a plug that stops a bleeding.",
+      "why": "It is one of the tests that show how your liver works, because the liver makes what the blood needs to clot.",
+      "source": "https://medlineplus.gov/lab-tests/liver-function-tests/"
+    },
+    {
+      "key": "salts",
+      "title": "Kidney and salts",
+      "also": [
+        "U&E",
+        "Urea and electrolytes",
+        "Electrolytes",
+        "Salts"
+      ],
+      "group": "kidney",
+      "about": "This is a group of tests. It looks at the salts in your blood and at waste that your kidneys take out.",
+      "why": "It shows your doctor how your kidneys work, and if water and salts are in balance.",
+      "source": "https://medlineplus.gov/lab-tests/basic-metabolic-panel-bmp/"
+    },
+    {
+      "key": "sodium",
+      "title": "Sodium",
+      "also": [
+        "Na"
+      ],
+      "group": "kidney",
+      "about": "Sodium is a salt in your blood. It helps to control how much water is in your body.",
+      "why": "Your nerves and muscles need it to work well.",
+      "source": "https://medlineplus.gov/lab-tests/electrolyte-panel/"
+    },
+    {
+      "key": "potassium",
+      "title": "Potassium",
+      "also": [
+        "K"
+      ],
+      "group": "kidney",
+      "about": "Potassium is a mineral in your blood. Your cells, your heart and your muscles need it.",
+      "why": "It is often tested together with other salts.",
+      "source": "https://medlineplus.gov/lab-tests/electrolyte-panel/"
+    },
+    {
+      "key": "creatinine",
+      "title": "Creatinine",
+      "also": [
+        "Creat"
+      ],
+      "group": "kidney",
+      "about": "Creatinine is waste from your muscles. Healthy kidneys take it out of your blood, and it leaves with your urine.",
+      "why": "It helps your doctor to see how well your kidneys work.",
+      "source": "https://medlineplus.gov/lab-tests/creatinine-test/"
+    },
+    {
+      "key": "urea",
+      "title": "Urea",
+      "also": [
+        "BUN",
+        "Blood urea nitrogen"
+      ],
+      "group": "kidney",
+      "about": "Urea is waste that is left when your body uses protein. Your kidneys take it out of your blood.",
+      "why": "It helps your doctor to see how well your kidneys work.",
+      "source": "https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/"
+    },
+    {
+      "key": "egfr",
+      "title": "eGFR",
+      "also": [
+        "GFR",
+        "Glomerular filtration rate"
+      ],
+      "group": "kidney",
+      "about": "This number is worked out from a blood test. It says about how well your kidneys clean your blood.",
+      "why": "It helps to find trouble with the kidneys early, often before somebody feels it.",
+      "source": "https://medlineplus.gov/lab-tests/glomerular-filtration-rate-gfr-test/"
+    },
+    {
+      "key": "uric-acid",
+      "title": "Uric acid",
+      "also": [
+        "Urate"
+      ],
+      "group": "kidney",
+      "about": "Uric acid is waste. Every body makes it when old cells break down, and from some foods and drinks.",
+      "why": "It is often tested when joints hurt and swell, or when somebody has kidney stones.",
+      "source": "https://medlineplus.gov/lab-tests/uric-acid-test/"
+    },
+    {
+      "key": "calcium",
+      "title": "Calcium",
+      "also": [
+        "Ca"
+      ],
+      "group": "kidney",
+      "about": "Calcium is a mineral. Most of it is in your bones and teeth, and a little is in your blood.",
+      "why": "Your nerves, your muscles and your heart need the right amount in the blood.",
+      "source": "https://medlineplus.gov/lab-tests/calcium-blood-test/"
+    },
+    {
+      "key": "urine",
+      "title": "Urine test",
+      "also": [
+        "Urinalysis",
+        "Dipstick",
+        "Urine dipstick"
+      ],
+      "group": "kidney",
+      "about": "This test looks at your urine: its colour, and what is in it.",
+      "why": "It can be part of a check-up, before an operation or in pregnancy. It helps to look for an infection, or for trouble with the kidneys or with sugar.",
+      "source": "https://connect.medlineplus.gov/application?mainSearchCriteria.v.cs=2.16.840.1.113883.6.1&mainSearchCriteria.v.c=1754-1&mainSearchCriteria.v.dn=&informationRecipient.languageCode.c=en"
+    },
+    {
+      "key": "urine-protein",
+      "title": "Protein in urine",
+      "also": [],
+      "group": "kidney",
+      "about": "This test looks for protein in your urine. Your kidneys normally keep protein in the blood.",
+      "why": "It helps your doctor to see how well your kidneys work.",
+      "source": "https://medlineplus.gov/lab-tests/protein-in-urine/"
+    },
+    {
+      "key": "urine-albumin",
+      "title": "Albumin in urine",
+      "also": [
+        "ACR",
+        "Albumin creatinine ratio",
+        "Microalbumin"
+      ],
+      "group": "kidney",
+      "about": "Albumin is a protein that belongs in your blood. This test looks for very small amounts of it in your urine.",
+      "why": "It helps to find trouble with the kidneys early.",
+      "source": "https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/"
+    },
+    {
+      "key": "sugar",
+      "title": "Blood sugar",
+      "also": [
+        "Glucose",
+        "Sugar"
+      ],
+      "group": "sugar",
+      "about": "This test shows how much sugar is in your blood at the moment when it was taken. Sugar comes from your food and gives you energy.",
+      "why": "It is used to look for diabetes, and to follow it.",
+      "source": "https://medlineplus.gov/lab-tests/blood-glucose-test/"
+    },
+    {
+      "key": "hba1c",
+      "title": "HbA1c",
+      "also": [
+        "A1c",
+        "Glycated haemoglobin"
+      ],
+      "group": "sugar",
+      "about": "Sugar sticks to your red blood cells. This test shows about how much sugar was in your blood over the last three months.",
+      "why": "It is used to look for diabetes, and to see how well the sugar is under control.",
+      "source": "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/"
+    },
+    {
+      "key": "cholesterol",
+      "title": "Cholesterol",
+      "also": [
+        "Total cholesterol",
+        "Lipids",
+        "Lipogram"
+      ],
+      "group": "heart",
+      "about": "Cholesterol is a fat in your blood. Your body needs some of it.",
+      "why": "It is one of the things that help your doctor to see the risk for your heart and blood vessels.",
+      "source": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+    },
+    {
+      "key": "ldl",
+      "title": "LDL cholesterol",
+      "also": [
+        "LDL"
+      ],
+      "group": "heart",
+      "about": "LDL is one kind of cholesterol. When there is too much of it, it can settle in the blood vessels.",
+      "why": "It helps your doctor to see the risk for your heart and blood vessels.",
+      "source": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+    },
+    {
+      "key": "triglycerides",
+      "title": "Triglycerides",
+      "also": [
+        "TG"
+      ],
+      "group": "heart",
+      "about": "Triglycerides are a fat in your blood. Your body stores energy in them that it does not need at once.",
+      "why": "They are often tested together with cholesterol, to see the risk for the heart and blood vessels.",
+      "source": "https://medlineplus.gov/lab-tests/triglycerides-test/"
+    },
+    {
+      "key": "troponin",
+      "title": "Troponin",
+      "also": [
+        "Trop T",
+        "Trop I"
+      ],
+      "group": "heart",
+      "about": "Troponin is a protein from the muscle of your heart. Normally there is almost none of it in your blood.",
+      "why": "It is tested when a doctor wants to know if the muscle of the heart was hurt.",
+      "source": "https://medlineplus.gov/lab-tests/troponin-test/"
+    },
+    {
+      "key": "liver",
+      "title": "Liver tests",
+      "also": [
+        "LFT",
+        "Liver function tests"
+      ],
+      "group": "liver",
+      "about": "This is a group of tests. It looks at several things in your blood that the liver makes or cleans away.",
+      "why": "It helps your doctor to see how your liver is doing.",
+      "source": "https://medlineplus.gov/lab-tests/liver-function-tests/"
+    },
+    {
+      "key": "alt",
+      "title": "ALT",
+      "also": [
+        "Alanine transaminase",
+        "Alanine aminotransferase"
+      ],
+      "group": "liver",
+      "about": "ALT is an enzyme. An enzyme is a protein that helps things to happen in your body. ALT is mostly in the liver.",
+      "why": "It helps your doctor to see how your liver is doing.",
+      "source": "https://medlineplus.gov/lab-tests/alt-blood-test/"
+    },
+    {
+      "key": "ast",
+      "title": "AST",
+      "also": [
+        "Aspartate aminotransferase"
+      ],
+      "group": "liver",
+      "about": "AST is an enzyme, a protein that helps things to happen in your body. It is in the liver, and also in the heart and the muscles.",
+      "why": "It is tested together with others to see how your liver is doing.",
+      "source": "https://medlineplus.gov/lab-tests/ast-test/"
+    },
+    {
+      "key": "alp",
+      "title": "ALP",
+      "also": [
+        "Alkaline phosphatase"
+      ],
+      "group": "liver",
+      "about": "ALP is an enzyme, a protein that helps things to happen in your body. Much of it is in the liver and in the bones.",
+      "why": "It is one of the tests for the liver and the bones. Alone it does not show where it comes from.",
+      "source": "https://medlineplus.gov/lab-tests/alkaline-phosphatase/"
+    },
+    {
+      "key": "ggt",
+      "title": "GGT",
+      "also": [
+        "Gamma GT",
+        "Gamma-glutamyl transferase"
+      ],
+      "group": "liver",
+      "about": "GGT is an enzyme, a protein that helps things to happen in your body. It is mostly in the liver.",
+      "why": "It is tested together with others to see how the liver and its small tubes are doing. Alone it does not show the cause.",
+      "source": "https://medlineplus.gov/lab-tests/gamma-glutamyl-transferase-ggt-test/"
+    },
+    {
+      "key": "bilirubin",
+      "title": "Bilirubin",
+      "also": [
+        "Total bilirubin"
+      ],
+      "group": "liver",
+      "about": "Bilirubin is waste from old red blood cells. Your liver takes most of it out of your body.",
+      "why": "It helps your doctor to see how your liver is doing.",
+      "source": "https://medlineplus.gov/lab-tests/liver-function-tests/"
+    },
+    {
+      "key": "albumin",
+      "title": "Albumin",
+      "also": [],
+      "group": "liver",
+      "about": "Albumin is a protein that your liver makes. It helps to keep water inside your blood vessels.",
+      "why": "It says something about your liver, your kidneys and how well your body is fed.",
+      "source": "https://medlineplus.gov/lab-tests/albumin-blood-test/"
+    },
+    {
+      "key": "protein",
+      "title": "Total protein",
+      "also": [
+        "TP"
+      ],
+      "group": "liver",
+      "about": "This test looks at all the protein in the fluid of your blood. Most of it is made by the liver.",
+      "why": "It is often part of the tests for the liver.",
+      "source": "https://medlineplus.gov/lab-tests/liver-function-tests/"
+    },
+    {
+      "key": "tsh",
+      "title": "TSH",
+      "also": [
+        "Thyroid stimulating hormone"
+      ],
+      "group": "hormones",
+      "about": "The thyroid is a small gland in the front of your neck. It controls how your body uses energy. TSH is the signal that tells it to work.",
+      "why": "It helps your doctor to see how your thyroid is working.",
+      "source": "https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/"
+    },
+    {
+      "key": "t4",
+      "title": "Free T4",
+      "also": [
+        "T4",
+        "FT4",
+        "Thyroxine"
+      ],
+      "group": "hormones",
+      "about": "T4 is a hormone that your thyroid makes. The thyroid is a small gland in the front of your neck.",
+      "why": "It is tested together with TSH, to see how your thyroid is working.",
+      "source": "https://medlineplus.gov/lab-tests/thyroxine-t4-test/"
+    },
+    {
+      "key": "psa",
+      "title": "PSA",
+      "also": [
+        "Prostate specific antigen"
+      ],
+      "group": "hormones",
+      "about": "PSA is a protein that the prostate makes. The prostate is a small gland in men.",
+      "why": "It helps your doctor to look at the prostate. Many things can change it, so this test alone does not show the cause.",
+      "source": "https://medlineplus.gov/lab-tests/prostate-specific-antigen-psa-test/"
+    },
+    {
+      "key": "vitamin-d",
+      "title": "Vitamin D",
+      "also": [
+        "25-OH vitamin D"
+      ],
+      "group": "vitamins",
+      "about": "Vitamin D helps your body to take in calcium for strong bones and teeth.",
+      "why": "It shows if your body has enough vitamin D.",
+      "source": "https://medlineplus.gov/lab-tests/vitamin-d-test/"
+    },
+    {
+      "key": "vitamin-b12",
+      "title": "Vitamin B12",
+      "also": [
+        "B12",
+        "Cobalamin"
+      ],
+      "group": "vitamins",
+      "about": "Your body needs vitamin B12 for healthy nerves and blood cells.",
+      "why": "It shows if your body has enough vitamin B12.",
+      "source": "https://medlineplus.gov/lab-tests/vitamin-b-test/"
+    },
+    {
+      "key": "rheumatoid-factor",
+      "title": "Rheumatoid factor",
+      "also": [
+        "RF"
+      ],
+      "group": "defence",
+      "about": "Rheumatoid factor is a protein that the defence of your body can make by mistake.",
+      "why": "It is tested together with others when joints hurt, are stiff or swell.",
+      "source": "https://medlineplus.gov/lab-tests/rheumatoid-factor-rf-test/"
+    },
+    {
+      "key": "hiv",
+      "title": "HIV test",
+      "also": [
+        "HIV",
+        "HIV screening"
+      ],
+      "group": "infections",
+      "about": "This test looks for signs of HIV. HIV is a virus that weakens the defence of your body.",
+      "why": "It is the way to know. When HIV is found early, treatment can keep a person healthy.",
+      "source": "https://medlineplus.gov/lab-tests/hiv-screening-test/"
+    },
+    {
+      "key": "hiv-viral-load",
+      "title": "HIV viral load",
+      "also": [
+        "Viral load",
+        "HIV VL"
+      ],
+      "group": "infections",
+      "about": "This test shows how much HIV is in your blood.",
+      "why": "It shows how well HIV treatment is working.",
+      "source": "https://medlineplus.gov/lab-tests/hiv-viral-load/"
+    },
+    {
+      "key": "cd4",
+      "title": "CD4 count",
+      "also": [
+        "CD4"
+      ],
+      "group": "infections",
+      "about": "CD4 cells are white blood cells that help your body to fight germs. This test counts them.",
+      "why": "It shows how strong the defence of your body is when somebody lives with HIV.",
+      "source": "https://medlineplus.gov/lab-tests/cd4-lymphocyte-count/"
+    },
+    {
+      "key": "syphilis",
+      "title": "Syphilis test",
+      "also": [
+        "RPR",
+        "VDRL",
+        "TPHA"
+      ],
+      "group": "infections",
+      "about": "This test looks for signs that your body has met the germ that causes syphilis. It is an infection that passes on during sex.",
+      "why": "It is best treated early. Often a second test is needed to be sure.",
+      "source": "https://medlineplus.gov/lab-tests/syphilis-tests/"
+    },
+    {
+      "key": "hepatitis",
+      "title": "Hepatitis test",
+      "also": [
+        "Hepatitis B",
+        "Hepatitis C",
+        "HBsAg",
+        "Hepatitis panel"
+      ],
+      "group": "infections",
+      "about": "Hepatitis is an inflammation of the liver. This test looks for signs of the viruses that can cause it.",
+      "why": "It can show an infection that is there now, or one that somebody had before.",
+      "source": "https://medlineplus.gov/lab-tests/hepatitis-testing/"
+    },
+    {
+      "key": "malaria",
+      "title": "Malaria test",
+      "also": [
+        "Malaria"
+      ],
+      "group": "infections",
+      "about": "This test looks for the tiny parasites that cause malaria. People get them from the bite of a mosquito.",
+      "why": "It is done when somebody feels ill and has been where malaria is.",
+      "source": "https://medlineplus.gov/lab-tests/malaria-tests/"
+    },
+    {
+      "key": "pap",
+      "title": "Pap smear",
+      "also": [
+        "Pap test",
+        "Cervical smear"
+      ],
+      "group": "infections",
+      "about": "This test looks at a few cells from the cervix. That is the opening of the womb.",
+      "why": "It is done to find changes in the cells early, before they become cancer.",
+      "source": "https://medlineplus.gov/lab-tests/pap-smear/"
+    }
+  ]
+}

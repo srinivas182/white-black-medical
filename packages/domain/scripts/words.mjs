@@ -154,6 +154,7 @@ const bills = json('patient-money.json');
 Object.values(json('trips.json').reasons).forEach((x) => add('emergency', x));
 const special = json('specialists.json');
 [...Object.values(special.eyes.lenses), ...Object.values(special.eyes.states), ...Object.values(special.therapy.states)].forEach((x) => add('treatment', x));
+for (const why of Object.values(json('test-words.json').whys)) add('treatment', why);
 const easy = json('plain.json');
 [...Object.values(easy.heads).flatMap((h) => [h.title, h.note]), ...Object.values(easy.nexts).map((n) => n.title)].forEach((x) => add('treatment', x));
 json('messages.json').filter((m) => m.own || m.key === 'sign_in_code').forEach((m) => { found.delete(m.text); add('messages', m.text, { message: m.key }); });

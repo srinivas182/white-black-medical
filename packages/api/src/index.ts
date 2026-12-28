@@ -329,6 +329,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         myResult: (link: string, id: string) => call<{ page: MyResultPage }>('GET', `/me/results/${link}/${id}`),
         myPicture: (link: string, id: string) => call<{ page: { picture: MyPicture } }>('GET', `/me/pictures/${link}/${id}`),
         askResult: (link: string, id: string, words: string, key: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/ask`, { words, key }),
+        stuckResult: (link: string, id: string, text: string, why: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/stuck`, { text, why }),
         clearResult: (link: string, id: string) => call<{ page: MyResultPage }>('POST', `/me/results/${link}/${id}/clear`, {}),
         /** Where the voice of the doctor is, with the key of this phone. A player loads it itself, so nothing is written to the phone by us. */
         voiceOf: (link: string, id: string) => ({ uri: `${address}/api/v1/me/results/${link}/${id}/voice`, headers: { Accept: 'audio/*', ...(token() && { Authorization: `Bearer ${token()}` }), ...(app && { 'X-App': app }) } as Record<string, string> }),

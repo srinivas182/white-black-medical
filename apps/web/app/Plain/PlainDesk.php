@@ -19,6 +19,7 @@ use App\Lab\LabWork;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Refusal;
+use App\TestWords\TestWordDesk;
 use App\Updates\Updates;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -210,10 +211,28 @@ final readonly class PlainDesk
     {
         $known = array_column($test->parts ?? [], 'key');
         $doctor = $me->may(Ability::ShowResults);
-        $row = PlainTest::query()->updateOrCreate(['test_id' => $test->id], ['about' => $about, 'parts' => array_filter(array_intersect_key($parts, array_flip($known)), fn (string $w): bool => $w !== ''), 'written_by' => $me->id, 'checked_by' => $doctor ? $me->id : null, 'checked_at' => $doctor ? now() : null]);
+        // Whoever writes own words wants these to be seen, and not the ready ones.
+        $row = PlainTest::query()->updateOrCreate(['test_id' => $test->id], ['about' => $about, 'parts' => array_filter(array_intersect_key($parts, array_flip($known)), fn (string $w): bool => $w !== ''), 'written_by' => $me->id, 'checked_by' => $doctor ? $me->id : null, 'checked_at' => $doctor ? now() : null, 'text_key' => null, 'part_keys' => null]);
         $this->log->centre($me, 'lab.setup', ['what' => $test->name]);
 
         return $row;
+    }
+
+    /**
+     * Ready words from our list. A doctor of the centre says that they belong to this test. The own words stay, and count again when nothing is chosen.
+     *
+     * @param  ?string  $key  Null: the own words
+     * @param  array<string, string>  $parts  Key of the value, key of the text
+     */
+    public function ready(LabTest $test, ?string $key, array $parts, StaffMember $me): void
+    {
+        $open = app(TestWordDesk::class)->open();
+        $known = array_flip(array_column($test->parts ?? [], 'key'));
+        $parts = array_filter(array_intersect_key($parts, $known), fn (string $k): bool => $k !== '');
+        array_diff([...($key === null ? [] : [$key]), ...array_values($parts)], array_keys($open)) === [] || throw new Refusal('One of these texts is not ready any more. Look at the list again.');
+        $row = PlainTest::query()->firstOrNew(['test_id' => $test->id], ['about' => '', 'parts' => [], 'written_by' => $me->id]);
+        $row->fill(['text_key' => $key, 'part_keys' => $parts === [] ? null : $parts])->save();
+        $this->log->centre($me, 'lab.setup', ['what' => $test->name]);
     }
 
     public function check(PlainTest $words, string $seen, StaffMember $me): void

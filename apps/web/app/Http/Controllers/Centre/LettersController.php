@@ -13,6 +13,8 @@ use App\Plain\PlainReport;
 use App\Plain\PlainRules;
 use App\Plain\PlainTest;
 use App\Plain\ResultLetter;
+use App\TestWords\TestWordDesk;
+use App\Updates\Updates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Sound;
@@ -97,7 +99,7 @@ final class LettersController extends CentreController
     {
         $this->writer($request);
 
-        return Inertia::render('centre/LetterWords', [...$this->frame($request), 'page' => $report->words($this->me($request))]);
+        return Inertia::render('centre/LetterWords', [...$this->frame($request), 'page' => $report->words($this->centre($request), $this->me($request))]);
     }
 
     public function describe(Request $request, PlainDesk $desk): RedirectResponse
@@ -107,6 +109,17 @@ final class LettersController extends CentreController
         $row = $desk->describe(LabTest::query()->findOrFail($this->named($request, 'test')), $this->plain($said['about']), array_map(fn (?string $w): string => $this->plain((string) $w), $said['values'] ?? []), $this->me($request));
 
         return back()->with('message', $row->checked_at === null ? $this->done('Saved', 'Patients see it after a doctor has read it.') : $this->done('Saved', 'Patients see it from now on.'));
+    }
+
+    /** A doctor of the centre says which ready words belong to this test. */
+    public function ready(Request $request, PlainDesk $desk): RedirectResponse
+    {
+        $this->doctor($request);
+        abort_unless(app(Updates::class)->has(TestWordDesk::UPDATE, $this->centre($request)), 404);
+        $said = $request->validate(['text' => ['nullable', 'string', 'max:40'], 'parts' => ['array', 'max:40'], 'parts.*' => ['nullable', 'string', 'max:40']]);
+        $desk->ready(LabTest::query()->findOrFail($this->named($request, 'test')), $said['text'] ?? null, array_map(fn (?string $k): string => (string) $k, $said['parts'] ?? []), $this->me($request));
+
+        return back()->with('message', $this->done('Saved', 'Patients see these words from now on.'));
     }
 
     public function check(Request $request, PlainDesk $desk): RedirectResponse

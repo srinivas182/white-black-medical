@@ -19,15 +19,17 @@ use Illuminate\Support\Carbon;
  * @property string $written_by
  * @property ?string $checked_by
  * @property ?Carbon $checked_at
+ * @property ?string $text_key Ready words that a doctor of the centre chose
+ * @property ?array<string, string> $part_keys The same for each value
  */
 final class PlainTest extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['test_id', 'about', 'parts', 'written_by', 'checked_by', 'checked_at'];
+    protected $fillable = ['test_id', 'about', 'parts', 'written_by', 'checked_by', 'checked_at', 'text_key', 'part_keys'];
 
     protected function casts(): array
     {
-        return ['parts' => 'array', 'checked_at' => 'datetime'];
+        return ['parts' => 'array', 'part_keys' => 'array', 'checked_at' => 'datetime'];
     }
 }

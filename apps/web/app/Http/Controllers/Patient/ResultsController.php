@@ -6,10 +6,13 @@ namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
 use App\Plain\MyResults;
+use App\TestWords\TestWordRules;
+use App\Words\Languages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Sound;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,6 +54,16 @@ final class ResultsController extends Controller
         $mine->clear($this->account($request), $this->named($request, 'link'), $this->named($request, 'work'));
 
         return $this->after($request, $mine, $this->done('Good', 'Your doctor sees that it is clear to you.'));
+    }
+
+    /** Something about a ready text is not clear. No own words: nobody should write about an illness here. */
+    public function stuck(Request $request, MyResults $mine): RedirectResponse|JsonResponse
+    {
+        $said = $request->validate(['text' => ['required', 'string', 'max:40'], 'why' => ['required', Rule::in(array_keys(app(TestWordRules::class)->whys()))]], ['why.*' => 'Choose what is not clear.']);
+        $account = $this->account($request);
+        $mine->stuck($account, $this->named($request, 'link'), $this->named($request, 'work'), $said['text'], $said['why'], app(Languages::class)->of($account));
+
+        return $this->after($request, $mine, $this->done('Thank you', 'We make these words better. Do you want to ask something? Your centre answers.'));
     }
 
     public function voice(Request $request, MyResults $mine): Sound

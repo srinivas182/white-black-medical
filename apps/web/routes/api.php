@@ -147,6 +147,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::get('/{link}/{work}/voice', [ResultsController::class, 'voice']);
                 Route::post('/{link}/{work}/ask', [ResultsController::class, 'ask']);
                 Route::post('/{link}/{work}/clear', [ResultsController::class, 'clear']);
+                Route::post('/{link}/{work}/stuck', [ResultsController::class, 'stuck']);
             });
             Route::whereUuid(['link', 'plan', 'pickup'])->prefix('/me/treatment')->middleware('throttle:treatment')->group(function (): void {
                 Route::post('/{link}/visits/{pickup}', [TreatmentController::class, 'wish']);

@@ -67,7 +67,7 @@ export function OneValue({ v }: { v: PlainValue }) {
     return (
         <li className="rounded-2xl border-[1.5px] border-line p-4">
             <p className="flex flex-wrap items-baseline justify-between gap-x-4"><b className="font-head text-xl break-words">{v.name}</b><span className="font-head text-2xl font-bold break-words">{v.value} <span className="text-base font-normal">{v.unit}</span></span></p>
-            {v.about && <p className="break-words text-mute">{v.about}</p>}
+            {v.about && <p className="break-words text-mute">{say(v.about)}</p>}
             <NumberLine v={v} />
             {v.past.length > 1 && <ChartCard title={t`${v.name} over time`} note={`${t`Results that you have seen`}, ${years}, ${v.unit}`} first={t`Day`} labels={labels} series={series} className="mt-4 !rounded-none !border-0 !p-0"><LineChart label={t`${v.name} over time`} labels={labels} series={series} from={Math.floor(Math.min(...series[0]!.values) * 0.8)} /></ChartCard>}
         </li>

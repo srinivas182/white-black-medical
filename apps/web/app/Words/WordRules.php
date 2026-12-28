@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Words;
 
+use Closure;
+
 /**
  * All English texts for patients, the places where they stand, and the languages. Files in packages/domain/words.
  *
@@ -25,8 +27,12 @@ final class WordRules
     /** @var array<string, array<string, string>> Language, English, our own first try */
     private array $drafts = [];
 
-    // Read when somebody asks: most pages never need the long list.
-    public function __construct(private readonly string $folder) {}
+    /**
+     * Read when somebody asks: most pages never need the long list.
+     *
+     * @param  ?Closure(): list<Word>  $more  Texts that do not stand in a file, because a doctor can change them
+     */
+    public function __construct(private readonly string $folder, private readonly ?Closure $more = null) {}
 
     /** @return array<string, Word> By id, in the order of the places */
     public function words(): array
@@ -34,7 +40,7 @@ final class WordRules
         if ($this->words === null) {
             /** @var list<Word> $list */
             $list = $this->file('catalogue');
-            $this->words = array_column($list, null, 'id');
+            $this->words = array_column($list, null, 'id') + array_column($this->more === null ? [] : ($this->more)(), null, 'id');
         }
 
         return $this->words;
@@ -64,10 +70,16 @@ final class WordRules
         return $this->languages;
     }
 
+    /** A doctor changed one of the texts that stand in no file. */
+    public function forget(): void
+    {
+        $this->words = null;
+    }
+
     /** Another version of the program has other texts. */
     public function mark(string $lang): string
     {
-        return hash('crc32b', (string) json_encode(array_map(fn (string $f): array => is_file($f) ? [filemtime($f), filesize($f)] : [], ["{$this->folder}/catalogue.json", "{$this->folder}/{$lang}.json"])));
+        return hash('crc32b', (string) json_encode(array_map(fn (string $f): array => is_file($f) ? [filemtime($f), filesize($f)] : [], ["{$this->folder}/catalogue.json", "{$this->folder}/{$lang}.json"])).json_encode($this->more === null ? [] : ($this->more)()));
     }
 
     /** @return array<string, string> English to our own first try. Written by us, checked by nobody. */

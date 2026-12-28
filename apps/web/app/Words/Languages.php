@@ -144,7 +144,10 @@ final class Languages
     /** A page may say that it is in a language only when nearly all of it is: a voice reads English words wrong otherwise. */
     public function isNearlyWhole(string $lang): bool
     {
-        return $lang !== 'en' && count(array_intersect_key($this->texts($lang), array_column($this->rules->words(), 'id', 'en'))) >= 0.9 * count($this->rules->words());
+        // What tests look at stands on one page only, and says there itself in which language it is.
+        $words = array_filter($this->rules->words(), fn (array $w): bool => $w['place'] !== 'tests');
+
+        return $lang !== 'en' && count(array_intersect_key($this->texts($lang), array_column($words, 'id', 'en'))) >= 0.9 * count($words);
     }
 
     /** One of our messages, for the person with this phone number. Null: English. A message never fails because of a language. */

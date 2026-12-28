@@ -1,5 +1,6 @@
 import data from '../plain.json' with { type: 'json' };
 import type { MyPicture } from './imaging.ts';
+import type { ReadyHere, ReadyText } from './test-words.ts';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
 export type HeadKey = keyof typeof data.heads;
@@ -16,7 +17,7 @@ export interface PlainRow {
     link: string; id: string; who: string; centre: string; phone: string | null; test: string; day: string; /** Looked at again: no value and no words are shown. */ again: boolean;
     /** Null: shown before the centre had plain words. */ head: HeadKey | null; next: NextKey | null; nextOn: string | null; fresh: boolean; /** A question of the patient waits. */ asked: boolean; /** Answered, and not seen yet. */ answered: boolean;
 }
-export interface PlainResult extends PlainRow { advice: string; by: string; lang: TalkLang; /** Seconds of the own voice of the doctor. */ voice: number | null; about: string; values: PlainValue[]; lines: PlainLine[]; clear: boolean; mayAsk: boolean }
+export interface PlainResult extends PlainRow { advice: string; by: string; lang: TalkLang; /** Seconds of the own voice of the doctor. */ voice: number | null; about: string; /** What the test is for. */ why?: string; /** Ready words that a doctor of us signed. Null: words of the centre. */ ready?: ReadyHere | null; values: PlainValue[]; lines: PlainLine[]; clear: boolean; mayAsk: boolean }
 export interface MyResults { rows: PlainRow[]; /** What a doctor has shown about X-rays and scans. */ pictures?: MyPicture[]; emergency: { title: string; number: string }[]; answerHours: number }
 export interface MyResultPage { result: PlainResult; emergency: { title: string; number: string }[]; answerHours: number }
 
@@ -34,8 +35,8 @@ export interface LettersPage {
     numbers: { untold: number; questions: number; unopened: number; /** Of 30 days, in whole percent. */ opened: number | null; /** Middle one, in hours. */ answer: number | null };
     weeks: { labels: string[]; shown: number[]; opened: number[] }; heads: { name: string; value: number }[]; missing: number;
 }
-export interface WordsTest { id: string; name: string; lab: string; parts: { key: string; name: string }[]; about: string; values: Record<string, string>; state: 'none' | 'wait' | 'good'; /** Says which words were read. */ mark: string; by: string; checked: string }
-export interface WordsPage { tests: WordsTest[]; phrases: PlainPhrase[]; may: { check: boolean } }
+export interface WordsTest { id: string; name: string; lab: string; parts: { key: string; name: string }[]; about: string; values: Record<string, string>; state: 'none' | 'wait' | 'good'; /** Says which words were read. */ mark: string; by: string; checked: string; /** Ready words that a doctor of the centre chose. */ textKey: string; partKeys: Record<string, string>; /** The same name. Only a proposal. */ suggest: { test: string; parts: Record<string, string> } }
+export interface WordsPage { tests: WordsTest[]; phrases: PlainPhrase[]; may: { check: boolean }; /** Null: the centre does not have them. */ ready: ReadyText[] | null }
 
 const num = (s: string): number | null => { const n = Number.parseFloat(s.replace(/^[<>]\s*/, '').replace(',', '.')); return s.trim() !== '' && Number.isFinite(n) ? n : null; };
 export type Side = 'in' | 'low' | 'high';
