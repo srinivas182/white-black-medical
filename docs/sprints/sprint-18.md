@@ -186,7 +186,7 @@ Read on 28 December 2026. **A health lawyer has to check our reading.**
 |---|---|
 | A medical aid has [30 days to say what is wrong with a claim, and there are 60 days to repair it](https://www.hpcsa-blogs.co.za/?p=2770) (Medical Schemes Act, section 59 and regulation 6) | Both days are counted since sprint 15. A lost claim costs money, so nothing leaves without a certificate |
 | Regulation 6 as printed by the state ([2002](https://www.gov.za/sites/default/files/gcis_document/201409/240070.pdf)) | The same |
-| POPIA: health information only for its purpose | Trials use made-up people only. What the old system says is locked with the key of the centre |
+| POPIA: health information only for its purpose | Trials use made-up people only. The words typed at a comparison are locked with the key of the centre. Amounts are not locked, only separated by centre |
 | **We found no public page of a switch in South Africa that says how a program is approved** | To ask first: their list of cases, the test place, the price and the date |
 
 ## Leaders, part 3
