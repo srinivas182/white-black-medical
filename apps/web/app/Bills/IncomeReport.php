@@ -142,7 +142,7 @@ final readonly class IncomeReport
         $today = $country->today()->toDateString();
         $bills = OpenBills::query()->whereRaw(OpenBills::OPEN.' > 0');
         $sums = (clone $bills)->selectRaw('least(3, greatest(0, (?::date - b.day - 1)) / 30) as age, b.payer, count(*) as n, sum('.OpenBills::OPEN.') as cents', [$today])->groupBy('age', 'b.payer')->get();
-        $oldest = (clone $bills)->orderBy('b.day')->orderBy('b.number')->limit(5)->selectRaw('b.id, '.OpenBills::OPEN.' as cents')->pluck('cents', 'id');
+        $oldest = OpenBills::first('> 0', ['day' => 'asc', 'number' => 'asc'], 5);
         $files = Bill::query()->whereIn('id', $oldest->keys())->get()->keyBy('id');
         $ages = [];
 

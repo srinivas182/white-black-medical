@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tenancy;
 
+use App\Centres\MenuNumbers;
 use Closure;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
@@ -21,7 +22,7 @@ final class CentreContext
 {
     private ?string $centreId = null;
 
-    public function __construct(private readonly ConnectionInterface $db) {}
+    public function __construct(private readonly Connection $db) {}
 
     /**
      * @template TResult
@@ -44,10 +45,13 @@ final class CentreContext
         try {
             return $this->db->transaction(function () use ($centreId, $previous, $work): mixed {
                 $this->tellDatabase($centreId);
+                $previous === null && $this->db->forgetRecordModificationState();
                 $this->centreId = $centreId;
                 $result = $work();
                 // Inside an outer transaction the setting would live on, so it is put back by hand.
                 $this->tellDatabase($previous ?? '');
+                // Only when it is saved: until then others still read what was there before.
+                $previous === null && $this->db->hasModifiedRecords() && $this->db->afterCommit(fn () => MenuNumbers::changed($centreId));
 
                 return $result;
             });

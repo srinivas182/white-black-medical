@@ -29,7 +29,7 @@ final readonly class BillReport
     {
         $today = Country::of($centre->country)->today();
         $ids = $onlyOpen
-            ? OpenBills::query()->whereRaw(OpenBills::OPEN.' <> 0')->orderByDesc('b.number')->limit(30)->pluck('b.id')
+            ? OpenBills::first('<> 0', ['number' => 'desc'], 30)->keys()
             : Bill::query()->whereNull('corrects_id')->orderByDesc('number')->limit(30)->pluck('id');
         $first = $today->copy()->subDays(6);
         $perDay = Payment::query()->toBase()->where('day', '>=', $first->toDateString())->selectRaw('day, sum(amount_cents) as n')->groupBy('day')->pluck('n', 'day');

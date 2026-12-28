@@ -920,3 +920,16 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 878 | A cancelled bill is still paid | It stands on top of the page until it is taken back, and asking twice counts once | Built, tested with the test switch only |
 | 879 | One cent is lost on the way and nobody sees it | Whole cents only, two ways to count, random test | Built, tested |
 
+## Load test and cost (sprint 18, part 4)
+| Nr | What can go wrong | What we do | State |
+|---|---|---|---|
+| 880 | One large centre makes the pages slow for all others | Every page was opened with a centre of 30 000 patients. The slowest took 0.3 s | Built, tested on a small machine |
+| 881 | A person sees numbers in the menu that belong to somebody else | Kept for each person, centre, roles, package and functions apart | Built, tested |
+| 882 | The menu says that nothing waits, and a result cannot wait | Anything written in the centre throws the numbers away at once. The doctor is called by message as before, not by the menu | Built, tested |
+| 883 | A number of the menu from another centre comes up to a minute late | Accepted: the page itself is fresh | Known |
+| 884 | HQ sees how big one centre is | Sums by package, hidden under 5 centres | Built, tested |
+| 885 | The load test runs against a real system | `load:fill` needs a database that ends in `_load`, `tools/load.mjs` only this machine | Built |
+| 886 | A cell gets full and nobody has prepared the next one | Room and cost says it 12 weeks before. **Nobody is called by itself before 80 percent of the centres** | Built. A message would be better |
+| 887 | Somebody types a wrong price and packages get a wrong price | Each number has a name, a day and where it comes from, and the old one stays. It changes no package | Built, tested |
+| 888 | A new function brings a slow question back | The test of 12D counts questions on every page. **It cannot see a plan that is bad only with many rows. Run the load test before each big release** | Open, a habit |
+

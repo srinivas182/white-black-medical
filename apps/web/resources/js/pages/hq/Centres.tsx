@@ -14,11 +14,13 @@ interface Props extends HqFrame {
     cell: { name: string; used: number; size: number };
     packages: { key: string; title: string; centres: number }[];
     weeks: { labels: string[]; values: number[] };
+    /** What HQ searches for. */ find: string;
     centres: { id: string; name: string; package: string; cell: string; opened: string; state: 'invited' | 'ended' | 'working' }[];
 }
 const icons: Record<string, LucideIcon> = { 'solo-gp': Stethoscope, centre: Building2, diagnostics: FlaskConical, hospital: Hospital };
 const areas = ['support', 'centres', 'setup', 'control'] as const;
-export default function Centres({ cell, packages, weeks, centres, ...frame }: Props) {
+export default function Centres({ cell, packages, weeks, find, centres, ...frame }: Props) {
+    const [look, setLook] = useState(find);
     const [at, go] = useState<'list' | 'new'>(() => (frame.mayOpen && new URLSearchParams(window.location.search).has('new') ? 'new' : 'list'));
     const form = useForm({ name: '', package: 'centre', owner_name: '', owner_phone: '' });
     const save = (e: FormEvent) => { e.preventDefault(); form.post('/hq/centres', { onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') { form.reset(); go('list'); } } }); };
@@ -46,8 +48,9 @@ export default function Centres({ cell, packages, weeks, centres, ...frame }: Pr
                         <ChartCard title="New centres" note="Per week, last 8 weeks" first="Week of" labels={weeks.labels} series={[{ name: 'Centres', values: weeks.values }]}><ColumnChart label="New centres per week" labels={weeks.labels} series={[{ name: 'Centres', values: weeks.values }]} /></ChartCard>
                         <Card title="Centres per package" note={`${cell.used} of ${plain(cell.size)} places in this cell`}><BarList rows={packages.map((p) => ({ name: p.title, value: p.centres }))} /></Card>
                     </div>
-                    <Card title="All centres" note="The newest 50" className="mt-4">
-                        <List rows={centres} id={(c) => c.id} caption="All centres" empty="No centre yet." columns={[
+                    <Card title="All centres" note={find ? `With "${find}" in the name, the newest 50` : 'The newest 50. Search for the others'} className="mt-4">
+                        <form role="search" className="mb-3 flex flex-wrap items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); router.get('/hq', look.trim() ? { find: look.trim() } : {}, { preserveScroll: true, preserveState: true }); }}><div className="min-w-56 flex-1"><Field label="Name of the centre" htmlFor="find-centre"><input id="find-centre" type="search" maxLength={60} autoComplete="off" value={look} onChange={(e) => setLook(e.target.value)} /></Field></div><Button type="submit" quiet className="max-sm:w-full">Search</Button></form>
+                        <List rows={centres} id={(c) => c.id} caption="All centres" empty={find ? 'No centre has this in its name.' : 'No centre yet.'} columns={[
                             { title: 'Name', cell: (c) => <b className="font-head text-lg">{c.name}</b> },
                             { title: 'Package', cell: (c) => c.package },
                             { title: 'Cell', cell: (c) => <Pill area="setup" icon={Server}>{c.cell}</Pill> },

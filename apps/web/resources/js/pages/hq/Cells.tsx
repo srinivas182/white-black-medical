@@ -1,6 +1,6 @@
 import type { CellLine } from '@bwm/domain/watch';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Boxes, Building2, Copy, Plus, Rocket, Siren } from 'lucide-react';
+import { ArrowLeft, Boxes, Building2, Copy, Gauge, Plus, Rocket, Siren } from 'lucide-react';
 import { useState } from 'react';
 import { CellPill } from '@/kit/cells';
 import { BarList } from '@/kit/charts';
@@ -46,7 +46,7 @@ export default function Cells({ cells, secret, ...frame }: HqFrame & { cells: Ce
     const bad = cells.filter((c) => ['trouble', 'silent'].includes(c.state));
     return (
         <HqShell at="updates" title="Cells" frame={frame}>
-            <Button quiet icon={ArrowLeft} className="mb-3 !min-h-11" onClick={() => router.visit('/hq/updates')}>Updates</Button>
+            <Button quiet icon={ArrowLeft} className="mb-3 !min-h-11" onClick={() => router.visit('/hq/updates')}>Updates</Button>{frame.maySeeInvoices && <Button quiet icon={Gauge} className="mb-3 ml-2.5 !min-h-11" onClick={() => router.visit('/hq/room')}>How full is this cell?</Button>}
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{bad.length ? `${bad[0]!.title} ${bad[0]!.state === 'silent' ? 'is silent' : 'has an alarm'}` : cells.length === 1 ? 'One cell, and it works' : `${cells.length} cells`}</h2><p className="mt-1 text-lg">Each cell has its own centres, database and address. When one breaks, the others go on.</p></div>
                 {!adding && <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => setAdding(true)}>Add a cell</Button>}
