@@ -3,7 +3,7 @@ import type { Tube } from './lab';
 import type { WorkTalk } from './lab-machines';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
-export type WorkState = 'todo' | 'typed' | 'out' | 'off';
+export type WorkState = 'todo' | 'typed' | 'out' | 'off' | 'pilot';
 export type Flag = '' | 'none' | 'low' | 'high' | 'odd' | 'call';
 export type MachineState = 'ready' | 'due' | 'bad' | 'closed';
 export type PartKind = 'number' | 'pick' | 'words';
@@ -24,6 +24,7 @@ export interface Value { key: string; name: string; unit: string; kind: PartKind
 export interface Version { id: string; version: number; /** Empty: typed by you, and you type it again. */ values: Value[]; words: string; reason: string; by: string; at: string; /** The report of another laboratory. */ paper?: { number: string; signed: string; day: string } | null; counts: boolean }
 export interface PartHere { key: string; name: string; unit: string; kind: PartKind; words: string[]; low: string; high: string; none: boolean }
 export interface WorkPage {
+    /** The name of the other system, when that one leads for this test. */ trial?: string | null;
     row: WorkRow; /** Which laboratory. */ lab?: string; born: string; sex: string; reason: string; taken: string | null; machine: MachineRow | null; parts: PartHere[]; versions: Version[]; before: { at: string; values: Value[] } | null; advice: string; blind: boolean;
     /** What a machine sent about it. Null: not here, or you type it a second time. */ talk: WorkTalk | null;
     /** How this test is done here. */ methods: { id: string; name: string; number: number; read: boolean; over: boolean }[];
@@ -83,6 +84,7 @@ export function nextStep(r: WorkRow): { area: Area; words: string } {
     if (r.sign === 'open' && r.state === 'out') return { area: 'support', words: 'Not signed yet' };
     if (r.held) return { area: 'day', words: 'Waits for the machine' };
     if (r.state === 'typed') return { area: 'centres', words: r.corrects ? 'Check the correction' : 'To check' };
+    if (r.state === 'pilot') return { area: 'centres', words: 'Only to compare' };
     if (r.state === 'todo') return r.late ? { area: 'support', words: 'Late' } : { area: 'day', words: r.corrects ? 'Correct it' : 'To test' };
     return r.state === 'off' ? { area: 'control', words: 'Refused' } : { area: 'money', words: r.corrected ? 'Out, corrected' : 'Out' };
 }

@@ -40,7 +40,7 @@ function Pack({ l, now, warm }: { l: Load; now: string; /** Ask how warm the box
     );
 }
 
-export default function Tests({ board: b, letters, plain, outside, ...frame }: CentreFrame & { board: LabBoard; /** Visits, bags and results from outside. */ outside: boolean; /** Questions of patients about results. Null: not here, or no doctor. */ plain: number | null; letters: WorkRow[] | null }) {
+export default function Tests({ board: b, letters, plain, outside, elsewhere, ...frame }: CentreFrame & { board: LabBoard; /** Tests whose results still come from the other system. */ elsewhere: string[]; /** Visits, bags and results from outside. */ outside: boolean; /** Questions of patients about results. Null: not here, or no doctor. */ plain: number | null; letters: WorkRow[] | null }) {
     const waiting = toTake(b.rows);
     const wait = b.rows.filter(needs).length;
     const [only, setOnly] = useState<SampleFilter>(wait ? 'you' : 'all');
@@ -59,6 +59,7 @@ export default function Tests({ board: b, letters, plain, outside, ...frame }: C
                 { area: 'day', icon: Syringe, value: String(n.wait), label: 'To take' }, { area: 'setup', icon: Truck, value: String(n.moving), label: 'On the way' },
                 { area: 'support', icon: Clock, value: String(n.late), label: 'Late' }, { area: 'store', icon: CircleAlert, value: String(n.problems), label: 'Refused or lost' },
             ]} />
+            {elsewhere.length > 0 && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg break-words"><b>Results of {elsewhere.join(', ')} come from your old system.</b> The laboratory compares both. Look there, not here.</p>}
             {plain !== null && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><MessageCircleQuestion aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>{plain === 0 ? 'No patient waits for you' : plain === 1 ? '1 patient waits for you' : `${plain} patients wait for you`}</b><span className="block text-base">Questions about results, and results that nobody opened</span></p><Button quiet={plain === 0} onClick={() => router.visit('/centre/tests/letters')}>Results and patients</Button></div>}
             {outside && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><House aria-hidden className="shrink-0" /><p className="min-w-60 flex-1 text-lg"><b>Samples from outside</b><span className="block text-base">Visits at home, bags on the way, results of other laboratories</span></p><Button quiet onClick={() => router.visit('/centre/collect')}>Open</Button></div>}
             {letters !== null && letters.length > 0 && <Card area="money" title="Results for you" note={`What you asked for. After ${readDays} days without an answer, colleagues see it too`} className="mt-4"><Letters rows={letters} /></Card>}

@@ -23,6 +23,7 @@ use App\Lab\LabRules;
 use App\Lab\LabSample;
 use App\Lab\LabSetup;
 use App\Lab\LabTest;
+use App\LabTrial\LabTrialReport;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -56,7 +57,7 @@ final class LabController extends CentreController
             return to_route('centre.tests.setup');
         }
 
-        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'outside' => app(PickupDesk::class)->on($this->centre($request)), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
+        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'outside' => app(PickupDesk::class)->on($this->centre($request)), 'elsewhere' => app(LabTrialReport::class)->elsewhere(), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
     }
 
     private function readsResults(Request $request): bool

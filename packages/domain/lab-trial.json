@@ -1,0 +1,146 @@
+{
+  "about": "A laboratory works in two systems until quality has signed. Every number that says what is allowed is typed and signed by the laboratory. We deliver none.",
+  "days": 14,
+  "mostBytes": 3000000,
+  "mostLines": 5000,
+  "mostRows": 200,
+  "columns": {
+    "code": {
+      "title": "Number on the tube",
+      "names": [
+        "tube",
+        "code",
+        "barcode",
+        "sample",
+        "sample id",
+        "sample number",
+        "specimen",
+        "specimen id",
+        "specimen number",
+        "accession",
+        "lab number"
+      ]
+    },
+    "test": {
+      "title": "Test",
+      "names": [
+        "test",
+        "test name",
+        "panel",
+        "profile",
+        "order"
+      ]
+    },
+    "part": {
+      "title": "Value inside the test, if it has several",
+      "names": [
+        "part",
+        "analyte",
+        "component",
+        "observation",
+        "parameter"
+      ]
+    },
+    "value": {
+      "title": "Result",
+      "names": [
+        "result",
+        "value",
+        "result value",
+        "answer"
+      ]
+    },
+    "unit": {
+      "title": "Unit",
+      "names": [
+        "unit",
+        "units"
+      ]
+    },
+    "day": {
+      "title": "Day of the result",
+      "names": [
+        "date",
+        "day",
+        "result date",
+        "collected",
+        "collection date",
+        "received",
+        "received date"
+      ]
+    }
+  },
+  "reasons": {
+    "theirs": {
+      "title": "The other system is wrong",
+      "breaks": false,
+      "for": [
+        "differs",
+        "theirs",
+        "ours"
+      ]
+    },
+    "time": {
+      "title": "Another tube, or tested at another time",
+      "breaks": false,
+      "for": [
+        "differs"
+      ]
+    },
+    "machine": {
+      "title": "Another machine or method",
+      "breaks": false,
+      "for": [
+        "differs"
+      ]
+    },
+    "not_here": {
+      "title": "Never written down in our program",
+      "breaks": false,
+      "for": [
+        "theirs"
+      ]
+    },
+    "not_there": {
+      "title": "Never written down in the other system",
+      "breaks": false,
+      "for": [
+        "ours"
+      ]
+    },
+    "unit": {
+      "title": "Another unit. I calculated it, and it fits",
+      "breaks": false,
+      "for": [
+        "differs"
+      ]
+    },
+    "fixed": {
+      "title": "Our program was wrong, and it is repaired",
+      "breaks": false,
+      "for": [
+        "differs",
+        "theirs",
+        "ours"
+      ]
+    },
+    "ours": {
+      "title": "Our program is wrong",
+      "breaks": true,
+      "for": [
+        "differs",
+        "theirs",
+        "ours"
+      ]
+    },
+    "open": {
+      "title": "We do not know yet",
+      "breaks": true,
+      "for": [
+        "differs",
+        "theirs",
+        "ours"
+      ]
+    }
+  }
+}

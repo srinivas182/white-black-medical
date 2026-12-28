@@ -10,6 +10,7 @@ use App\Country\Country;
 use App\Lab\BenchReport;
 use App\Lab\LabBench;
 use App\Lab\LabMachine;
+use App\Lab\LabResult;
 use App\Lab\LabSetup;
 use App\Lab\LabTest;
 use App\Lab\LabWork;
@@ -64,6 +65,13 @@ final class BenchController extends CentreController
         }
 
         $work = $bench->type($this->one($request), $said['values'], $this->plain($said['words'] ?? ''), $this->plain($said['reason'] ?? ''), $request->boolean('sure'), (int) $said['seen'], $this->me($request));
+
+        if ($work->state === 'pilot') {
+            // Nobody calls from here, so the person who typed has to make sure that somebody does.
+            return LabResult::query()->findOrFail($work->result_id)->flag() === 'call'
+                ? to_route('centre.bench.work', $work->id)->with('message', $this->done('Typed. Now look in the other system', 'This value cannot wait. Make sure that it stands there, and that somebody calls.'))
+                : to_route('centre.bench')->with('message', $this->done('Typed, only to compare', 'The other system gives this result to the doctor.'));
+        }
 
         if ($outside) {
             app(OutsideResults::class)->paper($work, ['number' => $this->plain($paper['number']), 'signed' => $this->plain($paper['signed']), 'day' => $paper['day']], $this->centre($request));

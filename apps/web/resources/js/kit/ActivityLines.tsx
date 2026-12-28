@@ -63,6 +63,7 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'lab.link.key': { icon: TestTubes, area: 'setup', say: (d) => `made a new key for ${d.what}` },
     'lab.link.away': { icon: TestTubes, area: 'support', say: (d) => `put a control of ${d.what} away that was outside its limits` },
     'lab.link.stop': { icon: TestTubes, area: 'support', say: (d) => `ended the key of ${d.what}` },
+    'lab.trial': { icon: TestTubes, area: 'centres', say: (d) => `${d.what}, in the laboratory` },
     'lab.setup': { icon: TestTubes, area: 'day', say: (d) => `changed the list of tests: ${d.what}` },
     'eyes.read': { icon: Glasses, area: 'centres', say: (d) => `looked at the eye tests of ${d.person}` },
     'eyes.wrote': { icon: Glasses, area: 'money', say: (d) => `wrote something about the eyes of ${d.person}` },

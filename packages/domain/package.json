@@ -54,6 +54,7 @@
     "./patient-money": "./src/patient-money.ts",
     "./follow": "./src/follow.ts",
     "./claims": "./src/claims.ts",
+    "./lab-trial": "./src/lab-trial.ts",
     "./claim-trial": "./src/claim-trial.ts",
     "./exchange": "./src/exchange.ts",
     "./code-hints": "./src/code-hints.ts",

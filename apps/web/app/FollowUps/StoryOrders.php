@@ -127,7 +127,7 @@ final readonly class StoryOrders
 
         if ($tests) {
             $samples = LabSample::query()->with(['order', 'lab'])->whereIn('patient_id', $files)->where('state', '<>', 'off')->where('settled', false)->where('created_at', '>', now()->subDays(90))->oldest()->limit(60)->get();
-            $done = LabWork::query()->whereIn('sample_id', $samples->modelKeys())->get(['id', 'centre_id', 'sample_id', 'released_id', 'state'])->groupBy('sample_id')->filter(fn ($same): bool => $same->every(fn (LabWork $w): bool => $w->released_id !== null || $w->state === 'off'));
+            $done = LabWork::query()->whereIn('sample_id', $samples->modelKeys())->get(['id', 'centre_id', 'sample_id', 'released_id', 'state'])->groupBy('sample_id')->filter(fn ($same): bool => $same->every(fn (LabWork $w): bool => $w->released_id !== null || in_array($w->state, ['off', 'pilot'], true)));
 
             $careful = LabTest::query()->where('careful', true)->pluck('id')->all();
 

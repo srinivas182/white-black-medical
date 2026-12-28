@@ -64,6 +64,10 @@ enum Ability
     case SetUpLab;
     /** Looks after the laboratory: in time, corrections, repairs with proof, and methods. */
     case KeepLab;
+    /** Signs that a test is right in our program, after two systems worked side by side. */
+    case SignLabTrial;
+    /** One page for whoever decides when the old systems are switched off. Numbers only. */
+    case SeeSwitching;
     /** Where each sample is, with the names of the tests. */
     case SeeSamples;
     /** Lists of the machines that make pictures, with names and what is pictured. */
@@ -235,6 +239,8 @@ enum Ability
             self::SignFitness => ['doctor-and-solo-gp'],
             self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],
             self::KeepLab => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', 'laboratory-quality-lead', 'pathologist'],
+            self::SignLabTrial => ['laboratory-quality-lead', 'pathologist'],
+            self::SeeSwitching => ['centre-owner', 'practice-manager'],
             self::SetUpLab => ['centre-owner', 'practice-manager', 'lab-technologist', 'lab-or-imaging-manager', 'laboratory-quality-lead'],
             self::OrderImages => self::ASK_IMAGES,
             self::PlanImages => ['centre-owner', 'practice-manager', 'receptionist', 'lab-or-imaging-manager', ...self::IMAGES],
