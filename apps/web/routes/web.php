@@ -106,6 +106,7 @@ use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
+use App\Http\Controllers\Hq\ResultWatchController;
 use App\Http\Controllers\Hq\RoomController as HqRoomController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
@@ -1440,6 +1441,8 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware(EnterHq::class)->prefix('hq')->name('hq.')->group(function (): void {
             Route::get('/', [CentresController::class, 'index'])->name('centres');
             Route::post('/centres', [CentresController::class, 'store']);
+            Route::get('/results', [ResultWatchController::class, 'index'])->name('results');
+            Route::post('/results', [ResultWatchController::class, 'store']);
             Route::get('/test-words', [TestWordsController::class, 'index'])->name('test-words');
             Route::post('/test-words/readers', [TestWordsController::class, 'invite'])->middleware('throttle:30,1');
             Route::post('/test-words/readers/{reader}/stop', [TestWordsController::class, 'stop'])->whereUuid('reader');

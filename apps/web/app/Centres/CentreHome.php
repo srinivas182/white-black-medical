@@ -142,6 +142,8 @@ final readonly class CentreHome
             // Samples that need somebody. Null: not here.
             // The care app has no page for it yet, so there everything counts where it did before.
             'inbox' => $inbox = ! $app && ResultInbox::mayOpen($me) && app(ResultInbox::class)->on($centre) ? app(ResultInbox::class)->waiting($centre, $me) : null,
+            // The same list in the care app, under a name that older apps do not know. Everything else counts there as before.
+            ...($app && ResultInbox::mayOpen($me) && app(ResultInbox::class)->on($centre) ? ['results' => app(ResultInbox::class)->waiting($centre, $me)] : []),
             'lab' => $lab = $this->lab($centre, $me, $inbox !== null),
             // For whoever plans visits and sees no test, such as reception.
             'collect' => $lab === null && $me->may(Ability::PlanPickups) && app(PickupDesk::class)->on($centre) ? app(CollectReport::class)->waiting($centre, $me) : null,

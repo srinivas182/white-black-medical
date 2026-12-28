@@ -205,13 +205,13 @@ final class MakeDemoCentre extends Command
         is_string($this->option('sign')) && app(DemoSigning::class)->fill($centre, $owner, $this->option('sign'));
         (is_string($this->option('letters')) || is_string($this->option('follow'))) && app(DemoLetters::class)->fill($centre, $owner, (string) ($this->option('follow') ?? $this->option('letters')));
         is_string($this->option('lab-quality')) && app(DemoLabQuality::class)->fill($centre, $owner, $country, (string) $this->option('lab-quality'));
-        is_string($this->option('lab-trial')) && app(DemoLabTrial::class)->fill($centre, $owner, $country, (string) $this->option('lab-trial'));
         is_string($this->option('letters')) && $this->option('ready-words') && app(DemoTestWords::class)->fill($centre, $owner);
         is_string($this->option('letters')) && $this->option('exchange') && app(DemoExchange::class)->fill($centre, $owner, $country);
         is_string($this->option('employers')) && app(DemoEmployers::class)->fill($centre, $owner, $country, (string) $this->option('employers'));
         (is_string($this->option('imaging')) || is_string($this->option('follow')) || is_string($this->option('reading'))) && app(DemoImaging::class)->fill($centre, $owner, (string) $this->option('imaging'));
         is_string($this->option('follow')) && app(DemoFollow::class)->fill($centre, $owner, $country);
         is_string($this->option('follow')) && $this->option('inbox') && app(DemoInbox::class)->fill($centre, $owner, $country);
+        is_string($this->option('lab-trial')) && app(DemoLabTrial::class)->fill($centre, $owner, $country, (string) $this->option('lab-trial'));
         (is_string($this->option('claims')) || is_string($this->option('money'))) && app(DemoClaims::class)->fill($centre, $owner, $country, (string) $this->option('claims'));
         is_string($this->option('money')) && app(DemoMoney::class)->fill($centre, $owner, $country, $this->option('money'));
         is_string($this->option('reading')) && app(DemoReading::class)->fill($centre, $owner, $this->option('reading'));

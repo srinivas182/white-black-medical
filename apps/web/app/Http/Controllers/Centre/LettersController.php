@@ -15,6 +15,7 @@ use App\Plain\PlainTest;
 use App\Plain\ResultLetter;
 use App\TestWords\TestWordDesk;
 use App\Updates\Updates;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Sound;
@@ -57,31 +58,37 @@ final class LettersController extends CentreController
         return back()->with('message', $this->done('Taken out', 'The patient does not see it any more. It may have been read already.'));
     }
 
-    public function answer(Request $request, PlainDesk $desk): RedirectResponse
+    public function answer(Request $request, PlainDesk $desk): RedirectResponse|JsonResponse
     {
         $this->doctor($request);
         $said = $request->validate(['words' => ['required', 'string', 'min:2', 'max:1000'], 'way' => ['required', Rule::in(['app', 'phone'])], 'key' => ['required', 'uuid']], ['words.*' => 'Write your answer, at most 1000 letters.']);
         $desk->answer($this->work($request), trim($said['words']), $said['way'], $said['key'], $this->centre($request), $this->me($request));
 
-        return back()->with('message', $said['way'] === 'phone' ? $this->done('Written down', 'The patient sees it too.') : $this->done('Your answer is sent', 'The patient sees it in the app and on the website.'));
+        return $this->said($request, $said['way'] === 'phone' ? $this->done('Written down', 'The patient sees it too.') : $this->done('Your answer is sent', 'The patient sees it in the app and on the website.'));
     }
 
-    public function called(Request $request, PlainDesk $desk): RedirectResponse
+    public function called(Request $request, PlainDesk $desk): RedirectResponse|JsonResponse
     {
         $this->doctor($request);
         $words = $this->plain($request->validate(['words' => ['required', 'string', 'min:3', 'max:300']], ['words.*' => 'Write what was said, at most 300 letters.'])['words']);
         $desk->called($this->work($request), $words, $this->me($request));
 
-        return back()->with('message', $this->done('Written down', 'It is off the list.'));
+        return $this->said($request, $this->done('Written down', 'It is off the list.'));
     }
 
-    public function told(Request $request, PlainDesk $desk): RedirectResponse
+    public function told(Request $request, PlainDesk $desk): RedirectResponse|JsonResponse
     {
         $this->doctor($request);
         $words = $this->plain($request->validate(['words' => ['required', 'string', 'min:3', 'max:300']], ['words.*' => 'Write how the patient heard it, at most 300 letters.'])['words']);
         $desk->told($this->work($request), $words, $this->me($request));
 
-        return back()->with('message', $this->done('Written down', 'It is off the list.'));
+        return $this->said($request, $this->done('Written down', 'It is off the list.'));
+    }
+
+    /** @param  array{kind: string, title: string, text: string}  $message */
+    private function said(Request $request, array $message): RedirectResponse|JsonResponse
+    {
+        return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('message', $message);
     }
 
     /** What the doctor said, to listen to it again. */

@@ -1957,3 +1957,27 @@ test('care app: a nurse walks without internet, and it is sent later', async ({ 
     await press(page, 'I have read it');
     await expect(page.getByRole('button', { name: 'Example: when somebody is hurt by a needle' })).toHaveCount(0);
 });
+
+test('care app: results in one list, values after a tap, read and answered', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [phone, patient] = [number(), number()];
+    const centre = `Inbox ${phone.slice(-4)}`;
+    execFileSync('php', ['artisan', 'demo:centre', phone, centre, `--follow=${patient}`, '--inbox', '--lab-trial='], { timeout: 120_000 });
+    await page.goto('http://localhost:8092');
+    await signIn(page, phone);
+    await press(page, new RegExp(centre));
+    const secret = await page.getByTestId('secret').innerText();
+    await page.getByLabel('Code from the app').fill(appCode(secret));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, /^Results, \d+ for you/);
+    await expect(page.getByText(/wait for you|cannot wait/).first()).toBeVisible();
+    await expect(page.getByText(/come from your old system/)).toBeVisible();
+    await expect(page.getByText(/^Range /)).toHaveCount(0);
+    await shot(page, 'care-results');
+    await page.getByRole('button', { name: /^Read: / }).first().click();
+    await expect(page.getByText(/Range /).first()).toBeVisible();
+    await shot(page, 'care-result');
+    await page.getByRole('button', { name: /^I have read it/ }).click();
+    await expect(page.getByRole('button', { name: /^I have read it/ })).toHaveCount(0);
+});

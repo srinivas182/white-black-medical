@@ -23,6 +23,7 @@ import type { ShopPage, ShopProduct, ShopSort } from '@bwm/domain/shop';
 import type { MyPicture } from '@bwm/domain/imaging';
 import type { MyResultPage, MyResults } from '@bwm/domain/plain';
 import type { FollowPage } from '@bwm/domain/follow';
+import type { InboxLook, InboxPage } from '@bwm/domain/inbox';
 import type { HelpPage } from '@bwm/domain/help';
 import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '@bwm/domain/share';
 import type { NoteBody, StoryPage } from '@bwm/domain/note';
@@ -62,7 +63,7 @@ export interface CentreHome {
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
     /** Tasks, lessons, walks and policies that wait. Null: not here. */ quality?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -465,6 +466,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         orderPicture: (centre: string, patient: string, said: { key: string; exam: string; side: string | null; reason: string; urgent: boolean; sure: boolean }) => call<Ordered>('POST', `/centres/${centre}/imaging/patients/${patient}`, said),
         readReport: (centre: string, order: string, version: number, words: string) => call<{ seen: boolean }>('POST', `/centres/${centre}/imaging/orders/${order}/seen`, { version, words }),
         readResult: (centre: string, work: string, version: number, words: string) => call<{ seen: boolean }>('POST', `/centres/${centre}/tests/results/${work}/seen`, { seen: version, words }),
+        resultInbox: (centre: string) => call<{ page: InboxPage }>('GET', `/centres/${centre}/results`),
+        /** Opens one result. The server writes down who looked. */
+        lookResult: (centre: string, work: string) => call<{ look: InboxLook }>('GET', `/centres/${centre}/results/${work}`),
+        tellResult: (centre: string, work: string, step: 'answer' | 'called' | 'told', said: { words: string; way?: 'app' | 'phone'; key?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/results/${work}/${step}`, said),
         followUps: (centre: string) => call<{ page: FollowPage }>('GET', `/centres/${centre}/follow-ups`),
         remember: (centre: string, patient: string, said: { title: string; who: string; due: string; key: string }) => call<{ follow: { id: string } }>('POST', `/centres/${centre}/follow-ups/patients/${patient}`, said),
         followStep: (centre: string, id: string, step: 'done' | 'move' | 'hand', said: { words?: string; due?: string; who?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/follow-ups/${id}/${step}`, said),

@@ -18,6 +18,7 @@ export interface StandRow { id: string; who: string; cover: string; first: strin
 export interface InboxPage {
     rows: InboxRow[]; all: number; today: string; numbers: { now: number; fresh: number; questions: number; tell: number }; /** For whom this person reads today. */ standing: string[]; stands: StandRow[];
     people: (Person & { doctor: boolean; away: boolean })[]; /** May write it down for others too. */ others: boolean; me: string; /** Who can get something to do. Null: not here. */ remember: Person[] | null;
+    /** Tests whose results come from the old system of the laboratory. */ elsewhere: string[];
     readDays: number; weeks: { labels: string[]; inTime: number[]; late: number[]; open: number[] }; hours: number | null;
 }
 export interface InboxLook { id: string; test: string; version: number; born: string; sex: string; reason: string; values: Value[]; words: string; before: { at: string; values: Value[] } | null; signs: Sign[]; again: boolean; call: boolean; paper: boolean }

@@ -16,6 +16,7 @@ Why it works like this: [decision 0004](decisions/0004-safe-updates.md).
 | Rest after each step | 24 hours and 200 pages |
 | Goes back by itself | 5 errors, 2 points more and twice as many as without it |
 | Pauses | 2 centres complain, or 10 points more slow pages (3 seconds) |
+| Functions of results | wait also when a number on the page Results is too much, not decided, or older than 2 days. They pause by themselves |
 
 `updates:watch` looks each minute. When it goes back or pauses, the super admins of HQ get a message.
 

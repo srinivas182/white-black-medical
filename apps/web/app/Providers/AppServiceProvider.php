@@ -65,6 +65,7 @@ use App\Push\PushRules;
 use App\Quality\QualityRules;
 use App\Repeats\RepeatRules;
 use App\Reports\ReportRules;
+use App\ResultWatch\ResultWatchRules;
 use App\Safety\SafetyRules;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
@@ -157,6 +158,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CodeBook::class);
         $this->app->scoped(Films::class, fn (): Films => new Films(base_path('../../packages/domain/films.json'), app(Updates::class)));
         $this->app->singleton(TrialRules::class, fn (): TrialRules => new TrialRules(base_path('../../packages/domain/claim-trial.json')));
+        $this->app->singleton(ResultWatchRules::class, fn (): ResultWatchRules => new ResultWatchRules(base_path('../../packages/domain/result-watch.json')));
         $this->app->singleton(HostingRules::class, fn (): HostingRules => new HostingRules(base_path('../../packages/domain/hosting.json')));
         $this->app->singleton(InboxRules::class, fn (): InboxRules => new InboxRules(base_path('../../packages/domain/inbox.json')));
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));

@@ -156,17 +156,17 @@ it('lets a doctor with a link and a code sign exactly these words', function ():
 it('ends the signature with one changed word, and shows the next doctor what is new', function (): void {
     ($this->sign)('potassium', 'sodium');
     $old = ($this->now)('potassium');
-    ($this->hq)()->post('/hq/test-words/potassium', ['about' => $old['about'].' Really.', 'why' => $old['why'], 'mark' => $old['mark']])->assertSessionHas('message.kind', 'done');
+    ($this->hq)()->post('/hq/test-words/potassium', ['about' => $old['about'].' Really.', 'why' => $old['why'], 'mark' => $old['mark'], 'old' => 'wrong'])->assertSessionHas('message.kind', 'done');
     expect(($this->now)('potassium')['state'])->toBe('wait')->and(array_keys(app(TestWordDesk::class)->open()))->toBe(['sodium']);
     // Somebody else still has the old words open.
-    ($this->hq)()->post('/hq/test-words/potassium', ['about' => 'Something else here.', 'why' => $old['why'], 'mark' => $old['mark']])->assertSessionHas('message.kind', 'stopped');
+    ($this->hq)()->post('/hq/test-words/potassium', ['about' => 'Something else here.', 'why' => $old['why'], 'mark' => $old['mark'], 'old' => 'stay'])->assertSessionHas('message.kind', 'stopped');
     ($this->enter)(($this->reader)(['name' => 'Pieter Botha', 'number' => 'MP 0000002']));
     app()->forgetScopedInstances();
     $item = collect(($this->props)($this->get('/reader'))['page']['items'])->firstWhere('key', 'potassium');
     expect($item['old'])->toBe(['about' => $old['about'], 'why' => $old['why']])->and($item['about'])->toEndWith('Really.');
-    // The words as they were are signed again: the yes to them still stands.
-    ($this->hq)()->post('/hq/test-words/potassium', ['about' => $old['about'], 'why' => $old['why'], 'mark' => $item['mark']]);
-    expect(($this->now)('potassium'))->toMatchArray(['state' => 'signed', 'by' => 'Naledi Mokoena']);
+    // Somebody said that the old words were wrong. The same words need a new yes.
+    ($this->hq)()->post('/hq/test-words/potassium', ['about' => $old['about'], 'why' => $old['why'], 'mark' => $item['mark'], 'old' => 'stay']);
+    expect(($this->now)('potassium'))->toMatchArray(['state' => 'asked', 'next' => null]);
 });
 
 it('takes the own words of a doctor, a no with a reason, and a yes back', function (): void {
@@ -227,7 +227,7 @@ it('wants the number of a doctor looked up, and lets nobody else at HQ in', func
 it('lets the database change nothing that somebody has said', function (string $table): void {
     ($this->sign)('potassium');
     $t = ($this->now)('potassium');
-    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ');
+    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ', wrong: true);
     expect(fn () => DB::table($table)->update(['text_key' => 'x']))->toThrow(QueryException::class);
 })->with(['test_text_versions', 'test_text_reads']);
 
@@ -248,7 +248,7 @@ it('shows ready words to a patient only after a doctor of the centre said that t
     expect(($this->mine)())->toMatchArray(['about' => ''])->and(($this->mine)()['values'][0]['about'])->toBe($t['about']);
     ($this->choose)('potassium', [$this->part => 'potassium']);
     // The signature ends, and so do the words.
-    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ');
+    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ', wrong: true);
     expect(($this->mine)())->toMatchArray(['about' => '', 'ready' => null])->and(($this->mine)()['values'][0]['about'])->toBe('');
 });
 
@@ -291,7 +291,7 @@ it('counts what is not understood once, without a name, and only for words on th
     expect($page['numbers'])->toMatchArray(['all' => 50, 'signed' => 2, 'stuck' => 1])->and(collect($page['rows'])->firstWhere('key', 'potassium')['stuckWhy'])->toEqual((object) ['There is a word that I do not know' => 1]);
     // Other words: nobody has got stuck in those yet.
     $t = ($this->now)('potassium');
-    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ');
+    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ', wrong: true);
     expect(($this->props)(($this->hq)()->get('/hq/test-words'))['page']['numbers']['stuck'])->toBe(0);
 });
 
@@ -325,7 +325,7 @@ it('gives signed words to native speakers, and needs two of them', function (): 
     expect(app(Languages::class)->texts('zu')[$en])->toBe('Amagama ayisibonelo');
     // Without the signature of the doctor the translation is gone too.
     $t = ($this->now)('potassium');
-    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ');
+    app(TestWordDesk::class)->write('potassium', 'New words that are here.', $t['why'], $t['mark'], 'HQ', wrong: true);
     app()->forgetScopedInstances();
     expect(app(Languages::class)->texts('zu'))->not->toHaveKey($en);
 });
