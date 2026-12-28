@@ -17,6 +17,7 @@ use App\Http\Controllers\Centre\ChecksController;
 use App\Http\Controllers\Centre\ClaimsController;
 use App\Http\Controllers\Centre\ClaimSideController;
 use App\Http\Controllers\Centre\CollectController;
+use App\Http\Controllers\Centre\ComingController;
 use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
@@ -149,6 +150,7 @@ use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
+use App\Http\Controllers\Patient\StayController;
 use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\VisitsController;
@@ -360,6 +362,12 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/privacy/my-data.{kind}', [PrivacyController::class, 'download'])->whereIn('kind', ['html', 'json']);
         Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+        Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
+            Route::get('/', [StayController::class, 'index'])->name('me.stay');
+            Route::post('/{link}/{coming}/form', [StayController::class, 'fill']);
+            Route::post('/{link}/{coming}/packed', [StayController::class, 'packed']);
+            Route::post('/{link}/{coming}/papers/{sheet}', [StayController::class, 'answer']);
+        });
         Route::whereUuid(['link', 'fitness'])->prefix('/me/work')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [WorkPapersController::class, 'index'])->name('me.work');
             Route::post('/{link}/{fitness}/yes', [WorkPapersController::class, 'yes']);
@@ -1017,6 +1025,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/coming', [ComingController::class, 'index']);
+                Route::get('/coming/new', [ComingController::class, 'create']);
+                Route::post('/coming', [ComingController::class, 'store']);
+                Route::get('/papers', [ComingController::class, 'papers']);
+                Route::post('/papers', [ComingController::class, 'savePaper']);
+                Route::post('/papers/{sheet}/off', [ComingController::class, 'paperOff'])->whereUuid('sheet');
+                Route::post('/things', [ComingController::class, 'addThing']);
+                Route::post('/things/{thing}/off', [ComingController::class, 'thingOff'])->whereUuid('thing');
                 Route::post('/wards', [WardsController::class, 'addWard']);
                 Route::post('/wards/{ward}', [WardsController::class, 'changeWard']);
                 Route::post('/wards/{ward}/beds', [WardsController::class, 'addBeds']);
@@ -1028,6 +1044,13 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/plan/{duty}/off', [WardsController::class, 'planOff']);
                 Route::post('/{bed}/state', [WardsController::class, 'state']);
                 Route::post('/{bed}/out', [WardsController::class, 'outBed']);
+            });
+            Route::whereUuid('coming')->prefix('/coming/{coming}')->group(function (): void {
+                Route::get('/', [ComingController::class, 'show'])->name('coming');
+                Route::post('/day', [ComingController::class, 'move']);
+                Route::post('/off', [ComingController::class, 'off']);
+                Route::post('/here', [ComingController::class, 'here']);
+                Route::post('/cost', [ComingController::class, 'cost']);
             });
             Route::whereUuid('stay')->prefix('/stays/{stay}')->group(function (): void {
                 Route::get('/', [WardsController::class, 'stay'])->name('stay');

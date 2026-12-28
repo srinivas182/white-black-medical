@@ -64,6 +64,7 @@ use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
+use App\Http\Controllers\Patient\StayController;
 use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\WorkPapersController;
@@ -200,6 +201,12 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/answers', [PrivacyController::class, 'answer']);
             Route::delete('/me/privacy/phones/{phone}', [PrivacyController::class, 'endPhone'])->whereNumber('phone');
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
+            Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
+                Route::get('/', [StayController::class, 'index']);
+                Route::post('/{link}/{coming}/form', [StayController::class, 'fill']);
+                Route::post('/{link}/{coming}/packed', [StayController::class, 'packed']);
+                Route::post('/{link}/{coming}/papers/{sheet}', [StayController::class, 'answer']);
+            });
             Route::whereUuid(['link', 'fitness'])->prefix('/me/work')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [WorkPapersController::class, 'index']);
                 Route::post('/{link}/{fitness}/yes', [WorkPapersController::class, 'yes']);

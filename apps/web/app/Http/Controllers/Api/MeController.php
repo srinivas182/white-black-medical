@@ -13,6 +13,7 @@ use App\Passport\OwnRecords;
 use App\Plain\MyResults;
 use App\Sharing\Share;
 use App\Trips\Cards;
+use App\Wards\MyStays;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,7 @@ final class MeController extends Controller
 {
     public function people(Request $request, Family $family, OwnRecords $records, MyResults $results): JsonResponse
     {
-        return response()->json(['results' => $results->news($this->account($request)), 'cards' => app(Cards::class)->count($this->account($request)), 'money' => app(MyMoney::class)->waits($this->account($request)), 'people' => $family->list($this->account($request)), 'records' => $records->count($this->account($request)), 'asked' => Share::waiting($this->account($request))]);
+        return response()->json(['results' => $results->news($this->account($request)), 'stay' => app(MyStays::class)->waits($this->account($request)), 'cards' => app(Cards::class)->count($this->account($request)), 'money' => app(MyMoney::class)->waits($this->account($request)), 'people' => $family->list($this->account($request)), 'records' => $records->count($this->account($request)), 'asked' => Share::waiting($this->account($request))]);
     }
 
     public function add(PersonRequest $request, Family $family): JsonResponse

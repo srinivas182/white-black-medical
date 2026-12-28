@@ -1017,3 +1017,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 947 | Somebody works two shifts without rest | The planner reads how many hours lie between. It is not stopped | Built, tested. To ask |
 | 948 | Messages go on to the family of somebody who has died in a stay | **Not stopped by the end of the stay.** Has to be done in the file | Open, sprint 26 |
 | 949 | A wrong stay is written, for example for somebody else | "Was never here, a mistake" ends it. The line stays, and the bed was taken in between | Built, tested |
+| 950 | Somebody taps yes at home, and it is taken for consent to an operation | Both sides read that it is not. Consent for an operation is not built here | Built. A hospital can still write a wrong paper: to teach |
+| 951 | A paper changes after somebody said yes | New words are a new paper and are asked again. The old answer stays with the old words | Built, tested |
+| 952 | An answer is changed later by staff or by the program | The database lets nobody change or delete a line | Built, tested |
+| 953 | Another person reads or answers for the patient | Only the own account with a code from the desk, and a parent for a young child | Built, tested |
+| 954 | The desk reads medicines or the reason for the stay | Hidden for everybody who does not treat, and each look is written down | Built, tested |
+| 955 | A message shows that somebody goes to hospital for an illness | Fixed texts without reason, ward or doctor | Built, tested |
+| 956 | An estimate is taken for a price | Called an estimate on each page, with what is not in it. Old ones stay | Built, tested. The words need a lawyer |
+| 957 | Old or wrong medicines from the patient are trusted | They stand as words of the patient, with "ask again", and do not go into the medicine list | Built |
+| 958 | Somebody without a phone or app is not prepared | The list shows "not in the app" and why no message went out | Built, tested. Typing at the desk comes in part 2 |

@@ -1,6 +1,7 @@
 import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
+import type { MyStayPage, StayAbout, StayHealth } from '@bwm/domain/stay-ahead';
 import type { MySystems } from '@bwm/domain/exchange';
 import type { CollectDay, PickupStep } from '@bwm/domain/collect';
 import type { ExerciseTick, MyTreatment } from '@bwm/domain/specialists';
@@ -272,7 +273,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -384,6 +385,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
         /** Papers about work. The person reads first, then the employer may. */
+        stays: () => call<MyStayPage>('GET', '/me/stay'),
+        stayForm: (link: string, stay: string, said: StayHealth & StayAbout) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/form`, said),
+        stayAnswer: (link: string, stay: string, paper: string, yes: boolean) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/papers/${paper}`, { yes }),
+        stayPacked: (link: string, stay: string, things: string[]) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/packed`, { things }),
         work: () => call<MyWork>('GET', '/me/work'),
         workYes: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/yes`, {}),
         workStop: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/stop`, {}),

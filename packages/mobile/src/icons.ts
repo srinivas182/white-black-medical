@@ -127,3 +127,4 @@ export { default as MessageCircleQuestion } from 'lucide-react-native/icons/mess
 export { default as ClipboardCheck } from 'lucide-react-native/icons/clipboard-check';
 export { default as CircleHelp } from 'lucide-react-native/icons/circle-help';
 export { default as FlaskConical } from 'lucide-react-native/icons/flask-conical';
+export { default as Luggage } from 'lucide-react-native/icons/luggage';

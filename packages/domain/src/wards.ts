@@ -20,7 +20,7 @@ export interface BedBoard {
 }
 export interface AskPage { people: { id: string; name: string; number: number; born: string; service: string; doctor: string; state: 'arrived' | 'inside' | 'done'; since: string }[]; wards: { id: string; name: string }[] }
 export interface StayPage {
-    id: string; number: number; state: 'asked' | 'in' | 'gone' | 'no'; patient: SpecialPatient; /** Null: not for this person. */ why: string | null; wish: string | null; place: string | null; since: string | null; days: number | null; ready: boolean;
+    id: string; number: number; state: 'asked' | 'in' | 'gone' | 'no'; patient: SpecialPatient; /** Null: not for this person. */ why: string | null; wish: string | null; place: string | null; since: string | null; days: number | null; ready: boolean; /** What was prepared at home. */ coming: string | null;
     lines: { what: string; at: string; by: string; words: string }[]; free: { ward: string; beds: { id: string; name: string }[] }[]; can: WardCan; files: boolean;
 }
 export interface ShiftRow { id: string; name: string; starts: string; ends: string; active: boolean }

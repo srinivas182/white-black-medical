@@ -1,7 +1,7 @@
 import { say, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, Siren, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
+import { Luggage, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, Siren, UserPlus, UserRound, Users, type LucideIcon, FlaskConical } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Flower } from '@/kit/Flower';
@@ -45,7 +45,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits, records, asked, results, money = null, cards = null }: { /** Emergency cards that were made. Null: not here. */ cards?: number | null; /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
+export default function Me({ people, visits, records, asked, results, money = null, cards = null, stay = null }: { /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here. */ cards?: number | null; /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -60,6 +60,7 @@ export default function Me({ people, visits, records, asked, results, money = nu
             {at === 'home' && (
                 <>
                     {asked > 0 && <AskedBar n={asked} />}
+                    {stay !== null && <section aria-label={t`Your stay`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><IconBox icon={Luggage} area="centres" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`}</p><Button quiet={stay === 0} className="max-sm:w-full" onClick={() => router.visit('/me/stay')}>{t`Open it`}</Button></section>}
                     {!!money && <section aria-label={t`Bills`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fdeadd] p-4"><IconBox icon={ReceiptText} area="store" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{money === 1 ? t`One bill waits for you` : t`${money} bills wait for you`}</p><Button className="max-sm:w-full" onClick={() => router.visit('/me/money')}>{t`See my bills`}</Button></section>}
                     {!!results && <section aria-label={t`New results`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><IconBox icon={FlaskConical} area="money" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{results === 1 ? t`Your doctor has something new for you` : t`Your doctor has ${results} new things for you`}</p><Button onClick={() => router.visit('/me/results')}>{t`Open`}</Button></section>}
                     <Welcome title={next ? `${next.who}: ${shortDay(next.day)}, ${next.time}` : t`Need a doctor?`} text={next ? t`${next.staff} at ${next.centre}.` : t`Choose a free time for you or your family. No phone call.`} action={next ? { label: t`Open this visit`, icon: CalendarCheck, run: () => router.visit(`/me/visits/${next.link}/${next.id}`) } : { label: t`Book a visit`, icon: CalendarPlus, run: () => router.visit('/me/book') }}

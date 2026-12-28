@@ -46,7 +46,7 @@ export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPa
     const back = () => setDoes('');
     return (
         <CentreShell at="beds" title={`Stay ${s.number}`} frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds')}>Beds</Button>{s.files && <Button quiet onClick={() => router.visit(`/centre/patients/${s.patient.id}`)}>File of the patient</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds')}>Beds</Button>{s.files && <Button quiet onClick={() => router.visit(`/centre/patients/${s.patient.id}`)}>File of the patient</Button>}{s.coming && frame.new.includes('stay-ahead') && <Button quiet onClick={() => router.visit(`/centre/coming/${s.coming}`)}>Prepared at home</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <Pill area={pill[0]}>{pill[1]}</Pill>
                 <h2 className="mt-2 text-3xl break-words">{s.patient.name}</h2><p className="mt-1">Born {day(s.patient.birthDate)}, {s.patient.age} years old, file {s.patient.number}</p>
