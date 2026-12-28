@@ -1,4 +1,4 @@
-import { firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow } from '@bwm/domain/stay-ahead';
+import { aidWords, firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow } from '@bwm/domain/stay-ahead';
 import { money } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
@@ -62,6 +62,8 @@ function One({ r }: { r: MyStayRow }) {
                     {c ? <><div className="rounded-2xl bg-k-tint p-4"><p>{t`You pay most likely`}</p><p className="num text-2xl font-bold">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</p><p>{t`The whole stay costs about ${money(c.total)}.`}</p></div>{c.words && <p className="mt-3 break-words"><b>{t`Not in it:`}</b> {c.words}</p>}<p className="mt-3">{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</p></>
                         : <p>{t`The hospital has not written it yet. You may ask before you come.`}</p>}
                 </Card>
+                {r.aid && <Card title={t`Your medical aid`}><p>{aidWords(r.aid)}</p></Card>}
+                {r.deposit && <Card title={t`Deposit`}><p>{t`The hospital asks for ${money(r.deposit.asked)} before the stay. ${money(r.deposit.paid)} is there.`}</p>{r.deposit.words && <p className="mt-2 break-words">{r.deposit.words}</p>}<p className="mt-2">{t`Pay it at the hospital, never by a link in a message. What is left after the bill goes back to you. In an emergency nobody waits for money.`}</p></Card>}
                 {r.things.length > 0 && <Card title={t`What to bring`} note={t`Tick what is in your bag`}><ul className="grid gap-1">{r.things.map((x) => <li key={x.id}><label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-k-tint"><input type="checkbox" className="size-6 shrink-0" checked={packed.includes(x.id)} onChange={() => tick(x.id)} /><span className={`break-words ${packed.includes(x.id) ? 'text-mute line-through' : ''}`}>{x.words}</span></label></li>)}</ul></Card>}
             </div>
         </section>

@@ -21,7 +21,7 @@ final readonly class DrawerReport
         $all = $me->may(Ability::SeeAllDrawers);
         $today = $country->today();
         $names = StaffMember::query()->get()->mapWithKeys(fn (StaffMember $m): array => [$m->id => $m->name]);
-        $seen = fn () => Drawer::query()->with(['payments', 'moves', 'counts'])->when(! $all, fn ($q) => $q->where('staff_member_id', $me->id));
+        $seen = fn () => Drawer::query()->with(['payments', 'deposits', 'moves', 'counts'])->when(! $all, fn ($q) => $q->where('staff_member_id', $me->id));
         $busy = $seen()->where('state', '<>', 'agreed')->oldest('opened_at')->get();
         $month = $seen()->whereIn('state', ['waiting', 'agreed'])->where('closed_day', '>', $today->copy()->subDays(30)->toDateString())->latest('closed_day')->latest('opened_at')->limit(500)->get();
         $week = array_map(fn (int $i): Carbon => $today->copy()->subDays(6 - $i), range(0, 6));
@@ -70,8 +70,9 @@ final readonly class DrawerReport
             ],
             'moves' => $d->moves->map(fn (DrawerMove $m): array => ['id' => $m->id, 'amount' => $m->amount_cents, 'reason' => $m->reason, 'time' => $time($m->created_at)])->all(),
             'counted' => ! $counted ? null : [
-                'cash' => (int) $d->payments->where('way', PayWay::Cash)->sum('amount_cents'), 'expected' => $d->expected(), 'total' => $d->counted_cents, 'toSafe' => $this->toSafe($d),
-                'ways' => array_values(array_filter(array_map(fn (PayWay $w): array => ['name' => $w->label(), 'value' => (int) $d->payments->where('way', $w)->sum('amount_cents')], PayWay::cases()), fn (array $w): bool => $w['value'] !== 0)),
+                'cash' => $d->cash(), 'expected' => $d->expected(), 'total' => $d->counted_cents, 'toSafe' => $this->toSafe($d),
+                'ways' => array_values(array_filter(array_map(fn (PayWay $w): array => ['name' => $w->label(), 'value' => (int) $d->payments->where('way', $w)->sum('amount_cents') + (int) $d->deposits->where('way', $w)->sum('amount_cents')], PayWay::cases()), fn (array $w): bool => $w['value'] !== 0)),
+                'deposits' => (int) $d->deposits->where('way', PayWay::Cash)->sum('amount_cents'),
                 'payments' => $d->payments->where('way', PayWay::Cash)->map(fn (Payment $p): array => ['id' => $p->id, 'number' => $p->number, 'bill' => $p->bill_id, 'billNumber' => $bills[$p->bill_id] ?? null, 'amount' => $p->amount_cents, 'time' => $time($p->created_at)])->values()->all(),
                 'counts' => $d->counts->map(fn (DrawerCount $c): array => ['id' => $c->id, 'total' => $c->total_cents, 'difference' => $c->total_cents - $c->expected_cents, 'by' => $names[$c->counted_by] ?? '', 'time' => $time($c->created_at), 'pieces' => collect($c->pieces)->sortKeysDesc()->map(fn (int $n, int $cents): array => ['cents' => $cents, 'n' => $n])->values()->all()])->all(),
             ],

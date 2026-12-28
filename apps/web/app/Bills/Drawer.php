@@ -6,6 +6,7 @@ namespace App\Bills;
 
 use App\Security\LockedByCentre;
 use App\Tenancy\BelongsToCentre;
+use App\Wards\StayMoney;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -52,16 +53,28 @@ final class Drawer extends Model
         return $this->hasMany(DrawerMove::class)->orderBy('created_at');
     }
 
+    /** @return HasMany<StayMoney, $this> Deposits for stays */
+    public function deposits(): HasMany
+    {
+        return $this->hasMany(StayMoney::class)->orderBy('number');
+    }
+
     /** @return HasMany<DrawerCount, $this> */
     public function counts(): HasMany
     {
         return $this->hasMany(DrawerCount::class)->orderBy('created_at');
     }
 
+    /** From patients: for bills, and deposits before a stay. */
+    public function cash(): int
+    {
+        return (int) $this->payments->where('way', PayWay::Cash)->sum('amount_cents') + (int) $this->deposits->where('way', PayWay::Cash)->sum('amount_cents');
+    }
+
     /** What should lie in the drawer now. */
     public function expected(): int
     {
-        return $this->expected_cents ?? $this->float_cents + (int) $this->moves->sum('amount_cents') + (int) $this->payments->where('way', PayWay::Cash)->sum('amount_cents');
+        return $this->expected_cents ?? $this->float_cents + (int) $this->moves->sum('amount_cents') + $this->cash();
     }
 
     /** Below zero: too little. Null: not counted yet. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo;
 
+use App\Bills\PayWay;
 use App\Booking\CareLink;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
@@ -15,19 +16,24 @@ use App\Patients\PatientBook;
 use App\Patients\PatientDetails;
 use App\Updates\Update;
 use App\Updates\Updates;
+use App\Wards\Admission;
+use App\Wards\AdmissionDesk;
+use App\Wards\DepositDesk;
 use App\Wards\PlanDesk;
+use App\Wards\Stay;
 use App\Wards\StayAnswer;
 use App\Wards\StayForm;
 use App\Wards\StayPaper;
 use App\Wards\StayPlan;
 use App\Wards\StayThing;
+use App\Wards\ValuableDesk;
 use App\Wards\Ward;
 use Illuminate\Support\Facades\DB;
 
 /** People who come for a stay in the next days. After DemoWards. Everything is made up, and no lawyer has read the papers. */
 final readonly class DemoComing
 {
-    public function __construct(private Updates $updates, private PlanDesk $desk, private PatientBook $patients) {}
+    public function __construct(private Updates $updates, private PlanDesk $desk, private PatientBook $patients, private AdmissionDesk $taking, private DepositDesk $deposits, private ValuableDesk $things) {}
 
     /** @param  string  $phone  Phone of a patient who can prepare. Empty: nobody */
     public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
@@ -60,6 +66,8 @@ final readonly class DemoComing
             $nights === null || $this->desk->cost($p->id, 2_450_000, 180_000, 320_000, 'Medicine that you take home.', $owner);
         }
 
+        $this->admissions($centre, $country);
+
         if ($phone === '') {
             return;
         }
@@ -72,5 +80,49 @@ final readonly class DemoComing
         $this->desk->cost($mine->id, 3_120_000, 250_000, 410_000, 'Medicine that you take home, and a room for one person.', $owner);
         $first = StayThing::query()->where('active', true)->orderBy('place')->value('id');
         StayForm::create(['plan_id' => $mine->id, 'packed' => [$first]]);
+        $of = $this->taking->open($mine->id, null);
+        $this->taking->permission($of->id, ['state' => 'yes', 'number' => 'TEST-4711', 'until' => null, 'days' => 2, 'who' => 'Made-up person on the phone', 'words' => null], (string) str()->uuid(), $owner);
+        $this->deposits->ask($of->id, 250_000, 'Made-up example. For what your medical aid does not pay.', $country, $owner);
+    }
+
+    /** People who are here: most with a band, one whom nobody knows, and one who left something behind. */
+    private function admissions(Centre $centre, Country $country): void
+    {
+        $row = Update::query()->firstOrNew(['key' => AdmissionDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+        $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
+        $this->updates->forget();
+        $team = StaffMember::query()->where('status', 'active')->get()->keyBy('name');
+        [$desk, $nurse] = [$team['Zodwa Mthembu'] ?? null, $team['Sister Grace Moloi'] ?? null];
+
+        if ($desk === null || $nurse === null) {
+            return;
+        }
+
+        $key = fn (): string => (string) str()->uuid();
+        $known = fn (Admission $of) => $this->taking->band($of->id, ['unknown' => false, 'name' => true, 'born' => $this->taking->patient($of)->birth_date, 'document' => 'id', 'told' => 'patient', 'words' => null, 'why' => null], $key(), $nurse);
+        $here = Stay::query()->where('state', 'in')->orderBy('in_at')->orderBy('id')->get()->all();
+
+        foreach ($here as $i => $stay) {
+            $of = $this->taking->open(null, $stay->id);
+
+            if ($i === 0) {
+                continue;
+            }
+
+            if ($i === 1) {
+                $this->taking->band($of->id, ['unknown' => true, 'name' => false, 'born' => null, 'document' => null, 'told' => 'nobody', 'words' => 'Made-up: tall, blue shirt, found at the bus stop', 'why' => null], $key(), $nurse);
+
+                continue;
+            }
+
+            $known($of);
+            $i === 2 && $this->things->take($of->id, ['Ring, yellow metal', 'Phone, black, crack in the corner'], 'Safe of Ward A, bag 14', $nurse->id, $desk);
+            $i === 3 && $this->taking->permission($of->id, ['state' => 'yes', 'number' => 'TEST-1200', 'until' => null, 'days' => 1, 'who' => 'Made-up letter', 'words' => null], $key(), $desk);
+            $i === 4 && $this->deposits->ask($of->id, 400_000, 'Made-up example.', $country, $desk);
+        }
+
+        $gone = Stay::query()->where('state', 'gone')->orderByDesc('ended_at')->orderByDesc('id')->first();
+        $card = StaffMember::query()->where('status', 'active')->orderBy('created_at')->orderBy('id')->firstOrFail();
+        $gone === null || $this->deposits->receive($this->taking->open(null, $gone->id)->id, PayWay::Card, 150_000, $key(), $country, $card);
     }
 }

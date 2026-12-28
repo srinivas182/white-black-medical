@@ -8,7 +8,7 @@ import { day, money } from '@/kit/money';
 import { Button } from '@/kit/ui';
 
 interface Paper {
-    centre: string; look: OwnLook; address: string | null; day: string; made: string; by: string; stillOpen: string[]; received: number; billed: number; toSafe: number;
+    centre: string; look: OwnLook; address: string | null; day: string; made: string; by: string; stillOpen: string[]; received: number; deposits: number; billed: number; toSafe: number;
     drawers: { id: string; person: string; state: DrawerState; float: number; cash: number; moves: number; expected: number; counted: number; difference: number; reason: string | null; decidedBy: string | null; toSafe: number }[];
     ways: { name: string; value: number; count: number }[]; banked: { id: string; amount: number; slip: string | null; by: string }[];
 }
@@ -42,7 +42,7 @@ export default function DayPaper({ paper: p, today }: { paper: Paper; today: str
                 </ul>
             </section>
             <div className="grid gap-8 border-t border-line py-5 sm:grid-cols-2">
-                <section className="break-inside-avoid"><h2 className="mb-3 text-xl">All money received</h2><dl className="grid gap-1.5">{p.ways.map((w) => row(`${w.name}, ${w.count} ${w.count === 1 ? 'time' : 'times'}`, money(w.value)))}{row('Together', money(p.received), true)}{row('Billed on this day', money(p.billed))}</dl></section>
+                <section className="break-inside-avoid"><h2 className="mb-3 text-xl">All money received</h2><dl className="grid gap-1.5">{p.ways.map((w) => row(`${w.name}, ${w.count} ${w.count === 1 ? 'time' : 'times'}`, money(w.value)))}{row('Together', money(p.received), true)}{p.deposits !== 0 && row('Of this, deposits before a stay', money(p.deposits))}{row('Billed on this day', money(p.billed))}</dl></section>
                 <section className="break-inside-avoid"><h2 className="mb-3 text-xl">Safe and bank</h2><dl className="grid gap-1.5">{row('To the safe', money(p.toSafe))}{p.banked.map((b) => row(`Bank, slip ${b.slip ?? ''}, ${b.by}`, money(b.amount)))}{p.banked.length === 0 && row('To the bank', money(0))}</dl></section>
             </div>
             <section className="grid gap-10 border-t border-line pt-14 sm:grid-cols-2"><p className="border-t border-ink pt-1.5">Counted by, name and signature</p><p className="border-t border-ink pt-1.5">Checked by, name and signature</p></section>

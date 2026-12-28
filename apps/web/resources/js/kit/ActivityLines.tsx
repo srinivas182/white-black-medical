@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { BedDouble, Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
+import { CircleAlert, BedDouble, Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -110,6 +110,21 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'stay.not_ready': { icon: BedDouble, area: 'control', say: (d) => `took back that ${d.person} may go` },
     'stay.gone': { icon: BedDouble, area: 'control', say: (d) => `ended the stay of ${d.person}: ${d.way}` },
     'stay.read': { icon: Eye, area: 'centres', say: (d) => `looked at the stay of ${d.person}` },
+    'coming.form': { icon: ReceiptText, area: 'centres', say: (d) => `wrote down for ${d.person} what was said at the desk or by phone` },
+    'coming.answer': { icon: ReceiptText, area: 'centres', say: (d) => `wrote down a ${d.answer} of ${d.person}: ${d.what}` },
+    'admission.read': { icon: Eye, area: 'centres', say: (d) => `looked at the admission of ${d.person}` },
+    'admission.permission': { icon: ReceiptText, area: 'day', say: (d) => `wrote down what the medical aid said for ${d.person}: ${d.answer}` },
+    'admission.asked': { icon: Banknote, area: 'money', say: (d) => `asked ${d.person} for a deposit of ${d.amount}` },
+    'admission.received': { icon: Banknote, area: 'money', say: (d) => `wrote down a deposit of ${d.amount} by ${d.way} for ${d.person}` },
+    'admission.given_back': { icon: Undo2, area: 'store', say: (d) => `gave ${d.amount} of a deposit back by ${d.way} to ${d.person}` },
+    'admission.to_bill': { icon: Banknote, area: 'money', say: (d) => `paid bill ${d.number} with ${d.amount} of the deposit of ${d.person}` },
+    'admission.band': { icon: BadgeCheck, area: 'support', say: (d) => `looked who ${d.person} is, and made a band` },
+    'admission.band_unknown': { icon: BadgeCheck, area: 'support', say: (d) => `made a band for somebody whom nobody knows yet: ${d.person}` },
+    'admission.not_fitting': { icon: CircleAlert, area: 'control', say: (d) => `heard a birth date that is not the one of ${d.person}` },
+    'admission.old_band': { icon: CircleAlert, area: 'control', say: (d) => `found an old band of ${d.person}` },
+    'admission.kept': { icon: ReceiptText, area: 'store', say: (d) => `keeps things of ${d.person}: ${d.count}` },
+    'admission.returned': { icon: Undo2, area: 'store', say: (d) => `gave things of ${d.person} back: ${d.count}` },
+    'admission.moved': { icon: ReceiptText, area: 'store', say: (d) => `put a thing of ${d.person} somewhere else` },
     'coming.planned': { icon: CalendarDays, area: 'day', say: (d) => `planned a stay for ${d.person} on ${d.day}` },
     'coming.moved': { icon: CalendarDays, area: 'support', say: (d) => `moved the stay of ${d.person} to ${d.day}` },
     'coming.off': { icon: CalendarDays, area: 'control', say: (d) => `called off the stay of ${d.person}. ${d.why}` },

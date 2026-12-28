@@ -8,6 +8,18 @@
   "remindDays": 3,
   "mostPapers": 12,
   "mostThings": 40,
+  "mostValuables": 20,
+  "documents": {
+    "id": "ID card or ID book",
+    "passport": "Passport",
+    "photo": "Another paper with a photo"
+  },
+  "permissions": {
+    "asked": "Asked, no answer yet",
+    "yes": "Yes",
+    "part": "Yes, for a part",
+    "no": "No"
+  },
   "states": {
     "open": { "title": "Free", "todo": "" },
     "cleaning": { "title": "To clean", "todo": "Tap when it is clean." },

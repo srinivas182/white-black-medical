@@ -79,15 +79,17 @@ final readonly class PlanReport
         return [
             'id' => $p->id, 'patient' => $this->people->who($p->patient), 'day' => $p->day, 'time' => $p->time === null ? null : substr($p->time, 0, 5), 'nights' => $p->nights, 'state' => $p->state, 'stay' => $p->stay_id, 'days' => (int) $country->today()->diffInDays(Carbon::parse($p->day, $country->timezone)),
             'ward' => $p->ward_id === null ? null : Ward::query()->whereKey($p->ward_id)->value('name'), 'doctor' => $p->doctor_id === null ? null : ($names[$p->doctor_id] ?? null), 'why' => $reads ? $p->why : null, 'off' => $p->off_words,
-            ...$this->states([$p->id])[$p->id], 'health' => $reads ? $form?->health : null, 'about' => $form?->about, 'filled' => $form?->filled_at === null ? null : $this->time($form->filled_at, $country), 'packed' => count($form->packed ?? []), 'things' => StayThing::query()->where('active', true)->count(),
-            'answers' => array_values($papers->map(function (StayPaper $x) use ($answers, $country): array {
+            ...$this->states([$p->id])[$p->id], 'health' => $reads ? $form?->health : null, 'about' => $form?->about, 'filled' => $form?->filled_at === null ? null : $this->time($form->filled_at, $country), 'writer' => $form?->written_by === null ? null : (string) ($names[$form->written_by] ?? ''), 'toldBy' => $form?->told_by, 'packed' => count($form->packed ?? []), 'things' => StayThing::query()->where('active', true)->count(),
+            'answers' => array_values($papers->map(function (StayPaper $x) use ($answers, $country, $names): array {
                 $a = $answers->firstWhere('paper_id', $x->id);
 
-                return ['id' => $x->id, 'title' => $x->title, 'body' => $x->body, 'old' => ! $x->active, 'answer' => $a?->answer, 'by' => $a?->by, 'at' => $a === null ? null : $this->time($a->created_at, $country)];
+                return ['id' => $x->id, 'title' => $x->title, 'body' => $x->body, 'old' => ! $x->active, 'answer' => $a?->answer, 'by' => $a?->by, 'writer' => $a?->written_by === null ? null : (string) ($names[$a->written_by] ?? ''), 'at' => $a === null ? null : $this->time($a->created_at, $country)];
             })->all()),
             'costs' => array_values(StayCost::query()->where('plan_id', $p->id)->orderByDesc('id')->get()->map(fn (StayCost $c): array => ['id' => $c->id, 'total' => $c->total_cents, 'least' => $c->least_cents, 'most' => $c->most_cents, 'words' => $c->words, 'by' => (string) ($names[$c->made_by] ?? ''), 'at' => $this->time($c->created_at, $country)])->all()),
             'aid' => $p->patient->payer !== 'medical_aid' ? null : ['name' => $p->patient->medical_aid['scheme'] ?? '', 'said' => $check?->day, 'left' => $check?->left_over, 'cents' => $check?->cents],
             'told' => $p->told_at === null ? null : $this->time($p->told_at, $country), 'reminded' => $p->reminded_at === null ? null : $this->time($p->reminded_at, $country), 'can' => $this->can($me), 'today' => $country->today()->toDateString(),
+            // For somebody without the app. It comes with taking people in.
+            'write' => ($me->may(Ability::PlanStays) || $me->may(Ability::AdmitPeople)) && app(AdmissionDesk::class)->on($centre),
         ];
     }
 

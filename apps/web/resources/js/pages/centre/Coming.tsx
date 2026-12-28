@@ -24,7 +24,7 @@ export default function Coming({ board: b, ...frame }: CentreFrame & { board: Co
     const series = [{ name: 'Ready', values: b.chart.ready }, { name: 'Something is open', values: b.chart.open }];
     return (
         <CentreShell at="beds" title="Who comes" frame={frame}>
-            <BedTabs at="coming" ahead can={{ ask: false, setup: b.can.papers }} />
+            <BedTabs at="coming" ahead can={{ ask: false, setup: b.can.papers }} admits={frame.new.includes('admissions')} />
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{soon.length ? `${soon.length} ${soon.length === 1 ? 'person comes' : 'people come'} soon and ${soon.length === 1 ? 'is' : 'are'} not ready` : today.length ? `${today.length} ${today.length === 1 ? 'person comes' : 'people come'} today` : b.rows.length ? 'Everybody who comes soon is ready' : 'Nobody is planned'}</h2><p className="mt-1 text-lg">{soon.length ? 'Call them, or finish it together when they arrive.' : 'Patients prepare at home, so that nobody waits at the desk.'}</p></div>
                 {b.can.plan && <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/beds/coming/new')}>Plan a stay</Button>}

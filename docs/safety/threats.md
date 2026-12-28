@@ -1026,3 +1026,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 956 | An estimate is taken for a price | Called an estimate on each page, with what is not in it. Old ones stay | Built, tested. The words need a lawyer |
 | 957 | Old or wrong medicines from the patient are trusted | They stand as words of the patient, with "ask again", and do not go into the medicine list | Built |
 | 958 | Somebody without a phone or app is not prepared | The list shows "not in the app" and why no message went out | Built, tested. Typing at the desk comes in part 2 |
+| 959 | A band is made for the wrong person | Two of three have to fit. The birth date is typed as it was said, and compared. The database refuses a band without a check | Built, tested |
+| 960 | Staff read the name aloud, and a confused person nods | The page says how to ask, and does not show the birth date | Built. To teach |
+| 961 | Two bands of one person work, or an old one stays on | A new one ends the old one. Scanning an old one warns and is written down | Built, tested |
+| 962 | A band shows an illness | Only name, birth date, file, hospital, and numbers by chance. A test fixes the list | Built, tested |
+| 963 | Somebody whom nobody knows is mixed up with another one | An own band "NOT KNOWN YET", with how to recognise the person | Built, tested |
+| 964 | Emergency care waits for a deposit or a permission | Nothing blocks a bed. The page says so where the money stands | Built, tested. The rest is teaching |
+| 965 | Deposits disappear, or come in by card and leave as cash | Lines cannot be changed. Back only the way it came, and never more. Cash lies in the drawer of a person and is counted | Built, tested |
+| 966 | A deposit pays the bill of somebody else, or twice | Only bills of the same person, one after the other, and a tap twice counts once | Built, tested |
+| 967 | A ring is lost, or goes to the wrong person | Two people at each step, once only, and the list shows who left without it | Built, tested. The second name is not confirmed in an own account |
+| 968 | Staff write a yes that nobody said | Who said it and who wrote it stand beside each other | Built, tested |
+| 969 | The desk writes medicines without knowing them | Only people who treat can write them. Until then the form stays open | Built, tested |

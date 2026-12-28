@@ -1,5 +1,5 @@
 import { ApiError, type Api, type Message } from '@bwm/api';
-import { firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow, type StayAbout, type StayHealth } from '@bwm/domain/stay-ahead';
+import { aidWords, firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow, type StayAbout, type StayHealth } from '@bwm/domain/stay-ahead';
 import { money } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { Button, Card, Field, Panel, Screen, T, shortDay, useLoad, useSession } from '@bwm/mobile';
@@ -63,6 +63,8 @@ function One({ r, busy, step }: { r: MyStayRow; busy: boolean; step: Step }) {
                 {c ? <View style={{ gap: 6 }}><T>{t`You pay most likely`}</T><T look="title">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</T><T>{t`The whole stay costs about ${money(c.total)}.`}</T>{c.words && <T><T look="strong">{t`Not in it:`}</T> {c.words}</T>}<T>{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</T></View>
                     : <T>{t`The hospital has not written it yet. You may ask before you come.`}</T>}
             </Card>
+            {r.aid && <Card title={t`Your medical aid`}><T>{aidWords(r.aid)}</T></Card>}
+            {r.deposit && <Card title={t`Deposit`}><View style={{ gap: 6 }}><T>{t`The hospital asks for ${money(r.deposit.asked)} before the stay. ${money(r.deposit.paid)} is there.`}</T>{r.deposit.words && <T>{r.deposit.words}</T>}<T>{t`Pay it at the hospital, never by a link in a message. What is left after the bill goes back to you. In an emergency nobody waits for money.`}</T></View></Card>}
             {r.things.length > 0 && <Card title={t`What to bring`} note={t`Tick what is in your bag`}>{r.things.map((x) => (
                 <Pressable key={x.id} accessibilityRole="checkbox" accessibilityLabel={x.words} accessibilityState={{ checked: packed.includes(x.id) }} aria-checked={packed.includes(x.id)} disabled={busy} onPress={() => tick(x.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
                     <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: '#0b7450', backgroundColor: packed.includes(x.id) ? '#0b7450' : '#fff', alignItems: 'center', justifyContent: 'center' }}>{packed.includes(x.id) && <Check size={18} color="#fff" />}</View><View style={{ flex: 1 }}><T>{x.words}</T></View>

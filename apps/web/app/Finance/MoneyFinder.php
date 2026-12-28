@@ -71,7 +71,7 @@ final readonly class MoneyFinder
         $today = $country->today()->toDateString();
         $dayOf = fn (Carbon $t): string => $t->copy()->setTimezone($country->timezone)->toDateString();
 
-        foreach (Drawer::query()->with(['payments', 'moves'])->where('state', '<>', 'agreed')->orderBy('opened_at')->get() as $d) {
+        foreach (Drawer::query()->with(['payments', 'deposits', 'moves'])->where('state', '<>', 'agreed')->orderBy('opened_at')->get() as $d) {
             $day = $dayOf($d->opened_at);
 
             // The drawer of today is still in use.
