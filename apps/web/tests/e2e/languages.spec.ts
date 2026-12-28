@@ -48,7 +48,7 @@ test('every page of a patient works with a screen reader, the keyboard, large te
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await signIn(page, phone);
     await page.waitForURL((u) => !u.pathname.includes('sign-in'));
-    const paths = ['/me', '/me/visits', '/me/book', '/me/passport', '/me/scripts', '/me/share', '/me/privacy', '/me/packages', '/me/treatment', '/me/care', '/me/home', '/me/help', '/me/leave'];
+    const paths = ['/me', '/me/visits', '/me/book', '/me/passport', '/me/scripts', '/me/share', '/me/privacy', '/me/packages', '/me/treatment', '/me/stay', '/me/care', '/me/home', '/me/help', '/me/leave'];
     for (const large of [false, true]) {
         for (const path of paths) {
             const answer = await page.goto(path);

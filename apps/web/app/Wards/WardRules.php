@@ -20,10 +20,20 @@ final readonly class WardRules
 
     public int $planDays;
 
+    /** A stay can be planned so many days ahead */
+    public int $comingDays;
+
+    /** So many days before it somebody who is not ready gets one reminder */
+    public int $remindDays;
+
+    public int $mostPapers;
+
+    public int $mostThings;
+
     public function __construct(string $file)
     {
-        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int} $data */
+        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int} $data */
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays']];
+        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings']];
     }
 }

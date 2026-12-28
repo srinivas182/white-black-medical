@@ -177,6 +177,10 @@ enum Ability
     case ReadStays;
     /** Asks for a bed for a patient, and says that somebody may go. The hospital gives these roles only to people who may decide it. */
     case AskStay;
+    /** Writes down who comes on which day, and that somebody has arrived. */
+    case PlanStays;
+    /** Writes what a stay will cost most likely. */
+    case CountStays;
     /** Gives a bed, and moves somebody to another one. */
     case GiveBeds;
     /** Writes down that somebody has gone. */
@@ -294,6 +298,8 @@ enum Ability
             self::SeeStays => ['centre-owner', 'practice-manager', ...self::BED_CARE, ...self::BED_WORK],
             self::ReadStays => [...self::BED_CARE, 'case-manager'],
             self::AskStay => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife'],
+            self::PlanStays => ['doctor-and-solo-gp', 'ward-doctor', 'practice-manager', 'admissions-clerk', 'bed-manager'],
+            self::CountStays => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager'],
             self::GiveBeds => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager'],
             self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
             self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],

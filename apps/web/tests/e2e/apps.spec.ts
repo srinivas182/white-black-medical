@@ -1981,3 +1981,29 @@ test('care app: results in one list, values after a tap, read and answered', asy
     await page.getByRole('button', { name: /^I have read it/ }).click();
     await expect(page.getByRole('button', { name: /^I have read it/ })).toHaveCount(0);
 });
+
+test('patient app: prepare at home for a stay', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [desk, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, `--coming=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill('25');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('1983');
+    await press(page, 'Open');
+    await press(page, 'Prepare at home for your stay');
+    await expect(page.getByText('In 3 days, Nomvula goes to hospital')).toBeVisible();
+    await shot(page, 'patient-stay');
+    await page.getByLabel('Whom can the hospital call?').fill('Thandi Invented');
+    await page.getByLabel('Phone of this person').fill('082 111 2222');
+    await press(page, 'Send it to the hospital');
+    await expect(page.getByText('The hospital can read it now')).toBeVisible();
+    await press(page, 'Yes: Rules of our house');
+    await expect(page.getByText('You said yes').first()).toBeVisible();
+    await press(page, 'No: Who may know that you are here');
+    await expect(page.getByText('Nomvula is ready')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Something to read' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Something to read' })).toBeChecked();
+});

@@ -6,6 +6,7 @@ use App\Country\Country;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('visits:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('stays:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('online:remind')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('notes:clean')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 // A result that cannot wait and that nobody has confirmed.

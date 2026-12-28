@@ -4,6 +4,10 @@
   "namesMinutes": 2,
   "askDays": 1,
   "planDays": 60,
+  "comingDays": 365,
+  "remindDays": 3,
+  "mostPapers": 12,
+  "mostThings": 40,
   "states": {
     "open": { "title": "Free", "todo": "" },
     "cleaning": { "title": "To clean", "todo": "Tap when it is clean." },
