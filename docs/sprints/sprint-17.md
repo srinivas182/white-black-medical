@@ -312,6 +312,8 @@ From public pages, 28 December 2026. We have not used these products ourselves.
 
 **How we know:** the real program runs in the browser test, a made-up machine sends to it, one person confirms, a second one releases. Other tests: broken frames, a full disc, no internet and a restart, a lost answer, an ended key, rubbish instead of a message.
 
+**Found on the way, and repaired:** the care app, since sprint 15. On a slow phone, "Begin a trip" right after opening the page said "Open this page once with internet", although there was internet. Now the app waits for the first answer. The same for opening an emergency card while the app is sending. Under load the browser test failed 8 of 8 times before, and passed 10 of 10 times after. **Still open:** the notice "No internet" pushes the page down when it comes, so a tap in that moment can miss. We think that this stopped one test, but could not make it happen again.
+
 **Limits:**
 - **No real machine was ever connected.** Manuals differ, so each one needs a day side by side with its screen.
 - One way only: the machine does not learn from us which tests to do.

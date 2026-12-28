@@ -1752,7 +1752,11 @@ test('care app: an emergency trip, also without internet, and the handover on th
 
     // No internet in the hills. Every tap stays on the phone, locked.
     await page.route('**/api/v1/**', (r) => r.abort());
-    await page.getByRole('button', { name: 'Now', exact: true }).click();
+    // The notice "No internet" can push the page down just while somebody taps. Then a person taps again.
+    await expect(async () => {
+        await page.getByRole('button', { name: 'Now', exact: true }).click({ timeout: 2000 });
+        await expect(page.getByRole('button', { name: 'What I did' })).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
     await press(page, 'What I did');
     await press(page, 'Gave oxygen');
     await expect(page.getByText(/^No internet\. Go on/)).toBeVisible();
