@@ -73,6 +73,8 @@ test('a doctor asks for a bed, the bed manager gives one, and the patient goes h
     await other.goto('/centre/beds/plan');
     await expect(other.getByRole('heading', { name: /still open$/ })).toBeVisible();
     await other.getByRole('button', { name: 'The next week' }).click();
+    // The form belongs to a day, so it closes when another week comes. Wait for that week first.
+    await expect(other.getByText('Today', { exact: true })).toHaveCount(0);
     await other.getByRole('button', { name: 'Plan somebody: Wednesday, Night' }).click();
     await other.getByLabel('Who works?').selectOption({ label: 'Kabelo Sithole' });
     await other.getByRole('button', { name: 'Plan', exact: true }).click();
