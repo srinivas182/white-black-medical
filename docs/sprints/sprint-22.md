@@ -305,7 +305,7 @@ Read on 29 December 2026. **A pharmacist has to check our reading.**
 
 **Database, only added:** `medicine_gives`, `medicine_round_rules`. What was written cannot be changed or deleted. The database itself refuses a second answer to one time, and one person in both places. **API v1, added:** `/ward-medicine-round`, `/stays/{stay}/give`.
 
-**Found while testing:** a line that the pharmacist had asked about stood in the round like any other. It says "stop" there now.
+**Found while testing:** a line that the pharmacist had asked about stood in the round like any other. It says "stop" there now. For half an hour of our tests, calls to a doctor were missing in the number of the menu, because two parts of the program had the same name. The tests on GitHub stopped it before it was merged.
 
 **Limits:**
 - **It does not know if a medicine helps or harms.** No doses, no medicines that do not go together. That needs licensed medicine data.

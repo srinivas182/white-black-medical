@@ -44,7 +44,7 @@ use App\LabTrial\LabTrialReport;
 use App\Look\Looks;
 use App\Machines\MachineBook;
 use App\Machines\MachineReport;
-use App\MedicineRound\RoundPages as GivingPages;
+use App\MedicineRound\GivingPages;
 use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
 use App\Patients\Patient;
@@ -138,8 +138,8 @@ final readonly class CentreHome
             'beds' => $me->may(Ability::SeeBeds) && app(WardBook::class)->on($centre) ? app(WardReport::class)->waiting($me, $centre) : null,
             // Calls from the wards that wait for this doctor. Null: not here.
             'wardCalls' => $me->may(Ability::RoundWards) && app(RoundDesk::class)->on($centre) ? app(RoundPages::class)->waiting($centre, $me) : null,
-            // Tasks of the ward that are late, for the people whom somebody looks after. Null: not here.
             'roundWaits' => app(GivingPages::class)->waiting($centre, $me),
+            // Tasks of the ward that are late, for the people whom somebody looks after. Null: not here.
             'cupboardsWait' => app(CupboardPages::class)->waiting($centre, $me),
             'medicinesWait' => app(MedicinePages::class)->waiting($centre, $me),
             'wardLate' => $me->may(Ability::NurseWards) && app(ShiftDesk::class)->on($centre) ? app(ShiftPages::class)->waiting($centre, $me) : null,

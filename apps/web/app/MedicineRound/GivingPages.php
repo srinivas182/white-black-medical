@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /** The round by the hour, and everything about giving for one patient. */
-final readonly class RoundPages
+final readonly class GivingPages
 {
     /** Days in the chart. */
     private const int DAYS = 14;

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\MedicineRound\GiveDesk;
-use App\MedicineRound\RoundPages;
+use App\MedicineRound\GivingPages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ final class MedicineRoundController extends CentreController
     public function index(Request $request): Response|JsonResponse
     {
         $this->open($request, Ability::SeeMedicineRound);
-        $page = app(RoundPages::class)->board($this->centre($request), $this->me($request));
+        $page = app(GivingPages::class)->board($this->centre($request), $this->me($request));
 
         return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render('centre/MedicineRound', [...$this->frame($request), 'round' => $page]);
     }
@@ -82,7 +82,7 @@ final class MedicineRoundController extends CentreController
     {
         $this->open($request, Ability::SeeMedicineRound);
 
-        return Inertia::render('centre/MedicineRoundRule', [...$this->frame($request), 'page' => app(RoundPages::class)->rules($this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/MedicineRoundRule', [...$this->frame($request), 'page' => app(GivingPages::class)->rules($this->centre($request), $this->me($request))]);
     }
 
     public function saveRule(Request $request, GiveDesk $desk): RedirectResponse
@@ -110,7 +110,7 @@ final class MedicineRoundController extends CentreController
     private function one(Request $request, string $component): Response|JsonResponse
     {
         $this->open($request, Ability::SeeMedicineRound);
-        $page = app(RoundPages::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request));
+        $page = app(GivingPages::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request));
 
         return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render("centre/{$component}", [...$this->frame($request), 'sheet' => $page]);
     }
