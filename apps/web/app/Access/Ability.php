@@ -114,6 +114,8 @@ enum Ability
     case WriteHourForms;
     /** Signs them. A doctor who did not write it. */
     case SignHourForms;
+    /** Sees what happens with the money after an emergency. The care team writes what was done, the desk who pays. */
+    case SeeAfterCare;
     /** Lets employers in and ends it, with prices. */
     case KeepEmployers;
     /** Decides if somebody is fit for work, and signs. */
@@ -362,6 +364,7 @@ enum Ability
             self::WriteHourForms => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'ward-manager', 'quality-lead'],
             // The role of the emergency department is for nurses and doctors together. Who signs needs the role of a doctor.
             self::SignHourForms => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::SeeAfterCare => [...self::DESK, 'billing-and-claims', 'centre-finance', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-doctor', 'emergency-nurse-and-doctor'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],
             self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],

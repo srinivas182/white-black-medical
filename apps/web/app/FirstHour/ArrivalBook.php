@@ -125,16 +125,19 @@ final readonly class ArrivalBook
     {
         return $this->alone(function () use ($id, $number, $born, $me): Patient {
             $a = $this->open($id);
-            $patient = Patient::query()->where('file_number', $number)->first();
-            ($patient === null || $patient->birth_date !== $born) && throw new Refusal('This number and this birth date do not belong together. Look at the file once more.');
-            $a->patient_id !== null && $a->patient_id !== $patient->id && throw new Refusal('This patient lies in another file already.');
-            $trip = $a->trip_id === null ? null : Trip::query()->findOrFail($a->trip_id);
-            $trip === null || $trip->patient_id === $patient->id || $this->trips->file($trip, $number, $born, $me);
-            $a->update(['patient_id' => $patient->id, 'who' => ['name' => $patient->name(), 'age' => '', 'sex' => in_array($patient->sex, ['female', 'male'], true) ? $patient->sex : 'unknown']]);
-            $this->line($a, 'file', ['number' => (string) $number], $me);
-            $this->log->centre($me, 'hour.filed', ['number' => (string) $a->number, 'person' => $patient->name()], patientId: $patient->id);
 
-            return $patient;
+            return $this->intoFile($a, $number, $born, $me);
+        });
+    }
+
+    /** The name came when the person had left already. Only who it is changes, and only once. */
+    public function fileLater(string $id, int $number, string $born, StaffMember $me): Patient
+    {
+        return $this->alone(function () use ($id, $number, $born, $me): Patient {
+            $a = Arrival::query()->lockForUpdate()->findOrFail($id);
+            $a->state === 'on' && throw new Refusal('This patient is still here. Put it into a file on the page of the first hour.');
+
+            return $this->intoFile($a, $number, $born, $me);
         });
     }
 
@@ -314,6 +317,20 @@ final readonly class ArrivalBook
     public static function coming(): Builder
     {
         return Trip::query()->where('to_us', true)->where(fn ($q) => $q->where('state', 'on')->orWhere(fn ($r) => $r->where('state', 'handed')->where('handed_at', '>', now()->subHours(12))));
+    }
+
+    private function intoFile(Arrival $a, int $number, string $born, StaffMember $me): Patient
+    {
+        $patient = Patient::query()->where('file_number', $number)->first();
+        ($patient === null || $patient->birth_date !== $born) && throw new Refusal('This number and this birth date do not belong together. Look at the file once more.');
+        $a->patient_id !== null && $a->patient_id !== $patient->id && throw new Refusal('This patient lies in another file already.');
+        $trip = $a->trip_id === null ? null : Trip::query()->findOrFail($a->trip_id);
+        $trip === null || $trip->patient_id === $patient->id || $this->trips->file($trip, $number, $born, $me);
+        $a->update(['patient_id' => $patient->id, 'who' => ['name' => $patient->name(), 'age' => '', 'sex' => in_array($patient->sex, ['female', 'male'], true) ? $patient->sex : 'unknown']]);
+        $this->line($a, 'file', ['number' => (string) $number], $me);
+        $this->log->centre($me, 'hour.filed', ['number' => (string) $a->number, 'person' => $patient->name()], patientId: $patient->id);
+
+        return $patient;
     }
 
     private function open(string $id): Arrival

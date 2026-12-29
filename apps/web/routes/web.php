@@ -8,6 +8,7 @@ use App\Http\Controllers\CallController;
 use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\AdmissionController;
+use App\Http\Controllers\Centre\AfterCareController;
 use App\Http\Controllers\Centre\AmbulancesController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
@@ -1300,6 +1301,21 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/likely', [BedBoardController::class, 'likely']);
                 Route::post('/wishes', [BedBoardController::class, 'wishStay']);
                 Route::post('/end', [WardsController::class, 'end']);
+            });
+            Route::whereUuid('arrival')->prefix('/after-care')->name('after-care')->group(function (): void {
+                Route::get('/', [AfterCareController::class, 'index']);
+                Route::get('/{arrival}', [AfterCareController::class, 'show'])->name('.one');
+                Route::get('/{arrival}/paper', [AfterCareController::class, 'paper'])->name('.paper');
+                Route::post('/{arrival}/calm', [AfterCareController::class, 'calm']);
+                Route::post('/{arrival}/done', [AfterCareController::class, 'services']);
+                Route::post('/{arrival}/file', [AfterCareController::class, 'file'])->middleware('throttle:20,1');
+                Route::post('/{arrival}/payer', [AfterCareController::class, 'payer']);
+                Route::post('/{arrival}/given', [AfterCareController::class, 'given']);
+                Route::post('/{arrival}/answered', [AfterCareController::class, 'answered']);
+                Route::post('/{arrival}/watch', [AfterCareController::class, 'watch']);
+                Route::post('/{arrival}/let-go', [AfterCareController::class, 'askOff']);
+                Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
+                Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
             });
             Route::whereUuid(['arrival', 'arrivaltask', 'hourform'])->prefix('/first-hour')->name('first-hour')->group(function (): void {
                 Route::get('/', [FirstHourController::class, 'index']);

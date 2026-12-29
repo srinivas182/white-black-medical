@@ -6,8 +6,8 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a chest-p
 |---|---|---|
 | 1 | Ambulance page: request and place, nearest able team, the trip closes the data (role 67) | **Done on our side. No ambulance service has used it, no real car has driven for it, and no lawyer has read what a crew may see** |
 | 2 | First hour: order sets, emergency summary with a reason, handover (roles 24, 42) | **Done on our side. No emergency department has used it, and no doctor has read the examples** |
-| 3 | Pay after care: never before, unknown person, later claim (role 15) | Next |
-| 4 | Always on: a second site takes over, practise the switch, alarm rules (role 1) | |
+| 3 | Pay after care: never before, unknown person, later claim (role 15) | **Done on our side. No desk has used it, and no lawyer has read when an emergency is over** |
+| 4 | Always on: a second site takes over, practise the switch, alarm rules (role 1) | Next |
 | 5 | Emergency board: colours and timers, unknown patient, bays (role 42) | |
 
 **Finished when** the board is back within 5 minutes when a site fails. **From others:** the sorting system of the hospital.
@@ -138,6 +138,72 @@ From public pages, 30 December 2026. We have not used these products ourselves.
 | Who | What they do | What we saw as a gap |
 |---|---|---|
 | [Pulsara](https://www.pulsara.com/josh-jordan), USA | One channel for each patient, for crew and hospital, with [video and pictures of the heart trace](https://www.pulsara.com/blog/10-ways-pulsara-helps-during-time-sensitive-emergencies) | **Far ahead: real use in many hospitals, video, monitors connected.** On the pages that we read we found nothing about sets that a second doctor signs |
-| [TrakCare](https://intersystems.com/trakcare/settings-departments), InterSystems | Emergency as a part of a whole hospital program: orders, medicines, handovers, going home | **Far ahead: orders and medicines in one step.** The page does not say when something counts as late, and who decided it |
+| [TrakCare](https://intersystems.com/trakcare/settings-departments), InterSystems | Emergency as a part of a whole hospital program: orders, medicines, handovers, going home | **Far ahead: orders and medicines are part of the same program.** The page does not say when something counts as late, and who decided it |
 
 **Better in our design:** no time without a signature of the own doctors; a reason in words that the patient reads; the page says who has read a card; nobody takes over without having read the newest line; the crew of the own house and the department are on one page. **Not better:** no video, no monitor, no direct order for tests or medicines, no real use.
+
+---
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| When does money begin? | **When the emergency is over.** Gone home: at once. Handed over inside the house: only when a nurse or a doctor has written that it is over | When the first hour ends: then somebody is asked in theatre |
+| What is stopped before that? | For this file: new bills and discounts, sending a bill, a link to pay, payments at the desk, deposits, asking a medical aid, writing down an own part, new payment plans, overviews and reminders | Only a warning |
+| What is not stopped? | A patient who opens the own page and pays an old bill alone. Money that a payment service has taken already is written down | |
+| If nobody writes that it is over? | 30 days after the handover the program lets go by itself. This is a technical limit, and not a rule of care | For ever: then a forgotten tap blocks a desk |
+| Somebody without a file | **The program cannot know who it is, and stops nothing.** The page for a new bill says that somebody without a file is here now, and asks if it could be this patient | |
+| Who writes what was done? | The care team, from the own price list, only after the first hour. It sees its finished lines as a help | The program turns lines into services: they are free words, and can tell an illness |
+| What does the desk read? | Name, times, services. **Not why somebody came, no words of the team, not where somebody went** | |
+| Who makes the bill? | A person. The services are filled in | By itself |
+| Nobody pays twice | One emergency, one bill. A second one only after the first is cancelled. Not beside a request to a fund, and not after "not to charge" | |
+| Name comes later | Number and birth date have to fit. Everything moves into the file. Never into a second one | |
+| Road Accident Fund, injury at work, employer | Asked on their own forms, outside of the program. We write down day, number and answer. If they say no, somebody chooses again | Send it from here: each one has its own forms and rules, and we know none |
+| Last days | **We deliver none.** The hospital types a day and what has to happen. It stands on top when it has come | A list of last days: a wrong one costs money |
+| Not to charge | One asks with a reason, another one says yes. The database refuses the own yes, except where nobody else could say it | |
+| Message | One, by hand, without an amount, and it says that there is no hurry. Never after a death | By itself on the next day |
+| Paper | Times, services, and if the care team wrote that it was an emergency. No illness. Before printing the page asks whom it is for | |
+| Switch | `after-care`, for every centre | |
+
+## Part 3 in short
+**After care (list):** what the desk can do, what waits for the care team, who has no name, days that have come; by the week of leaving as a chart with a table; who pays; days from leaving to the bill.
+**One emergency:** over or not, what was done, name, who pays, bill or form outside, a day to look again, not to charge, every step with name and time, a paper with the times.
+
+**Database, only added:** `after_cares`, `after_care_lines`. A bill keeps its old shape: which emergency it is for stands in `after_cares`.
+
+**Found while looking at the pictures:** the page said that the program stops every question about money "for them", and one of these people had no file. For somebody whom the program does not know, it can stop nothing. Now it says so, and the page for a new bill asks. The paper could also have told an employer something about an illness, so the page asks first whom it is for. Both repaired before the pull request.
+
+**Limits:**
+- If the desk opens a new file and nobody puts the emergency into it, bills are possible. A person has to think of it.
+- "Yes, all of it" is the only way to end a request outside. A part that was paid is not counted here.
+- Money from outside is not written into the books. It stands in the bank and in the page for income only when somebody types it there.
+- The costs of a stay after the emergency are another list (sprint 21).
+- An employer who pays is not joined with the page for employers yet.
+- The message goes out only if the file has a phone and messages are wanted.
+- It is the website, also on a phone. The care app does not have it.
+
+**Not proven:** no desk and no care team has used it. All people, prices, funds' numbers and answers in the pictures are invented.
+
+## The rules, for part 3
+Read on 30 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [Answer of the Minister of Health in parliament](https://pmg.org.za/committee-question/38101/): no fee before emergency services, and nobody may be refused | The program stops the desk, and does not only remind it |
+| [Medical Schemes Act, regulation 8](https://www.acts.co.za/medical/r1262_8__prescribed_minimum_benefits): a medical aid may not forbid that care begins before it has said yes | No question to a medical aid during an emergency |
+| [Which costs a medical aid has to pay](https://core.ac.uk/download/230878296.pdf): an emergency is one of the groups that the law names | The page for the own part says it already: think first, perhaps the patient owes nothing |
+| [Road Accident Fund, a court of appeal, 2008](https://www.saflii.org/za/cases/ZASCA/2008/18.html): a hospital can ask the fund itself for its costs | "Road Accident Fund" is one of the choices. **What the fund accepts, and until when, we do not say** |
+
+## What studies say, for part 3
+- [A private emergency department in Tshwane, 2014, people without a medical aid](https://wiredspace.wits.ac.za/bitstreams/1e0a42ab-2b2e-42d2-a69c-8e70666b73ed/download): it counted who came, how long they stayed, and why moving them to a public hospital took time. It is one house and three months.
+- [A report of June 2026](https://www.dailymaverick.co.za/article/2026-06-16-zimbabwean-mothers-deadly-ordeal-highlights-migrant-healthcare-crisis-after-sa-hospital-demands-upfront-payment-/): a newspaper writes that a woman in Johannesburg died after money was asked for first. It is a report, and no judgment.
+- We found no study that shows that a stop in a program changes what a desk does. We do not promise it.
+
+## Leaders, part 3
+From public pages, 30 December 2026. We have not used these products ourselves.
+
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| [Oracle Health Emergency Medicine](https://oracle.com/health/service-lines-departments/emergency-medicine) | Writes care down and collects what can be billed from it. A [short registration](https://www.niagarahealth.on.ca/files/his_tip_sheets/ED-EmergencyMedicinePatientAccess-EDQuickRegistration2024-10-111126Approved.pdf) also for people who cannot say who they are | **Far ahead: what was done comes by itself, a whole hospital program.** We found nothing there about a stop for questions about money |
+| [A hospital in the USA](https://reliasmedia.com/articles/137676-ed-registration-time-cut-from-30-minutes-to-15), with an own page | The desk gets a sign when the first examination has ended, and comes then | **Proven in one house.** It is a sign for the desk, not a stop |
+
+**Better in our design:** the server refuses, not only the page; the desk reads no illness; an emergency has one bill at most; no last day is invented; not to charge needs two people. **Not better:** services are tapped by hand, no form of a fund, no money from outside in the books, no real use.

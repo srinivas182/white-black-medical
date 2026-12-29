@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Matching;
 
 use App\Activity\ActivityLog;
+use App\AfterCare\CareFirst;
 use App\Bills\Bill;
 use App\Bills\Payment;
 use App\Bills\PayWay;
@@ -30,7 +31,7 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class PlanDesk
 {
-    public function __construct(private MatchRules $rules, private OwnMoney $money, private ActivityLog $log) {}
+    public function __construct(private MatchRules $rules, private OwnMoney $money, private ActivityLog $log, private CareFirst $first) {}
 
     /** @return Collection<int, Bill> Bills on which this patient has something to pay now */
     public function owed(Patient $patient): Collection
@@ -51,6 +52,7 @@ final readonly class PlanDesk
         }
 
         $patient = Patient::query()->findOrFail($patientId);
+        $this->first->stop($patient->id);
         $files = CareBook::files($patient);
         ! PayPlan::query()->whereIn('patient_id', $files)->whereIn('state', ['offered', 'agreed'])->exists() || throw new Refusal('There is a plan already. End it first.');
         $bills = $this->owed($patient);

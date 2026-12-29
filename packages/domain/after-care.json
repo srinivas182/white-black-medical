@@ -1,0 +1,11 @@
+{
+  "about": "Money after an emergency. Care comes first: nobody is asked for money before it has ended. No price, no code, no rule of a medical aid or a fund, and no last day stands here. The hospital types the days that it watches.",
+  "rules": { "gateDays": 30, "listDays": 30, "weeks": 8, "mostServices": 40, "watchDays": 1500 },
+  "payers": {
+    "self": { "title": "The patient", "note": "With a bill from here", "outside": false },
+    "aid": { "title": "Medical aid", "note": "With a bill from here, and a claim after it", "outside": false },
+    "road": { "title": "Road Accident Fund", "note": "On its own form, outside of the program", "outside": true },
+    "work": { "title": "Injury at work", "note": "On its own form, outside of the program", "outside": true },
+    "employer": { "title": "An employer", "note": "By an agreement, outside of the program", "outside": true }
+  }
+}

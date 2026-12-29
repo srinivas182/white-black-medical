@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Activity\ActivityLog;
+use App\AfterCare\AfterCarePages;
+use App\AfterCare\CareFirst;
 use App\Bills\Bill;
 use App\Bills\BillMaker;
 use App\Bills\BillPost;
@@ -53,11 +55,18 @@ final class BillsController extends CentreController
         ]);
     }
 
-    public function create(Request $request, string $patient, BillReport $report): Response
+    public function create(Request $request, string $patient, BillReport $report): Response|RedirectResponse
     {
         $this->allow($request, Ability::MakeBills);
+        $of = Patient::query()->findOrFail($patient);
 
-        return Inertia::render('centre/NewBill', [...$this->frame($request), ...$report->form(Patient::query()->findOrFail($patient), $this->centre($request), str()->isUuid($request->query('visit')) ? $request->string('visit')->toString() : null)]);
+        if (($why = app(CareFirst::class)->why($of->id)) !== null) {
+            return to_route('centre.patient', $of->id)->with('message', ['kind' => 'stopped', 'title' => 'Not now', 'text' => $why]);
+        }
+
+        $after = $request->query('after');
+
+        return Inertia::render('centre/NewBill', [...$this->frame($request), 'unnamed' => app(CareFirst::class)->on($this->centre($request)) ? app(AfterCarePages::class)->unnamed() : 0, 'after' => is_string($after) && str()->isUuid($after) ? app(AfterCarePages::class)->forBill($after, $of->id) : null, ...$report->form(Patient::query()->findOrFail($patient), $this->centre($request), str()->isUuid($request->query('visit')) ? $request->string('visit')->toString() : null)]);
     }
 
     public function store(BillRequest $request, string $patient, BillMaker $maker): RedirectResponse
@@ -112,7 +121,9 @@ final class BillsController extends CentreController
     public function payLink(Request $request, string $bill, PayLinks $links): RedirectResponse
     {
         $this->allow($request, Ability::MakeBills);
-        $address = $links->make(Bill::query()->findOrFail($bill));
+        $found = Bill::query()->findOrFail($bill);
+        app(CareFirst::class)->stop($found->patient_id);
+        $address = $links->make($found);
 
         return to_route('centre.bill', $bill)->with('payLink', ['address' => $address, 'picture' => 'data:image/svg+xml;base64,'.base64_encode(PayLinks::picture($address))]);
     }

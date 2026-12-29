@@ -78,6 +78,7 @@
   { "key": "fit_paper", "title": "A paper to read", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a paper is ready for you. Read it first, and then decide who may see it: {link}" },
   { "key": "task_given", "title": "A colleague gave you a task", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a colleague asks you to do something until {day}. See what it is: {link}" },
   { "key": "policy_read", "title": "Something to read", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is something that you still have to read and confirm. It takes a few minutes: {link}" },
+  { "key": "after_care_bill", "title": "Bill after an emergency", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your bill is ready, and there is no hurry. Read it here: {link} Is it too much at once? Call us, and we look for a way." },
   { "key": "statement_ready", "title": "Overview of bills", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: an overview of your bills is ready. Look at it here: {link}" },
   { "key": "plan_day", "title": "Next day of a payment plan", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: a friendly reminder of {day}, as we agreed. All about it: {link}" },
   { "key": "plan_missed", "title": "A day of a payment plan was missed", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we missed you on {day}. Is something wrong? Look here, or call us: {link}" },

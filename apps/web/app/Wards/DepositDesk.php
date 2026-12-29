@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Wards;
 
 use App\Access\Ability;
+use App\AfterCare\CareFirst;
 use App\Bills\Bill;
 use App\Bills\CashDesk;
 use App\Bills\Drawers;
@@ -26,12 +27,13 @@ final readonly class DepositDesk
     /** By hand. A medical aid pays no deposit, and the payment service knows only bills. */
     public const array WAYS = [PayWay::Cash, PayWay::Card, PayWay::BankTransfer];
 
-    public function __construct(private AdmissionDesk $desk, private Drawers $drawers, private CashDesk $cash) {}
+    public function __construct(private AdmissionDesk $desk, private Drawers $drawers, private CashDesk $cash, private CareFirst $first) {}
 
     /** The hospital says how much. 0: none any more. */
     public function ask(string $id, int $cents, ?string $words, Country $country, StaffMember $me): void
     {
         $of = Admission::query()->findOrFail($id);
+        $cents > 0 && $this->first->stop($this->desk->patient($of)->id);
         DepositAsk::create(['admission_id' => $of->id, 'cents' => $cents, 'words' => $words, 'made_by' => $me->id]);
         $this->desk->say('admission.asked', $of, $me, ['amount' => Money::text($cents, $country->sign)]);
     }
@@ -46,6 +48,7 @@ final readonly class DepositDesk
                 return;
             }
 
+            $this->first->stop($this->desk->patient($of)->id);
             $this->mayTouch($way, $me);
             $cents > 0 || throw new Refusal('Type an amount.');
             $this->write($of, $way, $cents, null, $this->drawers->forMoney($way, $me), null, $key, $country, $me);

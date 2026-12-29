@@ -24,6 +24,7 @@ final class BillRequest extends FormRequest
             'lines.*.service' => ['required', 'uuid', 'distinct'],
             'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
             'visit' => ['nullable', 'uuid'],
+            'after' => ['nullable', 'uuid'],
             'discount' => ['nullable', 'string', 'max:20'],
             'reason' => ['nullable', 'string', 'max:200'],
             'bill_to' => ['nullable', 'string', 'max:300'],
@@ -62,6 +63,7 @@ final class BillRequest extends FormRequest
             expected: $this->integer('expected'),
             key: $this->string('key')->toString(),
             visit: $this->filled('visit') ? $this->string('visit')->toString() : null,
+            after: $this->filled('after') ? $this->string('after')->toString() : null,
         );
     }
 }

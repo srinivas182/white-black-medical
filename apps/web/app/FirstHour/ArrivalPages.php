@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\FirstHour;
 
 use App\Access\Ability;
+use App\AfterCare\AfterCarePages;
+use App\AfterCare\CareFirst;
 use App\Ambulances\AmbulanceAsk;
 use App\Care\StoryLines;
 use App\Centres\Centre;
@@ -64,6 +66,8 @@ final readonly class ArrivalPages
             'at' => $this->time(now(), $country), 'forms' => $this->mayForms($me), 'sets' => HourForm::query()->where('kind', 'set')->whereNotNull('signed_at')->whereNull('off_at')->count(), 'handover' => $this->forms->handover() !== null,
             // Something late first, then a handover that waits, then who is here longest. This is no order of how ill somebody is.
             'open' => array_values($rows->sortBy(fn (array $r): string => ($r['tasks']['late'] > 0 ? '0' : ($r['hand'] !== null || $r['crew'] ? '1' : '2')).$r['came'])->all()),
+            // Null: not here. Else how many wait for the words of the care team about what was done.
+            'after' => app(CareFirst::class)->on($centre) ? app(AfterCarePages::class)->team() : null,
             'coming' => $this->coming($country),
             'old' => array_values($month->take(40)->map(fn (Arrival $a): array => $this->row($a, $names, $country))->all()),
             'parts' => $this->parts($month->where('ended_why', '<>', 'wrong')),
@@ -105,6 +109,7 @@ final readonly class ArrivalPages
             'sets' => ! $on ? [] : array_values(HourForm::query()->where('kind', 'set')->whereNotNull('signed_at')->whereNull('off_at')->get()->toBase()->sortBy(fn (HourForm $f): string => mb_strtolower($f->name))->map(fn (HourForm $f): array => ['id' => $f->id, 'name' => $f->name, 'many' => count($f->lines), 'open' => $used->has($f->id), 'signed' => (string) $names->get($f->signed_by)])->all()),
             'form' => $form === null ? null : ['id' => $form->id, 'fields' => array_map(fn (array $l): array => ['key' => $l['key'], 'title' => $l['words'], 'help' => $l['help'], 'must' => $l['must']], $form->lines), 'signed' => (string) $names->get($form->signed_by)],
             'hands' => array_values($hands->map(fn (ArrivalHandover $h): array => ['id' => $h->id, 'body' => $h->body, 'goes' => $h->goes, 'by' => (string) $names->get($h->made_by), 'mine' => $h->made_by === $me->id, 'at' => $this->time($h->created_at, $country), 'taken' => $h->taken_at === null ? null : ['by' => (string) $names->get($h->taken_by), 'at' => $this->time($h->taken_at, $country)]])->all()),
+            'after' => ! $on && $a->ended_why !== 'wrong' && app(CareFirst::class)->on($centre),
             'lines' => array_values($lines->map(fn (ArrivalLine $l): array => ['id' => $l->id, 'kind' => $l->kind, 'body' => (object) $l->body, 'by' => (string) $names->get($l->made_by), 'at' => $this->time($l->created_at, $country), 'after' => (int) $a->came_at->diffInMinutes($l->created_at)])->all()),
             'trips' => $on && $trip === null ? array_values(array_filter($this->coming($country), fn (array $c): bool => $c['kind'] === 'trip')) : [],
         ];

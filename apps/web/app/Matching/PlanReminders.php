@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Matching;
 
+use App\AfterCare\CareFirst;
 use App\Centres\Centre;
 use App\Country\Country;
 use App\Look\Looks;
@@ -15,7 +16,7 @@ use Illuminate\Support\Carbon;
 /** One friendly message before a day of a plan, and one after a missed day. No amount, and no word about a debt. Then a person calls. */
 final readonly class PlanReminders
 {
-    public function __construct(private RemitDesk $desk, private PlanDesk $plans, private MatchRules $rules, private Messenger $messenger, private Looks $looks) {}
+    public function __construct(private RemitDesk $desk, private PlanDesk $plans, private MatchRules $rules, private Messenger $messenger, private Looks $looks, private CareFirst $first) {}
 
     public function centre(Centre $centre): int
     {
@@ -40,6 +41,11 @@ final readonly class PlanReminders
 
                 if ($column === null) {
                     continue;
+                }
+
+                // Somebody in an emergency hears nothing about money. The next morning looks again.
+                if ($this->first->waits($p->patient_id)) {
+                    break;
                 }
 
                 // Written down first: better one message too few than the same one each morning.
