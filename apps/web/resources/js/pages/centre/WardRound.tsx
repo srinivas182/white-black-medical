@@ -44,7 +44,7 @@ export default function WardRound({ round: b, ...frame }: CentreFrame & { round:
     const series = [{ name: 'On the wards', values: b.chart.there }, { name: 'Seen by a doctor', values: b.chart.seen }];
     return (
         <CentreShell at="beds" title="Round and calls" frame={frame}>
-            <BedTabs at="round" can={{ ask: false, setup: b.can.setup }} day={!!frame.can.patientDay && frame.new.includes('hospital-day')} shift={!!frame.can.wardShift && frame.new.includes('ward-nurse')} />
+            <BedTabs at="round" medicines={!!frame.can.stayMedicines && frame.new.includes('stay-medicines')} can={{ ask: false, setup: b.can.setup }} day={!!frame.can.patientDay && frame.new.includes('hospital-day')} shift={!!frame.can.wardShift && frame.new.includes('ward-nurse')} />
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p><FreshLine at={b.at} stale={stale} /></div>
                 {b.can.round && first && <Button icon={Stethoscope} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${first.id}/round`)}>{b.rows.length === b.rows.filter((r) => r.seen === null).length ? 'Begin the round' : 'Go on with the round'}</Button>}

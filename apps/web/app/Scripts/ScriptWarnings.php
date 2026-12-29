@@ -30,10 +30,10 @@ final readonly class ScriptWarnings
     public function look(array $items, string $allergies, string $takes): array
     {
         $found = [];
-        [$allergic, $taking] = [$this->words($allergies), $this->words($takes)];
+        [$allergic, $taking] = [self::words($allergies), self::words($takes)];
 
         foreach ($items as $i => $item) {
-            $mine = $this->words($item['name']);
+            $mine = self::words($item['name']);
 
             foreach (array_intersect($mine, $allergic) as $word) {
                 $found[] = $this->warning('allergy', true, "Allergy: “{$word}” stands in the allergies too", null, self::OURS);
@@ -44,7 +44,7 @@ final readonly class ScriptWarnings
             }
 
             foreach (array_slice($items, 0, $i) as $other) {
-                array_intersect($mine, $this->words($other['name'])) !== [] && $found[] = $this->warning('double', true, "{$item['name']} stands here twice", null, self::OURS);
+                array_intersect($mine, self::words($other['name'])) !== [] && $found[] = $this->warning('double', true, "{$item['name']} stands here twice", null, self::OURS);
             }
         }
 
@@ -87,8 +87,8 @@ final readonly class ScriptWarnings
         return ['id' => substr(hash('sha256', "{$kind}|{$words}"), 0, 16), 'kind' => $kind, 'stops' => $stops, 'words' => $words, 'more' => $more, 'from' => $from];
     }
 
-    /** @return list<string> */
-    private function words(string $text): array
+    /** @return list<string> Words that can mean a medicine */
+    public static function words(string $text): array
     {
         $words = preg_split('/[^\p{L}]+/u', mb_strtolower($text), flags: PREG_SPLIT_NO_EMPTY) ?: [];
 

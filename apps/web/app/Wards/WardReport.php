@@ -12,18 +12,19 @@ use App\Diary\DaysAway;
 use App\Diary\Visit;
 use App\HospitalDay\DayPages;
 use App\Specialists\SpecialistBook;
+use App\StayMedicines\MedicinePages;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /** The pages of the beds. Names come only when somebody asks for them. */
 final readonly class WardReport
 {
-    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds, private CaseReport $cases, private PaperPages $papers, private ShiftPages $shift, private DayPages $day) {}
+    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds, private CaseReport $cases, private PaperPages $papers, private ShiftPages $shift, private DayPages $day, private MedicinePages $medicines) {}
 
     /** For the menu: who waits for a bed, or which bed waits for a cleaner. */
     public function waiting(StaffMember $me, Centre $centre): int
     {
-        return $this->shift->waiting($centre, $me) + $this->day->waiting($centre, $me) + $this->papers->waiting($centre, $me) + $this->cases->waiting($centre, $me) + $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
+        return $this->shift->waiting($centre, $me) + $this->day->waiting($centre, $me) + $this->medicines->waiting($centre, $me) + $this->papers->waiting($centre, $me) + $this->cases->waiting($centre, $me) + $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
     }
 
     /** @return array<string, mixed> */

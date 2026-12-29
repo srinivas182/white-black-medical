@@ -76,7 +76,8 @@ final class ScriptsController extends CentreController
 
     public function register(Request $request, ScriptDesk $desk): JsonResponse
     {
-        $this->allow($request, Ability::Prescribe);
+        // Whoever signs medicines on a ward needs the same numbers.
+        $this->allow($request, $this->me($request)->may(Ability::OrderStayMedicines) ? Ability::OrderStayMedicines : Ability::Prescribe);
         $data = $request->validate(['qualification' => ['required', 'string', 'min:2', 'max:80'], 'registration' => ['required', 'string', 'regex:/'.Country::here()->offices['council']['pattern'].'/'], 'practice' => ['nullable', 'string', 'regex:/^[0-9]{5,9}$/'], 'credential' => ['nullable', 'string', 'max:200']],
             ['qualification.*' => 'Type your qualification, for example MBChB.', 'registration.*' => 'Type your number at the '.Country::here()->offices['council']['name'].', for example '.Country::here()->offices['council']['example'].'.', 'practice.*' => 'A practice number has only figures. You can leave it empty.', 'credential.*' => 'This is too long.']);
         $desk->register(['qualification' => trim($data['qualification']), 'registration' => strtoupper(trim($data['registration'])), 'practice' => $data['practice'] ?? '', 'credential' => trim($data['credential'] ?? '')], $this->me($request));

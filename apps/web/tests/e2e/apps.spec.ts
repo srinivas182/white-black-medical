@@ -2106,6 +2106,41 @@ test('patient and care app: a wish goes to the ward, and a question to the round
     await expect(page.getByText('The patient knows that you come')).toBeVisible();
 });
 
+test('medicines of a stay: the pharmacist asks in the care app, the patient reads the list', async ({ page }) => {
+    const [owner, patient, pharmacist] = [number(), number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--beds=', '--round=', '--nurse=', `--day=${patient}`, `--medicines=${pharmacist}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, pharmacist);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Medicines of the wards, 5 for you');
+    await expect(page.getByText('One patient: the same word in medicine and allergy')).toBeVisible();
+    await shot(page, 'care-medicines');
+    await page.getByRole('button', { name: /^Open: / }).first().click();
+    await expect(page.getByText('This word stands in the allergies too: samplofen')).toBeVisible();
+    await page.getByRole('button', { name: 'Ask or propose: Samplofen' }).click();
+    await press(page, 'Send: Samplofen');
+    await expect(page.getByText('Write it for the doctor, 3 to 400 letters.').last()).toBeVisible();
+    await page.getByLabel('For the doctor').fill('Is there another one for pain?');
+    await press(page, 'Send: Samplofen');
+    await expect(page.getByText('The doctor sees it')).toBeVisible();
+    await expect(page.getByText('Question to the doctor')).toBeVisible();
+    await shot(page, 'care-medicine');
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    const [y, m, d] = execFileSync('php', ['artisan', 'tinker', '--execute', `echo App\\Identity\\Account::forPhone(App\\Identity\\Phone::from('${patient}'))->people()->sole()->birth_date;`]).toString().trim().slice(0, 10).split('-');
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill(String(Number(d)));
+    await page.getByLabel('Month').fill(String(Number(m)));
+    await page.getByLabel('Year').fill(y!);
+    await press(page, 'Open');
+    await press(page, 'My medicines from the hospital');
+    await expect(page.getByText('You get 3 medicines in hospital')).toBeVisible();
+    await shot(page, 'patient-medicines');
+});
+
 test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
     const [owner, doctor] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

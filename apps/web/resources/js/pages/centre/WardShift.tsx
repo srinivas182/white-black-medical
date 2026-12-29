@@ -33,7 +33,7 @@ export default function WardShift({ shift: b, ...frame }: CentreFrame & { shift:
     const rows = shiftOrder(people, b.me);
     return (
         <CentreShell at="beds" title="Tasks by the hour" frame={frame}>
-            <BedTabs at="shift" can={{ ask: false, setup: false }} shift day={!!frame.can.patientDay && frame.new.includes('hospital-day')} round={!!frame.can.round && frame.new.includes('ward-round')} paper={!!frame.can.wardPaper && frame.new.includes('ward-paper')} />
+            <BedTabs at="shift" medicines={!!frame.can.stayMedicines && frame.new.includes('stay-medicines')} can={{ ask: false, setup: false }} shift day={!!frame.can.patientDay && frame.new.includes('hospital-day')} round={!!frame.can.round && frame.new.includes('ward-round')} paper={!!frame.can.wardPaper && frame.new.includes('ward-paper')} />
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p><FreshLine at={b.at} stale={stale} /></div>
                 {call && <Button icon={PhoneCall} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${call.id}/chart?call=1`)}>Call a doctor</Button>}

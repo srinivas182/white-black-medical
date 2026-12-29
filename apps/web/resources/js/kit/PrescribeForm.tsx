@@ -9,7 +9,7 @@ import { day } from './money';
 import { Button, Card, Choice, Field, Notice, Pill, type Message } from './ui';
 
 /** What the law wants to read about the doctor. Asked once. */
-function Registration({ old, onDone, onBack }: { old: Prescriber | null; onDone: (p: Omit<Prescriber, 'name'>, said: Message) => void; onBack?: () => void }) {
+export function Registration({ old, onDone, onBack }: { old: Prescriber | null; onDone: (p: Omit<Prescriber, 'name'>, said: Message) => void; onBack?: () => void }) {
     const [f, setF] = useState({ qualification: old?.qualification ?? '', registration: old?.registration ?? '', practice: old?.practice ?? '', credential: old?.credential ?? '' });
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [message, setMessage] = useState<Message | null>(null);

@@ -5,8 +5,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: the wrong
 | Part | What | State |
 |---|---|---|
 | 1 | My hospital day: what happens next, meals and needs, questions for the round (role 51) | **Done on our side. No patient, ward or kitchen has used it, and nobody who knows food and allergies has checked the list of the kitchen** |
-| 2 | Hospital pharmacist: check by risk, suggest a dose, compare lists (role 47) | Next |
-| 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | |
+| 2 | Hospital pharmacist: check by risk, suggest a dose, compare lists (role 47) | **Done on our side. No doctor, pharmacist or ward has used it, no licensed medicine data and no accredited signature service is connected** |
+| 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | Next |
 | 4 | Scanners and bands: band and medicine scan, label printers, test devices | |
 | 5 | Medicine round: two scans, refused or missed, second person (role 39) | |
 
@@ -75,3 +75,73 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | [Netcare app](https://www.netcare.co.za/Netcare-Apps) | Papers before the stay, a guide, and a summary afterwards | We found nothing about the day itself on that page |
 
 **Better in our design:** the day, wishes, food and questions stand on one page of the own phone; no line without a person; "nothing by mouth" stops phone and kitchen at once; every wish gets an answer with a name. **Not better:** no real use, no medicines, no results, no link to a kitchen program.
+
+---
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where does the pharmacist get something to check? | **First a doctor of the ward can write and sign medicines for a stay.** Until now only a doctor of a practice could, for a pharmacy outside | Only check a photo of the paper: nobody could count or compare |
+| How is it signed? | As for prescriptions: with an accredited signature service, or on paper by hand. **To sign in with the phone is not called a signature** | Count the login as a signature: the law asks for more for a prescription. A lawyer has to say if that is so for a stay too |
+| Names, doses, limits | Typed by the doctor. **None from us, and nothing is proposed** | A list of medicines: needs a licence |
+| Change a medicine | A new line that is signed. The old one stops and stays readable | Change the text: then nobody knows what counted yesterday |
+| Before signing | Name, birth date, file and bed beside the button, a sentence that reads the line aloud, and a tick. Each change takes the tick away | Only a button. A study found new mistakes just there: a wrong line in a list, a wrong rhythm |
+| Who is looked at first? | **Points that the hospital writes, with the source, signed by a second person.** Eight kinds of lines, for example "at least so many medicines" or "one of these words" | Points from a study: they fit the hospital where they were made |
+| The same word in medicine and allergy | Always first, also without points | Wait for points |
+| May the pharmacist change a dose? | **No. A proposal with a source; the doctor writes and signs it, or says no with a reason** | Pharmacist writes, doctor nods: other countries do it. Here a lawyer has to say who may |
+| Does the program count a dose? | Never. Also no "usual dose" | A licensed service, later, under Settings |
+| When are the lists compared? | At coming in, after a change of ward, before going home. The program notices when it is time | Only at coming in: mistakes happen at each door |
+| Who decides about a line? | A doctor. The pharmacist can write it down, with the name of the doctor | The program: the same word is not the same medicine |
+| "Takes nothing at home" | A tick, with whom somebody asked | An empty list: could mean that nobody asked |
+| What does the patient read? | Only a list that a person released, each line with "how" and "what for", in simple words. What to stop stands in red | The text of the doctor: "1 tab 8-hourly prn" |
+| The ward changes something later | The phone says that the list is old | Change the list by itself: nobody has explained the new line |
+| Medicines from the health passport | Not taken by us. The patient puts them into the form before the stay | Read the passport: only with a yes of the patient, on its own page |
+| Switch | `stay-medicines`, for hospitals. Needs `ward-round` | |
+
+## Part 2 in short
+**Doctor, website:** "New medicine" on the page of a patient: up to 8 lines with one signature; each day at times, once, or only when needed with a reason and the most in 24 hours. Change, stop, answer the pharmacist.
+**Hospital pharmacist, website and care app:** all patients in the order of the points, with the reasons; "Looked at, fine", ask, propose another dose, ask to stop. Four numbers, a chart of 14 days with a table.
+**Both lists:** home on the left, hospital on the right, lines without an answer on top.
+**Patient, website and app:** "My medicines from the hospital", also after going home. **Print:** the medicine list with a line for the pen.
+**Care app of a doctor:** reads and answers. Writing and signing is on the website only.
+
+**Database, only added:** `medicine_orders`, `stay_medicines`, `medicine_talks`, `home_medicines`, `medicine_compares`, `medicine_answers`, `medicine_lists`, `medicine_risk_rules`. Nothing in them can be deleted. **API v1, added:** `/ward-medicines`, `/stays/{stay}/medicines`, `/me/stay/medicines`. Released lists stand in "my data".
+
+**Found while testing:** after stopping one medicine and signing another one, two messages stood on the page, and the old one came first. Repaired.
+
+**Limits:**
+- **Words are compared, not medicines.** The brand name and the name of the substance are two words for us, and a medicine of the same family is not found. Only a licensed service can do that.
+- Giving a medicine is not written here. That is part 5. Until then each hospital needs its own paper for giving.
+- Schedule 5 and 6: no register of the ward. The amount in words is asked for Schedule 6.
+- No message to the phone of a doctor when the pharmacist asks. The number stands in the menu, and the page says: if it is urgent, call.
+- The care app only looks and answers.
+- A list for home is not a prescription. The doctor still writes one, on the page of prescriptions.
+- The whole list "now" is not shown to the patient by itself; somebody has to release it.
+- New words for patients are English until native speakers have checked them.
+
+**Not proven:** no doctor, pharmacist, ward or patient has used it. All medicines, doses, points and reasons in the pictures are invented.
+
+## The law and the rules, for part 2
+Read on 29 December 2026, public pages only. **A health lawyer and a pharmacist have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [Regulation 33](https://www.acts.co.za/medicines-/n859_33__particulars_which_mus) on prescriptions: signed by hand, or with an advanced electronic signature. It names what has to stand on it; for Schedule 6 the amount in figures and in words | Prescriber with number and address, patient, day, name, form, strength, how, age and sex stand in the signed text. **Not in it: the quantity to supply, because a ward gives from its stock.** To ask: does this regulation count for a list inside a hospital, and what about regulation 38, which we have not read? |
+| The same page: what somebody orders by phone has to be signed within seven working days | Orders by phone are not built. **To ask, before part 5** |
+| [Pages on advanced electronic signatures](https://ojs.sabinet.co.za/index.php/sapj/article/download/321/167/1974): only through an accredited service | The login of the program does not count. We say so on the page |
+| [Good pharmacy practice, ward pharmacy](https://www.acts.co.za/pharmacy/bn129_2_11_minimum_standard): the pharmacist is a part of the team on the ward, and looking at prescriptions does not replace looking at the patient | Points and lists only help with the order. **To ask a pharmacist: what does the rest of the rule want to see written down?** We have read a part of the page |
+
+## What studies say, for part 2
+- [A hospital in South Africa, 2026](https://www.scielo.org.za/j/hsa/a/GZV9jwZRTZh3DNBxyMyT5Gk/?lang=en): 137 of 181 patients had a problem with medicines. Most often a dose was not given. **Doctors took only 22.7% of what the pharmacist proposed.** So a proposal here waits visibly for an answer with a name, and "no" needs a reason. If that helps, only a real hospital can show.
+- [Writing on a computer](https://pmc.ncbi.nlm.nih.gov/articles/PMC2253693): mistakes fell from 3.8% to 2.0% of the lines in one hospital in England, **and new kinds of mistakes came**: the wrong line of a menu, a wrong rhythm. So we have no menu of medicines, and read each line aloud in a sentence.
+- [Comparing lists, a review of 25 studies](https://www.cochrane.org/evidence/CD010791_what-interventions-improve-accuracy-and-continuity-medication-lists-patients-move-between-healthcare): it is **not sure** that it helps patients; the studies were weak. We do it because it is asked for everywhere, and promise nothing.
+- [Points for who is seen first, a survey in the UK](https://pmc.ncbi.nlm.nih.gov/articles/PMC8640403): most hospitals made their own, and few have tested them. [In Dublin](https://pmc.ncbi.nlm.nih.gov/articles/PMC10542416) more difficult patients were seen after such points came. So the hospital writes them, and can see the reasons.
+
+## Leaders, part 2
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Epic, [Willow](https://epicsupport.sites.uiowa.edu/node/631) | Order, check, prepare, give and watch, all in one program | **Far ahead: real medicine data, years of use.** Points for the order exist too; [hospitals build them there themselves](https://scholarlycommons.henryford.com/pharmacy_articles/190) |
+| South Africa: Netcare, [CareOn](https://www.medicalbrief.co.za/?p=162507) | Electronic prescriptions with an advanced signature, more than a million, in 26 hospitals at that time; [a licensed medicine database is a partner](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital) | **Far ahead: real patients, real signatures.** It was built for the own group. We found nothing on these pages about a list that the patient reads |
+| Mayo Clinic, [its own list](https://www.thieme-connect.com/products/ejournals/html/10.1055/s-0041-1731341) | Points in real time for pharmacists | Needs people who build and look after the rules |
+
+**Better in our design:** the hospital writes its own points without a programmer, and each number shows its reasons; a proposal always gets an answer; one page for home and hospital with a doctor's name on every line; a list for the patient that says "what for" and "do not take it any more". **Not better:** no medicine data, no giving, no real use.
