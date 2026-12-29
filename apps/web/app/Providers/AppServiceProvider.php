@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Access\RoleBook;
 use App\Activity\ActivityLog;
+use App\Ambulances\AmbulanceRules;
 use App\Backup\Postgres;
 use App\Buying\OrderRules;
 use App\Calls\RoomRules;
@@ -173,6 +174,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(InboxRules::class, fn (): InboxRules => new InboxRules(base_path('../../packages/domain/inbox.json')));
         $this->app->singleton(FollowRules::class, fn (): FollowRules => new FollowRules(base_path('../../packages/domain/follow.json')));
         $this->app->singleton(PlainRules::class, fn (): PlainRules => new PlainRules(base_path('../../packages/domain/plain.json')));
+        $this->app->singleton(AmbulanceRules::class, fn (): AmbulanceRules => new AmbulanceRules(base_path('../../packages/domain/ambulances.json')));
         $this->app->singleton(TripRules::class, fn (): TripRules => new TripRules(base_path('../../packages/domain/trips.json')));
         $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));

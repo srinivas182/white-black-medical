@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Privacy;
 
+use App\Ambulances\AmbulancePerson;
 use App\Centres\StaffMember;
 use App\Centres\Team;
 use App\Country\Country;
@@ -84,6 +85,7 @@ final readonly class Leaving
                 $this->context->run($door->for_centre_id, fn () => EmployerPerson::query()->where('account_id', $now->id)->get()->each(app(EmployerDesk::class)->end(...)));
             }
 
+            AmbulancePerson::query()->where('account_id', $now->id)->get()->each(fn (AmbulancePerson $p) => $p->update(['state' => 'stopped', 'team_id' => null, 'name' => 'Somebody who has left', 'phone' => '']));
             $this->sharing->stopAll($now);
             app(HomeCare::class)->stopAll($now);
             $on = now()->addDays(self::DAYS);

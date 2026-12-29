@@ -1,0 +1,13 @@
+{
+  "about": "Asking an ambulance service for a trip. The levels follow the words of the South African rules of 2017. No minutes, no zones and no prices stand here.",
+  "rules": { "invitationDays": 7, "mostTeams": 60, "mostPeople": 100, "mostOpen": 50, "mostPlaces": 30, "mostServices": 20, "aheadDays": 60, "listDays": 30, "weeks": 8, "mostMinutes": 1440 },
+  "levels": [
+    { "key": "planned", "title": "Planned transport", "note": "Nobody has to be cared for on the way" },
+    { "key": "intermediate", "title": "Intermediate life support", "note": "A crew that is registered for it" },
+    { "key": "advanced", "title": "Advanced life support", "note": "A crew that is registered for it" }
+  ],
+  "can": { "stretcher": "Lies on a stretcher", "wheelchair": "Wheelchair", "oxygen": "Oxygen", "breathing": "Breathing machine", "incubator": "Incubator for a baby", "strong": "Extra strong stretcher", "apart": "Has to be alone, infection" },
+  "no": { "busy": "All teams are busy", "able": "No team can do this", "far": "Too far away", "other": "Something else" },
+  "back": { "car": "The car cannot go on", "crew": "The crew is needed for an emergency", "late": "We would be too late", "other": "Something else" },
+  "off": { "better": "It is not needed any more", "other": "Somebody else takes the patient", "phoned": "It got worse, we called the emergency number", "wrong": "Written by mistake" }
+}
