@@ -48,6 +48,7 @@
     "./plain": "./src/plain.ts",
     "./test-words": "./src/test-words.ts",
     "./admissions": "./src/admissions.ts",
+    "./bed-board": "./src/bed-board.ts",
     "./ward-access": "./src/ward-access.ts",
     "./stay-prices": "./src/stay-prices.ts",
     "./stay-ahead": "./src/stay-ahead.ts",

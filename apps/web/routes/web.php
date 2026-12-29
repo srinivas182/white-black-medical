@@ -9,6 +9,7 @@ use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\AdmissionController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
+use App\Http\Controllers\Centre\BedBoardController;
 use App\Http\Controllers\Centre\BenchController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
@@ -1029,6 +1030,13 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/clean', [BedBoardController::class, 'cleaning'])->name('bedclean');
+                Route::post('/aim', [BedBoardController::class, 'aim']);
+                Route::post('/marks', [BedBoardController::class, 'addMark']);
+                Route::post('/marks/{mark}/off', [BedBoardController::class, 'markOff'])->whereUuid('mark');
+                Route::post('/marks/{mark}', [BedBoardController::class, 'marked'])->whereUuid('mark');
+                Route::post('/{bed}/begin', [BedBoardController::class, 'begin']);
+                Route::post('/{bed}/first', [BedBoardController::class, 'first']);
                 Route::get('/access', [WardAccessController::class, 'index'])->name('wardaccess');
                 Route::post('/access', [WardAccessController::class, 'rule']);
                 Route::post('/openings', [WardAccessController::class, 'open'])->middleware('throttle:60,1');
@@ -1070,6 +1078,9 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/', [ComingController::class, 'show'])->name('coming');
                 Route::post('/day', [ComingController::class, 'move']);
                 Route::post('/off', [ComingController::class, 'off']);
+                Route::post('/wishes', [BedBoardController::class, 'wishPlan']);
+                Route::post('/hold', [BedBoardController::class, 'hold']);
+                Route::post('/hold/off', [BedBoardController::class, 'letGo']);
                 Route::post('/here', [ComingController::class, 'here']);
                 Route::post('/cost', [ComingController::class, 'cost']);
                 Route::get('/estimate', [StayPricesController::class, 'estimate'])->name('estimate');
@@ -1103,6 +1114,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/withdraw', [WardsController::class, 'withdraw']);
                 Route::post('/bed', [WardsController::class, 'give']);
                 Route::post('/ready', [WardsController::class, 'ready']);
+                Route::post('/likely', [BedBoardController::class, 'likely']);
+                Route::post('/wishes', [BedBoardController::class, 'wishStay']);
                 Route::post('/end', [WardsController::class, 'end']);
             });
             Route::whereUuid('trip')->prefix('/trips')->group(function (): void {

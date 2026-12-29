@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class StayDesk
 {
-    public function __construct(private WardRules $rules, private WardBook $book, private Diary $diary, private ActivityLog $log) {}
+    public function __construct(private WardRules $rules, private WardBook $book, private Diary $diary, private ActivityLog $log, private BedDesk $holds) {}
 
     /** @return list<Visit> People who are here now, or were here since yesterday, and have no stay yet */
     public function here(): array
@@ -66,11 +66,12 @@ final readonly class StayDesk
     /**
      * The first bed, or another one.
      *
+     * @param  string  $over  Why it goes to this person although it is held for another one
      * @return array{first: bool, bed: string, visitOpen: bool}
      */
-    public function give(string $id, string $bed, string $why, Centre $centre, StaffMember $me): array
+    public function give(string $id, string $bed, string $why, Centre $centre, StaffMember $me, string $over = ''): array
     {
-        return $this->book->alone(function () use ($id, $bed, $why, $centre, $me): array {
+        return $this->book->alone(function () use ($id, $bed, $why, $centre, $me, $over): array {
             $stay = Stay::query()->findOrFail($id);
             in_array($stay->state, ['asked', 'in'], true) || throw new Refusal('This stay is over.');
             $to = Bed::query()->where('active', true)->findOrFail($bed);
@@ -80,6 +81,7 @@ final readonly class StayDesk
             $to->state === 'open' || throw new Refusal("Bed {$to->name} cannot be used: ".mb_strtolower($this->rules->states[$to->state]['title']).'.');
             Ward::query()->findOrFail($to->ward_id)->active || throw new Refusal('This ward is closed.');
             $first = $stay->state === 'asked';
+            $this->holds->given($to, $stay, $over, $centre, $me);
             $first || $why !== '' || throw new Refusal('Say why this person moves.');
             $at = now();
 

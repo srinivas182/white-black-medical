@@ -8,9 +8,9 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a person 
 | 2 | Admissions: authorisation and deposit, identity band, valuables (role 37) | **Done on our side. No hospital has used it, and no nursing lead has read how the band looks** |
 | 3 | Hospital prices: price lists per scheme, deposits, estimate (role 48) | **Done on our side. No hospital has written its prices, and no contract of a medical aid was compared** |
 | 4 | Hospital access: by ward and shift, own cell for hospital groups, printers for bands (role 1) | **Done on our side. No hospital has written a rule, no lawyer has read it, and no band printer was used** |
-| 5 | Bed board: live beds, find a bed, cleaning status (role 38) | Next |
+| 5 | Bed board: live beds, find a bed, cleaning status (role 38) | **Done on our side. No hospital has given a bed with it, and nobody who cleans has used the page** |
 
-**Finished when** there is no band without an identity check.
+**Finished when** there is no band without an identity check. **Met in the program:** the database refuses it, and tests show it (part 2). Not yet seen in a hospital.
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -233,3 +233,58 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | [Zebra](https://www.zebra.com/gb/en/products/spec-sheets/printers/desktop/zd510-hc.html) | Printers and bands made for hospitals. [Adult bands of 25 by 279 millimetres](https://prod-www.zebra.com/content/dam/zebra_dam/en/guide/portfolio/healthcare-guide-solution-wristband-en-us.pdf) | **Ahead: tested material.** We print on them, we do not replace them |
 
 **What we have that we did not find on their public pages:** the page names who would be locked out before the rule counts, the ward follows the plan of the shifts, and a size of band counts as ready only after a scan. We read public pages, not their programs.
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| How does the board stay fresh? | It asks for news every 15 seconds, only while somebody looks, and says when it was last fresh. **Without internet it says so in red** | A line that stays open: more to run and to repair |
+| Somebody is typing | What is typed stays | Load the page again |
+| What does a bed have? | **Words of the hospital, no list from us** | A list from us: each hospital has other beds |
+| Who may lie where? | **No rule.** The program sorts the beds and says what stands against each one. Every free bed can be given | A program that chooses: it does not know the person |
+| Free soon | "May go", as before, and new: a likely day. Written as a guess, without a name | Only what is free now |
+| A bed for somebody who comes | It is held from the day on, or from now on. **To give it to somebody else needs a reason. It is never locked** | A lock: then an emergency waits before an empty bed |
+| How many hold one bed? | One. The database says so too | A calendar for each bed: too much for the first step |
+| Who sees the page for cleaning? | Whoever cleans, and whoever gives beds. **No name of a patient, and not why a bed is empty** | The whole board |
+| In which order? | What somebody put first, then beds that are needed today, then who waits longest | By ward |
+| When is a bed late? | By the number of the hospital. No number: no bed is late | A number from us |
+| How is it cleaned? | The page does not say it. The hospital has its own rules | Our list of steps: we are no experts for infections |
+| Which number in the chart? | The one in the middle of a day | The average: one bed that stood empty all night spoils it |
+| Swap two people | Not here. Move one, clean, then move the other | In one step |
+| Switch | `bed-board`, for hospitals. Needs `wards`. Holding a bed needs `stay-ahead` too | |
+
+## Part 5 in short
+**"Beds":** live, what each bed has, what is held, what may be free today. New charts: from empty to clean, and waiting for a bed.
+**The stay:** what the bed should have, then the beds in three groups: fits, free but look first, free soon. A likely day to go.
+**A planned stay:** what the bed should have, and a bed that is held. The wishes go with the person.
+**"Cleaning":** one card for each bed, one large button: "I clean it now", then "It is clean". Take over, something is broken, this one first with words for the cleaner.
+**"Wards and shifts":** words for what beds have, and the own aim in minutes.
+
+**Database, only added:** `bed_marks`, `bed_holds`, `bed_cleanings`, `cleaning_aims`, and new columns in `beds`, `stays`, `stay_plans`. **API v1:** nothing new.
+
+**Limits:**
+- Nobody gets a message that a bed has to be cleaned. The page and the number in the menu show it.
+- The care app has no page for it. The website works on a phone.
+- A bed can be held for one planned person at a time.
+- Beds of several hospitals do not stand on one board.
+- How long a cleaning takes is counted also when the function is off, so the chart does not begin empty.
+- The time for a bed begins with the question for it, not with the arrival in the emergency room.
+
+**Not proven:** no hospital has used it. All beds, words and minutes in the pictures are invented.
+
+## The law and the rules, for part 5
+Read on 29 December 2026, public pages only. **The person for infection control of a hospital has to check it.**
+
+| What we read | What it means for us |
+|---|---|
+| [Practical manual of the health department](https://knowledgehub.health.gov.za/system/files/elibdownloads/2023-04/National%2520Infection%2520Prevention%2520and%2520Control%2520Practical%2520Manual%2520%2528Web%2520version%2529.pdf) about infection control. We found it, and did not read all of it | **To ask: does somebody have to look at a bed after it was cleaned, before it can be used?** Today whoever cleans says it |
+| [CDC and the African network for infection control](https://www.cdc.gov/healthcare-associated-infections/hcp/cleaning-global/procedures.html): how to clean where money is short | We name no steps and no product |
+
+## Leaders, part 5
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| [Epic](https://epic.com/epic/post/mobile-teamwork-faster-bed-turnaround), USA | Cleaners take jobs on a phone. One group of hospitals names 7 minutes less for each bed | **Far ahead: used in large hospitals, joined with transport** |
+| [Oracle Health](https://www.oracle.com/ua/customers/silver-cross-hospital/), USA | Names 30 percent less time for cleaning in one hospital | **Ahead: measured in real use** |
+| [Kontakt.io](https://kontakt.io/?p=13884) | Small senders notice that somebody has left, and tell the cleaners | **Ahead: by itself.** Needs devices in the whole house |
+| [Bed system of Gauteng](https://www.southafrica.info/about/health/electronic-bed-management-210416), South Africa, 2016 | Beds of several hospitals on one page. The department named at least two hours less waiting in some of them | **Ahead: real use, several hospitals.** We found nothing about how it goes today |
+
+**What we have that we did not find on their public pages:** the reasons against each bed in plain words, a held bed that is never locked, and a cleaning page that says that it carries no name of a patient. We read public pages, not their programs.

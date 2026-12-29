@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 /** The pages of the beds. Names come only when somebody asks for them. */
 final readonly class WardReport
 {
-    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate) {}
+    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds) {}
 
     /** For the menu: who waits for a bed, or which bed waits for a cleaner. */
     public function waiting(StaffMember $me, Centre $centre): int
@@ -61,7 +61,7 @@ final readonly class WardReport
         return [
             'wards' => $rows, 'names' => $names, 'counts' => ['all' => count($all), 'free' => $count('open'), 'taken' => $count('taken'), 'cleaning' => $count('cleaning'), 'shut' => $count('repair') + $count('closed')],
             'asked' => $sees ? array_values($stays->where('state', 'asked')->map(fn (Stay $s): array => ['id' => $s->id, 'number' => $s->number, 'minutes' => (int) $s->asked_at->diffInMinutes(now()), 'ward' => $wards->firstWhere('id', $s->ward_id)?->name, 'name' => $shown($s->ward_id) ? $s->patient->name() : null])->all()) : [],
-            'days' => $this->days($country), 'can' => $this->can($me),
+            'days' => $this->days($country), 'can' => $this->can($me), 'live' => $this->beds->board($centre, $me),
         ];
     }
 
@@ -102,21 +102,22 @@ final readonly class WardReport
             // Null: taking people in is not turned on here.
             'admission' => app(AdmissionDesk::class)->on($centre) ? app(AdmissionReport::class)->short($s->id) : null,
             'free' => in_array($s->state, ['asked', 'in'], true) && $me->may(Ability::GiveBeds) ? $this->free($wards) : [], 'can' => $this->can($me), 'files' => $me->may(Ability::SeePatients),
+            'find' => app(BedDesk::class)->on($centre) ? $this->beds->stay($s, $centre, $me) : null,
         ];
     }
 
     /** @return array<string, mixed> */
-    public function setup(StaffMember $me): array
+    public function setup(Centre $centre, StaffMember $me): array
     {
         $beds = Bed::query()->where('active', true)->get()->toBase()->sortBy(fn (Bed $b): string => $b->name, SORT_NATURAL)->groupBy('ward_id');
         $needs = WardNeed::query()->get()->toBase()->groupBy('ward_id');
 
         return [
             'wards' => array_values(Ward::query()->orderByDesc('active')->orderBy('name')->get()->map(fn (Ward $w): array => [
-                'id' => $w->id, 'name' => $w->name, 'kind' => $w->kind, 'active' => $w->active, 'beds' => array_values(($beds->get($w->id) ?? new Collection)->map(fn (Bed $b): array => ['id' => $b->id, 'name' => $b->name, 'state' => $b->state])->all()),
+                'id' => $w->id, 'name' => $w->name, 'kind' => $w->kind, 'active' => $w->active, 'beds' => array_values(($beds->get($w->id) ?? new Collection)->map(fn (Bed $b): array => ['id' => $b->id, 'name' => $b->name, 'state' => $b->state, 'marks' => $b->marks])->all()),
                 'needs' => (object) ($needs->get($w->id) ?? new Collection)->pluck('many', 'shift_id')->all(),
             ])->all()),
-            'shifts' => $this->shifts(), 'most' => $this->rules->mostBeds, 'can' => $this->can($me),
+            'shifts' => $this->shifts(), 'most' => $this->rules->mostBeds, 'marks' => app(BedDesk::class)->on($centre) ? $this->beds->marks() : null, 'aim' => $this->beds->aim(), 'can' => $this->can($me),
         ];
     }
 

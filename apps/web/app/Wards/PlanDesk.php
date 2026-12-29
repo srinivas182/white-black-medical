@@ -93,7 +93,7 @@ final readonly class PlanDesk
             $plan = $this->open($id);
             Stay::query()->where('patient_id', $plan->patient_id)->whereIn('state', ['asked', 'in'])->exists() && throw new Refusal('This person has a stay already. Look on the page Beds.');
             $plan->day <= Country::of($centre->country)->today()->toDateString() || throw new Refusal('This day is not here yet. Move it to today first.');
-            $stay = Stay::create(['number' => (int) Stay::query()->max('number') + 1, 'patient_id' => $plan->patient_id, 'ward_id' => $plan->ward_id, 'why' => $plan->why, 'asked_by' => $me->id, 'asked_at' => now(), 'key' => (string) str()->uuid()]);
+            $stay = Stay::create(['number' => (int) Stay::query()->max('number') + 1, 'patient_id' => $plan->patient_id, 'ward_id' => $plan->ward_id, 'why' => $plan->why, 'asked_by' => $me->id, 'asked_at' => now(), 'key' => (string) str()->uuid(), 'wishes' => $plan->wishes]);
             // What was prepared for the day belongs to the stay now.
             Admission::query()->where('plan_id', $plan->id)->update(['stay_id' => $stay->id]);
             $plan->update(['state' => 'here', 'stay_id' => $stay->id, 'ended_by' => $me->id, 'ended_at' => now()]);

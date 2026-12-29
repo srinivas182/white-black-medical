@@ -1,12 +1,15 @@
 import { dayWords, stayWays, type StayPage, type StayWay } from '@bwm/domain/wards';
+import type { StayFind } from '@bwm/domain/bed-board';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowLeftRight, BedDouble, Check, DoorOpen, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
+import { BedPick, Wishes } from '@/kit/BedFinder';
 import { CentreShell } from '@/kit/CentreShell';
 import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { Chips, taken, WordsForm } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
+import { useLive } from '@/kit/useLive';
 
 function Give({ s, onDone }: { s: StayPage; onDone: () => void }) {
     const form = useForm({ bed: '', why: '' });
@@ -38,6 +41,35 @@ function End({ s, onDone }: { s: StayPage; onDone: () => void }) {
     );
 }
 
+/** With the live board: wishes, what fits, and what stands against a bed. */
+function Find({ s, f, onDone }: { s: StayPage; f: StayFind; onDone: () => void }) {
+    const form = useForm({ bed: '', why: '', over: '' });
+    const first = s.state === 'asked';
+    const bed = f.beds.find((b) => b.id === form.data.bed);
+    const held = !!bed?.held && bed.held.counts && !bed.held.mine;
+    const { stale } = useLive('stay', s, 20);
+    return (
+        <Card area="centres" title={first ? 'Give a bed' : 'Move to another bed'} note="The program sorts. You decide">
+            <div className="grid gap-4">
+                {stale && <p role="alert" className="font-semibold text-[#a3123f]">Nothing new comes in. Look at your internet.</p>}
+                {f.can.wish && <Wishes path={`/centre/stays/${s.id}/wishes`} marks={f.marks} value={f.wishes} />}
+                <BedPick beds={f.beds} marks={f.marks} wishes={f.wishes} ward={f.ward} value={form.data.bed} onPick={(b) => { form.setData('bed', b.id); form.clearErrors(); }} />
+                <form noValidate className={`grid gap-4 ${bed ? 'sticky bottom-24 z-10 rounded-2xl border-2 border-k bg-white p-3.5 shadow-lg lg:bottom-4' : ''}`} onSubmit={(e) => { e.preventDefault(); form.post(`/centre/stays/${s.id}/bed`, { onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+                    {form.errors.bed && <p role="alert" className="font-semibold text-bad">{form.errors.bed}</p>}
+                    {held && <Field label="This bed is held. Why does this person need it more?" unit="nothing about the illness" htmlFor="over-why" error={form.errors.over}><input id="over-why" maxLength={200} autoComplete="off" value={form.data.over} onChange={(e) => form.setData('over', e.target.value)} /></Field>}
+                    {!first && <Field label="Why does this person move?" unit="nothing about the illness" htmlFor="move-why" error={form.errors.why}><input id="move-why" maxLength={200} autoComplete="off" value={form.data.why} onChange={(e) => form.setData('why', e.target.value)} /></Field>}
+                    <div className={`flex flex-wrap gap-2.5 ${bed ? 'max-lg:pr-16' : ''}`}>{!first && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" icon={BedDouble} className="min-h-14 max-sm:w-full" disabled={form.processing}>{bed ? `${first ? 'Give' : 'Move to'} ${bed.ward}, bed ${bed.name}` : first ? 'Give this bed' : 'Move'}</Button></div>
+                </form>
+            </div>
+        </Card>
+    );
+}
+
+function Likely({ s, f }: { s: StayPage; f: StayFind }) {
+    const form = useForm({ day: f.likely ?? '' });
+    return <Card title="Goes most likely on" note="A guess that helps to find beds. It is not yet &quot;may go&quot;"><form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ day: d.day || null })); form.post(`/centre/stays/${s.id}/likely`, { preserveScroll: true }); }}><div className="min-w-44 flex-1"><Field label="Day" htmlFor="likely-day" error={form.errors.day}><input id="likely-day" type="date" min={f.today} value={form.data.day} onChange={(e) => form.setData('day', e.target.value)} /></Field></div><Button quiet type="submit" disabled={form.processing || form.data.day === (f.likely ?? '')}>Save the day</Button></form></Card>;
+}
+
 /** One stay: where somebody lies, and every step with a name and a time. */
 export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPage }) {
     const [does, setDoes] = useState<'' | 'move' | 'end' | 'no'>('');
@@ -61,7 +93,9 @@ export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPa
             </section>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
-                    {(does === 'move' || (s.state === 'asked' && s.can.give)) && <Give s={s} onDone={back} />}
+                    {(does === 'move' || (s.state === 'asked' && s.can.give)) && (s.find ? <Find s={s} f={s.find} onDone={back} /> : <Give s={s} onDone={back} />)}
+                    {s.state === 'asked' && s.find?.can.wish && !s.can.give && <Card title="What the bed should have"><Wishes path={`/centre/stays/${s.id}/wishes`} marks={s.find.marks} value={s.find.wishes} /></Card>}
+                    {s.find?.can.likely && !s.ready && <Likely s={s} f={s.find} />}
                     {does === 'end' && <End s={s} onDone={back} />}
                     {s.why !== null && <Card title="Why this person stays"><p className="break-words whitespace-pre-wrap">{s.why}</p></Card>}
                     {s.state === 'asked' && s.can.ask && (does === 'no' ? <WordsForm path={`/centre/stays/${s.id}/withdraw`} label="Why is no bed needed?" button="No bed is needed" onDone={back} /> : <Button quiet icon={X} className="justify-self-start" onClick={() => setDoes('no')}>No bed is needed any more</Button>)}
