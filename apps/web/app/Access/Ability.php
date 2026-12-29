@@ -246,6 +246,12 @@ enum Ability
     case SetUpScans;
     /** Says that a box is what doctors write under another name. A second person signs it. */
     case WriteScanNames;
+    /** Writes down what a patient got, refused or did not get. */
+    case GiveMedicines;
+    /** Sees the round: also whoever only looks. */
+    case SeeMedicineRound;
+    /** Writes when a medicine is late, and which ones need two people. */
+    case WriteRoundRule;
     /** Fills them up from the shelf, and takes back. */
     case FillCupboards;
     /** Opens and closes them, and writes how many should lie there. */
@@ -409,6 +415,9 @@ enum Ability
             self::ScanOnWards => [...self::BED_CARE, 'hospital-pharmacist'],
             self::SetUpScans => ['centre-owner', 'practice-manager', 'bed-manager', 'ward-manager', 'hospital-pharmacist'],
             self::WriteScanNames => ['hospital-pharmacist'],
+            self::GiveMedicines => self::BED_CARE,
+            self::SeeMedicineRound => [...self::BED_CARE, 'hospital-pharmacist'],
+            self::WriteRoundRule => ['hospital-pharmacist', 'ward-manager'],
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],

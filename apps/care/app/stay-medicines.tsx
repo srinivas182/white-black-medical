@@ -15,7 +15,7 @@ import { useRefused, useWork } from '../work';
 type Does = { id: string; what: 'ask' | 'said' | 'no'; kind: TalkKind; words: string; source: string } | null;
 
 function One({ stay }: { stay: string }) {
-    const { place } = useWork();
+    const { place, home } = useWork();
     const { api } = useSession();
     const router = useRouter();
     const { data, message, busy, again } = useLoad((a) => a.stayMedicines(place.id, stay), useRefused());
@@ -56,7 +56,7 @@ function One({ stay }: { stay: string }) {
         <Screen under={place.name} title="Medicines" message={told ?? message} busy={busy && !s} again={again}>
             {s && <>
                 <Panel area="centres"><T look="title">{s.patient.name}</T><T>{`Born ${day(s.patient.birthDate)}, ${s.patient.age} years old, file ${s.patient.number}`}</T><T look="strong">{s.place ?? 'No bed'}</T><T>{`Allergies: ${allergyText(s.allergies)}`}</T></Panel>
-                <Card title="Medicines now" note="Giving them is not written here yet. Use the medicine paper of your hospital">{list.length === 0 && <T>No medicine stands here yet.</T>}{list.map((m) => medicine(m, s))}</Card>
+                <Card title="Medicines now" note={home.can.medicineRound && home.new?.includes('medicine-round') ? 'What was given stands in the medicine round' : 'Giving them is not written here. Use the medicine paper of your hospital'}>{list.length === 0 && <T>No medicine stands here yet.</T>}{list.map((m) => medicine(m, s))}</Card>
                 {s.needs && <Card title={momentWords[s.needs].title}><T>{momentWords[s.needs].text}</T><T look="mute">Both lists stand side by side on the website.</T></Card>}
             </>}
             {!s && message && <Button label="Try again" onPress={() => void again()} />}

@@ -1158,3 +1158,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1088 | A stop is not seen on a small phone | On top of the page, red, with sound, and the phone shakes. Read aloud by screen readers | Built, tested on four sizes. Sound can be off |
 | 1089 | A second scan is lost because the line is slow | It waits for the first answer | Built, tested |
 | 1090 | Somebody says that our 200 scans prove a scanner | They prove the program only. Each device has its own row, and the page says that we tested none | Built. **Open: real devices** |
+| 1091 | Somebody writes "given" and has scanned nothing, or uses the scans of a colleague | The server looks itself: own scans, this patient, 30 minutes, a box that fits this line. Else it needs words, and it is counted | Built, tested |
+| 1092 | Two nurses give the same time twice | One answer for each time, held by the database. The second one is told that a colleague was faster | Built, tested |
+| 1093 | One person is both people | Refused by the program and by the database | Built, tested |
+| 1094 | The doctor stops a medicine between preparing and giving | It is looked at again at the last step, and refused | Built, tested |
+| 1095 | Somebody taps away an allergy | Words are needed: which doctor, and what was said. They stay | Built, tested. **Open: people can write nonsense** |
+| 1096 | Too much of a medicine "only when needed" | The signed number and hours are counted, also over a changed line. The page says from when | Built, tested. What was given on paper counts only when it is typed in |
+| 1097 | A medicine is left out, and nobody notices | It stays on the list, then on the page of the patient, and has its own colour in the chart | Built, tested. **Open: nobody is told by itself** |
+| 1098 | Somebody wipes out a mistake | Lines cannot be changed or deleted. Taken back means one more line | Built, tested |
+| 1099 | People believe that the page knows doses | It says what it does not know, and never "right" | Built, tested. **Open: training on the ward** |
+| 1100 | The network is gone in the middle of the round | A paper for 12 hours, typed in afterwards with the real times | Built. **Open: practise it on a ward** |
+| 1101 | A nurse of another ward gives or reads | Only wards where somebody works now, asked at each step | Built, tested |

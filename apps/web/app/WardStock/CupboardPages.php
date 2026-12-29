@@ -116,18 +116,23 @@ final readonly class CupboardPages
         $batches = ShelfStock::query()->whereIn('id', $uses->pluck('stock_id')->unique())->get()->keyBy('id');
         $waits = CupboardDesk::waits()->whereIn('id', $uses->pluck('move_id'))->pluck('id')->all();
         $ward = NewsReport::ward($stay);
-        $here = $can['use'] && $stay->state === 'in' ? $this->places($centre, $me) : new Collection;
-        // The own ward first.
-        $here = $here->sortBy(fn (ShelfPlace $p): string => ($p->ward_id === $ward ? '0' : '1').mb_strtolower($p->name))->values();
-        $rows = $this->contents($here, $country);
 
         return [
             'id' => $id, 'open' => $stay->state === 'in', 'patient' => $this->people->who($stay->patient), 'place' => $this->shift->here($centre, $me, true)['stays']->first(fn (array $s): bool => $s['stay']->id === $id)['place'] ?? null, 'today' => $country->today()->toDateString(), 'me' => $me->id,
             'uses' => array_values($uses->map(fn (StockUse $u): array => ['id' => $u->id, 'day' => $u->day, 'at' => $this->time($u->created_at, $country), 'item' => $u->item_id, 'name' => $items[$u->item_id]->title(), 'unit' => $items[$u->item_id]->unit, 'batch' => $batches[$u->stock_id]->batch, 'amount' => $u->amount, 'by' => (string) $names->get($u->made_by), 'waits' => in_array($u->move_id, $waits, true),
                 'undone' => $u->undone_at === null ? null : ['by' => (string) $names->get((string) $u->undone_by), 'at' => $this->time($u->undone_at, $country), 'words' => (string) $u->undone_words]])->all()),
-            'cupboards' => array_values($here->map(fn (ShelfPlace $p): array => ['id' => $p->id, 'name' => $p->name, 'locked' => $p->locked, 'stock' => $rows[$p->id]['stock']])->all()),
+            'cupboards' => $can['use'] && $stay->state === 'in' ? $this->near($ward, $centre, $me) : [],
             'costs' => $can['costs'] ? $this->costs($stay, $uses->whereNull('undone_at')->values()->toBase(), $country) : null, 'can' => $can,
         ];
+    }
+
+    /** @return list<array<string, mixed>> What lies in the cupboards, the own ward first */
+    public function near(?string $ward, Centre $centre, StaffMember $me): array
+    {
+        $here = $this->places($centre, $me)->sortBy(fn (ShelfPlace $p): string => ($p->ward_id === $ward ? '0' : '1').mb_strtolower($p->name))->values();
+        $rows = $this->contents($here, Country::of($centre->country));
+
+        return array_values($here->map(fn (ShelfPlace $p): array => ['id' => $p->id, 'name' => $p->name, 'locked' => $p->locked, 'stock' => $rows[$p->id]['stock']])->all());
     }
 
     /** @return array<string, mixed> For the office: what has no price yet, and what was used today and before */

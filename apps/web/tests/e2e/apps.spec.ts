@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { usable } from './checks';
 import { appCode, boxes, codeOf, freeNow, number, paper } from './people';
+import { codesOf } from './codes';
 
 /** Inside the apps the page itself scrolls in a box, so a tall screen shows all of it. */
 async function shot(page: Page, name: string) {
@@ -2224,4 +2225,34 @@ test('care app: the round of a ward doctor, and a call from the ward', async ({ 
     await shot(page, 'care-round-stay');
     await press(page, 'Story, and write the note');
     await expect(page.getByText('The story').last()).toBeVisible();
+});
+
+test('care app: the medicine round, a second person, and a medicine that was refused', async ({ page }) => {
+    const [owner, nurse] = [number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--scripts', '--beds=', '--coming=', '--round=', '--nurse=', '--medicines=', '--shelf', `--cupboards=${nurse}`, '--scans', '--giving']);
+    const { bands, labels } = codesOf(centre);
+    await page.goto('http://localhost:8092');
+    await signIn(page, nurse);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, /^Medicine round/);
+    await expect(page.getByText('By the hour')).toBeVisible();
+    await shot(page, 'care-giving-board');
+    await press(page, 'I have looked at it: Maria van Zyl');
+    await expect(page.getByText('Prepared by')).toBeHidden();
+    await press(page, 'Go to this patient: Bongani Dlamini');
+    await page.getByLabel('Code of the band').fill(bands['Bongani Dlamini']!);
+    await press(page, 'Look');
+    await expect(page.getByText('Band scanned')).toBeVisible();
+    await page.getByLabel('Code of the box').fill(labels['Exampril EX210']!);
+    await press(page, 'Look');
+    await expect(page.getByText('What happened?')).toBeVisible();
+    await shot(page, 'care-giving-form');
+    await press(page, 'Refused');
+    await press(page, 'Write it down');
+    await expect(page.getByText('Refused', { exact: true })).toBeVisible();
+    await shot(page, 'care-giving-patient');
 });
