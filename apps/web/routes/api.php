@@ -53,6 +53,7 @@ use App\Http\Controllers\Centre\RoomController as CentreRooms;
 use App\Http\Controllers\Centre\RoundsController;
 use App\Http\Controllers\Centre\ScriptsController;
 use App\Http\Controllers\Centre\ShelfController;
+use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
 use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
@@ -70,6 +71,7 @@ use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\StayController;
+use App\Http\Controllers\Patient\StayMedicinesController;
 use App\Http\Controllers\Patient\SystemsController;
 use App\Http\Controllers\Patient\TreatmentController;
 use App\Http\Controllers\Patient\WorkPapersController;
@@ -210,6 +212,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [StayController::class, 'index']);
                 Route::get('/family', [FamilyNewsController::class, 'index']);
+                Route::get('/medicines', [StayMedicinesController::class, 'index']);
                 Route::get('/day', [HospitalDayController::class, 'index']);
                 Route::whereUuid(['stay', 'patientneed', 'roundquestion'])->prefix('/{link}/day/{stay}')->group(function (): void {
                     Route::post('/needs', [HospitalDayController::class, 'need']);
@@ -322,10 +325,14 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/ward-round', [WardRoundController::class, 'index']);
             Route::get('/ward-shift', [WardShiftController::class, 'index']);
+            Route::get('/ward-medicines', [CentreStayMedicines::class, 'index']);
             Route::get('/patient-day', [CentreHospitalDay::class, 'index']);
             Route::post('/ward-round/calls/{wardcall}/{step}', [WardRoundController::class, 'step'])->whereUuid('wardcall')->where('step', 'coming|said|pass|here|off');
             Route::whereUuid(['stay', 'wardtask'])->prefix('/stays/{stay}')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'stay']);
+                Route::get('/medicines', [CentreStayMedicines::class, 'stay']);
+                Route::post('/medicines/{staymedicine}/talks', [CentreStayMedicines::class, 'say'])->whereUuid('staymedicine');
+                Route::post('/medicines/talks/{medicinetalk}/{end}', [CentreStayMedicines::class, 'answer'])->whereUuid('medicinetalk')->where('end', 'said|no|back');
                 Route::get('/day', [CentreHospitalDay::class, 'stay']);
                 Route::post('/day/needs/{patientneed}/{step}', [CentreHospitalDay::class, 'need'])->whereUuid('patientneed')->where('step', 'coming|done');
                 Route::post('/day/questions/{roundquestion}', [CentreHospitalDay::class, 'reply'])->whereUuid('roundquestion');

@@ -1118,3 +1118,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1048 | The kitchen cooks from an old list | Time of the list, loud words when nothing new comes in, late changes are marked | Built, tested. A paper list gets old |
 | 1049 | People in the kitchen read about health | Only allergies, kind of food and words of the ward. Not why somebody is here | Built, tested. A lawyer has to say if names and allergies may stand there |
 | 1050 | Somebody else asks or reads for the patient | Only with the code from the desk, for oneself or a young child, and only while the stay goes on | Built, tested |
+| 1051 | Somebody takes the list of the program for a signed prescription | Each line says how it was signed. "Paper" says: look at the paper. A test service says: practice only. The print has a line for the pen | Built, tested. A lawyer has to say what counts for a stay |
+| 1052 | Signed text is changed afterwards | Exactly this text is signed and kept, we check the signature each time, the database does not let us change a line | Built, tested |
+| 1053 | The medicine of one person is written for another | Name, birth date, file and bed stand beside the button, and a tick is needed before each signature. A changed line takes the tick away | Built, tested. The program cannot know who was meant |
+| 1054 | A medicine that somebody is allergic to | The same word is found, also when the doctor took it out of the form, a reason is needed, and it stands first for the pharmacist | Built, tested. **Only words: a medicine of the same family with another name is not found, without a licensed service** |
+| 1055 | Points lull people: "no points, so it is fine" | Beside each number stand its reasons. The page says that points only help with the order. Whoever has no points stays on the list | Built, tested |
+| 1056 | Points or doses that look as if they came from us | None is delivered. The hospital writes them, with a source, and another person signs. A proposed dose needs a source and a name | Built, tested |
+| 1057 | A proposed dose slips into the prescription | It is never filled in. The doctor types and signs, or says no with a reason | Built, tested |
+| 1058 | Two doctors sign at the same moment, the warnings were about an old list | The second one is stopped and has to look again | Built, tested |
+| 1059 | Whoever signed looks at the own medicine | Refused. Another person has to look | Built, tested |
+| 1060 | An empty list from home is taken for "takes nothing" | Somebody has to tick that they asked, and write whom | Built, tested |
+| 1061 | The same words are put side by side, but it is not the same medicine | It is only a proposal. Each line needs an answer with the name of a doctor | Built, tested. People can still tap too fast |
+| 1062 | The patient reads an old list at home or on the ward | The phone says loudly when the ward has changed something since, and the list can be taken back | Built, tested. A printed one gets old |
+| 1063 | A line is missing on the list of the patient | It can only be released with every line of the two lists, and with nothing changed in between | Built, tested |
+| 1064 | The family or a stranger reads the medicines | Only with the code from the desk, for oneself or a young child | Built, tested |
+| 1065 | Nurses give medicines from this page although giving is not written here | The pages and the print say so. Giving comes in part 5 | Built. The hospital has to keep its own paper until then |

@@ -2,6 +2,7 @@ import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
 import type { DayBoard, MyDayPage, NeedKind } from '@bwm/domain/hospital-day';
+import type { MedicineBoard, MedicineSheet, MyMedicinePage, TalkKind } from '@bwm/domain/stay-medicines';
 import type { MyFamilyPage, NewsTopic } from '@bwm/domain/family-news';
 import type { MyStayPage, StayAbout, StayHealth } from '@bwm/domain/stay-ahead';
 import type { MySystems } from '@bwm/domain/exchange';
@@ -63,12 +64,12 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Medicines of a stay. */ stayMedicines?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
     /** Tasks, lessons, walks and policies that wait. Null: not here. */ quality?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null; /** Tasks of my people on the ward that are late. Null: not here. */ wardLate?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null; /** Tasks of my people on the ward that are late. Null: not here. */ wardLate?: number | null; /** Medicines to look at, or questions of the pharmacist to me. */ medicinesWait?: number;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -277,7 +278,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Medicine lists of a stay that can be read. */ medicineLists?: number; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -393,6 +394,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayForm: (link: string, stay: string, said: StayHealth & StayAbout) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/form`, said),
         stayAnswer: (link: string, stay: string, paper: string, yes: boolean) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/papers/${paper}`, { yes }),
         stayPacked: (link: string, stay: string, things: string[]) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/packed`, { things }),
+        myStayMedicines: () => call<MyMedicinePage>('GET', '/me/stay/medicines'),
         hospitalDay: () => call<MyDayPage>('GET', '/me/stay/day'),
         dayNeed: (link: string, stay: string, said: { kind: NeedKind; words: string; key: string }) => call<MyDayPage>('POST', `/me/stay/${link}/day/${stay}/needs`, said),
         dayNeedBack: (link: string, stay: string, need: string) => call<MyDayPage>('POST', `/me/stay/${link}/day/${stay}/needs/${need}/back`, {}),
@@ -494,6 +496,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayRound: (centre: string, stay: string) => call<{ page: StayRound }>('GET', `/centres/${centre}/stays/${stay}/round`),
         callDoctor: (centre: string, stay: string, said: { doctor: string; urgency: string; what: string; now: string; ask: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/calls`, said),
         callStep: (centre: string, id: string, step: CallStep, said: { words?: string; to?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/ward-round/calls/${id}/${step}`, said),
+        wardMedicines: (centre: string) => call<{ page: MedicineBoard }>('GET', `/centres/${centre}/ward-medicines`),
+        stayMedicines: (centre: string, stay: string) => call<{ page: MedicineSheet }>('GET', `/centres/${centre}/stays/${stay}/medicines`),
+        medicineTalk: (centre: string, stay: string, medicine: string, said: { kind: TalkKind; words?: string; source?: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/medicines/${medicine}/talks`, said),
+        medicineAnswer: (centre: string, stay: string, talk: string, end: 'said' | 'no' | 'back', words?: string) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/medicines/talks/${talk}/${end}`, { words }),
         patientDay: (centre: string) => call<{ page: DayBoard }>('GET', `/centres/${centre}/patient-day`),
         patientNeed: (centre: string, stay: string, need: string, step: 'coming' | 'done') => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/day/needs/${need}/${step}`, {}),
         roundAnswer: (centre: string, stay: string, question: string, said: { words?: string; talked?: boolean }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/day/questions/${question}`, said),

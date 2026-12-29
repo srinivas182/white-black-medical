@@ -49,6 +49,7 @@
     "./test-words": "./src/test-words.ts",
     "./admissions": "./src/admissions.ts",
     "./hospital-day": "./src/hospital-day.ts",
+    "./stay-medicines": "./src/stay-medicines.ts",
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",
     "./stay-cases": "./src/stay-cases.ts",

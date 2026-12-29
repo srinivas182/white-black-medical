@@ -228,6 +228,14 @@ enum Ability
     case SeeMeals;
     /** Writes meals, dishes and kinds of food. */
     case SetMeals;
+    /** Medicines of a stay, and the list from home. */
+    case SeeStayMedicines;
+    /** Writes and signs medicines for a stay, and stops them. */
+    case OrderStayMedicines;
+    /** Looks at each medicine, asks, and proposes a dose. */
+    case CheckStayMedicines;
+    /** Writes and signs who has to be looked at first. */
+    case WriteMedicineRisks;
     /** The health passport, when the patient shares it. */
     case OpenPassports;
 
@@ -378,6 +386,10 @@ enum Ability
             self::CareForDay => self::BED_CARE,
             self::SeeMeals => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen'],
             self::SetMeals => ['centre-owner', 'practice-manager', 'ward-manager', 'porter-cleaning-and-kitchen'],
+            self::SeeStayMedicines => [...self::BED_CARE, 'hospital-pharmacist'],
+            self::OrderStayMedicines => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::CheckStayMedicines => ['hospital-pharmacist'],
+            self::WriteMedicineRisks => ['hospital-pharmacist', 'doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,

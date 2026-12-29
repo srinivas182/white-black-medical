@@ -31,7 +31,7 @@ export default function PatientDay({ board: b, ...frame }: CentreFrame & { board
     const rows = [...people].sort((x, y) => y.questions - x.questions || Number(x.chosen) - Number(y.chosen));
     return (
         <CentreShell at="beds" title="Wishes and questions" frame={frame}>
-            <BedTabs at="day" can={{ ask: false, setup: false }} shift={!!frame.can.wardShift} round={!!frame.can.round && frame.new.includes('ward-round')} kitchen={!!frame.can.meals} />
+            <BedTabs at="day" medicines={!!frame.can.stayMedicines && frame.new.includes('stay-medicines')} can={{ ask: false, setup: false }} shift={!!frame.can.wardShift} round={!!frame.can.round && frame.new.includes('ward-round')} kitchen={!!frame.can.meals} />
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p><FreshLine at={b.at} stale={stale} /></section>
             <Tiles tiles={[
                 { area: 'support', icon: HandHeart, value: String(open.length), label: 'Open wishes', note: `${open.filter((n) => bellFirst(n.kind)).length} with pain or worse` }, { area: 'control', icon: MessageCircleQuestion, value: String(asks), label: 'Questions for the round' },

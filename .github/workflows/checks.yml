@@ -96,7 +96,7 @@ jobs:
           composer install --no-interaction --prefer-dist --quiet
           php artisan test
 
-  # Four computers side by side: two sizes on one came close to 45 minutes.
+  # Five computers side by side: phone and apps on one ran into 45 minutes.
   browser:
     name: browser (${{ matrix.part.name }})
     runs-on: ubuntu-latest
@@ -105,7 +105,8 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - { name: phone, run: "--project=phone --project=apps" }
+          - { name: phone, run: "--project=phone" }
+          - { name: apps, run: "--project=apps" }
           - { name: computer, run: "--project=computer" }
           - { name: laptop, run: "--project=laptop" }
           - { name: small-phone, run: "--project=small-phone" }

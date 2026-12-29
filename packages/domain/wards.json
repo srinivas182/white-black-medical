@@ -103,5 +103,47 @@
     "left": "Left on the own wish",
     "died": "Has died",
     "mistake": "Was never here, a mistake"
+  },
+  "medicine": {
+    "mostLines": 8,
+    "mostNow": 40,
+    "mostTimes": 8,
+    "mostHome": 40,
+    "mostParts": 12,
+    "mostPoints": 20,
+    "ways": {
+      "mouth": "By mouth",
+      "tongue": "Under the tongue",
+      "vein": "Into a vein",
+      "muscle": "Into a muscle",
+      "skin": "Under the skin",
+      "on": "On the skin",
+      "breathe": "To breathe in",
+      "eye": "Into the eye",
+      "ear": "Into the ear",
+      "nose": "Into the nose",
+      "rectum": "Into the rectum",
+      "tube": "Through a feeding tube",
+      "other": "Another way"
+    },
+    "sources": {
+      "patient": "The patient said it",
+      "family": "The family said it",
+      "box": "Read from the boxes",
+      "letter": "Letter or clinic card",
+      "form": "Form from home",
+      "script": "Prescription in our file",
+      "phone": "Pharmacy or clinic by phone"
+    },
+    "risks": {
+      "allergy": "The same word stands in a medicine and in the allergies",
+      "unknown": "Nobody wrote down anything about allergies",
+      "words": "A medicine with one of these words",
+      "many": "At least so many medicines",
+      "twice": "The same word stands in two medicines",
+      "older": "At least so many years old",
+      "younger": "Younger than so many years",
+      "list": "The list from home is not compared yet"
+    }
   }
 }
