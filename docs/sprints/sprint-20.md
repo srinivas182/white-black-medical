@@ -228,7 +228,7 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | Who | What they do | What we saw as a gap |
 |---|---|---|
 | [Hospitals in South Australia](https://avant.org.au/resources/when-is-it-appropriate-to-access-medical-records) | "Break the glass": a window asks for the reason, the opening is marked, and a team can look at it | **Ahead: used every day.** The same idea as ours |
-| [Hospitals in Great Britain](https://www.gov.uk/government/news/the-difficult-reality-of-inappropriate-access-to-health-and-care-records-by-staff) | Rights by role. The national guardian says that this alone does not keep people to their own patients | This is the gap that a ward and a shift close |
+| [Hospitals in Great Britain](https://www.gov.uk/government/news/the-difficult-reality-of-inappropriate-access-to-health-and-care-records-by-staff) | Rights by role. A page of the government says that this alone does not keep people to their own patients | This is the gap that a ward and a shift close |
 | [Netcare CareOn](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital), [MEDITECH](https://ehr.meditech.com/global/meditech-south-africa), South Africa | Records for whole hospital groups | **Ahead: many hospitals, many years.** We found nothing public about access by ward |
 | [Zebra](https://www.zebra.com/gb/en/products/spec-sheets/printers/desktop/zd510-hc.html) | Printers and bands made for hospitals. [Adult bands of 25 by 279 millimetres](https://prod-www.zebra.com/content/dam/zebra_dam/en/guide/portfolio/healthcare-guide-solution-wristband-en-us.pdf) | **Ahead: tested material.** We print on them, we do not replace them |
 
