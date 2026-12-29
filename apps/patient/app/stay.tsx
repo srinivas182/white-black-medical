@@ -1,5 +1,6 @@
 import { ApiError, type Api, type Message } from '@bwm/api';
 import { aidWords, firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow, type StayAbout, type StayHealth } from '@bwm/domain/stay-ahead';
+import { unitWords } from '@bwm/domain/stay-prices';
 import { money } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { Button, Card, Field, Panel, Screen, T, shortDay, useLoad, useSession } from '@bwm/mobile';
@@ -60,7 +61,7 @@ function One({ r, busy, step }: { r: MyStayRow; busy: boolean; step: Step }) {
             </Card>
             {r.papers.length > 0 && <><T look="head">{t`2. Papers of the hospital`}</T><T>{t`None of them is a yes to an operation or a treatment. Your doctor talks with you about that.`}</T>{r.papers.map((p) => <Paper key={`${p.id}${p.at}`} r={r} p={p} busy={busy} step={step} />)}</>}
             <Card title={t`What it costs most likely`}>
-                {c ? <View style={{ gap: 6 }}><T>{t`You pay most likely`}</T><T look="title">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</T><T>{t`The whole stay costs about ${money(c.total)}.`}</T>{c.words && <T><T look="strong">{t`Not in it:`}</T> {c.words}</T>}<T>{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</T></View>
+                {c ? <View style={{ gap: 6 }}><T>{t`You pay most likely`}</T><T look="title">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</T><T>{t`The whole stay costs about ${money(c.total)}.`}</T>{c.lines?.map((l) => <T key={l.name} look="mute">{l.name}, {unitWords(l.unit, l.count)}: {money(l.count * l.cents)}</T>)}{c.words && <T><T look="strong">{t`Not in it:`}</T> {c.words}</T>}<T>{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</T></View>
                     : <T>{t`The hospital has not written it yet. You may ask before you come.`}</T>}
             </Card>
             {r.aid && <Card title={t`Your medical aid`}><T>{aidWords(r.aid)}</T></Card>}

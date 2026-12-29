@@ -188,6 +188,9 @@ enum Ability
     case AskPermissions;
     /** Ask for a deposit, and write down that it came. */
     case TakeDeposits;
+    /** Write what a stay costs. Nobody uses it before a second person said yes. */
+    case WriteStayPrices;
+    case AgreeStayPrices;
     case GiveBeds;
     /** Writes down that somebody has gone. */
     case EndStays;
@@ -309,6 +312,8 @@ enum Ability
             self::AdmitPeople => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'emergency-nurse-and-doctor'],
             self::AskPermissions => ['practice-manager', 'admissions-clerk', 'case-manager'],
             self::TakeDeposits => ['centre-owner', 'practice-manager', 'admissions-clerk'],
+            self::WriteStayPrices => ['centre-owner', 'practice-manager', 'centre-finance', 'case-manager'],
+            self::AgreeStayPrices => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::GiveBeds => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager'],
             self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
             self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],

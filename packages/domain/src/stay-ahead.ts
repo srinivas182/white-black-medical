@@ -1,4 +1,5 @@
 import type { SpecialPatient } from './specialists';
+import type { EstimateLine } from './stay-prices';
 import { t } from './words';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -35,7 +36,7 @@ export interface MyStayRow {
     id: string; link: string; who: string; centre: string; state: 'planned' | 'off'; day: string; time: string | null; days: number; nights: number | null; doctor: string | null; form: boolean; ready: boolean; health: StayHealth | null; about: StayAbout | null;
     /** From the passport, before the form was sent once. */ own: { medicines: string; allergies: string } | null; papers: { id: string; title: string; body: string; no: string; answer: boolean | null; at: string | null }[];
     /** Null: nothing was asked. */ deposit?: { asked: number; paid: number; words: string | null } | null; /** What the medical aid said. Null: nobody has asked. */ aid?: 'asked' | 'yes' | 'part' | 'no' | null;
-    cost: { total: number; least: number; most: number; words: string | null; at: string | null } | null; things: { id: string; words: string; packed: boolean }[];
+    cost: { total: number; least: number; most: number; words: string | null; at: string | null; /** How it was counted. */ lines?: EstimateLine[] } | null; things: { id: string; words: string; packed: boolean }[];
 }
 export interface MyStayPage { rows: MyStayRow[] }
 

@@ -23,7 +23,7 @@ function Move({ p, onDone }: { p: File; onDone: () => void }) {
     );
 }
 
-function Cost({ p }: { p: File }) {
+function Cost({ p, counts }: { p: File; /** The hospital has its own price lists. */ counts: boolean }) {
     const [open, setOpen] = useState(false);
     const form = useForm({ total: '', least: '', most: '', words: '' });
     const line = (k: 'total' | 'least' | 'most', label: string, unit?: string) => <Field label={label} unit={unit} htmlFor={`cost-${k}`} error={form.errors[k]}><input id={`cost-${k}`} inputMode="decimal" maxLength={15} autoComplete="off" value={form.data[k]} onChange={(e) => { form.setData(k, e.target.value); form.clearErrors(k); }} /></Field>;
@@ -39,6 +39,7 @@ function Cost({ p }: { p: File }) {
                     <div className="sm:col-span-3"><Field label="What is not in it?" unit="in simple words, the patient reads it" htmlFor="cost-words" error={form.errors.words}><input id="cost-words" maxLength={300} autoComplete="off" value={form.data.words} onChange={(e) => form.setData('words', e.target.value)} /></Field></div>
                     <div className="flex flex-wrap gap-2.5 sm:col-span-3"><Button quiet onClick={() => setOpen(false)}>Back</Button><Button type="submit" disabled={form.processing}>Write it down</Button></div>
                 </form>) : <Button quiet className={`${small} mt-3`} onClick={() => setOpen(true)}>{now ? 'Write a new estimate' : 'Write an estimate'}</Button>)}
+            {counts && <Button quiet={!!now} className={`${small} mt-3`} onClick={() => router.visit(`/centre/coming/${p.id}/estimate`)}>{p.state === 'planned' ? 'Count it from our prices' : 'How close was it?'}</Button>}
         </Card>
     );
 }
@@ -101,7 +102,7 @@ export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: 
                     <Card title="Papers" note="Your own words. A no is an answer too">{p.answers.length === 0 ? <p>You have no papers.</p> : <ul className="grid gap-3">{p.answers.map((a) => (
                         <li key={a.id} data-area={a.answer === null ? 'day' : a.answer ? 'money' : 'support'} className="rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-center justify-between gap-2"><b className="min-w-0 font-head text-lg break-words">{a.title}</b><Pill area={a.answer === null ? 'day' : a.answer ? 'money' : 'support'} icon={a.answer === null ? undefined : a.answer ? Check : X}>{a.answer === null ? 'No answer yet' : a.answer ? 'Yes' : 'No'}</Pill></div>
                             {a.by && a.at && <p className="text-mute">{a.by}{a.writer && `, written down by ${a.writer}`}, {at(a.at)}{a.old && '. The words have changed since'}</p>}<details><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Read the words</summary><p className="break-words whitespace-pre-wrap">{a.body}</p></details>{p.write && open && !a.old && <Say p={p} id={a.id} title={a.title} />}</li>))}</ul>}</Card>
-                    <Cost p={p} />
+                    <Cost p={p} counts={p.can.cost && p.state !== 'off' && frame.new.includes('stay-prices')} />
                 </div>
             </div>
         </CentreShell>

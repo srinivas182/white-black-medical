@@ -9,6 +9,14 @@
   "mostPapers": 12,
   "mostThings": 40,
   "mostValuables": 20,
+  "mostPrices": 500,
+  "mostOf": 10000,
+  "units": {
+    "night": "Night",
+    "day": "Day",
+    "minute": "Minute",
+    "once": "Once"
+  },
   "documents": {
     "id": "ID card or ID book",
     "passport": "Passport",

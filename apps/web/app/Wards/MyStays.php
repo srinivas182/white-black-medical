@@ -115,11 +115,13 @@ final readonly class MyStays
         $answers = StayAnswer::query()->whereIn('plan_id', $plans->modelKeys())->orderBy('id')->get()->keyBy(fn (StayAnswer $a): string => "{$a->plan_id}/{$a->paper_id}");
         $forms = StayForm::query()->whereIn('plan_id', $plans->modelKeys())->get()->keyBy('plan_id');
         $costs = StayCost::query()->whereIn('plan_id', $plans->modelKeys())->orderBy('id')->get()->keyBy('plan_id');
+        // How it was counted, when the hospital made it from its prices.
+        $made = StayEstimate::query()->whereIn('cost_id', $costs->pluck('id'))->whereIn('plan_id', $plans->modelKeys())->get()->keyBy('cost_id');
         $doctors = StaffMember::query()->whereKey($plans->pluck('doctor_id')->filter()->all())->pluck('name', 'id');
         $before = app(AdmissionReport::class)->forPatient(array_values($plans->modelKeys()), $centre);
         $time = fn (?Carbon $at): ?string => $at?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i');
 
-        return array_values($plans->map(function (StayPlan $p) use ($centre, $link, $today, $country, $states, $papers, $things, $answers, $forms, $costs, $doctors, $before, $time): array {
+        return array_values($plans->map(function (StayPlan $p) use ($centre, $link, $today, $country, $states, $papers, $things, $answers, $forms, $costs, $doctors, $before, $made, $time): array {
             $form = $forms->get($p->id);
             $cost = $costs->get($p->id);
 
@@ -133,7 +135,7 @@ final readonly class MyStays
                 })->all()),
                 // Null: nothing was asked.
                 'deposit' => $before[$p->id]['deposit'] ?? null, 'aid' => $before[$p->id]['aid'] ?? null,
-                'cost' => $cost === null ? null : ['total' => $cost->total_cents, 'least' => $cost->least_cents, 'most' => $cost->most_cents, 'words' => $cost->words, 'at' => $time($cost->created_at)],
+                'cost' => $cost === null ? null : ['total' => $cost->total_cents, 'least' => $cost->least_cents, 'most' => $cost->most_cents, 'words' => $cost->words, 'at' => $time($cost->created_at), 'lines' => $made->get($cost->id)->lines ?? []],
                 'things' => array_values($things->map(fn (StayThing $t): array => ['id' => $t->id, 'words' => $t->words, 'packed' => in_array($t->id, $form->packed ?? [], true)])->all()),
             ];
         })->all());

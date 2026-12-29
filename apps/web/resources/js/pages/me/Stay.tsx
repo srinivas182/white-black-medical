@@ -1,4 +1,5 @@
 import { aidWords, firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow } from '@bwm/domain/stay-ahead';
+import { unitWords } from '@bwm/domain/stay-prices';
 import { money } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
@@ -59,7 +60,7 @@ function One({ r }: { r: MyStayRow }) {
             </div>
             <div className="grid gap-4">
                 <Card area="money" title={t`What it costs most likely`}>
-                    {c ? <><div className="rounded-2xl bg-k-tint p-4"><p>{t`You pay most likely`}</p><p className="num text-2xl font-bold">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</p><p>{t`The whole stay costs about ${money(c.total)}.`}</p></div>{c.words && <p className="mt-3 break-words"><b>{t`Not in it:`}</b> {c.words}</p>}<p className="mt-3">{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</p></>
+                    {c ? <><div className="rounded-2xl bg-k-tint p-4"><p>{t`You pay most likely`}</p><p className="num text-2xl font-bold">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</p><p>{t`The whole stay costs about ${money(c.total)}.`}</p></div>{!!c.lines?.length && <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">{t`How it was counted`}</summary><ul className="grid gap-1.5">{c.lines.map((l) => <li key={l.name} className="flex justify-between gap-4 border-b border-line pb-1.5"><span className="min-w-0 break-words">{l.name}<span className="block text-mute">{unitWords(l.unit, l.count)}</span></span><span className="num">{money(l.count * l.cents)}</span></li>)}</ul></details>}{c.words && <p className="mt-3 break-words"><b>{t`Not in it:`}</b> {c.words}</p>}<p className="mt-3">{t`This is an estimate, not a promise. It can be more when something else is needed. Your medical aid decides what it pays.`}</p></>
                         : <p>{t`The hospital has not written it yet. You may ask before you come.`}</p>}
                 </Card>
                 {r.aid && <Card title={t`Your medical aid`}><p>{aidWords(r.aid)}</p></Card>}

@@ -136,27 +136,27 @@ export function LineChart(props: ChartProps & { target?: { value: number; name: 
     );
 }
 
-/** Amounts. More than one series is stacked with a white gap. `now` marks the current column. */
-export function ColumnChart(props: ChartProps & { now?: number }) {
-    const { labels, series, now } = props;
+/** Amounts. More than one series is stacked with a white gap, or stands `side` by side when they are compared. `now` marks the current column. */
+export function ColumnChart(props: ChartProps & { now?: number; side?: boolean }) {
+    const { labels, series, now, side } = props;
     const totals = labels.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
-    const scale = ticks(Math.max(...totals));
+    const scale = ticks(side ? Math.max(...series.flatMap((s) => s.values)) : Math.max(...totals));
     return (
         <Frame {...props} scale={scale}>
             {({ x, y, band, at }) => labels.map((l, i) => {
-                const w = Math.min(24, band * 0.62);
+                const w = Math.min(24, side ? band * 0.7 / series.length : band * 0.62);
                 let below = 0;
                 return (
                     <g key={l} opacity={at === null || at === i ? 1 : 0.45}>
                         {series.map((s, k) => {
                             const value = s.values[i] ?? 0;
-                            const y1 = y(below);
-                            below += value;
+                            const y1 = y(side ? 0 : below);
+                            below = side ? value : below + value;
                             const y2 = y(below);
-                            const isTop = k === series.length - 1;
+                            const isTop = side || k === series.length - 1;
                             const height = Math.max(0, y1 - y2 - (isTop ? 0 : 2));
                             const r = isTop ? Math.min(4, height) : 0;
-                            const left = x(i) - w / 2;
+                            const left = side ? x(i) + (k - series.length / 2) * (w + 2) + 1 : x(i) - w / 2;
                             const faded = now !== undefined && i > now;
                             return <path key={s.name} fill={chart[k]} opacity={faded ? 0.35 : 1} d={`M${left} ${y1}V${y1 - height + r}Q${left} ${y1 - height} ${left + r} ${y1 - height}H${left + w - r}Q${left + w} ${y1 - height} ${left + w} ${y1 - height + r}V${y1}Z`} />;
                         })}

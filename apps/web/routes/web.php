@@ -75,6 +75,7 @@ use App\Http\Controllers\Centre\SharesController;
 use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
+use App\Http\Controllers\Centre\StayPricesController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
 use App\Http\Controllers\Centre\TalkController;
 use App\Http\Controllers\Centre\TalksController;
@@ -1029,6 +1030,11 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions');
                 Route::post('/admissions', [AdmissionController::class, 'start']);
                 Route::post('/bands', [AdmissionController::class, 'find'])->middleware('throttle:120,1');
+                Route::get('/prices', [StayPricesController::class, 'index'])->name('stayprices');
+                Route::post('/prices/items', [StayPricesController::class, 'addItem']);
+                Route::post('/prices/items/{piece}/off', [StayPricesController::class, 'itemOff'])->whereUuid('piece');
+                Route::post('/prices/rule', [StayPricesController::class, 'rule']);
+                Route::post('/prices/lists', [StayPricesController::class, 'start']);
                 Route::get('/coming', [ComingController::class, 'index']);
                 Route::get('/coming/new', [ComingController::class, 'create']);
                 Route::post('/coming', [ComingController::class, 'store']);
@@ -1055,8 +1061,17 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/off', [ComingController::class, 'off']);
                 Route::post('/here', [ComingController::class, 'here']);
                 Route::post('/cost', [ComingController::class, 'cost']);
+                Route::get('/estimate', [StayPricesController::class, 'estimate'])->name('estimate');
+                Route::post('/estimate', [StayPricesController::class, 'make']);
+                Route::post('/estimate/bills', [StayPricesController::class, 'bills']);
                 Route::post('/form', [ComingController::class, 'write']);
                 Route::post('/answer', [ComingController::class, 'answer']);
+            });
+            Route::whereUuid('pricelist')->prefix('/stay-lists/{pricelist}')->group(function (): void {
+                Route::get('/', [StayPricesController::class, 'show'])->name('pricelist');
+                Route::post('/prices', [StayPricesController::class, 'prices']);
+                Route::post('/paste', [StayPricesController::class, 'paste']);
+                Route::post('/step', [StayPricesController::class, 'step']);
             });
             Route::whereUuid('admission')->prefix('/admissions/{admission}')->group(function (): void {
                 Route::get('/', [AdmissionController::class, 'show'])->name('admission');

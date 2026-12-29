@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
 /** People who come for a stay in the next days. After DemoWards. Everything is made up, and no lawyer has read the papers. */
 final readonly class DemoComing
 {
-    public function __construct(private Updates $updates, private PlanDesk $desk, private PatientBook $patients, private AdmissionDesk $taking, private DepositDesk $deposits, private ValuableDesk $things) {}
+    public function __construct(private Updates $updates, private PlanDesk $desk, private PatientBook $patients, private AdmissionDesk $taking, private DepositDesk $deposits, private ValuableDesk $things, private DemoStayPrices $prices) {}
 
     /** @param  string  $phone  Phone of a patient who can prepare. Empty: nobody */
     public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
@@ -67,6 +67,7 @@ final readonly class DemoComing
         }
 
         $this->admissions($centre, $country);
+        $this->prices->fill($centre, $country);
 
         if ($phone === '') {
             return;
@@ -77,7 +78,7 @@ final readonly class DemoComing
         $file = $new('Nomvula', 'Sibiya', '1983-02-25', 'female', (string) Phone::from($phone));
         CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $file->id, 'checked_at' => now(), 'sees_all' => true]);
         $mine = $plan($file, 3, '07:30', 2, 'Ward B');
-        $this->desk->cost($mine->id, 3_120_000, 250_000, 410_000, 'Medicine that you take home, and a room for one person.', $owner);
+        $this->prices->count($mine, 250_000, 410_000, 'Medicine that you take home, and doctors who send their own bill.', $owner);
         $first = StayThing::query()->where('active', true)->orderBy('place')->value('id');
         StayForm::create(['plan_id' => $mine->id, 'packed' => [$first]]);
         $of = $this->taking->open($mine->id, null);

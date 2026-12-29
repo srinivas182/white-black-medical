@@ -383,6 +383,10 @@
     { "key": "admissions", "title": "Taking people in", "since": "2027.10", "care": true, "where": "/centre/beds/admissions", "for": "beds", "package": "hospital",
       "words": "For hospitals. Write down what the medical aid said about a stay. Ask for a deposit and write down that it came. Look who somebody is, and print the band: there is no band without this check. Keep a list of things that you look after. A missing deposit never stops anybody. It needs wards and beds.",
       "back": "The pages are gone. Bands that people wear stay right, but their code finds nothing any more. Print the list of things that you keep, and of deposits that you hold, before you go back.",
-      "law": "A health lawyer has read how you ask for deposits: nobody may be refused emergency treatment. The nursing lead has said how a band looks and who may make one. Somebody who looks after your money knows that deposits stand in the drawers." }
+      "law": "A health lawyer has read how you ask for deposits: nobody may be refused emergency treatment. The nursing lead has said how a band looks and who may make one. Somebody who looks after your money knows that deposits stand in the drawers." },
+    { "key": "stay-prices", "title": "Prices of a stay", "since": "2027.10", "care": false, "where": "/centre/beds/prices", "for": "beds", "package": "hospital",
+      "words": "For hospitals. Write what a night, a minute in the theatre or a package costs: one list for people who pay themselves, and one for each medical aid. A second person says yes before a list counts. Make an estimate from it in a minute, and see later how close it was. It needs wards, and preparing at home.",
+      "back": "The lists are gone from the pages. Estimates that patients have seen stay, and you can write new ones by hand.",
+      "law": "The person who signs contracts with medical aids has compared each list with its contract. A health lawyer has said what an estimate has to hold, and whether the bill may be higher than the estimate." }
   ]
 }

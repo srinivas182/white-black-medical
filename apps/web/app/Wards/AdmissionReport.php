@@ -80,6 +80,8 @@ final readonly class AdmissionReport
             'stands' => AdmissionDesk::stands($says->first(), $stay, $country),
             'permissions' => array_values($says->map(fn (StayPermission $p): array => ['id' => $p->id, 'state' => $p->state, 'number' => $p->number, 'until' => $p->until_day, 'days' => $p->days, 'who' => $p->said_by, 'words' => $can['permission'] ? $p->words : null, 'by' => $by($p->made_by), 'at' => $this->time($p->created_at, $country)])->all()),
             'asks' => array_values($asks->map(fn (DepositAsk $x): array => ['id' => $x->id, 'cents' => $x->cents, 'words' => $x->words, 'by' => $by($x->made_by), 'at' => $this->time($x->created_at, $country)])->all()),
+            // By the own rule of the hospital. Null: none.
+            'proposal' => $can['deposit'] && app(PriceDesk::class)->on($centre) ? EstimateDesk::deposit($person->payer === 'medical_aid', $plan === null ? null : StayCost::query()->where('plan_id', $plan->id)->orderByDesc('id')->first()) : null,
             'money' => $this->moneyLines($a, $names, $country), 'held' => (object) $held, 'bills' => $can['bills'] && $held !== [] ? $this->money->bills($person->id) : [],
             'bands' => array_values($bands->map(function (StayBand $b) use ($checks, $by, $country): array {
                 $c = $checks[$b->check_id];
