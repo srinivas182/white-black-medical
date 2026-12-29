@@ -214,6 +214,10 @@ enum Ability
     case WriteSets;
     /** Writes how long an answer may take, and who is next. */
     case SetCallRules;
+    /** Prints the list of a ward, and types in later what stood on paper. */
+    case UseWardPaper;
+    /** Phone numbers for the ward, and how often it practises. */
+    case SetWardPaper;
     /** The health passport, when the patient shares it. */
     case OpenPassports;
 
@@ -359,6 +363,8 @@ enum Ability
             self::RoundWards => ['doctor-and-solo-gp', 'ward-doctor'],
             self::WriteSets => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager'],
             self::SetCallRules => ['centre-owner', 'practice-manager'],
+            self::UseWardPaper => self::BED_CARE,
+            self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

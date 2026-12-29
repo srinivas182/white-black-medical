@@ -7,10 +7,11 @@ import { money } from '@/kit/money';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Notice, Pill, type Message } from '@/kit/ui';
 import { UrgentPill } from '@/kit/Urgent';
-import { owner as ownerOf, owners, packOf, saveOwner, tidy, waitingOf, type Owner } from './box';
+import { owner as ownerOf, owners, packOf, saveOwner, sheetsOf, tidy, usesDesk, waitingOf, type Owner } from './box';
 import { openSafe } from './lock';
 import { CashForm, CashNote, clock, Receipt, setZone, small, Stuck, Waits, WalkInForm, WishForm } from './parts';
 import { useDesk, type Line } from './useDesk';
+import { WardDesk } from './WardDesk';
 
 const IDLE = 15 * 60_000;
 
@@ -41,7 +42,7 @@ function Door({ list, onOpen }: { list: { o: Owner; waits: number; pack: boolean
     };
     return (
         <Page>
-            <div className="text-center"><div className="mx-auto w-16"><MiniFlower /></div><h1 className="mt-3 text-4xl">The desk without internet</h1><p className="mt-2 text-lg">Your work of today is locked on this computer.</p></div>
+            <div className="text-center"><div className="mx-auto w-16"><MiniFlower /></div><h1 className="mt-3 text-4xl">{list.every((l) => !usesDesk(l.o)) ? 'The wards without internet' : 'The desk without internet'}</h1><p className="mt-2 text-lg">{list.every((l) => !usesDesk(l.o)) ? 'The lists of your wards are locked on this computer.' : 'Your work of today is locked on this computer.'}</p></div>
             <Card>
                 <form noValidate className="grid gap-4" onSubmit={(e) => void open(e)}>
                     <fieldset><legend className="mb-2 font-semibold">Who are you?</legend><div className="grid gap-2">{list.map(({ o, waits }) => <button key={o.id} type="button" aria-pressed={id === o.id} onClick={() => { setId(o.id); setState(''); }} className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3 text-left ${id === o.id ? 'border-k bg-k-tint' : 'border-line'}`}><span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{o.name}</b><span className="break-words text-mute">{o.centre}</span></span>{waits > 0 && <Pill area="day" icon={Send}>{waits} to send</Pill>}</button>)}</div></fieldset>
@@ -49,9 +50,9 @@ function Door({ list, onOpen }: { list: { o: Owner; waits: number; pack: boolean
                     {state && state !== 'busy' && <p role="alert" className="font-semibold text-bad">{state}</p>}
                     <Button type="submit" icon={DoorOpen} className="min-h-14" disabled={state === 'busy' || !code}>{state === 'busy' ? 'One moment' : 'Open'}</Button>
                 </form>
-                {chosen && !chosen.pack && <p className="mt-4 rounded-2xl bg-k-tint p-3.5">The list of today is not here: the day is over, or you signed out. {chosen.waits > 0 ? 'What waits can still be sent.' : 'Sign in with internet once, and it comes by itself.'}</p>}
+                {chosen && !chosen.pack && <p className="mt-4 rounded-2xl bg-k-tint p-3.5">{usesDesk(chosen.o) ? 'The list of today is not here: the day is over, or you signed out.' : 'No list of a ward is here: it was too old, or you signed out.'} {chosen.waits > 0 ? 'What waits can still be sent.' : 'Sign in with internet once, and it comes by itself.'}</p>}
             </Card>
-            <p className="text-center text-mute">Lost your code? With internet, open the menu Without internet and take it off this computer.</p>
+            <p className="text-center text-mute">Lost your code? With internet, open the page Without internet or Without network, and take it off this computer.</p>
         </Page>
     );
 }
@@ -76,7 +77,7 @@ function Row({ r, onArrive, onIn, onDone, onGone, onCash }: { r: DeskRow; onArri
     );
 }
 
-function Desk({ me, code, onLock }: { me: Owner; code: CryptoKey; onLock: () => void }) {
+function Desk({ me, code, onLock, onWards }: { me: Owner; code: CryptoKey; onLock: () => void; onWards?: () => void }) {
     const d = useDesk(me, code);
     const [form, setForm] = useState<{ what: 'walkin' | 'wish' | 'cash'; row: DeskRow | null } | null>(null);
     const [paper, setPaper] = useState<Extract<Tap, { kind: 'cash' }> | null>(null);
@@ -116,7 +117,7 @@ function Desk({ me, code, onLock }: { me: Owner; code: CryptoKey; onLock: () => 
             <header className="mb-4 flex flex-wrap items-center gap-3">
                 <h1 className="min-w-48 flex-1 text-[1.65rem] lg:text-[2rem]"><span className="block font-sans text-base font-normal break-words text-mute">{me.centre}, {me.name}</span>The desk</h1>
                 <span role="status"><Pill area={area} icon={there ? Wifi : WifiOff}>{word}</Pill></span>
-                <Button quiet icon={Lock} className={small} onClick={onLock}>Lock</Button>
+                {onWards && <Button quiet className={small} onClick={onWards}>Lists of the wards</Button>}<Button quiet icon={Lock} className={small} onClick={onLock}>Lock</Button>
             </header>
             <Notice message={note} />
             {d.full && <Notice message={{ kind: 'failed', title: 'This was not kept', text: 'This browser has no more room, or too much waits. Write it on paper.' }} />}
@@ -152,12 +153,12 @@ function Desk({ me, code, onLock }: { me: Owner; code: CryptoKey; onLock: () => 
 
 export function DeskProgram() {
     const [list, setList] = useState<{ o: Owner; waits: number; pack: boolean }[] | null>(null);
-    const [open, setOpen] = useState<{ o: Owner; key: CryptoKey } | null>(null);
+    const [open, setOpen] = useState<{ o: Owner; key: CryptoKey; wards: boolean } | null>(null);
     useEffect(() => {
         if (open) return;
         void (async () => {
             await tidy();
-            setList(await Promise.all((await owners()).map(async (o) => ({ o, waits: await waitingOf(o.id), pack: !!(await packOf(o.id)) }))));
+            setList(await Promise.all((await owners()).map(async (o) => ({ o, waits: await waitingOf(o.id), pack: !!(usesDesk(o) ? await packOf(o.id) : await sheetsOf(o.id)) }))));
         })().catch(() => setList([]));
     }, [open]);
     // Nobody at the desk for a while: it locks itself.
@@ -170,8 +171,9 @@ export function DeskProgram() {
         kinds.forEach((k) => window.addEventListener(k, moved));
         return () => { clearInterval(timer); kinds.forEach((k) => window.removeEventListener(k, moved)); };
     }, [open]);
-    if (open) return <Desk key={open.o.id} me={open.o} code={open.key} onLock={() => setOpen(null)} />;
+    if (open?.wards) return <WardDesk key={open.o.id} me={open.o} code={open.key} onLock={() => setOpen(null)} onBack={usesDesk(open.o) ? () => setOpen({ ...open, wards: false }) : undefined} />;
+    if (open) return <Desk key={open.o.id} me={open.o} code={open.key} onLock={() => setOpen(null)} onWards={open.o.ward ? () => setOpen({ ...open, wards: true }) : undefined} />;
     if (!list) return <Page><p className="text-center text-xl">One moment</p></Page>;
-    if (!list.length) return <Page><Card title="This computer is not ready"><p>To work without internet, sign in once while the internet is there. Then open the menu Without internet, and get this computer ready.</p><Button className="mt-4 min-h-14 w-full" onClick={() => window.location.assign('/centre/desk')}>Sign in</Button></Card></Page>;
-    return <Door list={list} onOpen={(o, key) => setOpen({ o, key })} />;
+    if (!list.length) return <Page><Card title="This computer is not ready"><p>To work without internet, sign in once while the internet is there. Then open the menu Without internet, or on a ward Beds and Without network, and get this computer ready.</p><Button className="mt-4 min-h-14 w-full" onClick={() => window.location.assign('/centre/desk')}>Sign in</Button></Card></Page>;
+    return <Door list={list} onOpen={(o, key) => setOpen({ o, key, wards: !usesDesk(o) })} />;
 }

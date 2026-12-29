@@ -1088,3 +1088,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1018 | The program guesses what a medical aid pays | It does not. A person writes from and to | Built, tested |
 | 1019 | Somebody of the family reads the costs | Only the account of the patient, or of the parent of a young child | Built, tested |
 | 1020 | People who only count costs read about health | They get no summaries, no number of the member and nothing about health | Built, tested |
+| 1021 | The network is gone and nobody knows who lies where | A list to print, a locked list on a computer of the ward, a card with numbers | Built, tested. Printer and power are for the hospital |
+| 1022 | Somebody reads the kept list on a computer | Locked with the own code of the person, no reason of the stay, gone after 12 hours or when signing out | Built, tested. A lawyer has to say if it may lie there |
+| 1023 | An old list is taken for a new one | Time of the list on each page, and its age when it comes from the computer | Built, tested |
+| 1024 | A list says nothing about allergies and people think there are none | It says "nobody wrote anything down. Ask the patient", and names the source of what is known | Built, tested |
+| 1025 | A paper with names lies around | The paper names who printed it and asks who keeps it; each print stands in the log | Built, tested. The hospital has to collect them |
+| 1026 | Lines from paper look like live ones, or have a wrong time | Marked as from paper, both times and names, the time starts empty, only times inside the failure | Built, tested |
+| 1027 | A paper is forgotten | The number of missing patients stands in the menu until each one has an answer | Built, tested |
+| 1028 | A mistake in typing | Another person compares, a wrong line stays readable | Built, tested. The second person can overlook it |
+| 1029 | A medicine is given twice, because it stands on paper only | No medicines here, and the pages say so. Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |
+| 1030 | Nobody has practised it | Practice with day, people and what went wrong, and the next day by the rule of the hospital | Built, tested. Nobody is forced |

@@ -7,8 +7,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a day on 
 | 1 | Family updates: only with a yes, short messages, visiting times (role 52) | **Done on our side. No hospital and no family has used it, and no lawyer has read how the yes is given** |
 | 2 | Ward doctor: round by voice, order sets, answer warnings (role 41) | **Done on our side. No doctor has gone on a round with it, no service for speech is connected, and no hospital has written a set or a time** |
 | 3 | Case manager: days given and used, ask for more, explain costs (role 48) | **Done on our side. No case manager and no patient has used it, and no medical aid is connected** |
-| 4 | Without network: ward lists on paper, enter later | Next |
-| 5 | Ward nurse: tasks by time, charts, early warning score | Open |
+| 4 | Without network: ward lists on paper, enter later, practise it (role 39) | **Done on our side. No ward has worked with it, no real printer has printed it, and no lawyer has read how the papers and the kept list are handled** |
+| 5 | Ward nurse: tasks by time, charts, early warning score | Next |
 
 **Finished when** a clinical lead has signed the warning rules. Not met. The rules are never ours.
 
@@ -175,3 +175,61 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | Epic with [a link to payers](https://www.fiercehealthcare.com/payers/look-elevance-healths-push-streamline-clinical-reviews?rand=57452) | The payer reads what it needs during the stay. It reports 60% fewer cases that wait because something is missing | **Ahead: nobody types.** Made for the United States |
 
 **Better in our design:** one list for all medical aids, a no always has a next step, no guess and no hole in a sum, and the patient reads the costs while still in the hospital. **Not better:** no link to any medical aid, no messages, no real use.
+
+---
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| What stands on the list? | Bed, name, birth date, file, day of the stay, allergies with their source, open calls, open tasks, room to write, phone numbers | The whole file: many pages that nobody finds anything in |
+| Nobody wrote down an allergy | **"Nobody wrote anything down. Ask the patient."** The list never says "none" | An empty line: people read it as "none" |
+| Why is somebody here? | Only when a person asks for it, and never on the list that a computer keeps | Always |
+| Medicines | **Not on it, and no words with a dose.** The paper says: use the medicine paper of your hospital. Medicines come in sprint 22 | A list that may be old: dangerous |
+| The network is gone already | A computer of the ward keeps a fresh list, renewed every 3 minutes while somebody works, locked with the own code of that person, gone after 12 hours. **It uses the page `/desk` that reception has since sprint 10** | A computer that is always on and open to everybody |
+| Loose pages | Ward, time and page number stand on each page | |
+| Typing it in later | Patient by patient. The time starts empty. Marked "From paper, typed in by", with the name on the paper, both times, and never mixed with live lines | Free text for the whole ward |
+| A wrong line | Is marked as wrong and stays readable | Delete it |
+| Nothing was written | A person has to say so: "Nothing stood on the paper" | Count silence as done |
+| When is everything in? | When nobody is missing **and somebody who typed nothing has compared the papers** | One person alone |
+| How often to practise? | **The hospital writes it. None from us** | Every three months: our guess |
+| Switch | `ward-paper`, for hospitals. Needs `wards` | |
+
+## Part 4 in short
+**Hospital, "Beds", "Without network":** print the list of a ward, get a computer ready, see what is not typed in, numbers, practice, and a chart of the hours without network. **When the line is gone:** the bar at the top leads to the list, own code, print. **Afterwards:** begin and end of the time, then each patient, then the second person. **Card for the wall:** four steps and the numbers.
+
+**Database, only added:** `ward_numbers`, `ward_gaps`, `ward_prints`, `ward_lates`, `ward_gap_looks`, `ward_drills`, `ward_drill_rules`. Prints, lines, looks, practice and rules cannot be changed or deleted. Printing without network is written down when the line is back, once.
+
+**Found while testing:** the first print had no page numbers. Our own content policy had thrown the rule away without a word. Now a test looks for it.
+
+**Limits:**
+- Without power there is no printer. The card says: write names and beds down by hand. A computer with its own battery and a printer on emergency power are for the hospital.
+- A computer has to be made ready by each person, once. Nobody is forced to.
+- A patient who came during the failure is taken in as usual afterwards. Then the lines can be typed.
+- Results of tests, warning scores and medicines are not on the list.
+- Not in the care app. Paper lines are not yet in "my data" of the patient.
+
+**Not proven:** no ward, no printer, no real failure. All names, numbers and times in the pictures are invented.
+
+## The law and the rules, for part 4
+Read on 29 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| Council for health professions, [about changes](https://www.hpcsa-blogs.co.za/patient-records-hpcsa-ethical-principles-and-professional-conduct/): later entries carry a date and a full signature, the original stays readable | Two times, two names, nothing is deleted |
+| A [guide for doctors](https://www.medicalprotection.org/docs/default-source/pdfs/Booklet-PDFs/sa-booklets/medical-records-in-south-africa---an-mps-guide.pdf): mark a late entry as late | "From paper, typed in by" stands on each line |
+| **To ask:** are the papers part of the record, how long are they kept, and may a list lie locked on a computer for 12 hours? | The paper says "where your hospital says", and not "shred it" |
+
+## What studies say, for part 4
+- [76 reports about failures](https://pmc.ncbi.nlm.nih.gov/articles/PMC7647128): in 46% there was no procedure, or nobody followed it. Often the wrong person was the problem. So name and birth date stand on each entry, and practice has its own page.
+- [Two hospitals](https://pmc.ncbi.nlm.nih.gov/articles/PMC6620179): papers written during a failure were not complete afterwards. So the page counts who is missing.
+- The [SAFER guide](https://www.healthit.gov/wp-content/uploads/2025/06/SAFER-Guide-2.-Contingency-Planning-Final.pdf) of the United States asks for paper forms and trained staff.
+
+## Leaders, part 4
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Epic, [three levels](https://www.rwjbh.org/documents/epic/epic-downtime-tip-sheet.pdf) | A second system to read, a web page, and one chosen computer on each unit that works also without network | **Ahead: medicines and results are there too, and it has been used for years.** What was written on paper is typed in like other notes. We found no count of who is missing |
+| Oracle, [724Access](https://www.oracle.com/uk/corporate/accessibility/templates/t2-16273.html), for example in [Australia](https://www.nh.org.au/?p=24200) | A laptop and a box with paper on each ward | Same |
+| Netcare [CareOn](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital) | Electronic files at the bed in South Africa | We found no public page about what a ward does when it fails. That does not mean there is none |
+| The public laboratories in South Africa | Their [plan had no answer](https://www.scielo.org.za/pdf/samj/v114n12/06.pdf) for the attack in June 2024 | The best reason to practise |
+
+**Better in our design:** typing in is a task with an end, a second person compares, the list never says "no allergies", and practice has a date. **Not better:** no medicines and no results on paper, and no real use.

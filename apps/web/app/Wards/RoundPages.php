@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
 /** The round of today: who was seen, what is new, what the ward has to do, and who called. "Seen" means that a doctor signed a note about today. */
 final readonly class RoundPages
 {
-    public function __construct(private RoundDesk $desk, private CallDesk $calls, private WardGate $gate, private WardRules $rules, private SpecialistBook $people, private Updates $updates) {}
+    public function __construct(private RoundDesk $desk, private CallDesk $calls, private WardGate $gate, private WardRules $rules, private SpecialistBook $people, private Updates $updates, private PaperPages $papers) {}
 
     /** For the menu: calls that wait for this doctor. */
     public function waiting(Centre $centre, StaffMember $me): int
@@ -74,6 +74,8 @@ final readonly class RoundPages
                 'id' => $t->id, 'words' => $t->words, 'due' => $t->due, 'by' => (string) $names->get((string) $orders->get($t->order_id)?->made_by), 'at' => $this->time($t->created_at, $country), 'set' => $sets->get((string) $orders->get($t->order_id)?->set_id),
                 'end' => ($end = $t->done_at ?? $t->off_at) === null ? null : ['done' => $t->done_at !== null, 'by' => (string) $names->get((string) ($t->done_by ?? $t->off_by)), 'at' => $this->time($end, $country), 'words' => $t->end_words],
             ])->all()),
+            // Stays readable when the switch is off again.
+            'paper' => $this->papers->ofStay($s->id, $country),
             'calls' => $this->shown($calls, $country, $names, $me), 'doctors' => $this->doctors(NewsReport::ward($s)), 'sets' => $rounds ? $this->sets(true)['sets'] : [], 'tests' => $rounds && $me->may(Ability::OrderTests) && $this->updates->has(LabBook::UPDATE, $centre),
             'next' => $next === null ? null : ['id' => $next['id'], 'name' => $next['name'], 'place' => $next['place']], 'can' => ['round' => $rounds, 'story' => $me->may(Ability::ReadNotes), 'write' => $me->may(Ability::WriteNotes), 'ready' => $me->may(Ability::AskStay)],
         ];

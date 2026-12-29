@@ -14,8 +14,11 @@ export async function cleanDesk(person?: string): Promise<number> {
     if (!deskIsHere()) return 0;
     try {
         const box = await import('@/desk/box');
+        const line = await import('@/desk/line');
+        // Signing out: last chance to tell what was printed without network.
+        for (const o of (await box.owners()).filter((x) => !person || x.id === person)) await line.sendPrints(o.id);
         const left = await box.forget(person);
-        if (!(await box.owners()).length) markDesk(false);
+        if (!(await box.owners()).length && !(await box.printsOf()).length) markDesk(false);
         return left;
     } catch { return 0; }
 }
@@ -31,9 +34,11 @@ export async function keepHelper(): Promise<boolean> {
 
 /** Without a line, or with something that waits, every page of the centre says so. While all is well it only renews the list of today. */
 export function DeskBar({ frame }: { frame: CentreFrame }) {
-    const may = frame.can.register && frame.new.includes('desk-offline');
+    const desk = frame.can.register && frame.new.includes('desk-offline');
+    const ward = !!frame.can.wardPaper && frame.new.includes('ward-paper');
+    const may = desk || ward;
     const [gone, setGone] = useState(false);
-    const [here, setHere] = useState({ ready: false, waits: 0 });
+    const [here, setHere] = useState({ ready: false, waits: 0, ward: false });
     const me = frame.me.id;
     useEffect(() => {
         const off = () => setGone(true);
@@ -54,18 +59,24 @@ export function DeskBar({ frame }: { frame: CentreFrame }) {
             const [box, line] = await Promise.all([import('@/desk/box'), import('@/desk/line')]);
             await box.tidy();
             const mine = await box.owner(me);
-            if (mine && may) {
-                const got = await line.fetchPack();
-                if ('ok' in got && got.ok.person.id === me) { await box.keepPack(got.ok); await keepHelper(); }
-            } else if (mine) await cleanDesk(me);
+            if ((await box.printsOf(me)).length) await line.sendPrints(me);
+            if (mine?.ward) {
+                const got = ward ? await line.fetchWards() : null;
+                if (got && 'ok' in got && got.ok.person.id === me) await box.keepSheets(got.ok);
+                else if (!got || ('no' in got && got.no === 'closed')) await box.wardOff(me);
+            }
+            if (mine && box.usesDesk(mine)) {
+                if (desk) { const got = await line.fetchPack(); if ('ok' in got && got.ok.person.id === me) await box.keepPack(got.ok); } else if (!ward) await cleanDesk(me);
+            }
+            if (mine && may) await keepHelper();
             const waits = await box.waitingOf(me);
-            if (!over) setHere({ ready: !!mine && may, waits });
+            if (!over) setHere({ ready: !!mine && may, waits, ward: !!mine?.ward && !box.usesDesk(mine) });
         };
         const quietly = () => void renew().catch(() => null);
         quietly();
         const timer = setInterval(quietly, deskRules.minutes * 60_000);
         return () => { over = true; clearInterval(timer); };
-    }, [me, may]);
+    }, [me, may, desk, ward]);
     if (!gone && !here.waits) return null;
     // The line can break before this page knew: then the mark is enough.
     const ready = here.ready || (may && deskIsHere());
@@ -76,9 +87,9 @@ export function DeskBar({ frame }: { frame: CentreFrame }) {
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn text-ink">{gone ? <WifiOff size={24} aria-hidden /> : <Send size={24} aria-hidden />}</span>
             <div className="min-w-48 flex-1">
                 <p className="font-head text-lg font-bold">{gone ? 'No internet' : here.waits === 1 ? 'One thing waits on this computer' : `${here.waits} things wait on this computer`}</p>
-                <p>{!gone ? 'It was done without internet. Open the desk with your code, and it is sent.' : ready ? 'This page cannot save now. Go on at the desk of this computer.' : 'This page cannot save now. Write on paper until it is back.'}</p>
+                <p>{!gone ? 'It was done without internet. Open the desk with your code, and it is sent.' : ready ? here.ward || !desk ? 'This page cannot save now. Open the list of your ward, print it, and write on paper.' : 'This page cannot save now. Go on at the desk of this computer.' : 'This page cannot save now. Write on paper until it is back.'}</p>
             </div>
-            {(here.waits > 0 || (gone && ready)) && <Button onClick={go}>{gone ? 'Go to the desk' : 'Send them'}</Button>}
+            {(here.waits > 0 || (gone && ready)) && <Button onClick={go}>{!gone ? 'Send them' : here.ward || !desk ? 'Open the list of the ward' : 'Go to the desk'}</Button>}
         </section>
     );
 }

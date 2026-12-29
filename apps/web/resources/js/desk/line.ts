@@ -1,4 +1,6 @@
 import type { Answer, Pack, Tap } from '@bwm/domain/desk';
+import type { WardPack } from '@bwm/domain/ward-paper';
+import { dropPrint, printsOf } from './box';
 
 /** What came of a try. "gone": no internet. "sign": the server wants a person to sign in first. "closed": this is not for this person any more. */
 export type Out<T> = { ok: T } | { no: 'gone' | 'sign' | 'closed'; text: string };
@@ -23,6 +25,17 @@ async function ask<T>(path: string, body?: unknown): Promise<Out<T>> {
         return { no: 'gone', text: 'No internet.' };
     } finally {
         clearTimeout(timer);
+    }
+}
+
+export const fetchWards = (): Promise<Out<WardPack>> => ask<WardPack>('/centre/beds/paper/pack');
+
+/** Tells the server what was printed without network. It stays here until the server has it. */
+export async function sendPrints(person: string): Promise<void> {
+    for (const { person: person_id, ...p } of await printsOf(person)) {
+        const got = await ask<{ state: string }>('/centre/beds/paper/printed', { ...p, person_id, way: 'kept' });
+        if (!('ok' in got)) return;
+        await dropPrint(p.key);
     }
 }
 

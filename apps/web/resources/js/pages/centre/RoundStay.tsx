@@ -8,6 +8,7 @@ import { CentreShell } from '@/kit/CentreShell';
 import { newKey } from '@bwm/domain/bill';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
+import { FromPaper } from '@/kit/paperline';
 import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
@@ -87,6 +88,7 @@ export default function RoundStay({ round: s, ...frame }: CentreFrame & { round:
                 <Card area="centres" title="For the ward" note="Ordered by a doctor">{open.length === 0 ? <p>Nothing is open.</p> : <ul className="grid gap-2.5">{open.map((t) => <Task key={t.id} s={s} t={t} />)}</ul>}{done.length > 0 && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Finished ({done.length})</summary><ul className="grid gap-2.5">{done.map((t) => <Task key={t.id} s={s} t={t} />)}</ul></details>}</Card>
                 <Card area="store" title="Calls" note="From the first word to the bed">{s.calls.length === 0 ? <p>Nobody has called for this patient.</p> : <ul className="grid gap-3">{s.calls.map((c) => <CallCard key={c.id} c={c} doctors={s.doctors} doctor={s.can.round} alone />)}</ul>}</Card>
             </div>
+            <FromPaper lines={s.paper} />
             {s.can.round && s.next && <Button quiet={!s.seen} icon={ArrowRight} className="mt-4 min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${s.next!.id}/round`)}>Next: {s.next.name}{s.next.place && `, ${s.next.place}`}</Button>}
         </CentreShell>
     );

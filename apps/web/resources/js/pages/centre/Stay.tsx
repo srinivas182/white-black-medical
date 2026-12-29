@@ -7,6 +7,7 @@ import { BedPick, Wishes } from '@/kit/BedFinder';
 import { CentreShell } from '@/kit/CentreShell';
 import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
+import { FromPaper } from '@/kit/paperline';
 import { Chips, taken, WordsForm } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 import { useLive } from '@/kit/useLive';
@@ -102,6 +103,7 @@ export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPa
                 </div>
                 <Card title="What happened" note="With name and time. Nobody can change it"><ol className="grid gap-3">{s.lines.map((l, i) => <li key={i} className="border-b border-line pb-3 last:border-0 last:pb-0"><b className="font-head text-lg break-words">{l.what}</b>{l.words && <span className="block break-words">{l.words}</span>}<span className="block text-mute">{day(l.at.slice(0, 10))}, {l.at.slice(11)}{l.by && `, ${l.by}`}</span></li>)}</ol></Card>
             </div>
+            <FromPaper lines={s.paper} />
         </CentreShell>
     );
 }

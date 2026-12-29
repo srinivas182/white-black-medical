@@ -44,6 +44,16 @@
     "mail": "E-mail",
     "letter": "Letter"
   },
+  "paper": {
+    "keptHours": 12,
+    "oldestDays": 14,
+    "longestHours": 96,
+    "mostNumbers": 20,
+    "lines": 3,
+    "why": { "network": "The network was gone", "power": "The power was gone", "program": "The program did not answer", "other": "Something else" },
+    "kinds": { "task": "Task done", "care": "What was done", "seen": "What we saw", "call": "Told to a doctor", "wrong": "Was wrong" },
+    "steps": { "open": "The list opened without network", "print": "It was printed, or written down by hand", "phone": "A doctor was reached with a number of the card", "write": "Everybody wrote a line with time and name", "type": "The lines were typed in, in the practice hospital", "shred": "The papers of the practice were shredded" }
+  },
   "mostMarks": 20,
   "mostPrices": 500,
   "mostOf": 10000,
