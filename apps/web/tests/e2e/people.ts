@@ -108,3 +108,13 @@ export function boxes(path: string) {
     execFileSync('php', ['-r', '$p = imagecreatetruecolor(1600, 1100); imagefill($p, 0, 0, imagecolorallocate($p, 226, 234, 240)); imagefilledrectangle($p, 0, 780, 1600, 1100, imagecolorallocate($p, 168, 156, 142)); $box = imagecolorallocate($p, 196, 150, 96); $tape = imagecolorallocate($p, 226, 196, 150); foreach ([[200, 700], [520, 640], [980, 760]] as [$x, $y]) { imagefilledrectangle($p, $x, $y, $x + 260, $y + 240, $box); imagefilledrectangle($p, $x + 110, $y, $x + 150, $y + 240, $tape); } imagejpeg($p, $argv[1], 88);', path]);
     return path;
 }
+
+/**
+ * Loads a page again and waits until it rests. Inertia puts the old scroll position back a moment after the page is drawn,
+ * and a click in that moment can miss its button (likely the cause of clicks without effect in CI, seen 29 December 2026).
+ */
+export async function again(page: Page) {
+    await page.reload();
+    let last = -1;
+    await expect(async () => { const y = await page.evaluate(() => window.scrollY); const same = y === last; last = y; expect(same).toBe(true); }).toPass({ intervals: [150, 150, 150], timeout: 5000 });
+}

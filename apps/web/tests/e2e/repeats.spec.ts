@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+import { again, done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
 
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
 
@@ -92,7 +92,7 @@ test('a patient asks again, the doctor signs, and the medicine comes to the righ
     const label = (await shop.locator('#drop-label').getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/).textContent())!.trim();
 
     // Only the patient has the six numbers, and names who may take it.
-    await home.reload();
+    await again(home);
     await expect(home.getByRole('heading', { name: 'Sipho Ndaba brings it to you' })).toBeVisible();
     const six = (await home.getByText(/^\d{3} \d{3}$/).textContent())!.replace(' ', '');
     await press(home, 'Somebody else takes it');
@@ -117,7 +117,7 @@ test('a patient asks again, the doctor signs, and the medicine comes to the righ
     await looksRight(sipho, 'repeat-door');
     await press(sipho, 'I hand it over');
     await expect(sipho.getByRole('heading', { name: 'It is handed over' })).toBeVisible();
-    await home.reload();
+    await again(home);
     await expect(home.getByText('Lindiwe Mabena took it for you.')).toBeVisible();
     await menu(doctor, 'Repeats');
     await press(doctor, 'All of the last 30 days');
