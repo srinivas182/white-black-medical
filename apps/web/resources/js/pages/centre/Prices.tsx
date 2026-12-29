@@ -189,7 +189,8 @@ export default function Prices({ today, mayChange, vat, people, services, plan, 
                     </section>
                     {services.length > 0 && (
                         <>
-                            <Tiles tiles={[
+                            {frame.new.includes('stay-prices') && mayChange && <div className="mb-4"><Button quiet icon={Banknote} onClick={() => router.visit('/centre/beds/prices')}>Prices of a stay</Button></div>}
+                <Tiles tiles={[
                                 { area: 'money', icon: Layers, value: String(offered.length), label: 'Services', note: services.length > offered.length ? `${services.length - offered.length} stopped` : 'All offered' },
                                 { area: 'store', icon: Wallet, value: String(unpriced.length), label: 'Without a price', note: unpriced.length ? 'Cannot be billed yet' : 'All set' },
                                 { area: 'control', icon: CalendarClock, value: String(coming), label: 'Coming changes', note: coming ? 'Start by themselves' : 'None planned' },

@@ -6,8 +6,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a person 
 |---|---|---|
 | 1 | Prepare at home: forms and consent, cost and own part, what to bring (role 51) | **Done on our side. No hospital and no patient has used it, and no lawyer has read a paper** |
 | 2 | Admissions: authorisation and deposit, identity band, valuables (role 37) | **Done on our side. No hospital has used it, and no nursing lead has read how the band looks** |
-| 3 | Hospital prices: price lists per scheme, deposits, estimate (role 48) | Next |
-| 4 | Hospital access: by ward and shift, own cell for hospital groups, printers for bands (role 1) | Open |
+| 3 | Hospital prices: price lists per scheme, deposits, estimate (role 48) | **Done on our side. No hospital has written its prices, and no contract of a medical aid was compared** |
+| 4 | Hospital access: by ward and shift, own cell for hospital groups, printers for bands (role 1) | Next |
 | 5 | Bed board: live beds, find a bed, cleaning status (role 38) | Open |
 
 **Finished when** there is no band without an identity check.
@@ -120,3 +120,59 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | Hospitals in Britain, for things that are kept: [one](https://www.dgft.nhs.uk/wp-content/uploads/2024/11/Patients-Property-Policy.pdf), [two](https://www.wihb.scot.nhs.uk/wp-content/uploads/2024/10/Item-9.1.1-24-148-Appendix-1-FP11-Patient-Valuables-Operating-Procedures-v5-August-2024-BM-30.10.24.pdf) | A paper book, two names, a signature when it goes back | The same idea. In a book nobody sees that somebody went home without the ring |
 
 **What we have that we did not find on their public pages:** the database itself refuses a band without a check, a warning when an old band is scanned, and one list of people who left while the hospital still holds something. We read public pages, not their programs.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Whose prices? | **Only those of the hospital. We put none in**, and no code of a tariff | A list to start with: somebody would use it as it is |
+| What is a stay made of? | Things with names of the hospital, counted by night, day, minute or once. A package is one thing, counted once | Fixed kinds from us: each hospital sells it in another way |
+| Night or day? | Both exist. For a planned stay of 2 nights the program proposes 2 nights, or 3 days | Only nights: one large group counts calendar days |
+| For whom? | One list for people who pay themselves, one for each medical aid, and one for a plan if it differs | One price for all |
+| No list for this medical aid | **It says so, and takes no other list by itself.** A person can choose one | The list of people who pay themselves, without a word |
+| When does a list count? | **After a second person said yes**, from its first day on. Whoever changed a price cannot say yes. The database says so too | One person |
+| Change of an agreed list | Never. A new list begins with the old prices, and a raise if wanted | Change it: then nobody knows what somebody was told |
+| Many prices | Pasted from a spreadsheet, or a file. All lines are taken, or none, and it says which line is wrong | Skip wrong lines: then prices are missing in silence |
+| A price is missing in an estimate | No sum. Write it, or name it as not in it | A sum with a hole |
+| What does the medical aid pay? | **The program does not guess.** It shows what was written about the permission. A person writes from and to | A share worked out by us |
+| Who pays alone | From and to are the whole sum, and can be changed | |
+| Deposit | The hospital writes a rule: nothing, a part of what the patient pays at most, or a fixed amount. **It only proposes.** A person asks, and nobody is sent away | Ask by itself |
+| Was it right? | After the stay a person chooses its bills. Then the page shows told and billed | Find the bills by date: another visit would be counted too |
+| Switch | `stay-prices`, for hospitals. Needs `wards` and `stay-ahead` | |
+
+## Part 3 in short
+**"Beds", "Prices of a stay":** lists and their state, medical aids of people who come without a list, what a stay is made of, the rule for deposits, and told against billed.
+**One list:** write, paste, ask for a yes, compare with the list before.
+**Estimate:** choose what the stay will have, the sum stands there at once, send it. After the stay: how close was it.
+**Admission:** the rule proposes the deposit.
+**Patient, website and app:** how the estimate was counted, line by line.
+
+**Database, only added:** `stay_items`, `stay_lists`, `stay_list_prices`, `stay_deposit_rules`, `stay_estimates`, `stay_bills`. An agreed list and its prices cannot be changed, also not past the program. **API v1, added:** `lines` in the `cost` of `/me/stay`.
+
+**Limits:**
+- A bill is still made by hand from the services of the centre. The lists do not make a bill yet (sprint 25).
+- Rules inside contracts, for example "the first 3 days in one price, then by day", are two things that a person counts.
+- An estimate needs a planned day. Somebody who comes at once has none.
+- "Told against billed" counts only stays whose bills somebody has chosen.
+- The name of a medical aid has to be written as in the files. Capitals and spaces do not matter, other spellings do.
+- Prices are with VAT.
+
+**Not proven:** no hospital has used it. Every price and every medical aid in the pictures is invented.
+
+## The law and the rules, for part 3
+Read on 29 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| Consumer Protection Act, [section 15](https://www.acts.co.za/consumer-protection/15_pre_authorisation_of_repair_or_maintenance_services): in the cases that it names, nobody may charge more than the estimate without a new yes | **To ask: does it count for a stay in a hospital?** Until then the page says "estimate, not a promise", and keeps every number that was told |
+| [Basics of consent](https://www.medicalprotection.org/southafrica/casebook-and-resources/factsheets/factsheets/sa-consent-the-basics): costs can be told with a written estimate that shows the parts | The patient sees how it was counted |
+| Health professions, [booklet 19](https://hpcsa.co.za/Content/upload/professional_practice/ethics/Booklet_19_Guidelines_on_matters_relating_to_ethical_billing_prcatices_June_2024.pdf) about bills, June 2024 | Doctors with their own bill are named as not in it. To read with the lawyer |
+| The government works on [rules for how prices are set](https://www.sanews.gov.za/south-africa/transparent-tariff-determination-needed-address-high-private-healthcare-costs) | Prices stay in lists that a person can change from a day on |
+
+## Leaders, part 3
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| [Mediclinic](https://www.mediclinic.co.za/en/corporate/fixed-fees/glossary.html) | Fixed prices for planned operations. The quote names a price for each day more. Its list for people who pay themselves is public | **Ahead: real prices, used every day.** We found no quote that people with a medical aid can follow line by line |
+| [Life Healthcare](https://www.lifehealthcare.co.za/media/4345/life_private-fixed-fees-faq_june2026_v1.pdf) | Fixed prices, and says clearly what is not in them, such as surgeon and X-rays | **Ahead: real prices.** For people who pay themselves |
+| Hospitals in the USA | [Estimates for people who pay themselves are a duty](https://www.aha.org/fact-sheets/2023-02-24-fact-sheet-hospital-price-transparency). [Experian](https://www.experian.com/content/dam/marketing/na/healthcare/brochures/price-transparency-fact-sheet-2025.pdf) sells a tool that also looks how right they were | **Ahead: joined with insurers.** Large and made for one country |
+
+**What we have that we did not find on their public pages:** a second person for each price list, no sum when a price is missing, and told against billed on the same page. We read public pages, not their programs.

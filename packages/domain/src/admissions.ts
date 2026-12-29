@@ -18,7 +18,7 @@ export interface KeptThing { id: string; what: string; kept: string; by: string;
 export interface AdmissionFile {
     id: string; patient: SpecialPatient; state: 'comes' | 'here' | 'gone' | 'off'; stay: string | null; number: number | null; plan: string | null; day: string; aid: { name: string; number: string } | null; stands: Stands | null;
     permissions: { id: number; state: PermissionState; number: string | null; until: string | null; days: number | null; who: string | null; words: string | null; by: string; at: string }[];
-    asks: { id: number; cents: number; words: string | null; by: string; at: string }[]; money: MoneyLine[]; held: Partial<Record<DepositWay, number>>; bills: { id: string; number: number; open: number }[];
+    asks: { id: number; cents: number; words: string | null; by: string; at: string }[]; /** What the own rule of the hospital proposes. Null: no rule. */ proposal: { /** Null: there is no estimate yet. */ cents: number | null; percent: number | null } | null; money: MoneyLine[]; held: Partial<Record<DepositWay, number>>; bills: { id: string; number: number; open: number }[];
     bands: { id: string; code: string; known: boolean; fits: string[]; told: 'patient' | 'other' | 'nobody'; words: string | null; by: string; at: string; ended: string | null; why: string | null }[];
     things: KeptThing[]; team: { id: string; name: string }[]; can: AdmissionCan; today: string;
 }

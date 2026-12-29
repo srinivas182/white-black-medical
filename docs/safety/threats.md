@@ -1037,3 +1037,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 967 | A ring is lost, or goes to the wrong person | Two people at each step, once only, and the list shows who left without it | Built, tested. The second name is not confirmed in an own account |
 | 968 | Staff write a yes that nobody said | Who said it and who wrote it stand beside each other | Built, tested |
 | 969 | The desk writes medicines without knowing them | Only people who treat can write them. Until then the form stays open | Built, tested |
+| 970 | One person changes prices for a friend, or by mistake | A list counts only after a second person said yes. Whoever changed a price cannot be this person. The database refuses it too | Built, tested |
+| 971 | A price is changed after a patient was told | Agreed lists cannot change, and an estimate keeps its own prices | Built, tested |
+| 972 | The list of another medical aid is used without anybody seeing it | The program takes only a list that fits, and else none | Built, tested. A person can still choose another one, and has to say so |
+| 973 | A price is missing, and the patient is told too little | No sum with a hole in it | Built, tested |
+| 974 | A file with prices is read wrongly | All lines or none, with the number of each wrong line. Then a second person looks | Built, tested |
+| 975 | The patient takes an estimate of the medical aid's part for sure | The program guesses nothing. A person writes from and to, and the page says that the medical aid decides | Built. The words need a lawyer |
+| 976 | The rule for deposits stops a sick person | It only proposes an amount on the page of a person who decides | Built, tested |
+| 977 | Prices of a contract are seen by people who do not need them | Only people who work with prices and estimates. Patients see only their own estimate | Built, tested |
