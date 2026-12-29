@@ -39,7 +39,7 @@ final readonly class DemoStayPrices
         $wards = Ward::query()->get()->toBase()->pluck('id', 'name');
         $items = [];
 
-        foreach ([['Night in Ward A', 'night', 'Ward A', 200_000], ['Night in Ward B', 'night', 'Ward B', 300_000], ['Minute in the theatre', 'minute', null, 10_000], ['Package for a birth, 3 days', 'once', null, 2_500_000], ['Material for an operation', 'once', null, 400_000]] as [$name, $unit, $ward, $cents]) {
+        foreach ([['Night in Ward A', 'night', 'Ward A', 200_000], ['Night in Ward B', 'night', 'Ward B', 300_000], ['Minute in the theatre', 'minute', null, 10_000], ['Package for a birth, 3 days', 'once', null, 2_500_000], ['Material for an operation', 'once', null, 400_000], ['Bandage, one piece', 'once', null, 4_550], ['Syringe, one piece', 'once', null, 1_200]] as [$name, $unit, $ward, $cents]) {
             $items[$this->desk->item($name, $unit, $ward === null ? null : ($wards[$ward] ?? null), $case)->id] = $cents;
         }
 

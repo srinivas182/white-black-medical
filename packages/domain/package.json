@@ -50,6 +50,7 @@
     "./admissions": "./src/admissions.ts",
     "./hospital-day": "./src/hospital-day.ts",
     "./stay-medicines": "./src/stay-medicines.ts",
+    "./ward-stock": "./src/ward-stock.ts",
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",
     "./stay-cases": "./src/stay-cases.ts",

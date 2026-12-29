@@ -15,6 +15,7 @@ use App\FollowUps\FollowUp;
 use App\Look\Looks;
 use App\Patients\Patient;
 use App\Specialists\SpecialistBook;
+use App\WardStock\ChargeDesk;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -68,7 +69,7 @@ final readonly class CaseReport
             'tasks' => $tasks, 'doctors' => $can['ask'] && $this->follow->on($centre) ? array_values(RoundDesk::doctors()->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->sortBy('name')->all()) : null,
             'facts' => $can['ask'] ? $this->facts($s, $says, $asks, $tasks, $centre, $country) : [],
             'papers' => array_values(CasePaper::query()->where('stay_id', $s->id)->orderByDesc('created_at')->orderByDesc('id')->get()->map(fn (CasePaper $p): array => ['id' => $p->id, 'by' => (string) $names->get($p->made_by), 'at' => $this->time($p->created_at, $country), 'many' => count($p->lines)])->all()),
-            'costs' => $this->prices->on($centre) ? $this->costs($s, $country, $names, $can['count']) : null,
+            'costs' => $this->prices->on($centre) ? $this->costs($s, $centre, $country, $names, $can['count']) : null,
             'talks' => array_values(CaseTalk::query()->where('stay_id', $s->id)->orderByDesc('created_at')->orderByDesc('id')->get()->map(fn (CaseTalk $t): array => ['id' => $t->id, 'who' => $t->with_whom, 'words' => $t->words, 'by' => (string) $names->get($t->made_by), 'at' => $this->time($t->created_at, $country)])->all()), 'can' => $can,
         ];
     }
@@ -240,7 +241,7 @@ final readonly class CaseReport
      * @param  Collection<array-key, string>  $names
      * @return array<string, mixed>
      */
-    private function costs(Stay $s, Country $country, Collection $names, bool $count): array
+    private function costs(Stay $s, Centre $centre, Country $country, Collection $names, bool $count): array
     {
         $lists = $s->in_at === null ? new Collection : $this->desk->lists($s->in_at, $country);
         $c = $this->counted($s->id);
@@ -254,6 +255,8 @@ final readonly class CaseReport
 
         $prices = StayListPrice::query()->whereIn('list_id', $lists->pluck('id'))->get()->groupBy('list_id');
         $spent = CaseDesk::spent($s, $country);
+        $charges = app(ChargeDesk::class);
+        $used = $charges->on($centre) ? $charges->used($s->id) : null;
 
         return ['told' => $told, 'older' => $older, 'make' => [
             'fits' => PriceDesk::fits($lists, $this->aid($s->patient))?->id, 'lists' => array_values($lists->map(fn (StayList $l): array => ['id' => $l->id, 'name' => PriceDesk::name($l), 'from' => $l->starts_on, 'prices' => (object) ($prices->get($l->id)?->pluck('cents', 'item_id')->all() ?? [])])->all()),
@@ -261,6 +264,8 @@ final readonly class CaseReport
             'ward' => NewsReport::ward($s), 'nights' => (object) $spent['nights'], 'days' => (object) $spent['days'],
             // What nobody can see from a bed: the last count, or the estimate before the stay.
             'known' => (object) $this->known($s, $c),
+            // Taken out of the cupboards for this patient. Null: not written down here.
+            'used' => $used === null ? null : (object) $used,
         ]];
     }
 

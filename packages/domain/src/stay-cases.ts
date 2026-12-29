@@ -20,7 +20,7 @@ export interface CaseAskRow { id: string; kind: 'more' | 'again'; way: AskWay; u
 export interface CaseTaskRow { id: string; words: string; doctor: string; due: string | null; done: string | null; answer: string | null; by: string; at: string }
 export interface CaseFact { key: string; label: string; text: string; /** About health. */ care: boolean }
 export interface CaseTold { id: string; day: string; /** Goes home most likely. */ end: string | null; now: number; /** Null: nobody can say when it ends. */ whole: number | null; least: number; most: number; words: string | null; nowLines: EstimateLine[]; endLines: EstimateLine[] | null; /** Deposit that is here. */ paid: number }
-export interface CaseMake { fits: string | null; lists: { id: string; name: string; from: string; prices: Record<string, number> }[]; items: { id: string; name: string; unit: StayUnit; ward: string | null }[]; ward: string | null; nights: Record<string, number>; days: Record<string, number>; known: Record<string, number> }
+export interface CaseMake { fits: string | null; lists: { id: string; name: string; from: string; prices: Record<string, number> }[]; items: { id: string; name: string; unit: StayUnit; ward: string | null }[]; ward: string | null; nights: Record<string, number>; days: Record<string, number>; known: Record<string, number>; /** Taken out of the cupboards of the wards. Null: not written down here. */ used: Record<string, number> | null }
 export interface CaseFile {
     id: string; number: number; open: boolean; patient: SpecialPatient; place: string | null; since: string | null; day: number | null; likely: string | null; today: string; aid: { scheme: string; plan: string; member: string; dependant: string } | null; given: Given;
     asks: CaseAskRow[]; before: CaseSaid[]; tasks: CaseTaskRow[]; /** Null: Follow-up is off. */ doctors: { id: string; name: string }[] | null; facts: CaseFact[]; papers: { id: string; by: string; at: string; many: number }[];
@@ -53,10 +53,10 @@ export function caseHead(rows: CaseRow[]): { title: string; text: string } {
     return { title: now === 0 ? 'No days run out today' : now === 1 ? 'One person needs more days today' : `${now} people need more days today`, text };
 }
 
-/** Nights and days come from the beds. Minutes and single things come from the last count, or from the estimate before the stay. */
+/** Nights and days come from the beds. Single things come from the cupboards of the wards. All others come from the last count, or from the estimate before the stay. */
 export function firstNow(m: CaseMake): Record<string, string> {
     return Object.fromEntries(m.items.flatMap((i) => {
-        const n = i.unit === 'night' ? m.nights[i.ward ?? ''] : i.unit === 'day' ? m.days[i.ward ?? ''] : m.known[i.name];
+        const n = i.unit === 'night' ? m.nights[i.ward ?? ''] : i.unit === 'day' ? m.days[i.ward ?? ''] : (i.unit === 'once' ? m.used?.[i.id] : undefined) ?? m.known[i.name];
         return n ? [[i.id, String(n)]] : [];
     }));
 }

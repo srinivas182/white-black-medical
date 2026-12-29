@@ -42,14 +42,14 @@ final readonly class ShelfReport
         $ends = $stock->filter(fn (ShelfStock $s): bool => $s->ends_on !== null && $s->ends_on <= $soon);
         $months = collect(range(0, 5))->map(fn (int $i): Carbon => $today->copy()->startOfMonth()->addMonths($i));
         $since = now()->subDays(self::DAYS);
-        $out = ShelfMove::query()->where('created_at', '>=', $since)->whereIn('kind', ['given', 'used', 'waste'])->selectRaw('kind, count(*) as n')->groupBy('kind')->pluck('n', 'kind');
+        $out = ShelfMove::query()->where('created_at', '>=', $since)->whereIn('kind', ['given', 'used', 'ward', 'waste'])->selectRaw('kind, count(*) as n')->groupBy('kind')->pluck('n', 'kind');
 
         return [
             'items' => $items,
             'numbers' => ['ready' => ShelfGive::query()->where('state', 'ready')->count(), 'low' => count(array_filter($items, fn (array $i): bool => $i['low'] && ! $i['off'])), 'soon' => $ends->filter(fn (ShelfStock $s): bool => $s->ends_on >= $today->toDateString())->count(), 'waits' => $me->may(Ability::Dispense) ? $this->open()->count() : null],
             'ends' => array_values($ends->map(fn (ShelfStock $s): array => $this->row($s, $today, $pulled($s->item, $s->batch)))->all()),
             'months' => ['labels' => $months->map(fn (Carbon $m): string => $m->format('M'))->all(), 'values' => $months->map(fn (Carbon $m): int => $stock->filter(fn (ShelfStock $s): bool => $s->ends_on !== null && str_starts_with($s->ends_on, $m->format('Y-m')))->count())->all()],
-            'out' => array_map(fn (string $k): array => ['name' => $this->rules->kind($k), 'value' => (int) $out->get($k, 0)], ['given', 'used', 'waste']),
+            'out' => array_map(fn (string $k): array => ['name' => $this->rules->kind($k), 'value' => (int) $out->get($k, 0)], $out->has('ward') ? ['given', 'used', 'ward', 'waste'] : ['given', 'used', 'waste']),
             'arrived' => $me->may(Ability::KeepShelf) ? $this->arrived($centre) : [],
             'names' => array_values($this->bookWaits($me)->with(['item', 'stock', 'person', 'second'])->orderBy('id')->limit(50)->get()->map(fn (ShelfMove $m): array => $this->move($m, $centre, false))->all()),
             'gives' => $me->may(Ability::Dispense) ? $this->ready($centre, $me) : [],
@@ -93,7 +93,7 @@ final readonly class ShelfReport
     {
         $today = Country::of($centre->country)->today()->toDateString();
 
-        $stock = ShelfStock::query()->with('item')->where('count', '>', 0)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))->limit($this->rules->number('mostRows'))->get();
+        $stock = ShelfStock::query()->with('item')->whereNotIn('place_id', ShelfPlace::wards())->where('count', '>', 0)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))->limit($this->rules->number('mostRows'))->get();
         $pulled = Pulls::look($stock->pluck('item'));
 
         return array_values($stock->filter(fn (ShelfStock $s): bool => (! $s->item->book || $me->may(Ability::Dispense)) && ! $pulled($s->item, $s->batch))->sortBy(fn (ShelfStock $s): string => mb_strtolower($s->item->title()).($s->ends_on ?? '9'))
@@ -186,10 +186,10 @@ final readonly class ShelfReport
     private function items(Centre $centre, ?string $only = null): array
     {
         $today = Country::of($centre->country)->today()->toDateString();
-        $stock = ShelfStock::query()->with('item')->where('count', '>', 0)->when($only, fn ($q) => $q->where('item_id', $only))->get()->toBase();
+        $stock = ShelfStock::query()->with('item')->whereNotIn('place_id', ShelfPlace::wards())->where('count', '>', 0)->when($only, fn ($q) => $q->where('item_id', $only))->get()->toBase();
         $pulled = Pulls::look($stock->pluck('item'));
         $stock = $stock->groupBy('item_id');
-        $places = ShelfStock::query()->with('place')->when($only, fn ($q) => $q->where('item_id', $only))->orderBy('updated_at')->orderBy('id')->get()->mapWithKeys(fn (ShelfStock $s): array => [$s->item_id => $s->place->name]);
+        $places = ShelfStock::query()->with('place')->whereNotIn('place_id', ShelfPlace::wards())->when($only, fn ($q) => $q->where('item_id', $only))->orderBy('updated_at')->orderBy('id')->get()->mapWithKeys(fn (ShelfStock $s): array => [$s->item_id => $s->place->name]);
 
         return array_values(ShelfItem::query()->when($only, fn ($q) => $q->whereKey($only))->orderByRaw('lower(name)')->orderBy('strength')->limit($this->rules->number('mostRows') * 4)->get()->map(function (ShelfItem $i) use ($stock, $pulled, $places, $today): array {
             $good = $stock->get($i->id, collect())->filter(fn (ShelfStock $s): bool => ($s->ends_on === null || $s->ends_on >= $today) && ! $pulled($i, $s->batch));
@@ -202,7 +202,7 @@ final readonly class ShelfReport
     /** @return list<string> */
     private function places(): array
     {
-        return array_values(array_map(strval(...), ShelfPlace::query()->orderByRaw('lower(name)')->pluck('name')->all()));
+        return array_values(array_map(strval(...), ShelfPlace::query()->whereNull('ward_id')->where('way', false)->orderByRaw('lower(name)')->pluck('name')->all()));
     }
 
     /** @return array<string, mixed> */
@@ -232,7 +232,7 @@ final readonly class ShelfReport
      */
     private function bookWaits(StaffMember $me): Builder
     {
-        return ShelfMove::query()->whereHas('item', fn (Builder $q) => $q->where('book', true))->whereNotIn('kind', ShelfMove::INSIDE)->whereDoesntHave('second')->where('staff_member_id', '!=', $me->id)->when(! $me->may(Ability::Dispense), fn (Builder $q) => $q->whereRaw('false'));
+        return ShelfMove::query()->whereHas('item', fn (Builder $q) => $q->where('book', true))->whereNotIn('kind', ShelfMove::INSIDE)->whereNotIn('stock_id', ShelfStock::query()->whereIn('place_id', ShelfPlace::wards())->select('id'))->whereDoesntHave('second')->where('staff_member_id', '!=', $me->id)->when(! $me->may(Ability::Dispense), fn (Builder $q) => $q->whereRaw('false'));
     }
 
     /** @return Builder<Prescription> Medicine can still be given for these */
@@ -301,7 +301,7 @@ final readonly class ShelfReport
         for ($i = 7; $i >= 0; $i--) {
             $from = $monday->copy()->subWeeks($i);
             $labels[] = $from->format('j M');
-            $values[] = (int) abs((int) ShelfMove::query()->where('item_id', $item->id)->whereIn('kind', ['given', 'used', 'back'])->where('created_at', '>=', $from)->where('created_at', '<', $from->copy()->addWeek())->sum('amount'));
+            $values[] = (int) abs((int) ShelfMove::query()->where('item_id', $item->id)->whereIn('kind', ['given', 'used', 'ward', 'back'])->where('created_at', '>=', $from)->where('created_at', '<', $from->copy()->addWeek())->sum('amount'));
         }
 
         return ['labels' => $labels, 'values' => $values];

@@ -1133,3 +1133,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1063 | A line is missing on the list of the patient | It can only be released with every line of the two lists, and with nothing changed in between | Built, tested |
 | 1064 | The family or a stranger reads the medicines | Only with the code from the desk, for oneself or a young child | Built, tested |
 | 1065 | Nurses give medicines from this page although giving is not written here | The pages and the print say so. Giving comes in part 5 | Built. The hospital has to keep its own paper until then |
+| 1066 | A medicine or thing disappears between shelf and ward | Two people, and the number is typed after counting. What is missing stays in sight until somebody writes what came out | Built, tested |
+| 1067 | Somebody takes a controlled medicine and writes nothing down | Locked cupboard, second name, what is left after each line, counting without seeing the number | Built. **The program does not see an open door.** The hospital has to count |
+| 1068 | One person signs for both | The program refuses the same person. For what is on the way the database does it too | Built, tested. Two people can still agree with each other |
+| 1069 | A batch that was pulled back is used on a ward | One book for all places. It cannot be taken, and the cupboard turns red | Built, tested |
+| 1070 | Somebody takes this for the record of giving a medicine | The pages say no, on the website and in the app | Built. Giving comes in part 5 |
+| 1071 | Somebody takes the lines for the register that the law wants | We never call it that. The list of what is missing stands in the plan | **Open: health lawyer and pharmacist** |
+| 1072 | A nurse of another ward counts or takes | Each step asks if this person may see the ward | Built, tested |
+| 1073 | A patient is charged for something that was not used | Taken back with a reason, the sum changes at once, nothing is billed by itself | Built, tested. The wrong patient can still be chosen until bands are scanned, part 4 |
+| 1074 | Something was used and nobody charges it | What has no price stands on top for the office, and each sum says that it is not complete | Built, tested |
+| 1075 | The shelf gives out what lies on a ward | The shelf leaves out every place of the wards, also when somebody types its name | Built, tested |
+| 1076 | Two people take the last one at the same moment | One change after the other in the whole centre. The second one reads how many are left | Built, tested |
+| 1077 | A tap that is sent twice counts twice | Each step has a key of its own | Built, tested |

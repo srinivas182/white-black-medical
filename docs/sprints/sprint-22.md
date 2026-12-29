@@ -6,8 +6,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: the wrong
 |---|---|---|
 | 1 | My hospital day: what happens next, meals and needs, questions for the round (role 51) | **Done on our side. No patient, ward or kitchen has used it, and nobody who knows food and allergies has checked the list of the kitchen** |
 | 2 | Hospital pharmacist: check by risk, suggest a dose, compare lists (role 47) | **Done on our side. No doctor, pharmacist or ward has used it, no licensed medicine data and no accredited signature service is connected** |
-| 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | Next |
-| 4 | Scanners and bands: band and medicine scan, label printers, test devices | |
+| 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | **Done on our side. No ward, pharmacy or office has used it, and no lawyer has said if two names in the program are enough for Schedule 5 and 6** |
+| 4 | Scanners and bands: band and medicine scan, label printers, test devices | Next |
 | 5 | Medicine round: two scans, refused or missed, second person (role 39) | |
 
 **Finished when** 200 test scans went through without one wrong match. Not begun.
@@ -144,4 +144,68 @@ Read on 29 December 2026, public pages only. **A health lawyer and a pharmacist 
 | South Africa: Netcare, [CareOn](https://www.medicalbrief.co.za/?p=162507) | Electronic prescriptions with an advanced signature, more than a million, in 26 hospitals at that time; [a licensed medicine database is a partner](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital) | **Far ahead: real patients, real signatures.** It was built for the own group. We found nothing on these pages about a list that the patient reads |
 | Mayo Clinic, [its own list](https://www.thieme-connect.com/products/ejournals/html/10.1055/s-0041-1731341) | Points in real time for pharmacists | Needs people who build and look after the rules |
 
-**Better in our design:** the hospital writes its own points without a programmer, and each number shows its reasons; a proposal always gets an answer; one page for home and hospital with a doctor's name on every line; a list for the patient that says "what for" and "do not take it any more". **Not better:** no medicine data, no giving, no real use.
+**Better in our design:** the hospital writes its own points without a programmer, and each number shows its reasons; a proposal stays visible until a doctor answers; one page for home and hospital with a doctor's name on every line; a list for the patient that says "what for" and "do not take it any more". **Not better:** no medicine data, no giving, no real use.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| Where does the number live? | **In the one book of the shelf.** A cupboard is a place in it, with a ward | A book of its own for each ward: then a batch that is pulled back is found in the pharmacy, and not on the ward |
+| From the shelf to the ward | "On the way" until **another person** counts and receives it. We do not fill in the number | It arrives by itself: nobody notices what got lost |
+| Less arrived than was sent | It stays in sight until the shelf writes "found" or "lost", with words | A correction of the number: the reason is gone |
+| Controlled medicines | Only in a locked cupboard, each line with a second name, and the number that was left. Broken ones go back to the pharmacy | Throw them away on the ward: the law wants witnesses |
+| Taking for a patient | Tap what you hold in your hand, one tap is one piece | Scan it: part 4 |
+| The book says 3, the nurse holds 5 | It stops: count the cupboard first | Go below zero: then no number is true |
+| What has ended or was pulled back | Cannot be taken. The cupboard stands in red until it is sent back | Only a warning |
+| Counting | The number of the book is not shown, and a difference needs a reason | Show it: people type what they read |
+| How much belongs in a cupboard | The hospital writes it. We propose nothing | A formula from use: only honest with months of real use |
+| What does a thing cost? | **The office says once which price of the list belongs to it, or "nothing is charged".** The sum comes from the list that was agreed on | A price at the shelf: two prices for one thing |
+| No price yet | Said loudly on every page: "2 without a price" | Count it as zero: nobody would find it |
+| Bills | Nothing is billed by itself. Whoever counts the costs of a stay finds the numbers filled in | A bill each night: comes with sprint 25, and a person looks first |
+| Switch | `ward-stock`, for hospitals. Needs beds and the shelf. For the costs also the prices of a stay, and days and costs | |
+
+## Part 3 in short
+**Nurse, website and care app:** all cupboards of the wards with what runs low; receive, count, take for a patient in a few taps, second name. On the website also: send back, throw away.
+**Hospital pharmacist and whoever keeps the shelf:** open a cupboard, write how much belongs in it, fill it up with numbers that are filled in, look for what did not arrive.
+**Each patient:** what was used, day by day, with batch and name. A mistake is taken back with a reason and never wiped out.
+**Office:** what was used without a price stands on top; a sum for each patient, today and until now. The count of the costs of a stay takes the numbers from here.
+
+**Database, only added:** `ward_stock_levels`, `ward_stock_trips`, `ward_stock_uses`, `ward_stock_counts`, `ward_charge_links`, and four columns at `shelf_places`. Nothing in them can be deleted. **API v1, added:** `/ward-cupboards`, `/stays/{stay}/items`.
+
+**Found while testing:** a nurse of another ward could have sent the number of a cupboard by hand and counted it. Now every step asks first if she may see this ward.
+
+**Limits:**
+- **This is not the record of giving a medicine.** The pages say so. Giving comes in part 5.
+- No scanner and no cabinet with a motor. Somebody can still take something and write nothing down; only counting finds that.
+- No register that is printed and signed each month, see the law below.
+- For a cupboard without a lock the last 60 lines are shown, for a locked one the last 200. All of them stay in the database.
+- The program does not order anything by itself. When the shelf runs low, the page of the shelf says so.
+- Only prices for one piece can be chosen. A box that is sold as a whole needs a line of its own on the shelf.
+- A cupboard belongs to one ward. A theatre works too, if it is written down as a ward.
+- Swapping between two wards goes over the shelf.
+
+**Not proven:** no ward, pharmacy or office has used it. All goods, numbers and prices in the pictures are invented.
+
+## The law and the rules, for part 3
+Read on 29 December 2026, public pages only. **A health lawyer and a pharmacist have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [Regulation 36](https://www.acts.co.za/medicines-/n859_36__register_for_specifie), the register for some medicines: date, from whom or to whom, the amount in words and figures, who prescribed it, the number that is left on the last day of each quarter, kept for five years. A register on a computer is printed each month, dated and signed | We have date, person, amount in figures, both names and what is left. **We do not have: the amount in words, who prescribed it, and the monthly print.** The page does not say a word about wards. So we never call it the register, and each hospital keeps its own until a lawyer has answered |
+| [Regulation 38](https://www.gov.za/sites/default/files/gcis_document/201708/41064gon859.pdf), medicines in hospitals: we know that it exists, and **have not read it** | To ask, before a real hospital puts a Schedule 5 or 6 medicine into a cupboard here |
+
+## What studies say, for part 3
+- [KwaZulu-Natal](https://ojs.sabinet.co.za/index.php/sapj/article/view/3865): walking through the wards and looking for medicines that end soon moved goods for more than R31 000 to places where they were needed. So "ends soon" stands on each cupboard.
+- [A hospital in Johannesburg](https://core.ac.uk/download/188773296.pdf): medicines for R838 029 ended in 42 months, about 0.6% of what was spent. So the saving is real, and not huge.
+- [Eight places in the north of KwaZulu-Natal](https://link.springer.com/article/10.1186/s12913-023-10096-4): too much, too little and ended medicines at the same time.
+- [Yale-New Haven](https://www.isixsigma.com/?p=1570): in 2003 only about 36% of the things to charge were written down on the wards. Old, from another country, and told by the project itself. We promise no number.
+- [Better numbers in cabinets](https://pubmed.ncbi.nlm.nih.gov/27646814/): empty places each week fell from 3.2% to 0.5%, after somebody had worked on how much belongs in them.
+- [A review from Canada](https://pmc.ncbi.nlm.nih.gov/articles/PMC4006759): **no firm proof that cabinets with a motor lower harm or costs.** So we do not say that a hospital needs one.
+
+## Leaders, part 3
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| [Omnicell](https://www.omnicell.com/points-of-care/xt-automated-supply-dispensing-cabinets/) | Cabinets that open one drawer, count, and write down who took what for whom | **Far ahead: the drawer itself knows.** It needs a machine on each ward |
+| [Infor](https://www.infor.com/blog/optimizing-supply-availability-for-nurses) | Goods of the whole hospital, and orders by themselves. In a survey of its own, about a third of nurses looked for things for more than 20 minutes a shift | Made for large groups |
+| [Compucare, in South Africa](https://www.streets-heaver.com/private-healthcare-software-south-africa/) | A program for private hospitals, with many years of use | Its public page tells nothing about cupboards of the wards, so we cannot compare |
+
+**Better in our design:** works with a normal cupboard and a phone; two people between shelf and ward, and what got lost stays in sight; a batch that is pulled back is found on each ward and with each patient; what has no price is said and never counted as zero. **Not better:** no scanner yet, no drawer that counts, no orders by themselves, no real use.

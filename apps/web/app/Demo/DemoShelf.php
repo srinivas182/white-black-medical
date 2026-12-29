@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo;
 
+use App\Access\Ability;
 use App\Booking\BookingSettings;
 use App\Care\CareBook;
 use App\Centres\Centre;
@@ -51,20 +52,22 @@ final readonly class DemoShelf
         $people = StaffMember::query()->get();
         $nurse = $people->firstOrFail(fn (StaffMember $m): bool => in_array('nurse', $m->roles, true));
         StaffMember::query()->whereKey($nurse->id)->update(['status' => 'active']);
+        // Somebody else, when the owner has no role that gives out medicine.
+        $keeper = $owner->may(Ability::Dispense) ? $owner : $nurse;
         $settings = BookingSettings::current();
         $settings->phone === '' && $settings->fill(['phone' => '011 555 0100'])->save();
         WorkPaper::create(['staff_member_id' => $owner->id, 'kind' => 'dispensing', 'number' => 'DL 0000001', 'ends_on' => $today->copy()->addYear()->toDateString()]);
 
         foreach (self::ITEMS as [$name, $strength, $unit, $schedule, $least, $batches]) {
-            $item = $this->book->saveItem(null, ['name' => $name, 'strength' => $strength, 'unit' => $unit, 'schedule' => $schedule, 'book' => $schedule === '5', 'least' => $least, 'code' => $name === 'Exampril' ? '06001234567899' : null], $owner);
+            $item = $this->book->saveItem(null, ['name' => $name, 'strength' => $strength, 'unit' => $unit, 'schedule' => $schedule, 'book' => $schedule === '5', 'least' => $least, 'code' => $name === 'Exampril' ? '06001234567899' : null], $keeper);
 
             foreach ($batches as [$batch, $days, $amount, $place]) {
-                $this->book->put($item, $place, $batch, $days === null ? null : $today->copy()->addDays($days)->toDateString(), $amount, 'Demo Wholesaler, 1 Main Road, Demo Town', null, (string) str()->uuid(), $country, $owner);
+                $this->book->put($item, $place, $batch, $days === null ? null : $today->copy()->addDays($days)->toDateString(), $amount, 'Demo Wholesaler, 1 Main Road, Demo Town', null, (string) str()->uuid(), $country, $keeper);
             }
         }
 
         // One line of the book has its second name, the others wait for the nurse.
-        ShelfName::create(['move_id' => ShelfMove::query()->whereHas('item', fn ($q) => $q->where('book', true))->orderBy('id')->firstOrFail()->id, 'staff_member_id' => $nurse->id]);
+        ShelfName::create(['move_id' => ShelfMove::query()->whereHas('item', fn ($q) => $q->where('book', true))->orderBy('id')->firstOrFail()->id, 'staff_member_id' => $keeper->id === $nurse->id ? $owner->id : $nurse->id]);
         $bandage = ShelfStock::query()->where('batch', 'B200')->firstOrFail();
         $patients = Patient::query()->orderBy('file_number')->limit(5)->get();
 
@@ -72,7 +75,7 @@ final readonly class DemoShelf
             $this->care->treat($patient, null, 'Wound cleaned, new bandage', [], (string) str()->uuid(), $country, $nurse, [['stock' => $bandage->id, 'count' => 1 + $i % 2]]);
         }
 
-        if (Prescriber::of($owner->id) === null || ! $country->hasRulesFor('scripts')) {
+        if ((Prescriber::of($owner->id)?->details['credential'] ?? '') === '' || ! $country->hasRulesFor('scripts')) {
             return;
         }
 
