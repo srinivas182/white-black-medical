@@ -172,6 +172,8 @@ From public pages, 30 December 2026. We have not used these products ourselves.
 
 **Found while looking at the pictures:** the page said that the program stops every question about money "for them", and one of these people had no file. For somebody whom the program does not know, it can stop nothing. Now it says so, and the page for a new bill asks. The paper could also have told an employer something about an illness, so the page asks first whom it is for. Both repaired before the pull request.
 
+**Found by the checks on GitHub:** made-up patients of sprint 22 could not be made between midnight and ten in the morning, because "ten hours ago" was yesterday. It touched only the demo, and never the program. Repaired, and a test makes the demo at three times of a day now.
+
 **Limits:**
 - If the desk opens a new file and nobody puts the emergency into it, bills are possible. A person has to think of it.
 - "Yes, all of it" is the only way to end a request outside. A part that was paid is not counted here.
