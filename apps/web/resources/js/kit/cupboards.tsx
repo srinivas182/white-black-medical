@@ -14,7 +14,7 @@ import { Button, Field, Pill } from './ui';
 const box = 'grid gap-2.5 rounded-2xl border-2 border-line p-3.5';
 export const batchWords = (s: { batch: string; ends: string | null }) => `${s.batch ? `Batch ${s.batch}` : 'No batch'}${s.ends ? `, ends ${day(s.ends)}` : ''}`;
 export const LockPill = () => <Pill area="control" icon={Lock}>Locked, two names</Pill>;
-export const NotGiving = () => <p className="mt-3 text-mute">This says what was taken out of the cupboard. It is not the record of giving a medicine: that stands on the medicine paper of your hospital.</p>;
+export const NotGiving = () => <p className="mt-3 text-mute">This says what was taken out of the cupboard. It is not the record of giving a medicine: that stands {usePage<{ new?: string[] }>().props.new?.includes('medicine-round') ? 'in the medicine round' : 'on the medicine paper of your hospital'}.</p>;
 
 /** Something is on the way. Whoever counts it types the number, we do not fill it in. */
 export function TripCard({ t, to, may }: { t: CupboardTrip; /** Cupboard to come back to. */ to?: string; may: 'receive' | 'settle' | null }) {

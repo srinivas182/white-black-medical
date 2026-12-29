@@ -9,7 +9,8 @@ import { useRefused, useWork } from '../work';
 
 /** First the band, then the box. */
 export default function WardScan() {
-    const { place } = useWork();
+    const { place, home } = useWork();
+    const gives = !!home.can.medicineRound && !!home.new?.includes('medicine-round');
     const router = useRouter();
     const { data, message, busy, again } = useLoad((a) => a.wardScan(place.id), useRefused());
     const [who, setWho] = useState<ScanPatient | null>(null);
@@ -27,9 +28,10 @@ export default function WardScan() {
                 <Card title={who ? 'Now the box' : 'Scan the band'}><Scan key={who?.stay ?? 'band'} label={who ? 'Code of the box' : 'Code of the band'} value={typed} error={words} onChange={setTyped} onCode={send} />
                     {typed !== '' && <Button label="Look" onPress={() => send(typed)} />}</Card>
                 {who && <Button quiet label="Next patient" onPress={() => { setWho(null); clear(); }} />}
+                {who && gives && <Button label="Give and write it down" onPress={() => router.push({ pathname: '/give', params: { stay: who.stay } })} />}
                 {who && p.medicines && <Button quiet label="All signed medicines" onPress={() => router.push({ pathname: '/stay-medicines', params: { stay: who.stay } })} />}
                 {!p.medicines && <T look="mute">Doctors do not sign medicines in the program here. A scan can only say who this is, and if a box has ended or was pulled back.</T>}
-                <T look="mute">A scan compares words and numbers. It does not know the dose, the time, or how the patient is. That a medicine was given is not written here.</T>
+                <T look="mute">A scan compares words and numbers. It does not know the dose, the time, or how the patient is. {gives ? 'What was given stands in the medicine round.' : 'That a medicine was given is not written here.'}</T>
             </>}
             {!p && message && <Button label="Try again" onPress={() => void again()} />}
         </Screen>

@@ -44,18 +44,19 @@ export function ScanField({ id, label, hint, error, busy, button = 'Look', onCod
 export const Way = ({ now, all, className = 'h-3' }: { now: number; all: number; className?: string }) => <svg role="img" aria-label={`${now} of ${all} right in a row`} viewBox="0 0 100 4" preserveAspectRatio="none" className={`w-full overflow-hidden rounded-full ${className}`}><rect width="100" height="4" className="fill-line" /><rect width={Math.min(100, (now / all) * 100)} height="4" className="fill-k" /></svg>;
 
 /** Sends a scan, and keeps the last answer. */
-export function useScan(more: { stay?: string | null; cupboard?: string }, onScan?: (s: Scan) => void) {
+export function useScan(more: { stay?: string | null; cupboard?: string }, onScan?: (s: Scan, /** Of this scan, to name it later. */ key: string) => void) {
     const [last, setLast] = useState<Scan | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const send = async (code: string) => {
         setBusy(true); setError('');
-        const a = await ask<{ scan: Scan }>('POST', '/centre/beds/scan', { code, key: newKey(), stay: more.stay ?? null, cupboard: more.cupboard ?? null });
+        const key = newKey();
+        const a = await ask<{ scan: Scan }>('POST', '/centre/beds/scan', { code, key, stay: more.stay ?? null, cupboard: more.cupboard ?? null });
         setBusy(false);
         if (!a.ok) { setLast(null); setError(a.message.text); loud(); return; }
         setLast(a.data.scan);
         if (scanSays(a.data.scan.result).look === 'stop') loud();
-        onScan?.(a.data.scan);
+        onScan?.(a.data.scan, key);
     };
     return { last, error, busy, send, clear: () => { setLast(null); setError(''); } };
 }

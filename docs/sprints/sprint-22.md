@@ -8,7 +8,7 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: the wrong
 | 2 | Hospital pharmacist: check by risk, suggest a dose, compare lists (role 47) | **Done on our side. No doctor, pharmacist or ward has used it, no licensed medicine data and no accredited signature service is connected** |
 | 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | **Done on our side. No ward, pharmacy or office has used it, and no lawyer has said if two names in the program are enough for Schedule 5 and 6** |
 | 4 | Scanners and bands: band and medicine scan, label printers, test devices | **Done on our side. No real scanner, printer, band or box has been scanned with it, and no pharmacist has read the rules of comparing** |
-| 5 | Medicine round: two scans, refused or missed, second person (role 39) | Next |
+| 5 | Medicine round: two scans, refused or missed, second person (role 39) | **Done on our side. No nurse has given a medicine with it, no hospital has written its rule, and no lawyer has said if it may take the place of the medicine paper** |
 
 **Finished when** 200 test scans went through without one wrong match. **In the program: yes, 200 made-up scans of ten patients and twelve things, checked again with every change. With real scanners: not begun, the page for it is ready.**
 
@@ -274,3 +274,70 @@ Read on 29 December 2026. **A pharmacist has to check our reading.**
 | [Scandit](https://www.scandit.com/partners/epic-android/) | Reads damaged codes with the camera | Costs money, and is only the eye. Possible later |
 
 **Better in our design:** a test for each scanner that anybody can do; it says loudly what a code does not say; pairs of names need two people; words that never say "right". **Not better:** no real scan yet, no dose and time, no camera software for torn codes.
+
+---
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who gives the medicine? | **A person, who writes it down with one tap.** The program compares with what a doctor signed, and stops | A green light: then nobody looks any more |
+| Which times? | Only the signed ones, from the signature on until it is stopped. Each time gets one answer: given, refused, not given, or "comes later" | Free text: then nobody can count what was left out |
+| What is late, what is missed? | **Only what the hospital writes and a second person signs.** Without a rule the page says "35 min ago", and nothing more | Minutes from us: a decision about health |
+| Which medicines need two people? | The hospital writes schedules and words. We name none | A list from us |
+| When does the second person look? | **Before it is given.** Prepared, looked at, given: three steps with two names. Never the same person | A second name afterwards: a signature, and not a look |
+| Nobody can come | Possible with a reason, and it is counted | Not possible: then people sign for each other |
+| No scan possible | Possible with a reason, and it is counted. The server looks itself if both scans are of this person, this patient, the last 30 minutes and a box that fits this very line | Believe what the page says |
+| Allergy, nothing by mouth, too early | Words that stay, for example which doctor was asked | A click on "yes, I know" |
+| Open question of the pharmacist, a signature that does not fit, a stopped line | **No words open it.** A doctor has to do something first | |
+| Only when needed | The most in a day and the hours between, as the doctor signed them. The page says from when it is possible again. A changed line counts together with the one before | Numbers of a book: needs a licence |
+| A mistake | Taken back with a reason. The old line stays readable, and what came from a cupboard goes back into its book | Change or delete |
+| Written down later | With the real time, at most 24 hours back, and why | |
+| The cupboard | After a scan the nurse can count the same box out of the cupboard. Two boxes that differ are refused | Take it off by itself: we do not know how many are in the hand |
+| Without network | A paper for each patient with the next 12 hours. It is typed in afterwards | |
+| The patient | Sees nothing new. That needs a release by a person | |
+| Switch | `medicine-round`, for hospitals. Needs `stay-medicines`. More with `ward-scans` and `ward-stock` | |
+
+## Part 5 in short
+**Nurse, website, "Medicine round":** what is to give now with the longest wait first, the next 12 hours by the hour, what a colleague has prepared, and 14 days as a chart: given, not given, and nobody wrote anything.
+**One patient:** band, box, and the line that fits opens by itself. One tap writes it down. Below: what stands written, with names, reasons and batch.
+**Rule of the hospital:** three times in minutes and which medicines need two people. One person writes it, another one signs.
+**Care app:** the same round and the same page at the bed, with the camera.
+
+**Database, only added:** `medicine_gives`, `medicine_round_rules`. What was written cannot be changed or deleted. The database itself refuses a second answer to one time, and one person in both places. **API v1, added:** `/ward-medicine-round`, `/stays/{stay}/give`.
+
+**Found while testing:** a line that the pharmacist had asked about stood in the round like any other. It says "stop" there now. For half an hour of our tests, calls to a doctor were missing in the number of the menu, because two parts of the program had the same name. The tests on GitHub stopped it before it was merged.
+
+**Limits:**
+- **It does not know if a medicine helps or harms.** No doses, no medicines that do not go together. That needs licensed medicine data.
+- "Given" is what a person says. Nobody can prove here that it was swallowed.
+- No sound and no message when a time comes. The list looks for news every 30 seconds while it is open.
+- Without internet the paper is the only way. The app does not keep the round on the phone.
+- A drip that runs for hours is one time here, without a speed and without an end.
+- **It is not the register for Schedule 5 and 6.**
+- What the ward has for times that were left out is only shown. Nobody is told by itself.
+- To take back a mistake, or to write something down later, use the website. The app shows it only.
+
+**Not proven:** no nurse, no patient and no real medicine. Names, medicines, times and the rule in the pictures are invented.
+
+## The rules, for part 5
+Read on 29 December 2026, public pages only. **A health lawyer and a nursing lead have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [Rules about what nurses may not leave undone, 2014](https://www.acts.co.za/nursing-act-2005/r767_chapter_2): clear and true records of all that was done, and a duty to know who the patient is | Each line has a name and a time, cannot be changed, and the band comes first. The page says nothing special about giving medicines |
+| [The older rules of the nursing council](https://sanc.co.za/?p=2840) | **To ask: who may give what, and may this record take the place of the paper?** |
+
+## What studies say, for part 5
+- [Eight public hospitals in Gauteng](https://repository.nwu.ac.za/handle/10394/26362): somebody watched 1,847 medicines being given and saw 296 mistakes. Most were a wrong time or a medicine left out. **What people skipped most often was to make sure who the patient is.** So the band comes first here.
+- [Another South African study](https://www.scielo.org.za/j/hsa/a/GZV9jwZRTZh3DNBxyMyT5Gk/?lang=en): the most frequent problem was not to get the medicine at all.
+- [756 doses that were left out](https://pmc.ncbi.nlm.nih.gov/articles/PMC2213483/table/tbl2): for more than a third nobody had written why. So "nobody wrote anything" is a colour of its own in our chart.
+- [Two people, 13 studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC7362775): **not enough proof that a second person lowers mistakes**, and it was done in only 52 to 97 of 100 cases. So the hospital decides for which medicines, and we do not promise anything.
+
+## Leaders, part 5
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Epic, [Rover](https://consultqd.clevelandclinic.org/mobile-app-makes-it-easy-to-deliver-meds) | Both scans with a phone, and the giving is written at once | **Far ahead: used every day in large hospitals, with licensed medicine data** |
+| South Africa: [Netcare CareOn](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital) | A file without paper in its own hospitals, medicines too | **Far ahead: real wards.** Built for the own group |
+| [Four hospitals in the Netherlands](https://pmc.ncbi.nlm.nih.gov/articles/PMC7646849), with scanning in use | People went around the scan in about two of three times | Our answer: it is possible without a scan, but only with words, and the number stands on the page |
+
+**Better in our design:** the second person looks before it is given, and not afterwards; "nobody wrote anything" is shown and never hidden; nothing is called late that the hospital has not called late; shelf, cupboard, scan and giving are one chain with one batch. **Not better:** no medicine data, no drips, no reminder with a sound, no real use.

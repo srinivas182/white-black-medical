@@ -48,6 +48,7 @@ use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
+use App\Http\Controllers\Centre\MedicineRoundController;
 use App\Http\Controllers\Centre\MoneyCheckController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
@@ -1099,6 +1100,10 @@ Route::middleware('auth')->group(function (): void {
                         Route::post("/{cupboard}/{$path}", [WardStockController::class, $what]);
                     }
                 });
+                Route::get('/medicine-round', [MedicineRoundController::class, 'index'])->name('medicineround');
+                Route::get('/medicine-round/rule', [MedicineRoundController::class, 'rules'])->name('medicineroundrule');
+                Route::post('/medicine-round/rule', [MedicineRoundController::class, 'saveRule']);
+                Route::post('/medicine-round/rule/{roundrule}/{step}', [MedicineRoundController::class, 'ruleStep'])->whereUuid('roundrule')->where('step', 'sign|off');
                 Route::get('/medicines', [CentreStayMedicines::class, 'index'])->name('wardmedicines');
                 Route::get('/medicines/points', [CentreStayMedicines::class, 'risks'])->name('medicinerisks');
                 Route::post('/medicines/points', [CentreStayMedicines::class, 'saveRisk']);
@@ -1237,6 +1242,12 @@ Route::middleware('auth')->group(function (): void {
                 });
                 Route::get('/round', [WardRoundController::class, 'stay'])->name('stayround');
                 Route::post('/orders', [WardRoundController::class, 'order']);
+                Route::whereUuid(['medicinegive'])->prefix('/give')->group(function (): void {
+                    Route::get('/', [MedicineRoundController::class, 'stay'])->name('give');
+                    Route::get('/paper', [MedicineRoundController::class, 'paper']);
+                    Route::post('/', [MedicineRoundController::class, 'write'])->middleware('throttle:120,1');
+                    Route::post('/{medicinegive}/{step}', [MedicineRoundController::class, 'step'])->where('step', 'second|done|undo');
+                });
                 Route::whereUuid(['stockuse'])->prefix('/items')->group(function (): void {
                     Route::get('/', [WardStockController::class, 'stay'])->name('stayitems');
                     Route::post('/', [WardStockController::class, 'take'])->middleware('throttle:120,1');

@@ -39,8 +39,11 @@ final readonly class DemoStayMedicines
 {
     public function __construct(private Updates $updates, private Team $team, private OrderDesk $orders, private CheckDesk $checks, private CompareDesk $lists, private RiskDesk $risks) {}
 
-    /** @param  string  $phone  Of the hospital pharmacist. Empty: made up */
-    public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
+    /**
+     * @param  string  $phone  Of the hospital pharmacist. Empty: made up
+     * @param  bool  $giving  With hours around now, for DemoMedicineRound: signed 10 hours ago
+     */
+    public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone, bool $giving = false): void
     {
         DB::select("select pg_advisory_xact_lock(hashtext('demo:updates'))");
         $row = Update::query()->firstOrNew(['key' => OrderDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
@@ -66,14 +69,29 @@ final readonly class DemoStayMedicines
         $stays[2]->visit_id === null || VisitForm::query()->updateOrCreate(['visit_id' => $stays[2]->visit_id], ['health' => ['medicines' => '', 'allergies' => 'Samplofen gives a rash', 'more' => '']]);
         $key = fn (): string => (string) str()->uuid();
         $today = $country->today()->toDateString();
-        $sign = fn (int $i, StaffMember $by, int $ago, array $lines) => $this->sign($stays[$i]->id, $by, $ago, $lines, $centre, $today);
+        $sign = function (int $i, StaffMember $by, int $ago, array $lines) use ($stays, $centre, &$today): void {
+            $this->sign($stays[$i]->id, $by, $ago, $lines, $centre, $today);
+        };
         $at = fn (int $hours): int => $hours * 60;
         // The hours of a day before must not fall on yesterday: a line begins today.
-        $sign(0, $doctor, 50, [['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00']], ['Invental', '5 mg', 'tablet', '1 tablet', 'mouth', '5', ['21:00']]]);
-        $sign(1, $zulu, 45, [['Testacillin', '500 mg', 'capsule', '1 capsule', 'mouth', '4', ['08:00', '14:00', '20:00']], ['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', ['07:00']], ['Trialin', '40 mg', 'injection', '1 injection', 'skin', '4', ['18:00']]]);
-        $sign(2, $doctor, 25, [['Samplofen', '200 mg', 'tablet', '1 tablet', 'mouth', '2', 'for pain']]);
-        $sign(3, $zulu, 70, [['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', ['07:00']], ['Mockamide', '40 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00', '12:00']], ['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00']]]);
-        $sign(5, $doctor, 0, [['Placebix', '1%', 'cream', 'a thin layer', 'on', '1', ['09:00', '21:00']]]);
+        if ($giving) {
+            $h = fn (int ...$minutes): array => collect($minutes)->map(fn (int $m): string => now($country->timezone)->addMinutes($m)->format('H:i'))->sort()->values()->all();
+            $ago = $at(10);
+            $today = now($country->timezone)->subMinutes($ago)->toDateString();
+            $sign(0, $doctor, $ago, [['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', $h(-20)], ['Invental', '5 mg', 'tablet', '1 tablet', 'mouth', '5', $h(125)]]);
+            $sign(1, $zulu, $ago, [['Testacillin', '500 mg', 'capsule', '1 capsule', 'mouth', '4', $h(-90, 270)], ['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', $h(-300)], ['Trialin', '40 mg', 'injection', '1 injection', 'skin', '4', $h(-10)]]);
+            $sign(2, $doctor, $ago, [['Samplofen', '200 mg', 'tablet', '1 tablet', 'mouth', '2', 'for pain']]);
+            $sign(3, $zulu, $ago, [['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', $h(-95)], ['Mockamide', '40 mg', 'tablet', '1 tablet', 'mouth', '3', $h(-300, 65)], ['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', $h(-95)]]);
+            $sign(5, $doctor, 0, [['Placebix', '1%', 'cream', 'a thin layer', 'on', '1', $h(60, 540)]]);
+        } else {
+            $sign(0, $doctor, 50, [['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00']], ['Invental', '5 mg', 'tablet', '1 tablet', 'mouth', '5', ['21:00']]]);
+            $sign(1, $zulu, 45, [['Testacillin', '500 mg', 'capsule', '1 capsule', 'mouth', '4', ['08:00', '14:00', '20:00']], ['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', ['07:00']], ['Trialin', '40 mg', 'injection', '1 injection', 'skin', '4', ['18:00']]]);
+            $sign(2, $doctor, 25, [['Samplofen', '200 mg', 'tablet', '1 tablet', 'mouth', '2', 'for pain']]);
+            $sign(3, $zulu, 70, [['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', ['07:00']], ['Mockamide', '40 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00', '12:00']], ['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00']]]);
+            $sign(5, $doctor, 0, [['Placebix', '1%', 'cream', 'a thin layer', 'on', '1', ['09:00', '21:00']]]);
+        }
+
+        $today = $country->today()->toDateString();
         $of = fn (int $i, string $name): string => StayMedicine::query()->where('stay_id', $stays[$i]->id)->get()->firstOrFail(fn (StayMedicine $m): bool => $m->details['name'] === $name)->id;
         $say = fn (int $i, string $name, int $ago, string $kind, ?string $words = null, ?string $source = null) => $this->past($ago, fn () => $this->checks->say($stays[$i]->id, $of($i, $name), ['kind' => $kind, 'words' => $words, 'source' => $source, 'key' => $key()], $centre, $pharmacist));
         $say(0, 'Exampril', 30, 'fine');

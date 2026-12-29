@@ -44,6 +44,7 @@ use App\Http\Controllers\Centre\InboxController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\MachinesController;
+use App\Http\Controllers\Centre\MedicineRoundController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\ProgrammesController;
 use App\Http\Controllers\Centre\QualityController;
@@ -327,6 +328,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/ward-round', [WardRoundController::class, 'index']);
             Route::get('/ward-shift', [WardShiftController::class, 'index']);
+            Route::get('/ward-medicine-round', [MedicineRoundController::class, 'index']);
             Route::get('/ward-scan', [WardScanController::class, 'index']);
             Route::post('/ward-scan', [WardScanController::class, 'scan'])->middleware('throttle:240,1');
             Route::whereUuid(['cupboard', 'stocktrip'])->whereNumber('stockmove')->prefix('/ward-cupboards')->group(function (): void {
@@ -341,6 +343,9 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/ward-round/calls/{wardcall}/{step}', [WardRoundController::class, 'step'])->whereUuid('wardcall')->where('step', 'coming|said|pass|here|off');
             Route::whereUuid(['stay', 'wardtask'])->prefix('/stays/{stay}')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'stay']);
+                Route::get('/give', [MedicineRoundController::class, 'stay']);
+                Route::post('/give', [MedicineRoundController::class, 'write'])->middleware('throttle:120,1');
+                Route::post('/give/{medicinegive}/{step}', [MedicineRoundController::class, 'step'])->whereUuid('medicinegive')->where('step', 'second|done|undo');
                 Route::get('/items', [WardStockController::class, 'stay']);
                 Route::post('/items', [WardStockController::class, 'take'])->middleware('throttle:120,1');
                 Route::post('/items/{stockuse}/undo', [WardStockController::class, 'undo'])->whereUuid('stockuse');

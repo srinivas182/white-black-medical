@@ -2,6 +2,7 @@ import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
 import type { DayBoard, MyDayPage, NeedKind } from '@bwm/domain/hospital-day';
+import type { GiveKind, GiveSheet, GivingBoard } from '@bwm/domain/medicine-round';
 import type { Scan, ScanHome } from '@bwm/domain/ward-scan';
 import type { Cupboard, CupboardBoard, StayItems } from '@bwm/domain/ward-stock';
 import type { MedicineBoard, MedicineSheet, MyMedicinePage, TalkKind } from '@bwm/domain/stay-medicines';
@@ -66,12 +67,12 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Medicines of a stay. */ stayMedicines?: boolean; /** Cupboards of the wards. */ cupboards?: boolean; /** Scans bands and boxes on a ward. */ wardScan?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Medicines of a stay. */ stayMedicines?: boolean; /** Cupboards of the wards. */ cupboards?: boolean; /** Scans bands and boxes on a ward. */ wardScan?: boolean; /** What is given when, and what was given. */ medicineRound?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
     /** Tasks, lessons, walks and policies that wait. Null: not here. */ quality?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null; /** Tasks of my people on the ward that are late. Null: not here. */ wardLate?: number | null; /** Medicines to look at, or questions of the pharmacist to me. */ medicinesWait?: number; /** To receive, or to look at as the second person. */ cupboardsWait?: number;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null; /** Tasks of my people on the ward that are late. Null: not here. */ wardLate?: number | null; /** Medicines to look at, or questions of the pharmacist to me. */ medicinesWait?: number; /** To receive, or to look at as the second person. */ cupboardsWait?: number; /** Times of the medicine round that have come, and second looks. */ roundWaits?: number;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -498,6 +499,10 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayRound: (centre: string, stay: string) => call<{ page: StayRound }>('GET', `/centres/${centre}/stays/${stay}/round`),
         callDoctor: (centre: string, stay: string, said: { doctor: string; urgency: string; what: string; now: string; ask: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/calls`, said),
         callStep: (centre: string, id: string, step: CallStep, said: { words?: string; to?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/ward-round/calls/${id}/${step}`, said),
+        medicineRound: (centre: string) => call<{ page: GivingBoard }>('GET', `/centres/${centre}/ward-medicine-round`),
+        giving: (centre: string, stay: string) => call<{ page: GiveSheet }>('GET', `/centres/${centre}/stays/${stay}/give`),
+        give: (centre: string, stay: string, said: { medicine: string; due: string | null; kind: GiveKind; why?: string | null; words?: string; amount?: string; at?: string | null; reasons?: Record<string, string>; band?: string | null; box?: string | null; cupboard?: string | null; stock?: string | null; pieces?: string | null; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/give`, said),
+        giveStep: (centre: string, stay: string, id: string, step: 'second' | 'done' | 'undo', said?: { alone?: string; words?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/give/${id}/${step}`, said ?? {}),
         wardScan: (centre: string) => call<{ page: ScanHome }>('GET', `/centres/${centre}/ward-scan`),
         scanOnWard: (centre: string, said: { code: string; stay?: string | null; cupboard?: string | null; key: string }) => call<{ scan: Scan }>('POST', `/centres/${centre}/ward-scan`, said),
         cupboards: (centre: string) => call<{ page: CupboardBoard }>('GET', `/centres/${centre}/ward-cupboards`),

@@ -200,7 +200,7 @@ final readonly class ShiftPages
      * @param  array<array-key, mixed>  $stays
      * @return Collection<array-key, Collection<int, WardCare>>
      */
-    private function cares(array $stays): Collection
+    public function cares(array $stays): Collection
     {
         return WardCare::query()->whereIn('stay_id', $stays)->where('created_at', '>', now()->subDays(14))->orderByDesc('created_at')->orderByDesc('id')->get()->toBase()->groupBy('stay_id');
     }

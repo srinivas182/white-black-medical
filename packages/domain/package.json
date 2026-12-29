@@ -51,6 +51,7 @@
     "./hospital-day": "./src/hospital-day.ts",
     "./stay-medicines": "./src/stay-medicines.ts",
     "./ward-stock": "./src/ward-stock.ts",
+    "./medicine-round": "./src/medicine-round.ts",
     "./ward-scan": "./src/ward-scan.ts",
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",

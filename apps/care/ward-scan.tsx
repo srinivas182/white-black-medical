@@ -9,7 +9,7 @@ import { day } from './patient-words';
 import { useRefused, useWork } from './work';
 
 /** Sends what the camera or a person read. A stop shakes the phone. */
-export function useWardScan(more: { stay: string | null; cupboard: string | null }, onScan?: (s: Scan) => void) {
+export function useWardScan(more: { stay: string | null; cupboard: string | null }, onScan?: (s: Scan, key: string) => void) {
     const { place } = useWork();
     const { api, signOut } = useSession();
     const refused = useRefused();
@@ -21,10 +21,11 @@ export function useWardScan(more: { stay: string | null; cupboard: string | null
     const send = (code: string) => {
         if (going.current || !code.trim()) return;
         going.current = true; setBusy(true); setWords(''); setTyped('');
-        void api.scanOnWard(place.id, { code, ...more, key: newKey() }).then(({ scan }) => {
+        const key = newKey();
+        void api.scanOnWard(place.id, { code, ...more, key }).then(({ scan }) => {
             setLast(scan);
             if (scanSays(scan.result).look === 'stop') Vibration.vibrate([0, 250, 100, 250]);
-            onScan?.(scan);
+            onScan?.(scan, key);
         }).catch((e: unknown) => {
             if (!(e instanceof ApiError)) throw e;
             setLast(null);

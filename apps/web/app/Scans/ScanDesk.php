@@ -156,7 +156,7 @@ final readonly class ScanDesk
      *
      * @return array{string, list<array<string, mixed>>}
      */
-    private function compare(ShelfItem $item, string $stay, Centre $centre): array
+    public function compare(ShelfItem $item, string $stay, Centre $centre): array
     {
         $country = Country::of($centre->country);
         $of = Stay::query()->findOrFail($stay);
