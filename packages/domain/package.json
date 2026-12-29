@@ -51,6 +51,7 @@
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",
     "./stay-cases": "./src/stay-cases.ts",
+    "./ward-paper": "./src/ward-paper.ts",
     "./bed-board": "./src/bed-board.ts",
     "./ward-access": "./src/ward-access.ts",
     "./stay-prices": "./src/stay-prices.ts",

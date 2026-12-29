@@ -17,12 +17,12 @@ use Illuminate\Support\Collection;
 /** The pages of the beds. Names come only when somebody asks for them. */
 final readonly class WardReport
 {
-    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds, private CaseReport $cases) {}
+    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds, private CaseReport $cases, private PaperPages $papers) {}
 
     /** For the menu: who waits for a bed, or which bed waits for a cleaner. */
     public function waiting(StaffMember $me, Centre $centre): int
     {
-        return $this->cases->waiting($centre, $me) + $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
+        return $this->papers->waiting($centre, $me) + $this->cases->waiting($centre, $me) + $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
     }
 
     /** @return array<string, mixed> */
@@ -103,6 +103,8 @@ final readonly class WardReport
             'admission' => app(AdmissionDesk::class)->on($centre) ? app(AdmissionReport::class)->short($s->id) : null,
             'free' => in_array($s->state, ['asked', 'in'], true) && $me->may(Ability::GiveBeds) ? $this->free($wards) : [], 'can' => $this->can($me), 'files' => $me->may(Ability::SeePatients),
             'family' => app(NewsDesk::class)->on($centre),
+            // From paper. Stays readable when the switch is off again. Not for the desk.
+            'paper' => $me->may(Ability::UseWardPaper) ? $this->papers->ofStay($s->id, $country) : [],
             'find' => app(BedDesk::class)->on($centre) ? $this->beds->stay($s, $centre, $me) : null,
         ];
     }
@@ -218,7 +220,7 @@ final readonly class WardReport
     /** @return array<string, bool> */
     private function can(StaffMember $me): array
     {
-        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards), 'check' => $me->may(Ability::CheckOpenings), 'round' => $me->may(Ability::SeeRound), 'cases' => $me->may(Ability::AskPermissions) || $me->may(Ability::CountStays)];
+        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards), 'check' => $me->may(Ability::CheckOpenings), 'round' => $me->may(Ability::SeeRound), 'paper' => $me->may(Ability::UseWardPaper) || $me->may(Ability::SetWardPaper), 'cases' => $me->may(Ability::AskPermissions) || $me->may(Ability::CountStays)];
     }
 
     private function time(Carbon $at, Country $country): string

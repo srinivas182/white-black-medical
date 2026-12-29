@@ -48,9 +48,14 @@ final readonly class WardSetDesk
         });
     }
 
+    public static function dose(string $words): bool
+    {
+        return preg_match(self::DOSE, $words) === 1;
+    }
+
     public static function noDose(string $words): void
     {
-        preg_match(self::DOSE, $words) === 1 && throw new Refusal('This looks like a medicine with a dose. Medicines need a prescription. Leave it out here.');
+        self::dose($words) && throw new Refusal('This looks like a medicine with a dose. Medicines need a prescription. Leave it out here.');
     }
 
     public function sign(string $id, StaffMember $me): WardSet
