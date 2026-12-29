@@ -87,6 +87,8 @@ test('patient app: sign in, family, privacy, sign out', async ({ page }) => {
 });
 
 test('patient app: nothing moves under the finger when the languages come late', async ({ page }) => {
+    // By itself: no other test has to switch the languages on before.
+    execFileSync('php', ['artisan', 'demo:languages', '--read=40']);
     let release = () => {};
     const held = new Promise<void>((r) => { release = r; });
     await page.route('**/api/v1/words', async (r) => { await held; await r.continue(); });
