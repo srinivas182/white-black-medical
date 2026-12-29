@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Wards;
 
+use App\Access\Ability;
 use App\Centres\Centre;
 use App\Centres\CentreHome;
 use App\Centres\StaffMember;
@@ -22,6 +23,8 @@ final readonly class WardDoor
      */
     public function stop(Request $request, Centre $centre, StaffMember $me, string $kind, string $id): ?Response
     {
+        // Whoever works only on the wards opens nobody who has no stay. That does not depend on a rule of the hospital.
+        abort_if($kind === 'patient' && Ability::onWardsOnly($me->roles) && ! $this->gate->known($id), 403);
         $door = $this->gate->shut($centre, $me, $kind, $id);
 
         if ($door === null) {

@@ -9,7 +9,7 @@ export const bedStates = book.states;
 export const stayWays = book.ways;
 export const namesMinutes = book.namesMinutes;
 
-export interface WardCan { setup: boolean; names: boolean; ask: boolean; give: boolean; end: boolean; clean: boolean; plan: boolean; /** Looks at who opened what. */ check?: boolean }
+export interface WardCan { setup: boolean; names: boolean; ask: boolean; give: boolean; end: boolean; clean: boolean; plan: boolean; /** Looks at who opened what. */ check?: boolean; /** Sees the round and the calls. */ round?: boolean }
 export interface BedBox {
     id: string; name: string; state: BedState | 'taken'; words: string; /** Since when it is dirty or broken. */ minutes: number | null;
     /** Null: empty, or not for this person. */ stay: { id: string; number: number; ready: boolean; days: number; /** Null: names are hidden. */ name: string | null } | null;

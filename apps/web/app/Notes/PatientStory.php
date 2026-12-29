@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notes;
 
+use App\Access\Ability;
 use App\Activity\ActivityLog;
 use App\Booking\FormReader;
 use App\Care\CareBook;
@@ -21,6 +22,8 @@ use App\Queue\Place;
 use App\Scripts\ScriptReport;
 use App\Talks\TalkReport;
 use App\Trips\TripReport;
+use App\Wards\RoundDesk;
+use App\Wards\Stay;
 use Illuminate\Support\Carbon;
 
 /**
@@ -56,6 +59,8 @@ final readonly class PatientStory
             'closedFirst' => in_array('counsellor-psychologist-or-social-worker', $me->roles, true),
             ...$this->help->onStory($patient, $centre, $me),
             ...$this->orders->onStory($patient, $centre, $me),
+            // This person lies here now: the way back to the round. Null: no round here.
+            'round' => $me->may(Ability::SeeRound) && app(RoundDesk::class)->on($centre) ? Stay::query()->where('patient_id', $patient->id)->whereIn('state', ['asked', 'in'])->value('id') : null,
             'entries' => $this->entries($patient, $centre, $name, $me),
         ];
     }

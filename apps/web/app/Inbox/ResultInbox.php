@@ -43,7 +43,7 @@ final readonly class ResultInbox
     /** Whoever may read results. The laboratory has a page of its own. */
     public static function mayOpen(StaffMember $me): bool
     {
-        return $me->may(Ability::OrderTests) && $me->may(Ability::SeePatients);
+        return $me->may(Ability::OrderTests) && $me->may(Ability::ReadNotes);
     }
 
     /** For the menu. */

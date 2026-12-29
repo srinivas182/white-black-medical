@@ -21,12 +21,12 @@ final class WardGate
     public const string UPDATE = 'ward-access';
 
     /** @var array<string, ?WardAccessRule> */
-    private array $rules = [];
+    private array $written = [];
 
     /** @var array<string, ?list<string>> */
     private array $mine = [];
 
-    public function __construct(private readonly WardBook $book, private readonly Updates $updates, private readonly ActivityLog $log) {}
+    public function __construct(private readonly WardBook $book, private readonly Updates $updates, private readonly ActivityLog $log, private readonly WardRules $rules) {}
 
     public function on(Centre $centre): bool
     {
@@ -36,12 +36,12 @@ final class WardGate
     /** Null: no rule counts here. */
     public function rule(Centre $centre): ?WardAccessRule
     {
-        if (! array_key_exists($centre->id, $this->rules)) {
+        if (! array_key_exists($centre->id, $this->written)) {
             $rule = $this->on($centre) ? WardAccessRule::query()->orderByDesc('id')->first() : null;
-            $this->rules[$centre->id] = $rule?->on === true ? $rule : null;
+            $this->written[$centre->id] = $rule?->on === true ? $rule : null;
         }
 
-        return $this->rules[$centre->id];
+        return $this->written[$centre->id];
     }
 
     /** @return ?list<string> Wards of this person now. Null: all */
@@ -85,6 +85,12 @@ final class WardGate
         $at = $this->place($kind, $id);
 
         return $at === null || $this->shows($centre, $me, $at['ward']) || $this->opened($me, $at['patient']) ? null : $at;
+    }
+
+    /** Has a stay, or had one a short time ago: notes and late results still need somebody. */
+    public function known(string $patient): bool
+    {
+        return Stay::query()->where('patient_id', $patient)->where(fn ($q) => $q->whereIn('state', ['asked', 'in'])->orWhere(fn ($q) => $q->where('state', 'gone')->where('ended_at', '>', now()->subDays($this->rules->filesDays))))->exists();
     }
 
     /** "I need it now". */

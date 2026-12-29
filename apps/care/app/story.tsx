@@ -116,7 +116,7 @@ function Open({ patient }: { patient: string }) {
     const [only, setOnly] = useState<EntryKind | 'all'>('all');
     const [typed, setTyped] = useState('');
     const [picked, setPicked] = useState('pressure');
-    const file = <Button quiet label="File of the patient" onPress={() => router.navigate({ pathname: '/patient', params: { id: patient } })} />;
+    const file = !home.can.patients ? <Button quiet label="The round" onPress={() => router.navigate('/ward')} /> : <Button quiet label="File of the patient" onPress={() => router.navigate({ pathname: '/patient', params: { id: patient } })} />;
     if (!page) return <Screen under={place.name} title="Story and notes" message={message} busy={busy} again={again}>{!busy && file}</Screen>;
     const turn = async (id: string, open: boolean) => {
         setWorking(true); setTold(null);

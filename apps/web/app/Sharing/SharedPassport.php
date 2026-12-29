@@ -108,7 +108,7 @@ final readonly class SharedPassport
      * @param  callable(Centre, StaffMember, Patient, ?Share): array<string, mixed>  $facts
      * @return array{?Share, array<string, mixed>}|Response|null
      */
-    private function enter(Request $request, ?string $centreId, string $patientId, callable $facts, Ability $needs = Ability::GiveCare): array|Response|null
+    private function enter(Request $request, ?string $centreId, string $patientId, callable $facts, Ability $needs = Ability::OpenPassports): array|Response|null
     {
         $found = null;
         $response = $this->door->enter($request, $centreId, false, function (Request $request) use ($patientId, $facts, $needs, &$found): Response {

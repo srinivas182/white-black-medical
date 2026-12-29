@@ -173,7 +173,7 @@ final class LettersController extends CentreController
     private function doctor(Request $request): void
     {
         $this->allow($request, Ability::ShowResults);
-        $this->allow($request, Ability::SeePatients);
+        $this->allow($request, Ability::ReadNotes);
         $this->here($request);
     }
 

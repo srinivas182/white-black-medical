@@ -5,8 +5,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a day on 
 | Part | What | State |
 |---|---|---|
 | 1 | Family updates: only with a yes, short messages, visiting times (role 52) | **Done on our side. No hospital and no family has used it, and no lawyer has read how the yes is given** |
-| 2 | Ward doctor: round by voice, order sets, answer warnings (role 42) | Next |
-| 3 | Case manager: days given and used, ask for more, explain costs | Open |
+| 2 | Ward doctor: round by voice, order sets, answer warnings (role 41) | **Done on our side. No doctor has gone on a round with it, no service for speech is connected, and no hospital has written a set or a time** |
+| 3 | Case manager: days given and used, ask for more, explain costs | Next |
 | 4 | Without network: ward lists on paper, enter later | Open |
 | 5 | Ward nurse: tasks by time, charts, early warning score | Open |
 
@@ -66,3 +66,61 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | [Mediclinic](https://mediclinic.co.za/en/home/visiting-hours.html) | Visiting hours and the number of visitors for each kind of ward, on the internet | We found no news for families, and no page for one patient |
 
 **Better in our design:** one yes for each kind of news, taken back at once also on an open page; the patient reads all that was told; no name in the SMS; no app needed; an automatic stop after a death. **Not better:** no photos, nothing starts by itself, and nobody has used it.
+
+## Choices in part 2
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who may open the file on a ward? | Ward doctors and ward nurses open the story with the notes, **and only of people who have a stay, or had one in the last 30 days**. The rule by ward and shift of sprint 20 stands in front of it. The list of all patients stays closed for them | All patients of the hospital |
+| A page of its own for the note? | **No. It is the note that exists**, with speaking, the check of each line and the signature. One story for one patient | A second kind of note: then nobody finds anything |
+| Who was seen today? | Whoever has a note about today, signed by a doctor. A note of a nurse does not count | A tap "seen": quick, and it proves nothing |
+| Who writes the sets of orders? | **The hospital. None comes from us.** Another doctor than the writer has to sign. The database refuses the own signature | One person alone |
+| A change of a set | A new version. The old one is used until the new one is signed. Signed lines cannot be changed, also not by the program | Change it in place |
+| What is ticked before? | Nothing, and there is no button for all lines | All lines: quick, and nobody reads them |
+| Medicines | **Not in a set and not in a task.** Words with a dose are refused. Medicines on the ward come in sprint 22 | Free text: no check stands behind it |
+| Tests that need a talk first | Not in a set. The doctor orders them on the page of the patient | |
+| How does a ward call? | How soon, which doctor, what happened, how the patient is, what is needed. Three answers: I come, an instruction, or a colleague takes it | A chat: the reason gets lost |
+| How long may an answer take? | **The hospital writes it.** Without its rule nothing gets red | Times from us: a medical rule |
+| Nobody answers | The call turns red, the page names the next person with a phone number, and this person gets one message | Call everybody |
+| The message to the doctor | "A ward calls you", and a link. No patient, no ward. What can wait for the round sends nothing | |
+| Danger to life | Every page with calls says: use the emergency call of your hospital, this is not it | Pretend to be one |
+| Early warning score | Not here. It comes in part 5, with rules that a clinical lead signs | |
+| Switch | `ward-round`, for hospitals. Needs `wards` | |
+
+## Part 2 in short
+**Hospital, "Beds", "Round and calls":** who calls, who was not seen, new results, open tasks, the usual time to an answer, and 14 days as a chart or a table. It looks for news by itself. **One patient on the round:** speak or write the note, order from a set, tasks for the ward, calls, and who is next. **"Sets of orders":** write, sign, new version.
+**Care app, "Round and calls":** the same list, answer or make a call, finish a task, open the story and write the note. Orders and sets are on the website.
+**Each minute:** `wards:calls` tells the next person.
+
+**Database, only added:** `ward_sets`, `ward_orders`, `ward_tasks`, `ward_calls`, `ward_call_lines`, `ward_call_rules`. Orders, the steps of a call and the rules cannot be changed or deleted. **API v1, added:** `/ward-round`, `/stays/{stay}/round`, `/tasks`, `/calls`; the story has `round`.
+
+**Limits:**
+- The program finds a dose by its unit, such as mg. "Give the blue tablet" gets through. People have to know the rule.
+- Tasks have no hour and do not come back each day. That is part 5.
+- A ward doctor cannot write prescriptions here yet. Whoever also has the role of a doctor can.
+- The next person is one phone number, not a plan of who is on call.
+- A message can come late or not at all. In a hurry people have to use the phone.
+- Pictures are ordered on the page of the patient, not from a set.
+
+**Not proven:** no doctor, nurse or hospital has used it. Speech was tested only with the test service. All names, sets, times and calls in the pictures are invented.
+
+## The law and the rules, for part 2
+Read on 29 December 2026, public pages only. **A health lawyer and a clinical lead have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| Council for health professions, [keeping of records](https://www.hpcsa-blogs.co.za/?p=5329): what is added later has to show who wrote it and when | Orders, answers and notes carry a name and a time |
+| The same council, [about changes](https://www.hpcsa-blogs.co.za/patient-records-hpcsa-ethical-principles-and-professional-conduct/): what stood there first stays readable, with the reason for a change | Nothing is changed. A task that is not needed keeps its words and says why |
+| **To ask:** may a nurse act on an instruction that a doctor types here, and what may never be ordered this way? | We refuse doses. The rest is a rule of the hospital |
+
+## What studies say, for part 2
+- [A study of delays](https://dx.doi.org/10.1007/s11606-016-3654-x): when a patient gets worse and more help comes late, more people die. So the time to an answer stands on the first page.
+- [Messages between nurses and doctors in Toronto](https://yorku.ca/yfile/?p=242076): only 3% had the full order of what happened, how it is and what is needed. So the form asks for each of them.
+
+## Leaders, part 2
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Netcare [CareOn](https://citizen.co.za/south-coast-sun/?p=226004) | Tests, results and notes on tablets at the bed and outside. [Used in the whole group](https://www.pressreader.com/south-africa/business-day/20221122/281801402962814), with thousands of people | **Far ahead: real hospitals, and machines at the bed.** It belongs to one group. We found no way for others to buy it |
+| [Epic](https://www.epic.com/software/acute-and-inpatient-care/) | Chat, alerts and calls on one phone; [sets of orders on the phone](https://healthit.vumc.org/sites/default/files/2022-09/eStar%20Update_October%202022_Clinical%20Changes.pdf); [a summary for the round](https://www.fiercehealthcare.com/ai-and-machine-learning/epic-building-out-agentic-ai-it-also-broadens-focus-beyond-ehrs) | **Ahead: orders on the phone, and machines that write.** Made for big hospitals. |
+| [Abridge](https://www.fiercehealthcare.com/health-tech/abridge-launches-gen-ai-tool-inpatient-clinicians-adds-outpatient-orders-feature) | Writes the note of a round from the talk, inside Epic | **Ahead: used by many doctors.** Only as good as the program around it |
+
+**Better in our design:** each call ends with an answer that has a name and a time, and the hospital's own next person is told; nothing is ticked before; a set needs two people; small hospitals can have it. **Not better:** no real use, no orders on the phone, no machines at the bed.

@@ -60,6 +60,20 @@ final readonly class WardRules
     /** @var array<string, array{title: string, topic: string}> */
     public array $news;
 
+    /** So long after a stay whoever works only on the wards can still open the patient */
+    public int $filesDays;
+
+    public int $mostSets;
+
+    /** In one set, and in one order */
+    public int $mostLines;
+
+    /** @var array<string, array{title: string, words: string}> How soon a doctor is needed */
+    public array $urgencies;
+
+    /** @var array<string, string> When a task has to be done */
+    public array $dues;
+
     /** Words for what a bed has */
     public int $mostMarks;
 
@@ -70,8 +84,8 @@ final readonly class WardRules
 
     public function __construct(string $file)
     {
-        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostRelatives: int, newsTries: int, newsMinutes: int, newsDaysAfter: int, topics: array<string, string>, news: array<string, array{title: string, topic: string}>, mostMarks: int, mostPrices: int, mostOf: int} $data */
+        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostRelatives: int, newsTries: int, newsMinutes: int, newsDaysAfter: int, topics: array<string, string>, news: array<string, array{title: string, topic: string}>, filesDays: int, mostSets: int, mostLines: int, urgencies: array<string, array{title: string, words: string}>, dues: array<string, string>, mostMarks: int, mostPrices: int, mostOf: int} $data */
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostRelatives, $this->newsTries, $this->newsMinutes, $this->newsDaysAfter, $this->topics, $this->news, $this->mostMarks, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostRelatives'], $data['newsTries'], $data['newsMinutes'], $data['newsDaysAfter'], $data['topics'], $data['news'], $data['mostMarks'], $data['mostPrices'], $data['mostOf']];
+        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostRelatives, $this->newsTries, $this->newsMinutes, $this->newsDaysAfter, $this->topics, $this->news, $this->filesDays, $this->mostSets, $this->mostLines, $this->urgencies, $this->dues, $this->mostMarks, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostRelatives'], $data['newsTries'], $data['newsMinutes'], $data['newsDaysAfter'], $data['topics'], $data['news'], $data['filesDays'], $data['mostSets'], $data['mostLines'], $data['urgencies'], $data['dues'], $data['mostMarks'], $data['mostPrices'], $data['mostOf']];
     }
 }

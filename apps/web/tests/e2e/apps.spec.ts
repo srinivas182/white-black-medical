@@ -2021,3 +2021,26 @@ test('patient app: prepare at home for a stay', async ({ page }) => {
     await press(page, 'No more news: Themba Invented');
     await expect(page.getByText('Nobody is told anything')).toBeVisible();
 });
+
+test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
+    const [owner, doctor] = [number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--beds=', `--round=${doctor}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, doctor);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Round and calls, 2 for you');
+    await expect(page.getByText('2 calls wait for you')).toBeVisible();
+    await shot(page, 'care-round');
+    await page.getByRole('button', { name: /^I come: / }).first().click();
+    await expect(page.getByText('A ward waits for you')).toBeVisible();
+    await page.getByRole('button', { name: /^Open the patient: / }).nth(1).click();
+    await expect(page.getByText('For the ward')).toBeVisible();
+    await page.getByRole('button', { name: /^Done: / }).first().click();
+    await shot(page, 'care-round-stay');
+    await press(page, 'Story, and write the note');
+    await expect(page.getByText('The story').last()).toBeVisible();
+});

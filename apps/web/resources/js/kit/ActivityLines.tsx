@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, UsersRound, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon } from 'lucide-react';
+import { Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, ClipboardList, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, PhoneCall, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, Stethoscope, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, UsersRound, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -111,6 +111,20 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'family.yes': { icon: UsersRound, area: 'money', say: (d) => `wrote down who may be told about ${d.person}` },
     'family.no': { icon: UsersRound, area: 'control', say: (d) => `wrote down that somebody gets no more news about ${d.person}` },
     'family.code': { icon: UsersRound, area: 'control', say: (d) => `made a new code for the family of ${d.person}` },
+    'round.read': { icon: Stethoscope, area: 'control', say: (d) => `opened the round of ${d.person}` },
+    'round.ordered': { icon: Stethoscope, area: 'centres', say: (d) => `ordered on the ward for ${d.person} (${d.many})` },
+    'round.task_done': { icon: Stethoscope, area: 'money', say: (d) => `finished a task for ${d.person}` },
+    'round.task_off': { icon: Stethoscope, area: 'control', say: (d) => `took back a task for ${d.person}` },
+    'round.called': { icon: PhoneCall, area: 'store', say: (d) => `called ${d.doctor} for ${d.person}` },
+    'round.passed': { icon: PhoneCall, area: 'day', say: (d) => `gave a call about ${d.person} to ${d.doctor}` },
+    'round.coming': { icon: PhoneCall, area: 'support', say: (d) => `comes to ${d.person}` },
+    'round.said': { icon: PhoneCall, area: 'money', say: (d) => `answered the ward about ${d.person}` },
+    'round.here': { icon: PhoneCall, area: 'money', say: (d) => `wrote that the doctor was with ${d.person}` },
+    'round.off': { icon: PhoneCall, area: 'control', say: (d) => `wrote that nobody has to come to ${d.person}` },
+    'round.rule': { icon: PhoneCall, area: 'setup', say: (d) => `wrote how long an answer to a ward may take: ${d.why}` },
+    'round.set_written': { icon: ClipboardList, area: 'setup', say: (d) => `wrote a set of orders: ${d.what}` },
+    'round.set_signed': { icon: ClipboardList, area: 'money', say: (d) => `signed a set of orders: ${d.what}` },
+    'round.set_off': { icon: ClipboardList, area: 'control', say: (d) => `took a set of orders away: ${d.what}` },
     'family.told': { icon: UsersRound, area: 'support', say: (d) => `sent news to the family of ${d.person}: ${d.what} (${d.many})` },
     'family.times': { icon: CalendarDays, area: 'setup', say: (d) => `wrote when people may visit: ${d.what}` },
     'family.break': { icon: CalendarDays, area: 'setup', say: (d) => `wrote days with other visits: ${d.what}, from ${d.day}` },

@@ -273,7 +273,7 @@ final class BenchController extends CentreController
     private function reader(Request $request): void
     {
         $this->allow($request, Ability::OrderTests);
-        $this->allow($request, Ability::SeePatients);
+        $this->allow($request, Ability::ReadNotes);
     }
 
     private function open(Request $request, Ability $ability): void
