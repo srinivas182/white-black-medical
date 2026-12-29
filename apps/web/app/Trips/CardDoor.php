@@ -7,6 +7,7 @@ namespace App\Trips;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\FirstHour\Arrival;
 use App\Identity\Account;
 use App\Messages\Messenger;
 use App\Privacy\AccountEvents;
@@ -15,7 +16,7 @@ use App\Start\PracticeGate;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * The side of the crew: the number on the card opens it, for one person, one trip and one hour.
+ * The side of the crew: the number on the card opens it, for one person, one trip or one patient who has arrived, and one hour.
  * The patient said yes when the card was made. There is no other way in: see withoutCard in trips.json.
  */
 final readonly class CardDoor
@@ -24,8 +25,28 @@ final readonly class CardDoor
 
     public function open(Trip $trip, string $code, string $reason, Centre $centre, StaffMember $me): void
     {
-        $this->practice->isHere() && throw new Refusal('In practice no real card opens.');
         ($trip->state !== 'on' || $trip->made_by !== $me->id) && throw new Refusal('Only the crew of an open trip can read a card.');
+        $this->unlock('trip_id', $trip->id, $code, $reason, null, $centre, $me) && $this->log->centre($me, 'trip.card', ['number' => (string) $trip->number, 'why' => $this->rules->reasons[$reason]]);
+    }
+
+    /**
+     * For a patient who has arrived. The reason stands there in own words too, and the patient reads them.
+     *
+     * @return bool False: it was open already
+     */
+    public function openArrived(Arrival $a, string $code, string $reason, string $words, Centre $centre, StaffMember $me): bool
+    {
+        $a->state === 'on' || throw new Refusal('This patient is not here any more.');
+        $new = $this->unlock('arrival_id', $a->id, $code, $reason, $words, $centre, $me);
+        $new && $this->log->centre($me, 'hour.card', ['number' => (string) $a->number, 'why' => $this->rules->reasons[$reason]], patientId: $a->patient_id);
+
+        return $new;
+    }
+
+    /** @param  'trip_id'|'arrival_id'  $for */
+    private function unlock(string $for, string $id, string $code, string $reason, ?string $words, Centre $centre, StaffMember $me): bool
+    {
+        $this->practice->isHere() && throw new Refusal('In practice no real card opens.');
 
         // For one person, and for the whole centre together.
         foreach (["card:{$me->id}" => 5, "card:{$centre->id}" => 30] as $limit => $most) {
@@ -42,23 +63,34 @@ final readonly class CardDoor
             throw new Refusal('This number does not fit. Compare it with the card once more.');
         }
 
-        if ($this->look($trip, $me)?->fingerprint === $print) {
-            return;
+        if ($this->look($for, $id, $me)?->fingerprint === $print) {
+            return false;
         }
 
-        CardLook::create(['card_id' => $card->id, 'for_centre_id' => $centre->id, 'trip_id' => $trip->id, 'staff_member_id' => $me->id, 'name' => $me->name, 'reason' => $reason, 'fingerprint' => $print, 'ends_at' => now()->addMinutes($this->rules->number('cardMinutes'))]);
-        $this->log->centre($me, 'trip.card', ['number' => (string) $trip->number, 'why' => $this->rules->reasons[$reason]]);
+        CardLook::create(['card_id' => $card->id, 'for_centre_id' => $centre->id, $for => $id, 'staff_member_id' => $me->id, 'name' => $me->name, 'reason' => $reason, 'words' => $words, 'fingerprint' => $print, 'ends_at' => now()->addMinutes($this->rules->number('cardMinutes'))]);
         $account = Account::query()->findOrFail($card->account_id);
         $this->events->add($account, 'card_opened', ['person' => $card->person->first_name]);
         // No name of a centre: somebody else may read this phone.
         $account->parked_at === null && $this->messenger->fromHq('card_opened', ['link' => route('me.emergency')], $account->phone, "card:{$card->id}");
+
+        return true;
     }
 
     /** @return ?array<string, mixed> What the patient wrote. Null: nothing is open */
     public function read(Trip $trip, StaffMember $me): ?array
     {
-        $look = $this->look($trip, $me);
+        return $trip->state === 'on' ? $this->body($this->look('trip_id', $trip->id, $me)) : null;
+    }
 
+    /** @return ?array<string, mixed> Closed as soon as the patient has left */
+    public function readArrived(Arrival $a, StaffMember $me): ?array
+    {
+        return $a->state === 'on' ? $this->body($this->look('arrival_id', $a->id, $me)) : null;
+    }
+
+    /** @return ?array<string, mixed> */
+    private function body(?CardLook $look): ?array
+    {
         if ($look === null) {
             return null;
         }
@@ -71,8 +103,8 @@ final readonly class CardDoor
         ];
     }
 
-    private function look(Trip $trip, StaffMember $me): ?CardLook
+    private function look(string $for, string $id, StaffMember $me): ?CardLook
     {
-        return $trip->state !== 'on' ? null : CardLook::query()->where(['trip_id' => $trip->id, 'staff_member_id' => $me->id])->where('ends_at', '>', now())->latest('id')->first();
+        return CardLook::query()->where([$for => $id, 'staff_member_id' => $me->id])->where('ends_at', '>', now())->latest('id')->first();
     }
 }

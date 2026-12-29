@@ -28,6 +28,8 @@ use App\Eyes\EyeReport;
 use App\Finance\FinanceReport;
 use App\Finance\Months;
 use App\Finance\ShareDesk;
+use App\FirstHour\ArrivalBook;
+use App\FirstHour\ArrivalPages;
 use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowReport;
 use App\Imaging\ImageBook;
@@ -183,6 +185,8 @@ final readonly class CentreHome
             // Papers to sign and months to invoice for employers. Null: not here.
             // Requests to an ambulance service that nobody has answered. Null: not here.
             'ambulances' => $me->may(Ability::AskAmbulances) && app(AmbulanceDesk::class)->on($centre) ? app(AmbulancePages::class)->waiting() : null,
+            // Patients in the emergency department now. Null: not here.
+            'firstHour' => $me->may(Ability::RunFirstHour) && app(ArrivalBook::class)->on($centre) ? app(ArrivalPages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
             // Tasks, lessons, infections and reports that wait for this person. Null: not here.

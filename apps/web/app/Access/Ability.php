@@ -108,6 +108,12 @@ enum Ability
     /** Decides which ambulance services can be asked. */
     case KeepAmbulances;
 
+    /** Looks after patients in the first hour of the emergency department. */
+    case RunFirstHour;
+    /** Writes sets and the order of a handover for the emergency department. */
+    case WriteHourForms;
+    /** Signs them. A doctor who did not write it. */
+    case SignHourForms;
     /** Lets employers in and ends it, with prices. */
     case KeepEmployers;
     /** Decides if somebody is fit for work, and signs. */
@@ -352,6 +358,10 @@ enum Ability
             self::SeeInspections => ['centre-owner', 'practice-manager', 'quality-lead', 'laboratory-quality-lead', 'lab-or-imaging-manager'],
             self::AskAmbulances => ['centre-owner', 'practice-manager', 'receptionist', 'paramedic', ...self::BED_CARE, ...self::BED_WORK],
             self::KeepAmbulances => ['centre-owner', 'practice-manager', 'bed-manager'],
+            self::RunFirstHour => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-doctor', 'emergency-nurse-and-doctor'],
+            self::WriteHourForms => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'ward-manager', 'quality-lead'],
+            // The role of the emergency department is for nurses and doctors together. Who signs needs the role of a doctor.
+            self::SignHourForms => ['doctor-and-solo-gp', 'ward-doctor'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],
             self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],

@@ -117,7 +117,7 @@ final readonly class Cards
 
         return array_values($looks->map(fn (CardLook $l): array => [
             'id' => $l->id, 'at' => $l->created_at->copy()->setTimezone(Country::zone())->format('Y-m-d H:i'),
-            'by' => $person->keepsSecrets() ? null : "{$l->name}, ".($names[$l->for_centre_id] ?? ''), 'reason' => $person->keepsSecrets() ? null : $this->rules->reasons[$l->reason],
+            'by' => $person->keepsSecrets() ? null : "{$l->name}, ".($names[$l->for_centre_id] ?? ''), 'reason' => $person->keepsSecrets() ? null : $this->rules->reasons[$l->reason].($l->words === null ? '' : ": {$l->words}"),
         ])->all());
     }
 

@@ -1,0 +1,7 @@
+{
+  "about": "The first hour of a patient in the emergency department. No set, no minutes, no order of a handover and no colour stands here: the hospital writes them, and a doctor signs. Opening a file or a card without a yes is not possible.",
+  "rules": { "mostOpen": 200, "mostLines": 500, "mostTasks": 120, "mostSets": 40, "setLines": 30, "handoverFields": 12, "mostMinutes": 1440, "mostAgo": 720, "listDays": 30, "weeks": 8, "trips": 12 },
+  "ways": { "car": "By car", "foot": "On foot", "ambulance": "By ambulance", "police": "With the police", "inside": "From inside the house", "other": "Another way" },
+  "kinds": { "task": "Something to do", "measure": "Something to measure", "test": "A test to ask for" },
+  "ends": { "home": "Went home", "left": "Left before the end", "out": "Somebody outside took over", "died": "Has died", "wrong": "Written by mistake" }
+}
