@@ -95,6 +95,7 @@ use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WardAccessController;
 use App\Http\Controllers\Centre\WardPaperController;
 use App\Http\Controllers\Centre\WardRoundController;
+use App\Http\Controllers\Centre\WardScanController;
 use App\Http\Controllers\Centre\WardsController;
 use App\Http\Controllers\Centre\WardShiftController;
 use App\Http\Controllers\Centre\WardStockController;
@@ -1066,6 +1067,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'index'])->name('wardround');
                 Route::post('/round/rule', [WardRoundController::class, 'rule']);
                 Route::get('/day', [CentreHospitalDay::class, 'index'])->name('patientday');
+                Route::whereUuid(['scandevice', 'scanname', 'scanlabel'])->prefix('/scan')->group(function (): void {
+                    Route::get('/', [WardScanController::class, 'index'])->name('wardscan');
+                    Route::post('/', [WardScanController::class, 'scan'])->middleware('throttle:240,1');
+                    Route::get('/setup', [WardScanController::class, 'setup'])->name('scansetup');
+                    Route::get('/sheet', [WardScanController::class, 'sheet']);
+                    Route::post('/devices', [WardScanController::class, 'device']);
+                    Route::post('/devices/{scandevice}/off', [WardScanController::class, 'deviceOff']);
+                    Route::get('/devices/{scandevice}/test', [WardScanController::class, 'test']);
+                    Route::post('/devices/{scandevice}/test', [WardScanController::class, 'tested'])->middleware('throttle:240,1');
+                    Route::post('/names', [WardScanController::class, 'pair']);
+                    Route::post('/names/{scanname}/sign', [WardScanController::class, 'sign']);
+                    Route::post('/names/{scanname}/off', [WardScanController::class, 'unpair']);
+                    Route::post('/labels/size', [WardScanController::class, 'size']);
+                    Route::get('/labels/size.css', [WardScanController::class, 'css']);
+                    Route::get('/labels/{scanlabel}', [WardScanController::class, 'labelPaper'])->name('scanlabel');
+                });
                 Route::whereUuid(['cupboard', 'stocktrip'])->whereNumber('stockmove')->prefix('/cupboards')->group(function (): void {
                     Route::get('/', [WardStockController::class, 'index'])->name('cupboards');
                     Route::post('/', [WardStockController::class, 'openCupboard']);
@@ -1076,6 +1093,7 @@ Route::middleware('auth')->group(function (): void {
                     Route::post('/lines/{stockmove}/second', [WardStockController::class, 'second']);
                     Route::get('/{cupboard}', [WardStockController::class, 'show'])->name('cupboard');
                     Route::post('/{cupboard}/close', [WardStockController::class, 'close']);
+                    Route::post('/{cupboard}/label', [WardScanController::class, 'label']);
 
                     foreach (['levels' => 'level', 'send' => 'send', 'back' => 'back', 'count' => 'count', 'waste' => 'waste'] as $path => $what) {
                         Route::post("/{cupboard}/{$path}", [WardStockController::class, $what]);

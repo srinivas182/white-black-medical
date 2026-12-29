@@ -1,5 +1,5 @@
 import { BarList, Button, Card, CentreLogo, Columns, Flower, Panel, Screen, T, Tiles, useLoad } from '@bwm/mobile';
-import { Pill, Stethoscope, FlaskConical, Siren, MapPinned, UserRound, Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes, ClipboardCheck, ClipboardList } from '@bwm/mobile/icons';
+import { Pill, Stethoscope, FlaskConical, Siren, MapPinned, UserRound, Boxes, CalendarHeart, ListChecks, MessageCircle, ArrowLeftRight, CalendarDays, HeartPulse, MailOpen, NotebookPen, ScrollText, Package, ReceiptText, ShieldAlert, ShieldCheck, Video, Store, TrendingUp, Users, Wallet, Wrench, TestTubes, ClipboardCheck, ClipboardList, ScanLine } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useWork } from '../work';
 
@@ -45,6 +45,7 @@ export default function MyDay() {
             {home.can.round && home.new?.includes('ward-round') && <Button quiet={!home.wardCalls} icon={Stethoscope} label={home.wardCalls ? `Round and calls, ${home.wardCalls} for you` : 'Round and calls'} onPress={() => router.push('/ward')} />}
             {home.can.wardShift && home.new?.includes('ward-nurse') && <Button quiet={!home.wardLate} icon={HeartPulse} label={home.wardLate ? `Tasks by the hour, ${home.wardLate} late` : 'Tasks by the hour'} onPress={() => router.push('/ward-shift')} />}
             {home.can.stayMedicines && home.new?.includes('stay-medicines') && <Button quiet={!home.medicinesWait} icon={Pill} label={home.medicinesWait ? `Medicines of the wards, ${home.medicinesWait} for you` : 'Medicines of the wards'} onPress={() => router.push('/medicines')} />}
+            {home.can.wardScan && home.new?.includes('ward-scans') && <Button icon={ScanLine} label="Scan band and medicine" onPress={() => router.push('/scan')} />}
             {home.can.cupboards && home.new?.includes('ward-stock') && <Button quiet={!home.cupboardsWait} icon={Boxes} label={home.cupboardsWait ? `Cupboards of the wards, ${home.cupboardsWait} for you` : 'Cupboards of the wards'} onPress={() => router.push('/cupboards')} />}
             {home.can.patientDay && home.new?.includes('hospital-day') && <Button quiet icon={MessageCircle} label="Wishes of patients" onPress={() => router.push('/patient-day')} />}
             {home.results != null && <Button quiet={home.results === 0} icon={FlaskConical} label={home.results > 0 ? `Results, ${home.results} for you` : 'Results'} onPress={() => router.push('/results')} />}

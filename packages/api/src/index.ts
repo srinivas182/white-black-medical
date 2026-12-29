@@ -2,6 +2,7 @@ import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
 import type { DayBoard, MyDayPage, NeedKind } from '@bwm/domain/hospital-day';
+import type { Scan, ScanHome } from '@bwm/domain/ward-scan';
 import type { Cupboard, CupboardBoard, StayItems } from '@bwm/domain/ward-stock';
 import type { MedicineBoard, MedicineSheet, MyMedicinePage, TalkKind } from '@bwm/domain/stay-medicines';
 import type { MyFamilyPage, NewsTopic } from '@bwm/domain/family-news';
@@ -65,7 +66,7 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Medicines of a stay. */ stayMedicines?: boolean; /** Cupboards of the wards. */ cupboards?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** What patients need and ask. */ patientDay?: boolean; /** Medicines of a stay. */ stayMedicines?: boolean; /** Cupboards of the wards. */ cupboards?: boolean; /** Scans bands and boxes on a ward. */ wardScan?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
@@ -497,6 +498,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayRound: (centre: string, stay: string) => call<{ page: StayRound }>('GET', `/centres/${centre}/stays/${stay}/round`),
         callDoctor: (centre: string, stay: string, said: { doctor: string; urgency: string; what: string; now: string; ask: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/calls`, said),
         callStep: (centre: string, id: string, step: CallStep, said: { words?: string; to?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/ward-round/calls/${id}/${step}`, said),
+        wardScan: (centre: string) => call<{ page: ScanHome }>('GET', `/centres/${centre}/ward-scan`),
+        scanOnWard: (centre: string, said: { code: string; stay?: string | null; cupboard?: string | null; key: string }) => call<{ scan: Scan }>('POST', `/centres/${centre}/ward-scan`, said),
         cupboards: (centre: string) => call<{ page: CupboardBoard }>('GET', `/centres/${centre}/ward-cupboards`),
         cupboard: (centre: string, id: string) => call<{ page: Cupboard }>('GET', `/centres/${centre}/ward-cupboards/${id}`),
         cupboardCount: (centre: string, id: string, said: { key: string; lines: Record<string, { found: string; why?: string }> }) => call<{ message: Message }>('POST', `/centres/${centre}/ward-cupboards/${id}/count`, said),

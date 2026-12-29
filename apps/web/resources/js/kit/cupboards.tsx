@@ -1,11 +1,13 @@
 import { newKey } from '@bwm/domain/bill';
+import { scanSays } from '@bwm/domain/ward-scan';
 import { moveWords, signed } from '@bwm/domain/shelf';
 import { amountWords, canUse, earlier, findStock, stockLook, tap, type CupboardLine, type CupboardStock, type CupboardTrip } from '@bwm/domain/ward-stock';
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Check, Lock, Minus, PackageCheck, Plus, Search, Signature } from 'lucide-react';
 import { useState } from 'react';
 import { day } from './money';
 import { when } from './shelf';
+import { ScanCard, ScanField, useScan } from './scan';
 import { small, taken, WordsForm, wrong } from './special';
 import { Button, Field, Pill } from './ui';
 
@@ -55,12 +57,18 @@ export function TakeForm({ stay, cupboard, locked, stock, name, to, onDone }: { 
     const [find, setFind] = useState('');
     const form = useForm({ key: newKey() });
     const errors = form.errors as Record<string, string | undefined>;
+    const frame = usePage<{ can?: { wardScan?: boolean }; new?: string[] }>().props;
+    const scans = !!frame.can?.wardScan && !!frame.new?.includes('ward-scans');
+    // A stop puts nothing into the list. What is scanned and lies here counts one more.
+    const { last, error, busy, send: scan } = useScan({ stay, cupboard }, (s) => { const of = stock.find((x) => x.id === s.stock); if (of && scanSays(s.result).look !== 'stop') setPicked((p) => tap(p, of, 1)); });
+    const lies = last?.thing && scanSays(last.result).look !== 'stop' && !last.stock;
     const good = stock.filter(canUse);
     const rows = findStock(good, find);
     const things = Object.keys(picked).length;
     const send = () => { form.transform((d) => ({ ...d, cupboard, to, lines: Object.entries(picked).map(([id, amount]) => ({ stock: id, amount })) }) as never); form.post(`/centre/stays/${stay}/items`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) { setPicked({}); onDone(); } } }); };
     return (
         <div className="grid gap-3">
+            {scans && good.length > 0 && <><ScanField id="take-scan" label="Scan what you take" hint="or tap it below" button="Add" error={error} busy={busy} onCode={(c) => void scan(c)} /><div aria-live="polite" className="grid gap-3">{last && <ScanCard s={last} name={name} />}{lies && <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>This batch does not stand in the book of this cupboard.</b> Nothing was added. Look at the batch, or count the cupboard.</p>}</div></>}
             {good.length > 8 && <Field label="Find" unit="name or batch" htmlFor="take-find"><span className="relative block"><Search size={20} aria-hidden className="absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" /><input id="take-find" autoComplete="off" className="!pl-11" value={find} onChange={(e) => setFind(e.target.value)} /></span></Field>}
             {rows.length === 0 ? <p>{good.length === 0 ? 'Nothing that you can take lies here.' : 'Nothing found. Try fewer letters.'}</p> : <ul className="grid gap-2 sm:grid-cols-2">{rows.map((s) => { const n = picked[s.id] ?? 0; const first = n > 0 ? earlier(stock, s) : null; return (
                 <li key={s.id} className={`grid gap-2 rounded-2xl border-2 p-3 ${n ? 'border-k bg-k-tint' : 'border-line'}`}>

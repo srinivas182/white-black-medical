@@ -2143,6 +2143,33 @@ test('medicines of a stay: the pharmacist asks in the care app, the patient read
     await shot(page, 'patient-medicines');
 });
 
+test('care app: a band, a box that fits, and one that stops', async ({ page }) => {
+    const [owner, nurse] = [number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--scripts', '--beds=', '--coming=', '--round=', `--nurse=${nurse}`, '--medicines=', '--shelf', '--cupboards=', '--scans']);
+    const text = execFileSync('php', ['artisan', 'tinker', '--execute', `$c = App\\Centres\\Centre::query()->where('name', '${centre}')->sole(); echo 'BEGIN'.json_encode(app(App\\Tenancy\\CentreContext::class)->run($c->id, fn () => App\\Wards\\StayBand::query()->whereNull('ended_at')->where('known', true)->get()->mapWithKeys(fn ($b) => [App\\Patients\\Patient::query()->withoutGlobalScope('real')->find(App\\Wards\\Stay::query()->find($b->stay_id)->patient_id)->name() => $b->code]))).'END';`]).toString();
+    const bands = JSON.parse(text.slice(text.indexOf('BEGIN') + 5, text.lastIndexOf('END'))) as Record<string, string>;
+    await page.goto('http://localhost:8092');
+    await signIn(page, nurse);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Scan band and medicine');
+    await page.getByLabel('Code of the band').fill(bands['Bongani Dlamini']!);
+    await press(page, 'Look');
+    await page.getByLabel('Code of the box').fill('01060012345678991728063010EX140');
+    await press(page, 'Look');
+    await expect(page.getByText('Fits a signed line')).toBeVisible();
+    await shot(page, 'care-scan-fits');
+    await page.getByLabel('Code of the box').fill(bands['Yusuf Ismail']!);
+    await press(page, 'Look');
+    await expect(page.getByText('This is somebody else')).toBeVisible();
+    await shot(page, 'care-scan-stop');
+    await press(page, 'Next patient');
+    await expect(page.getByText('First the band')).toBeVisible();
+});
+
 test('care app: a nurse receives, takes from a cupboard for a patient, and counts', async ({ page }) => {
     const [owner, nurse] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

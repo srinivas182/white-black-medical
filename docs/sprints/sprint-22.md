@@ -7,10 +7,10 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: the wrong
 | 1 | My hospital day: what happens next, meals and needs, questions for the round (role 51) | **Done on our side. No patient, ward or kitchen has used it, and nobody who knows food and allergies has checked the list of the kitchen** |
 | 2 | Hospital pharmacist: check by risk, suggest a dose, compare lists (role 47) | **Done on our side. No doctor, pharmacist or ward has used it, no licensed medicine data and no accredited signature service is connected** |
 | 3 | Ward stock and charges: items to the patient, ward cupboards, daily charges (roles 18, 47) | **Done on our side. No ward, pharmacy or office has used it, and no lawyer has said if two names in the program are enough for Schedule 5 and 6** |
-| 4 | Scanners and bands: band and medicine scan, label printers, test devices | Next |
-| 5 | Medicine round: two scans, refused or missed, second person (role 39) | |
+| 4 | Scanners and bands: band and medicine scan, label printers, test devices | **Done on our side. No real scanner, printer, band or box has been scanned with it, and no pharmacist has read the rules of comparing** |
+| 5 | Medicine round: two scans, refused or missed, second person (role 39) | Next |
 
-**Finished when** 200 test scans went through without one wrong match. Not begun.
+**Finished when** 200 test scans went through without one wrong match. **In the program: yes, 200 made-up scans of ten patients and twelve things, checked again with every change. With real scanners: not begun, the page for it is ready.**
 
 ## Choices in part 1
 | Question | Chosen | Also possible |
@@ -209,3 +209,68 @@ Read on 29 December 2026, public pages only. **A health lawyer and a pharmacist 
 | [Compucare, in South Africa](https://www.streets-heaver.com/private-healthcare-software-south-africa/) | A program for private hospitals, with many years of use | Its public page tells nothing about cupboards of the wards, so we cannot compare |
 
 **Better in our design:** works with a normal cupboard and a phone; two people between shelf and ward, and what got lost stays in sight; a batch that is pulled back is found on each ward and with each patient; what has no price is said and never counted as zero. **Not better:** no scanner yet, no drawer that counts, no orders by themselves, no real use.
+
+---
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| What does a scan say? | **"Fits a signed line" or "stop". Never "right", and never "give it"** | A green tick: then nobody looks at dose and time |
+| What comes first? | The band. Then every box is compared with this patient, until somebody says "next patient" | Any order: a box would belong to whoever was scanned last |
+| Another band in between | A red stop with both names. It does not change the patient by itself | Change quietly: just the mistake that scanning should find |
+| What is compared? | Name and strength, letter by letter. "10MG" and "10 mg" are the same, "10" and "100" never | A list of medicines from us: needs a licence |
+| Another name on the box | The pharmacist writes the pair with the source, **a second person signs it** | One person alone: one mistake would then count for every patient |
+| Order of the stops | Pulled back, ended, allergy, not on the list, another strength, signature, open question of the pharmacist | |
+| The code has no batch | It says so, and asks to read the box | Quiet: somebody would think that it was checked |
+| Things without a code | Own label: a letter, eight figures, and two that prove them. A thing of one batch keeps its code | The number of our database: long, and one wrong figure could be another thing |
+| Label for each patient's dose | Not now. A label says what is in it, not for whom | Belongs to the pharmacy that packs doses. To ask in the pilot |
+| Printers | The page has exactly the size that the hospital wrote, and its computer prints it | Speak to each printer: every brand has its own language |
+| When is a scanner good? | **200 right ones in a row on a sheet of codes that belong to nobody.** One wrong one, and the row begins again | "It works": that is how scanners that drop a sign come to a ward |
+| Somebody scans the wrong square of the sheet | "That was number 5". It does not count against the scanner | |
+| A real band on the test page | Refused, and nothing is written down | |
+| Too fast | The next code waits and is not lost | |
+| Switch | `ward-scans`, for hospitals. Needs beds and the admissions desk. To compare it needs `stay-medicines` | |
+
+## Part 4 in short
+**Nurse, website with a scanner, care app with the camera:** one field that is always ready. Band, then box. A stop is red, on top, heard and felt (the phone shakes).
+**Cupboards of the wards:** scan the band to choose the patient, scan what you take, and it counts one more. Labels for things and for the cupboard itself.
+**"Scanners and labels":** each device with its row of right ones and what makes trouble, scans of 14 days as a chart, what was stopped, pairs of names, size of labels.
+**Test sheet:** twelve codes. Two of them carry an invisible sign that some scanners drop; then the batch would be read wrong. The page notices it and says what to turn on.
+
+**Database, only added:** `ward_scans`, `scan_labels`, `scan_names`, `scan_devices`, `scan_tests`, `label_settings`. Scans, tests and labels cannot be changed or deleted. **API v1, added:** `/ward-scan`.
+
+**Found while testing:** a second scan that came before the first answer was lost: repaired, it waits now. In the newest Chrome the page went white after a scan: repaired. On a phone the answer stood below the edge of the screen: it stands on top now.
+
+**Limits:**
+- **It does not know the dose, the time or the way.** "Fits" is the smallest check, not the last one. That a medicine was given is written in part 5.
+- Words are compared. A medicine of the same family is not found, and an allergy only when it is the same word.
+- Somebody can scan a copy of a band at a door. We say "at the wrist, never a copy", and cannot see it.
+- Without internet there is no scan. The page says so, and people look with their eyes, as before.
+- The website uses a scanner. The camera works only in the care app.
+- The test sheet has QR squares. Boxes carry Data Matrix, which looks a little different, so the sheet asks for ten real boxes too.
+- One scan is one piece in a cupboard. A box of 28 is not opened by the program.
+- A test of a phone camera is typed in by the page of the website; the care app has no test page yet.
+
+**Not proven:** no real device, band or box was used. Names, codes and medicines in the pictures are invented.
+
+## The rules, for part 4
+Read on 29 December 2026. **A pharmacist has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [SAHPRA, October 2025](https://www.sahpra.org.za/wp-content/uploads/2025/10/HPA16-202526-Industry-Comms-for-Traceability-Guideline-publication.pdf): makers have to put product number, end date and batch into a code, also on blisters and bottles. Imported from 1 October 2027, made in the country from 1 October 2029. A number for each single pack two years later | We read exactly these parts. **Until then many blisters have no code, or one without a batch.** So own labels are needed for some years. The page names no duties of hospitals |
+
+## What studies say, for part 4
+- [Cochrane, 2021](https://pubmed.ncbi.nlm.nih.gov/34822165/): scanning **may** lower mistakes with medicines. Two studies, and the authors are not very sure.
+- [Four hospitals in the Netherlands](https://pmc.ncbi.nlm.nih.gov/articles/PMC7646849): in about two of three times somebody went around the scanning, and then mistakes were about three times as frequent. Most often nobody scanned at all, or the patient had no band. So "no band" and "not read" are counted on our page.
+- [Why people go around it](https://pmc.ncbi.nlm.nih.gov/articles/PMC2442264): 31 reasons, among them torn codes, wet bands, and bands stuck to doors. A tested scanner and a label that can be printed again take away some of them, not all.
+- [Epic, 2024](https://www.epicresearch.org/articles/improved-barcode-scanning-for-medication-administration-with-mobile-devices-compared-to-standalone-scanners/): people scan more often with a phone than with a scanner at a computer. It is a study of the maker itself. So the phone comes first here too.
+
+## Leaders, part 4
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Epic, [Rover](https://consultqd.clevelandclinic.org/mobile-app-makes-it-easy-to-deliver-meds) | Band and medicine with a phone, and the giving is written at once | **Far ahead: hundreds of millions of real scans** |
+| South Africa: [Netcare](https://gs1.org/insights-events/case-studies/netcare-investing-gs1-standards-and-quality-product-information-patient-safety) | Scans codes of products from the pharmacy to wards and theatres | **Far ahead: real hospitals, and makers who changed their codes for it.** Built for the own group |
+| [Scandit](https://www.scandit.com/partners/epic-android/) | Reads damaged codes with the camera | Costs money, and is only the eye. Possible later |
+
+**Better in our design:** a test for each scanner that anybody can do; it says loudly what a code does not say; pairs of names need two people; words that never say "right". **Not better:** no real scan yet, no dose and time, no camera software for torn codes.

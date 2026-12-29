@@ -58,6 +58,7 @@ use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WardRoundController;
+use App\Http\Controllers\Centre\WardScanController;
 use App\Http\Controllers\Centre\WardShiftController;
 use App\Http\Controllers\Centre\WardStockController;
 use App\Http\Controllers\Centre\WaysController;
@@ -326,6 +327,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/ward-round', [WardRoundController::class, 'index']);
             Route::get('/ward-shift', [WardShiftController::class, 'index']);
+            Route::get('/ward-scan', [WardScanController::class, 'index']);
+            Route::post('/ward-scan', [WardScanController::class, 'scan'])->middleware('throttle:240,1');
             Route::whereUuid(['cupboard', 'stocktrip'])->whereNumber('stockmove')->prefix('/ward-cupboards')->group(function (): void {
                 Route::get('/', [WardStockController::class, 'index']);
                 Route::get('/{cupboard}', [WardStockController::class, 'show']);

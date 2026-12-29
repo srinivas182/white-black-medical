@@ -2,12 +2,13 @@ import { newKey } from '@bwm/domain/bill';
 import { moveWords, signed, wasteWords } from '@bwm/domain/shelf';
 import { levelWords, stockLook, type Cupboard as Box, type CupboardStock } from '@bwm/domain/ward-stock';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, CalendarClock, ClipboardCheck, Hand, PackageMinus, SlidersHorizontal, Truck, Undo2 } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ClipboardCheck, Hand, PackageMinus, SlidersHorizontal, Tag, Truck, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { batchWords, LockPill, NotGiving, SecondCard, TakeForm, TripCard } from '@/kit/cupboards';
 import { List } from '@/kit/List';
 import type { CentreFrame } from '@/kit/page';
+import { ScanCard, ScanField, useScan } from '@/kit/scan';
 import { when } from '@/kit/shelf';
 import { Chips, small, taken, wrong } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
@@ -16,12 +17,15 @@ import { Button, Card, Field, Pill } from '@/kit/ui';
 type Does = '' | 'take' | 'count' | 'send' | 'level';
 const digits = (v: string) => v.replace(/\D/g, '');
 
-function Take({ c, onDone }: { c: Box; onDone: () => void }) {
+function Take({ c, scans, onDone }: { c: Box; scans: boolean; onDone: () => void }) {
     const [stay, setStay] = useState('');
+    const { last, error, busy, send } = useScan({}, (s) => { if (s.result === 'patient' && s.patient && c.patients.some((p) => p.id === s.patient?.stay)) setStay(s.patient.stay); });
+    const away = last?.result === 'patient' && !c.patients.some((p) => p.id === last.patient?.stay);
     const who = c.patients.find((p) => p.id === stay);
     return (
         <Card area="support" title="Take for a patient" className="mt-4"><div className="grid gap-4">
             {c.patients.length === 0 ? <><p>Nobody lies on this ward now. For a patient of another ward, open the patient first.</p><Button quiet className="justify-self-start" onClick={onDone}>Back</Button></> : <Chips label="For whom?" options={c.patients.map((p) => [p.id, p.place ? `${p.name}, ${p.place}` : p.name])} value={stay} onPick={setStay} />}
+            {!who && scans && c.patients.length > 0 && <><ScanField id="take-band" label="Or scan the band" error={error} busy={busy} onCode={(x) => void send(x)} />{last && last.result !== 'patient' && <ScanCard s={last} />}{away && <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>{last?.patient?.name} does not lie on this ward.</b> Open this patient first.</p>}</>}
             {who && <TakeForm key={who.id} stay={who.id} cupboard={c.id} locked={c.locked} stock={c.stock} name={who.name} to="cupboard" onDone={onDone} />}
         </div></Card>
     );
@@ -82,6 +86,11 @@ function Level({ c, onDone }: { c: Box; onDone: () => void }) {
     );
 }
 
+function Labels({ most, onPrint, onDone }: { most: number; onPrint: (n: number) => void; onDone: () => void }) {
+    const [n, setN] = useState(String(most));
+    return <form noValidate className="mt-2 grid gap-3 rounded-2xl bg-k-tint p-3.5 text-left" onSubmit={(e) => { e.preventDefault(); if (Number(n) > 0) onPrint(Math.min(60, Number(n))); }}><Field label="How many labels?" unit="at most 60 at one time" htmlFor="tag-n"><input id="tag-n" inputMode="numeric" maxLength={2} autoComplete="off" value={n} onChange={(e) => setN(digits(e.target.value))} /></Field><div className="flex flex-wrap gap-2.5"><Button type="submit" disabled={!Number(n)}>Show the labels</Button><Button quiet onClick={onDone}>Back</Button></div></form>;
+}
+
 /** Away from here: back to the shelf, or thrown away. */
 function Away({ c, s, onDone }: { c: Box; s: CupboardStock; onDone: () => void }) {
     const [way, setWay] = useState<'back' | 'waste'>('back');
@@ -103,6 +112,9 @@ export default function Cupboard({ cupboard: c, ...frame }: CentreFrame & { cupb
     const [away, setAway] = useState('');
     const low = c.items.filter((i) => i.low).length;
     const bad = c.stock.filter((s) => s.state === 'ended' || s.state === 'pulled').length;
+    const labels = (c.can.use || c.can.fill) && frame.new.includes('ward-scans');
+    const print = (stock: string | null, many: number) => router.post(`/centre/beds/cupboards/${c.id}/label`, { stock, many });
+    const [tags, setTags] = useState('');
     const start = (d: Does) => { setDoes(d); setAway(''); };
     const back = () => setDoes('');
     const [all, setAll] = useState(false);
@@ -115,9 +127,10 @@ export default function Cupboard({ cupboard: c, ...frame }: CentreFrame & { cupb
                 {c.can.use && c.stock.length > 0 && <Button quiet icon={ClipboardCheck} onClick={() => start('count')}>Count</Button>}
                 {c.can.fill && c.can.use && <Button quiet icon={Truck} onClick={() => start('send')}>Fill it up</Button>}
                 {c.can.setup && <Button quiet icon={SlidersHorizontal} onClick={() => start('level')}>How much belongs in it</Button>}
+                {labels && <Button quiet icon={Tag} onClick={() => print(null, 1)}>Label for this cupboard</Button>}
                 {c.can.setup && c.stock.length === 0 && c.receive.length + c.away.length === 0 && <Button quiet onClick={() => router.post(`/centre/beds/cupboards/${c.id}/close`)}>Close this cupboard</Button>}
             </nav>}
-            {does === 'take' && <Take c={c} onDone={back} />}{does === 'count' && <Count c={c} onDone={back} />}{does === 'send' && <Send c={c} onDone={back} />}{does === 'level' && <Level c={c} onDone={back} />}
+            {does === 'take' && <Take c={c} scans={!!frame.can.wardScan && frame.new.includes('ward-scans')} onDone={back} />}{does === 'count' && <Count c={c} onDone={back} />}{does === 'send' && <Send c={c} onDone={back} />}{does === 'level' && <Level c={c} onDone={back} />}
             {/* One thing at a time. And whoever counts must not read the number first. */}{does === '' && <>
             <Tiles tiles={[
                 { area: 'centres', icon: Hand, value: String(c.items.length), label: 'Things' }, { area: 'day', icon: PackageMinus, value: String(low), label: 'Run low' },
@@ -130,7 +143,8 @@ export default function Cupboard({ cupboard: c, ...frame }: CentreFrame & { cupb
                 <Card area="centres" title="What lies here" className="mt-4">
                     {c.stock.length === 0 ? <p>Nothing yet.</p> : <ul className="grid gap-2.5 lg:grid-cols-2">{c.stock.map((s) => <li key={s.id} className={`rounded-2xl border-2 p-3.5 ${s.state === 'ended' || s.state === 'pulled' ? 'border-bad bg-[#fff5f6]' : 'border-line'}`}>
                         <div className="flex items-start justify-between gap-3"><h3 className="min-w-0 text-lg break-words">{s.name}<span className="block font-body text-base font-normal text-mute">{batchWords(s)}</span></h3><p className="shrink-0 text-right"><b className="num text-2xl">{s.count}</b><span className="block text-mute">{s.unit}</span></p></div>
-                        {(s.state !== 'good' || (c.can.use && away !== s.id)) && <div className="mt-2 flex flex-wrap items-center gap-2">{s.state !== 'good' && <Pill area={stockLook[s.state].area}>{stockLook[s.state].words}</Pill>}{c.can.use && away !== s.id && <Button quiet={s.state === 'good' || s.state === 'soon'} icon={Undo2} className={small} aria-label={`Send back or throw away: ${s.name}, ${s.batch}`} onClick={() => setAway(s.id)}>Back or away</Button>}</div>}
+                        {(s.state !== 'good' || labels || (c.can.use && away !== s.id)) && <div className="mt-2 flex flex-wrap items-center gap-2">{s.state !== 'good' && <Pill area={stockLook[s.state].area}>{stockLook[s.state].words}</Pill>}{c.can.use && away !== s.id && <Button quiet={s.state === 'good' || s.state === 'soon'} icon={Undo2} className={small} aria-label={`Send back or throw away: ${s.name}, ${s.batch}`} onClick={() => { setAway(s.id); setTags(''); }}>Back or away</Button>}{labels && tags !== s.id && <Button quiet icon={Tag} className={small} aria-label={`Print labels for ${s.name}, ${s.batch}`} onClick={() => { setTags(s.id); setAway(''); }}>Labels</Button>}</div>}
+                        {tags === s.id && <Labels most={Math.min(60, s.count)} onPrint={(n) => print(s.id, n)} onDone={() => setTags('')} />}
                         {away === s.id && <Away c={c} s={s} onDone={() => setAway('')} />}
                     </li>)}</ul>}
                 </Card>

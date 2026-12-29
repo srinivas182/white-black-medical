@@ -100,7 +100,7 @@ final readonly class MedicinePages
         $phase = $needs === 'out' || ($needs === null && $stay->ready_at !== null) ? 'out' : 'in';
         $can = $this->can($me);
         $rule = RiskDesk::signed();
-        $line = fn (StayMedicine $m): array => ['id' => $m->id, ...$m->details, 'from' => $m->from_day, 'until' => $m->until_day, 'by' => (string) $names->get($m->made_by), 'mine' => $m->made_by === $me->id, 'at' => $this->time($m->created_at, $country), 'signed' => $this->signed($orders->get($m->order_id)),
+        $line = fn (StayMedicine $m): array => ['id' => $m->id, ...$m->details, 'from' => $m->from_day, 'until' => $m->until_day, 'by' => (string) $names->get($m->made_by), 'mine' => $m->made_by === $me->id, 'at' => $this->time($m->created_at, $country), 'signed' => self::signed($orders->get($m->order_id)),
             'state' => CheckDesk::state($talks->get($m->id) ?? new Collection), 'same' => RiskDesk::same($m, $words), 'talks' => array_values(($talks->get($m->id) ?? new Collection)->reverse()->map(fn (MedicineTalk $t): array => $this->talk($t, $names, $country))->all()),
             'before' => $m->replaces_id !== null, 'end' => $m->stopped_at === null ? null : ['by' => (string) $names->get((string) $m->stopped_by), 'at' => $this->time($m->stopped_at, $country), 'words' => (string) $m->stopped_words]];
         $nowIds = $now->pluck('id')->all();
@@ -210,7 +210,7 @@ final readonly class MedicinePages
     }
 
     /** @return array{way: string, by: ?string, fits: bool} */
-    private function signed(?MedicineOrder $o): array
+    public static function signed(?MedicineOrder $o): array
     {
         if ($o?->seal === null) {
             return ['way' => 'paper', 'by' => null, 'fits' => true];
