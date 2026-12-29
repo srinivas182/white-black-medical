@@ -1169,3 +1169,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1099 | People believe that the page knows doses | It says what it does not know, and never "right" | Built, tested. **Open: training on the ward** |
 | 1100 | The network is gone in the middle of the round | A paper for 12 hours, typed in afterwards with the real times | Built. **Open: practise it on a ward** |
 | 1101 | A nurse of another ward gives or reads | Only wards where somebody works now, asked at each step | Built, tested |
+| 1102 | Somebody uses the page in a real emergency and waits | The emergency numbers stand on top of each page of a centre, and a person ticks before sending | Built, tested. **Open: training** |
+| 1103 | Nobody answers, and nobody notices | The number stands in the menu. "Nobody can come" is red, with the phone of each service | Built, tested |
+| 1104 | Services learn who is ill without coming | No name, no illness and no typed address before the yes. Messages have none either | Built, tested |
+| 1105 | A crew looks at a patient after the trip | Closed with the handover, on the server and not only on the page | Built, tested |
+| 1106 | A crew looks at the patient of a colleague | Only trips of the own team. Each reading stands in the list of the centre | Built, tested |
+| 1107 | One centre sees the trips of another one through a shared service | Everything about a trip lies inside the centre. The shared tables have only numbers | Built, tested |
+| 1108 | Two services say yes at the same moment | One lock for each centre. The second one is told | Built, tested |
+| 1109 | One car has two trips | The team is held until the handover | Built, tested |
+| 1110 | A near team that cannot do it is sent | Able comes before near, and the server refuses the rest | Built, tested. **Open: the service ticks it itself** |
+| 1111 | A place is old, and somebody trusts it | Its age stands beside each distance | Built, tested |
+| 1112 | Somebody follows a crew after work | The place is forgotten when the team has finished, and only the newest one is kept | Built, tested |
+| 1113 | A service without a licence drives | Nobody can ask it after the day that the centre has typed | Built, tested. **Open: we do not check the paper** |

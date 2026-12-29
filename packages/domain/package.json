@@ -52,6 +52,7 @@
     "./stay-medicines": "./src/stay-medicines.ts",
     "./ward-stock": "./src/ward-stock.ts",
     "./medicine-round": "./src/medicine-round.ts",
+    "./ambulances": "./src/ambulances.ts",
     "./ward-scan": "./src/ward-scan.ts",
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",

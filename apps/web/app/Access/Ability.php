@@ -102,6 +102,12 @@ enum Ability
     case KeepInspections;
     /** What inspectors see and found. */
     case SeeInspections;
+    /** Asks an ambulance service for a trip. This is never the emergency number. */
+    case AskAmbulances;
+
+    /** Decides which ambulance services can be asked. */
+    case KeepAmbulances;
+
     /** Lets employers in and ends it, with prices. */
     case KeepEmployers;
     /** Decides if somebody is fit for work, and signs. */
@@ -344,6 +350,8 @@ enum Ability
             self::PlanPickups => ['centre-owner', 'practice-manager', 'receptionist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'sample-collector', 'lab-or-imaging-manager'],
             self::KeepInspections => ['centre-owner', 'practice-manager'],
             self::SeeInspections => ['centre-owner', 'practice-manager', 'quality-lead', 'laboratory-quality-lead', 'lab-or-imaging-manager'],
+            self::AskAmbulances => ['centre-owner', 'practice-manager', 'receptionist', 'paramedic', ...self::BED_CARE, ...self::BED_WORK],
+            self::KeepAmbulances => ['centre-owner', 'practice-manager', 'bed-manager'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],
             self::BillEmployers => ['centre-owner', 'practice-manager', 'centre-finance', 'billing-and-claims'],

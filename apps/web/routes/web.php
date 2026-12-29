@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AdviceController;
+use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\AdmissionController;
+use App\Http\Controllers\Centre\AmbulancesController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BedBoardController;
@@ -199,6 +201,7 @@ use App\Http\Middleware\CallPage;
 use App\Http\Middleware\ClosedInPractice;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnsureDemoIsOn;
+use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
@@ -1297,6 +1300,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/wishes', [BedBoardController::class, 'wishStay']);
                 Route::post('/end', [WardsController::class, 'end']);
             });
+            Route::whereUuid(['ambulance', 'carrier', 'gate'])->prefix('/ambulances')->name('ambulances')->group(function (): void {
+                Route::get('/', [AmbulancesController::class, 'index']);
+                Route::get('/new', [AmbulancesController::class, 'form'])->name('.new');
+                Route::post('/', [AmbulancesController::class, 'ask'])->middleware('throttle:30,1');
+                Route::get('/services', [AmbulancesController::class, 'keep'])->name('.services');
+                Route::post('/services', [AmbulancesController::class, 'invite'])->middleware('throttle:20,1');
+                Route::post('/services/{carrier}/licence', [AmbulancesController::class, 'licence']);
+                Route::post('/services/{carrier}/stop', [AmbulancesController::class, 'stop']);
+                Route::post('/places', [AmbulancesController::class, 'place']);
+                Route::post('/places/{gate}/off', [AmbulancesController::class, 'placeOff']);
+                Route::get('/{ambulance}', [AmbulancesController::class, 'show'])->name('.one');
+                Route::post('/{ambulance}/say', [AmbulancesController::class, 'say'])->middleware('throttle:60,1');
+                Route::post('/{ambulance}/off', [AmbulancesController::class, 'off']);
+            });
             Route::whereUuid('trip')->prefix('/trips')->group(function (): void {
                 Route::get('/', [TripsController::class, 'index'])->name('trips');
                 Route::post('/', [TripsController::class, 'write'])->middleware('throttle:180,1');
@@ -1629,6 +1646,27 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/papers/{fitness}', [EmployerController::class, 'paper'])->name('paper');
             Route::get('/invoices', [EmployerController::class, 'invoices'])->name('invoices');
             Route::get('/invoices/{account}', [EmployerController::class, 'invoice'])->name('invoice');
+        });
+
+        Route::post('/start/ambulances/{service}', [StartController::class, 'chooseAmbulance'])->whereUuid('service');
+        Route::get('/start/ambulance-invitations/{door}', [AmbulanceController::class, 'invitation'])->whereUuid('door')->name('ambulance.invitation');
+        Route::post('/start/ambulance-invitations/{door}', [AmbulanceController::class, 'join'])->whereUuid('door')->middleware('throttle:20,1');
+
+        Route::middleware(EnterAmbulance::class)->whereUuid(['ride', 'team', 'person'])->prefix('ambulance')->name('ambulance.')->group(function (): void {
+            Route::get('/', [AmbulanceController::class, 'home'])->name('home');
+            Route::get('/trips/{ride}', [AmbulanceController::class, 'trip'])->name('trip');
+            Route::post('/trips/{ride}/take', [AmbulanceController::class, 'take']);
+            Route::post('/trips/{ride}/team', [AmbulanceController::class, 'changeTeam']);
+            Route::post('/trips/{ride}/no', [AmbulanceController::class, 'no']);
+            Route::post('/trips/{ride}/back', [AmbulanceController::class, 'giveBack']);
+            Route::post('/trips/{ride}/{step}', [AmbulanceController::class, 'step'])->where('step', 'way|there|left|arrived|handed|say')->name('step');
+            Route::get('/teams', [AmbulanceController::class, 'crew'])->name('teams');
+            Route::post('/teams', [AmbulanceController::class, 'saveTeam']);
+            Route::put('/teams/{team}', [AmbulanceController::class, 'saveTeam']);
+            Route::post('/teams/{team}/spot', [AmbulanceController::class, 'spot'])->middleware('throttle:60,1')->name('spot');
+            Route::post('/teams/{team}/{to}', [AmbulanceController::class, 'turnTeam'])->where('to', 'on|off|gone')->name('turn');
+            Route::post('/people', [AmbulanceController::class, 'invite'])->middleware('throttle:20,1');
+            Route::post('/people/{person}/stop', [AmbulanceController::class, 'stopPerson']);
         });
 
         Route::post('/start/vendors/{vendor}', [StartController::class, 'chooseVendor'])->whereUuid('vendor');

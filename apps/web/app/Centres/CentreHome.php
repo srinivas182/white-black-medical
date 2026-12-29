@@ -7,6 +7,8 @@ namespace App\Centres;
 use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Activity\ActivityReport;
+use App\Ambulances\AmbulanceDesk;
+use App\Ambulances\AmbulancePages;
 use App\Bills\BillSettings;
 use App\Births\BirthBook;
 use App\Births\BirthReport;
@@ -179,6 +181,8 @@ final readonly class CentreHome
             // Two systems side by side in the laboratory. Only where one began, or for whoever can begin it.
             'labTrial' => ($me->may(Ability::KeepLab) || $me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && app(LabTrialDesk::class)->on($centre) && app(BenchReport::class)->isUsed() && ($me->may(Ability::KeepLab) || app(LabTrialReport::class)->trial() !== null) ? app(LabTrialReport::class)->waiting() : null,
             // Papers to sign and months to invoice for employers. Null: not here.
+            // Requests to an ambulance service that nobody has answered. Null: not here.
+            'ambulances' => $me->may(Ability::AskAmbulances) && app(AmbulanceDesk::class)->on($centre) ? app(AmbulancePages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,
             // Tasks, lessons, infections and reports that wait for this person. Null: not here.

@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Identity;
 
 use App\Access\RoleBook;
+use App\Ambulances\AmbulancePerson;
+use App\Ambulances\AmbulanceRoom;
+use App\Ambulances\AmbulanceRules;
+use App\Ambulances\AmbulanceService;
 use App\Centres\Centre;
 use App\Centres\Workplaces;
 use App\Employers\Employer;
 use App\Employers\EmployerDesk;
 use App\Employers\EmployerPerson;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterVendor;
@@ -25,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /** After sign-in: where do you want to go? Patients go straight to their own page. */
 final class StartController extends Controller
@@ -41,15 +47,18 @@ final class StartController extends Controller
         $requests = $joining->of($account);
 
         $employers = $this->employers($account);
+        $ambulances = AmbulancePerson::query()->where('account_id', $account->id)->oldest()->orderBy('id')->get()->filter(fn (AmbulancePerson $p): bool => $p->mayEnter(app(AmbulanceRules::class)->number('invitationDays')))
+            ->map(fn (AmbulancePerson $p): array => ['id' => $p->service_id, 'name' => AmbulanceService::query()->findOrFail($p->service_id)->name])->values()->all();
+        $rides = $this->rides($account);
         $elsewhere = $cells->elsewhere($account);
 
-        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === []) {
+        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $rides === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'elsewhere' => $elsewhere]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'rides' => $rides, 'elsewhere' => $elsewhere]);
     }
 
     public function chooseEmployer(Request $request, string $employer): RedirectResponse
@@ -77,6 +86,27 @@ final class StartController extends Controller
         }
 
         return $found;
+    }
+
+    /** @return list<array{id: string, centre: string}> Centres that want to ask an ambulance service of this person */
+    private function rides(Account $account): array
+    {
+        $found = [];
+
+        foreach (DB::table('ambulance_doors')->where('account_id', $account->id)->whereNull('service_id')->where('created_at', '>', now()->subDays(app(AmbulanceRules::class)->number('invitationDays')))->oldest()->limit(20)->get() as $door) {
+            $name = app(AmbulanceRoom::class)->inside((string) $door->for_centre_id, fn (Centre $centre): string => app(Looks::class)->of($centre)->name());
+            is_string($name) && $found[] = ['id' => (string) $door->id, 'centre' => $name];
+        }
+
+        return $found;
+    }
+
+    /** A whole new page, because only then the browser asks if the place may be shared. */
+    public function chooseAmbulance(Request $request, string $service): SymfonyResponse
+    {
+        EnterAmbulance::choose($request, $service);
+
+        return Inertia::location(route('ambulance.home'));
     }
 
     public function chooseVendor(Request $request, string $vendor): RedirectResponse
