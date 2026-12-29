@@ -192,6 +192,8 @@ describe('a call to a doctor', function (): void {
         // Nobody has answered yet: the time runs on.
         expect(($this->state)())->toMatchArray(['state' => 'open', 'doctor_id' => $this->staff['Dr Khumalo'], 'answered_by' => null])->and(($this->in)(fn (): int => CentreMessage::query()->where('template', 'ward_call')->count()))->toBe(2);
         ($this->step)('said', WROUND_SECOND, ['words' => 'Let her lie down, I come at ten'])->assertSessionHas('message.kind', 'done');
+        // The clock stands still in a test. Without this step it would be chance which call is the newest.
+        $this->travel(1)->minutes();
         ($this->call)();
         ($this->step)('off', WROUND_NURSE)->assertSessionHasErrors('words');
         ($this->step)('off', WROUND_NURSE, ['words' => 'She is well again'])->assertSessionHas('message.kind', 'done');
