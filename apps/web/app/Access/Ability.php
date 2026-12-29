@@ -222,6 +222,12 @@ enum Ability
     case NurseWards;
     /** Writes the warning score of the hospital. Another person signs, who goes on rounds. */
     case WriteScores;
+    /** Needs of patients on the ward, their meals, and what they may know about the day. */
+    case CareForDay;
+    /** Who eats what: the list of the kitchen. */
+    case SeeMeals;
+    /** Writes meals, dishes and kinds of food. */
+    case SetMeals;
     /** The health passport, when the patient shares it. */
     case OpenPassports;
 
@@ -369,6 +375,9 @@ enum Ability
             self::SetCallRules => ['centre-owner', 'practice-manager'],
             self::UseWardPaper => self::BED_CARE,
             self::NurseWards => self::BED_CARE,
+            self::CareForDay => self::BED_CARE,
+            self::SeeMeals => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen'],
+            self::SetMeals => ['centre-owner', 'practice-manager', 'ward-manager', 'porter-cleaning-and-kitchen'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,

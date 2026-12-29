@@ -85,6 +85,18 @@
     "graceMinutes": 30, "soonMinutes": 60, "shiftHours": 12, "mostTasks": 40, "mostSteps": 8, "mostBands": 12, "mostPoints": 20,
     "every": { "15": "Every 15 minutes", "30": "Every 30 minutes", "60": "Every hour", "120": "Every 2 hours", "240": "Every 4 hours", "360": "Every 6 hours", "480": "Every 8 hours", "720": "Every 12 hours", "1440": "Once a day" }
   },
+  "day": {
+    "about": "Our own choice, for the lists only. Menus, kinds of food and times come from the hospital.",
+    "needs": {
+      "worse": { "title": "I feel worse", "first": true },
+      "pain": { "title": "I have pain", "first": true },
+      "toilet": { "title": "Help to the toilet", "first": false },
+      "water": { "title": "Water", "first": false },
+      "warm": { "title": "A blanket", "first": false },
+      "talk": { "title": "I want to talk to somebody", "first": false }
+    },
+    "lateMinutes": 30, "mostLines": 12, "mostQuestions": 8, "mostDishes": 80, "mostMeals": 8, "mostKinds": 20
+  },
   "ways": {
     "home": "Goes home",
     "elsewhere": "Goes to another hospital or place of care",

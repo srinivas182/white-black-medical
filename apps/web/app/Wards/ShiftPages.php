@@ -152,21 +152,21 @@ final readonly class ShiftPages
     }
 
     /** @return array{stays: Collection<int, array{stay: Stay, place: ?string, ward: string, wardId: ?string}>, elsewhere: int} */
-    private function here(Centre $centre, StaffMember $me): array
+    public function here(Centre $centre, StaffMember $me, bool $all = false): array
     {
         $stays = Stay::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real')])->where('state', 'in')->orderBy('in_at')->orderBy('id')->get();
         $times = BedTime::query()->whereNull('until_at')->whereIn('stay_id', $stays->modelKeys())->pluck('bed_id', 'stay_id');
         $beds = Bed::query()->whereIn('id', $times->values())->get()->keyBy('id');
         $wards = Ward::query()->pluck('name', 'id');
-        $all = $stays->toBase()->map(function (Stay $s) use ($beds, $times, $wards): array {
+        $rows = $stays->toBase()->map(function (Stay $s) use ($beds, $times, $wards): array {
             $bed = $beds->get((string) $times->get($s->id));
             $ward = $bed->ward_id ?? $s->ward_id;
 
             return ['stay' => $s, 'place' => $bed === null ? null : "{$wards->get($bed->ward_id)}, bed {$bed->name}", 'ward' => $ward === null ? '' : (string) $wards->get($ward), 'wardId' => $ward];
         });
-        $seen = $all->filter(fn (array $s): bool => $this->gate->shows($centre, $me, $s['wardId']));
+        $seen = $rows->filter(fn (array $s): bool => $all || $this->gate->shows($centre, $me, $s['wardId']));
 
-        return ['stays' => $seen->sort(fn (array $a, array $b): int => strnatcmp((string) $a['place'], (string) $b['place']) ?: strcmp($a['stay']->id, $b['stay']->id))->values(), 'elsewhere' => $all->count() - $seen->count()];
+        return ['stays' => $seen->sort(fn (array $a, array $b): int => strnatcmp((string) $a['place'], (string) $b['place']) ?: strcmp($a['stay']->id, $b['stay']->id))->values(), 'elsewhere' => $rows->count() - $seen->count()];
     }
 
     /**

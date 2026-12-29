@@ -48,6 +48,7 @@
     "./plain": "./src/plain.ts",
     "./test-words": "./src/test-words.ts",
     "./admissions": "./src/admissions.ts",
+    "./hospital-day": "./src/hospital-day.ts",
     "./family-news": "./src/family-news.ts",
     "./ward-round": "./src/ward-round.ts",
     "./stay-cases": "./src/stay-cases.ts",

@@ -1,7 +1,7 @@
 import { callWords, clockWords, inOrder, olderScore, partTitle, silentWords, wantsDoctor, type ChartSet, type StayChartPage } from '@bwm/domain/ward-nurse';
 import { newest, numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { router } from '@inertiajs/react';
-import { Activity, ArrowLeft, Clock4, HeartPulse, ListChecks, Pencil, PhoneCall, Plus, Stethoscope, X } from 'lucide-react';
+import { Activity, ArrowLeft, Clock4, HandHeart, HeartPulse, ListChecks, Pencil, PhoneCall, Plus, Stethoscope, X } from 'lucide-react';
 import { useState } from 'react';
 import { at, CallForm, NotTheAlarm } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
@@ -55,7 +55,7 @@ export default function StayChart({ chart: c, ...frame }: CentreFrame & { chart:
     const quiet = c.silent && silentWords[c.silent];
     return (
         <CentreShell at="beds" title="Chart of the ward" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/shift')}>Tasks by the hour</Button>{c.can.round && calls && <Button quiet icon={Stethoscope} onClick={() => router.visit(`/centre/stays/${c.id}/round`)}>The round</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/shift')}>Tasks by the hour</Button>{c.can.round && calls && <Button quiet icon={Stethoscope} onClick={() => router.visit(`/centre/stays/${c.id}/round`)}>The round</Button>}{frame.can.patientDay && frame.new.includes('hospital-day') && <Button quiet icon={HandHeart} onClick={() => router.visit(`/centre/stays/${c.id}/day`)}>Wishes, food and day</Button>}</div>
             {typeof does === 'object' ? <VitalsForm patient={c.patient} old={does} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
                 : does === 'measure' ? <VitalsForm patient={c.patient} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
                 : does === 'call' ? <CallForm stay={c.id} doctors={c.doctors} onDone={back} to="chart" start={s ? callWords(s, live.find((x) => x.total !== null)) : undefined} /> : (

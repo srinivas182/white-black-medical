@@ -3,7 +3,7 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Luggage, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
+import { HeartPulse, Luggage, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -19,6 +19,7 @@ export default function Home() {
             {data && (
                 <>
                     {!!data.asked && <AskedBar n={data.asked} />}
+                    {data.hospitalDay != null && <Button icon={HeartPulse} label={t`My day in hospital`} onPress={() => router.navigate('/hospital-day')} />}
                     {data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
                     {data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
                     {data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}

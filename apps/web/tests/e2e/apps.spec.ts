@@ -2072,6 +2072,40 @@ test('care app: the shift of a ward nurse, from a late task to the call for a do
     await shot(page, 'care-shift-chart');
 });
 
+test('patient and care app: a wish goes to the ward, and a question to the round', async ({ page }) => {
+    const [owner, nurse, patient] = [number(), number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--beds=', '--round=', `--nurse=${nurse}`, `--day=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    const [y, m, d] = execFileSync('php', ['artisan', 'tinker', '--execute', `echo App\\Identity\\Account::forPhone(App\\Identity\\Phone::from('${patient}'))->people()->sole()->birth_date;`]).toString().trim().slice(0, 10).split('-');
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill(String(Number(d)));
+    await page.getByLabel('Month').fill(String(Number(m)));
+    await page.getByLabel('Year').fill(y!);
+    await press(page, 'Open');
+    await press(page, 'My day in hospital');
+    await expect(page.getByText('This is not the bell.')).toBeVisible();
+    await shot(page, 'patient-day');
+    await page.getByRole('button', { name: 'Water', exact: true }).click();
+    await press(page, 'Tell the ward');
+    await expect(page.getByText('The ward sees it now')).toBeVisible();
+    await page.getByLabel('Your question').fill('May I get up today?');
+    await press(page, 'Ask the doctor');
+    await expect(page.getByText('May I get up today?').last()).toBeVisible();
+    await page.goto('http://localhost:8092');
+    await signIn(page, nurse);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Wishes of patients');
+    await expect(page.getByText('One patient has pain or feels worse')).toBeVisible();
+    await shot(page, 'care-day');
+    await page.getByRole('button', { name: /^I come: Water, Maria/ }).click();
+    await expect(page.getByText('The patient knows that you come')).toBeVisible();
+});
+
 test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
     const [owner, doctor] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;
