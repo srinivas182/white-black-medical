@@ -42,6 +42,24 @@ final readonly class WardRules
     /** @var array<string, string> How something in a stay is counted */
     public array $units;
 
+    /** People who may be told during one stay */
+    public int $mostRelatives;
+
+    /** Wrong codes until the page of the family closes */
+    public int $newsTries;
+
+    /** So long it stays open after the code */
+    public int $newsMinutes;
+
+    /** So many days after the stay it can still be read */
+    public int $newsDaysAfter;
+
+    /** @var array<string, string> What somebody may be told */
+    public array $topics;
+
+    /** @var array<string, array{title: string, topic: string}> */
+    public array $news;
+
     /** Words for what a bed has */
     public int $mostMarks;
 
@@ -52,8 +70,8 @@ final readonly class WardRules
 
     public function __construct(string $file)
     {
-        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostMarks: int, mostPrices: int, mostOf: int} $data */
+        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostRelatives: int, newsTries: int, newsMinutes: int, newsDaysAfter: int, topics: array<string, string>, news: array<string, array{title: string, topic: string}>, mostMarks: int, mostPrices: int, mostOf: int} $data */
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostMarks, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostMarks'], $data['mostPrices'], $data['mostOf']];
+        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostRelatives, $this->newsTries, $this->newsMinutes, $this->newsDaysAfter, $this->topics, $this->news, $this->mostMarks, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostRelatives'], $data['newsTries'], $data['newsMinutes'], $data['newsDaysAfter'], $data['topics'], $data['news'], $data['mostMarks'], $data['mostPrices'], $data['mostOf']];
     }
 }

@@ -24,6 +24,7 @@ use App\Refusal;
 use App\Sharing\ShareReport;
 use App\Specialists\MyTreatment;
 use App\Trips\Cards;
+use App\Wards\MyFamilyNews;
 use App\Wards\MyStays;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -69,7 +70,7 @@ final readonly class MyData
             'bills' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'online' => 0, 'answered' => 0, 'decide' => 0]), app(MyMoney::class)->page($account)['rows']),
             'pictures' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'fresh' => 0]), app(MyResults::class)->page($account)['pictures']),
             'emergency_cards' => app(Cards::class)->export($account),
-            'hospital' => app(MyStays::class)->export($account),
+            'hospital' => app(MyStays::class)->export($account), 'news_for_the_family' => app(MyFamilyNews::class)->export($account),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',
