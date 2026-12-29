@@ -1181,3 +1181,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1111 | A place is old, and somebody trusts it | Its age stands beside each distance | Built, tested |
 | 1112 | Somebody follows a crew after work | The place is forgotten when the team has finished, and only the newest one is kept | Built, tested |
 | 1113 | A service without a licence drives | Nobody can ask it after the day that the centre has typed | Built, tested. **Open: we do not check the paper** |
+| 1114 | Care waits for a name, a file or money | Two answers start the clock. No page asks for money | Built, tested |
+| 1115 | Somebody believes that the list sorts by how ill people are | The list says the opposite, in its head and at the end | Built. **Open: colours of the hospital, part 5** |
+| 1116 | A number of minutes from us is taken for a medical rule | None is delivered. Only signed minutes make a line late | Built, tested |
+| 1117 | A nurse signs a set, or a person signs the own one | Only the role of a doctor signs, and the database refuses the own signature | Built, tested |
+| 1118 | A dose slips in with a set | Words that look like a dose are refused in sets and single lines | Built, tested. **A dose in letters is not found** |
+| 1119 | A card is opened out of curiosity | Number, reason and own words. The patient gets a message and reads them. Few tries, one hour, closed when the patient leaves | Built, tested |
+| 1120 | One person has read an allergy on a card, and the next one sees nothing | The page says who has read it. One tap writes it on top for all | Built, tested |
+| 1121 | The card of somebody else lies in the wallet | The page asks if this is the person. "This is wrong" takes the line away with a reason, and both stay | Built, tested |
+| 1122 | Two people believe that the other one has the patient | One name at each time. A handover counts only when somebody else has read the newest line | Built, tested |
+| 1123 | A patient lands in a wrong file | Number and birth date both have to fit, and a file is never changed for another one | Built, tested |
+| 1124 | The page is used instead of the call of the resuscitation team | It says so on top of the list | Built. **Open: training** |
+| 1125 | The network is gone in the first hour | Nothing is built for it | **Open: paper, and practise it** |
