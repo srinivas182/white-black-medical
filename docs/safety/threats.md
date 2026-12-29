@@ -1145,3 +1145,16 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1075 | The shelf gives out what lies on a ward | The shelf leaves out every place of the wards, also when somebody types its name | Built, tested |
 | 1076 | Two people take the last one at the same moment | One change after the other in the whole centre. The second one reads how many are left | Built, tested |
 | 1077 | A tap that is sent twice counts twice | Each step has a key of its own | Built, tested |
+| 1078 | A nurse trusts the green card and does not look at dose and time | It says "This is not a yes", and never "right". The signed line stands beside it | Built, tested. Dose and time come in part 5 |
+| 1079 | The medicine of the last patient is compared with the next one | The name stands on top all the time. Another band is a red stop and never changes the patient by itself | Built, tested. **A new patient without a scan of the band is not noticed** |
+| 1080 | A copy of a band hangs at a door or a trolley | A new band ends the old one. The page says: at the wrist | **Open: the program cannot see it.** Rounds by the nursing lead |
+| 1081 | A wrong figure becomes another thing | Own labels and numbers of makers prove themselves. Bands have ten figures by chance, and the name is asked too | Built, tested |
+| 1082 | A scanner drops the invisible sign, and the batch is read wrong | Two codes of the test sheet find it, and the page says what to turn on | Built, tested. Not with a real scanner |
+| 1083 | The code has no batch, and nobody notices that a pulled-back one was not found | "We could not check it", on the card | Built, tested |
+| 1084 | A pair of names is wrong, and counts for every patient | Written with the source by a pharmacist, signed by a second person; the database refuses the same one. It can be taken away at once | Built, tested |
+| 1085 | An own label sticks on another box | The label shows name, strength, batch and end, to compare with the eyes | Built. A person has to look |
+| 1086 | Somebody scans bands to look at strangers | Only people who care on a ward, only their wards, no name for others, each patient stands in the activity | Built, tested |
+| 1087 | Codes of patients stand in the history of the browser or in the tests | Scans go by POST. Real bands and boxes are refused on the test page | Built, tested |
+| 1088 | A stop is not seen on a small phone | On top of the page, red, with sound, and the phone shakes. Read aloud by screen readers | Built, tested on four sizes. Sound can be off |
+| 1089 | A second scan is lost because the line is slow | It waits for the first answer | Built, tested |
+| 1090 | Somebody says that our 200 scans prove a scanner | They prove the program only. Each device has its own row, and the page says that we tested none | Built. **Open: real devices** |

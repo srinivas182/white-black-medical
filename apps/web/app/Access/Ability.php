@@ -240,6 +240,12 @@ enum Ability
     case SeeCupboards;
     /** Takes something for a patient, counts, receives, and is the second name. */
     case UseCupboards;
+    /** Scans a band and a medicine on the ward, and tests a scanner. */
+    case ScanOnWards;
+    /** Devices, the size of labels, and how scanning goes. */
+    case SetUpScans;
+    /** Says that a box is what doctors write under another name. A second person signs it. */
+    case WriteScanNames;
     /** Fills them up from the shelf, and takes back. */
     case FillCupboards;
     /** Opens and closes them, and writes how many should lie there. */
@@ -400,6 +406,9 @@ enum Ability
             self::WriteMedicineRisks => ['hospital-pharmacist', 'doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::SeeCupboards => [...self::BED_CARE, 'hospital-pharmacist', 'stock-and-dispensary', 'centre-owner', 'practice-manager'],
             self::UseCupboards => self::BED_CARE,
+            self::ScanOnWards => [...self::BED_CARE, 'hospital-pharmacist'],
+            self::SetUpScans => ['centre-owner', 'practice-manager', 'bed-manager', 'ward-manager', 'hospital-pharmacist'],
+            self::WriteScanNames => ['hospital-pharmacist'],
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],

@@ -6,6 +6,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { box } from '../follow';
+import { ScanSays, useWardScan } from '../ward-scan';
+import { Scan } from '@bwm/mobile/scan';
+import { scanSays } from '@bwm/domain/ward-scan';
 import { day } from '../patient-words';
 import { useStep } from '../step';
 import { useRefused, useWork } from '../work';
@@ -14,7 +17,7 @@ import { Second, Trip } from './cupboards';
 const batch = (s: CupboardStock) => `${s.batch ? `Batch ${s.batch}` : 'No batch'}${s.ends ? `, ends ${day(s.ends)}` : ''}`;
 
 function One({ id }: { id: string }) {
-    const { place } = useWork();
+    const { place, home } = useWork();
     const { api } = useSession();
     const router = useRouter();
     const { data, message, busy, again } = useLoad((a) => a.cupboard(place.id, id), useRefused());
@@ -26,13 +29,20 @@ function One({ id }: { id: string }) {
     const [counted, setCounted] = useState<Record<string, { found: string; why: string }>>({});
     const [key, setKey] = useState(newKey());
     const c = data?.page;
-    const end = () => { setDoes(''); setPicked({}); setCounted({}); setStay(''); setFind(''); setKey(newKey()); void again(); };
+    const scans = !!home.can.wardScan && !!home.new?.includes('ward-scans');
+    const { last, typed, setTyped, send, words, clear } = useWardScan({ stay: stay || null, cupboard: stay ? id : null }, (s) => {
+        if (s.result === 'patient' && s.patient && c?.patients.some((p) => p.id === s.patient?.stay)) setStay(s.patient.stay);
+        const of = c?.stock.find((x) => x.id === s.stock);
+        if (of && scanSays(s.result).look !== 'stop') setPicked((p) => tap(p, of, 1));
+    });
+    const end = () => { setDoes(''); setPicked({}); setCounted({}); setStay(''); setFind(''); setKey(newKey()); clear(); void again(); };
     const who = c?.patients.find((p) => p.id === stay);
     const take = () => void step(() => api.takeItems(place.id, stay, { cupboard: id, lines: Object.entries(picked).map(([stock, amount]) => ({ stock, amount })), key }), { kind: 'done', title: 'Written down', text: 'The cupboard has counted down.' }).then((r) => { if (r) end(); });
     const count = () => void step(() => api.cupboardCount(place.id, id, { key, lines: counted }), { kind: 'done', title: 'Counted', text: 'Thank you. It stands in the book.' }).then((r) => { if (r) end(); });
     const at = (s: string) => counted[s] ?? { found: '', why: '' };
     const taking = (b: Box) => <Card title="Take for a patient" note="Tap what you hold in your hand">
         {b.patients.length === 0 ? <T>Nobody lies on this ward now.</T> : <Chips name="For whom?" options={Object.fromEntries(b.patients.map((p) => [p.id, p.place ? `${p.name}, ${p.place}` : p.name]))} value={stay} onChange={setStay} />}
+        {scans && b.patients.length > 0 && <><Scan label={who ? 'Code of the box' : 'Code of the band'} value={typed} error={words} onChange={setTyped} onCode={send} />{last && <ScanSays s={last} name={who?.name} />}{last?.thing && !last.stock && scanSays(last.result).look !== 'stop' && who && <T look="strong">This batch does not stand in the book of this cupboard. Nothing was added.</T>}</>}
         {who && <>
             {b.stock.filter(canUse).length > 6 && <Field label="Find" value={find} onChangeText={setFind} />}
             {findStock(b.stock.filter(canUse), find).map((s) => { const n = picked[s.id] ?? 0; const first = n > 0 ? earlier(b.stock, s) : null; return (
