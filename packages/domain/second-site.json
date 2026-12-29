@@ -1,0 +1,34 @@
+{
+  "about": "Two sites of one cell. One writes, the other one follows and waits. All limits are our own choice until there are real days.",
+  "aimMinutes": 5,
+  "behindSeconds": 90,
+  "filesMinutes": 5,
+  "diskFree": 10,
+  "clockSeconds": 20,
+  "permitSeconds": 180,
+  "practiceDays": 90,
+  "calls": [0, 3, 6],
+  "callAfterMinutes": 2,
+  "callAgainMinutes": 60,
+  "checks": [
+    { "key": "follows", "title": "Follows the first site", "todo": "Build the second site new from the first one, as docs/second-site.md says." },
+    { "key": "fresh", "title": "Is not behind", "todo": "Wait a minute and look again. Does it stay behind? Then the line between the sites is too slow or broken." },
+    { "key": "program", "title": "Has the same program", "todo": "Bring the same version to both sites." },
+    { "key": "keys", "title": "Has the same keys", "todo": "APP_KEY and PHONE_INDEX_KEY have to be the same on both sites. Take them from the safe." },
+    { "key": "files", "title": "Gets the files", "todo": "Papers and pictures do not arrive. Look at the copying of the storage at the hosting." },
+    { "key": "disk", "title": "Has room", "todo": "Ask the hosting for more space." },
+    { "key": "clock", "title": "Has the right time", "todo": "Turn on the clock service of the server." },
+    { "key": "people", "title": "Two people can start it", "todo": "Two people of HQ who take alarms need their code app. One of them is a super admin." },
+    { "key": "calls", "title": "Can call people", "todo": "Connect an SMS service in Settings. Without it nobody hears of it from here." },
+    { "key": "takes", "title": "May take over by itself", "todo": "The hosting has to turn its copy of the database first. Then start the command with --promoted." }
+  ],
+  "steps": [
+    { "title": "Look", "text": "Open the address of the platform. Does the sign-in come? Then only the line between the two sites is broken. Do nothing here, and call the hosting." },
+    { "title": "Call the second person", "text": "Nobody does this alone. Both have their code app at hand." },
+    { "title": "Turn the first site off", "text": "At the hosting: the website, the workers and the database. It must not come back by itself. Two sites that write at once are worse than none." },
+    { "title": "Ask if the second site is ready", "text": "It says what is missing, and how far it is behind.", "command": "php artisan site:ready" },
+    { "title": "Switch", "text": "Both phone numbers, then both codes. It refuses when something is wrong, and says what.", "command": "php artisan site:switch --first=… --second=… --off=\"who turned it off, and how\"" },
+    { "title": "Send everybody there", "text": "The hosting sends people to the site that answers yes at /writes. Does it not do so by itself? Then turn the address by hand." },
+    { "title": "Look at one emergency board, and tell the hospitals", "text": "What was written in the last minute may be missing. Each hospital compares its paper with the board." }
+  ]
+}

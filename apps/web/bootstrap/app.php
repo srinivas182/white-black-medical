@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\CountPages;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\OnlyOneSite;
 use App\Http\Middleware\OnlyOurAddress;
 use App\Http\Middleware\OwnLimit;
 use App\Http\Middleware\QuietReload;
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append([OnlyOurAddress::class, SecurityHeaders::class]);
+        $middleware->append([OnlyOurAddress::class, SecurityHeaders::class, OnlyOneSite::class]);
         $middleware->prepend(CountPages::class);
         $middleware->alias(['throttle' => OwnLimit::class]);
         $middleware->redirectGuestsTo('/sign-in');

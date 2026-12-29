@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Country\Country;
+use App\SecondSite\SiteGate;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('visits:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
@@ -45,3 +46,10 @@ Schedule::command('talks:forget')->dailyAt('04:00')->onOneServer();
 Schedule::command('starts:watch')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('push:receipts')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('accounts:erase')->hourly()->withoutOverlapping()->onOneServer();
+
+// Of two sites only one does the regular work. This one line runs on both.
+$both = Schedule::command('site:look')->everyMinute()->withoutOverlapping(5);
+
+foreach (Schedule::events() as $event) {
+    $event === $both || $event->skip(fn (): bool => ! app(SiteGate::class)->open());
+}

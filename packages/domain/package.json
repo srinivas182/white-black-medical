@@ -44,6 +44,7 @@
     "./training": "./src/training.ts",
     "./vendor-plan": "./src/vendor-plan.ts",
     "./watch": "./src/watch.ts",
+    "./second-site": "./src/second-site.ts",
     "./imaging": "./src/imaging.ts",
     "./plain": "./src/plain.ts",
     "./test-words": "./src/test-words.ts",

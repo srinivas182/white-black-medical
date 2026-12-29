@@ -109,6 +109,32 @@ final readonly class Messenger
         throw new Refusal('We could not send the code now. Try again in a few minutes.');
     }
 
+    /**
+     * For the second site, whose database cannot be written: sent at once, and nobody finds it in a list later.
+     *
+     * @param  array<string, string>  $values
+     */
+    public function withoutBook(string $template, array $values, string $phone): bool
+    {
+        $letter = $this->templates->letter($template, $values, $phone);
+
+        foreach ($this->templates->get($template)['ways'] as $way) {
+            $connection = $this->connections->ready($way, true);
+
+            try {
+                if ($connection !== null) {
+                    $this->catalogue->service($connection->service)->send($connection->keys, $letter);
+
+                    return true;
+                }
+            } catch (SendFailed) {
+                continue;
+            }
+        }
+
+        return false;
+    }
+
     /** Called by the queue. Tries each way until one takes the message. */
     public function deliver(Message $message): void
     {

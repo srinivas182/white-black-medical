@@ -14,6 +14,8 @@
     "errors": { "minutes": 5, "least": 5, "share": 2 },
     "slow": { "minutes": 10, "least": 20, "share": 10, "ms": 3000 },
     "messages": { "minutes": 30, "least": 5, "share": 20 },
+    "board": { "minutes": 5, "least": 2, "ms": 3000 },
+    "reachDays": 31,
     "queue": 500,
     "lines": 80,
     "disk": 10
@@ -35,6 +37,10 @@
     { "key": "room", "title": "This cell is nearly full", "level": "day", "looks": "Centres in this cell, and how fast they come", "todo": ["Tell a super admin: open Cells, Set up a cell. It begins with the hosting.", "New centres still fit in until it is full."] },
     { "key": "cost", "title": "The hosting costs nearly what a month may cost", "level": "day", "looks": "Bills of the hosting against what HQ allows", "todo": ["Tell finance or a super admin. They open Room and cost.", "Is a bill typed twice, or in the wrong month? They take it back there.", "Nothing is switched off because of money. A super admin decides."] },
     { "key": "price", "title": "A package costs more than it brings", "level": "day", "looks": "What a centre costs against its last invoice", "todo": ["Tell a super admin or finance. They open Room and cost, By package.", "No centre is touched. Somebody has to look at the price or at the hosting."] },
+    { "key": "board", "title": "The emergency pages break or are slow", "level": "now", "looks": "Emergency pages in the last 5 minutes", "todo": ["Call the hospital: they go on with paper until it works.", "Open Updates. Did something new start today? Take it back.", "Does the whole site not work? Open Second site and follow the steps."] },
+    { "key": "second", "title": "The second site cannot take over", "level": "day", "looks": "The second site", "todo": ["Open Second site. It says what is missing.", "Nothing has stopped. But if this site fails now, everybody waits longer.", "Silent? Call the hosting."] },
+    { "key": "duty", "title": "Nobody is planned for an alarm", "level": "day", "looks": "Who is on call this week and the next one", "todo": ["Open On call and plan two people for each week.", "Until then an alarm goes to all super admins."] },
+    { "key": "reach", "title": "No test alarm this month", "level": "day", "looks": "A test alarm that somebody has answered", "todo": ["Open On call and send a test alarm.", "It tells if the phone of the person on call rings. Try it in the night too."] },
     { "key": "cell", "title": "Another cell is silent", "level": "now", "looks": "The other cells", "todo": ["Open the address of that cell. Does the sign-in come?", "No: call the hosting, and the person who is on call there.", "Yes: only the line between the cells is broken. Look at the secret under Cells."] },
     { "key": "test", "title": "Test alarm", "level": "now", "looks": "", "todo": ["Nothing is broken. Tap I take it, so that we know you can be reached."] }
   ]

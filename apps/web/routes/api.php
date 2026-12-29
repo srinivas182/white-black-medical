@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\SafetyController;
 use App\Http\Controllers\Api\SecondStepController;
 use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\SignInController;
+use App\Http\Controllers\Api\SiteHookController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\VisitsController;
 use App\Http\Controllers\Api\WhatsAppHookController;
@@ -85,6 +86,7 @@ use App\Http\Middleware\EnterCrew;
 use App\Http\Middleware\KnowTheApp;
 use App\Http\Middleware\KnowTheCell;
 use App\Http\Middleware\KnowThePerson;
+use App\Http\Middleware\KnowTheSite;
 use App\Http\Middleware\OwnWard;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
@@ -537,6 +539,10 @@ Route::get('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'he
 Route::post('/hooks/whatsapp/{place}/{hook}', [WhatsAppHookController::class, 'hear'])->where('place', 'hq|[0-9a-f-]{36}')->whereUuid('hook')->middleware('throttle:600,1');
 
 // The other cells: each minute a sign of life, and "does this phone work with you?". The signature is checked at the door.
+Route::middleware([KnowTheSite::class, 'throttle:600,1'])->prefix('site')->name('site.')->group(function (): void {
+    Route::post('/hear', [SiteHookController::class, 'hear']);
+    Route::post('/stop', [SiteHookController::class, 'stop']);
+});
 Route::middleware([KnowTheCell::class, 'throttle:600,1'])->prefix('cells')->name('cells.')->group(function (): void {
     Route::post('/beat', [CellHookController::class, 'beat'])->name('beat');
     Route::post('/works', [CellHookController::class, 'works'])->name('works');
