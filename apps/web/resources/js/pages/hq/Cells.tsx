@@ -22,12 +22,26 @@ function Add({ onDone }: { onDone: () => void }) {
     );
 }
 
+/** Only this cell says it about itself. The others hear it. */
+function Group({ c, onDone }: { c: CellLine; onDone: () => void }) {
+    const form = useForm({ name: c.only ?? '', why: '' });
+    return (
+        <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post('/hq/cells/group', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+            <Field label="Name of the group" unit="empty: for everybody" htmlFor="group-name" error={form.errors.name}><input id="group-name" autoComplete="off" maxLength={80} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} /></Field>
+            <Field label="Why, and where is the contract?" htmlFor="group-why" error={form.errors.why}><input id="group-why" autoComplete="off" maxLength={200} value={form.data.why} onChange={(e) => form.setData('why', e.target.value)} /></Field>
+            <p>It works only as long as this cell is empty. The program never moves a centre.</p>
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Save it</Button></div>
+        </form>
+    );
+}
+
 function One({ c }: { c: CellLine }) {
     const [out, setOut] = useState(false);
+    const [group, setGroup] = useState(false);
     const share = c.used === null || !c.room ? null : Math.min(100, Math.floor((100 * c.used) / c.room));
     return (
         <li data-area={share !== null && share >= 80 ? 'day' : 'centres'} className="rounded-2xl border-[1.5px] border-line p-4">
-            <div className="mb-1 flex flex-wrap gap-1.5"><CellPill c={c} />{c.own && <Pill area="control">You are here</Pill>}{c.test && <Pill area="setup">Test cell</Pill>}</div>
+            <div className="mb-1 flex flex-wrap gap-1.5"><CellPill c={c} />{c.own && <Pill area="control">You are here</Pill>}{c.test && <Pill area="setup">Test cell</Pill>}{c.only && <Pill area="centres">Only for {c.only}</Pill>}</div>
             <h3 className="text-xl break-words">{c.title}</h3>
             <p className="break-words text-mute">{[c.title === c.name ? null : c.name, c.address, c.seen && `heard ${c.seen}`].filter(Boolean).join(', ')}</p>
             {c.used !== null && <><p className="mt-2"><b className="num text-lg">{spaced(c.used)}</b> of {spaced(c.room!)} centres{share! >= 100 ? '. It is full' : share! >= 80 ? '. Prepare the next one' : ''}</p><svg viewBox="0 0 100 6" preserveAspectRatio="none" className="mt-1 h-3 w-full" aria-hidden><rect width="100" height="6" className="fill-k-tint" /><rect width={share!} height="6" className="fill-k" /></svg></>}
@@ -37,6 +51,7 @@ function One({ c }: { c: CellLine }) {
             {!c.samePhones && <p className="mt-2 rounded-xl bg-[#fff1cf] p-3"><b>People cannot be found there.</b> PHONE_INDEX_KEY has to be the same in both cells.</p>}
             {c.state === 'waiting' && <p className="mt-2">Add this cell there too, with the same secret. Then they hear each other within a minute.</p>}
             <Button quiet className={`${small} mt-3 mr-2.5`} aria-label={`Setup: ${c.title}`} onClick={() => router.visit(`/hq/cells/${c.name}/setup`)}>Setup</Button>
+            {c.own && (group ? <Group c={c} onDone={() => setGroup(false)} /> : <Button quiet className={`${small} mt-3`} onClick={() => setGroup(true)}>Only for one group</Button>)}
             {!c.own && (out ? <WordsForm path={`/hq/cells/${c.name}/remove`} label="Why?" button="Take it off the list" onDone={() => setOut(false)} /> : <Button quiet className={`${small} mt-3`} aria-label={`Take off the list: ${c.title}`} onClick={() => setOut(true)}>Take off the list</Button>)}
         </li>
     );

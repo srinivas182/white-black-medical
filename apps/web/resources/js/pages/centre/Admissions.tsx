@@ -54,6 +54,7 @@ export default function Admissions({ board: b, ...frame }: CentreFrame & { board
                     { title: 'To do', cell: (r) => { const l = admissionLooks(r); return <span className="flex flex-wrap gap-1.5 max-sm:justify-end">{l.length ? l.map((x) => <Pill key={x.words} area={x.area}>{x.words}</Pill>) : <Pill area="money">All done</Pill>}</span>; } },
                     { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open: ${r.name}`} onClick={() => go(r)}>Open</Button> },
                 ]} />
+                {b.elsewhere > 0 && <p className="mt-3 text-mute">{b.elsewhere} more {b.elsewhere === 1 ? 'person is' : 'people are'} on other wards. You see the ward where you are planned now.</p>}
             </Card>
             <ChartCard title="Who came in, with and without a band" note="The last 14 days" className="mt-4" first="Day" labels={b.chart.labels} series={series}><ColumnChart label="People for each day" labels={b.chart.labels} series={series} /></ChartCard>
         </CentreShell>

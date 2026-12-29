@@ -8,7 +8,7 @@ type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'set
 export interface ComingState { form: boolean; /** Without an answer. */ papers: number; /** Answered with no. */ no: number; ready: boolean }
 export interface ComingRow extends ComingState { id: string; name: string; number: number; day: string; time: string | null; days: number; ward: string | null; cost: boolean; inApp: boolean; told: boolean }
 export interface ComingCan { plan: boolean; cost: boolean; papers: boolean; reads: boolean }
-export interface ComingBoard { rows: ComingRow[]; today: string; can: ComingCan; chart: { labels: string[]; ready: number[]; open: number[] }; papers: number; things: number }
+export interface ComingBoard { rows: ComingRow[]; /** People of other wards. Not named. */ elsewhere: number; today: string; can: ComingCan; chart: { labels: string[]; ready: number[]; open: number[] }; papers: number; things: number }
 export interface ComingNewPage { find: string; found: ComingPerson[]; patient: ComingPerson | null; wards: { id: string; name: string }[]; doctors: { id: string; name: string }[]; today: string }
 export interface ComingPerson { id: string; name: string; number: number; born: string }
 export interface StayHealth { medicines: string; allergies: string; more: string }

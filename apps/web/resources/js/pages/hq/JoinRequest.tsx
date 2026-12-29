@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { StatePill, type OutLine } from '@/kit/Outbox';
 import { Button, Card, Field } from '@/kit/ui';
-import { WhereItGoes } from '@/kit/WhereItGoes';
+import { OwnGroup, WhereItGoes } from '@/kit/WhereItGoes';
 import { RequestPill, type RequestLine } from './Requests';
 
 interface Request extends RequestLine {
@@ -20,10 +20,11 @@ const checks: Record<string, [string, string]> = {
 };
 const said = (l: Request['log'][number]) => ({ 'join.checked': `ticked: ${checks[l.check ?? '']?.[0]}`, 'join.unchecked': `took back: ${checks[l.check ?? '']?.[0]}`, 'join.approved': 'said yes and opened the centre', 'join.refused': 'said no' })[l.action] ?? l.action;
 
-export default function JoinRequest({ request: r, place, ...frame }: HqFrame & { request: Request; place: NextPlace | null }) {
+export default function JoinRequest({ request: r, place: usual, groups, ...frame }: HqFrame & { request: Request; place: NextPlace | null; groups: { name: string; place: NextPlace }[] }) {
     const [refusing, setRefusing] = useState(false);
     const [busy, setBusy] = useState(false);
-    const yes = useForm({ name: r.centre, here: false });
+    const yes = useForm({ name: r.centre, here: false, group: '' });
+    const place = groups.find((g) => g.name === yes.data.group)?.place ?? usual;
     const no = useForm({ reason: '' });
     const open = r.stage === 'new' || r.stage === 'checking';
     const missing = Object.keys(checks).filter((k) => !r.done.includes(k)).length;
@@ -57,6 +58,7 @@ export default function JoinRequest({ request: r, place, ...frame }: HqFrame & {
                         <Card title="Your answer">
                             <form noValidate onSubmit={(e) => { e.preventDefault(); yes.post(`/hq/requests/${r.id}/approve`); }} className="grid gap-4">
                                 <Field label="Name of the centre" htmlFor="name" error={yes.errors.name}><input id="name" value={yes.data.name} onChange={(e) => yes.setData('name', e.target.value)} />{r.sameName && <p className="mt-1.5">A centre with this name exists. Add the suburb.</p>}</Field>
+                                <OwnGroup groups={groups} value={yes.data.group} onPick={(v) => { yes.setData((d) => ({ ...d, group: v, here: false })); yes.clearErrors('here'); }} />
                                 {place && <WhereItGoes place={place} here={yes.data.here} onHere={(v) => yes.setData('here', v)} error={yes.errors.here} />}
                                 <div className="flex flex-wrap gap-2.5"><Button quiet icon={X} onClick={() => setRefusing(true)}>Say no</Button><Button type="submit" icon={DoorOpen} className="flex-1" disabled={yes.processing || missing > 0}>{missing > 0 ? `${missing} ${missing === 1 ? 'check' : 'checks'} to do` : 'Yes, open the centre'}</Button></div>
                             </form>

@@ -1045,3 +1045,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 975 | The patient takes an estimate of the medical aid's part for sure | The program guesses nothing. A person writes from and to, and the page says that the medical aid decides | Built. The words need a lawyer |
 | 976 | The rule for deposits stops a sick person | It only proposes an amount on the page of a person who decides | Built, tested |
 | 977 | Prices of a contract are seen by people who do not need them | Only people who work with prices and estimates. Patients see only their own estimate | Built, tested |
+| 978 | Somebody who works on a ward reads patients of other wards out of curiosity | Own rule of the hospital by ward and shift, before file, story, stay, admission and planned day. The door says no name | Built, tested. Off until the hospital turns it on |
+| 979 | The rule locks somebody out in an emergency | "I need it now" opens at once with a reason. Nobody has to say yes | Built, tested |
+| 980 | "I need it now" becomes a habit | Another person looks at each one. The page shows who opens most | Built, tested. A person has to look |
+| 981 | Somebody approves the own opening, or takes a reason back | Another person has to look, the database says so. Openings cannot be changed | Built, tested |
+| 982 | The plan of the shifts is wrong, and a whole ward stands before closed doors | The page names people without a shift before the rule counts. At least one role sees all. The rule can be turned off at once | Built, tested |
+| 983 | After the closed door somebody is sent to a wrong address | The way back is kept on our side, and only inside the centre | Built, tested |
+| 984 | A foreign centre is opened in the cell of a group | The cell refuses, also with a yes. It can be promised only while it is empty | Built, tested |
+| 985 | A band is printed in the wrong size, and the scanner does not read it | Page with the exact size, test band, and the state "nobody has scanned it yet" after each change | Built, tested on the screen. No printer was used |
+| 986 | The test band is taken for a patient | It says TEST, and its number begins with 0, which no real band has | Built, tested |

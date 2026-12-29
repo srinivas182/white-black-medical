@@ -2,7 +2,7 @@ import type { NextPlace } from '@bwm/domain/watch';
 import { land, plain } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { Building2, Check, Clock, FlaskConical, Hospital, Layers, MailOpen, Plus, Server, Stethoscope, type LucideIcon } from 'lucide-react';
-import { WhereItGoes } from '@/kit/WhereItGoes';
+import { OwnGroup, WhereItGoes } from '@/kit/WhereItGoes';
 import { useState, type FormEvent } from 'react';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { Flower } from '@/kit/Flower';
@@ -13,7 +13,7 @@ import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Choice, Field, Pill } from '@/kit/ui';
 
 interface Props extends HqFrame {
-    cell: { name: string; used: number; size: number }; place: NextPlace | null;
+    cell: { name: string; used: number; size: number }; place: NextPlace | null; groups: { name: string; place: NextPlace }[];
     packages: { key: string; title: string; centres: number }[];
     weeks: { labels: string[]; values: number[] };
     /** What HQ searches for. */ find: string;
@@ -21,10 +21,11 @@ interface Props extends HqFrame {
 }
 const icons: Record<string, LucideIcon> = { 'solo-gp': Stethoscope, centre: Building2, diagnostics: FlaskConical, hospital: Hospital };
 const areas = ['support', 'centres', 'setup', 'control'] as const;
-export default function Centres({ cell, place, packages, weeks, find, centres, ...frame }: Props) {
+export default function Centres({ cell, place: usual, groups, packages, weeks, find, centres, ...frame }: Props) {
     const [look, setLook] = useState(find);
     const [at, go] = useState<'list' | 'new'>(() => (frame.mayOpen && new URLSearchParams(window.location.search).has('new') ? 'new' : 'list'));
-    const form = useForm({ name: '', package: 'centre', owner_name: '', owner_phone: '', here: false });
+    const form = useForm({ name: '', package: 'centre', owner_name: '', owner_phone: '', here: false, group: '' });
+    const place = groups.find((g) => g.name === form.data.group)?.place ?? usual;
     const save = (e: FormEvent) => { e.preventDefault(); form.post('/hq/centres', { onSuccess: (p) => { if ((p.props.message as { kind?: string } | null)?.kind === 'done') { form.reset(); go('list'); } } }); };
     const total = packages.reduce((n, p) => n + p.centres, 0);
     return (
@@ -38,6 +39,7 @@ export default function Centres({ cell, place, packages, weeks, find, centres, .
                             <Field label="Name of the owner" htmlFor="owner_name" error={form.errors.owner_name}><input id="owner_name" value={form.data.owner_name} onChange={(e) => form.setData('owner_name', e.target.value)} /></Field>
                             <Field label="Phone of the owner" htmlFor="owner_phone" error={form.errors.owner_phone}><input id="owner_phone" type="tel" inputMode="tel" placeholder={land().phone.example} value={form.data.owner_phone} onChange={(e) => form.setData('owner_phone', e.target.value)} /></Field>
                         </div>
+                        <OwnGroup groups={groups} value={form.data.group} onPick={(v) => { form.setData((d) => ({ ...d, group: v, here: false })); form.clearErrors('here'); }} />
                         {place && <WhereItGoes place={place} here={form.data.here} onHere={(v) => form.setData('here', v)} error={form.errors.here} />}
                         <Button type="submit" icon={Check} className="sm:justify-self-start" disabled={form.processing}>Open this centre</Button>
                     </form>

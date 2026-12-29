@@ -191,6 +191,10 @@ enum Ability
     /** Write what a stay costs. Nobody uses it before a second person said yes. */
     case WriteStayPrices;
     case AgreeStayPrices;
+    /** Decide who opens patients of which ward. */
+    case SetWardAccess;
+    /** Look at every "I need it now". */
+    case CheckOpenings;
     case GiveBeds;
     /** Writes down that somebody has gone. */
     case EndStays;
@@ -314,6 +318,8 @@ enum Ability
             self::TakeDeposits => ['centre-owner', 'practice-manager', 'admissions-clerk'],
             self::WriteStayPrices => ['centre-owner', 'practice-manager', 'centre-finance', 'case-manager'],
             self::AgreeStayPrices => ['centre-owner', 'practice-manager', 'centre-finance'],
+            self::SetWardAccess => ['centre-owner', 'practice-manager'],
+            self::CheckOpenings => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::GiveBeds => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager'],
             self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
             self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],

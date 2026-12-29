@@ -42,6 +42,7 @@ export default function Coming({ board: b, ...frame }: CentreFrame & { board: Co
                     { title: 'At home', cell: (r) => { const s = comingLook(r); return <span className="grid justify-items-start gap-1"><Pill area={s.area}>{s.words}</Pill>{!r.inApp && <span className="text-mute">Not in the app</span>}{!r.cost && <span className="text-mute">No cost written</span>}</span>; } },
                     { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open: ${r.name}`} onClick={() => router.visit(`/centre/coming/${r.id}`)}>Open</Button> },
                 ]} />
+                {b.elsewhere > 0 && <p className="mt-3 text-mute">{b.elsewhere} more {b.elsewhere === 1 ? 'person is' : 'people are'} on other wards. You see the ward where you are planned now.</p>}
             </Card>
             {b.rows.length > 0 && <ChartCard title="The next 14 days" note="People for each day" className="mt-4" first="Day" labels={b.chart.labels} series={series}><ColumnChart label="People for each day" labels={b.chart.labels} series={series} /></ChartCard>}
             {b.can.papers && <Button quiet icon={FileText} className="mt-4 max-sm:w-full" onClick={() => router.visit('/centre/beds/papers')}>Our papers and what to bring</Button>}

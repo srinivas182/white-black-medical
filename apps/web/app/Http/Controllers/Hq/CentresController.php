@@ -44,7 +44,7 @@ final class CentresController extends HqController
         return Inertia::render('hq/Centres', [
             ...$this->frame($request),
             'cell' => ['name' => config()->string('platform.cell'), 'used' => Eyes::used(), 'size' => config()->integer('platform.cell_room')],
-            'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null,
+            'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null, 'groups' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->groups() : [],
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], 'centres' => (int) ($perPackage[$p['key']] ?? 0)], $this->roles->packages()),
             'weeks' => [
                 'labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks),

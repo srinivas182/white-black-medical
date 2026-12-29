@@ -37,6 +37,17 @@ final class CellsController extends HqController
             ->with('message', $this->done('It is on the list', isset($data['secret']) ? 'Within a minute both cells know if the other one lives.' : 'Now add this cell on the other side, with the secret below.'));
     }
 
+    /** Only this cell: each cell says it about itself, and the others hear it within a minute. */
+    public function group(Request $request, CellTalk $talk): RedirectResponse
+    {
+        $this->allow($request, HqAbility::HandleUpdates);
+        $said = $request->validate(['name' => ['nullable', 'string', 'max:80'], 'why' => ['required', 'string', 'min:5', 'max:200']], ['why.*' => 'Say why, and where the contract is.']);
+        $name = str($said['name'] ?? '')->squish()->toString();
+        $talk->onlyFor($name === '' ? null : $name, trim($said['why']), $this->me($request));
+
+        return to_route('hq.cells')->with('message', $name === '' ? $this->done('This cell is for everybody', 'New centres can come here again.') : $this->done("Only for {$name}", 'No other centre can be opened here from now on.'));
+    }
+
     public function remove(Request $request, string $cell, CellTalk $talk): RedirectResponse
     {
         $this->allow($request, HqAbility::HandleUpdates);

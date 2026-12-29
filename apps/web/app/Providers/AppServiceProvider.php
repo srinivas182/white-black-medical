@@ -90,6 +90,7 @@ use App\TestWords\TestWordRules;
 use App\Trips\TripRules;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
+use App\Wards\WardGate;
 use App\Wards\WardRules;
 use App\Watch\WatchRules;
 use App\Ways\WayRules;
@@ -120,6 +121,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Modules::class);
         $this->app->scoped(Looks::class);
         $this->app->scoped(Updates::class);
+        $this->app->scoped(WardGate::class);
         $this->app->scoped(Languages::class);
         $this->app->scoped(Shares::class);
         $this->app->singleton(DeskRules::class, fn (): DeskRules => new DeskRules(base_path('../../packages/domain/desk.json')));

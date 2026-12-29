@@ -29,7 +29,7 @@ final class RequestsController extends HqController
     {
         $this->allow($request, HqAbility::HandleRequests);
 
-        return Inertia::render('hq/JoinRequest', [...$this->frame($request), 'request' => $report->full(JoinRequest::query()->findOrFail($join)), 'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null]);
+        return Inertia::render('hq/JoinRequest', [...$this->frame($request), 'request' => $report->full(JoinRequest::query()->findOrFail($join)), 'place' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->find() : null, 'groups' => $this->me($request)->may(HqAbility::OpenCentres) ? app(NextPlace::class)->groups() : []]);
     }
 
     public function check(Request $request, string $join, Joining $joining): RedirectResponse

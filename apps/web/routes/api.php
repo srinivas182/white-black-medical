@@ -75,6 +75,7 @@ use App\Http\Middleware\EnterCrew;
 use App\Http\Middleware\KnowTheApp;
 use App\Http\Middleware\KnowTheCell;
 use App\Http\Middleware\KnowThePerson;
+use App\Http\Middleware\OwnWard;
 use App\Http\Middleware\RequireSecondStepOnPhone;
 use Illuminate\Support\Facades\Route;
 
@@ -283,7 +284,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::get('/papers/{paper}', [SharedPassportController::class, 'paperInApp']);
         });
 
-        Route::middleware([CountForUpdates::class, RequireSecondStepOnPhone::class, EnterCentreByAddress::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
+        Route::middleware([CountForUpdates::class, RequireSecondStepOnPhone::class, EnterCentreByAddress::class, OwnWard::class])->prefix('centres/{centre}')->whereUuid('centre')->name('centre.')->group(function (): void {
             Route::post('/arrive', [CentreController::class, 'home'])->name('arrive');
             Route::get('/home', [CentreController::class, 'home'])->name('home');
             Route::get('/prices', [CentreController::class, 'prices'])->name('prices');

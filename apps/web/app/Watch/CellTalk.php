@@ -29,7 +29,7 @@ final readonly class CellTalk
 
     public function __construct(private Workplaces $workplaces, private ActivityLog $log) {}
 
-    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, print: string} */
+    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string} */
     public function own(): array
     {
         $open = Alarm::query()->whereNull('ended_at')->where('kind', '<>', 'test')->pluck('level');
@@ -37,7 +37,7 @@ final readonly class CellTalk
         return [
             'version' => config()->string('platform.version'), 'test' => config()->boolean('platform.cell_test'), 'country' => Country::here()->code, 'place' => mb_substr(config()->string('platform.data_place'), 0, 120), 'ok' => ! $open->contains('now'), 'alarms' => $open->count(),
             'used' => Eyes::used(), 'room' => config()->integer('platform.cell_room'),
-            ...self::slow(),
+            ...self::slow(), 'only' => CellGroup::own(),
             // Two cells find the same person only with the same key for phone numbers. This shows it without showing the key.
             'print' => substr(hash_hmac('sha256', 'the same key?', config()->string('platform.phone_index_key')), 0, 12),
         ];
@@ -63,7 +63,7 @@ final readonly class CellTalk
         return count(array_filter($answers));
     }
 
-    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, print: string, at: int}  $said */
+    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string, at: int}  $said */
     public function hear(Cell $cell, array $said): void
     {
         $at = Carbon::createFromTimestamp($said['at']);
@@ -111,6 +111,19 @@ final readonly class CellTalk
         });
 
         return $secret;
+    }
+
+    /** Before the first centre, or never: whoever is inside was promised something. */
+    public function onlyFor(?string $name, string $why, HqMember $by): void
+    {
+        DB::transaction(function () use ($name, $why, $by): void {
+            DB::select("select pg_advisory_xact_lock(hashtext('cell:group'))");
+            $now = CellGroup::own();
+            $now === $name && throw new Refusal('It is so already.');
+            Eyes::used() === 0 || throw new Refusal($now === null ? 'There are centres in this cell already. Only an empty cell can become the cell of one group, and the program moves nobody.' : "Centres of {$now} are in this cell. They were promised to be alone here.");
+            CellGroup::create(['cell' => config()->string('platform.cell'), 'name' => $name, 'words' => $why, 'by' => $by->name]);
+            $this->log->hq($by, 'cell.group', ['group' => $name ?? 'everybody', 'why' => $why]);
+        });
     }
 
     public function remove(string $name, string $why, HqMember $by): void

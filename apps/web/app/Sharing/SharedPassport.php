@@ -15,6 +15,7 @@ use App\Passport\Paper;
 use App\Passport\Papers;
 use App\Passport\Passport;
 use App\Patients\Patient;
+use App\Wards\WardDoor;
 use Illuminate\Http\Request;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -119,6 +120,13 @@ final readonly class SharedPassport
 
             $me->may($needs) || abort(403);
             $patient = Patient::query()->findOrFail($patientId);
+            // This address enters the centre by itself, so the door of the ward stands here too.
+            $stop = app(WardDoor::class)->stop($request, $centre, $me, 'patient', $patient->id);
+
+            if ($stop !== null) {
+                return $stop;
+            }
+
             $share = $this->shared->current($patient, $centre);
             $share === null || $this->shared->looked($share, $patient, $me);
             $found = [$share, $facts($centre, $me, $patient, $share)];
