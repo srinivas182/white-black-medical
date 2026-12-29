@@ -57,7 +57,7 @@ final class WardRoundController extends CentreController
         $this->open($request, Ability::SeeRound);
         $words = $request->validate(['words' => ['nullable', 'string', 'max:200']], ['words.*' => 'At most 200 letters.'])['words'] ?? '';
         $done = $request->route('end') === 'done';
-        $desk->task($this->named($request, 'stay'), $this->named($request, 'wardtask'), $done, $this->plain($words) ?: null, $this->me($request));
+        $desk->task($this->named($request, 'stay'), $this->named($request, 'wardtask'), $done, $this->plain($words) ?: null, $this->centre($request), $this->me($request));
 
         return $this->back($request, $done ? 'Done' : 'Taken back', $done ? 'With your name and the time.' : 'The ward does not have to do it any more.');
     }
@@ -138,7 +138,9 @@ final class WardRoundController extends CentreController
 
     private function back(Request $request, string $title, string $text): RedirectResponse|JsonResponse
     {
-        return $request->expectsJson() && ! $request->hasHeader('X-Inertia') ? response()->json(['message' => $this->done($title, $text)]) : to_route('centre.stayround', $this->named($request, 'stay'))->with('message', $this->done($title, $text));
+        $to = ['shift' => 'centre.wardshift', 'chart' => 'centre.staychart'][$request->string('to')->toString()] ?? 'centre.stayround';
+
+        return $request->expectsJson() && ! $request->hasHeader('X-Inertia') ? response()->json(['message' => $this->done($title, $text)]) : to_route($to, $to === 'centre.wardshift' ? [] : $this->named($request, 'stay'))->with('message', $this->done($title, $text));
     }
 
     private function plain(string $words): string

@@ -8,8 +8,8 @@ export const measures = list.measures as Measure[];
 export const awakeWords = list.awake as Record<Awake, string>;
 
 /** What was measured at one moment. Only what somebody really measured is in it. */
-export type Values = Partial<Record<MeasureKey, number>> & { awake?: Awake; pregnant?: 'yes' | 'no' };
-export type Points = Partial<Record<MeasureKey | 'awake', number>>;
+export type Values = Partial<Record<MeasureKey, number>> & { awake?: Awake; pregnant?: 'yes' | 'no'; /** Air of the room, or extra oxygen. Only on a ward. */ air?: 'room' | 'extra' };
+export type Points = Partial<Record<MeasureKey | 'awake' | 'air', number>>;
 export interface VitalSet { id: string; at: string; by: string; values: Values; note: string | null; points: Points; why: string | null; corrects: string | null; /** Another line stands in its place. */ old: boolean; /** Was never true. */ gone: boolean }
 export interface TreatmentLine { id: string; at: string; by: string; what: string; items: { name: string; count: number; batch: string }[]; undone: string | null }
 
@@ -27,6 +27,7 @@ export function shownValues(values: Values, points: Points = {}): Shown[] {
         out.push({ key: m.key, title: m.title, text: m.key === 'pain' ? `${v} of 10` : `${numberText(v)}${m.unit === '%' ? '' : ' '}${m.unit}`, points: points[m.key] ?? 0 });
     }
     if (values.awake) out.push({ key: 'awake', title: 'Awake?', text: awakeWords[values.awake], points: points.awake ?? 0 });
+    if (values.air) out.push({ key: 'air', title: 'Air or oxygen', text: values.air === 'extra' ? 'Extra oxygen' : 'Air of the room', points: points.air ?? 0 });
     if (values.pregnant === 'yes') out.push({ key: 'pregnant', title: 'Pregnant', text: 'Yes', points: 0 });
     return out;
 }

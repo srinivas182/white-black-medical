@@ -20,6 +20,9 @@ use Illuminate\Support\Carbon;
  * @property string $words
  * @property string $due now, today or stay
  * @property int $place
+ * @property 'task'|'measure' $kind
+ * @property ?Carbon $due_at The hour. Null: it has none
+ * @property ?int $every Comes back after so many minutes
  * @property ?Carbon $done_at
  * @property ?string $done_by
  * @property ?Carbon $off_at
@@ -33,12 +36,12 @@ final class WardTask extends Model
 
     public const ?string UPDATED_AT = null;
 
-    protected $fillable = ['stay_id', 'patient_id', 'order_id', 'words', 'due', 'place', 'done_at', 'done_by', 'off_at', 'off_by', 'end_words'];
+    protected $fillable = ['stay_id', 'patient_id', 'order_id', 'words', 'due', 'place', 'kind', 'due_at', 'every', 'done_at', 'done_by', 'off_at', 'off_by', 'end_words'];
 
-    protected $attributes = ['done_at' => null, 'done_by' => null, 'off_at' => null, 'off_by' => null, 'end_words' => null];
+    protected $attributes = ['kind' => 'task', 'due_at' => null, 'every' => null, 'done_at' => null, 'done_by' => null, 'off_at' => null, 'off_by' => null, 'end_words' => null];
 
     protected function casts(): array
     {
-        return ['words' => LockedByCentre::class, 'end_words' => LockedByCentre::class, 'place' => 'integer', 'done_at' => 'datetime', 'off_at' => 'datetime'];
+        return ['words' => LockedByCentre::class, 'end_words' => LockedByCentre::class, 'place' => 'integer', 'every' => 'integer', 'due_at' => 'datetime', 'done_at' => 'datetime', 'off_at' => 'datetime'];
     }
 }

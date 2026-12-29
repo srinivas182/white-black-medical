@@ -164,7 +164,7 @@ final readonly class PaperPages
 
                 return ['id' => $s->id, 'bed' => $r['bed']->name, 'name' => $s->patient->name(), 'born' => $s->patient->birth_date, 'file' => $s->patient->file_number, 'day' => 1 + (int) $s->in_at?->copy()->setTimezone($country->timezone)->startOfDay()->diffInDays($today), 'allergies' => $allergies[$s->id] ?? [],
                     'why' => $why ? $s->why : null, 'ready' => $s->ready_at !== null, 'likely' => $s->likely_on,
-                    'tasks' => array_values(($tasks->get($s->id) ?? new Collection)->map(fn (WardTask $t): array => ['words' => $t->words, 'due' => $t->due])->all()),
+                    'tasks' => array_values(($tasks->get($s->id) ?? new Collection)->map(fn (WardTask $t): array => ['words' => $t->words, 'due' => $t->due, 'at' => $t->due_at === null ? null : $this->time($t->due_at, $country)])->all()),
                     'calls' => array_values(($calls->get($s->id) ?? new Collection)->map(fn (WardCall $c): array => ['doctor' => (string) $names->get($c->doctor_id), 'urgency' => $c->urgency, 'at' => $this->time($c->created_at, $country), 'coming' => $c->state === 'coming'])->all())];
             })->all())];
     }

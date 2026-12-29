@@ -69,7 +69,9 @@ function Frame({ labels, series, format = String, axis = format, label, scale, c
         else return;
         e.preventDefault();
     };
-    const every = Math.ceil(n / Math.max(1, Math.floor((w - left - pad.right) / 46)));
+    // A day with its time needs more room than a day alone.
+    const longest = Math.max(0, ...labels.map((l) => l.length));
+    const every = Math.ceil(n / Math.max(1, Math.floor((w - left - pad.right) / (longest > 7 ? longest * 7 + 8 : 46))));
     return (
         <div ref={ref} className="relative w-full">
             <svg width={w} height={H} className="block max-w-full" role="img" tabIndex={0} aria-label={t`${label}. Use the left and right arrow keys to read each value.`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={keys}>

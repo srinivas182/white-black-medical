@@ -56,6 +56,7 @@ use App\Http\Controllers\Centre\TalksController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WardRoundController;
+use App\Http\Controllers\Centre\WardShiftController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Patient\CardController;
@@ -310,9 +311,14 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::get('/round', [RoundsController::class, 'pack']);
             Route::post('/round/{round}', [RoundsController::class, 'answer'])->whereUuid('round');
             Route::get('/ward-round', [WardRoundController::class, 'index']);
+            Route::get('/ward-shift', [WardShiftController::class, 'index']);
             Route::post('/ward-round/calls/{wardcall}/{step}', [WardRoundController::class, 'step'])->whereUuid('wardcall')->where('step', 'coming|said|pass|here|off');
             Route::whereUuid(['stay', 'wardtask'])->prefix('/stays/{stay}')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'stay']);
+                Route::get('/chart', [WardShiftController::class, 'chart']);
+                Route::post('/vitals', [WardShiftController::class, 'measure'])->middleware('throttle:60,1');
+                Route::post('/tasks/{wardtask}/later', [WardShiftController::class, 'later']);
+                Route::post('/care/{kind}', [WardShiftController::class, 'care'])->where('kind', 'take|give|leave');
                 Route::post('/tasks/{wardtask}/{end}', [WardRoundController::class, 'task'])->where('end', 'done|off');
                 Route::post('/calls', [WardRoundController::class, 'call'])->middleware('throttle:60,1');
             });

@@ -9,6 +9,7 @@ use App\Care\Measures;
 use App\Care\VitalSigns;
 use App\Country\Country;
 use App\Patients\Patient;
+use App\Wards\Stay;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
@@ -67,13 +68,20 @@ final class VitalsRequest extends FormRequest
 
     public function takenAt(Country $country): Carbon
     {
-        return $this->filled('time') ? now($country->timezone)->setTimeFromTimeString($this->string('time')->toString())->utc() : now();
+        if (! $this->filled('time')) {
+            return now();
+        }
+
+        $at = now($country->timezone)->setTimeFromTimeString($this->string('time')->toString());
+
+        // On a ward at 00:10 "23:50" was yesterday.
+        return ($this->route('stay') !== null && $at->isFuture() && $at->copy()->subDay()->gt(now()->subHours(12)) ? $at->subDay() : $at)->utc();
     }
 
     private function askAboutWeight(Validator $v): void
     {
         $new = $this->values['weight'] ?? null;
-        $patient = $new === null ? null : Patient::query()->whereKey($this->route('patient'))->first();
+        $patient = $new === null ? null : Patient::query()->whereKey($this->route('patient') ?? Stay::query()->whereKey($this->route('stay'))->value('patient_id'))->first();
 
         if ($patient === null || Carbon::parse($patient->birth_date)->age < 18) {
             return;

@@ -2041,6 +2041,37 @@ test('patient app: what a stay costs until now', async ({ page }) => {
     await shot(page, 'patient-stay-costs');
 });
 
+test('care app: the shift of a ward nurse, from a late task to the call for a doctor', async ({ page }) => {
+    const [owner, nurse] = [number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--beds=', '--round=', `--nurse=${nurse}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, nurse);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Tasks by the hour, 1 late');
+    await expect(page.getByText(/^Call a doctor for /)).toBeVisible();
+    await shot(page, 'care-shift');
+    await page.getByRole('button', { name: /^Not now: Turn to the other side/ }).click();
+    await press(page, 'Move it');
+    await expect(page.getByText('Write why it is not possible now.').first()).toBeVisible();
+    await page.getByLabel('Why not now?').fill('Eats now');
+    await press(page, 'Move it');
+    await expect(page.getByText(/: Eats now$/)).toBeVisible();
+    await press(page, 'Call a doctor');
+    await expect(page.getByLabel('What happened, and since when?')).toHaveValue(/The score is/);
+    await shot(page, 'care-shift-call');
+    await page.getByRole('button', { name: 'Back', exact: true }).last().click();
+    await page.getByRole('button', { name: 'Measure', exact: true }).click();
+    await page.getByLabel('Pulse (a minute)').fill('90');
+    await press(page, 'Save and sign');
+    await expect(page.getByText('With your name and the time.')).toBeVisible();
+    await expect(page.getByText('Pulse: 90 a minute')).toBeVisible();
+    await shot(page, 'care-shift-chart');
+});
+
 test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
     const [owner, doctor] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

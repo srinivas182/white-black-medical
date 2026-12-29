@@ -1098,3 +1098,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1028 | A mistake in typing | Another person compares, a wrong line stays readable | Built, tested. The second person can overlook it |
 | 1029 | A medicine is given twice, because it stands on paper only | No medicines here, and the pages say so. Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |
 | 1030 | Nobody has practised it | Practice with day, people and what went wrong, and the next day by the rule of the hospital | Built, tested. Nobody is forced |
+| 1031 | A patient gets worse and nobody notices | Hours for each measurement, late ones on top and in the menu, the score of the hospital | Built, tested. Somebody has to look at the list. No message on the phone yet |
+| 1032 | Somebody notices and calls nobody | One tap from the score to the call, filled in. The page shows until then that nobody called | Built, tested. If it helps is not proven |
+| 1033 | A wrong limit in the score | None from us. Written by one person, signed by another, a doctor. Never changed after that | Built, tested. The hospital answers for the numbers |
+| 1034 | A sum with a hole looks better than the patient is | No score, what is missing is named, the task stays, an older sum says so | Built, tested |
+| 1035 | A score for adults is used for a child or in pregnancy | Ages and pregnancy stand in the rule, a question before the first score, else silence with the reason | Built, tested |
+| 1036 | "Score 0" and nobody looks any more | Each page says that it never replaces looking, and shows the emergency words | Built. Training of the hospital is needed |
+| 1037 | A patient falls between two shifts | The first name stays until the other one takes over. Who has nobody stands on top | Built, tested |
+| 1038 | A task disappears because nobody had time | A reason and a new hour, nobody can change them | Built, tested |
+| 1039 | A wrong key makes a false score | Corrected with a reason, the old line stays crossed out, the score is counted again | Built, tested |
+| 1040 | A medicine is planned as a task | Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |

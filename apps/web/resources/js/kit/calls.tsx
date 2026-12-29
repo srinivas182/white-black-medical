@@ -55,13 +55,13 @@ export function CallCard({ c, doctors, rule, doctor, alone }: { c: CallRow; doct
 }
 
 /** The ward calls: who, how soon, what happened, how it is now, what is needed. */
-export function CallForm({ stay, doctors, onDone }: { stay: string; doctors: Doctor[]; onDone: () => void }) {
-    const form = useForm<{ key: string; doctor: string; urgency: Urgency | ''; what: string; now: string; ask: string }>({ key: newKey(), doctor: '', urgency: '', what: '', now: '', ask: '' });
+export function CallForm({ stay, doctors, onDone, start, to }: { /** Which page comes after it. Left out: the round. */ to?: 'chart';  stay: string; doctors: Doctor[]; onDone: () => void; /** Filled in from a score. Somebody reads it. */ start?: { what: string; now: string; urgency: Urgency | '' } }) {
+    const form = useForm<{ key: string; doctor: string; urgency: Urgency | ''; what: string; now: string; ask: string }>({ key: newKey(), doctor: '', urgency: start?.urgency ?? '', what: start?.what ?? '', now: start?.now ?? '', ask: '' });
     const field = (k: 'what' | 'now' | 'ask', label: string, unit: string, most: number) => <Field label={label} unit={unit} htmlFor={`call-${k}`} error={form.errors[k]}><textarea id={`call-${k}`} rows={2} maxLength={most} value={form.data[k]} onChange={(e) => { form.setData(k, e.target.value); form.clearErrors(k); }} /></Field>;
     return (
         <Card area="store" title="Call a doctor" className="mt-4">
-            <div className="grid gap-4"><NotTheAlarm />
-                <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/stays/${stay}/calls`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+            <div className="grid gap-4"><NotTheAlarm />{start && <p className="rounded-2xl bg-[#e8ecff] p-3.5"><b>Filled in from what was measured.</b> Read it, and add what you see.</p>}
+                <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ ...d, to }) as never); form.post(`/centre/stays/${stay}/calls`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
                     <Chips label="How soon?" options={(Object.keys(urgencies) as Urgency[]).map((k) => [k, `${urgencies[k].title}: ${urgencies[k].words}`] as [Urgency, string])} value={form.data.urgency} onPick={(v) => { form.setData('urgency', v); form.clearErrors('urgency'); }} error={form.errors.urgency} />
                     {doctors.length === 0 ? <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>No doctor is on the list.</b> Ask who runs the team here.</p> : <Chips label="Which doctor?" options={names(doctors)} value={form.data.doctor} onPick={(v) => { form.setData('doctor', v); form.clearErrors('doctor'); }} error={form.errors.doctor} />}
                     {field('what', 'What happened?', 'and since when', 500)}{field('now', 'How is the patient now?', 'what you see and measured, can stay empty', 500)}{field('ask', 'What do you need?', 'for example: come and look', 300)}

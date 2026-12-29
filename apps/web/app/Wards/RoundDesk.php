@@ -86,13 +86,16 @@ final readonly class RoundDesk
     }
 
     /** @param  bool  $done  False: not needed any more */
-    public function task(string $stay, string $id, bool $done, ?string $words, StaffMember $me): void
+    public function task(string $stay, string $id, bool $done, ?string $words, Centre $centre, StaffMember $me): void
     {
+        $hours = $this->updates->has(ShiftDesk::UPDATE, $centre);
         $task = WardTask::query()->where('stay_id', $stay)->lockForUpdate()->findOrFail($id);
         $task->done_at === null && $task->off_at === null || throw new Refusal('Somebody has finished this already.');
-        $done || $me->may(Ability::RoundWards) || throw new Refusal('Only a doctor takes back what a doctor ordered.');
+        $done || $me->may(Ability::RoundWards) || WardOrder::query()->whereKey($task->order_id)->value('made_by') === $me->id || throw new Refusal('Only a doctor takes back what a doctor ordered.');
+        $done && $hours && $task->kind === 'measure' && throw new Refusal('Measure, then this is done by itself.');
         $done || $words !== null || throw ValidationException::withMessages(['words' => 'Write why it is not needed.']);
         $task->update([$done ? 'done_at' : 'off_at' => now(), $done ? 'done_by' : 'off_by' => $me->id, 'end_words' => $words]);
+        $done && $hours && ShiftDesk::again($task);
         $this->log->centre($me, $done ? 'round.task_done' : 'round.task_off', ['person' => Patient::query()->withoutGlobalScope('real')->findOrFail($task->patient_id)->name()], patientId: $task->patient_id);
     }
 }

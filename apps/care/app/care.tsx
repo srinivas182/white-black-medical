@@ -1,9 +1,9 @@
-import { ApiError, type CarePage, type Message, type NewVitals } from '@bwm/api';
+import { ApiError, type CarePage, type Message } from '@bwm/api';
 import { ink, status } from '@bwm/design';
 import { newKey } from '@bwm/domain/bill';
 import type { Urgency } from '@bwm/domain/queue';
 import { healthQuestions, type Health } from '@bwm/domain/visit';
-import { awakeWords, farOutside, measures, newest, numberText, shownValues, trendFrom, trendOf, trends, type MeasureKey, type VitalSet } from '@bwm/domain/vitals';
+import { farOutside, newest, numberText, shownValues, trendFrom, trendOf, trends, type MeasureKey, type VitalSet } from '@bwm/domain/vitals';
 import { Button, Card, Chips, Field, Panel, Screen, T, Tiles, Trend, useLoad, useSession } from '@bwm/mobile';
 import { Activity, Check, HeartPulse, Pencil, Siren, Syringe, Thermometer, TriangleAlert, Wind } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { day } from '../patient-words';
 import { UrgentChoice } from '../urgent';
+import { MeasureForm } from '../measure-form';
 import { useRefused, useWork } from '../work';
 
 const when = (at: string) => `${day(at.slice(0, 10))}, ${at.slice(11)}`;
@@ -30,27 +31,8 @@ function Sign({ points, words }: { points: number; words: Record<string, string>
 function Measure({ page, old, send, busy, onBack }: { page: CarePage; old?: VitalSet; send: Send; busy: boolean; onBack: () => void }) {
     const { api } = useSession();
     const { place } = useWork();
-    const [typed, setTyped] = useState<NewVitals>(() => ({ key: newKey(), awake: old?.values.awake ?? '', pregnant: old?.values.pregnant ?? '', note: old?.note ?? '', ...Object.fromEntries(measures.map((m) => [m.key, old?.values[m.key] === undefined ? '' : numberText(old.values[m.key]!)])) }));
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const set = (change: Partial<NewVitals>) => { setTyped((t) => ({ ...t, sure: false, ...change })); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in change)))); };
-    const save = async (takenOut = false) => {
-        const wrong = await send(() => api.measure(place.id, page.patient.id, { ...typed, taken_out: takenOut }, old?.id), { kind: 'done', title: old ? 'Corrected' : 'Saved', text: old ? 'The old line stays, crossed out.' : 'With your name and the time.' });
-        if (wrong) { setErrors(wrong); if ('sure' in wrong) setTyped((t) => ({ ...t, sure: true })); } else onBack();
-    };
-    return (
-        <Card title={old ? 'Correct a measurement' : 'Measure'} note={old ? 'The old line stays, crossed out.' : 'Fill in only what you measured.'}>
-            {measures.map((m) => <Field key={m.key} big label={`${m.title} (${m.unit})`} value={typed[m.key]} onChangeText={(v) => set({ [m.key]: v })} error={errors[m.key]} keyboardType={m.decimals ? 'decimal-pad' : 'number-pad'} maxLength={6} autoComplete="off" />)}
-            {errors.values && <T look="strong" accessibilityRole="alert" style={{ color: status.bad }}>{errors.values}</T>}
-            <Chips name="Awake?" options={awakeWords} value={typed.awake ?? ''} onChange={(k) => set({ awake: typed.awake === k ? '' : k })} />
-            {page.patient.asksPregnancy && <Chips name="Pregnant?" options={{ no: 'No', yes: 'Yes' }} value={typed.pregnant ?? ''} onChange={(k) => set({ pregnant: typed.pregnant === k ? '' : k })} />}
-            {page.patient.asksPregnancy && page.levels.on && <T look="mute">Without an answer, or with a yes, no warning signs are shown.</T>}
-            <Field label="Note" value={typed.note} onChangeText={(v) => set({ note: v })} error={errors.note} maxLength={500} placeholder="For example: after sitting for 5 minutes" autoComplete="off" />
-            {old && <Field label="What was wrong?" value={typed.why ?? ''} onChangeText={(v) => set({ why: v })} error={errors.why} maxLength={200} autoComplete="off" />}
-            <Button icon={Check} label={typed.sure ? 'Yes, it is right. Save' : old ? 'Save the correction' : 'Save and sign'} busy={busy} onPress={() => void save()} />
-            {old && <Button quiet label="It was another patient" busy={busy} onPress={() => void save(true)} />}
-            <Button quiet label="Back" onPress={onBack} />
-        </Card>
-    );
+    return <MeasureForm old={old} asksPregnancy={page.patient.asksPregnancy} note={page.levels.on ? 'Without an answer, or with a yes, no warning signs are shown.' : undefined} busy={busy} onBack={onBack}
+        save={(v) => send(() => api.measure(place.id, page.patient.id, v, old?.id), { kind: 'done', title: old ? 'Corrected' : 'Saved', text: old ? 'The old line stays, crossed out.' : 'With your name and the time.' })} />;
 }
 
 function Treat({ page, send, busy, onBack }: { page: CarePage; send: Send; busy: boolean; onBack: () => void }) {

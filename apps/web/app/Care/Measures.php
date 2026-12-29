@@ -73,6 +73,11 @@ final class Measures
             $values['pregnant'] = (string) $typed['pregnant'];
         }
 
+        // Air of the room, or extra oxygen. Some scores need it.
+        if ($values !== [] && in_array($typed['air'] ?? '', ['room', 'extra'], true)) {
+            $values['air'] = (string) $typed['air'];
+        }
+
         if ($values === [] && $errors === []) {
             $errors['values'] = 'Fill in at least one.';
         }

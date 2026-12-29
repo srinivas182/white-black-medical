@@ -14,7 +14,7 @@ export interface Allergy { words: string; from: 'home' | 'visit' | 'script'; day
 export const allergyFrom: Record<Allergy['from'], string> = { home: 'form from home', visit: 'form before a visit', script: 'prescription' };
 export interface SheetRow {
     id: string; bed: string; name: string; born: string; file: number; /** 1: came today. */ day: number; allergies: Allergy[]; /** Null: nobody asked for it on this paper. */ why: string | null; ready: boolean; likely: string | null;
-    tasks: { words: string; due: Due }[]; calls: { doctor: string; urgency: Urgency; at: string; coming: boolean }[];
+    tasks: { words: string; due: Due; /** The hour. */ at?: string | null }[]; calls: { doctor: string; urgency: Urgency; at: string; coming: boolean }[];
 }
 export interface Sheet { id: string; name: string; at: string; /** The clock of the hospital. */ shown: string; free: string[]; rows: SheetRow[] }
 export interface CardNumber { id: string; title: string; phone: string }

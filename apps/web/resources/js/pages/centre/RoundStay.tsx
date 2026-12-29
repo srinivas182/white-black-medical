@@ -52,9 +52,9 @@ function Task({ s, t }: { s: StayRound; t: WardTaskRow }) {
     return (
         <li data-area={t.end ? 'money' : 'centres'} className="grid gap-2 rounded-2xl border-[1.5px] border-line p-3.5">
             <p className={`text-lg break-words ${t.end && !t.end.done ? 'line-through' : ''}`}><b className="font-head">{t.words}</b></p>
-            <p className="flex flex-wrap items-center gap-1.5">{t.end ? <Pill area={t.end.done ? 'money' : 'control'} icon={t.end.done ? Check : X}>{t.end.done ? 'Done' : 'Not needed'}</Pill> : <Pill area={t.due === 'now' ? 'store' : 'day'}>{dues[t.due]}</Pill>}<span className="text-mute">{t.by}, {at(t.at)}{t.set && `, ${t.set}`}</span></p>
+            <p className="flex flex-wrap items-center gap-1.5">{t.end ? <Pill area={t.end.done ? 'money' : 'control'} icon={t.end.done ? Check : X}>{t.end.done ? 'Done' : 'Not needed'}</Pill> : <Pill area={t.due === 'now' ? 'store' : 'day'}>{t.hour ? `${at(t.hour)}` : dues[t.due]}</Pill>}<span className="text-mute">{t.by}, {at(t.at)}{t.set && `, ${t.set}`}</span></p>
             {t.end && <p className="break-words text-mute">{t.end.by}, {at(t.end.at)}{t.end.words && `. ${t.end.words}`}</p>}
-            {!t.end && s.open && (off ? <WordsForm path={`${path}/off`} name="words" label="Why is it not needed?" button="Take it back" onDone={() => setOff(false)} /> : <div className="flex flex-wrap gap-2.5"><Button quiet icon={Check} className={small} aria-label={`Done: ${t.words}`} onClick={() => router.post(`${path}/done`, {}, { preserveScroll: true })}>Done</Button>{s.can.round && <Button quiet className={small} aria-label={`Not needed: ${t.words}`} onClick={() => setOff(true)}>Not needed</Button>}</div>)}
+            {!t.end && s.open && (off ? <WordsForm path={`${path}/off`} name="words" label="Why is it not needed?" button="Take it back" onDone={() => setOff(false)} /> : <div className="flex flex-wrap gap-2.5">{t.kind === 'measure' ? <Button quiet className={small} aria-label="Open the chart to measure" onClick={() => router.visit(`/centre/stays/${s.id}/chart`)}>Open the chart</Button> : <Button quiet icon={Check} className={small} aria-label={`Done: ${t.words}`} onClick={() => router.post(`${path}/done`, {}, { preserveScroll: true })}>Done</Button>}{s.can.round && <Button quiet className={small} aria-label={`Not needed: ${t.words}`} onClick={() => setOff(true)}>Not needed</Button>}</div>)}
         </li>
     );
 }
@@ -69,7 +69,7 @@ export default function RoundStay({ round: s, ...frame }: CentreFrame & { round:
     const story = (listen: boolean) => (listen ? window.location.assign(`/centre/patients/${s.patient.id}/story?listen=1`) : router.visit(`/centre/patients/${s.patient.id}/story`));
     return (
         <CentreShell at="beds" title="Round" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/round')}>All patients</Button><Button quiet onClick={() => router.visit(`/centre/stays/${s.id}`)}>Bed and stay</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/round')}>All patients</Button><Button quiet onClick={() => router.visit(`/centre/stays/${s.id}`)}>Bed and stay</Button>{s.open && frame.can.wardShift && frame.new.includes('ward-nurse') && <Button quiet onClick={() => router.visit(`/centre/stays/${s.id}/chart`)}>Chart and tasks</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <p className="flex flex-wrap gap-1.5">{!s.open ? <Pill area="control">Has gone</Pill> : s.seen ? <Pill area="money">Seen today, {s.seen.at}, {s.seen.by}</Pill> : <Pill area="day">Not seen today</Pill>}{s.ready && <Pill area="support">May go</Pill>}{s.fresh > 0 && <Pill area="setup">{s.fresh === 1 ? '1 new result' : `${s.fresh} new results`}</Pill>}</p>
                 <h2 className="mt-2 text-3xl break-words">{s.patient.name}</h2><p className="mt-1">{s.patient.age} years old, born {day(s.patient.birthDate)}, file {s.patient.number}</p>
@@ -85,7 +85,7 @@ export default function RoundStay({ round: s, ...frame }: CentreFrame & { round:
             {does === 'order' && <Order s={s} onDone={back} />}
             {does === 'call' && <CallForm stay={s.id} doctors={s.doctors.filter((x) => x.id !== s.me)} onDone={back} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-                <Card area="centres" title="For the ward" note="Ordered by a doctor">{open.length === 0 ? <p>Nothing is open.</p> : <ul className="grid gap-2.5">{open.map((t) => <Task key={t.id} s={s} t={t} />)}</ul>}{done.length > 0 && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Finished ({done.length})</summary><ul className="grid gap-2.5">{done.map((t) => <Task key={t.id} s={s} t={t} />)}</ul></details>}</Card>
+                <Card area="centres" title="For the ward" note="Planned by a doctor or a nurse">{open.length === 0 ? <p>Nothing is open.</p> : <ul className="grid gap-2.5">{open.map((t) => <Task key={t.id} s={s} t={t} />)}</ul>}{done.length > 0 && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Finished ({done.length})</summary><ul className="grid gap-2.5">{done.map((t) => <Task key={t.id} s={s} t={t} />)}</ul></details>}</Card>
                 <Card area="store" title="Calls" note="From the first word to the bed">{s.calls.length === 0 ? <p>Nobody has called for this patient.</p> : <ul className="grid gap-3">{s.calls.map((c) => <CallCard key={c.id} c={c} doctors={s.doctors} doctor={s.can.round} alone />)}</ul>}</Card>
             </div>
             <FromPaper lines={s.paper} />

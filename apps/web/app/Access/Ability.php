@@ -218,6 +218,10 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Tasks by the hour, measuring on the ward, who looks after whom. */
+    case NurseWards;
+    /** Writes the warning score of the hospital. Another person signs, who goes on rounds. */
+    case WriteScores;
     /** The health passport, when the patient shares it. */
     case OpenPassports;
 
@@ -364,6 +368,8 @@ enum Ability
             self::WriteSets => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager'],
             self::SetCallRules => ['centre-owner', 'practice-manager'],
             self::UseWardPaper => self::BED_CARE,
+            self::NurseWards => self::BED_CARE,
+            self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

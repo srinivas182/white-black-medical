@@ -25,7 +25,7 @@ export interface RoundBoard {
     today: string; at: string; me: string; rows: RoundRow[]; /** On wards that this person does not open now. */ elsewhere: number; calls: CallRow[]; /** Minutes to an answer, the middle one of 14 days. */ middle: number | null; answered: number;
     chart: { labels: string[]; there: number[]; seen: number[] }; rule: CallRuleView | null; doctors: Doctor[]; toSign: number; can: { round: boolean; sets: boolean; rule: boolean; setup: boolean };
 }
-export interface WardTaskRow { id: string; words: string; due: Due; by: string; at: string; set: string | null; end: { done: boolean; by: string; at: string; words: string | null } | null }
+export interface WardTaskRow { id: string; words: string; due: Due; /** Measuring ends with the values, not with a tap. */ kind?: 'task' | 'measure'; /** The hour, when it has one. */ hour?: string | null; by: string; at: string; set: string | null; end: { done: boolean; by: string; at: string; words: string | null } | null }
 export interface SetLine { key: string; kind: 'test' | 'task' | 'think'; words: string; test: string | null; due: Due | ''; /** Not on the list of tests any more. */ gone: boolean; /** Another laboratory: name and sample leave the house. */ outside: boolean }
 export interface WardSet { id: string; name: string; replaces: string | null; by: string; byId: string; at: string; signed: { by: string; at: string } | null; used: number; lines: SetLine[] }
 export interface SetsPage { sets: WardSet[]; me: string; most: number; tests: { id: string; name: string; lab: string }[]; can: { write: boolean; sign: boolean } }

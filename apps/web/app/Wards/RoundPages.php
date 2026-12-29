@@ -71,7 +71,7 @@ final readonly class RoundPages
             'id' => $s->id, 'number' => $s->number, 'open' => in_array($s->state, ['asked', 'in'], true), 'patient' => $this->people->who($s->patient), 'place' => $row['place'] ?? null, 'days' => $row['days'] ?? null, 'why' => $me->may(Ability::ReadStays) ? $s->why : null,
             'ready' => $s->ready_at !== null, 'seen' => $row['seen'] ?? null, 'last' => $row['last'] ?? null, 'fresh' => $row['fresh'] ?? 0, 'today' => $country->today()->toDateString(), 'me' => $me->id,
             'tasks' => array_values($tasks->map(fn (WardTask $t): array => [
-                'id' => $t->id, 'words' => $t->words, 'due' => $t->due, 'by' => (string) $names->get((string) $orders->get($t->order_id)?->made_by), 'at' => $this->time($t->created_at, $country), 'set' => $sets->get((string) $orders->get($t->order_id)?->set_id),
+                'id' => $t->id, 'words' => $t->words, 'due' => $t->due, 'kind' => $t->kind, 'hour' => $t->due_at === null ? null : $this->time($t->due_at, $country), 'by' => (string) $names->get((string) $orders->get($t->order_id)?->made_by), 'at' => $this->time($t->created_at, $country), 'set' => $sets->get((string) $orders->get($t->order_id)?->set_id),
                 'end' => ($end = $t->done_at ?? $t->off_at) === null ? null : ['done' => $t->done_at !== null, 'by' => (string) $names->get((string) ($t->done_by ?? $t->off_by)), 'at' => $this->time($end, $country), 'words' => $t->end_words],
             ])->all()),
             // Stays readable when the switch is off again.
@@ -191,7 +191,7 @@ final readonly class RoundPages
     }
 
     /** @return list<array{id: string, name: string, here: bool}> Who works on this ward now comes first */
-    private function doctors(?string $ward): array
+    public function doctors(?string $ward): array
     {
         $on = WardDuty::query()->whereNull('off_at')->where('from_at', '<=', now())->where('until_at', '>', now())->when($ward !== null, fn ($q) => $q->where('ward_id', $ward))->pluck('staff_member_id')->all();
 
