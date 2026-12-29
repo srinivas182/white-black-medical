@@ -9,6 +9,22 @@
   "mostPapers": 12,
   "mostThings": 40,
   "mostValuables": 20,
+  "mostRelatives": 5,
+  "newsTries": 5,
+  "newsMinutes": 30,
+  "newsDaysAfter": 2,
+  "topics": {
+    "here": "That I am here, and when to visit",
+    "home": "When I go home",
+    "word": "A short word from the ward"
+  },
+  "news": {
+    "here": { "title": "Is with us", "topic": "here" },
+    "moved": { "title": "Has another bed", "topic": "here" },
+    "call": { "title": "Please call us", "topic": "here" },
+    "home": { "title": "May go home soon", "topic": "home" },
+    "word": { "title": "A word from the ward", "topic": "word" }
+  },
   "mostMarks": 20,
   "mostPrices": 500,
   "mostOf": 10000,

@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon } from 'lucide-react';
+import { Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, UsersRound, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -107,6 +107,14 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'bed.first': { icon: BedDouble, area: 'support', say: (d) => `${d.yes ? 'wants this bed cleaned first' : 'wrote for the cleaner'}: ${d.what}${d.why ? `. ${d.why}` : ''}` },
     'bed.aim': { icon: BedDouble, area: 'setup', say: (d) => (d.many ? `wants beds clean in ${d.many} minutes` : 'took out the aim for cleaning') },
     'stay.likely': { icon: BedDouble, area: 'day', say: (d) => (d.day ? `thinks that stay ${d.number} ends on ${d.day}` : `took out the likely last day of stay ${d.number}`) },
+    'family.read': { icon: UsersRound, area: 'support', say: (d) => `opened who may be told about ${d.person}` },
+    'family.yes': { icon: UsersRound, area: 'money', say: (d) => `wrote down who may be told about ${d.person}` },
+    'family.no': { icon: UsersRound, area: 'control', say: (d) => `wrote down that somebody gets no more news about ${d.person}` },
+    'family.code': { icon: UsersRound, area: 'control', say: (d) => `made a new code for the family of ${d.person}` },
+    'family.told': { icon: UsersRound, area: 'support', say: (d) => `sent news to the family of ${d.person}: ${d.what} (${d.many})` },
+    'family.times': { icon: CalendarDays, area: 'setup', say: (d) => `wrote when people may visit: ${d.what}` },
+    'family.break': { icon: CalendarDays, area: 'setup', say: (d) => `wrote days with other visits: ${d.what}, from ${d.day}` },
+    'family.break_off': { icon: CalendarDays, area: 'control', say: () => 'took away days with other visits' },
     'band.size': { icon: Printer, area: 'setup', say: (d) => `wrote down the size of the bands: ${d.what}` },
     'band.tested': { icon: Printer, area: 'money', say: (d) => `scanned a test band of ${d.what}` },
     'ward.saved': { icon: BedDouble, area: 'setup', say: (d) => `wrote down a ward: ${d.what}` },

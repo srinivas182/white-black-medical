@@ -1061,3 +1061,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 991 | A cleaner learns who lay in a bed, or why | No name and no reason on the page. The field for words says: nothing about a patient | Built, tested. People can still type it |
 | 992 | A bed counts as clean, and is not | A name and a time stand there. The hospital decides who says it | Built. Infection control has to agree |
 | 993 | The minutes are used to press people who clean | Only the middle of a day is shown, no list by person | Built |
+| 994 | News goes to somebody whom the patient does not want | No yes, no message. A tap in the own app or a signed paper with its place; the database refuses a yes without a ground | Built; lawyer to check |
+| 995 | The outside page tells that somebody is a patient | One and the same page for a wrong link, no yes, a closed code and a stay that is over | Built and tested |
+| 996 | Somebody reads the SMS on a locked screen | The text says only that there is news; no name of the patient, no ward, no code | Built and tested |
+| 997 | The code is guessed | Six numbers, five tries for each person, then closed; a limit for each address too | Built and tested |
+| 998 | A yes is taken back, but the page is still open | Each look checks the yes again; an old link and code never work again | Built and tested |
+| 999 | A family learns of a death from a message | Nothing can be sent after the end of a stay, the page closes, and the form says: call or talk | Built; hospital to train it |
+| 1000 | The ward writes an illness into its own words | A tick for a second look, a list of who wrote what, and the patient reads it all | Partly: a program cannot see it |
+| 1001 | The ward writes down a yes that nobody gave | Who wrote it and where the paper lies stay for ever; the patient sees the person in the app and can stop it | Built; an audit has to look at papers |
+| 1002 | The times for visits are wrong and a family stands at a closed door | The hospital writes them, with days that are different two weeks ahead | Hospital |

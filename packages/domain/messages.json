@@ -13,6 +13,7 @@
   {"key": "stay_prepare", "own": true, "title": "Prepare for a day with us", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: we see you on {day}. Please prepare a few things at home first, it takes about ten minutes: {link}"},
   {"key": "stay_reminder", "own": true, "title": "Something is still open before the day", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: we see you on {day}, and something is still open. Please look here: {link}"},
   {"key": "stay_changed", "own": true, "title": "The day has changed", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your day with us has changed. Please look here: {link}"},
+  {"key": "family_news", "title": "News for the family", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is news for you. Read it here with your code: {link}"},
   {"key": "visit_reminder", "own": true, "title": "Reminder", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: we see you on {day} at {time}. If you cannot come, please call us today."},
   {"key": "time_free", "own": true, "title": "Earlier time free", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a time is free on {day} at {time}. Call us if you want it. The first to call gets it."},
   {"key": "test", "title": "Test", "kind": "asked", "ways": [], "text": "This is a test from {centre}. Your connection works."},

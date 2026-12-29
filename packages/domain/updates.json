@@ -395,6 +395,10 @@
     { "key": "bed-board", "title": "Live bed board", "since": "2027.10", "care": true, "where": "/centre/beds/clean", "for": "beds", "package": "hospital",
       "words": "For hospitals. The board looks for news by itself. You write what a bed has, for example oxygen or a single room, and the program shows which beds fit a person, and why others do not. A bed can be held for somebody who comes. People who clean have their own simple list, without a name of a patient. It needs wards and beds.",
       "back": "The board is as before, and beds are given without wishes. What was held and cleaned stays written down.",
-      "law": "The nursing lead and the person for infection control have agreed how a bed is cleaned, and who says that it can be used. The program does not know it." }
+      "law": "The nursing lead and the person for infection control have agreed how a bed is cleaned, and who says that it can be used. The program does not know it." },
+    { "key": "family-news", "title": "News for the family", "since": "2027.10", "care": true, "where": "/centre/beds/family", "for": "beds", "package": "hospital",
+      "words": "For hospitals. The patient says in the app or on paper who may be told, and what. The ward sends short news. The message says only that there is news, the words stand behind a link and a code. You write when people may visit. Without a yes nothing goes out. It needs wards and beds.",
+      "back": "No news goes out, and the pages of the family close at once. What was said yes to, and what was told, stays written down.",
+      "law": "A health lawyer has read the paper for the yes, and says if a tap in the app counts as in writing, and who decides for somebody who cannot. The ward knows that bad news is a talk, never a message." }
   ]
 }

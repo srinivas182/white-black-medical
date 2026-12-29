@@ -147,10 +147,12 @@ describe('the door of a ward', function (): void {
         }
 
         ($this->as)(WGATE_DOCTOR)->post("/centre/patients/{$this->patientA}/notes", [])->assertSessionHas('message.title', 'Another ward');
-        $token = Account::forPhone(Phone::from(WGATE_DOCTOR))->createToken('phone', ['*'])->plainTextToken;
+        $t = Account::forPhone(Phone::from(WGATE_DOCTOR))->createToken('phone');
+        $t->accessToken->forceFill(['second_step_at' => now(), 'door_open' => true])->save();
+        $token = $t->plainTextToken;
         app('auth')->forgetGuards();
         $reply = $this->flushSession()->withToken($token)->getJson("/api/v1/centres/{$this->centre->id}/patients/{$this->patientA}/story");
-        expect($reply->status())->toBe(403)->and($reply->getContent())->not->toContain('Nomvula');
+        expect($reply->status())->toBe(403)->and($reply->json('code'))->toBe('other_ward')->and($reply->getContent())->not->toContain('Nomvula');
     });
 
     it('leaves people alone who are on no ward', function (): void {

@@ -27,6 +27,7 @@ use App\Http\Controllers\Centre\DrawersController;
 use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
+use App\Http\Controllers\Centre\FamilyNewsController as CentreFamilyNews;
 use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\FirstWeeksController;
 use App\Http\Controllers\Centre\FollowController;
@@ -96,6 +97,7 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\DropController;
 use App\Http\Controllers\EmployerController;
+use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CellSetupController;
@@ -142,6 +144,7 @@ use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\OverController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
+use App\Http\Controllers\Patient\FamilyNewsController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\LeaveController;
@@ -258,6 +261,12 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     foreach (['number', 'code', 'say', 'advise', 'decline', 'close'] as $step) {
         Route::post("/advice/{$step}", [AdviceController::class, $step]);
     }
+    // Somebody of the family. See App\Wards\NewsDoor.
+    Route::get('/family', [FamilyController::class, 'show'])->name('family');
+    Route::get('/family/{token}', [FamilyController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('family.enter');
+    foreach (['open', 'close'] as $step) {
+        Route::post("/family/{$step}", [FamilyController::class, $step]);
+    }
     Route::get('/rx', [PharmacyController::class, 'show'])->name('rx');
     Route::get('/rx/{code}', [PharmacyController::class, 'scan'])->where('code', '[A-Za-z0-9-]{10,14}')->name('rx.scan');
     Route::post('/rx/open', [PharmacyController::class, 'open']);
@@ -369,6 +378,11 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
         Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [StayController::class, 'index'])->name('me.stay');
+            Route::get('/family', [FamilyNewsController::class, 'index'])->name('me.family');
+            Route::post('/{link}/family', [FamilyNewsController::class, 'add']);
+            Route::post('/{link}/family/{relative}', [FamilyNewsController::class, 'change'])->whereUuid('relative');
+            Route::post('/{link}/family/{relative}/stop', [FamilyNewsController::class, 'stop'])->whereUuid('relative');
+            Route::post('/{link}/family/{relative}/code', [FamilyNewsController::class, 'code'])->whereUuid('relative');
             Route::post('/{link}/{coming}/form', [StayController::class, 'fill']);
             Route::post('/{link}/{coming}/packed', [StayController::class, 'packed']);
             Route::post('/{link}/{coming}/papers/{sheet}', [StayController::class, 'answer']);
@@ -1030,6 +1044,10 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/family', [CentreFamilyNews::class, 'index'])->name('familynews');
+                Route::post('/family/times', [CentreFamilyNews::class, 'times']);
+                Route::post('/family/breaks', [CentreFamilyNews::class, 'addBreak']);
+                Route::post('/family/breaks/{pause}/off', [CentreFamilyNews::class, 'breakOff'])->whereUuid('pause');
                 Route::get('/clean', [BedBoardController::class, 'cleaning'])->name('bedclean');
                 Route::post('/aim', [BedBoardController::class, 'aim']);
                 Route::post('/marks', [BedBoardController::class, 'addMark']);
@@ -1114,6 +1132,15 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/withdraw', [WardsController::class, 'withdraw']);
                 Route::post('/bed', [WardsController::class, 'give']);
                 Route::post('/ready', [WardsController::class, 'ready']);
+                Route::get('/family', [CentreFamilyNews::class, 'stay'])->name('stayfamily');
+                Route::get('/family/paper', [CentreFamilyNews::class, 'paper']);
+                Route::post('/family', [CentreFamilyNews::class, 'add']);
+                Route::post('/family/news', [CentreFamilyNews::class, 'tell'])->middleware('throttle:60,1');
+                Route::whereUuid('relative')->prefix('/family/{relative}')->group(function (): void {
+                    Route::post('/yes', [CentreFamilyNews::class, 'yes']);
+                    Route::post('/no', [CentreFamilyNews::class, 'no']);
+                    Route::post('/code', [CentreFamilyNews::class, 'code']);
+                });
                 Route::post('/likely', [BedBoardController::class, 'likely']);
                 Route::post('/wishes', [BedBoardController::class, 'wishStay']);
                 Route::post('/end', [WardsController::class, 'end']);

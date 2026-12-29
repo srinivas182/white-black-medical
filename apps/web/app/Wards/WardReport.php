@@ -102,6 +102,7 @@ final readonly class WardReport
             // Null: taking people in is not turned on here.
             'admission' => app(AdmissionDesk::class)->on($centre) ? app(AdmissionReport::class)->short($s->id) : null,
             'free' => in_array($s->state, ['asked', 'in'], true) && $me->may(Ability::GiveBeds) ? $this->free($wards) : [], 'can' => $this->can($me), 'files' => $me->may(Ability::SeePatients),
+            'family' => app(NewsDesk::class)->on($centre),
             'find' => app(BedDesk::class)->on($centre) ? $this->beds->stay($s, $centre, $me) : null,
         ];
     }

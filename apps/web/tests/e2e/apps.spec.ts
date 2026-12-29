@@ -1985,7 +1985,7 @@ test('care app: results in one list, values after a tap, read and answered', asy
 test('patient app: prepare at home for a stay', async ({ page }) => {
     test.setTimeout(120_000);
     const [desk, patient] = [number(), number()];
-    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, `--coming=${patient}`]);
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, `--coming=${patient}`, '--news=']);
     await page.goto('http://localhost:8091');
     await signIn(page, patient);
     await expect(page.getByText('Is it really you?')).toBeVisible();
@@ -2006,4 +2006,18 @@ test('patient app: prepare at home for a stay', async ({ page }) => {
     await expect(page.getByText('Nomvula is ready')).toBeVisible();
     await page.getByRole('checkbox', { name: 'Something to read' }).click();
     await expect(page.getByRole('checkbox', { name: 'Something to read' })).toBeChecked();
+
+    // Who may be told: nothing without a yes, and it is taken back with one button.
+    await press(page, 'Who may be told');
+    await expect(page.getByText('Nobody is told anything')).toBeVisible();
+    await press(page, 'Somebody may know');
+    await page.getByLabel('Name of this person').fill('Themba Invented');
+    await page.getByLabel('Phone of this person').locator('visible=true').fill(number());
+    await page.getByRole('checkbox', { name: 'When I go home' }).click();
+    await press(page, 'Yes, this person may know');
+    await expect(page.getByText('One person gets news')).toBeVisible();
+    await expect(page.getByText('Tell Themba Invented this code, best by voice:')).toBeVisible();
+    await shot(page, 'patient-family');
+    await press(page, 'No more news: Themba Invented');
+    await expect(page.getByText('Nobody is told anything')).toBeVisible();
 });

@@ -58,6 +58,7 @@ use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Patient\CardController;
+use App\Http\Controllers\Patient\FamilyNewsController;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\MoneyController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
@@ -204,6 +205,11 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
             Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [StayController::class, 'index']);
+                Route::get('/family', [FamilyNewsController::class, 'index']);
+                Route::post('/{link}/family', [FamilyNewsController::class, 'add']);
+                Route::post('/{link}/family/{relative}', [FamilyNewsController::class, 'change'])->whereUuid('relative');
+                Route::post('/{link}/family/{relative}/stop', [FamilyNewsController::class, 'stop'])->whereUuid('relative');
+                Route::post('/{link}/family/{relative}/code', [FamilyNewsController::class, 'code'])->whereUuid('relative');
                 Route::post('/{link}/{coming}/form', [StayController::class, 'fill']);
                 Route::post('/{link}/{coming}/packed', [StayController::class, 'packed']);
                 Route::post('/{link}/{coming}/papers/{sheet}', [StayController::class, 'answer']);

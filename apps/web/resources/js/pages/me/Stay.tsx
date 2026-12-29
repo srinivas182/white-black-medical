@@ -91,6 +91,7 @@ export default function Stay({ page: { rows } }: { page: MyStayPage }) {
                 </>
             ) : <Card title={t`Nothing is planned`}><p className="flex items-start gap-2"><FileText size={22} aria-hidden className="mt-0.5 shrink-0" />{t`When a hospital plans a stay for you, you prepare for it here. For that you need a code from the hospital once.`}</p></Card>}
             {rows.filter((x) => x.state === 'off').map((x) => <One key={x.id} r={x} />)}
+            <Button quiet className="mt-4 mr-2.5 max-sm:w-full" onClick={() => router.visit('/me/stay/family')}>{t`Who may be told`}</Button>
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit('/me/visits')}>{t`My visits`}</Button>
         </MyShell>
     );

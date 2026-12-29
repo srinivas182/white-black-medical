@@ -68,7 +68,7 @@ export default function Beds({ board: b, ...frame }: CentreFrame & { board: BedB
     const c = b.counts;
     return (
         <CentreShell at="beds" title="Beds" frame={frame}>
-            <BedTabs at="board" can={b.can} ahead={b.can.names && frame.new.includes('stay-ahead')} admits={b.can.names && frame.new.includes('admissions')} access={!!b.can.check && frame.new.includes('ward-access')} clean={b.can.clean && !!b.live} />
+            <BedTabs at="board" can={b.can} ahead={b.can.names && frame.new.includes('stay-ahead')} admits={b.can.names && frame.new.includes('admissions')} access={!!b.can.check && frame.new.includes('ward-access')} clean={b.can.clean && !!b.live} family={b.can.names && frame.new.includes('family-news')} />
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.text}{live?.soon ? ` ${live.soon} more ${live.soon === 1 ? 'bed' : 'beds'} may be free today.` : ''}</p>{live && <FreshLine at={live.at} stale={stale} />}</div>
                 {c.all === 0 ? b.can.setup && <Button icon={Settings2} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/beds/setup')}>Write down the wards</Button>

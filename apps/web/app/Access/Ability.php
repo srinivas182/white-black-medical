@@ -195,6 +195,10 @@ enum Ability
     case SetWardAccess;
     /** Look at every "I need it now". */
     case CheckOpenings;
+    /** Sends news to the family, when there is a yes. */
+    case TellFamily;
+    /** Writes when people may visit. */
+    case SetVisits;
     case GiveBeds;
     /** Writes down that somebody has gone. */
     case EndStays;
@@ -320,6 +324,8 @@ enum Ability
             self::AgreeStayPrices => ['centre-owner', 'practice-manager', 'centre-finance'],
             self::SetWardAccess => ['centre-owner', 'practice-manager'],
             self::CheckOpenings => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::TellFamily => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife', 'nurse', 'ward-nurse', 'ward-manager'],
+            self::SetVisits => ['centre-owner', 'practice-manager', 'bed-manager', 'ward-manager'],
             self::GiveBeds => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager'],
             self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
             self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],

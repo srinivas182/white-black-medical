@@ -1,6 +1,7 @@
 import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
 import type { MyWork } from '@bwm/domain/employers';
+import type { MyFamilyPage, NewsTopic } from '@bwm/domain/family-news';
 import type { MyStayPage, StayAbout, StayHealth } from '@bwm/domain/stay-ahead';
 import type { MySystems } from '@bwm/domain/exchange';
 import type { CollectDay, PickupStep } from '@bwm/domain/collect';
@@ -273,7 +274,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -389,6 +390,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayForm: (link: string, stay: string, said: StayHealth & StayAbout) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/form`, said),
         stayAnswer: (link: string, stay: string, paper: string, yes: boolean) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/papers/${paper}`, { yes }),
         stayPacked: (link: string, stay: string, things: string[]) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/packed`, { things }),
+        familyNews: () => call<MyFamilyPage>('GET', '/me/stay/family'),
+        familyAdd: (link: string, said: { for: string; name: string; phone: string; who: string; topics: NewsTopic[] }) => call<MyFamilyPage>('POST', `/me/stay/${link}/family`, said),
+        familyChange: (link: string, person: string, topics: NewsTopic[]) => call<MyFamilyPage>('POST', `/me/stay/${link}/family/${person}`, { topics }),
+        familyStop: (link: string, person: string) => call<MyFamilyPage>('POST', `/me/stay/${link}/family/${person}/stop`, {}),
+        familyCode: (link: string, person: string) => call<MyFamilyPage>('POST', `/me/stay/${link}/family/${person}/code`, {}),
         work: () => call<MyWork>('GET', '/me/work'),
         workYes: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/yes`, {}),
         workStop: (link: string, paper: string) => call<MyWork>('POST', `/me/work/${link}/${paper}/stop`, {}),
