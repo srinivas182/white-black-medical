@@ -32,6 +32,7 @@ import type { KnownBy, NewShare, SharedPassport, SharePage, ShareReason } from '
 import type { NoteBody, StoryPage } from '@bwm/domain/note';
 import type { PassportPage } from '@bwm/domain/passport';
 import type { MeasureKey, TreatmentLine, VitalSet } from '@bwm/domain/vitals';
+import type { ShiftBoard, StayChartPage } from '@bwm/domain/ward-nurse';
 import type { DrawerState } from '@bwm/domain/drawer';
 import type { Urgency } from '@bwm/domain/queue';
 import type { Health, VisitState } from '@bwm/domain/visit';
@@ -61,12 +62,12 @@ export interface CentreHome {
     look?: OwnLook;
     centre: { name: string; package: string };
     me: { id: string; name: string; roles: string[] };
-    can: { /** The round and calls on the wards. */ round?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
+    can: { /** The round and calls on the wards. */ round?: boolean; /** Tasks by the hour on the wards. */ wardShift?: boolean; /** Where samples are. */ samples?: boolean;  team: boolean; activity: boolean; patients: boolean; register: boolean; bills: boolean; makeBills: boolean; diary: boolean; book: boolean; queue?: boolean; online?: boolean; scripts?: boolean; prescribe?: boolean; income?: boolean; care?: boolean; notes?: boolean; store?: boolean };
     /** Keys of new functions that this centre has now. */ new?: string[];
     /** Questions of colleagues, and answers to mine. */ talks?: number | null;
     /** What waits on the own shelf. */ shelf?: number | null;
     /** Tasks, lessons, walks and policies that wait. Null: not here. */ quality?: number | null;
-    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null;
+    /** Machines that need somebody. Null: not here. */ machines?: number | null; /** Patients of a care programme who are late. Null: not here. */ overdue?: number | null; /** Work of single professions. */ special?: { rounds?: number | null; trips?: number | null }; /** Samples that are refused, lost or late. Null: not here. */ lab?: number | null; /** Things to do for patients today. Null: not here. */ follow?: number | null; /** Results, questions and patients who wait for this person. Left out: not here. */ results?: number; /** Calls from the wards that wait for this doctor. Null: not here. */ wardCalls?: number | null; /** Tasks of my people on the ward that are late. Null: not here. */ wardLate?: number | null;
     /** Null for roles without the diary. */
     visitsToday: number | null;
     team: { active: number; invited: number };
@@ -177,7 +178,7 @@ export interface CarePage {
     sets: VitalSet[]; treatments: TreatmentLine[]; services: { id: string; name: string }[]; levels: { on: boolean; /** Tried out on a test system, no doctor said yes. */ test?: boolean; words: Record<string, string>; fromAge: number; source: string };
 }
 /** Values as they were typed: 36,8 and 36.8 both work. */
-export type NewVitals = Partial<Record<MeasureKey | 'awake' | 'pregnant' | 'note' | 'time' | 'why', string>> & { key: string; sure?: boolean; taken_out?: boolean };
+export type NewVitals = Partial<Record<MeasureKey | 'awake' | 'air' | 'pregnant' | 'note' | 'time' | 'why', string>> & { key: string; sure?: boolean; taken_out?: boolean };
 export interface NewTreatment { key: string; service?: string; what: string; items: { name: string; count: string; batch: string }[] }
 export interface BookingPlace { id: string; name: string; town: string; logo?: string | null; /** A doctor takes patients this minute. */ now?: boolean }
 export interface MyBooking {
@@ -486,6 +487,11 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayRound: (centre: string, stay: string) => call<{ page: StayRound }>('GET', `/centres/${centre}/stays/${stay}/round`),
         callDoctor: (centre: string, stay: string, said: { doctor: string; urgency: string; what: string; now: string; ask: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/calls`, said),
         callStep: (centre: string, id: string, step: CallStep, said: { words?: string; to?: string }) => call<{ message: Message }>('POST', `/centres/${centre}/ward-round/calls/${id}/${step}`, said),
+        wardShift: (centre: string) => call<{ page: ShiftBoard }>('GET', `/centres/${centre}/ward-shift`),
+        stayChart: (centre: string, stay: string) => call<{ page: StayChartPage }>('GET', `/centres/${centre}/stays/${stay}/chart`),
+        stayVitals: (centre: string, stay: string, vitals: NewVitals) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/vitals`, vitals),
+        wardTaskLater: (centre: string, stay: string, task: string, said: { words: string; at: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/tasks/${task}/later`, said),
+        wardCare: (centre: string, stay: string, kind: 'take' | 'give' | 'leave', said: { to?: string; words?: string; key: string }) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/care/${kind}`, said),
         wardTask: (centre: string, stay: string, task: string, end: 'done' | 'off', words?: string) => call<{ message: Message }>('POST', `/centres/${centre}/stays/${stay}/tasks/${task}/${end}`, words ? { words } : {}),
         followUps: (centre: string) => call<{ page: FollowPage }>('GET', `/centres/${centre}/follow-ups`),
         remember: (centre: string, patient: string, said: { title: string; who: string; due: string; key: string }) => call<{ follow: { id: string } }>('POST', `/centres/${centre}/follow-ups/patients/${patient}`, said),

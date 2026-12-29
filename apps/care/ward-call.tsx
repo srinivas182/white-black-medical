@@ -49,15 +49,16 @@ export function CallItem({ c, doctors, rule, doctor, name = true, onDone }: { c:
     );
 }
 
-export function CallForm({ stay, doctors, onDone, onBack }: { stay: string; doctors: Doctor[]; onDone: () => void; onBack: () => void }) {
+export function CallForm({ stay, doctors, onDone, onBack, start }: { stay: string; doctors: Doctor[]; onDone: () => void; onBack: () => void; /** Filled in from a score. Somebody reads it. */ start?: { what: string; now: string; urgency: string } }) {
     const { place } = useWork();
     const { api } = useSession();
     const { step, told, working, errors, fixed } = useStep();
-    const [f, setF] = useState({ key: newKey(), doctor: '', urgency: '', what: '', now: '', ask: '' });
+    const [f, setF] = useState({ key: newKey(), doctor: '', urgency: start?.urgency ?? '', what: start?.what ?? '', now: start?.now ?? '', ask: '' });
     const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); fixed(k); };
     return (
         <Card title="Call a doctor"><View style={{ gap: 14 }}>
             <NotTheAlarm />
+            {start && <T><T look="strong">Filled in from what was measured. </T>Read it, and add what you see.</T>}
             <Chips name="How soon?" options={Object.fromEntries((Object.keys(urgencies) as Urgency[]).map((k) => [k, `${urgencies[k].title}: ${urgencies[k].words}`]))} value={f.urgency} onChange={set('urgency')} error={errors.urgency} />
             <Chips name="Which doctor?" options={names(doctors)} value={f.doctor} onChange={set('doctor')} error={errors.doctor} />
             <Field label="What happened, and since when?" value={f.what} onChangeText={set('what')} maxLength={500} multiline error={errors.what} />

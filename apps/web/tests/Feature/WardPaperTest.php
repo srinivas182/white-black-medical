@@ -110,7 +110,7 @@ it('gives lists only to people who care for patients', function (): void {
 describe('the list', function (): void {
     it('has beds in order, tasks, and the days', function (): void {
         $s = ($this->sheet)()['sheet'];
-        expect(array_column($s['rows'], 'bed'))->toBe(['1', '2'])->and($s['rows'][1])->toMatchArray(['name' => 'Nomvula Dube', 'born' => '1983-02-25', 'day' => 4, 'tasks' => [['words' => 'Weigh her', 'due' => 'today']], 'why' => null])->and($s['shown'])->toBe('2027-09-20 10:00');
+        expect(array_column($s['rows'], 'bed'))->toBe(['1', '2'])->and($s['rows'][1])->toMatchArray(['name' => 'Nomvula Dube', 'born' => '1983-02-25', 'day' => 4, 'tasks' => [['words' => 'Weigh her', 'due' => 'today', 'at' => null]], 'why' => null])->and($s['shown'])->toBe('2027-09-20 10:00');
         expect(($this->sheet)('?why=1')['sheet']['rows'][1]['why'])->toBe('A secret reason');
     });
 

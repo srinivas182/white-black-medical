@@ -80,6 +80,11 @@
     "repair": { "title": "Broken", "todo": "Tap when it is repaired." },
     "closed": { "title": "Closed", "todo": "Tap when it can be used again." }
   },
+  "nurse": {
+    "about": "Our own choice, for the lists only. How often somebody is measured, and every number of a warning score, comes from the hospital.",
+    "graceMinutes": 30, "soonMinutes": 60, "shiftHours": 12, "mostTasks": 40, "mostSteps": 8, "mostBands": 12, "mostPoints": 20,
+    "every": { "15": "Every 15 minutes", "30": "Every 30 minutes", "60": "Every hour", "120": "Every 2 hours", "240": "Every 4 hours", "360": "Every 6 hours", "480": "Every 8 hours", "720": "Every 12 hours", "1440": "Once a day" }
+  },
   "ways": {
     "home": "Goes home",
     "elsewhere": "Goes to another hospital or place of care",

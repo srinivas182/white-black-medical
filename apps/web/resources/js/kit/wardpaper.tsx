@@ -40,7 +40,7 @@ export function WardPaper({ s, centre, by, numbers, age }: { s: Sheet; centre: s
                         {r.why && <p className="break-words"><b>Here because:</b> {r.why}</p>}
                         <p className="mt-1 rounded-lg border-2 border-ink px-2 py-1 break-words"><b>Allergies:</b> {r.allergies.length ? r.allergies.map((a) => `${a.words} (${allergyFrom[a.from]}, ${day(a.day)})`).join('; ') : <b>nobody wrote anything down. Ask the patient.</b>}</p>
                         {r.calls.map((c, i) => <p key={i} className="mt-1 break-words"><b>{c.coming ? `${c.doctor} comes` : `Waits for ${c.doctor}`}:</b> {urgencies[c.urgency].title.toLowerCase()}, called {day(c.at.slice(0, 10))}, {c.at.slice(11)}</p>)}
-                        {r.tasks.length > 0 && <ul className="mt-1.5">{r.tasks.map((t, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr_9rem] items-end gap-2 py-1"><Box /><span className="min-w-0 break-words">{t.words} <span className="text-mute">({dues[t.due].toLowerCase()})</span></span><span className="border-b border-ink text-sm text-mute">Time, name</span></li>)}</ul>}
+                        {r.tasks.length > 0 && <ul className="mt-1.5">{r.tasks.map((t, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr_9rem] items-end gap-2 py-1"><Box /><span className="min-w-0 break-words">{t.words} <span className="text-mute">({t.at ? `${t.at.slice(0, 10) === s.shown.slice(0, 10) ? '' : `${day(t.at.slice(0, 10))}, `}${t.at.slice(11)}` : dues[t.due].toLowerCase()})</span></span><span className="border-b border-ink text-sm text-mute">Time, name</span></li>)}</ul>}
                         <Lines n={paperRules.lines} />
                     </div>
                 </section>

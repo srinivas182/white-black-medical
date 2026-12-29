@@ -8,7 +8,7 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a day on 
 | 2 | Ward doctor: round by voice, order sets, answer warnings (role 41) | **Done on our side. No doctor has gone on a round with it, no service for speech is connected, and no hospital has written a set or a time** |
 | 3 | Case manager: days given and used, ask for more, explain costs (role 48) | **Done on our side. No case manager and no patient has used it, and no medical aid is connected** |
 | 4 | Without network: ward lists on paper, enter later, practise it (role 39) | **Done on our side. No ward has worked with it, no real printer has printed it, and no lawyer has read how the papers and the kept list are handled** |
-| 5 | Ward nurse: tasks by time, charts, early warning score | Next |
+| 5 | Ward nurse: tasks by time, charts, early warning score (role 39) | **Done on our side. No nurse has worked a shift with it, and no clinical lead has signed a score. The score in the pictures is invented** |
 
 **Finished when** a clinical lead has signed the warning rules. Not met. The rules are never ours.
 
@@ -233,3 +233,63 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | The public laboratories in South Africa | Their [plan had no answer](https://www.scielo.org.za/pdf/samj/v114n12/06.pdf) for the attack in June 2024 | The best reason to practise |
 
 **Better in our design:** typing in is a task with an end, a second person compares, the list never says "no allergies", and practice has a date. **Not better:** no medicines and no results on paper, and no real use.
+
+
+---
+
+## Choices in part 5
+| Question | Chosen | Also possible |
+|---|---|---|
+| A second list of tasks? | **No. The tasks of the round got an hour, and can come back** | An own list: two lists, and things fall between them |
+| When is something late? | 30 minutes over the hour. Our own choice for the list, it says nothing about health | Red at once: soon nobody looks at red |
+| Not possible now | A reason and a new hour. Name and reason stand beside it | Delete it |
+| A task was missed for hours | It comes back once, at its next planned hour, not five times | |
+| Who planned it? | Everybody sees the name. How often a doctor wants somebody measured is not changed by a nurse | |
+| Hand over | **It ends only when the other one takes it.** Until then the first name stays | Give it away with one tap: then nobody has the patient |
+| Which score? | **None from us.** The hospital writes it: ages, values, points, what follows. The page links to NEWS2, and we fill in nothing | NEWS2 filled in: a medical decision of ours |
+| Who signs? | Another person than the one who wrote it, and a doctor, as the clinical lead. A signed one never changes, a new version needs a new signature | |
+| Something was not measured | **No sum with a hole.** The page names what is missing, the task stays open, and an older sum says that it is older | A half sum looks better than the patient is |
+| Children and pregnancy | No score, unless the hospital has signed one for exactly these people. Where a pregnancy is possible, no score before somebody asked | |
+| Colour | Follows from what the hospital wants to be done, not from the number | Limits of ours |
+| After the score | The next measurement is planned: the shorter time of doctor and hospital. One tap opens the call to a doctor, with the values filled in | Call by itself: then nobody has looked at the patient |
+| Is it an alarm? | **No.** Each page says: danger now, use the emergency call of the hospital | |
+| Switch | `ward-nurse`, for hospitals. Needs `ward-round` | |
+
+## Part 5 in short
+**Hospital, "Beds", "Tasks by the hour":** who needs a doctor, late, now, later, my people or everybody, who has no nurse, and what was done each hour. **The chart of one person:** score, last and next measurement, measure, correct, call, plan, hand over, and one line for each value, each with its table. **"Warning score":** write, compare, sign, new version. **Care app:** the list, done, not now, measure, call, take over and hand over.
+
+**Database, only added:** hour, repeat and kind on `ward_tasks`; `ward_task_moves`, `ward_cares`, `ward_scores`, `ward_score_rules`. Reasons, hand overs and scores cannot be changed or deleted, a signed score neither.
+
+**Found while testing:** the chart showed signs with our own two steps of colour beside points of the hospital. That would have been a limit of ours, so they are gone. And a finished task sent the nurse to the page of the round; now it stays on the list.
+
+**Limits:**
+- No message on the phone when something is late. The list and the menu show it.
+- A score can be right and the patient still in danger. It never replaces looking.
+- No link to monitors at the bed. Everything is typed.
+- Writing and signing a score, planning, and correcting only on the website.
+- Not yet in "my data" of the patient. No medicines: they come in sprint 22.
+
+**Not proven:** no ward, no nurse, no real patient. Every name, value and point in the pictures is invented. **The sprint counts as finished only when a clinical lead has signed the rules of a real hospital.**
+
+## The law and the rules, for part 5
+Read on 29 December 2026, public pages only. **A lawyer and a clinical lead have to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| The Royal College of Physicians, [NEWS2](https://www.rcplondon.ac.uk/projects/outputs/national-early-warning-score-news-2) and its [summary](https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf): free to use when the College is named and the charts are not changed | We link to it and copy nothing. A hospital that writes it down names the source |
+| [Questions about NEWS2](https://news.ocbmedia.com/faq/): not for children or in pregnancy | The program is silent there, until the hospital signs another one |
+| **To ask:** does a program that adds points count as a medical device in South Africa? | The switch stays off for real patients until there is an answer |
+
+## What studies say, for part 5
+- [Cape Town](https://pmc.ncbi.nlm.nih.gov/articles/PMC6937946), and the [trial before it](https://pmc.ncbi.nlm.nih.gov/articles/PMC4374204): a chart with a score made nurses write down more, but not call for help more often. **So the call is one tap away, filled in, and the page shows until then that nobody has called.** If that helps is not proven.
+- [Writing at the bed on a screen](https://www.ndorms.ox.ac.uk/publications/672214) took 150 seconds instead of 215 on paper. That was another program.
+- [A look at stays in hospital](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6236204/) after such a change: mixed. We promise nothing about it.
+
+## Leaders, part 5
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| Epic, [Brain](https://epicsupport.sites.uiowa.edu/node/281), for example at [Vanderbilt](https://www.vumc.org/vclic/node/236) | The shift of a nurse on one line of time, with medicines | **Ahead: medicines, monitors and years of use.** We found nothing about a hand over that waits for a yes |
+| Netcare [CareOn](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital) | Files at the bed in South African hospitals | **Ahead: real wards, and devices at the bed.** Public pages do not show the tasks of a nurse |
+| Columbia, [CONCERN](https://www.dbmi.columbia.edu/concern-study/) | Learns from how often nurses look at somebody | Research. It needs years of data, and we have none |
+
+**Better in our design:** no half sum, a score that two people signed, the hand over needs a yes, and from the score to the doctor in one tap. **Not better:** no monitors, no medicines, no real use.
