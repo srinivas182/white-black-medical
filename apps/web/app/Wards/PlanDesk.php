@@ -94,10 +94,41 @@ final readonly class PlanDesk
             Stay::query()->where('patient_id', $plan->patient_id)->whereIn('state', ['asked', 'in'])->exists() && throw new Refusal('This person has a stay already. Look on the page Beds.');
             $plan->day <= Country::of($centre->country)->today()->toDateString() || throw new Refusal('This day is not here yet. Move it to today first.');
             $stay = Stay::create(['number' => (int) Stay::query()->max('number') + 1, 'patient_id' => $plan->patient_id, 'ward_id' => $plan->ward_id, 'why' => $plan->why, 'asked_by' => $me->id, 'asked_at' => now(), 'key' => (string) str()->uuid()]);
+            // What was prepared for the day belongs to the stay now.
+            Admission::query()->where('plan_id', $plan->id)->update(['stay_id' => $stay->id]);
             $plan->update(['state' => 'here', 'stay_id' => $stay->id, 'ended_by' => $me->id, 'ended_at' => now()]);
             $this->say('coming.here', $plan, $me, ['number' => (string) $stay->number]);
 
             return $stay;
+        });
+    }
+
+    /**
+     * For somebody without the app. Medicines come only from people who may read them. Without them the form stays open.
+     *
+     * @param  ?array{medicines: string, allergies: string, more: string}  $health
+     * @param  array{callName: string, callPhone: string, callWho: string, food: string, help: string}  $about
+     */
+    public function write(string $id, ?array $health, array $about, string $told, StaffMember $me): bool
+    {
+        return $this->book->alone(function () use ($id, $health, $about, $told, $me): bool {
+            $plan = $this->open($id);
+            $form = StayForm::query()->firstOrNew(['plan_id' => $plan->id]);
+            $form->fill(['about' => $about, ...($health === null ? [] : ['health' => $health, 'filled_at' => now()]), 'written_by' => $me->id, 'told_by' => $told])->save();
+            $this->say('coming.form', $plan, $me);
+
+            return $form->filled_at !== null;
+        });
+    }
+
+    /** Somebody said yes or no at the desk or by phone. */
+    public function answer(string $id, string $paper, bool $yes, string $told, StaffMember $me): void
+    {
+        $this->book->alone(function () use ($id, $paper, $yes, $told, $me): void {
+            $plan = $this->open($id);
+            $of = StayPaper::query()->where('active', true)->find($paper) ?? throw new Refusal('The words of this paper have changed. Read them aloud again.');
+            StayAnswer::create(['plan_id' => $plan->id, 'paper_id' => $of->id, 'answer' => $yes, 'by' => $told, 'written_by' => $me->id]);
+            $this->say('coming.answer', $plan, $me, ['what' => $of->title, 'answer' => $yes ? 'yes' : 'no']);
         });
     }
 

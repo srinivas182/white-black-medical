@@ -43,14 +43,39 @@ function Cost({ p }: { p: File }) {
     );
 }
 
+/** For somebody without the app: what the person says at the desk or by phone. */
+function Write({ p, onDone }: { p: File; onDone: () => void }) {
+    const first = { medicines: p.health?.medicines ?? '', allergies: p.health?.allergies ?? '', more: p.health?.more ?? '', callName: p.about?.callName ?? '', callPhone: p.about?.callPhone ?? '', callWho: p.about?.callWho ?? '', food: p.about?.food ?? '', help: p.about?.help ?? '' };
+    const form = useForm({ told: '', ...first });
+    const field = (k: keyof typeof form.data, label: string, unit: string | undefined, most: number, tall = false) => <Field label={label} unit={unit} htmlFor={`write-${k}`} error={form.errors[k]}>{tall ? <textarea id={`write-${k}`} rows={2} maxLength={most} value={form.data[k]} onChange={(e) => form.setData(k, e.target.value)} /> : <input id={`write-${k}`} maxLength={most} autoComplete="off" value={form.data[k]} onChange={(e) => { form.setData(k, e.target.value); form.clearErrors(k); }} />}</Field>;
+    return (
+        <form noValidate className="grid gap-4 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/coming/${p.id}/form`, { preserveScroll: true, onSuccess: (x) => { if (taken(x)) onDone(); } }); }}>
+            {field('told', 'Who tells you?', 'for example the patient, by phone', 100)}
+            {p.can.reads ? <>{field('medicines', 'Medicines', 'with how much and when', 1000, true)}{field('allergies', 'Allergies', 'write "none" when somebody says so', 1000, true)}{field('more', 'Anything else', undefined, 1000, true)}</> : <p>Medicines and allergies are for people who treat. A nurse asks for them.</p>}
+            <div className="grid gap-4 sm:grid-cols-2">{field('callName', 'Whom can we call?', undefined, 80)}{field('callPhone', 'Phone of this person', undefined, 30)}{field('callWho', 'Who is it?', undefined, 40)}{field('food', 'Food', 'what the patient does not eat', 200)}</div>
+            {field('help', 'Help that is needed', undefined, 300)}
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Write it down</Button></div>
+        </form>
+    );
+}
+
+function Say({ p, id, title }: { p: File; id: string; title: string }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm<{ paper: string; yes: boolean; told: string }>({ paper: id, yes: true, told: '' });
+    const send = (yes: boolean) => { form.transform((d) => ({ ...d, yes })); form.post(`/centre/coming/${p.id}/answer`, { preserveScroll: true, onSuccess: (x) => { if (taken(x)) { setOpen(false); form.reset(); } } }); };
+    if (!open) return <Button quiet className={small} aria-label={`Write an answer: ${title}`} onClick={() => setOpen(true)}>Write an answer</Button>;
+    return <div className="mt-2 grid gap-3 rounded-2xl bg-k-tint p-3.5"><p>Read the words aloud first. A no is fine.</p><Field label="Who says it?" unit="for example the patient, at the desk" htmlFor={`say-${id}`} error={form.errors.told}><input id={`say-${id}`} maxLength={100} autoComplete="off" value={form.data.told} onChange={(e) => { form.setData('told', e.target.value); form.clearErrors(); }} /></Field><div className="flex flex-wrap gap-2.5"><Button quiet className={small} onClick={() => setOpen(false)}>Back</Button><Button className={small} onClick={() => send(true)}>Said yes</Button><Button quiet className={small} onClick={() => send(false)}>Said no</Button></div></div>;
+}
+
 /** One planned stay: what the patient has prepared, and what is still open. */
 export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: File }) {
     const [does, setDoes] = useState<'' | 'move' | 'off'>('');
+    const [writes, setWrites] = useState(false);
     const look = comingLook(p);
     const open = p.state === 'planned';
     return (
         <CentreShell at="beds" title="A planned stay" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/coming')}>Who comes</Button>{p.stay && <Button onClick={() => router.visit(`/centre/stays/${p.stay}`)}>Open the stay</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/coming')}>Who comes</Button>{p.stay && <Button onClick={() => router.visit(`/centre/stays/${p.stay}`)}>Open the stay</Button>}{frame.new.includes('admissions') && p.state !== 'off' && <Button quiet onClick={() => router.post('/centre/beds/admissions', { plan: p.id })}>Medical aid, deposit and band</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <Pill area={open ? look.area : 'control'}>{open ? look.words : p.state === 'here' ? 'Has come' : 'Called off'}</Pill>
                 <h2 className="mt-2 text-3xl break-words">{p.patient.name}</h2><p className="mt-1">Born {day(p.patient.birthDate)}, {p.patient.age} years old, file {p.patient.number}{p.patient.phone && `, ${p.patient.phone}`}</p>
@@ -60,13 +85,14 @@ export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: 
                 {does === 'move' && <Move p={p} onDone={() => setDoes('')} />}
                 {does === 'off' && <WordsForm path={`/centre/coming/${p.id}/off`} label="Why is it called off?" button="Call it off" onDone={() => setDoes('')} />}
             </section>
-            {open && !p.patient.inApp && <p className="mt-4 rounded-2xl bg-[#fff1cf] p-4"><b>This patient does not have the app of this hospital yet.</b> The desk gives a code after looking at the ID. Without it, do the form and the papers together when the person comes.</p>}
+            {open && !p.patient.inApp && <p className="mt-4 rounded-2xl bg-[#fff1cf] p-4"><b>This patient does not have the app of this hospital yet.</b> The desk gives a code after looking at the ID. Without it, somebody here writes the form and the answers below, by phone or when the person comes.</p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
-                    <Card title="What the patient wrote" note={p.filled ? `Sent ${at(p.filled)}` : 'Not sent yet'}>
+                    <Card title="What the patient wrote" note={p.writer ? `${p.toldBy}. Written down by ${p.writer}` : p.filled ? `Sent ${at(p.filled)}` : 'Not sent yet'}>
                         {p.about && <dl className="grid gap-3"><div><dt className="text-mute">Whom to call</dt><dd className="break-words"><b>{p.about.callName}</b>{p.about.callWho && `, ${p.about.callWho}`}<a href={`tel:${p.about.callPhone}`} className="flex min-h-11 items-center gap-1.5 font-semibold underline"><Phone size={18} aria-hidden />{p.about.callPhone}</a></dd></div>{([['Food', p.about.food], ['Help that is needed', p.about.help]] as const).map(([k, v]) => <div key={k}><dt className="text-mute">{k}</dt><dd className="break-words whitespace-pre-wrap">{v || 'Nothing written'}</dd></div>)}</dl>}
                         {p.health ? <dl className="mt-3 grid gap-3 border-t border-line pt-3">{([['Medicines', p.health.medicines], ['Allergies', p.health.allergies], ['More', p.health.more]] as const).map(([k, v]) => <div key={k}><dt className="text-mute">{k}</dt><dd className="break-words whitespace-pre-wrap">{v || 'Nothing written. Ask again.'}</dd></div>)}</dl> : p.filled && <p className="mt-3 text-mute">Medicines and allergies are only for people who treat.</p>}
                         {p.filled && p.health && <p className="mt-3 text-mute">In the words of the patient. Ask again when the person comes.</p>}
+                        {p.write && open && (writes ? <div className="mt-3"><Write p={p} onDone={() => setWrites(false)} /></div> : <Button quiet className={`${small} mt-3`} onClick={() => setWrites(true)}>{p.about ? 'Change it for the patient' : 'Write it for the patient'}</Button>)}
                     </Card>
                     {p.why !== null && <Card title="Why this person comes"><p className="break-words whitespace-pre-wrap">{p.why}</p></Card>}
                     <Card title="Messages"><p>{p.told ? `Asked to prepare on ${at(p.told)}.` : 'No message went out yet.'}</p><p>{p.reminded ? `Reminded on ${at(p.reminded)}.` : 'Not reminded yet.'}</p>{p.things > 0 && <p>Has ticked {p.packed} of {p.things} things to bring.</p>}</Card>
@@ -74,7 +100,7 @@ export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: 
                 <div className="grid gap-4">
                     <Card title="Papers" note="Your own words. A no is an answer too">{p.answers.length === 0 ? <p>You have no papers.</p> : <ul className="grid gap-3">{p.answers.map((a) => (
                         <li key={a.id} data-area={a.answer === null ? 'day' : a.answer ? 'money' : 'support'} className="rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-center justify-between gap-2"><b className="min-w-0 font-head text-lg break-words">{a.title}</b><Pill area={a.answer === null ? 'day' : a.answer ? 'money' : 'support'} icon={a.answer === null ? undefined : a.answer ? Check : X}>{a.answer === null ? 'No answer yet' : a.answer ? 'Yes' : 'No'}</Pill></div>
-                            {a.by && a.at && <p className="text-mute">{a.by}, {at(a.at)}{a.old && '. The words have changed since'}</p>}<details><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Read the words</summary><p className="break-words whitespace-pre-wrap">{a.body}</p></details></li>))}</ul>}</Card>
+                            {a.by && a.at && <p className="text-mute">{a.by}{a.writer && `, written down by ${a.writer}`}, {at(a.at)}{a.old && '. The words have changed since'}</p>}<details><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Read the words</summary><p className="break-words whitespace-pre-wrap">{a.body}</p></details>{p.write && open && !a.old && <Say p={p} id={a.id} title={a.title} />}</li>))}</ul>}</Card>
                     <Cost p={p} />
                 </div>
             </div>

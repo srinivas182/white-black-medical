@@ -379,6 +379,10 @@
     { "key": "stay-ahead", "title": "Prepare at home for a stay", "since": "2027.10", "care": true, "where": "/centre/beds/coming", "for": "beds", "package": "hospital",
       "words": "For hospitals. Write down who comes on which day. The patient prepares at home: medicines and allergies, whom to call, your own papers with yes or no, what it will cost most likely, and what to bring. You see who is ready and what is missing. It needs wards and beds.",
       "back": "Nobody can prepare at home any more, and the list is gone. What was written stays. Print the list of the next days before you go back.",
-      "law": "A health lawyer has read your papers, and has said whether a tap in the app is enough as a yes. No paper asks for a yes to an operation or a treatment: that needs a talk. The clinical lead has read the list of what to bring." }
+      "law": "A health lawyer has read your papers, and has said whether a tap in the app is enough as a yes. No paper asks for a yes to an operation or a treatment: that needs a talk. The clinical lead has read the list of what to bring." },
+    { "key": "admissions", "title": "Taking people in", "since": "2027.10", "care": true, "where": "/centre/beds/admissions", "for": "beds", "package": "hospital",
+      "words": "For hospitals. Write down what the medical aid said about a stay. Ask for a deposit and write down that it came. Look who somebody is, and print the band: there is no band without this check. Keep a list of things that you look after. A missing deposit never stops anybody. It needs wards and beds.",
+      "back": "The pages are gone. Bands that people wear stay right, but their code finds nothing any more. Print the list of things that you keep, and of deposits that you hold, before you go back.",
+      "law": "A health lawyer has read how you ask for deposits: nobody may be refused emergency treatment. The nursing lead has said how a band looks and who may make one. Somebody who looks after your money knows that deposits stand in the drawers." }
   ]
 }

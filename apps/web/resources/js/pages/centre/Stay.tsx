@@ -3,7 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowLeftRight, BedDouble, Check, DoorOpen, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
-import { day } from '@/kit/money';
+import { day, money } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
 import { Chips, taken, WordsForm } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
@@ -46,7 +46,8 @@ export default function Stay({ stay: s, ...frame }: CentreFrame & { stay: StayPa
     const back = () => setDoes('');
     return (
         <CentreShell at="beds" title={`Stay ${s.number}`} frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds')}>Beds</Button>{s.files && <Button quiet onClick={() => router.visit(`/centre/patients/${s.patient.id}`)}>File of the patient</Button>}{s.coming && frame.new.includes('stay-ahead') && <Button quiet onClick={() => router.visit(`/centre/coming/${s.coming}`)}>Prepared at home</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds')}>Beds</Button>{s.files && <Button quiet onClick={() => router.visit(`/centre/patients/${s.patient.id}`)}>File of the patient</Button>}{s.coming && frame.new.includes('stay-ahead') && <Button quiet onClick={() => router.visit(`/centre/coming/${s.coming}`)}>Prepared at home</Button>}{s.admission && <Button quiet={s.admission.band !== 'none' || !here && s.state !== 'asked'} onClick={() => router.post('/centre/beds/admissions', { stay: s.id })}>{s.admission.band === 'none' && (here || s.state === 'asked') ? 'No band yet: look who this is' : 'Band, deposit and things'}</Button>}</div>
+            {s.admission && (s.ready || s.state === 'gone') && (s.admission.things > 0 || s.admission.held > 0) && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-4"><b>We still have something of this person:</b> {[s.admission.things > 0 && (s.admission.things === 1 ? '1 thing' : `${s.admission.things} things`), s.admission.held > 0 && `a deposit of ${money(s.admission.held)}`].filter(Boolean).join(' and ')}.</p>}
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <Pill area={pill[0]}>{pill[1]}</Pill>
                 <h2 className="mt-2 text-3xl break-words">{s.patient.name}</h2><p className="mt-1">Born {day(s.patient.birthDate)}, {s.patient.age} years old, file {s.patient.number}</p>

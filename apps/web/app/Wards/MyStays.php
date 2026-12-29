@@ -51,7 +51,7 @@ final readonly class MyStays
     public function fill(Account $account, string $link, string $id, array $health, array $about): void
     {
         $centre = $this->change($account, $link, $id, function (StayPlan $plan, Centre $centre) use ($health, $about): string {
-            StayForm::query()->updateOrCreate(['plan_id' => $plan->id], ['health' => $health, 'about' => $about, 'filled_at' => now()]);
+            StayForm::query()->updateOrCreate(['plan_id' => $plan->id], ['health' => $health, 'about' => $about, 'filled_at' => now(), 'written_by' => null, 'told_by' => null]);
 
             return $this->looks->of($centre)->name();
         });
@@ -87,7 +87,7 @@ final readonly class MyStays
     public function export(Account $account): array
     {
         return array_map(fn (array $r): array => [
-            'person' => $r['who'], 'centre' => $r['centre'], 'day' => $r['day'], 'time' => $r['time'], 'medicines_allergies' => $r['health'], 'about' => $r['about'], 'cost' => $r['cost'],
+            'person' => $r['who'], 'centre' => $r['centre'], 'day' => $r['day'], 'time' => $r['time'], 'medicines_allergies' => $r['health'], 'about' => $r['about'], 'cost' => $r['cost'], 'deposit' => $r['deposit'], 'permission_of_the_medical_aid' => $r['aid'],
             'papers' => array_map(fn (array $p): array => ['title' => $p['title'], 'words' => $p['body'], 'answer' => $p['answer'] === null ? null : ($p['answer'] ? 'yes' : 'no'), 'at' => $p['at']], $r['papers']),
         ], $this->page($account)['rows']);
     }
@@ -116,9 +116,10 @@ final readonly class MyStays
         $forms = StayForm::query()->whereIn('plan_id', $plans->modelKeys())->get()->keyBy('plan_id');
         $costs = StayCost::query()->whereIn('plan_id', $plans->modelKeys())->orderBy('id')->get()->keyBy('plan_id');
         $doctors = StaffMember::query()->whereKey($plans->pluck('doctor_id')->filter()->all())->pluck('name', 'id');
+        $before = app(AdmissionReport::class)->forPatient(array_values($plans->modelKeys()), $centre);
         $time = fn (?Carbon $at): ?string => $at?->copy()->setTimezone($country->timezone)->format('Y-m-d H:i');
 
-        return array_values($plans->map(function (StayPlan $p) use ($centre, $link, $today, $country, $states, $papers, $things, $answers, $forms, $costs, $doctors, $time): array {
+        return array_values($plans->map(function (StayPlan $p) use ($centre, $link, $today, $country, $states, $papers, $things, $answers, $forms, $costs, $doctors, $before, $time): array {
             $form = $forms->get($p->id);
             $cost = $costs->get($p->id);
 
@@ -130,6 +131,8 @@ final readonly class MyStays
 
                     return ['id' => $x->id, 'title' => $x->title, 'body' => $x->body, 'no' => $x->no, 'answer' => $a?->answer, 'at' => $time($a?->created_at)];
                 })->all()),
+                // Null: nothing was asked.
+                'deposit' => $before[$p->id]['deposit'] ?? null, 'aid' => $before[$p->id]['aid'] ?? null,
                 'cost' => $cost === null ? null : ['total' => $cost->total_cents, 'least' => $cost->least_cents, 'most' => $cost->most_cents, 'words' => $cost->words, 'at' => $time($cost->created_at)],
                 'things' => array_values($things->map(fn (StayThing $t): array => ['id' => $t->id, 'words' => $t->words, 'packed' => in_array($t->id, $form->packed ?? [], true)])->all()),
             ];

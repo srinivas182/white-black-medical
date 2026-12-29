@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Prices\Money;
+use App\Wards\AdmissionDesk;
 use App\Wards\PlanDesk;
 use App\Wards\PlanReport;
 use Illuminate\Http\RedirectResponse;
@@ -85,6 +86,30 @@ final class ComingController extends CentreController
         return to_route('centre.coming', $this->named($request, 'coming'))->with('message', $this->done('Written down', 'The patient sees it as an estimate, never as a promise.'));
     }
 
+    /** What somebody without the app says at the desk or by phone. */
+    public function write(Request $request): RedirectResponse
+    {
+        $this->writes($request);
+        $words = fn (int $most): array => ['nullable', 'string', "max:{$most}"];
+        $said = $request->validate([
+            'told' => ['required', 'string', 'min:3', 'max:100'], 'medicines' => $words(1000), 'allergies' => $words(1000), 'more' => $words(1000), 'callName' => ['required', 'string', 'max:80'], 'callPhone' => ['required', 'string', 'max:30', 'regex:/^[0-9+() .-]{6,30}$/'], 'callWho' => $words(40), 'food' => $words(200), 'help' => $words(300),
+        ], ['told.*' => 'Write who told you.', 'callName.*' => 'Write whom you can call.', 'callPhone.*' => 'Write a phone number for this person.']);
+        $of = fn (string $key): string => trim((string) ($said[$key] ?? ''));
+        $reads = $this->me($request)->may(Ability::ReadStays);
+        $full = app(PlanDesk::class)->write($this->named($request, 'coming'), $reads ? ['medicines' => $of('medicines'), 'allergies' => $of('allergies'), 'more' => $of('more')] : null, ['callName' => $of('callName'), 'callPhone' => $of('callPhone'), 'callWho' => $of('callWho'), 'food' => $of('food'), 'help' => $of('help')], $this->plain($said['told']), $this->me($request));
+
+        return to_route('centre.coming', $this->named($request, 'coming'))->with('message', $this->done('Written down', $full ? 'It stands there with your name.' : 'Medicines and allergies are still open. Somebody who treats asks for them.'));
+    }
+
+    public function answer(Request $request): RedirectResponse
+    {
+        $this->writes($request);
+        $said = $request->validate(['paper' => ['required', 'uuid'], 'yes' => ['required', 'boolean'], 'told' => ['required', 'string', 'min:3', 'max:100']], ['told.*' => 'Write who said it.']);
+        app(PlanDesk::class)->answer($this->named($request, 'coming'), $said['paper'], (bool) $said['yes'], $this->plain($said['told']), $this->me($request));
+
+        return to_route('centre.coming', $this->named($request, 'coming'))->with('message', $this->done($said['yes'] ? 'A yes is written down' : 'A no is written down', 'It stands there with both names.'));
+    }
+
     public function papers(Request $request): Response
     {
         $this->open($request, Ability::SetUpWards);
@@ -146,6 +171,13 @@ final class ComingController extends CentreController
     private function plain(string $typed): string
     {
         return str($typed)->squish()->toString();
+    }
+
+    private function writes(Request $request): void
+    {
+        $me = $this->me($request);
+        abort_unless($me->may(Ability::PlanStays) || $me->may(Ability::AdmitPeople), 403);
+        abort_unless(app(PlanDesk::class)->on($this->centre($request)) && app(AdmissionDesk::class)->on($this->centre($request)), 404);
     }
 
     private function open(Request $request, Ability $ability): void

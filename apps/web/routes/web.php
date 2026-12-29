@@ -6,6 +6,7 @@ use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
+use App\Http\Controllers\Centre\AdmissionController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BenchController;
@@ -1025,6 +1026,9 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions');
+                Route::post('/admissions', [AdmissionController::class, 'start']);
+                Route::post('/bands', [AdmissionController::class, 'find'])->middleware('throttle:120,1');
                 Route::get('/coming', [ComingController::class, 'index']);
                 Route::get('/coming/new', [ComingController::class, 'create']);
                 Route::post('/coming', [ComingController::class, 'store']);
@@ -1051,6 +1055,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/off', [ComingController::class, 'off']);
                 Route::post('/here', [ComingController::class, 'here']);
                 Route::post('/cost', [ComingController::class, 'cost']);
+                Route::post('/form', [ComingController::class, 'write']);
+                Route::post('/answer', [ComingController::class, 'answer']);
+            });
+            Route::whereUuid('admission')->prefix('/admissions/{admission}')->group(function (): void {
+                Route::get('/', [AdmissionController::class, 'show'])->name('admission');
+                Route::get('/band', [AdmissionController::class, 'bandPaper'])->name('admission.band');
+                Route::get('/paper', [AdmissionController::class, 'paper']);
+                Route::post('/permission', [AdmissionController::class, 'permission']);
+                Route::post('/ask', [AdmissionController::class, 'ask']);
+                Route::post('/deposit', [AdmissionController::class, 'receive']);
+                Route::post('/deposit/back', [AdmissionController::class, 'giveBack']);
+                Route::post('/deposit/bill', [AdmissionController::class, 'toBill']);
+                Route::post('/band', [AdmissionController::class, 'band']);
+                Route::post('/things', [AdmissionController::class, 'keep']);
+                Route::post('/things/back', [AdmissionController::class, 'returned']);
+                Route::post('/things/place', [AdmissionController::class, 'moveThing']);
             });
             Route::whereUuid('stay')->prefix('/stays/{stay}')->group(function (): void {
                 Route::get('/', [WardsController::class, 'stay'])->name('stay');

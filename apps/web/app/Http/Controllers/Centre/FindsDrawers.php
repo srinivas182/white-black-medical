@@ -18,7 +18,7 @@ trait FindsDrawers
         $this->allow($request, Ability::SeeBills);
         $me = $this->me($request);
 
-        return Drawer::query()->with(['payments', 'moves', 'counts'])->when(! $me->may(Ability::SeeAllDrawers), fn ($q) => $q->where('staff_member_id', $me->id))->findOrFail($id);
+        return Drawer::query()->with(['payments', 'deposits', 'moves', 'counts'])->when(! $me->may(Ability::SeeAllDrawers), fn ($q) => $q->where('staff_member_id', $me->id))->findOrFail($id);
     }
 
     /** The own drawer to count, or one that the owner or practice manager counts for somebody who left. */

@@ -15,7 +15,7 @@ export interface StayAbout { callName: string; callPhone: string; callWho: strin
 export interface StayCostLine { id: number; total: number; least: number; most: number; words: string | null; by: string; at: string }
 export interface ComingFile extends ComingState {
     id: string; patient: SpecialPatient; day: string; time: string | null; nights: number | null; state: 'planned' | 'here' | 'off'; stay: string | null; days: number; ward: string | null; doctor: string | null; /** Null: not for this person. */ why: string | null; off: string | null;
-    health: StayHealth | null; about: StayAbout | null; filled: string | null; packed: number; things: number; answers: { id: string; title: string; body: string; /** The words have changed since. */ old: boolean; answer: boolean | null; by: string | null; at: string | null }[];
+    health: StayHealth | null; about: StayAbout | null; filled: string | null; writer: string | null; toldBy: string | null; /** For somebody without the app. */ write: boolean; packed: number; things: number; answers: { id: string; title: string; body: string; /** The words have changed since. */ old: boolean; answer: boolean | null; by: string | null; /** Somebody of the hospital wrote it down. */ writer: string | null; at: string | null }[];
     costs: StayCostLine[]; aid: { name: string; said: string | null; left: string | null; cents: number | null } | null; told: string | null; reminded: string | null; can: ComingCan; today: string;
 }
 export interface StayPapersPage { papers: { id: string; title: string; body: string; no: string; since: string }[]; things: { id: string; words: string }[] }
@@ -34,12 +34,14 @@ export const nightsWords = (n: number | null): string => (n === null ? 'Nobody c
 export interface MyStayRow {
     id: string; link: string; who: string; centre: string; state: 'planned' | 'off'; day: string; time: string | null; days: number; nights: number | null; doctor: string | null; form: boolean; ready: boolean; health: StayHealth | null; about: StayAbout | null;
     /** From the passport, before the form was sent once. */ own: { medicines: string; allergies: string } | null; papers: { id: string; title: string; body: string; no: string; answer: boolean | null; at: string | null }[];
+    /** Null: nothing was asked. */ deposit?: { asked: number; paid: number; words: string | null } | null; /** What the medical aid said. Null: nobody has asked. */ aid?: 'asked' | 'yes' | 'part' | 'no' | null;
     cost: { total: number; least: number; most: number; words: string | null; at: string | null } | null; things: { id: string; words: string; packed: boolean }[];
 }
 export interface MyStayPage { rows: MyStayRow[] }
 
 export const stayDays = (days: number): string => (days === 0 ? t`Today` : days === 1 ? t`Tomorrow` : t`In ${days} days`);
 export const stayNights = (n: number | null): string | null => (n === null ? null : n === 0 ? t`You go home on the same day, most likely.` : n === 1 ? t`You stay about 1 night.` : t`You stay about ${n} nights.`);
+export const aidWords = (state: 'asked' | 'yes' | 'part' | 'no'): string => ({ asked: t`The hospital has asked your medical aid. There is no answer yet.`, yes: t`Your medical aid said yes to this stay. A yes is not a promise to pay everything.`, part: t`Your medical aid said yes to a part. Ask the hospital what you pay yourself.`, no: t`Your medical aid said no. Please call the hospital before you come.` })[state];
 /** Two steps count: the form and the papers. What to bring is a help, not a duty. */
 export const staySteps = (r: Pick<MyStayRow, 'form' | 'papers'>): [number, number] => [(r.form ? 1 : 0) + r.papers.filter((p) => p.answer !== null).length, 1 + r.papers.length];
 export const firstForm = (r: Pick<MyStayRow, 'health' | 'about' | 'own'>): StayHealth & StayAbout => ({ medicines: r.health?.medicines ?? r.own?.medicines ?? '', allergies: r.health?.allergies ?? r.own?.allergies ?? '', more: r.health?.more ?? '', callName: r.about?.callName ?? '', callPhone: r.about?.callPhone ?? '', callWho: r.about?.callWho ?? '', food: r.about?.food ?? '', help: r.about?.help ?? '' });

@@ -11,6 +11,7 @@ use App\Finance\BankMatch;
 use App\Online\Refunds;
 use App\Prices\Money;
 use App\Refusal;
+use App\Wards\StayMoney;
 
 /** Writes down money that the centre received or gave back. It never moves money itself. */
 final readonly class CashDesk
@@ -120,7 +121,11 @@ final readonly class CashDesk
             throw new Refusal('This money went back already.');
         }
 
-        return $this->write(Bill::query()->findOrFail($payment->bill_id), $payment->way, -$payment->amount_cents, $payment->id, $reason, (string) str()->uuid(), $this->drawers->forUndoing($payment, $by), $country, $by);
+        $undone = $this->write(Bill::query()->findOrFail($payment->bill_id), $payment->way, -$payment->amount_cents, $payment->id, $reason, (string) str()->uuid(), $this->drawers->forUndoing($payment, $by), $country, $by);
+        // It came from a deposit, so it is a deposit again. No money moves.
+        StayMoney::backFrom($payment, $undone, $by);
+
+        return $undone;
     }
 
     /** What the centre holds for this bill now, over all ways. Nobody can give back more. */
