@@ -30,19 +30,21 @@ use Illuminate\Support\Carbon;
  * @property ?string $end_words
  * @property ?string $ended_by
  * @property ?Carbon $ended_at
+ * @property list<string> $wishes Ids of BedMark
+ * @property ?string $likely_on
  * @property Patient $patient
  */
 final class Stay extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['number', 'patient_id', 'visit_id', 'state', 'ward_id', 'why', 'asked_by', 'asked_at', 'in_by', 'in_at', 'ready_by', 'ready_at', 'way', 'end_words', 'ended_by', 'ended_at', 'key'];
+    protected $fillable = ['number', 'patient_id', 'visit_id', 'state', 'ward_id', 'why', 'asked_by', 'asked_at', 'in_by', 'in_at', 'ready_by', 'ready_at', 'way', 'end_words', 'ended_by', 'ended_at', 'key', 'wishes', 'likely_on'];
 
-    protected $attributes = ['state' => 'asked', 'visit_id' => null, 'ward_id' => null, 'in_by' => null, 'in_at' => null, 'ready_by' => null, 'ready_at' => null, 'way' => null, 'end_words' => null, 'ended_by' => null, 'ended_at' => null];
+    protected $attributes = ['wishes' => '[]', 'likely_on' => null, 'state' => 'asked', 'visit_id' => null, 'ward_id' => null, 'in_by' => null, 'in_at' => null, 'ready_by' => null, 'ready_at' => null, 'way' => null, 'end_words' => null, 'ended_by' => null, 'ended_at' => null];
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'why' => LockedByCentre::class, 'end_words' => LockedByCentre::class, 'asked_at' => 'datetime', 'in_at' => 'datetime', 'ready_at' => 'datetime', 'ended_at' => 'datetime'];
+        return ['number' => 'integer', 'wishes' => 'array', 'likely_on' => 'string', 'why' => LockedByCentre::class, 'end_words' => LockedByCentre::class, 'asked_at' => 'datetime', 'in_at' => 'datetime', 'ready_at' => 'datetime', 'ended_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Patient, $this> */

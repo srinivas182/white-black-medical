@@ -1,3 +1,4 @@
+import type { PlanBed } from './bed-board';
 import type { SpecialPatient } from './specialists';
 import type { EstimateLine } from './stay-prices';
 import { t } from './words';
@@ -17,7 +18,7 @@ export interface StayCostLine { id: number; total: number; least: number; most: 
 export interface ComingFile extends ComingState {
     id: string; patient: SpecialPatient; day: string; time: string | null; nights: number | null; state: 'planned' | 'here' | 'off'; stay: string | null; days: number; ward: string | null; doctor: string | null; /** Null: not for this person. */ why: string | null; off: string | null;
     health: StayHealth | null; about: StayAbout | null; filled: string | null; writer: string | null; toldBy: string | null; /** For somebody without the app. */ write: boolean; packed: number; things: number; answers: { id: string; title: string; body: string; /** The words have changed since. */ old: boolean; answer: boolean | null; by: string | null; /** Somebody of the hospital wrote it down. */ writer: string | null; at: string | null }[];
-    costs: StayCostLine[]; aid: { name: string; said: string | null; left: string | null; cents: number | null } | null; told: string | null; reminded: string | null; can: ComingCan; today: string;
+    costs: StayCostLine[]; aid: { name: string; said: string | null; left: string | null; cents: number | null } | null; told: string | null; reminded: string | null; can: ComingCan; today: string; /** Null: the live board is off. */ bed: PlanBed | null;
 }
 export interface StayPapersPage { papers: { id: string; title: string; body: string; no: string; since: string }[]; things: { id: string; words: string }[] }
 

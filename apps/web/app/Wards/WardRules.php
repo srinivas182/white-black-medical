@@ -42,6 +42,9 @@ final readonly class WardRules
     /** @var array<string, string> How something in a stay is counted */
     public array $units;
 
+    /** Words for what a bed has */
+    public int $mostMarks;
+
     public int $mostPrices;
 
     /** Of one thing in one estimate */
@@ -49,8 +52,8 @@ final readonly class WardRules
 
     public function __construct(string $file)
     {
-        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostPrices: int, mostOf: int} $data */
+        /** @var array{states: array<string, array{title: string, todo: string}>, ways: array<string, string>, mostBeds: int, askDays: int, planDays: int, comingDays: int, remindDays: int, mostPapers: int, mostThings: int, mostValuables: int, documents: array<string, string>, permissions: array<string, string>, units: array<string, string>, mostMarks: int, mostPrices: int, mostOf: int} $data */
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostPrices'], $data['mostOf']];
+        [$this->states, $this->ways, $this->mostBeds, $this->askDays, $this->planDays, $this->comingDays, $this->remindDays, $this->mostPapers, $this->mostThings, $this->mostValuables, $this->documents, $this->permissions, $this->units, $this->mostMarks, $this->mostPrices, $this->mostOf] = [$data['states'], $data['ways'], $data['mostBeds'], $data['askDays'], $data['planDays'], $data['comingDays'], $data['remindDays'], $data['mostPapers'], $data['mostThings'], $data['mostValuables'], $data['documents'], $data['permissions'], $data['units'], $data['mostMarks'], $data['mostPrices'], $data['mostOf']];
     }
 }

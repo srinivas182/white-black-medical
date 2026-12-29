@@ -1,12 +1,14 @@
 import { comingLook, daysWords, nightsWords, type ComingFile as File } from '@bwm/domain/stay-ahead';
+import type { PlanBed } from '@bwm/domain/bed-board';
 import { money } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, CalendarDays, Check, Phone, UserRoundCheck, X } from 'lucide-react';
 import { useState } from 'react';
+import { BedPick, Wishes } from '@/kit/BedFinder';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
-import { small, taken, WordsForm } from '@/kit/special';
+import { Chips, small, taken, WordsForm } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
 const at = (iso: string) => `${day(iso.slice(0, 10))}, ${iso.slice(11)}`;
@@ -68,6 +70,26 @@ function Say({ p, id, title }: { p: File; id: string; title: string }) {
     return <div className="mt-2 grid gap-3 rounded-2xl bg-k-tint p-3.5"><p>Read the words aloud first. A no is fine.</p><Field label="Who says it?" unit="for example the patient, at the desk" htmlFor={`say-${id}`} error={form.errors.told}><input id={`say-${id}`} maxLength={100} autoComplete="off" value={form.data.told} onChange={(e) => { form.setData('told', e.target.value); form.clearErrors(); }} /></Field><div className="flex flex-wrap gap-2.5"><Button quiet className={small} onClick={() => setOpen(false)}>Back</Button><Button className={small} onClick={() => send(true)}>Said yes</Button><Button quiet className={small} onClick={() => send(false)}>Said no</Button></div></div>;
 }
 
+/** What the bed should have, and a bed that waits for this person. */
+function Bed({ p, f }: { p: File; f: PlanBed }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ bed: '', at_once: false });
+    return (
+        <Card title="The bed" note={f.hold ? `${f.hold.place} is held, ${f.hold.atOnce ? 'from now on' : 'from the day on'}` : 'No bed is held yet'}>
+            <div className="grid gap-4">
+                {f.can.wish ? <Wishes path={`/centre/coming/${p.id}/wishes`} marks={f.marks} value={f.wishes} /> : <p>{f.marks.filter((m) => f.wishes.includes(m.id)).map((m) => m.name).join(', ') || 'No wishes.'}</p>}
+                {f.can.hold && (open ? (
+                    <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post(`/centre/coming/${p.id}/hold`, { preserveScroll: true, onSuccess: (x) => { if (taken(x)) { setOpen(false); form.reset(); } } }); }}>
+                        <BedPick later beds={f.beds.filter((b) => !b.held || b.held.mine)} marks={f.marks} wishes={f.wishes} ward={f.ward} value={form.data.bed} onPick={(b) => { form.setData('bed', b.id); form.clearErrors(); }} />
+                        {form.errors.bed && <p role="alert" className="font-semibold text-[#a3123f]">{form.errors.bed}</p>}
+                        <Chips label="From when?" options={[['day', 'From the day on'], ['now', 'From now on']] as ['day' | 'now', string][]} value={form.data.at_once ? 'now' : 'day'} onPick={(v) => form.setData('at_once', v === 'now')} />
+                        <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setOpen(false)}>Back</Button><Button type="submit" disabled={form.processing}>Hold this bed</Button></div>
+                    </form>) : <div className="flex flex-wrap gap-2.5"><Button quiet className={small} onClick={() => setOpen(true)}>{f.hold ? 'Hold another bed' : 'Hold a bed'}</Button>{f.hold && <Button quiet className={small} onClick={() => router.post(`/centre/coming/${p.id}/hold/off`, {}, { preserveScroll: true })}>Do not hold it any more</Button>}</div>)}
+            </div>
+        </Card>
+    );
+}
+
 /** One planned stay: what the patient has prepared, and what is still open. */
 export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: File }) {
     const [does, setDoes] = useState<'' | 'move' | 'off'>('');
@@ -95,6 +117,7 @@ export default function ComingFile({ plan: p, ...frame }: CentreFrame & { plan: 
                         {p.filled && p.health && <p className="mt-3 text-mute">In the words of the patient. Ask again when the person comes.</p>}
                         {p.write && open && (writes ? <div className="mt-3"><Write p={p} onDone={() => setWrites(false)} /></div> : <Button quiet className={`${small} mt-3`} onClick={() => setWrites(true)}>{p.about ? 'Change it for the patient' : 'Write it for the patient'}</Button>)}
                     </Card>
+                    {open && p.bed && <Bed p={p} f={p.bed} />}
                     {p.why !== null && <Card title="Why this person comes"><p className="break-words whitespace-pre-wrap">{p.why}</p></Card>}
                     <Card title="Messages"><p>{p.told ? `Asked to prepare on ${at(p.told)}.` : 'No message went out yet.'}</p><p>{p.reminded ? `Reminded on ${at(p.reminded)}.` : 'Not reminded yet.'}</p>{p.things > 0 && <p>Has ticked {p.packed} of {p.things} things to bring.</p>}</Card>
                 </div>

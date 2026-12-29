@@ -90,6 +90,7 @@ final readonly class PlanReport
             'costs' => array_values(StayCost::query()->where('plan_id', $p->id)->orderByDesc('id')->get()->map(fn (StayCost $c): array => ['id' => $c->id, 'total' => $c->total_cents, 'least' => $c->least_cents, 'most' => $c->most_cents, 'words' => $c->words, 'by' => (string) ($names[$c->made_by] ?? ''), 'at' => $this->time($c->created_at, $country)])->all()),
             'aid' => $p->patient->payer !== 'medical_aid' ? null : ['name' => $p->patient->medical_aid['scheme'] ?? '', 'said' => $check?->day, 'left' => $check?->left_over, 'cents' => $check?->cents],
             'told' => $p->told_at === null ? null : $this->time($p->told_at, $country), 'reminded' => $p->reminded_at === null ? null : $this->time($p->reminded_at, $country), 'can' => $this->can($me), 'today' => $country->today()->toDateString(),
+            'bed' => app(BedDesk::class)->on($centre) ? app(BedReport::class)->plan($p, $centre, $me) : null,
             // For somebody without the app. It comes with taking people in.
             'write' => ($me->may(Ability::PlanStays) || $me->may(Ability::AdmitPeople)) && app(AdmissionDesk::class)->on($centre),
         ];

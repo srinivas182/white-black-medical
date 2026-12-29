@@ -18,17 +18,20 @@ use Illuminate\Support\Carbon;
  * @property string $state_by
  * @property ?Carbon $state_at
  * @property bool $active
+ * @property list<string> $marks Ids of BedMark
+ * @property bool $clean_first
+ * @property string $clean_words For the cleaner
  */
 final class Bed extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['ward_id', 'name', 'state', 'words', 'state_by', 'state_at', 'active'];
+    protected $fillable = ['ward_id', 'name', 'state', 'words', 'state_by', 'state_at', 'active', 'marks', 'clean_first', 'clean_words'];
 
-    protected $attributes = ['state' => 'open', 'words' => '', 'state_by' => '', 'state_at' => null, 'active' => true];
+    protected $attributes = ['marks' => '[]', 'clean_first' => false, 'clean_words' => '', 'state' => 'open', 'words' => '', 'state_by' => '', 'state_at' => null, 'active' => true];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'state_at' => 'datetime'];
+        return ['active' => 'boolean', 'state_at' => 'datetime', 'marks' => 'array', 'clean_first' => 'boolean'];
     }
 }

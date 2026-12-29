@@ -1,11 +1,12 @@
 import { bedWords, shiftWords, type WardSetupPage } from '@bwm/domain/wards';
+import type { Mark } from '@bwm/domain/bed-board';
 import { router, useForm } from '@inertiajs/react';
 import { Clock, Plus, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { BedTabs } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
 import type { CentreFrame } from '@/kit/page';
-import { small, taken } from '@/kit/special';
+import { Chips, small, taken } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
 type Ward = WardSetupPage['wards'][number];
@@ -68,6 +69,36 @@ function One({ w, shifts }: { w: Ward; shifts: WardSetupPage['shifts'] }) {
     );
 }
 
+/** Own words for what a bed or its room has, and which beds have it. */
+function Marks({ p, marks }: { p: WardSetupPage; marks: Mark[] }) {
+    const add = useForm({ name: '' });
+    const [at, setAt] = useState('');
+    const mark = marks.find((m) => m.id === at);
+    return (
+        <Card title="What a bed has" note="Your own words, for example Oxygen or Single room" className="mt-4">
+            {marks.length > 0 && <Chips label="Choose a word" options={marks.map((m) => [m.id, m.name] as [string, string])} value={at} onPick={(v) => setAt(at === v ? '' : v)} />}
+            {mark && <Which key={mark.id} p={p} mark={mark} onDone={() => setAt('')} />}
+            <form noValidate className="mt-3 grid gap-2.5 sm:grid-cols-[1fr_auto] sm:items-end lg:max-w-xl" onSubmit={(e) => { e.preventDefault(); add.post('/centre/beds/marks', { preserveScroll: true, onSuccess: (x) => { if (taken(x)) add.reset(); } }); }}><Field label="A new word" htmlFor="mark-name" error={add.errors.name}><input id="mark-name" maxLength={40} autoComplete="off" value={add.data.name} onChange={(e) => { add.setData('name', e.target.value); add.clearErrors(); }} /></Field><Button quiet type="submit" icon={Plus} disabled={add.processing}>Add it</Button></form>
+        </Card>
+    );
+}
+
+function Which({ p, mark, onDone }: { p: WardSetupPage; mark: Mark; onDone: () => void }) {
+    const [on, setOn] = useState(() => p.wards.flatMap((w) => w.beds.filter((b) => b.marks.includes(mark.id)).map((b) => b.id)));
+    const flip = (id: string) => setOn((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
+    return (
+        <div className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-4"><p className="font-semibold">Tap every bed that has it: {mark.name}</p>
+            {p.wards.filter((w) => w.active && w.beds.length > 0).map((w) => <div key={w.id} role="group" aria-label={`${w.name}: ${mark.name}`}><p className="mb-1.5">{w.name}</p><div className="flex flex-wrap gap-2">{w.beds.map((b) => <button key={b.id} type="button" role="checkbox" aria-checked={on.includes(b.id)} aria-label={`${w.name}, bed ${b.name}`} onClick={() => flip(b.id)} className={`min-h-11 min-w-11 rounded-xl border-2 px-3 font-bold ${on.includes(b.id) ? 'border-k bg-k text-white' : 'border-line bg-white'}`}>{b.name}</button>)}</div></div>)}
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button onClick={() => router.post(`/centre/beds/marks/${mark.id}`, { beds: on }, { preserveScroll: true, onSuccess: onDone })}>Save these beds</Button><Button quiet onClick={() => router.post(`/centre/beds/marks/${mark.id}/off`, {}, { preserveScroll: true, onSuccess: onDone })}>Take the word off the list</Button></div>
+        </div>
+    );
+}
+
+function Aim({ aim }: { aim: number | null }) {
+    const form = useForm({ minutes: aim === null ? '' : String(aim) });
+    return <Card title="Cleaning" note="In how many minutes should an empty bed be clean? Your own number" className="mt-4"><form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ minutes: d.minutes || null })); form.post('/centre/beds/aim', { preserveScroll: true }); }}><Field label="Minutes" unit="empty: no aim" htmlFor="clean-aim" error={form.errors.minutes}><input id="clean-aim" inputMode="numeric" autoComplete="off" value={form.data.minutes} onChange={(e) => { form.setData('minutes', e.target.value); form.clearErrors(); }} /></Field><Button quiet type="submit" disabled={form.processing}>Save the number</Button></form></Card>;
+}
+
 /** The hospital writes down its wards, beds and shifts. None of it comes from us. */
 export default function BedSetup({ page: p, ...frame }: CentreFrame & { page: WardSetupPage }) {
     const [ward, setWard] = useState(p.wards.length === 0);
@@ -83,6 +114,7 @@ export default function BedSetup({ page: p, ...frame }: CentreFrame & { page: Wa
                 <div className="mt-3">{shift ? <AddShift onDone={() => setShift(false)} /> : <Button quiet icon={Plus} onClick={() => setShift(true)}>Add a shift</Button>}</div>
             </Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">{p.wards.map((w) => <One key={w.id} w={w} shifts={p.shifts} />)}</div>
+            {p.marks && p.wards.length > 0 && <div className="grid items-start gap-x-4 lg:grid-cols-2"><Marks p={p} marks={p.marks} /><Aim aim={p.aim} /></div>}
             <p className="mt-4 flex flex-wrap items-center gap-2 text-mute"><Pill area="control">For the invoice</Pill>The number of beds of your package is still written by HQ, not taken from here.</p>
         </CentreShell>
     );

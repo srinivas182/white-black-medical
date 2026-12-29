@@ -391,6 +391,10 @@
     { "key": "ward-access", "title": "Access by ward and shift", "since": "2027.10", "care": true, "where": "/centre/beds/access", "for": "beds", "package": "hospital",
       "words": "For hospitals. People on the wards open the patients of the ward where they are planned now. You write the rule: how long before and after a shift, and which roles see every ward. In an emergency anybody opens a patient at once with a reason, and somebody else looks at it later. Nothing changes before you turn your own rule on. It needs wards, beds and shifts.",
       "back": "Everybody opens patients of every ward again, as their role allows. What was opened, and why, stays written down.",
-      "law": "The clinical lead, the nursing lead and a health lawyer have agreed on the rule. The plan of who works where is kept for every shift. Everybody on the wards knows how to open a patient in an emergency." }
+      "law": "The clinical lead, the nursing lead and a health lawyer have agreed on the rule. The plan of who works where is kept for every shift. Everybody on the wards knows how to open a patient in an emergency." },
+    { "key": "bed-board", "title": "Live bed board", "since": "2027.10", "care": true, "where": "/centre/beds/clean", "for": "beds", "package": "hospital",
+      "words": "For hospitals. The board looks for news by itself. You write what a bed has, for example oxygen or a single room, and the program shows which beds fit a person, and why others do not. A bed can be held for somebody who comes. People who clean have their own simple list, without a name of a patient. It needs wards and beds.",
+      "back": "The board is as before, and beds are given without wishes. What was held and cleaned stays written down.",
+      "law": "The nursing lead and the person for infection control have agreed how a bed is cleaned, and who says that it can be used. The program does not know it." }
   ]
 }

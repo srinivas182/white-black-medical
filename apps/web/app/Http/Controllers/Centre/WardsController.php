@@ -62,8 +62,8 @@ final class WardsController extends CentreController
     public function give(Request $request): RedirectResponse
     {
         $this->open($request, Ability::GiveBeds);
-        $said = $request->validate(['bed' => ['required', 'uuid'], 'why' => ['nullable', 'string', 'max:200']], ['bed.*' => 'Choose a bed.']);
-        $done = app(StayDesk::class)->give($this->named($request, 'stay'), $said['bed'], $this->plain($said['why'] ?? ''), $this->centre($request), $this->me($request));
+        $said = $request->validate(['bed' => ['required', 'uuid'], 'why' => ['nullable', 'string', 'max:200'], 'over' => ['nullable', 'string', 'max:200']], ['bed.*' => 'Choose a bed.']);
+        $done = app(StayDesk::class)->give($this->named($request, 'stay'), $said['bed'], $this->plain($said['why'] ?? ''), $this->centre($request), $this->me($request), $this->plain($said['over'] ?? ''));
         $text = $done['first'] ? ($done['visitOpen'] ? 'The visit is not finished yet: a step is still open there.' : 'The visit has become a stay.') : 'The old bed has to be cleaned now.';
 
         return to_route('centre.stay', $this->named($request, 'stay'))->with('message', $this->done($done['bed'], $text));
@@ -101,7 +101,7 @@ final class WardsController extends CentreController
     {
         $this->open($request, Ability::SetUpWards);
 
-        return Inertia::render('centre/BedSetup', [...$this->frame($request), 'page' => app(WardReport::class)->setup($this->me($request))]);
+        return Inertia::render('centre/BedSetup', [...$this->frame($request), 'page' => app(WardReport::class)->setup($this->centre($request), $this->me($request))]);
     }
 
     public function addWard(Request $request): RedirectResponse

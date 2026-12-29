@@ -50,7 +50,18 @@ export async function setUpSecondStep(page: Page, shots = false) {
     await page.getByRole('button', { name: 'I have saved them' }).click();
 }
 
-export const someone = async (browser: Browser) => (await browser.newContext({ ...test.info().project.use })).newPage();
+/**
+ * A second person with an own browser. What goes wrong between this browser and the program is written into the log:
+ * now and then a tap of somebody without an account changed nothing on the page (pharmacy, December 2026), and nobody could say why.
+ */
+export async function someone(browser: Browser): Promise<Page> {
+    const page = await (await browser.newContext({ ...test.info().project.use })).newPage();
+    const say = (words: string) => console.log(`[second browser] ${words}`);
+    page.on('response', (r) => { if (r.status() >= 400) say(`${r.request().method()} ${new URL(r.url()).pathname} answered ${r.status()}`); });
+    page.on('requestfailed', (r) => { if (r.method() !== 'GET') say(`${r.method()} ${new URL(r.url()).pathname} did not arrive: ${r.failure()?.errorText}`); });
+    page.on('pageerror', (e) => say(`the page broke: ${e.message.slice(0, 200)}`));
+    return page;
+}
 export const done = (page: Page) => page.getByRole('status').filter({ hasText: /\S/ });
 /** On a phone the last menus are behind More. */
 export async function menu(page: Page, name: string) {

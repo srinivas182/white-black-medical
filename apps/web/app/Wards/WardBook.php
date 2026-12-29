@@ -79,12 +79,20 @@ final readonly class WardBook
             $this->taken([$of->id]) === [] || throw new Refusal('Somebody lies in this bed.');
 
             if ($of->state !== $state) {
-                $of->update(['state' => $state, 'words' => $words, 'state_by' => $me->name, 'state_at' => now()]);
+                $of->state === 'cleaning' && $this->cleaned($of, $state === 'open', $me);
+                $of->update(['state' => $state, 'words' => $words, ...($state === 'cleaning' ? [] : ['clean_first' => false, 'clean_words' => '']), 'state_by' => $me->name, 'state_at' => now()]);
                 $this->log->centre($me, 'bed.state', ['what' => $this->name($of), 'state' => mb_strtolower($this->rules->states[$state]['title']), 'why' => $words]);
             }
 
             return $of;
         });
+    }
+
+    /** How long it took, also when nobody said that it began. */
+    private function cleaned(Bed $bed, bool $clean, StaffMember $me): void
+    {
+        $row = BedCleaning::query()->where('bed_id', $bed->id)->whereNull('done_at')->first() ?? new BedCleaning(['bed_id' => $bed->id, 'dirty_at' => $bed->state_at ?? now()]);
+        $row->fill(['done_at' => now(), 'done_by' => $me->id, 'clean' => $clean])->save();
     }
 
     /** The bed goes for good. What it held stays written down. */

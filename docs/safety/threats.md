@@ -1054,3 +1054,10 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 984 | A foreign centre is opened in the cell of a group | The cell refuses, also with a yes. It can be promised only while it is empty | Built, tested |
 | 985 | A band is printed in the wrong size, and the scanner does not read it | Page with the exact size, test band, and the state "nobody has scanned it yet" after each change | Built, tested on the screen. No printer was used |
 | 986 | The test band is taken for a patient | It says TEST, and its number begins with 0, which no real band has | Built, tested |
+| 987 | The board looks alive but is old, and somebody sends a patient to a taken bed | It says when it was fresh, and warns in red without internet. The bed is checked again when it is given | Built, tested |
+| 988 | Somebody takes the order of the beds for a medical advice | The page says that a person decides. The words come from the hospital, and every free bed can be given | Built. A nursing lead has to read it |
+| 989 | A held bed stops an emergency | It is never locked. A reason is enough | Built, tested |
+| 990 | A held bed is given away unseen | The page and the program ask for a reason, also when the page was old | Built, tested |
+| 991 | A cleaner learns who lay in a bed, or why | No name and no reason on the page. The field for words says: nothing about a patient | Built, tested. People can still type it |
+| 992 | A bed counts as clean, and is not | A name and a time stand there. The hospital decides who says it | Built. Infection control has to agree |
+| 993 | The minutes are used to press people who clean | Only the middle of a day is shown, no list by person | Built |

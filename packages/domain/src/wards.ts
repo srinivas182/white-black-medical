@@ -1,4 +1,5 @@
 import book from '../wards.json' with { type: 'json' };
+import type { LiveBoard, Mark, StayFind } from './bed-board.ts';
 import type { SpecialPatient } from './specialists.ts';
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -16,15 +17,15 @@ export interface BedBox {
 export interface WardBox { id: string; name: string; kind: string; onDuty: { name: string; leads: boolean }[]; beds: BedBox[] }
 export interface BedBoard {
     wards: WardBox[]; names: boolean; counts: { all: number; free: number; taken: number; cleaning: number; shut: number }; asked: { id: string; number: number; minutes: number; ward: string | null; name: string | null }[];
-    days: { labels: string[]; beds: number[]; came: number[]; went: number[] }; can: WardCan;
+    days: { labels: string[]; beds: number[]; came: number[]; went: number[] }; can: WardCan; /** Null: the live board is off. */ live: LiveBoard | null;
 }
 export interface AskPage { people: { id: string; name: string; number: number; born: string; service: string; doctor: string; state: 'arrived' | 'inside' | 'done'; since: string }[]; wards: { id: string; name: string }[] }
 export interface StayPage {
     id: string; number: number; state: 'asked' | 'in' | 'gone' | 'no'; patient: SpecialPatient; /** Null: not for this person. */ why: string | null; wish: string | null; place: string | null; since: string | null; days: number | null; ready: boolean; /** What was prepared at home. */ coming: string | null; /** Null: taking people in is not turned on. */ admission: { band: 'yes' | 'unknown' | 'none'; things: number; held: number } | null;
-    lines: { what: string; at: string; by: string; words: string }[]; free: { ward: string; beds: { id: string; name: string }[] }[]; can: WardCan; files: boolean;
+    lines: { what: string; at: string; by: string; words: string }[]; free: { ward: string; beds: { id: string; name: string }[] }[]; can: WardCan; files: boolean; /** Null: the live board is off. */ find: StayFind | null;
 }
 export interface ShiftRow { id: string; name: string; starts: string; ends: string; active: boolean }
-export interface WardSetupPage { wards: { id: string; name: string; kind: string; active: boolean; beds: { id: string; name: string; state: BedState }[]; needs: Record<string, number> }[]; shifts: ShiftRow[]; most: number; can: WardCan }
+export interface WardSetupPage { wards: { id: string; name: string; kind: string; active: boolean; beds: { id: string; name: string; state: BedState; marks: string[] }[]; needs: Record<string, number> }[]; shifts: ShiftRow[]; most: number; /** Null: the live board is off. */ marks: Mark[] | null; aim: number | null; can: WardCan }
 export interface WardPlanPage {
     ward: { id: string; name: string } | null; wards: { id: string; name: string }[]; shifts: ShiftRow[]; missing: number; before: string; after: string; can: WardCan; team: { id: string; name: string }[];
     days: { day: string; today: boolean; past: boolean; shifts: { shift: string; people: { id: string; name: string; leads: boolean; mine: boolean; over: boolean; /** A day off that came after the plan. */ away: boolean }[]; /** Null: the hospital has not said it. */ need: number | null; missing: number }[] }[];
