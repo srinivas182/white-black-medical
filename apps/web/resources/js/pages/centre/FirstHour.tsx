@@ -2,7 +2,7 @@ import { newKey } from '@bwm/domain/bill';
 import { boardHead, rowState, spell, ways, type Coming, type HourBoard, type Way } from '@bwm/domain/first-hour';
 import { sexWords, type Sex } from '@bwm/domain/trips';
 import { router, useForm } from '@inertiajs/react';
-import { Ambulance, BedDouble, ClipboardList, Plus, ReceiptText, Siren, Timer, TriangleAlert } from 'lucide-react';
+import { Ambulance, BedDouble, ClipboardList, LayoutGrid, Plus, ReceiptText, Siren, Timer, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { FreshLine } from '@/kit/beds';
 import { NotTheAlarm } from '@/kit/calls';
@@ -39,7 +39,7 @@ const comingText = (c: Coming) => (c.over ? 'Handed over at our door, and not on
 /** Who is in the emergency department now, and what waits. No order of how ill somebody is: that comes from people. */
 export default function FirstHour({ board: b, ...frame }: CentreFrame & { board: HourBoard }) {
     const { stale } = useLive('board', b, 15);
-    const [comes, setComes] = useState(false);
+    const [comes, setComes] = useState(() => new URLSearchParams(window.location.search).has('come'));
     const [busy, setBusy] = useState('');
     const head = boardHead(b);
     const late = b.open.reduce((n, r) => n + r.tasks.late, 0);
@@ -49,6 +49,7 @@ export default function FirstHour({ board: b, ...frame }: CentreFrame & { board:
     return (
         <CentreShell at="firstHour" title="First hour" frame={frame}>
             <div className="mb-4"><NotTheAlarm /></div>
+            {b.board && <Button quiet icon={LayoutGrid} className="mb-4 max-sm:w-full" onClick={() => router.visit('/centre/emergency-board')}>Board with colours and bays</Button>}
             {comes ? <Come onDone={() => setComes(false)} /> : <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p><FreshLine at={b.at.slice(11)} stale={stale} /></div><Button icon={Plus} className="min-h-16 text-xl max-sm:w-full" onClick={() => setComes(true)}>Somebody has come</Button></section>}
             <Tiles tiles={[{ area: 'centres', icon: BedDouble, value: String(b.open.length), label: 'Here now', note: b.open.length ? `The longest: ${spell(Math.max(...b.open.map((r) => r.minutes)))}` : undefined }, { area: 'store', icon: TriangleAlert, value: String(late), label: 'Lines are late', note: 'By your signed minutes' }, { area: 'day', icon: Siren, value: String(waits), label: 'Wait for a takeover' }, { area: 'control', icon: Ambulance, value: String(b.coming.filter((c) => !c.over).length), label: 'On the way' }]} />
             {b.coming.length > 0 && <Card area="control" title="On the way, or at the door" note="Tap when the patient is here. What the crew wrote comes along" className="mt-4"><ul className="grid gap-3 lg:grid-cols-2">{b.coming.map((c) => <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line p-4"><div className="min-w-48 flex-1"><h3 className="text-xl break-words">{c.name}{c.age && `, about ${c.age}`}</h3><p>{comingText(c)}</p><p className="text-mute">{c.kind === 'trip' ? 'Own crew, trip' : 'Ambulance request'} {c.number}</p></div><Button className="min-h-14 max-sm:w-full" disabled={!c.here || busy === c.id} aria-label={`Is here: ${c.name}, number ${c.number}`} onClick={() => here(c)}>Is here</Button></li>)}</ul></Card>}
@@ -70,7 +71,7 @@ export default function FirstHour({ board: b, ...frame }: CentreFrame & { board:
                 { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open number ${r.number}`} onClick={() => router.visit(`/centre/first-hour/${r.id}`)}>Open</Button> }]} /></Card>
             {b.after !== null && b.after > 0 && <Card area="money" title="What was done, for the bill" note="Only after the emergency. The desk sees services, and no illness" className="mt-4"><div className="flex flex-wrap items-center gap-3"><p className="min-w-48 flex-1">{b.after === 1 ? 'One patient waits' : `${b.after} patients wait`} for your words.</p><Button quiet icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit('/centre/after-care')}>Write what was done</Button></div></Card>}
             {b.forms && <Card area="setup" title="Sets and handover" note="Your hospital writes them, a doctor signs" className="mt-4"><div className="flex flex-wrap items-center gap-3"><p className="min-w-48 flex-1">{b.sets === 0 ? 'No set is signed yet.' : `${b.sets} ${b.sets === 1 ? 'set' : 'sets'} can be used.`} {b.handover ? 'The order of the handover is signed.' : 'No order of the handover is signed yet.'}</p><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/centre/first-hour/forms')}>Sets and handover</Button></div></Card>}
-            <p className="mt-4 text-mute">The program does not say who is most ill. Your own sorting counts, on paper or on the wall.</p>
+            <p className="mt-4 text-mute">The program does not say who is most ill. {b.board ? 'The colours on the board come from your team.' : 'Your own sorting counts, on paper or on the wall.'}</p>
         </CentreShell>
     );
 }

@@ -13,10 +13,10 @@ use Illuminate\Support\Carbon;
  * A set of things to do, or the fixed order of a handover. The hospital writes it, a doctor who did not write it signs. Signed once it never changes.
  *
  * @property string $id
- * @property string $kind set or handover
+ * @property string $kind set, handover or sort
  * @property ?string $replaces_id
  * @property string $name
- * @property list<array{key: string, kind: string, words: string, minutes: ?int, help: string, must: bool}> $lines
+ * @property list<array{key: string, kind: string, words: string, minutes: ?int, help: string, must: bool, again?: ?int}> $lines
  * @property string $made_by
  * @property ?string $signed_by
  * @property ?Carbon $signed_at

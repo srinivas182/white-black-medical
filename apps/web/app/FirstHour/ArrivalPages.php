@@ -12,6 +12,7 @@ use App\Care\StoryLines;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\EmergencyBoard\BoardDesk;
 use App\Patients\Patient;
 use App\Trips\CardDoor;
 use App\Trips\Trip;
@@ -63,7 +64,7 @@ final readonly class ArrivalPages
         });
 
         return [
-            'at' => $this->time(now(), $country), 'forms' => $this->mayForms($me), 'sets' => HourForm::query()->where('kind', 'set')->whereNotNull('signed_at')->whereNull('off_at')->count(), 'handover' => $this->forms->handover() !== null,
+            'at' => $this->time(now(), $country), 'board' => app(BoardDesk::class)->on($centre), 'forms' => $this->mayForms($me), 'sets' => HourForm::query()->where('kind', 'set')->whereNotNull('signed_at')->whereNull('off_at')->count(), 'handover' => $this->forms->handover() !== null,
             // Something late first, then a handover that waits, then who is here longest. This is no order of how ill somebody is.
             'open' => array_values($rows->sortBy(fn (array $r): string => ($r['tasks']['late'] > 0 ? '0' : ($r['hand'] !== null || $r['crew'] ? '1' : '2')).$r['came'])->all()),
             // Null: not here. Else how many wait for the words of the care team about what was done.
@@ -95,7 +96,7 @@ final readonly class ArrivalPages
         $card = $on ? $this->cards->readArrived($a, $me) : null;
 
         return [
-            ...$this->row($a, $names, $country), 'at' => $this->time(now(), $country), 'clock' => $a->came_at->toIso8601String(), 'tick' => now()->toIso8601String(), 'who' => $a->who, 'what' => $a->what, 'read' => $this->book->newest($a), 'mine' => $a->with_id === $me->id,
+            ...$this->row($a, $names, $country), 'at' => $this->time(now(), $country), 'clock' => $a->came_at->toIso8601String(), 'tick' => now()->toIso8601String(), 'who' => $a->who, 'what' => $a->what, 'read' => $this->book->newest($a), 'mine' => $a->with_id === $me->id, 'board' => app(BoardDesk::class)->on($centre),
             'patient' => $patient === null ? null : ['id' => $patient->id, 'file' => $patient->file_number, 'born' => $patient->birth_date, 'allergies' => AllergyWords::ofFile($patient->id, $country), 'opens' => $me->may(Ability::SeePatients)],
             // Somebody of the crew cannot take over from the own crew.
             'crew' => $crew === null ? null : [...array_intersect_key($crew, array_flip(['number', 'state', 'crew', 'taken', 'lines', 'read'])), 'mayTake' => $on && $crew['state'] === 'on' && ! $crew['mine']],
@@ -120,7 +121,7 @@ final readonly class ArrivalPages
     {
         $country = Country::of($centre->country);
         $names = $this->names();
-        $all = HourForm::query()->whereNull('off_at')->orderByRaw('signed_at is null desc')->orderByDesc('created_at')->get()->toBase();
+        $all = HourForm::query()->whereIn('kind', ['set', 'handover'])->whereNull('off_at')->orderByRaw('signed_at is null desc')->orderByDesc('created_at')->get()->toBase();
         $used = ArrivalTask::query()->whereNotNull('form_id')->distinct()->get(['arrival_id', 'form_id', 'centre_id'])->countBy('form_id');
 
         return [

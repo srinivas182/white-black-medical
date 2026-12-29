@@ -19,15 +19,15 @@ export interface OpenArrival extends ArrivalRow {
     what: string; tasks: { all: number; done: number; late: number }; next: { words: string; /** Null: the hospital has signed no minutes. */ minutes: number | null } | null; /** The crew still has the patient. */ crew: boolean; hand: { by: string; mine: boolean; goes: string | null } | null;
 }
 export interface Coming { kind: 'trip' | 'ask'; id: string; number: number; name: string; age: string; /** The patient is in the car or at the door. */ here: boolean; over: boolean; due: { at: string; minutes: number } | null }
-export interface HourBoard { at: string; forms: boolean; sets: number; handover: boolean; open: OpenArrival[]; coming: Coming[]; /** Wait for what was done, for the bill. Null: not here. */ after: number | null; old: ArrivalRow[]; parts: { name: string; value: number }[]; weeks: { labels: string[]; values: number[] }; done: number }
+export interface HourBoard { at: string; /** The page with colours and bays is on. */ board: boolean; forms: boolean; sets: number; handover: boolean; open: OpenArrival[]; coming: Coming[]; /** Wait for what was done, for the bill. Null: not here. */ after: number | null; old: ArrivalRow[]; parts: { name: string; value: number }[]; weeks: { labels: string[]; values: number[] }; done: number }
 
 export interface HourTask { id: string; kind: HourKind; words: string; state: 'open' | 'done' | 'not'; late: boolean; due: { at: string; minutes: number } | null; /** Minutes after the door. */ after: number | null; /** Done after its time. */ over: boolean; by: string | null; ended: string | null; end: string | null }
-export type HourLineKind = 'came' | 'who' | 'file' | 'trip' | 'ambulance' | 'values' | 'words' | 'set' | 'task' | 'done' | 'not' | 'asks' | 'back' | 'took' | 'end' | 'card' | 'mustnot' | 'notso';
+export type HourLineKind = 'came' | 'who' | 'file' | 'trip' | 'ambulance' | 'values' | 'words' | 'set' | 'task' | 'done' | 'not' | 'asks' | 'back' | 'took' | 'end' | 'card' | 'mustnot' | 'notso' | 'sorted' | 'doctor' | 'bay';
 export interface HourLine { id: number; kind: HourLineKind; body: Record<string, unknown>; by: string; at: string; after: number }
 export interface HandoverForm { id: string; fields: { key: string; title: string; help: string; must: boolean }[]; signed: string }
 export interface HandoverRow { id: string; body: { title: string; words: string }[]; goes: string | null; by: string; mine: boolean; at: string; taken: { by: string; at: string } | null }
 export interface ArrivalPage extends ArrivalRow {
-    at: string; clock: string; /** The clock of the server. The one of a phone can be wrong. */ tick: string; who: { name: string; age: string; sex: Sex }; what: string; read: number; mine: boolean;
+    at: string; clock: string; /** The clock of the server. The one of a phone can be wrong. */ tick: string; who: { name: string; age: string; sex: Sex }; what: string; read: number; mine: boolean; /** The page with colours and bays is on. */ board: boolean;
     patient: { id: string; file: number; born: string; allergies: AllergyNote[]; opens: boolean } | null;
     crew: { number: number; state: 'on' | 'handed' | 'off'; crew: string; taken: Taken | null; lines: TripLine[]; read: number; mayTake: boolean } | null;
     ambulance: { number: number; words: string; call: { name: string; phone: string }; from: string } | null; /** "until" is the time of the centre. */ card: CardOpen | null; /** Written here, for everybody. */ mustNot: { key: string; words: string; from: 'card' | 'told'; by: string; at: string }[];
@@ -87,6 +87,9 @@ export function hourLine(l: Pick<HourLine, 'kind' | 'body'>): { title: string; w
         case 'card': return { title: 'Opened the card of the patient', words: text(b.why) };
         case 'mustnot': return { title: 'Must not get', words: w };
         case 'notso': return { title: `Taken away: ${w}`, words: text(b.why) };
+        case 'sorted': return { title: `Gave the colour ${text(b.name)}`, words: w };
+        case 'doctor': return { title: 'A doctor is there', words: text(b.name) };
+        case 'bay': return { title: text(b.name) ? `Moved to ${text(b.name)}` : 'Left the bay', words: '' };
         case 'end': return { title: 'Ended', words: [hourEnds[text(b.why) as HourEnd], w].filter(Boolean).join('. ') };
     }
 }

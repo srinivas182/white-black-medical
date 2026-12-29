@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areas, chart, contrast, ink, ownColours, readableColour } from './index';
+import { areas, chart, contrast, ink, ownColours, readableColour, sortColours } from './index';
 
 describe('design tokens', () => {
     it.each(Object.entries(areas))('%s: white text on the button colour is readable', (_, c) => {
@@ -9,6 +9,10 @@ describe('design tokens', () => {
     it.each(Object.entries(areas))('%s: dark and grey text on the tint are readable', (_, c) => {
         expect(contrast(c.ink, c.tint)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(ink.mute, c.tint)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(Object.entries(sortColours))('sorting colour %s: its words are readable', (_, c) => {
+        expect(contrast(c.text, c.back)).toBeGreaterThanOrEqual(4.5);
     });
 
     it('chart colours stand out from white', () => {

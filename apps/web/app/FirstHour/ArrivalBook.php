@@ -299,6 +299,16 @@ final readonly class ArrivalBook
         $this->line($a, 'card', ['why' => $why], $me);
     }
 
+    /**
+     * For the board: what happened there stands in the same list.
+     *
+     * @param  array<string, string>  $body
+     */
+    public function tell(Arrival $a, string $kind, array $body, StaffMember $me, ?string $key = null): void
+    {
+        $this->line($a, $kind, $body, $me, $key);
+    }
+
     public function newest(Arrival $a): int
     {
         return (int) ArrivalLine::query()->where('arrival_id', $a->id)->max('id');
@@ -372,7 +382,7 @@ final readonly class ArrivalBook
     private function begin(string $key, array $who, string $what, string $way, Carbon $at, StaffMember $me, array $more = []): Arrival
     {
         Arrival::query()->where('state', 'on')->count() >= $this->rules->number('mostOpen') && throw new Refusal('Too many patients are open. End those who have left first.');
-        $a = Arrival::create(['key' => $key, 'number' => (int) Arrival::query()->max('number') + 1, 'who' => $who, 'what' => $what, 'way' => $way, 'came_at' => $at->isFuture() ? now() : $at, 'made_by' => $me->id, 'with_id' => $me->id, ...$more]);
+        $a = Arrival::create(['key' => $key, 'number' => (int) Arrival::query()->max('number') + 1, 'who' => $who, 'what' => $what, 'way' => $way, 'came_at' => $at->isFuture() ? now() : $at, 'made_by' => $me->id, 'with_id' => $me->id, 'unnamed' => $who['name'] === '', ...$more]);
         $this->line($a, 'came', ['way' => $way], $me);
         $this->log->centre($me, 'hour.came', ['number' => (string) $a->number], patientId: $a->patient_id);
 

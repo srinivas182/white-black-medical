@@ -1,7 +1,7 @@
 import { measuredOver, spell, ways, type ArrivalPage, type HourTask } from '@bwm/domain/first-hour';
 import { tripMeasures } from '@bwm/domain/trips';
 import { router } from '@inertiajs/react';
-import { Ambulance, ArrowLeft, FolderOpen, Gauge, Hospital, Phone, Printer, ReceiptText } from 'lucide-react';
+import { Ambulance, ArrowLeft, FolderOpen, Gauge, Hospital, LayoutGrid, Phone, Printer, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { FreshLine } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
@@ -38,7 +38,7 @@ export default function ArrivalOne({ page: p, ...frame }: CentreFrame & { page: 
     const start = (t: HourTask | 'free') => { setMeasures(t); requestAnimationFrame(() => { document.getElementById('measure-here')?.scrollIntoView({ block: 'start' }); }); };
     return (
         <CentreShell at="firstHour" title={`Number ${p.number}`} frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5 print:hidden"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/first-hour')}>First hour</Button>{p.patient?.opens && <Button quiet icon={FolderOpen} onClick={() => router.visit(`/centre/patients/${p.patient!.id}`)}>File of the patient</Button>}{on && frame.ambulances != null && <Button quiet icon={Ambulance} onClick={() => router.visit(`/centre/ambulances/new${p.patient ? `?file=${p.patient.file}` : ''}`)}>Ask for an ambulance</Button>}{p.after && <Button icon={ReceiptText} onClick={() => router.visit(`/centre/after-care/${p.id}`)}>What was done, for the bill</Button>}{!on && <Button quiet icon={Printer} onClick={() => window.print()}>Print or save</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5 print:hidden"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/first-hour')}>First hour</Button>{p.board && on && <Button quiet icon={LayoutGrid} onClick={() => router.visit('/centre/emergency-board')}>Board</Button>}{p.patient?.opens && <Button quiet icon={FolderOpen} onClick={() => router.visit(`/centre/patients/${p.patient!.id}`)}>File of the patient</Button>}{on && frame.ambulances != null && <Button quiet icon={Ambulance} onClick={() => router.visit(`/centre/ambulances/new${p.patient ? `?file=${p.patient.file}` : ''}`)}>Ask for an ambulance</Button>}{p.after && <Button icon={ReceiptText} onClick={() => router.visit(`/centre/after-care/${p.id}`)}>What was done, for the bill</Button>}{!on && <Button quiet icon={Printer} onClick={() => window.print()}>Print or save</Button>}</div>
             <section className="hero flex flex-wrap items-center gap-x-8 gap-y-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{p.name}{p.age && `, about ${p.age}`}</h2><p className="mt-1 text-lg break-words">{p.what}</p><p className="mt-1">Came at {p.came.slice(11)} on {day(p.came.slice(0, 10))}, {ways[p.way].toLowerCase()}{p.patient && `. File ${p.patient.file}, born ${day(p.patient.born)}`}</p><div className="mt-3"><StateHere p={p} /></div>{on && <FreshLine at={p.at.slice(11)} stale={stale} />}</div><DoorClock p={p} /></section>
             <MustNot p={p} />
             {late > 0 && <p role="alert" className="mt-4 rounded-2xl bg-[#fde7ea] p-3.5 text-lg"><b>{late === 1 ? 'One line is late.' : `${late} lines are late.`}</b> By the minutes that your doctors have signed.</p>}

@@ -39,6 +39,20 @@ export const status = { good: '#0a7550', warn: '#ffbf2f', bad: '#c81c37' } as co
  */
 export const chart = ['#3d55e0', '#e0640f', '#0a8fb0', '#d63a86'] as const;
 
+/**
+ * Colours that a hospital can choose for sorting patients. They mean nothing by themselves: name, order and minutes come from the hospital.
+ * They never stand alone, a number and a word are always beside them.
+ */
+export type SortColour = 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'black';
+export const sortColours: Record<SortColour, { back: string; text: string }> = {
+    red: { back: '#c81c37', text: '#ffffff' },
+    orange: { back: '#ff9a3d', text: ink.text },
+    yellow: { back: '#ffd93b', text: ink.text },
+    green: { back: '#4fbf7d', text: ink.text },
+    blue: { back: '#3d55e0', text: '#ffffff' },
+    black: { back: ink.menu, text: '#ffffff' },
+};
+
 export const touchTarget = 44;
 
 function channel(value: number): number {

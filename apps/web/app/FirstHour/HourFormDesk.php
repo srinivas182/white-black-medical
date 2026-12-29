@@ -18,19 +18,19 @@ final readonly class HourFormDesk
     public function __construct(private HourRules $rules, private ActivityLog $log, private CentreContext $context) {}
 
     /**
-     * @param  'set'|'handover'  $kind
-     * @param  list<array{kind: string, words: string, minutes: ?int, help: string, must: bool}>  $lines
+     * @param  'set'|'handover'|'sort'  $kind
+     * @param  list<array{kind: string, words: string, minutes: ?int, help: string, must: bool, again?: ?int}>  $lines
      */
     public function save(string $kind, ?string $replaces, string $name, array $lines, StaffMember $me): HourForm
     {
         return $this->alone(function () use ($kind, $replaces, $name, $lines, $me): HourForm {
-            // There is one order of a handover in a hospital. A new one always follows the one that counts.
-            $old = $kind === 'handover' ? $this->handover() : ($replaces === null ? null : HourForm::query()->where('kind', $kind)->whereNotNull('signed_at')->whereNull('off_at')->findOrFail($replaces));
+            // There is one order of a handover in a hospital, and one list of colours. A new one always follows the one that counts.
+            $old = $kind !== 'set' ? $this->counts($kind) : ($replaces === null ? null : HourForm::query()->where('kind', $kind)->whereNotNull('signed_at')->whereNull('off_at')->findOrFail($replaces));
             $kind === 'set' && $old === null && HourForm::query()->where('kind', 'set')->whereNull('off_at')->count() >= $this->rules->number('mostSets') && throw new Refusal("At most {$this->rules->number('mostSets')} sets. Take an old one away first.");
-            array_map(fn (array $l) => WardSetDesk::noDose($l['words']), $lines);
+            array_map(fn (array $l) => WardSetDesk::noDose($kind === 'sort' ? "{$l['words']} {$l['help']}" : $l['words']), $lines);
             // Two drafts of the same thing: the newest one stays.
             $drafts = HourForm::query()->where('kind', $kind)->whereNull('signed_at')->whereNull('off_at');
-            $kind === 'handover' ? $drafts->update(['off_by' => $me->id, 'off_at' => now()]) : ($old === null || $drafts->where('replaces_id', $old->id)->update(['off_by' => $me->id, 'off_at' => now()]));
+            $kind !== 'set' ? $drafts->update(['off_by' => $me->id, 'off_at' => now()]) : ($old === null || $drafts->where('replaces_id', $old->id)->update(['off_by' => $me->id, 'off_at' => now()]));
             $form = HourForm::create(['kind' => $kind, 'replaces_id' => $old?->id, 'name' => $name, 'lines' => array_map(fn (array $l, int $i): array => ['key' => (string) ($i + 1), ...$l], $lines, array_keys($lines)), 'made_by' => $me->id]);
             $this->log->centre($me, 'hour.form_written', ['what' => $name]);
 
@@ -65,7 +65,18 @@ final readonly class HourFormDesk
     /** The order that counts now. Null: the hospital has signed none. */
     public function handover(): ?HourForm
     {
-        return HourForm::query()->where('kind', 'handover')->whereNotNull('signed_at')->whereNull('off_at')->first();
+        return $this->counts('handover');
+    }
+
+    /** The colours that count now, the most urgent one first. Null: the hospital has signed none. */
+    public function sorting(): ?HourForm
+    {
+        return $this->counts('sort');
+    }
+
+    private function counts(string $kind): ?HourForm
+    {
+        return HourForm::query()->where('kind', $kind)->whereNotNull('signed_at')->whereNull('off_at')->first();
     }
 
     /**

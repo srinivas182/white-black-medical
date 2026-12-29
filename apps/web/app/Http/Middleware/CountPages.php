@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class CountPages
 {
     /** Pages where seconds count. Few people open them, so their trouble would be lost between all others. */
-    private const array BOARD = ['centre/first-hour', 'centre/first-hour/*', 'centre/ambulances', 'centre/ambulances/*', 'ambulance', 'ambulance/*'];
+    private const array BOARD = ['centre/first-hour', 'centre/first-hour/*', 'centre/emergency-board', 'centre/emergency-board/*', 'centre/ambulances', 'centre/ambulances/*', 'ambulance', 'ambulance/*'];
 
     private const string BEGAN = 'page_began';
 

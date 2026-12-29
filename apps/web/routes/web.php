@@ -28,6 +28,7 @@ use App\Http\Controllers\Centre\CounselController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
+use App\Http\Controllers\Centre\EmergencyBoardController;
 use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
@@ -1320,6 +1321,21 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go', [AfterCareController::class, 'askOff']);
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
+            });
+            Route::whereUuid(['arrival', 'arrivalbay', 'hourform'])->prefix('/emergency-board')->name('emergency-board')->group(function (): void {
+                Route::get('/', [EmergencyBoardController::class, 'index']);
+                Route::get('/wall', [EmergencyBoardController::class, 'wall'])->name('.wall');
+                Route::get('/setup', [EmergencyBoardController::class, 'setup'])->name('.setup');
+                Route::post('/setup', [EmergencyBoardController::class, 'write']);
+                Route::post('/setup/{hourform}/sign', [EmergencyBoardController::class, 'sign']);
+                Route::post('/setup/{hourform}/off', [EmergencyBoardController::class, 'drop']);
+                Route::post('/bays', [EmergencyBoardController::class, 'addBay']);
+                Route::post('/bays/{arrivalbay}/off', [EmergencyBoardController::class, 'dropBay']);
+                Route::post('/bays/{arrivalbay}/ready', [EmergencyBoardController::class, 'ready']);
+                Route::get('/{arrival}/band', [EmergencyBoardController::class, 'band'])->name('.band');
+                Route::post('/{arrival}/sort', [EmergencyBoardController::class, 'sort']);
+                Route::post('/{arrival}/doctor', [EmergencyBoardController::class, 'doctor']);
+                Route::post('/{arrival}/place', [EmergencyBoardController::class, 'place']);
             });
             Route::whereUuid(['arrival', 'arrivaltask', 'hourform'])->prefix('/first-hour')->name('first-hour')->group(function (): void {
                 Route::get('/', [FirstHourController::class, 'index']);
