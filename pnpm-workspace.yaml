@@ -9,3 +9,5 @@ overrides:
   # react-native-svg still asks for old helpers with known holes. Remove these lines when it moves on.
   css-select: ^7.0.0
   minimatch@>=7 <11.0.8: ^11.0.8
+  # The build tool of Expo asks for an older one with two known holes (29 December 2026). Remove this line when it moves on.
+  node-forge: 1.5.0
