@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Patient;
 
+use App\BeforeOperation\MyOperation;
 use App\Booking\PatientDesk;
 use App\HospitalDay\MyHospitalDay;
 use App\Http\Controllers\Controller;
@@ -26,7 +27,7 @@ final class PeopleController extends Controller
 {
     public function index(Request $request, Family $family, PatientDesk $desk, OwnRecords $records, MyResults $results): Response
     {
-        return Inertia::render('Me', ['results' => $results->news($this->account($request)), 'stay' => app(MyStays::class)->waits($this->account($request)), 'stayNow' => app(MyStays::class)->now($this->account($request)), 'hospitalDay' => app(MyHospitalDay::class)->now($this->account($request)), 'medicineLists' => app(MyMedicines::class)->many($this->account($request)), 'inside' => app(MyFamilyNews::class)->now($this->account($request)), 'cards' => app(Cards::class)->count($this->account($request)), 'money' => app(MyMoney::class)->waits($this->account($request)), 'people' => $family->list($this->account($request)), 'visits' => $desk->visits($this->account($request))['next'], 'asked' => Share::waiting($this->account($request)), 'records' => $records->count($this->account($request))]);
+        return Inertia::render('Me', ['results' => $results->news($this->account($request)), 'stay' => app(MyStays::class)->waits($this->account($request)), 'operation' => app(MyOperation::class)->waits($this->account($request)), 'stayNow' => app(MyStays::class)->now($this->account($request)), 'hospitalDay' => app(MyHospitalDay::class)->now($this->account($request)), 'medicineLists' => app(MyMedicines::class)->many($this->account($request)), 'inside' => app(MyFamilyNews::class)->now($this->account($request)), 'cards' => app(Cards::class)->count($this->account($request)), 'money' => app(MyMoney::class)->waits($this->account($request)), 'people' => $family->list($this->account($request)), 'visits' => $desk->visits($this->account($request))['next'], 'asked' => Share::waiting($this->account($request)), 'records' => $records->count($this->account($request))]);
     }
 
     public function store(PersonRequest $request, Family $family): RedirectResponse

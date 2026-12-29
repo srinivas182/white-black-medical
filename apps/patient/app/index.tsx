@@ -3,7 +3,7 @@ import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pill, HeartPulse, Luggage, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
+import { Pill, HeartPulse, Luggage, UtensilsCrossed, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -23,6 +23,7 @@ export default function Home() {
                     {data.hospitalDay != null && <Button icon={HeartPulse} label={t`My day in hospital`} onPress={() => router.navigate('/hospital-day')} />}
                     {data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
                     {data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
+                    {data.operation != null && <Button quiet={data.operation === 0} icon={UtensilsCrossed} label={data.operation > 0 ? t`Read and answer before the operation, and see until when to eat` : t`You are ready for the operation. See until when to eat`} onPress={() => router.navigate('/operation')} />}
                     {data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}
                     {!!data.money && <Button icon={ReceiptText} label={data.money === 1 ? t`1 bill waits for you` : t`${data.money} bills wait for you`} onPress={() => router.navigate('/money')} />}
                     {!!data.results && <Button icon={TestTubes} label={data.results === 1 ? t`1 new result` : t`${data.results} new results`} onPress={() => router.navigate('/results')} />}

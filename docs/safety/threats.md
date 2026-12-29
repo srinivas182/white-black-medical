@@ -1225,3 +1225,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1155 | Visitors read the screen on the wall | No name, no reason and no words are sent to it | Built, tested. **The hospital chooses the place** |
 | 1156 | The screen shows old news | It says so in words, and from when it is | Built. **Open: somebody has to look at it** |
 | 1157 | People work for the minutes and not for the patient | The page says that a short time alone does not say that care was good | Built. **Open: how the hospital uses the numbers** |
+| 1158 | A hospital trusts hours or risks that we have invented | The program holds none. The hospital writes, another doctor signs. Examples are marked as invented | Built, tested |
+| 1159 | The operation is moved, and the patient keeps the old hours | The old "I know it" does not count, a message goes out, the page has the new times | Built, tested. **Open: somebody without a phone has to be called** |
+| 1160 | A patient sees hours although nobody knows the time | No time, no hours. The page says so | Built, tested |
+| 1161 | A tap on "I have read it" is taken for consent | Said before and after the tap, and on the page of the hospital. The yes has its own step in part 2 | Built, tested. **Open: training** |
+| 1162 | A wrong translation says a wrong hour or hides a risk | Two people who speak it, every line beside the English, nothing shown before | Built, tested. **Open: nobody proves that both speak it** |
+| 1163 | An important answer is read by nobody | It stands on top until somebody has written what was done. The person does not count as ready | Built, tested. **Open: who looks each day** |
+| 1164 | A patient writes something urgent as a question | The page says to call when the day is near. It is no emergency line | Built. **Open: the hospital says how fast it answers** |
+| 1165 | Somebody else sees on the phone that an operation is planned | The message says only that something has to be read before the day | Built, tested |
+| 1166 | A child or somebody who cannot decide is asked alone | Children are marked for the staff. We decide nothing from the age | Built. **Open: a health lawyer** |
+| 1167 | Another person answers for the patient | The same link and birth date as for the stay. By phone: who said it and who wrote it | Built, tested |
+| 1168 | Words change after they were signed | Refused in the database too | Built, tested |
+| 1169 | The clock of the phone is wrong | The time left is counted from the clock of the server | Built |

@@ -114,6 +114,7 @@ export default function Stay() {
             {data?.now?.map((s) => <Now key={s.id} s={s} />)}
             {data?.rows.map((r) => <One key={`${r.id}${r.form}`} r={r} busy={working} step={step} />)}
             {data?.rows.length === 0 && !data.now?.length && <Card title={t`Nothing is planned`}><T>{t`When a hospital plans a stay for you, you prepare for it here. For that you need a code from the hospital once.`}</T></Card>}
+            {data && <Button quiet label={t`Before an operation`} onPress={() => router.navigate('/operation')} />}
             {data && <Button quiet label={t`Who may be told`} onPress={() => router.navigate('/family-news')} />}
             {data && <Button quiet label={t`My visits`} onPress={() => router.navigate('/visits')} />}
         </Screen>

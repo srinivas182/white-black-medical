@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Wards;
 
 use App\Activity\ActivityLog;
+use App\BeforeOperation\BeforeDesk;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -64,6 +65,7 @@ final readonly class PlanDesk
             $this->free($plan->patient_id, $day, $plan->id);
             // A new day, so a new reminder.
             $plan->update(['day' => $day, 'time' => $time, 'reminded_at' => null]);
+            app(BeforeDesk::class)->moved($plan);
             $this->say('coming.moved', $plan, $me, ['day' => $day]);
 
             return $plan;

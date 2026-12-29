@@ -114,6 +114,14 @@ enum Ability
     case WriteHourForms;
     /** Signs them. A doctor who did not write it. */
     case SignHourForms;
+    /** Sees who comes for an operation and what these people have answered at home, and writes down what they say. */
+    case PrepareOperations;
+    /** Reads an answer that needs somebody, answers questions of patients, and compares a language. */
+    case AnswerBeforeOperation;
+    /** Writes what the hospital says about an operation: parts, questions and hours without food. */
+    case WriteOperationSheets;
+    /** Signs it. A doctor who did not write it. */
+    case SignOperationSheets;
     /** Sees what happens with the money after an emergency. The care team writes what was done, the desk who pays. */
     case SeeAfterCare;
     /** Lets employers in and ends it, with prices. */
@@ -364,6 +372,9 @@ enum Ability
             self::WriteHourForms => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'ward-manager', 'quality-lead'],
             // The role of the emergency department is for nurses and doctors together. Who signs needs the role of a doctor.
             self::SignHourForms => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::PrepareOperations, self::AnswerBeforeOperation => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'ward-nurse', 'ward-manager'],
+            self::WriteOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],
+            self::SignOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
             self::SeeAfterCare => [...self::DESK, 'billing-and-claims', 'centre-finance', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-doctor', 'emergency-nurse-and-doctor'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],

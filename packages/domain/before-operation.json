@@ -1,0 +1,13 @@
+{
+  "about": "What a patient reads and answers at home before an operation. No question, no hour, no risk and no text about an operation stands here: the hospital writes them, and a doctor who did not write them signs. Reading at home is never a yes to the operation.",
+  "rules": { "mostSheets": 80, "questions": 30, "stops": 6, "mostHours": 72, "remindHour": 15, "remindAhead": 12, "days": 14, "mostQuestions": 20 },
+  "parts": {
+    "what": { "title": "What will be done", "must": true },
+    "risks": { "title": "What can go wrong", "must": true },
+    "other": { "title": "What else is possible", "must": true },
+    "without": { "title": "What happens without the operation", "must": true },
+    "medicines": { "title": "Your medicines before the day", "must": true },
+    "after": { "title": "Afterwards", "must": false }
+  },
+  "languages": { "en": "English", "zu": "isiZulu", "xh": "isiXhosa", "af": "Afrikaans", "nso": "Sepedi", "tn": "Setswana", "st": "Sesotho", "ts": "Xitsonga", "ss": "siSwati", "ve": "Tshivenda", "nr": "isiNdebele" }
+}
