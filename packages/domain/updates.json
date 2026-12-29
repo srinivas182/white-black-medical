@@ -403,6 +403,10 @@
     { "key": "ward-round", "title": "Round, orders and calls", "since": "2027.10", "care": true, "where": "/centre/beds/round", "for": "beds", "package": "hospital",
       "words": "For hospitals. The ward doctor sees who was seen today and who not, speaks or writes the note, and orders from sets that your hospital has written and a doctor has signed. A nurse calls a doctor with a reason, and everybody on the ward sees if somebody comes. You write how long an answer may take. It needs wards and beds.",
       "back": "The pages of the round and the calls are gone. Notes, orders and what was called stay written down. Tell the wards before you go back: calls to a doctor go by phone again.",
-      "law": "The clinical lead has said how long an answer may take, who is called next, and has read the first sets. Everybody on the wards knows that this page is not the emergency call of the hospital." }
+      "law": "The clinical lead has said how long an answer may take, who is called next, and has read the first sets. Everybody on the wards knows that this page is not the emergency call of the hospital." },
+    { "key": "stay-cases", "title": "Days and costs of a stay", "since": "2027.10", "care": false, "where": "/centre/beds/cases", "for": "beds", "package": "hospital",
+      "words": "For hospitals. The case manager sees whose days from the medical aid end today or tomorrow, asks for more, and asks a doctor for what is missing. From your own prices the page counts what a stay costs until now and most likely until its end, and the patient sees it as an estimate. Nothing is sent to a medical aid by the program. It needs the page for taking people in, and for the costs your prices of a stay.",
+      "back": "The page is gone, and patients do not see the costs of their stay any more. What was asked, answered and told stays written down. Print the list of the days that end this week before you go back.",
+      "law": "A health lawyer has said what may go to a medical aid with which yes of the patient, and what an estimate during a stay has to hold. Your case manager knows how each medical aid counts a day." }
   ]
 }

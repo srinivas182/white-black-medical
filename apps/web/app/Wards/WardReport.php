@@ -17,12 +17,12 @@ use Illuminate\Support\Collection;
 /** The pages of the beds. Names come only when somebody asks for them. */
 final readonly class WardReport
 {
-    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds) {}
+    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate, private BedReport $beds, private RoundPages $rounds, private CaseReport $cases) {}
 
     /** For the menu: who waits for a bed, or which bed waits for a cleaner. */
     public function waiting(StaffMember $me, Centre $centre): int
     {
-        return $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
+        return $this->cases->waiting($centre, $me) + $this->rounds->waiting($centre, $me) + $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
     }
 
     /** @return array<string, mixed> */
@@ -218,7 +218,7 @@ final readonly class WardReport
     /** @return array<string, bool> */
     private function can(StaffMember $me): array
     {
-        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards), 'check' => $me->may(Ability::CheckOpenings), 'round' => $me->may(Ability::SeeRound)];
+        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards), 'check' => $me->may(Ability::CheckOpenings), 'round' => $me->may(Ability::SeeRound), 'cases' => $me->may(Ability::AskPermissions) || $me->may(Ability::CountStays)];
     }
 
     private function time(Carbon $at, Country $country): string

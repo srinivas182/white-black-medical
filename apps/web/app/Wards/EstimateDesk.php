@@ -78,7 +78,7 @@ final readonly class EstimateDesk
      * @param  array<string, int>  $counts
      * @return list<array{name: string, unit: string, count: int, cents: int}>
      */
-    private function lines(StayList $list, array $counts): array
+    public function lines(StayList $list, array $counts): array
     {
         $counts = array_filter($counts, fn (int $n): bool => $n > 0);
         $counts !== [] || throw new Refusal('Choose what this stay will have.');

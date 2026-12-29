@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $days
  * @property ?string $said_by
  * @property ?string $words
+ * @property ?string $place For which kind of ward
  * @property string $made_by
  * @property Carbon $created_at
  */
@@ -29,10 +30,10 @@ final class StayPermission extends Model
 
     public const ?string UPDATED_AT = null;
 
-    protected $fillable = ['admission_id', 'state', 'number', 'until_day', 'days', 'said_by', 'words', 'made_by', 'key'];
+    protected $fillable = ['admission_id', 'state', 'number', 'until_day', 'days', 'said_by', 'words', 'place', 'made_by', 'key'];
 
     protected function casts(): array
     {
-        return ['number' => LockedByCentre::class, 'until_day' => 'string', 'days' => 'integer', 'said_by' => LockedByCentre::class, 'words' => LockedByCentre::class];
+        return ['number' => LockedByCentre::class, 'until_day' => 'string', 'days' => 'integer', 'said_by' => LockedByCentre::class, 'words' => LockedByCentre::class, 'place' => LockedByCentre::class];
     }
 }

@@ -1,5 +1,6 @@
 import { aidWords, firstForm, stayDays, stayNights, staySteps, type MyStayPage, type MyStayRow } from '@bwm/domain/stay-ahead';
-import { unitWords } from '@bwm/domain/stay-prices';
+import { myAidWords, type MyCosts } from '@bwm/domain/stay-cases';
+import { unitWords, type EstimateLine } from '@bwm/domain/stay-prices';
 import { money } from '@bwm/domain/place';
 import { t } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
@@ -71,14 +72,34 @@ function One({ r }: { r: MyStayRow }) {
     );
 }
 
+const CostLines = ({ title, lines }: { title: string; lines: EstimateLine[] }) => <details><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">{title}</summary><ul className="grid gap-1.5">{lines.map((l) => <li key={l.name} className="flex justify-between gap-4 border-b border-line pb-1.5"><span className="min-w-0 break-words">{l.name}<span className="block text-mute">{unitWords(l.unit, l.count)}</span></span><span className="num whitespace-nowrap">{money(l.count * l.cents)}</span></li>)}</ul></details>;
+
+/** While somebody is in hospital: no surprise at the end. */
+function Now({ s }: { s: MyCosts }) {
+    const c = s.cost;
+    return (
+        <section aria-label={t`${s.who} at ${s.centre}`} className="mb-4 grid gap-4">
+            <div className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{t`${s.who} is in hospital`}</h2><p className="mt-1.5 text-lg">{t`${s.centre}, since ${shortDay(s.since)}`}</p>{s.aid && <p className="mt-1">{myAidWords(s.aid, shortDay)}</p>}</div>
+            <Card area="money" title={t`What the stay costs`} note={t`An estimate, not a bill and not a promise`}>{c ? <div className="grid gap-3">
+                <div className="rounded-2xl bg-k-tint p-4"><p>{t`You pay most likely`}</p><p className="num text-3xl font-bold">{c.least === c.most ? money(c.most) : t`${money(c.least)} to ${money(c.most)}`}</p>{c.paid > 0 && <p>{t`Your deposit of ${money(c.paid)} is here already.`}</p>}</div>
+                <p>{t`Until ${shortDay(c.day)} the whole stay costs ${money(c.now)}.`} {c.whole !== null && c.end !== null ? t`Until ${shortDay(c.end)}, when you go home most likely, it is about ${money(c.whole)}.` : t`Nobody can say yet when you go home, so it can become more.`}</p>
+                <CostLines title={t`How it was counted until now`} lines={c.nowLines} />{c.endLines && <CostLines title={t`How it was counted until the end`} lines={c.endLines} />}
+                {c.words && <p className="break-words"><b>{t`Not in it:`}</b> {c.words}</p>}
+                <p>{t`You stay as long as your doctors say. Something is not clear? Ask the ward for the person who works with medical aids.`}</p>
+            </div> : <p>{t`The hospital has not counted it yet. You may ask at any time.`}</p>}</Card>
+        </section>
+    );
+}
+
 /** Prepare at home for a stay in a hospital. */
-export default function Stay({ page: { rows } }: { page: MyStayPage }) {
+export default function Stay({ page: { rows, now = [] } }: { page: MyStayPage }) {
     const open = rows.filter((r) => r.state === 'planned');
     const [at, setAt] = useState(open[0]?.id ?? '');
     const r = open.find((x) => x.id === at) ?? open[0];
     const [done, all] = r ? staySteps(r) : [0, 0];
     return (
-        <MyShell at="visits" title={t`Your stay`} under={t`Prepare at home`}>
+        <MyShell at="visits" title={t`Your stay`} under={now.length ? t`In hospital` : t`Prepare at home`}>
+            {now.map((s) => <Now key={s.id} s={s} />)}
             {open.length > 1 && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t`Which stay?`}>{open.map((x) => <Button key={x.id} quiet={x.id !== r?.id} aria-pressed={x.id === r?.id} onClick={() => setAt(x.id)}>{x.who}, {shortDay(x.day)}</Button>)}</div>}
             {r ? (
                 <>
@@ -89,7 +110,7 @@ export default function Stay({ page: { rows } }: { page: MyStayPage }) {
                     ]} />
                     <One key={`${r.id}${r.form}`} r={r} />
                 </>
-            ) : <Card title={t`Nothing is planned`}><p className="flex items-start gap-2"><FileText size={22} aria-hidden className="mt-0.5 shrink-0" />{t`When a hospital plans a stay for you, you prepare for it here. For that you need a code from the hospital once.`}</p></Card>}
+            ) : now.length === 0 && <Card title={t`Nothing is planned`}><p className="flex items-start gap-2"><FileText size={22} aria-hidden className="mt-0.5 shrink-0" />{t`When a hospital plans a stay for you, you prepare for it here. For that you need a code from the hospital once.`}</p></Card>}
             {rows.filter((x) => x.state === 'off').map((x) => <One key={x.id} r={x} />)}
             <Button quiet className="mt-4 mr-2.5 max-sm:w-full" onClick={() => router.visit('/me/stay/family')}>{t`Who may be told`}</Button>
             <Button quiet className="mt-4 max-sm:w-full" onClick={() => router.visit('/me/visits')}>{t`My visits`}</Button>

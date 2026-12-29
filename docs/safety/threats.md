@@ -1079,3 +1079,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1009 | A medicine is ordered as a task, without the checks of a prescription | Words with a dose are refused, and the page says so | Partly: a name without a dose gets through |
 | 1010 | Ward staff open people who are no patients of a ward | Only with a stay, or 30 days after it, and the rule by ward stands in front | Built, tested |
 | 1011 | The time to an answer is used to press doctors | Only the middle of all, no list by person | Built |
+| 1012 | A patient is sent home because the medical aid says no | No answer changes the stay or the bed. The page says that doctors decide, and asks for a next step | Built, tested. People still decide |
+| 1013 | Days run out and nobody asks | First on the list, in the menu and in the chart, one day before | Built, tested. No message to a phone yet |
+| 1014 | A no to more days hides the yes from before | The earlier days still count | Built, tested |
+| 1015 | More about health goes to a medical aid than it needs | Only what a person ticks, nothing ticked before, health stands apart, the patient has to know it. The program sends nothing | Built, tested |
+| 1016 | A summary is changed after it was given | The database refuses it. Who made it stands on it | Built, tested |
+| 1017 | A patient trusts a wrong sum | Only signed prices, no sum when a price is missing, never more to pay than the whole, called an estimate everywhere | Built, tested. The hospital has to check its lists |
+| 1018 | The program guesses what a medical aid pays | It does not. A person writes from and to | Built, tested |
+| 1019 | Somebody of the family reads the costs | Only the account of the patient, or of the parent of a young child | Built, tested |
+| 1020 | People who only count costs read about health | They get no summaries, no number of the member and nothing about health | Built, tested |

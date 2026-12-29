@@ -1,5 +1,6 @@
 import type { PlanBed } from './bed-board';
 import type { SpecialPatient } from './specialists';
+import type { MyCosts } from './stay-cases';
 import type { EstimateLine } from './stay-prices';
 import { t } from './words';
 
@@ -39,7 +40,7 @@ export interface MyStayRow {
     /** Null: nothing was asked. */ deposit?: { asked: number; paid: number; words: string | null } | null; /** What the medical aid said. Null: nobody has asked. */ aid?: 'asked' | 'yes' | 'part' | 'no' | null;
     cost: { total: number; least: number; most: number; words: string | null; at: string | null; /** How it was counted. */ lines?: EstimateLine[] } | null; things: { id: string; words: string; packed: boolean }[];
 }
-export interface MyStayPage { rows: MyStayRow[] }
+export interface MyStayPage { rows: MyStayRow[]; /** Stays that go on now, with their costs. */ now?: MyCosts[] }
 
 export const stayDays = (days: number): string => (days === 0 ? t`Today` : days === 1 ? t`Tomorrow` : t`In ${days} days`);
 export const stayNights = (n: number | null): string | null => (n === null ? null : n === 0 ? t`You go home on the same day, most likely.` : n === 1 ? t`You stay about 1 night.` : t`You stay about ${n} nights.`);

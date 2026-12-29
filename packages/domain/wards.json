@@ -38,6 +38,12 @@
     "today": "Today",
     "stay": "During the stay"
   },
+  "askWays": {
+    "phone": "Phone",
+    "portal": "Page of the medical aid",
+    "mail": "E-mail",
+    "letter": "Letter"
+  },
   "mostMarks": 20,
   "mostPrices": 500,
   "mostOf": 10000,

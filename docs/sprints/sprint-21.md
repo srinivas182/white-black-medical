@@ -6,8 +6,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a day on 
 |---|---|---|
 | 1 | Family updates: only with a yes, short messages, visiting times (role 52) | **Done on our side. No hospital and no family has used it, and no lawyer has read how the yes is given** |
 | 2 | Ward doctor: round by voice, order sets, answer warnings (role 41) | **Done on our side. No doctor has gone on a round with it, no service for speech is connected, and no hospital has written a set or a time** |
-| 3 | Case manager: days given and used, ask for more, explain costs | Next |
-| 4 | Without network: ward lists on paper, enter later | Open |
+| 3 | Case manager: days given and used, ask for more, explain costs (role 48) | **Done on our side. No case manager and no patient has used it, and no medical aid is connected** |
+| 4 | Without network: ward lists on paper, enter later | Next |
 | 5 | Ward nurse: tasks by time, charts, early warning score | Open |
 
 **Finished when** a clinical lead has signed the warning rules. Not met. The rules are never ours.
@@ -124,3 +124,54 @@ Read on 29 December 2026, public pages only. **A health lawyer and a clinical le
 | [Abridge](https://www.fiercehealthcare.com/health-tech/abridge-launches-gen-ai-tool-inpatient-clinicians-adds-outpatient-orders-feature) | Writes the note of a round from the talk, inside Epic | **Ahead: used by many doctors.** Only as good as the program around it |
 
 **Better in our design:** each call ends with an answer that has a name and a time, and the hospital's own next person is told; nothing is ticked before; a set needs two people; small hospitals can have it. **Not better:** no real use, no orders on the phone, no machines at the bed.
+
+## Choices in part 3
+| Question | Chosen | Also possible |
+|---|---|---|
+| How are days counted? | The last day that the medical aid said. Only "5 days in all": from the first day on. Both: the earlier one. **The form says: ask them which day is the last one** | A rule for each medical aid: we have none and invent none |
+| A no to more days | **What was given before still counts.** The hospital has to write what happens now, and until when | Only "refused" |
+| And the patient? | Stays as long as the doctors say. The page says so in three places. **No answer ends a stay or changes a bed** | |
+| Asking | A person asks by phone, on the page of the medical aid, by e-mail or letter, and writes it down. One open question at a time | A link to a medical aid: first a contract and a certificate |
+| Something is missing from the doctor | A follow-up for a doctor by name, with a day. The answer comes back to the case | A call to the ward |
+| Summary for the medical aid | Only lines that a person ticks. Nothing is ticked before, things about health stand apart. **We send it nowhere.** It cannot be changed later | A full copy of the file |
+| Codes of illnesses | None. The program proposes none, and the form warns to write only what somebody knows for sure | Codes from the file: after the licence |
+| Nights | From the bed board: the ward where the patient lies at midnight. The number can be changed | Typed by hand |
+| Prices | Only from a list that two people signed. The one of the first day counts; if there was none, the one of today. **A price is missing: no sum** | A sum with a hole in it |
+| What does the medical aid pay? | **We do not guess.** The hospital writes from and to. For somebody who pays alone the sum is filled in | A share by our own rule |
+| What does the patient see? | What he pays most likely, the whole sum until today and until home, how it was counted, and what is not in it. Called an estimate | Only at the end, on the bill |
+| Who may see what? | Case managers: all. Who only counts costs: no number of the member, nothing about health, no summaries. Nurses and doctors: not these pages | |
+| Switch | `stay-cases`, for hospitals. Needs `wards` and `admissions`. Costs also need `stay-prices` | |
+
+## Part 3 in short
+**Hospital, "Beds", "Days and costs":** whose days are over or end today, who has no yes, who waits for an answer, who has not heard the costs, and a chart of the next 7 days. **One case:** ask, write down the answer, ask a doctor, make a summary, count the costs, print them, write down a talk.
+**Patient, website and app, "Your stay":** what the stay costs until now and most likely until home.
+
+**Database, only added:** `case_asks`, `case_tasks`, `case_papers`, `case_counts`, `case_talks`, and the kind of ward beside each answer. Summaries, counts and talks cannot be changed or deleted. **API v1, added:** `now` in `/me/stay`, `stayNow` in `/me/people`. The costs are also in "my data".
+
+**Limits:**
+- Nobody is told by a message when days run out. The number stands in the menu and on the first page.
+- Only nights and days come by themselves. Medicine, theatre and material are typed until sprint 22 and 25.
+- The estimate is not a bill. The bill of a stay comes in sprint 25.
+- The program cannot see if a medical aid breaks the law with a no. A person has to know that.
+- Not in the care app.
+
+**Not proven:** no hospital, medical aid or patient has used it. All names, numbers, days and prices in the pictures are invented.
+
+## The law and the rules, for part 3
+Read on 29 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| Council for Medical Schemes, [guide for members](https://www.medicalschemes.com/files/Consumer%20Education%20Material/PMB_ConsumerGuideBookLet.pdf): emergencies and a list of conditions are paid in full | We never write what a medical aid pays. **To ask: should the form remind people of this after a no?** |
+| [Regulation 15D](https://www.acts.co.za/medical/r1262_15d__standards_for_managed_health_care.php): decisions follow written rules, based on evidence | The reason of a no is written down, with number and name |
+| [Regulation 15J](https://www.acts.co.za/Medical/r1262_15j__general_provisions), [explained for doctors](https://www.mondaq.com/Article/823744): a medical aid may see records about the treatment | A summary is allowed. We still show only what a person ticks, and ask if the patient knows it |
+| [A guide of a medical aid](https://bankmed.co.za/wcm/medical-schemes/bankmed/assets/find-a-document/benefit-guides/2025/bankmed-prescribed-minimum-benefits-for-in-hospital-treatment.pdf): a yes before the stay is no promise to pay everything | The patient reads "estimate, not a promise" |
+
+## Leaders, part 3
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| South African hospital groups, for example [Life Healthcare](https://www.lifehealthcare.co.za/careers/vacancies/case-manager-general-life-fourways-hospital/) and [Mediclinic](https://careers.mediclinic.co.za/SouthernAfrica/job/Mediclinic-Bloemfontein-Hospital-Case-Manager-Bloe-Cnr-Kellne/1054139801/) | Own case managers, trained nurses, and messages to medical aids from computer to computer | **Far ahead: real contracts and links.** We read only adverts for jobs, not their programs. What the patient sees during the stay is not described there |
+| Medical aids, for example [Momentum](https://knowledge.momentum.co.za/help/obtaining-authorisation-for-major-medical-benefits) and [Polmed](https://www.polmed.co.za/members/managed-care/hospital-benefit-management/) | The hospital has to ask when a stay takes longer | Each one has an own way. The hospital needs one list for all |
+| Epic with [a link to payers](https://www.fiercehealthcare.com/payers/look-elevance-healths-push-streamline-clinical-reviews?rand=57452) | The payer reads what it needs during the stay. It reports 60% fewer cases that wait because something is missing | **Ahead: nobody types.** Made for the United States |
+
+**Better in our design:** one list for all medical aids, a no always has a next step, no guess and no hole in a sum, and the patient reads the costs while still in the hospital. **Not better:** no link to any medical aid, no messages, no real use.

@@ -20,6 +20,7 @@ export default function Home() {
                 <>
                     {!!data.asked && <AskedBar n={data.asked} />}
                     {data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
+                    {data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
                     {data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}
                     {!!data.money && <Button icon={ReceiptText} label={data.money === 1 ? t`1 bill waits for you` : t`${data.money} bills wait for you`} onPress={() => router.navigate('/money')} />}
                     {!!data.results && <Button icon={TestTubes} label={data.results === 1 ? t`1 new result` : t`${data.results} new results`} onPress={() => router.navigate('/results')} />}
