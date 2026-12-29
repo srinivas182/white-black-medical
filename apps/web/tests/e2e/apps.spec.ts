@@ -2143,6 +2143,39 @@ test('medicines of a stay: the pharmacist asks in the care app, the patient read
     await shot(page, 'patient-medicines');
 });
 
+test('care app: a nurse receives, takes from a cupboard for a patient, and counts', async ({ page }) => {
+    const [owner, nurse] = [number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--scripts', '--beds=', '--round=', '--nurse=', '--shelf', `--cupboards=${nurse}`]);
+    await page.goto('http://localhost:8092');
+    await signIn(page, nurse);
+    await press(page, new RegExp(centre));
+    await page.getByLabel('Code from the app').fill(appCode(await page.getByTestId('secret').innerText()));
+    await press(page, 'Turn on the second step');
+    await press(page, 'I have written them down');
+    await press(page, 'Cupboards of the wards, 2 for you');
+    await expect(page.getByText('2 things wait for you')).toBeVisible();
+    await shot(page, 'care-cupboards');
+    await page.getByLabel('Counted, in tablets').fill('26');
+    await page.getByRole('button', { name: /^Receive: Exampril/ }).click();
+    await expect(page.getByText('1 thing waits for you')).toBeVisible();
+    await page.getByRole('button', { name: /^I have seen it too: Invental/ }).click();
+    await expect(page.getByText('Nothing waits for you')).toBeVisible();
+    await press(page, 'Open: Ward A, trolley');
+    await shot(page, 'care-cupboard');
+    await press(page, 'Take for a patient');
+    await press(page, /^Maria van Zyl/);
+    await press(page, 'One more: Wound bandage 10 cm, W310');
+    await press(page, 'One more: Wound bandage 10 cm, W310');
+    await shot(page, 'care-take');
+    await press(page, 'Write down for Maria van Zyl');
+    await expect(page.getByText('The cupboard has counted down.')).toBeVisible();
+    await press(page, 'Count');
+    await page.getByLabel('Counted, in pieces').first().fill('1');
+    await press(page, 'I have counted');
+    await expect(page.getByLabel('Why is it different?')).toBeVisible();
+});
+
 test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
     const [owner, doctor] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

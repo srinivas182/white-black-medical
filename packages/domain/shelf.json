@@ -12,6 +12,7 @@
     "in": "Came in",
     "given": "Given to a patient",
     "used": "Used in a treatment",
+    "ward": "Used for a patient on a ward",
     "waste": "Thrown away",
     "count": "Counted",
     "back": "Put back",

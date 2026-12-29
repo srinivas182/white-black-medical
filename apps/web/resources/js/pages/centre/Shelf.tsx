@@ -1,6 +1,6 @@
 import { findItems, scheduleWords, toOrder, type ShelfBoard, type ShelfItem } from '@bwm/domain/shelf';
 import { router, useForm } from '@inertiajs/react';
-import { BookLock, CalendarClock, ClipboardCheck, HandHelping, PackageMinus, PackagePlus, ShieldBan, ShoppingCart, Signature, Undo2 } from 'lucide-react';
+import { Archive, BookLock, CalendarClock, ClipboardCheck, HandHelping, PackageMinus, PackagePlus, ShieldBan, ShoppingCart, Signature, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -46,6 +46,7 @@ export default function Shelf({ board: b, ...frame }: CentreFrame & { board: She
                 {b.can.give && <Button quiet icon={HandHelping} onClick={() => router.visit('/centre/shelf/give')}>Give out medicine</Button>}
                 {b.can.keep && <Button quiet icon={ClipboardCheck} onClick={() => router.visit('/centre/shelf/count')}>Count</Button>}
                 {b.can.give && <Button quiet icon={BookLock} onClick={() => router.visit('/centre/shelf/book')}>Controlled medicines</Button>}
+                {frame.can.cupboards && frame.new.includes('ward-stock') && <Button quiet icon={Archive} onClick={() => router.visit('/centre/beds/cupboards')}>Cupboards of the wards</Button>}
                 {b.can.keep && b.items.length > 0 && !pulling && <Button quiet icon={ShieldBan} onClick={() => setPulling(true)}>Pull back a batch</Button>}
             </nav>
             {pulling && <PullForm items={b.items} onBack={() => setPulling(false)} />}

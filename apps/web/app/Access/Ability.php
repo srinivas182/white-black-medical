@@ -236,6 +236,14 @@ enum Ability
     case CheckStayMedicines;
     /** Writes and signs who has to be looked at first. */
     case WriteMedicineRisks;
+    /** Cupboards of the wards: what lies there. */
+    case SeeCupboards;
+    /** Takes something for a patient, counts, receives, and is the second name. */
+    case UseCupboards;
+    /** Fills them up from the shelf, and takes back. */
+    case FillCupboards;
+    /** Opens and closes them, and writes how many should lie there. */
+    case SetUpCupboards;
     /** The health passport, when the patient shares it. */
     case OpenPassports;
 
@@ -390,6 +398,10 @@ enum Ability
             self::OrderStayMedicines => ['doctor-and-solo-gp', 'ward-doctor'],
             self::CheckStayMedicines => ['hospital-pharmacist'],
             self::WriteMedicineRisks => ['hospital-pharmacist', 'doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
+            self::SeeCupboards => [...self::BED_CARE, 'hospital-pharmacist', 'stock-and-dispensary', 'centre-owner', 'practice-manager'],
+            self::UseCupboards => self::BED_CARE,
+            self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
+            self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
             self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,

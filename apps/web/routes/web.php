@@ -97,6 +97,7 @@ use App\Http\Controllers\Centre\WardPaperController;
 use App\Http\Controllers\Centre\WardRoundController;
 use App\Http\Controllers\Centre\WardsController;
 use App\Http\Controllers\Centre\WardShiftController;
+use App\Http\Controllers\Centre\WardStockController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Centre\WorkController;
 use App\Http\Controllers\DemoController;
@@ -1065,6 +1066,21 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'index'])->name('wardround');
                 Route::post('/round/rule', [WardRoundController::class, 'rule']);
                 Route::get('/day', [CentreHospitalDay::class, 'index'])->name('patientday');
+                Route::whereUuid(['cupboard', 'stocktrip'])->whereNumber('stockmove')->prefix('/cupboards')->group(function (): void {
+                    Route::get('/', [WardStockController::class, 'index'])->name('cupboards');
+                    Route::post('/', [WardStockController::class, 'openCupboard']);
+                    Route::get('/prices', [WardStockController::class, 'prices'])->name('cupboardprices');
+                    Route::post('/prices', [WardStockController::class, 'link']);
+                    Route::post('/trips/{stocktrip}/receive', [WardStockController::class, 'receive']);
+                    Route::post('/trips/{stocktrip}/{end}', [WardStockController::class, 'settle'])->where('end', 'found|lost');
+                    Route::post('/lines/{stockmove}/second', [WardStockController::class, 'second']);
+                    Route::get('/{cupboard}', [WardStockController::class, 'show'])->name('cupboard');
+                    Route::post('/{cupboard}/close', [WardStockController::class, 'close']);
+
+                    foreach (['levels' => 'level', 'send' => 'send', 'back' => 'back', 'count' => 'count', 'waste' => 'waste'] as $path => $what) {
+                        Route::post("/{cupboard}/{$path}", [WardStockController::class, $what]);
+                    }
+                });
                 Route::get('/medicines', [CentreStayMedicines::class, 'index'])->name('wardmedicines');
                 Route::get('/medicines/points', [CentreStayMedicines::class, 'risks'])->name('medicinerisks');
                 Route::post('/medicines/points', [CentreStayMedicines::class, 'saveRisk']);
@@ -1203,6 +1219,11 @@ Route::middleware('auth')->group(function (): void {
                 });
                 Route::get('/round', [WardRoundController::class, 'stay'])->name('stayround');
                 Route::post('/orders', [WardRoundController::class, 'order']);
+                Route::whereUuid(['stockuse'])->prefix('/items')->group(function (): void {
+                    Route::get('/', [WardStockController::class, 'stay'])->name('stayitems');
+                    Route::post('/', [WardStockController::class, 'take'])->middleware('throttle:120,1');
+                    Route::post('/{stockuse}/undo', [WardStockController::class, 'undo']);
+                });
                 Route::whereUuid(['staymedicine', 'medicinetalk', 'homemedicine', 'medicinelist'])->prefix('/medicines')->group(function (): void {
                     Route::get('/', [CentreStayMedicines::class, 'stay'])->name('staymedicines');
                     Route::get('/paper', [CentreStayMedicines::class, 'paper'])->name('medicinepaper');

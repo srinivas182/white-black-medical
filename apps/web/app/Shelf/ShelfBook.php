@@ -108,7 +108,7 @@ final readonly class ShelfBook
         $today = $country->today()->toDateString();
         $pulled = Pulls::look([$item]);
 
-        return ShelfStock::query()->with('place')->where('item_id', $item->id)->where('count', '>', 0)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
+        return ShelfStock::query()->with('place')->where('item_id', $item->id)->whereNotIn('place_id', ShelfPlace::wards())->where('count', '>', 0)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
             ->orderByRaw('ends_on asc nulls last')->orderBy('id')->get()->toBase()->reject(fn (ShelfStock $s): bool => $pulled($item, $s->batch))->values();
     }
 
@@ -123,7 +123,8 @@ final readonly class ShelfBook
         $today = $country->today()->toDateString();
 
         foreach (collect($used)->groupBy('stock') as $id => $lines) {
-            $stock = ShelfStock::query()->with('item')->findOrFail($id);
+            $stock = ShelfStock::query()->with(['item', 'place'])->findOrFail($id);
+            $this->notOfWard($stock->place);
             $count = (int) $lines->sum('count');
 
             match (true) {
@@ -216,6 +217,7 @@ final readonly class ShelfBook
         $different = [];
 
         foreach (ShelfStock::query()->with(['item', 'place'])->whereKey(array_keys($lines))->orderBy('id')->get() as $stock) {
+            $this->notOfWard($stock->place);
             ['found' => $found, 'why' => $why] = $lines[$stock->id];
 
             if ($found === null || $found === $stock->count) {
@@ -243,6 +245,7 @@ final readonly class ShelfBook
         $this->oneByOne();
         $this->mayBook($by);
         $move->item->book && ! in_array($move->kind, ShelfMove::INSIDE, true) || abort(404);
+        $this->notOfWard($move->stock->place);
         $move->staff_member_id === $by->id && throw new Refusal('You wrote this line. Somebody else has to look at it.');
         ShelfName::query()->where('move_id', $move->id)->exists() && throw new Refusal('It has a second name already.');
         ShelfName::create(['move_id' => $move->id, 'staff_member_id' => $by->id]);
@@ -268,6 +271,7 @@ final readonly class ShelfBook
     private function fresh(ShelfStock $stock, StaffMember $by): ShelfStock
     {
         $stock = ShelfStock::query()->with(['item', 'place'])->findOrFail($stock->id);
+        $this->notOfWard($stock->place);
         $stock->item->book && $this->mayBook($by);
 
         return $stock;
@@ -275,10 +279,20 @@ final readonly class ShelfBook
 
     private function place(string $name): ShelfPlace
     {
-        return ShelfPlace::query()->whereRaw('lower(name) = lower(?)', [$name])->first() ?? ShelfPlace::create(['name' => $name]);
+        $place = ShelfPlace::query()->whereRaw('lower(name) = lower(?)', [$name])->first() ?? ShelfPlace::create(['name' => $name]);
+        $this->notOfWard($place);
+
+        return $place;
     }
 
-    private function at(ShelfItem $item, string $placeId, string $batch, ?string $endsOn): ShelfStock
+    /** What lies on a ward has two names and rules of its own, see WardStock. */
+    private function notOfWard(ShelfPlace $place): void
+    {
+        $place->ward_id === null && ! $place->way || throw new Refusal("\"{$place->name}\" belongs to the wards. Use the page of the cupboards.");
+    }
+
+    /** For WardStock too. Whoever calls it holds oneByOne(). */
+    public function at(ShelfItem $item, string $placeId, string $batch, ?string $endsOn): ShelfStock
     {
         $stock = ShelfStock::query()->firstOrCreate(['item_id' => $item->id, 'place_id' => $placeId, 'batch_plain' => NoticeDesk::plain($batch)], ['batch' => $batch, 'ends_on' => $endsOn]);
         // An empty place remembers nothing: a typing mistake can be corrected.
@@ -287,7 +301,8 @@ final readonly class ShelfBook
         return $stock;
     }
 
-    private function move(ShelfStock $stock, string $kind, int $amount, StaffMember $by, string $key, ?string $words = null, ?string $patientId = null, ?string $prescriptionId = null, ?string $treatmentId = null, ?string $orderLineId = null): ShelfMove
+    /** For WardStock too. Whoever calls it holds oneByOne(), and has checked who may. */
+    public function move(ShelfStock $stock, string $kind, int $amount, StaffMember $by, string $key, ?string $words = null, ?string $patientId = null, ?string $prescriptionId = null, ?string $treatmentId = null, ?string $orderLineId = null): ShelfMove
     {
         $stock->update(['count' => $stock->count + $amount]);
 

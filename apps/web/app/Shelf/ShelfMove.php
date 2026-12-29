@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $item_id
  * @property string $stock_id
- * @property string $kind in, given, used, waste, count, back, out or here
+ * @property string $kind in, given, used, ward, waste, count, back, out or here
  * @property int $amount
  * @property int $balance Of the item in the whole centre
  * @property ?string $words

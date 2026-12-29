@@ -1,7 +1,7 @@
 import type { Area } from '@bwm/design';
 import { endWords, moveWords, signed, type MoveKind, type ShelfGive, type ShelfMove, type ShelfRow } from '@bwm/domain/shelf';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ArrowRightLeft, Ban, Check, CircleAlert, HandHelping, Hash, PackagePlus, Printer, Signature, Syringe, Trash2, Undo2, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, Ban, BedDouble, Check, CircleAlert, HandHelping, Hash, PackagePlus, Printer, Signature, Syringe, Trash2, Undo2, type LucideIcon } from 'lucide-react';
 import { day } from './money';
 import { Button, Field, Pill } from './ui';
 
@@ -14,7 +14,7 @@ export function EndPill({ days, pulled = false }: { days: number | null; pulled?
     return <Pill area={days === null || days >= 60 ? 'money' : days < 0 ? 'store' : 'day'} icon={days !== null && days < 0 ? CircleAlert : undefined}>{endWords(days)}</Pill>;
 }
 
-const looks: Record<MoveKind, [Area, LucideIcon]> = { in: ['money', PackagePlus], given: ['centres', HandHelping], used: ['support', Syringe], waste: ['store', Trash2], count: ['day', Hash], back: ['control', Undo2], out: ['setup', ArrowRightLeft], here: ['setup', ArrowRightLeft] };
+const looks: Record<MoveKind, [Area, LucideIcon]> = { in: ['money', PackagePlus], given: ['centres', HandHelping], used: ['support', Syringe], waste: ['store', Trash2], count: ['day', Hash], back: ['control', Undo2], out: ['setup', ArrowRightLeft], here: ['setup', ArrowRightLeft], ward: ['support', BedDouble] };
 export function MoveLine({ m }: { m: ShelfMove }) {
     const [area, Icon] = looks[m.kind];
     return (
