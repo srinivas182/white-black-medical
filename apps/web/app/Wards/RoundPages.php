@@ -8,6 +8,9 @@ use App\Access\Ability;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\HospitalDay\DayDesk;
+use App\HospitalDay\DayPages;
+use App\HospitalDay\RoundQuestion;
 use App\Lab\LabBook;
 use App\Lab\LabTest;
 use App\Lab\LabWork;
@@ -74,6 +77,8 @@ final readonly class RoundPages
                 'id' => $t->id, 'words' => $t->words, 'due' => $t->due, 'kind' => $t->kind, 'hour' => $t->due_at === null ? null : $this->time($t->due_at, $country), 'by' => (string) $names->get((string) $orders->get($t->order_id)?->made_by), 'at' => $this->time($t->created_at, $country), 'set' => $sets->get((string) $orders->get($t->order_id)?->set_id),
                 'end' => ($end = $t->done_at ?? $t->off_at) === null ? null : ['done' => $t->done_at !== null, 'by' => (string) $names->get((string) ($t->done_by ?? $t->off_by)), 'at' => $this->time($end, $country), 'words' => $t->end_words],
             ])->all()),
+            // What the patient asked for this round. Null: not here.
+            'questions' => app(DayDesk::class)->on($centre) ? app(DayPages::class)->questions($s->id, $country) : null,
             // Stays readable when the switch is off again.
             'paper' => $this->papers->ofStay($s->id, $country),
             'calls' => $this->shown($calls, $country, $names, $me), 'doctors' => $this->doctors(NewsReport::ward($s)), 'sets' => $rounds ? $this->sets(true)['sets'] : [], 'tests' => $rounds && $me->may(Ability::OrderTests) && $this->updates->has(LabBook::UPDATE, $centre),
@@ -125,6 +130,7 @@ final readonly class RoundPages
         $notes = Note::query()->whereIn('patient_id', $stays->pluck('patient_id'))->whereIn('written_by', $doctors)->orderBy('created_at')->orderBy('id')->get(['id', 'patient_id', 'written_by', 'about_day', 'created_at'])->keyBy('patient_id');
         $tasks = WardTask::query()->whereIn('stay_id', $stays->modelKeys())->whereNull('done_at')->whereNull('off_at')->get(['id', 'stay_id', 'due'])->groupBy('stay_id');
         $calls = WardCall::query()->whereIn('stay_id', $stays->modelKeys())->whereIn('state', ['open', 'coming'])->get(['id', 'stay_id', 'state', 'limit_at'])->groupBy('stay_id');
+        $asks = app(DayDesk::class)->on($centre) ? RoundQuestion::query()->whereIn('stay_id', $stays->modelKeys())->whereNull('answered_at')->whereNull('off_at')->get(['id', 'stay_id'])->countBy('stay_id') : new Collection;
         $out = $me->may(Ability::OrderTests) && $this->updates->has(LabBook::UPDATE, $centre) ? LabWork::query()->whereIn('patient_id', $stays->pluck('patient_id'))->whereNotNull('released_id')->where('released_at', '>=', now()->subDays(30))->get(['id', 'patient_id', 'released_at']) : new Collection;
         $here = [];
         $elsewhere = 0;
@@ -145,7 +151,7 @@ final readonly class RoundPages
             $here[] = [
                 'id' => $s->id, 'patient' => $s->patient_id, 'name' => $s->patient->name(), 'ward' => $ward === null ? '' : (string) $wards->get($ward), 'place' => $bed === null ? null : "{$wards->get($bed->ward_id)}, bed {$bed->name}", 'days' => (int) ($s->in_at ?? now())->diffInDays(now()), 'ready' => $s->ready_at !== null,
                 'seen' => $last !== null && $last->about_day === $today->toDateString() ? ['by' => (string) $names->get($last->written_by), 'at' => $last->created_at->copy()->setTimezone($country->timezone)->format('H:i')] : null, 'last' => $last?->about_day,
-                'fresh' => $out->filter(fn (LabWork $w): bool => $w->patient_id === $s->patient_id && $w->released_at > $since)->count(), 'tasks' => ($tasks->get($s->id) ?? new Collection)->count(),
+                'fresh' => $out->filter(fn (LabWork $w): bool => $w->patient_id === $s->patient_id && $w->released_at > $since)->count(), 'tasks' => ($tasks->get($s->id) ?? new Collection)->count(), 'asks' => (int) ($asks[$s->id] ?? 0),
                 'call' => match (true) {
                     $of->contains(fn (WardCall $c): bool => $c->state === 'open' && $c->limit_at !== null && $c->limit_at->isPast()) => 'late', $of->contains('state', 'open') => 'open', $of->isNotEmpty() => 'coming', default => null
                 },

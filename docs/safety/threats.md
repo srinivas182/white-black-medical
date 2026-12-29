@@ -1108,3 +1108,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1038 | A task disappears because nobody had time | A reason and a new hour, nobody can change them | Built, tested |
 | 1039 | A wrong key makes a false score | Corrected with a reason, the old line stays crossed out, the score is counted again | Built, tested |
 | 1040 | A medicine is planned as a task | Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |
+| 1041 | A patient uses the phone in place of the bell | Every page says that it is not the bell. For pain and "I feel worse" that stands first | Built, tested. Every ward has to say it too |
+| 1042 | A wish stands there and nobody looks | Pain on top, a number in the menu, everybody's when no nurse is there, the usual time until somebody comes | Built, tested. No sound and no message yet |
+| 1043 | A patient reads something before a doctor has said it | Tasks never appear by themselves. A person writes each line and ticks that the patient knows about it | Built, tested. The person can be wrong |
+| 1044 | A patient eats something with an allergy | The words of the allergy beside each tray, the same word stops the phone and warns the kitchen | Built, tested. It compares words, not food. A person has to look |
+| 1045 | No allergy is written, and people think there is none | "Nobody wrote anything down", for patient, ward and kitchen | Built, tested |
+| 1046 | Somebody eats before an operation | "Nothing by mouth" stops phone and kitchen at once, also water, and ends only by a person | Built, tested. A tray on its way needs a call |
+| 1047 | A tray goes to the wrong person | Bed, name and birth date on each line | Built. The person with the tray has to ask for the name |
+| 1048 | The kitchen cooks from an old list | Time of the list, loud words when nothing new comes in, late changes are marked | Built, tested. A paper list gets old |
+| 1049 | People in the kitchen read about health | Only allergies, kind of food and words of the ward. Not why somebody is here | Built, tested. A lawyer has to say if names and allergies may stand there |
+| 1050 | Somebody else asks or reads for the patient | Only with the code from the desk, for oneself or a young child, and only while the stay goes on | Built, tested |

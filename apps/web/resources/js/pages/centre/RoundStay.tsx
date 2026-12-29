@@ -7,6 +7,7 @@ import { at, CallCard, CallForm, Tick } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
 import { newKey } from '@bwm/domain/bill';
 import { day } from '@/kit/money';
+import { QuestionCard } from '@/kit/needs';
 import type { CentreFrame } from '@/kit/page';
 import { FromPaper } from '@/kit/paperline';
 import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
@@ -86,6 +87,7 @@ export default function RoundStay({ round: s, ...frame }: CentreFrame & { round:
             {does === 'call' && <CallForm stay={s.id} doctors={s.doctors.filter((x) => x.id !== s.me)} onDone={back} />}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card area="centres" title="For the ward" note="Planned by a doctor or a nurse">{open.length === 0 ? <p>Nothing is open.</p> : <ul className="grid gap-2.5">{open.map((t) => <Task key={t.id} s={s} t={t} />)}</ul>}{done.length > 0 && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Finished ({done.length})</summary><ul className="grid gap-2.5">{done.map((t) => <Task key={t.id} s={s} t={t} />)}</ul></details>}</Card>
+                {!!s.questions?.length && <Card area="control" title="Questions of the patient" note="Written on the phone, before the round"><ul className="grid gap-3">{s.questions.map((q) => <QuestionCard key={q.id} q={q} stay={s.id} doctor={s.can.round && s.open} to="round" />)}</ul></Card>}
                 <Card area="store" title="Calls" note="From the first word to the bed">{s.calls.length === 0 ? <p>Nobody has called for this patient.</p> : <ul className="grid gap-3">{s.calls.map((c) => <CallCard key={c.id} c={c} doctors={s.doctors} doctor={s.can.round} alone />)}</ul>}</Card>
             </div>
             <FromPaper lines={s.paper} />

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { day } from './money';
 
 /** Rules for the printed page. Our own content policy lets no style element in, a style sheet made by the program is fine. */
-function usePageCss(css: string) {
+export function usePageCss(css: string) {
     useEffect(() => {
         const sheet = new CSSStyleSheet();
         sheet.replaceSync(css);

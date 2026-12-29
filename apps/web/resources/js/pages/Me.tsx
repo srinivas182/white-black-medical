@@ -1,7 +1,7 @@
 import { say, t } from '@bwm/domain/words';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
-import { Luggage, Coins, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, Siren, UserPlus, UserRound, Users, UsersRound, type LucideIcon, FlaskConical } from 'lucide-react';
+import { BedDouble, Luggage, Coins, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ClipboardList, FileText, HeartHandshake, Pencil, Plus, ReceiptText, ShieldCheck, Siren, UserPlus, UserRound, Users, UsersRound, type LucideIcon, FlaskConical } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Flower } from '@/kit/Flower';
@@ -45,7 +45,7 @@ function PersonForm({ person, first, onSaved }: { person?: Person; first: boolea
     );
 }
 
-export default function Me({ people, visits, records, asked, results, money = null, cards = null, stay = null, stayNow = false, inside = null }: { /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here. */ cards?: number | null; /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
+export default function Me({ people, visits, records, asked, results, money = null, cards = null, stay = null, stayNow = false, inside = null, hospitalDay = null }: { /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null;  /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here. */ cards?: number | null; /** Bills that wait. Null: none at all. */ money?: number | null; /** How many are new. Null: none at all. */ results: number | null; people: Person[]; visits: MyVisit[]; records: number; asked: number }) {
     const [at, setAt] = useState<'home' | 'add'>(people.length && !new URLSearchParams(window.location.search).has('add') ? 'home' : 'add');
     const [person, setPerson] = useState<Person | undefined>();
     const go = (key: MyKey) => { setPerson(undefined); if (key === 'home' || key === 'add') setAt(key); else router.visit(myPaths[key]); };
@@ -60,6 +60,7 @@ export default function Me({ people, visits, records, asked, results, money = nu
             {at === 'home' && (
                 <>
                     {asked > 0 && <AskedBar n={asked} />}
+                    {hospitalDay != null && <section aria-label={t`My day in hospital`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><IconBox icon={BedDouble} area="centres" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{t`What comes next, your meals, and questions for the doctor`}</p><Button className="max-sm:w-full" onClick={() => router.visit('/me/stay/day')}>{t`My day in hospital`}</Button></section>}
                     {inside != null && <section aria-label={t`Who may be told`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fde8f3] p-4"><IconBox icon={UsersRound} area="support" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`}</p><Button quiet={inside > 0} className="max-sm:w-full" onClick={() => router.visit('/me/stay/family')}>{t`Who may be told`}</Button></section>}
                     {stayNow && <section aria-label={t`Costs of the stay`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f5ec] p-4"><IconBox icon={Coins} area="money" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{t`What the stay in hospital costs until now`}</p><Button quiet className="max-sm:w-full" onClick={() => router.visit('/me/stay')}>{t`Read the costs`}</Button></section>}
                     {stay !== null && <section aria-label={t`Your stay`} className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e8ecff] p-4"><IconBox icon={Luggage} area="centres" /><p className="min-w-48 flex-1 font-head text-lg font-bold">{stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`}</p><Button quiet={stay === 0} className="max-sm:w-full" onClick={() => router.visit('/me/stay')}>{t`Open it`}</Button></section>}
