@@ -47,7 +47,7 @@ final readonly class AdmissionDesk
         });
     }
 
-    /** @param  array{state: string, number: ?string, until: ?string, days: ?int, who: ?string, words: ?string}  $said */
+    /** @param  array{state: string, number: ?string, until: ?string, days: ?int, who: ?string, words: ?string, place?: ?string}  $said */
     public function permission(string $id, array $said, string $key, StaffMember $me): void
     {
         $this->book->alone(function () use ($id, $said, $key, $me): void {
@@ -59,7 +59,7 @@ final readonly class AdmissionDesk
 
             $said['state'] === 'asked' || $said['who'] !== null || $said['number'] !== null || throw new Refusal('Write the number, or who said it. Else nobody can prove it later.');
             $yes = in_array($said['state'], ['yes', 'part'], true);
-            StayPermission::create(['admission_id' => $of->id, 'state' => $said['state'], 'number' => $said['number'], 'until_day' => $yes ? $said['until'] : null, 'days' => $yes ? $said['days'] : null, 'said_by' => $said['who'], 'words' => $said['words'], 'made_by' => $me->id, 'key' => $key]);
+            StayPermission::create(['admission_id' => $of->id, 'state' => $said['state'], 'number' => $said['number'], 'until_day' => $yes ? $said['until'] : null, 'days' => $yes ? $said['days'] : null, 'said_by' => $said['who'], 'words' => $said['words'], 'place' => $yes ? ($said['place'] ?? null) : null, 'made_by' => $me->id, 'key' => $key]);
             $this->say('admission.permission', $of, $me, ['answer' => mb_strtolower($this->rules->permissions[$said['state']])]);
         });
     }

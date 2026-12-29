@@ -15,6 +15,7 @@ use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
 use App\Http\Controllers\Centre\CareController;
+use App\Http\Controllers\Centre\CasesController;
 use App\Http\Controllers\Centre\ChecksController;
 use App\Http\Controllers\Centre\ClaimsController;
 use App\Http\Controllers\Centre\ClaimSideController;
@@ -1045,6 +1046,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/cases', [CasesController::class, 'index'])->name('cases');
                 Route::get('/round', [WardRoundController::class, 'index'])->name('wardround');
                 Route::post('/round/rule', [WardRoundController::class, 'rule']);
                 Route::post('/round/calls/{wardcall}/{step}', [WardRoundController::class, 'step'])->whereUuid('wardcall')->where('step', 'coming|said|pass|here|off');
@@ -1140,6 +1142,18 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/withdraw', [WardsController::class, 'withdraw']);
                 Route::post('/bed', [WardsController::class, 'give']);
                 Route::post('/ready', [WardsController::class, 'ready']);
+                Route::whereUuid(['caseask', 'casepaper', 'casecount'])->prefix('/case')->group(function (): void {
+                    Route::get('/', [CasesController::class, 'show'])->name('case');
+                    Route::post('/asks', [CasesController::class, 'ask']);
+                    Route::post('/asks/{caseask}/answer', [CasesController::class, 'answer']);
+                    Route::post('/asks/{caseask}/off', [CasesController::class, 'off']);
+                    Route::post('/needs', [CasesController::class, 'need'])->middleware('throttle:60,1');
+                    Route::post('/papers', [CasesController::class, 'paper']);
+                    Route::get('/papers/{casepaper}', [CasesController::class, 'showPaper'])->name('casepaper');
+                    Route::post('/costs', [CasesController::class, 'count']);
+                    Route::get('/costs/{casecount}', [CasesController::class, 'costPaper']);
+                    Route::post('/talks', [CasesController::class, 'talk']);
+                });
                 Route::get('/round', [WardRoundController::class, 'stay'])->name('stayround');
                 Route::post('/orders', [WardRoundController::class, 'order']);
                 Route::post('/tasks/{wardtask}/{end}', [WardRoundController::class, 'task'])->whereUuid('wardtask')->where('end', 'done|off');

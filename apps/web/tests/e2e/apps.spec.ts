@@ -2022,6 +2022,25 @@ test('patient app: prepare at home for a stay', async ({ page }) => {
     await expect(page.getByText('Nobody is told anything')).toBeVisible();
 });
 
+test('patient app: what a stay costs until now', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [desk, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, '--coming=', `--cases=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill('14');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('1949');
+    await press(page, 'Open');
+    await press(page, 'What the stay in hospital costs until now');
+    await expect(page.getByText('Bongani is in hospital')).toBeVisible();
+    await expect(page.getByText('An estimate, not a bill and not a promise')).toBeVisible();
+    await press(page, 'How it was counted until the end');
+    await expect(page.getByText(/^Night in Ward A,/)).toBeVisible();
+    await shot(page, 'patient-stay-costs');
+});
+
 test('care app: the round of a ward doctor, and a call from the ward', async ({ page }) => {
     const [owner, doctor] = [number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

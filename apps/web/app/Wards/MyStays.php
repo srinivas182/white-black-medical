@@ -22,18 +22,38 @@ final readonly class MyStays
 {
     public function __construct(private LinkedFiles $files, private PlanDesk $desk, private WardBook $book, private OwnRecords $records, private Looks $looks, private AccountEvents $events) {}
 
-    /** @return array{rows: list<array<string, mixed>>} */
+    /** @return array{rows: list<array<string, mixed>>, now: list<array<string, mixed>>} */
     public function page(Account $account): array
     {
         $rows = [];
+        $now = [];
 
         foreach ($this->links($account) as $link) {
+            array_push($now, ...$this->goesOn($link));
             array_push($rows, ...($this->files->inside($link, fn (Centre $centre): array => $this->desk->on($centre) ? $this->rows($centre, $link) : []) ?? []));
         }
 
         usort($rows, fn (array $a, array $b): int => [$a['day'], $a['id']] <=> [$b['day'], $b['id']]);
 
-        return ['rows' => $rows];
+        return ['rows' => $rows, 'now' => $now];
+    }
+
+    /** Somebody is in hospital now, and may read what it costs. */
+    public function now(Account $account): bool
+    {
+        foreach ($this->links($account) as $link) {
+            if ($this->goesOn($link) !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<array<string, mixed>> Stays that go on, with what they cost until now */
+    private function goesOn(CareLink $link): array
+    {
+        return $this->files->inside($link, fn (Centre $centre): array => array_map(fn (array $s): array => [...$s, 'who' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name()], app(CaseReport::class)->forPatient($link->patient_id, $centre))) ?? [];
     }
 
     /** @return ?int How many are not ready. Null: nothing is planned */

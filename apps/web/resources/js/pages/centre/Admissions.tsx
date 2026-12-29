@@ -37,7 +37,7 @@ export default function Admissions({ board: b, ...frame }: CentreFrame & { board
     const go = (r: AdmissionRow) => router.post('/centre/beds/admissions', { [r.kind]: r.id });
     return (
         <CentreShell at="beds" title="Taking people in" frame={frame}>
-            <BedTabs at="admissions" can={{ ask: false, setup: b.can.setup }} ahead={frame.new.includes('stay-ahead')} admits />
+            <BedTabs at="admissions" can={{ ask: false, setup: b.can.setup }} ahead={frame.new.includes('stay-ahead')} admits cases={b.can.permission && frame.new.includes('stay-cases')} />
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{noBand.length ? `${noBand.length} ${noBand.length === 1 ? 'person has' : 'people have'} no sure band` : here.length ? 'Everybody here wears a band' : 'Nobody is here'}</h2><p className="mt-1 text-lg">{noBand.length ? 'Look who they are first. Then everything else is written for the right person.' : 'Money and papers never stop care. They only have to be known.'}</p></div>
                 <Scan />
