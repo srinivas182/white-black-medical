@@ -206,6 +206,16 @@ enum Ability
     case CleanBeds;
     /** Plans who works on which ward. */
     case PlanWards;
+    /** The page of the round: who was seen, tasks, and calls to a doctor. */
+    case SeeRound;
+    /** Goes on a round: orders on the ward, answers a call, signs a set. */
+    case RoundWards;
+    /** Writes sets of orders. A doctor signs them. */
+    case WriteSets;
+    /** Writes how long an answer may take, and who is next. */
+    case SetCallRules;
+    /** The health passport, when the patient shares it. */
+    case OpenPassports;
 
     private const array DESK = ['centre-owner', 'practice-manager', 'receptionist'];
 
@@ -214,7 +224,10 @@ enum Ability
         'allied-health-therapist', 'counsellor-psychologist-or-social-worker', 'community-health-worker',
     ];
 
-    private const array SAMPLES = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'sample-collector', 'lab-technologist'];
+    /** They open only people who have a stay, see WardGate::known(). */
+    private const array WARD_STAFF = ['ward-doctor', 'ward-nurse'];
+
+    private const array SAMPLES = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'paramedic', 'dentist-and-oral-hygienist', 'sample-collector', 'lab-technologist', ...self::WARD_STAFF];
 
     private const array BED_CARE = ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-manager', 'ward-doctor', 'emergency-nurse-and-doctor'];
 
@@ -223,7 +236,7 @@ enum Ability
     private const array IMAGES = ['radiographer-or-sonographer', 'radiologist'];
 
     /** The code of practice: a medical practitioner, or a registered health professional who has learned it. */
-    private const array ASK_IMAGES = ['doctor-and-solo-gp', 'clinical-associate', 'midwife', 'dentist-and-oral-hygienist'];
+    private const array ASK_IMAGES = ['doctor-and-solo-gp', 'clinical-associate', 'midwife', 'dentist-and-oral-hygienist', 'ward-doctor'];
 
     private const array LAB = ['sample-collector', 'lab-technologist', 'pathologist', 'laboratory-quality-lead'];
 
@@ -236,6 +249,16 @@ enum Ability
             self::SeeOnline, self::HoldOnline => 'video',
             default => null,
         };
+    }
+
+    /**
+     * Works on the wards, and gives no other care here. Such a person opens nobody who has no stay.
+     *
+     * @param  list<string>  $roles
+     */
+    public static function onWardsOnly(array $roles): bool
+    {
+        return array_intersect($roles, self::WARD_STAFF) !== [] && array_intersect($roles, self::CARE) === [];
     }
 
     /** @param  list<string>  $roles */
@@ -266,14 +289,14 @@ enum Ability
             self::PlanRounds => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
             self::RideAlong => ['paramedic', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
             self::GoRound => ['community-health-worker', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife'],
-            self::OrderTests => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist'],
+            self::OrderTests => ['doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'dentist-and-oral-hygienist', 'ward-doctor'],
             self::TakeSamples => self::SAMPLES,
             self::ReceiveSamples => ['doctor-and-solo-gp', 'nurse', ...self::LAB],
             self::SeeSamples => [...self::SAMPLES, ...self::LAB],
             self::TypeResults => ['lab-technologist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse'],
             self::ReleaseResults => ['lab-technologist', 'pathologist', 'laboratory-quality-lead', 'doctor-and-solo-gp'],
             self::SignResults => ['pathologist'],
-            self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist'],
+            self::ShowResults => ['doctor-and-solo-gp', 'clinical-associate', 'dentist-and-oral-hygienist', 'ward-doctor'],
             self::TeachCodes => ['doctor-and-solo-gp'],
             self::SeeCodeNumbers => ['centre-owner', 'practice-manager'],
             self::PlanPickups => ['centre-owner', 'practice-manager', 'receptionist', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'sample-collector', 'lab-or-imaging-manager'],
@@ -293,7 +316,9 @@ enum Ability
             self::SeeImages => ['centre-owner', 'practice-manager', 'receptionist', 'nurse', 'lab-or-imaging-manager', ...self::ASK_IMAGES, ...self::IMAGES],
             self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
-            self::ReadNotes, self::ConfirmCodes, self::FollowUp, self::WriteNotes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::ReadNotes, self::FollowUp, self::WriteNotes => [...array_values(array_diff(self::CARE, ['community-health-worker'])), ...self::WARD_STAFF],
+            self::ConfirmCodes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::OpenPassports => [...self::CARE, ...self::WARD_STAFF],
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
             self::SeeShelf => ['centre-owner', 'practice-manager', 'stock-and-dispensary', ...self::CARE],
@@ -330,6 +355,10 @@ enum Ability
             self::EndStays => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'discharge-coordinator'],
             self::CleanBeds => ['porter-cleaning-and-kitchen', 'bed-manager', 'ward-manager', 'ward-nurse', 'nurse'],
             self::PlanWards => ['centre-owner', 'practice-manager', 'ward-manager', 'human-resources'],
+            self::SeeRound => self::BED_CARE,
+            self::RoundWards => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::WriteSets => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager'],
+            self::SetCallRules => ['centre-owner', 'practice-manager'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

@@ -25,6 +25,19 @@
     "home": { "title": "May go home soon", "topic": "home" },
     "word": { "title": "A word from the ward", "topic": "word" }
   },
+  "filesDays": 30,
+  "mostSets": 60,
+  "mostLines": 30,
+  "urgencies": {
+    "now": { "title": "Now", "words": "I need you at the bed now" },
+    "soon": { "title": "Soon", "words": "Please come or call when you can" },
+    "today": { "title": "Today", "words": "It can wait for the round" }
+  },
+  "dues": {
+    "now": "Now",
+    "today": "Today",
+    "stay": "During the stay"
+  },
   "mostMarks": 20,
   "mostPrices": 500,
   "mostOf": 10000,

@@ -25,6 +25,7 @@ Schedule::command('orders:watch')->hourly()->between('08:00', '18:00')->timezone
 Schedule::command('orders:move')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // Is something broken? It also stops this list for nobody: a lock that is left over is gone after 5 minutes.
 Schedule::command('watch:look')->everyMinute()->withoutOverlapping(5)->onOneServer();
+Schedule::command('wards:calls')->everyMinute()->withoutOverlapping(5)->onOneServer();
 Schedule::command('updates:watch')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('backup:make')->dailyAt('01:30')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('safety:watch')->dailyAt('08:30')->timezone(Country::zone())->withoutOverlapping()->onOneServer();

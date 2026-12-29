@@ -1070,3 +1070,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1000 | The ward writes an illness into its own words | A tick for a second look, a list of who wrote what, and the patient reads it all | Partly: a program cannot see it |
 | 1001 | The ward writes down a yes that nobody gave | Who wrote it and where the paper lies stay for ever; the patient sees the person in the app and can stop it | Built; an audit has to look at papers |
 | 1002 | The times for visits are wrong and a family stands at a closed door | The hospital writes them, with days that are different two weeks ahead | Hospital |
+| 1003 | A ward calls, and nobody answers | Time of the hospital, red on the page, the next person with a phone number and one message | Built, tested. The hospital has to write its times |
+| 1004 | People use the page instead of the emergency call | Every page with calls says that it is not the emergency call | Built. The hospital has to train it |
+| 1005 | The message to the doctor is lost or late | The call stands on the page and in the app until somebody answers, and the menu counts it | Built, tested. In a hurry: phone |
+| 1006 | A set of orders is ticked without reading | Nothing is ticked before, no button for all lines, the name of the doctor on each order | Built, tested |
+| 1007 | One person writes a wrong set and uses it | Another doctor has to sign. The database refuses the own signature | Built, tested |
+| 1008 | A signed set is changed unseen | The database refuses it. A change is a new version with a new signature | Built, tested |
+| 1009 | A medicine is ordered as a task, without the checks of a prescription | Words with a dose are refused, and the page says so | Partly: a name without a dose gets through |
+| 1010 | Ward staff open people who are no patients of a ward | Only with a stay, or 30 days after it, and the rule by ward stands in front | Built, tested |
+| 1011 | The time to an answer is used to press doctors | Only the middle of all, no list by person | Built |

@@ -84,7 +84,7 @@ final class FollowController extends CentreController
     private function here(Request $request): void
     {
         $this->allow($request, Ability::FollowUp);
-        $this->allow($request, Ability::SeePatients);
+        $this->allow($request, Ability::ReadNotes);
         abort_unless(app(FollowDesk::class)->on($this->centre($request)), 404);
     }
 }

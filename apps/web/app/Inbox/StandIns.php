@@ -82,6 +82,6 @@ final readonly class StandIns
     {
         $found = StaffMember::query()->where('status', 'active')->find($id);
 
-        return $found instanceof StaffMember && $found->may(Ability::OrderTests) && $found->may(Ability::SeePatients) ? $found : throw ValidationException::withMessages([$field => 'Choose somebody who works here and reads results.']);
+        return $found instanceof StaffMember && $found->may(Ability::OrderTests) && $found->may(Ability::ReadNotes) ? $found : throw ValidationException::withMessages([$field => 'Choose somebody who works here and reads results.']);
     }
 }

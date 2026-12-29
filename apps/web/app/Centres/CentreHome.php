@@ -82,6 +82,8 @@ use App\Updates\UpdateReport;
 use App\Updates\Updates;
 use App\VisitPackages\PackageDesk;
 use App\VisitPackages\PatientPackage;
+use App\Wards\RoundDesk;
+use App\Wards\RoundPages;
 use App\Wards\WardBook;
 use App\Wards\WardReport;
 
@@ -100,7 +102,7 @@ final readonly class CentreHome
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
+            'can' => ['round' => $me->may(Ability::SeeRound), 'samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
             // New functions that this centre has now.
             'new' => $this->updates->of($centre),
             // Somebody practises. Everything is made up.
@@ -129,6 +131,8 @@ final readonly class CentreHome
             'overdue' => $me->may(Ability::GiveCare) && $this->updates->has(ProgrammeBook::UPDATE, $centre) ? app(ProgrammeReport::class)->waiting($centre) : null,
             // People who wait for a bed, and beds that wait for a cleaner. Null: not here.
             'beds' => $me->may(Ability::SeeBeds) && app(WardBook::class)->on($centre) ? app(WardReport::class)->waiting($me, $centre) : null,
+            // Calls from the wards that wait for this doctor. Null: not here.
+            'wardCalls' => $me->may(Ability::RoundWards) && app(RoundDesk::class)->on($centre) ? app(RoundPages::class)->waiting($centre, $me) : null,
             // Work of the specialists that waits for this person. Null: not here.
             'special' => [
                 'teeth' => $me->may(Ability::TreatTeeth) && $this->updates->has(ToothBook::UPDATE, $centre) ? app(ToothReport::class)->waiting($centre) : null,

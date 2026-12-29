@@ -118,7 +118,7 @@ final class LabController extends CentreController
     {
         $this->open($request, Ability::SeeSamples);
         // A collector works from the list of samples, and opens no files.
-        $this->allow($request, Ability::SeePatients);
+        $this->allow($request, Ability::ReadNotes);
 
         return Inertia::render('centre/TestsPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'results' => $this->readsResults($request) ? app(BenchReport::class)->results(CareBook::files($this->who($request)), $this->country($request)) : [], 'doubts' => $request->session()->get('doubts', [])]);
     }

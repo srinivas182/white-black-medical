@@ -45,7 +45,7 @@ final class ImagingController extends CentreController
     public function patient(Request $request, ImageReport $report): Response
     {
         $this->open($request, Ability::SeeImages);
-        $this->allow($request, Ability::SeePatients);
+        abort_unless($this->me($request)->may(Ability::SeePatients) || $this->me($request)->may(Ability::ReadNotes), 403);
 
         return Inertia::render('centre/ImagingPatient', [...$this->frame($request), 'file' => $report->file($this->who($request), $this->centre($request), $this->me($request)), 'doubts' => $request->session()->get('doubts', [])]);
     }
@@ -55,7 +55,7 @@ final class ImagingController extends CentreController
     {
         $this->here($request);
         $me = $this->me($request);
-        abort_unless($me->may(Ability::SeePatients) && ($me->may(Ability::OrderImages) || $me->may(Ability::PlanImages)), 403);
+        abort_unless(($me->may(Ability::SeePatients) || $me->may(Ability::ReadNotes)) && ($me->may(Ability::OrderImages) || $me->may(Ability::PlanImages)), 403);
         $said = $request->validate([
             'key' => ['required', 'uuid'], 'exam' => ['required', 'uuid'], 'side' => ['nullable', Rule::in(['left', 'right', 'both'])], 'reason' => ['required', 'string', 'min:3', 'max:300'], 'urgent' => ['boolean'],
             'from' => ['nullable', 'string', 'max:80'], 'fromNumber' => ['nullable', 'string', 'max:30'], 'sure' => ['boolean'],
