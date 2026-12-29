@@ -87,6 +87,7 @@ use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
+use App\Http\Controllers\Centre\WardAccessController;
 use App\Http\Controllers\Centre\WardsController;
 use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\Centre\WorkController;
@@ -188,6 +189,7 @@ use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
+use App\Http\Middleware\OwnWard;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
 
@@ -469,7 +471,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
         Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->middleware(ClosedInPractice::class)->whereUuid(['patient', 'paper']);
 
-        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class])->prefix('centre')->name('centre.')->group(function (): void {
+        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
@@ -1027,6 +1029,15 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/ask', [WardsController::class, 'asking']);
                 Route::post('/ask', [WardsController::class, 'ask']);
                 Route::get('/setup', [WardsController::class, 'setup']);
+                Route::get('/access', [WardAccessController::class, 'index'])->name('wardaccess');
+                Route::post('/access', [WardAccessController::class, 'rule']);
+                Route::post('/openings', [WardAccessController::class, 'open'])->middleware('throttle:60,1');
+                Route::post('/openings/{peek}', [WardAccessController::class, 'look'])->whereUuid('peek');
+                Route::get('/bands/setup', [WardAccessController::class, 'bands'])->name('bandsetup');
+                Route::post('/bands/setup', [WardAccessController::class, 'saveBands']);
+                Route::get('/bands/test', [WardAccessController::class, 'testPaper']);
+                Route::post('/bands/test', [WardAccessController::class, 'tested']);
+                Route::get('/bands/size.css', [WardAccessController::class, 'size']);
                 Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions');
                 Route::post('/admissions', [AdmissionController::class, 'start']);
                 Route::post('/bands', [AdmissionController::class, 'find'])->middleware('throttle:120,1');
@@ -1613,6 +1624,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/cells/{cell}/setup', [CellSetupController::class, 'mark'])->where('cell', '[a-z0-9-]{2,30}')->middleware('throttle:60,1');
             Route::get('/cells', [CellsController::class, 'index'])->name('cells');
             Route::post('/cells', [CellsController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('/cells/group', [CellsController::class, 'group'])->middleware('throttle:10,1');
             Route::post('/cells/{cell}/remove', [CellsController::class, 'remove'])->where('cell', '[a-z0-9-]{2,30}');
             Route::get('/first-orders', [FirstOrdersController::class, 'index'])->name('first-orders');
             Route::post('/first-orders/{vendor}', [FirstOrdersController::class, 'trial'])->whereUuid('vendor');

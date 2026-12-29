@@ -128,7 +128,7 @@ final readonly class CentreHome
             // Patients of a care programme who are late. Null: not here.
             'overdue' => $me->may(Ability::GiveCare) && $this->updates->has(ProgrammeBook::UPDATE, $centre) ? app(ProgrammeReport::class)->waiting($centre) : null,
             // People who wait for a bed, and beds that wait for a cleaner. Null: not here.
-            'beds' => $me->may(Ability::SeeBeds) && app(WardBook::class)->on($centre) ? app(WardReport::class)->waiting($me) : null,
+            'beds' => $me->may(Ability::SeeBeds) && app(WardBook::class)->on($centre) ? app(WardReport::class)->waiting($me, $centre) : null,
             // Work of the specialists that waits for this person. Null: not here.
             'special' => [
                 'teeth' => $me->may(Ability::TreatTeeth) && $this->updates->has(ToothBook::UPDATE, $centre) ? app(ToothReport::class)->waiting($centre) : null,

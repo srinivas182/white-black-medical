@@ -1,4 +1,5 @@
 import type { SpecialPatient } from './specialists';
+import type { BandSize } from './ward-access';
 import data from '../wards.json' with { type: 'json' };
 
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
@@ -12,7 +13,7 @@ export const depositWays: Record<DepositWay, string> = { cash: 'Cash', card: 'Ca
 export interface Stands { state: PermissionState; /** The days are over. */ late: boolean }
 export interface AdmissionRow { kind: 'plan' | 'stay'; id: string; name: string; number: number; state: 'comes' | 'here' | 'gone'; day: string; place: string | null; /** Null: not here yet. */ band: BandState | null; /** Has a medical aid. */ aid: boolean; permission: Stands | null; asked: number; held: number; things: number }
 export interface AdmissionCan { admit: boolean; permission: boolean; deposit: boolean; cash: boolean; bills: boolean; setup: boolean; plan: boolean }
-export interface AdmissionBoard { rows: AdmissionRow[]; today: string; chart: { labels: string[]; with: number[]; without: number[] }; can: AdmissionCan }
+export interface AdmissionBoard { rows: AdmissionRow[]; /** People of other wards. Not named. */ elsewhere: number; today: string; chart: { labels: string[]; with: number[]; without: number[] }; can: AdmissionCan }
 export interface MoneyLine { id: string; number: number; way: string; cents: number; /** To a bill, or back from one. */ bill: boolean; note: string | null; by: string; at: string }
 export interface KeptThing { id: string; what: string; kept: string; by: string; witness: string; at: string; back: { to: string; by: string; witness: string | null; at: string } | null }
 export interface AdmissionFile {
@@ -22,7 +23,7 @@ export interface AdmissionFile {
     bands: { id: string; code: string; known: boolean; fits: string[]; told: 'patient' | 'other' | 'nobody'; words: string | null; by: string; at: string; ended: string | null; why: string | null }[];
     things: KeptThing[]; team: { id: string; name: string }[]; can: AdmissionCan; today: string;
 }
-export interface BandPaper { id: string; centre: string; known: boolean; name: string; born: string; file: number; code: string }
+export interface BandPaper { id: string; centre: string; known: boolean; name: string; born: string; file: number; code: string; /** The same code as a square. */ picture: string; size: BandSize }
 
 /** Read aloud and typed in three parts. */
 export const shownBand = (code: string): string => `${code.slice(0, 3)} ${code.slice(3, 6)} ${code.slice(6)}`;

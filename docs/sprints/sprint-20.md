@@ -7,8 +7,8 @@ Started 29 December 2026. Five parts, each its own pull request. Demo: a person 
 | 1 | Prepare at home: forms and consent, cost and own part, what to bring (role 51) | **Done on our side. No hospital and no patient has used it, and no lawyer has read a paper** |
 | 2 | Admissions: authorisation and deposit, identity band, valuables (role 37) | **Done on our side. No hospital has used it, and no nursing lead has read how the band looks** |
 | 3 | Hospital prices: price lists per scheme, deposits, estimate (role 48) | **Done on our side. No hospital has written its prices, and no contract of a medical aid was compared** |
-| 4 | Hospital access: by ward and shift, own cell for hospital groups, printers for bands (role 1) | Next |
-| 5 | Bed board: live beds, find a bed, cleaning status (role 38) | Open |
+| 4 | Hospital access: by ward and shift, own cell for hospital groups, printers for bands (role 1) | **Done on our side. No hospital has written a rule, no lawyer has read it, and no band printer was used** |
+| 5 | Bed board: live beds, find a bed, cleaning status (role 38) | Next |
 
 **Finished when** there is no band without an identity check.
 
@@ -176,3 +176,60 @@ Read on 29 December 2026, public pages only. **A health lawyer has to check our 
 | Hospitals in the USA | [Estimates for people who pay themselves are a duty](https://www.aha.org/fact-sheets/2023-02-24-fact-sheet-hospital-price-transparency). [Experian](https://www.experian.com/content/dam/marketing/na/healthcare/brochures/price-transparency-fact-sheet-2025.pdf) sells a tool that also looks how right they were | **Ahead: joined with insurers.** Large and made for one country |
 
 **What we have that we did not find on their public pages:** a second person for each price list, no sum when a price is missing, and told against billed on the same page. We read public pages, not their programs.
+
+## Choices in part 4
+| Question | Chosen | Also possible |
+|---|---|---|
+| Who may open which ward? | **The hospital writes its own rule. We have none**, and it is off until the owner turns it on | A rule from us: nobody asked us, and each hospital works in another way |
+| Which ward is mine? | The one where I am planned now, and a time before and after that the hospital writes | The ward of my contract: wrong as soon as somebody helps out |
+| Who sees all wards? | Roles that the hospital ticks. At least one | None: then nobody can help when a plan is wrong |
+| Whom does it meet? | **Before it counts, the page names everybody who would see no ward** | Find out at night |
+| An emergency | **"I need it now": a reason, and it opens at once.** Nobody has to say yes first | Ask somebody: that costs time |
+| Afterwards | Another person looks at each one: right or not. Nobody looks at the own one. The database says so too | Only a list that nobody reads |
+| What does the closed door say? | Which ward. No name | "No access": then nobody knows whom to call |
+| Lists | People of other wards are counted, not named | Leave them out in silence |
+| Somebody on no ward | No ward decides. The role counts, as before | Close it too: then the practice of the hospital stands still |
+| Own cell for a group | **The cell says about itself "only for this group". Only while it is empty.** Then nobody else can be opened there, not with a yes either | A note that people have to remember |
+| Existing centres | The program moves nobody | Move by itself: cannot be undone |
+| Size of a band | The hospital writes what stands on the box. The page is exactly as large | A fixed size |
+| Which code? | Bars as before, or a square | Only bars: long ones bend around a thin wrist |
+| Printing | The computer of the hospital prints the page | Speak to the printer ourselves: needs a program on each computer |
+| Switch | `ward-access`, for hospitals. Needs `wards`. The band belongs to `admissions` | |
+
+## Part 4 in short
+**"Beds", "Who opens what":** the rule, who would be left out, everything that was opened on another ward, who opened most, a chart of 14 days.
+**The closed door:** which ward, "I need it now", and back to the page where the person wanted to go.
+**"Wards and shifts", "Size of the bands":** size, bars or square, a test band with a made-up name, and a field that says if the scanner reads it. Another size has to be tested again.
+**HQ, "Cells" and "Open a centre":** "only for one group", and the question to which group a new centre belongs.
+
+**Database, only added:** `ward_access_rules`, `ward_openings`, `ward_opening_looks`, `band_settings`, `cell_groups`. Rules, openings and looks cannot be changed or deleted by the program. **API v1:** the answer 403 with `other_ward` is new, only where a hospital turned its rule on.
+
+**Limits:**
+- The door stands in front of the file, the story, the stay, the admission and the planned day. A bill, a visit or a prescription that somebody opens from another list still follows the role alone.
+- The search for patients still shows names to roles that may search.
+- Ward nurses and ward doctors still do not open the patient file. What they need of it comes with the ward record in sprint 21.
+- In the app somebody at a closed door is sent to the website to write the reason.
+- An opening stands there until somebody looks. Nobody is called about it.
+- The program prints with the window of the browser. Somebody has to choose the printer and 100 percent.
+- A group in its own cell does not see its hospitals together on one page.
+
+**Not proven:** no hospital has written a rule, and no band printer and no scanner was used. We only measured the page: 279 by 25 millimetres, one page.
+
+## The law and the rules, for part 4
+Read on 29 December 2026, public pages only. **A health lawyer has to check our reading.**
+
+| What we read | What it means for us |
+|---|---|
+| [MPS on personal information](https://www.medicalprotection.org/southafrica/hub/record-keeping/sa-protection-of-personal-information): name the employees who need patient information, and give each one an own password | Own sign-in for everybody, and a rule that the hospital writes down |
+| [Rules for health information of 6 March 2026](https://www.gov.za/sites/default/files/gcis_document/202603/54268gon7198.pdf) under the privacy act. The list of who has to follow them begins with insurers and medical schemes | **To ask: do they touch a hospital, for example as an employer?** |
+| [Health professions, about confidentiality](https://werksmans.com/the-legal-and-ethical-processing-of-healthcare-information/) | When somebody opened a patient without a reason, the page says: ask your information officer if the patient has to be told |
+
+## Leaders, part 4
+| Who | What they do | What we saw as a gap |
+|---|---|---|
+| [Hospitals in South Australia](https://avant.org.au/resources/when-is-it-appropriate-to-access-medical-records) | "Break the glass": a window asks for the reason, the opening is marked, and a team can look at it | **Ahead: used every day.** The same idea as ours |
+| [Hospitals in Great Britain](https://www.gov.uk/government/news/the-difficult-reality-of-inappropriate-access-to-health-and-care-records-by-staff) | Rights by role. The national guardian says that this alone does not keep people to their own patients | This is the gap that a ward and a shift close |
+| [Netcare CareOn](https://netcare.co.za/NewsHub/Articles/pioneering-electronic-medical-record-system-a-game-changer-for-hospital), [MEDITECH](https://ehr.meditech.com/global/meditech-south-africa), South Africa | Records for whole hospital groups | **Ahead: many hospitals, many years.** We found nothing public about access by ward |
+| [Zebra](https://www.zebra.com/gb/en/products/spec-sheets/printers/desktop/zd510-hc.html) | Printers and bands made for hospitals. [Adult bands of 25 by 279 millimetres](https://prod-www.zebra.com/content/dam/zebra_dam/en/guide/portfolio/healthcare-guide-solution-wristband-en-us.pdf) | **Ahead: tested material.** We print on them, we do not replace them |
+
+**What we have that we did not find on their public pages:** the page names who would be locked out before the rule counts, the ward follows the plan of the shifts, and a size of band counts as ready only after a scan. We read public pages, not their programs.

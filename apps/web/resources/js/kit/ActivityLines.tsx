@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { CircleAlert, BedDouble, Building2, ClipboardCheck, FileCheck2, Baby, FileUp, CalendarDays, GraduationCap, Palmtree, Phone, LockKeyhole, MapPinned, BadgeCheck, BadgePercent, BadgeX, Banknote, BookHeart, Boxes, CalendarCheck, CalendarClock, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleOff, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileX2, Footprints, Glasses, Globe, HeartPulse, Landmark, Languages, ListPlus, MailOpen, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Pencil, Percent, Plug, PlugZap, Printer, ReceiptText, Rocket, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smile, TrendingUp, type LucideIcon, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, WifiOff, Wrench, TestTubes, ScanLine, Smartphone, Waypoints } from 'lucide-react';
+import { Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, Clock, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -93,6 +93,13 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'claim.check': { icon: ClipboardCheck, area: 'day', say: (d) => `wrote an own check for claims: ${d.what}` },
     'claim.check_on': { icon: ClipboardCheck, area: 'money', say: (d) => `turned on an own check for claims: ${d.what}` },
     'claim.check_off': { icon: ClipboardCheck, area: 'control', say: (d) => `turned off an own check for claims: ${d.what}` },
+    'ward.rule_on': { icon: DoorOpen, area: 'setup', say: (d) => `turned on who opens patients of which ward. ${d.why}` },
+    'ward.rule_off': { icon: DoorOpen, area: 'control', say: (d) => `turned off who opens patients of which ward. ${d.why}` },
+    'ward.opened': { icon: DoorOpen, area: 'support', say: (d) => `opened ${d.person} of another ward, with a reason` },
+    'ward.look_right': { icon: DoorOpen, area: 'money', say: (d) => `looked at what ${d.person} opened: it was right` },
+    'ward.look_wrong': { icon: DoorOpen, area: 'support', say: (d) => `looked at what ${d.person} opened: it was not right` },
+    'band.size': { icon: Printer, area: 'setup', say: (d) => `wrote down the size of the bands: ${d.what}` },
+    'band.tested': { icon: Printer, area: 'money', say: (d) => `scanned a test band of ${d.what}` },
     'ward.saved': { icon: BedDouble, area: 'setup', say: (d) => `wrote down a ward: ${d.what}` },
     'ward.beds': { icon: BedDouble, area: 'setup', say: (d) => `added ${d.many} beds to ${d.what}` },
     'ward.shift': { icon: CalendarDays, area: 'setup', say: (d) => `wrote down a shift: ${d.what}` },

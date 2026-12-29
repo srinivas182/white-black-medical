@@ -86,8 +86,10 @@ final class MakeDemoWatch extends Command
             $print = substr(hash_hmac('sha256', 'the same key?', config()->string('platform.phone_index_key')), 0, 12);
 
             foreach ([['za-test', 'Test cell', true, 6, 1000, 0, '2027.2', 140, true], ['za-2', 'Cape Town 2', false, 834, 1000, 0, '2027.1', 9, true], ['za-3', 'Durban 1', false, 12, 1000, 0, '2027.2', 82, true]] as [$name, $title, $test, $used, $room, $alarms, $version, $weeks, $setup]) {
-                Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'country' => Country::here()->code, 'place' => 'Invented', 'backup' => now()->subHours(5)->getTimestamp(), 'weeks' => $weeks, 'setup' => $setup, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
+                Cell::query()->updateOrCreate(['name' => $name], ['title' => $title, 'address' => "https://{$name}.example", 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => $version, 'test' => $test, 'ok' => true, 'alarms' => $alarms, 'used' => $used, 'room' => $room, 'country' => Country::here()->code, 'place' => 'Invented', 'backup' => now()->subHours(5)->getTimestamp(), 'weeks' => $weeks, 'setup' => $setup, 'only' => null, 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
             }
+            // A group of hospitals that is alone in its cell.
+            Cell::query()->updateOrCreate(['name' => 'za-m'], ['title' => 'Mountain Hospitals', 'address' => 'https://za-m.example', 'secret' => bin2hex(random_bytes(32)), 'report' => ['version' => '2027.2', 'test' => false, 'ok' => true, 'alarms' => 0, 'used' => 3, 'room' => 50, 'country' => Country::here()->code, 'place' => 'Invented', 'backup' => now()->subHours(4)->getTimestamp(), 'weeks' => 520, 'setup' => true, 'only' => 'Mountain Hospitals', 'print' => $print], 'said_at' => now(), 'seen_at' => now()]);
             $this->room();
             $this->costs($first->name);
             $this->results();

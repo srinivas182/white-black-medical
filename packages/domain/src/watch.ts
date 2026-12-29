@@ -11,10 +11,10 @@ export interface DutyWeek { start: string; first: string | null; second: string 
 export interface CellLine {
     name: string; title: string; own: boolean; test: boolean; address: string | null; version: string | null;
     state: 'works' | 'trouble' | 'silent' | 'waiting'; used: number | null; room: number | null; alarms: number; seen: string | null; samePhones: boolean;
-    country: string | null; place: string | null; /** Weeks until it is full. */ weeks: number | null; /** Its setup came to the end. */ setup: boolean | null; backup: string | null; /** Null: an older program does not say it. */ backupFresh: boolean | null;
+    country: string | null; place: string | null; /** Weeks until it is full. */ weeks: number | null; /** Its setup came to the end. */ setup: boolean | null; /** Only for this group. */ only: string | null; backup: string | null; /** Null: an older program does not say it. */ backupFresh: boolean | null;
 }
 /** Where the next centre should go. Null: nowhere. */
-export interface NextPlace { cell: string | null; title: string; own: boolean; address: string | null; why: string; not: { title: string; why: string }[] }
+export interface NextPlace { cell: string | null; title: string; own: boolean; address: string | null; why: string; not: { title: string; why: string }[]; /** This cell is promised to a group, and a yes does not help. */ never: boolean }
 export interface WatchPage {
     open: AlarmLine[]; toExplain: AlarmLine[]; past: AlarmLine[]; checks: WatchCheck[];
     now: DutyWeek; weeks: DutyWeek[]; people: { id: string; name: string; role: string; nights: number }[]; mayPlan: boolean;

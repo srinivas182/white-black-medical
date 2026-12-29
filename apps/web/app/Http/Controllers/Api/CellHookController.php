@@ -17,9 +17,9 @@ final class CellHookController extends Controller
     public function beat(Request $request, CellTalk $talk): JsonResponse
     {
         $number = ['required', 'integer', 'min:0', 'max:10000000'];
-        /** @var array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, print: string, at: int} $said */
+        /** @var array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string, at: int} $said */
         $said = $request->validate(['version' => ['required', 'string', 'max:60'], 'test' => ['required', 'boolean:strict'], // A cell with the program before this one does not say all of them.
-            'country' => ['sometimes', 'string', 'size:2'], 'place' => ['sometimes', 'nullable', 'string', 'max:120'], 'ok' => ['required', 'boolean:strict'], 'alarms' => $number, 'used' => $number, 'room' => $number, 'backup' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:99999999999'], 'weeks' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:10000000'], 'setup' => ['sometimes', 'nullable', 'boolean:strict'], 'print' => ['required', 'string', 'size:12'], 'at' => ['required', 'integer', 'min:1']]);
+            'country' => ['sometimes', 'string', 'size:2'], 'place' => ['sometimes', 'nullable', 'string', 'max:120'], 'ok' => ['required', 'boolean:strict'], 'alarms' => $number, 'used' => $number, 'room' => $number, 'backup' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:99999999999'], 'weeks' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:10000000'], 'setup' => ['sometimes', 'nullable', 'boolean:strict'], 'only' => ['sometimes', 'nullable', 'string', 'max:80'], 'print' => ['required', 'string', 'size:12'], 'at' => ['required', 'integer', 'min:1']]);
         abort_if(abs($said['at'] - now()->getTimestamp()) > CellTalk::CLOCKS, 403);
         $talk->hear(KnowTheCell::from($request), $said);
 

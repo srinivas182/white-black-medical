@@ -323,7 +323,7 @@ it('has a made-up day for test systems', function (): void {
     $this->artisan('demo:watch', ['phone' => W_HELP, 'second' => W_SECOND])->assertSuccessful();
     $this->artisan('demo:watch', ['phone' => W_HELP, 'second' => W_SECOND])->assertSuccessful();
     $page = ($this->page)();
-    expect($page['open'])->toHaveCount(1)->and($page['cells'])->toHaveCount(4)->and($page['good']['share'])->toBeGreaterThan(99.0)->and($page['kinds'])->not->toBe([]);
+    expect($page['open'])->toHaveCount(1)->and($page['cells'])->toHaveCount(5)->and($page['good']['share'])->toBeGreaterThan(99.0)->and($page['kinds'])->not->toBe([]);
     app()->detectEnvironment(fn () => 'production');
     $this->artisan('demo:watch', ['phone' => W_HELP, 'second' => W_SECOND])->assertFailed();
 });

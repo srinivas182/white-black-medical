@@ -117,7 +117,7 @@ describe('the band', function (): void {
         expect($file['bands'])->toHaveCount(1)->and($file['bands'][0])->toMatchArray(['known' => true, 'fits' => ['Name', 'Birth date'], 'by' => 'Busi'])->and($file['bands'][0]['code'])->toMatch('/^[1-9]\d{9}$/');
         // Nothing about health is on the sheet.
         $band = ($this->as)(ADMIT_NURSE)->get("/centre/admissions/{$id}/band")->assertOk()->viewData('page')['props']['band'];
-        expect(array_keys($band))->toBe(['id', 'centre', 'known', 'name', 'born', 'file', 'code']);
+        expect(array_keys($band))->toBe(['id', 'centre', 'known', 'name', 'born', 'file', 'code', 'picture', 'size']);
     });
 
     it('cannot be written without a check, also not past the program', function (): void {

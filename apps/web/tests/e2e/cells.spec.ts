@@ -21,7 +21,19 @@ test('HQ gets a new cell ready, sees where the next centre goes, and writes down
     await page.getByText('Why not the others?').click();
     await expect(page.getByText('only for made-up centres')).toBeVisible();
     await expect(page.getByText(/Full in about 9 weeks/)).toBeVisible();
+    await expect(page.getByText('Only for Mountain Hospitals', { exact: true })).toBeVisible();
     await looksRight(page, 'cells-all');
+    // There are centres in this cell, so it cannot be promised to one group.
+    await page.getByRole('button', { name: 'Only for one group' }).click();
+    await page.getByLabel(/^Name of the group/).fill('Valley Hospitals');
+    await page.getByLabel('Why, and where is the contract?').fill('Contract of today');
+    await page.getByRole('button', { name: 'Save it' }).click();
+    await expect(page.getByRole('alert').first()).toContainText('Only an empty cell can become the cell of one group');
+    await page.goto('/hq?new=1');
+    await page.getByLabel('Does it belong to a group with its own cell?').selectOption('Mountain Hospitals');
+    await expect(page.getByText('Better in Mountain Hospitals')).toBeVisible();
+    await looksRight(page, 'centre-group');
+    await page.goto('/hq/cells');
 
     // A cell of its own, so that no other test ticks the same step.
     const cell = `za-${word}`;

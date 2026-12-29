@@ -17,12 +17,12 @@ use Illuminate\Support\Collection;
 /** The pages of the beds. Names come only when somebody asks for them. */
 final readonly class WardReport
 {
-    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book) {}
+    public function __construct(private WardRules $rules, private StayDesk $desk, private SpecialistBook $book, private WardGate $gate) {}
 
     /** For the menu: who waits for a bed, or which bed waits for a cleaner. */
-    public function waiting(StaffMember $me): int
+    public function waiting(StaffMember $me, Centre $centre): int
     {
-        return ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
+        return $this->gate->waiting($centre, $me) + ($me->may(Ability::GiveBeds) ? Stay::query()->where('state', 'asked')->count() : 0) + ($me->may(Ability::CleanBeds) ? Bed::query()->where(['active' => true, 'state' => 'cleaning'])->count() : 0);
     }
 
     /** @return array<string, mixed> */
@@ -36,18 +36,20 @@ final readonly class WardReport
         $stays = Stay::query()->with($names ? ['patient' => fn ($q) => $q->withoutGlobalScope('real')] : [])->whereIn('state', ['asked', 'in'])->orderBy('asked_at')->orderBy('id')->get()->keyBy('id');
         $duties = $this->now();
         $sees = $me->may(Ability::SeeStays);
+        // Names only of the wards where this person works now.
+        $shown = fn (?string $ward): bool => $names && $this->gate->shows($centre, $me, $ward);
         $rows = [];
 
         foreach ($wards as $w) {
             $of = $beds->get($w->id) ?? new Collection;
             $rows[] = [
-                'id' => $w->id, 'name' => $w->name, 'kind' => $w->kind, 'onDuty' => $duties[$w->id] ?? [], 'beds' => array_values($of->map(function (Bed $b) use ($times, $stays, $names, $sees): array {
+                'id' => $w->id, 'name' => $w->name, 'kind' => $w->kind, 'onDuty' => $duties[$w->id] ?? [], 'beds' => array_values($of->map(function (Bed $b) use ($times, $stays, $shown, $sees): array {
                     $stay = ($t = $times->get($b->id)) === null ? null : $stays->get($t->stay_id);
 
                     return [
                         'id' => $b->id, 'name' => $b->name, 'state' => $stay === null ? $b->state : 'taken', 'words' => $stay === null ? $b->words : '', 'minutes' => $stay === null && $b->state !== 'open' && $b->state_at !== null ? (int) $b->state_at->diffInMinutes(now()) : null,
                         // Whoever only cleans sees that somebody lies there, and nothing else.
-                        'stay' => $stay === null || ! $sees ? null : ['id' => $stay->id, 'number' => $stay->number, 'ready' => $stay->ready_at !== null, 'days' => (int) ($stay->in_at ?? now())->diffInDays(now()), 'name' => $names ? $stay->patient->name() : null],
+                        'stay' => $stay === null || ! $sees ? null : ['id' => $stay->id, 'number' => $stay->number, 'ready' => $stay->ready_at !== null, 'days' => (int) ($stay->in_at ?? now())->diffInDays(now()), 'name' => $shown($b->ward_id) ? $stay->patient->name() : null],
                     ];
                 })->all()),
             ];
@@ -58,7 +60,7 @@ final readonly class WardReport
 
         return [
             'wards' => $rows, 'names' => $names, 'counts' => ['all' => count($all), 'free' => $count('open'), 'taken' => $count('taken'), 'cleaning' => $count('cleaning'), 'shut' => $count('repair') + $count('closed')],
-            'asked' => $sees ? array_values($stays->where('state', 'asked')->map(fn (Stay $s): array => ['id' => $s->id, 'number' => $s->number, 'minutes' => (int) $s->asked_at->diffInMinutes(now()), 'ward' => $wards->firstWhere('id', $s->ward_id)?->name, 'name' => $names ? $s->patient->name() : null])->all()) : [],
+            'asked' => $sees ? array_values($stays->where('state', 'asked')->map(fn (Stay $s): array => ['id' => $s->id, 'number' => $s->number, 'minutes' => (int) $s->asked_at->diffInMinutes(now()), 'ward' => $wards->firstWhere('id', $s->ward_id)?->name, 'name' => $shown($s->ward_id) ? $s->patient->name() : null])->all()) : [],
             'days' => $this->days($country), 'can' => $this->can($me),
         ];
     }
@@ -214,7 +216,7 @@ final readonly class WardReport
     /** @return array<string, bool> */
     private function can(StaffMember $me): array
     {
-        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards)];
+        return ['setup' => $me->may(Ability::SetUpWards), 'names' => $me->may(Ability::SeeStays), 'ask' => $me->may(Ability::AskStay), 'give' => $me->may(Ability::GiveBeds), 'end' => $me->may(Ability::EndStays), 'clean' => $me->may(Ability::CleanBeds), 'plan' => $me->may(Ability::PlanWards), 'check' => $me->may(Ability::CheckOpenings)];
     }
 
     private function time(Carbon $at, Country $country): string

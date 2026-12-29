@@ -267,6 +267,6 @@ it('has a demo with three other cells, limits and bills', function (): void {
     Artisan::call('demo:watch', ['phone' => CSET_BOSS, 'second' => CSET_HELP]);
     Artisan::call('demo:watch', ['phone' => CSET_BOSS, 'second' => CSET_HELP]);
     $page = at($this, CSET_BOSS)->get('/hq/room')->assertOk()->viewData('page')['props']['costs'];
-    expect(collect($page['rows'])->pluck('state', 'cell')->all())->toBe(['' => 'good', 'za-1' => 'good', 'za-2' => 'near', 'za-3' => 'good', 'za-test' => 'none'])->and(DB::table('cost_limits')->count())->toBe(4);
+    expect(collect($page['rows'])->pluck('state', 'cell')->all())->toBe(['' => 'good', 'za-1' => 'good', 'za-2' => 'near', 'za-3' => 'good', 'za-m' => 'none', 'za-test' => 'none'])->and(DB::table('cost_limits')->count())->toBe(4);
     at($this, CSET_BOSS)->get('/hq/cells/za-3/setup')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->where('page.steps.0.state', 'done')->where('page.try.ok', true));
 });

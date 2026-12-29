@@ -36,4 +36,6 @@ It uses the database users of that computer, because users belong to the whole d
 ## Where does a new centre go?
 Cells, and the page "Open a centre", say it with the reason. This cell, as long as it is less than 80 percent full. Then the emptiest other one that works, has a fresh backup, the same country and the same key for phone numbers. When another one is better, a person has to say yes to still open it here. It is opened in the program of the other cell, nothing is moved by itself.
 
+**A cell for one group**, for example a group of hospitals: in the empty cell, HQ, Cells, "Only for one group". Write the name of the group and where the contract is. The other cells hear it within a minute. From then on "Open a centre" asks to which group a centre belongs, sends centres of the group there, and the cell refuses everybody else, also with a yes. It works only while the cell is empty, and it cannot be taken back while centres are inside. The program never moves a centre. Renting servers for it is a decision of the owner.
+
 **No real person goes into a second cell before there is one central list of people.**

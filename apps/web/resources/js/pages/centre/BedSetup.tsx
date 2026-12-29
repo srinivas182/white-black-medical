@@ -1,6 +1,6 @@
 import { bedWords, shiftWords, type WardSetupPage } from '@bwm/domain/wards';
 import { router, useForm } from '@inertiajs/react';
-import { Clock, Plus } from 'lucide-react';
+import { Clock, Plus, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { BedTabs } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
@@ -74,7 +74,8 @@ export default function BedSetup({ page: p, ...frame }: CentreFrame & { page: Wa
     const [shift, setShift] = useState(false);
     return (
         <CentreShell at="beds" title="Wards and shifts" frame={frame}>
-            <BedTabs at="setup" can={p.can} />
+            <BedTabs at="setup" can={p.can} access={!!p.can.check && frame.new.includes('ward-access')} />
+            {frame.new.includes('admissions') && <Button quiet icon={Printer} className="mb-4" onClick={() => router.visit('/centre/beds/bands/setup')}>Size of the bands</Button>}
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">{p.wards.length === 0 ? 'Begin with your first ward' : `${p.wards.length} ${p.wards.length === 1 ? 'ward' : 'wards'}`}</h2><p className="mt-1 text-lg">Your own names, your own numbers. Nothing here comes from us.</p></div>{!ward && <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => setWard(true)}>Add a ward</Button>}</section>
             {ward && <div className="mt-4"><WardForm onDone={() => setWard(false)} /></div>}
             <Card title="Shifts" note="The same for all wards" className="mt-4">

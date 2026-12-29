@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class PlanReport
 {
-    public function __construct(private SpecialistBook $people, private PatientBook $patients, private LikelyCost $likely) {}
+    public function __construct(private SpecialistBook $people, private PatientBook $patients, private LikelyCost $likely, private WardGate $gate) {}
 
     /** @return array<string, mixed> */
     public function board(Centre $centre, StaffMember $me): array
@@ -31,6 +31,8 @@ final readonly class PlanReport
         $country = Country::of($centre->country);
         $today = $country->today();
         $plans = StayPlan::query()->with('patient')->where('state', 'planned')->orderBy('day')->orderBy('time')->orderBy('id')->limit(300)->get();
+        $all = $plans->count();
+        $plans = $plans->filter(fn (StayPlan $p): bool => $this->gate->shows($centre, $me, $p->ward_id))->values();
         $states = $this->states($plans->modelKeys());
         $wards = Ward::query()->pluck('name', 'id');
         $costs = StayCost::query()->whereIn('plan_id', $plans->modelKeys())->distinct()->pluck('plan_id')->flip();
@@ -42,7 +44,7 @@ final readonly class PlanReport
         $days = array_map(fn (int $n): Carbon => $today->copy()->addDays($n), range(0, 13));
 
         return [
-            'rows' => $rows, 'today' => $today->toDateString(), 'can' => $this->can($me),
+            'rows' => $rows, 'elsewhere' => $all - count($rows), 'today' => $today->toDateString(), 'can' => $this->can($me),
             'chart' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'ready' => array_map(fn (Carbon $d): int => count(array_filter($rows, fn (array $r): bool => $r['day'] === $d->toDateString() && $r['ready'])), $days), 'open' => array_map(fn (Carbon $d): int => count(array_filter($rows, fn (array $r): bool => $r['day'] === $d->toDateString() && ! $r['ready'])), $days)],
             'papers' => StayPaper::query()->where('active', true)->count(), 'things' => StayThing::query()->where('active', true)->count(),
         ];

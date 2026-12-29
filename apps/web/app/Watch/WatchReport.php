@@ -49,7 +49,7 @@ final readonly class WatchReport
     {
         $own = $this->talk->own();
         $line = fn (array $r): array => ['test' => $r['test'], 'version' => $r['version'], 'used' => $r['used'], 'room' => $r['room'], 'alarms' => $r['alarms'], 'samePhones' => $r['print'] === $own['print'],
-            'country' => $r['country'] ?? null, 'place' => $r['place'] ?? null, 'weeks' => $r['weeks'] ?? null, 'setup' => $r['setup'] ?? null, 'backup' => isset($r['backup']) ? $this->time(Carbon::createFromTimestamp($r['backup'])) : null,
+            'country' => $r['country'] ?? null, 'place' => $r['place'] ?? null, 'weeks' => $r['weeks'] ?? null, 'setup' => $r['setup'] ?? null, 'only' => $r['only'] ?? null, 'backup' => isset($r['backup']) ? $this->time(Carbon::createFromTimestamp($r['backup'])) : null,
             // Null: a cell with an older program does not say it.
             'backupFresh' => array_key_exists('backup', $r) ? $r['backup'] !== null && $r['backup'] > now()->subHours(NoticeReport::BACKUP_HOURS)->getTimestamp() : null];
 
@@ -60,7 +60,7 @@ final readonly class WatchReport
                 'state' => match (true) {
                     $c->report === null => 'waiting', ($c->silentFor() ?? 0) >= $this->rules->silentMinutes => 'silent', $c->report['ok'] => 'works', default => 'trouble'
                 },
-                ...($c->report === null ? ['test' => false, 'version' => null, 'used' => null, 'room' => null, 'alarms' => 0, 'samePhones' => true, 'country' => null, 'place' => null, 'weeks' => null, 'setup' => null, 'backup' => null, 'backupFresh' => null] : $line($c->report)),
+                ...($c->report === null ? ['test' => false, 'version' => null, 'used' => null, 'room' => null, 'alarms' => 0, 'samePhones' => true, 'country' => null, 'place' => null, 'weeks' => null, 'setup' => null, 'only' => null, 'backup' => null, 'backupFresh' => null] : $line($c->report)),
             ])->all()),
         ];
     }

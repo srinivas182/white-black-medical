@@ -10,6 +10,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Look\Looks;
+use App\Scripts\ScriptCode;
 use App\Specialists\SpecialistBook;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ final readonly class AdmissionReport
     /** So many days a stay that is over still stands here, when something of the person is still here. */
     private const int LEFT_DAYS = 90;
 
-    public function __construct(private AdmissionDesk $desk, private DepositDesk $money, private SpecialistBook $people, private WardRules $rules, private Looks $looks) {}
+    public function __construct(private AdmissionDesk $desk, private DepositDesk $money, private SpecialistBook $people, private WardRules $rules, private Looks $looks, private WardGate $gate, private BandDesk $band) {}
 
     /** @return array<string, mixed> */
     public function board(Centre $centre, StaffMember $me): array
@@ -41,6 +42,10 @@ final readonly class AdmissionReport
         $beds = BedTime::query()->whereNull('until_at')->pluck('bed_id', 'stay_id');
         $names = Bed::query()->whereKey($beds->values())->get()->keyBy('id');
         $bands = StayBand::query()->whereIn('stay_id', $stays->modelKeys())->whereNull('ended_at')->get()->keyBy('stay_id');
+        // People of other wards are counted, and not named.
+        $all = count($stays) + count($plans);
+        $stays = $stays->filter(fn (Stay $s): bool => $this->gate->shows($centre, $me, ($bed = $names->get($beds[$s->id] ?? '')) === null ? $s->ward_id : $bed->ward_id))->values();
+        $plans = $plans->filter(fn (StayPlan $p): bool => $this->gate->shows($centre, $me, $p->ward_id))->values();
         $none = ['permission' => null, 'asked' => 0, 'held' => 0, 'things' => 0];
         $rows = [
             ...$stays->map(fn (Stay $s): array => [
@@ -53,7 +58,7 @@ final readonly class AdmissionReport
             ])->all(),
         ];
 
-        return ['rows' => $rows, 'today' => $today->toDateString(), 'chart' => $this->chart($country), 'can' => $this->can($me)];
+        return ['rows' => $rows, 'elsewhere' => $all - count($rows), 'today' => $today->toDateString(), 'chart' => $this->chart($country), 'can' => $this->can($me)];
     }
 
     /** @return array<string, mixed> */
@@ -101,7 +106,7 @@ final readonly class AdmissionReport
         $b = StayBand::query()->where('stay_id', $a->stay_id)->whereNull('ended_at')->firstOrFail();
         $person = $this->desk->patient($a);
 
-        return ['id' => $a->id, 'centre' => $this->looks->of($centre)->name(), 'known' => $b->known, 'name' => $person->name(), 'born' => $person->birth_date, 'file' => $person->file_number, 'code' => $b->code];
+        return ['id' => $a->id, 'centre' => $this->looks->of($centre)->name(), 'known' => $b->known, 'name' => $person->name(), 'born' => $person->birth_date, 'file' => $person->file_number, 'code' => $b->code, 'picture' => ScriptCode::draw($b->code), 'size' => $this->band->size()];
     }
 
     /** @return array<string, mixed> What the patient takes along: money that came, and things that are kept */

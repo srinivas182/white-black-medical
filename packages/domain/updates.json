@@ -387,6 +387,10 @@
     { "key": "stay-prices", "title": "Prices of a stay", "since": "2027.10", "care": false, "where": "/centre/beds/prices", "for": "beds", "package": "hospital",
       "words": "For hospitals. Write what a night, a minute in the theatre or a package costs: one list for people who pay themselves, and one for each medical aid. A second person says yes before a list counts. Make an estimate from it in a minute, and see later how close it was. It needs wards, and preparing at home.",
       "back": "The lists are gone from the pages. Estimates that patients have seen stay, and you can write new ones by hand.",
-      "law": "The person who signs contracts with medical aids has compared each list with its contract. A health lawyer has said what an estimate has to hold, and whether the bill may be higher than the estimate." }
+      "law": "The person who signs contracts with medical aids has compared each list with its contract. A health lawyer has said what an estimate has to hold, and whether the bill may be higher than the estimate." },
+    { "key": "ward-access", "title": "Access by ward and shift", "since": "2027.10", "care": true, "where": "/centre/beds/access", "for": "beds", "package": "hospital",
+      "words": "For hospitals. People on the wards open the patients of the ward where they are planned now. You write the rule: how long before and after a shift, and which roles see every ward. In an emergency anybody opens a patient at once with a reason, and somebody else looks at it later. Nothing changes before you turn your own rule on. It needs wards, beds and shifts.",
+      "back": "Everybody opens patients of every ward again, as their role allows. What was opened, and why, stays written down.",
+      "law": "The clinical lead, the nursing lead and a health lawyer have agreed on the rule. The plan of who works where is kept for every shift. Everybody on the wards knows how to open a patient in an emergency." }
   ]
 }
