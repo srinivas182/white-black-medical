@@ -209,6 +209,8 @@ final class HomePagesController extends CentreController
         $out = [];
         $n = 0;
 
+        ksort($said['lines']);
+
         foreach (array_values($said['lines']) as $l) {
             $key = (string) ($l['key'] ?? '');
             $kind = (string) $l['kind'];

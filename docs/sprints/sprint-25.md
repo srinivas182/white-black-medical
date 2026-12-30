@@ -5,7 +5,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: from slee
 | Part | What | State |
 |---|---|---|
 | 1 | Going home, simply: summary in plain words, say it back, warning signs (role 51) | **Done on our side. No patient has used it** |
-| 2 | Ward manager: staff against need, risks by bed, supplies (role 40) | Next |
+| 2 | Ward manager: staff against need, risks by bed, supplies (role 40) | **Done on our side. No ward has used it** |
 | 3 | Final bill: one bill for the stay, own part, payment plan (roles 16, 48) | |
 | 4 | Hospital reports: beds, waits, infections, fair comparison, no names (role 10) | |
 | 5 | Anaesthetist and recovery: assessment, automatic record, recovery score (role 46) | |
@@ -69,3 +69,54 @@ Public pages, 30 December 2026. We have not used these products.
 2. Who answers questions from home, also on a weekend, and how fast?
 3. May a page be read by an adult child when the patient cannot decide? A health lawyer has to say it.
 4. Who are the two people for isiZulu, isiXhosa and Sesotho?
+
+# Part 2 (25B): the ward manager
+
+Goal: whoever runs a ward sees on one page if somebody is missing, which bed needs a look, and what is running low.
+
+## Plan and decisions, part 2
+
+1. **The hospital writes the numbers.** Levels of care in own words, and for each shift how many people one nurse looks after. Somebody else signs. We propose none.
+2. **Each person takes a part of one nurse.** The parts are added, and only the sum is rounded up. The larger number counts: this one, or what the ward always needs.
+3. **The hospital says who counts as a nurse.** A doctor in the plan is not one by mistake.
+4. **The page never says "safe".** It counts. A person decides, and can write down what was decided.
+5. **No level is not "little care".** The card says that it can be more.
+6. **"Not here" is one tap, and never asks why.**
+7. **Who can come:** by the alphabet, with hours of rest and hours of the week. You ask, they decide. Only a yes plans somebody, with all checks of the plan.
+8. **Risks in the words of the hospital,** with what to do. After the hours that the hospital wrote somebody looks again, and until then the bed stands on top.
+9. **Nothing is written twice.** Allergies, the warning score, late tasks, wishes and "may go home" come from where they stand already. So do the cupboards.
+10. **On a phone** the shift that runs comes first, the next ones open with a tap.
+
+## Limits, part 2
+
+- Later shifts are counted with the people who lie here now. Nobody knows who comes tomorrow.
+- One number of nurses. Skills, trainings and years of work are not looked at.
+- The chart of 7 days uses only the number that a ward always needs.
+- Risks do not stand on the paper list of the ward yet.
+- No message goes to staff. The manager calls.
+- Not in the care app. It is the website, which fits a phone.
+- What went wrong is reported on the page Safety, which does not know the ward.
+
+## Not proven
+
+- No ward manager and no nurse has used it. All levels, numbers and risks in the pictures are invented.
+- Whether patients are better off with it. We do not promise it.
+- Whether nurses write the level each day. That costs time on each shift.
+
+## Leaders, part 2
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [SafeCare of RLDatix](https://www.rldatix.com/en-uki/solution/safecare/) | Staff against need for a whole hospital, with known scales, red flags and moving people between wards | **Far ahead: known scales, whole sites, and used every day.** [A hospital group in Liverpool](https://www.uhliverpool.nhs.uk/staff-hub/working-us/safecare) reviews each shift with it |
+| [Scores from the record, a study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8402942) | Work of a nurse is worked out from the patient record | Ahead: nobody has to write a level. Ours is written by a person |
+
+**Their gap, as far as we read:** none of these pages speaks about supplies on the same page. That does not mean that they do not have it.
+
+## To ask, part 2
+
+1. Which hospital gives us its levels and numbers, and who signs them?
+2. Has the hospital the right to use a known scale?
+3. Who decides at night when nurses are missing, and may a ward close for new people?
+4. Labour lawyer: may a manager call people on days off, and should the program stop too little rest?
