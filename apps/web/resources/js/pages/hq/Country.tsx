@@ -1,6 +1,6 @@
 import { pointSays, type CountryFile, type CountryPoint } from '@bwm/domain/country-kit';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Landmark, Pencil, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Landmark, Pencil, Server, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -85,6 +85,7 @@ export default function Country({ page: p, ...frame }: HqFrame & { page: Country
                     <Card area="control" title="Where the data stands">{p.cells.length ? <ul className="grid gap-2">{p.cells.map((c) => <li key={c.name} className="border-b border-line pb-2 break-words last:border-0"><b>{c.name}</b>{c.own && ' (you are here)'}<span className="block">{c.place || 'Nobody wrote down where. Set PLATFORM_DATA_PLACE on that server'}</span><span className="text-mute">{c.used} {c.used === 1 ? 'centre' : 'centres'}</span></li>)}</ul> : <p>There is no cell for this country yet. Each country gets its own cell, with its own database, papers and backups.</p>}</Card>
                     {p.shut.length > 0 && <Card area="store" title="Closed until somebody writes the rules" note="These functions hold rules of a country">{p.shut.join(', ')}</Card>}
                     <Card area="support" title="Papers, and the first practice" note="What the country asks a clinic to write, and where we begin"><Button icon={FileText} onClick={() => router.visit(`/hq/countries/${p.code}/forms`)}>Open the papers</Button></Card>
+                    <Card area="control" title="Its own cell" note="What is ready, where data stands, and what other cells know"><Button icon={Server} onClick={() => router.visit(`/hq/countries/${p.code}/cell`)}>Open the way</Button></Card>
                     <Card area="money" title="Money, and the first vendor" note="A tax that changes, how people pay there, and who sells first"><Button icon={Landmark} onClick={() => router.visit(`/hq/countries/${p.code}/money`)}>Open the money</Button></Card>
                     {p.extra !== null && <ExtraDays p={p} />}
                     {p.free.length > 0 && <Card title="Free days in the next 12 months" note="Not counted as working days"><ul className="grid gap-1.5">{p.free.map((f) => <li key={f.day} className="flex flex-wrap justify-between gap-x-3 border-b border-line pb-1.5 last:border-0"><span>{f.name}</span><b>{day(f.day)}</b></li>)}</ul></Card>}

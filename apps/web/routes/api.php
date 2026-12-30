@@ -576,6 +576,7 @@ Route::middleware([KnowTheSite::class, 'throttle:600,1'])->prefix('site')->name(
 Route::middleware([KnowTheCell::class, 'throttle:600,1'])->prefix('cells')->name('cells.')->group(function (): void {
     Route::post('/beat', [CellHookController::class, 'beat'])->name('beat');
     Route::post('/works', [CellHookController::class, 'works'])->name('works');
+    Route::post('/country', [CellHookController::class, 'country'])->name('country');
 });
 
 // Called by the phone service of a centre, for a missed call. The signature is checked inside.

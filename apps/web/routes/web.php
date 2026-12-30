@@ -147,6 +147,7 @@ use App\Http\Controllers\Hq\ClaimLinksController;
 use App\Http\Controllers\Hq\ClaimStartsController;
 use App\Http\Controllers\Hq\CostController;
 use App\Http\Controllers\Hq\CountriesController;
+use App\Http\Controllers\Hq\CountryCellController;
 use App\Http\Controllers\Hq\CountryFormsController;
 use App\Http\Controllers\Hq\CountryMoneyController;
 use App\Http\Controllers\Hq\DisputesController;
@@ -2320,6 +2321,13 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/ways/{countryway}/off', [CountryMoneyController::class, 'wayOff']);
                 Route::post('/vendor', [CountryMoneyController::class, 'vendor']);
                 Route::post('/vendor/{item}', [CountryMoneyController::class, 'vendorSay'])->whereAlpha('item')->middleware('throttle:60,1');
+            });
+            Route::where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid(['dataplace', 'countrypack'])->prefix('/countries/{land}/cell')->group(function (): void {
+                Route::get('/', [CountryCellController::class, 'index'])->name('country.cell');
+                Route::post('/places', [CountryCellController::class, 'place'])->middleware('throttle:60,1');
+                Route::post('/places/{dataplace}/{step}', [CountryCellController::class, 'placeStep']);
+                Route::post('/packs', [CountryCellController::class, 'fetch'])->middleware('throttle:10,1');
+                Route::post('/packs/{countrypack}/{step}', [CountryCellController::class, 'packStep']);
             });
             Route::post('/countries/{land}/free-days', [CountriesController::class, 'freeDay'])->where('land', '[A-Z]{2}')->middleware('throttle:30,1');
             Route::post('/countries/{land}/free-days/{freeday}/{step}', [CountriesController::class, 'freeDayStep'])->where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid('freeday');

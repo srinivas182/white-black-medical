@@ -6,21 +6,22 @@ namespace App\CellSetup;
 
 use App\Backup\BackupMaker;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\HqMember;
 use App\Watch\Cell;
 
 /** What a cell can say about itself: numbers, and marks of its keys that show nothing of them. */
 final readonly class CellFacts
 {
-    /** @return array{cell: string, phones: string, key: string} */
+    /** @return array{cell: string, country: string, phones: string, key: string} */
     public static function now(): array
     {
         $mark = fn (string $key): string => substr(hash_hmac('sha256', 'the same key?', $key), 0, 12);
 
-        return ['cell' => config()->string('platform.cell'), 'phones' => $mark(config()->string('platform.phone_index_key')), 'key' => $mark(config()->string('app.key'))];
+        return ['cell' => config()->string('platform.cell'), 'country' => Country::here()->code, 'phones' => $mark(config()->string('platform.phone_index_key')), 'key' => $mark(config()->string('app.key'))];
     }
 
-    /** @return array{cell: string, phones: string, key: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>} */
+    /** @return array{cell: string, country: string, phones: string, key: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>} */
     public static function all(): array
     {
         // The user of the backup sees every row, also those that the program itself may not see.

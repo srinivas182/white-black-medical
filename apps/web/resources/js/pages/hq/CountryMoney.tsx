@@ -1,27 +1,16 @@
 import { percent, taxSays, vendorAll, vendorLeft, waySays, type CountryMoneyPage, type LocalWay } from '@bwm/domain/local-money';
-import { router, useForm } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { ArrowLeft, Check, Percent, Plus, Smartphone, Store, UserRoundCheck } from 'lucide-react';
 import { useState } from 'react';
+import { Few } from '@/kit/few';
 import { VendorPoints } from '@/kit/firstvendor';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { day } from '@/kit/money';
-import { small, taken } from '@/kit/special';
+import { small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
 type P = CountryMoneyPage;
-
-/** A few boxes and one button. All forms of this page are this simple. */
-function Few({ path, boxes, button, onDone, words }: { path: string; boxes: { key: string; label: string; unit?: string; date?: { min?: string; max?: string }; first?: string; most?: number }[]; button: string; onDone: () => void; words?: string }) {
-    const form = useForm<Record<string, string>>(Object.fromEntries(boxes.map((b) => [b.key, b.first ?? ''])));
-    return (
-        <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(path, { preserveScroll: true, onSuccess: (x) => { if (taken(x)) onDone(); } }); }}>
-            {words && <p>{words}</p>}
-            {boxes.map((b) => <Field key={b.key} label={b.label} unit={b.unit} htmlFor={`few-${b.key}`} error={form.errors[b.key]}><input id={`few-${b.key}`} type={b.date ? 'date' : 'text'} {...b.date} className={b.date ? 'sm:!w-56' : undefined} maxLength={b.date ? undefined : (b.most ?? 120)} autoComplete="off" value={form.data[b.key]} onChange={(e) => { form.setData(b.key, e.target.value); form.clearErrors(b.key); }} /></Field>)}
-            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" icon={Check} disabled={form.processing}>{button}</Button></div>
-        </form>
-    );
-}
 
 const lock = (setBusy: (b: boolean) => void) => ({ preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 

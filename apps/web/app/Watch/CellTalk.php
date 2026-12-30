@@ -8,9 +8,12 @@ use App\Activity\ActivityLog;
 use App\Backup\Backup;
 use App\Centres\Workplaces;
 use App\Country\Country;
+use App\CountryCell\CountryPack;
+use App\CountryCell\DataPlaces;
 use App\Hosting\RoomReport;
 use App\Identity\Account;
 use App\Identity\HqMember;
+use App\Launch\LaunchGate;
 use App\Refusal;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
@@ -29,7 +32,7 @@ final readonly class CellTalk
 
     public function __construct(private Workplaces $workplaces, private ActivityLog $log) {}
 
-    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string} */
+    /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, kit?: string, places?: bool, open?: bool, only?: ?string, print: string} */
     public function own(): array
     {
         $open = Alarm::query()->whereNull('ended_at')->whereNotIn('kind', ['test', 'practice'])->pluck('level');
@@ -43,14 +46,16 @@ final readonly class CellTalk
         ];
     }
 
-    /** @return array{backup: ?int, weeks: ?int, setup: ?bool} The last good backup, weeks until it is full, and if its setup came to the end */
+    /** @return array{backup: ?int, weeks: ?int, setup: ?bool, kit: string, places: bool, open: bool} The last good backup, weeks until it is full, and if its setup came to the end */
     public static function slow(): array
     {
-        /** @var array{backup: ?int, weeks: ?int, setup: ?bool} */
+        /** @var array{backup: ?int, weeks: ?int, setup: ?bool, kit: string, places: bool, open: bool} */
         return Cache::remember('cell:slow', 600, function (): array {
             $run = DB::table('cell_setup_runs')->where('try', false)->where('cell', config()->string('platform.cell'))->orderByDesc('id')->first();
 
-            return ['backup' => Backup::query()->where('state', 'made')->latest()->first()?->created_at->getTimestamp(), 'weeks' => app(RoomReport::class)->soon()['weeksLeft'], 'setup' => $run === null ? null : (bool) $run->ok];
+            return ['backup' => Backup::query()->where('state', 'made')->latest()->first()?->created_at->getTimestamp(), 'weeks' => app(RoomReport::class)->soon()['weeksLeft'], 'setup' => $run === null ? null : (bool) $run->ok,
+                // Marks and yes or no. What stands behind them stays here until another cell of the country asks.
+                'kit' => app(CountryPack::class)->mark(Country::here()->code), 'places' => app(DataPlaces::class)->known(Country::here()->code), 'open' => app(LaunchGate::class)->isOpen('pilot')];
         });
     }
 
@@ -63,7 +68,7 @@ final readonly class CellTalk
         return count(array_filter($answers));
     }
 
-    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string, at: int}  $said */
+    /** @param  array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, kit?: string, places?: bool, open?: bool, only?: ?string, print: string, at: int}  $said */
     public function hear(Cell $cell, array $said): void
     {
         $at = Carbon::createFromTimestamp($said['at']);
@@ -86,7 +91,8 @@ final readonly class CellTalk
      */
     public function elsewhere(Account $account): array
     {
-        $cells = Cell::query()->where('seen_at', '>', now()->subMinutes(10))->orderBy('name')->get();
+        // Not even the mark of a phone number crosses a border. A cell with an older program does not say where it is.
+        $cells = Cell::query()->where('seen_at', '>', now()->subMinutes(10))->orderBy('name')->get()->filter(fn (Cell $c): bool => $this->isNear($c))->values();
 
         if ($cells->isEmpty()) {
             return [];
@@ -96,6 +102,20 @@ final readonly class CellTalk
         $names = Cache::remember("elsewhere:{$account->id}", 600, fn (): array => array_keys(array_filter($this->ask($cells, '/api/cells/works', ['phone' => $account->phone_index], 2), fn (?Response $r): bool => $r?->json('works') === true)));
 
         return array_values($cells->whereIn('name', $names)->map(fn (Cell $c): array => ['title' => $c->title, 'address' => $c->address])->all());
+    }
+
+    /** In the same country, as far as it has said. */
+    public function isNear(Cell $cell): bool
+    {
+        return ($cell->report['country'] ?? Country::here()->code) === Country::here()->code;
+    }
+
+    /** @return ?array<array-key, mixed> What two people have checked there about a country. Null: no answer */
+    public function country(Cell $cell, string $code): ?array
+    {
+        $said = ($this->ask(collect([$cell]), '/api/cells/country', ['country' => $code], 10)[$cell->name] ?? null)?->json('pack');
+
+        return is_array($said) ? $said : null;
     }
 
     public function add(string $name, string $title, string $address, ?string $secret, HqMember $by): string

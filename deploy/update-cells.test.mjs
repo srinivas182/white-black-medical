@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { updateAll, updateCell, waves } from './update-cells.mjs';
+import { isNight, updateAll, updateCell, waves } from './update-cells.mjs';
 
 const cells = (n) => [...Array.from({ length: n }, (_, i) => ({ name: `za-${i + 1}`, version: '1' })), { name: 'test', version: '1', test: true }];
 /** A made-up hosting. It remembers which version each cell runs, and "no" says what goes wrong. */
@@ -18,6 +18,28 @@ test('goes to the test cell, one live cell, then more', () => {
     assert.equal(waves(cells(21))[0][0].name, 'test');
     assert.deepEqual(waves(cells(1)).map((w) => w.length), [1, 1]);
     assert.throws(() => waves([{ name: 'za-1', version: '1' }]), /no test cell/);
+});
+
+test('tries each country in one cell before all its cells get it', () => {
+    const two = [...cells(6).map((c) => ({ ...c, country: 'ZA' })), { name: 'xa-1', version: '1', country: 'XA' }, { name: 'xa-2', version: '1', country: 'XA' }, { name: 'xb-1', version: '1', country: 'XB' }];
+    const order = waves(two).map((w) => w.map((c) => c.name));
+    assert.deepEqual(order.slice(0, 4), [['test'], ['za-1'], ['xa-1'], ['xb-1']]);
+    assert.equal(order.flat().length, two.length);
+    // One cell of a new country never goes first, wherever it stands in the list.
+    assert.equal(waves([two.at(-1), ...two.slice(0, -1)])[1][0].name, 'za-1');
+});
+
+test('waits for the night of each country', async () => {
+    assert.equal(isNight({ zone: 'Africa/Johannesburg' }, '1-5', new Date('2027-01-05T00:30:00Z')), true);
+    assert.equal(isNight({ zone: 'Africa/Johannesburg' }, '1-5', new Date('2027-01-05T03:30:00Z')), false);
+    assert.equal(isNight({ zone: 'Asia/Kathmandu' }, '22-4', new Date('2027-01-05T17:00:00Z')), true);
+    assert.equal(isNight({}, '1-5'), true);
+    const h = hosting();
+    let at = Date.parse('2027-01-05T20:00:00Z');
+    h.wait = async (s) => void (at += s * 1000);
+    h.now = () => new Date(at);
+    assert.equal((await updateAll([{ name: 'test', version: '1', test: true, zone: 'Africa/Johannesburg' }, { name: 'za-1', version: '1', zone: 'Africa/Johannesburg' }], '2', h, { rest: 0, night: '1-5', say: () => {} })).ok, true);
+    assert.equal(new Date(at).toISOString().slice(0, 13), '2027-01-05T23');
 });
 
 test('gives every cell the new version when all is well, with a rest between waves', async () => {

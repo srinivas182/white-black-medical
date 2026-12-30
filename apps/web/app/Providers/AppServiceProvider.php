@@ -29,6 +29,7 @@ use App\Country\Country;
 use App\Country\CountryKit;
 use App\Country\FreeDays;
 use App\Country\TaxRates;
+use App\CountryCell\CellRules;
 use App\Database\ZonedPostgres;
 use App\Delivery\DeliveryRules;
 use App\Desk\DeskRules;
@@ -207,6 +208,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(WardRules::class, fn (): WardRules => new WardRules(base_path('../../packages/domain/wards.json')));
         $this->app->singleton(TeachRules::class, fn (): TeachRules => new TeachRules(base_path('../../packages/domain/teach.json')));
         $this->app->singleton(ClaimStartRules::class, fn (): ClaimStartRules => new ClaimStartRules(base_path('../../packages/domain/claim-start.json')));
+        $this->app->singleton(CellRules::class, fn (): CellRules => new CellRules(base_path('../../packages/domain/country-cell.json')));
         $this->app->singleton(SetupRules::class, fn (): SetupRules => new SetupRules(base_path('../../packages/domain/cell-setup.json')));
         $this->app->singleton(ResultWatchRules::class, fn (): ResultWatchRules => new ResultWatchRules(base_path('../../packages/domain/result-watch.json')));
         $this->app->singleton(HostingRules::class, fn (): HostingRules => new HostingRules(base_path('../../packages/domain/hosting.json')));

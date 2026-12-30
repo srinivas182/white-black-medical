@@ -77,6 +77,12 @@ final class TaxRates
         });
     }
 
+    /** Something was written past this service. */
+    public function forget(): void
+    {
+        $this->known = [];
+    }
+
     private function open(string $code, string $id): stdClass
     {
         isset(Country::all()[$code]) || abort(404);

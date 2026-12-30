@@ -33,7 +33,7 @@ final readonly class SetupReport
             'others' => array_map(fn (array $c): array => ['name' => $c['name'], 'title' => $c['title']], $cells),
             'run' => $run === null ? null : ['at' => $this->time($run->created_at), 'ok' => (bool) $run->ok], 'try' => $try === null ? null : ['at' => $this->time($try->created_at), 'ok' => (bool) $try->ok, 'seconds' => (int) $try->seconds, 'version' => $try->version],
             // Said where the new cell is started. The secret and the passwords never stand in a command.
-            'command' => $it['own'] ? null : "php artisan cell:setup {$cell} --address={$it['address']} --other=\"{$me['name']}|{$me['title']}|".rtrim(config()->string('app.url'), '/').'" --phone=… --person="…"',
+            'command' => $it['own'] ? null : "php artisan cell:setup {$cell} --address={$it['address']} --country=".($it['country'] ?? '…')." --place=\"…\" --other=\"{$me['name']}|{$me['title']}|".rtrim(config()->string('app.url'), '/').'" --phone=… --person="…"',
         ];
     }
 
@@ -47,6 +47,7 @@ final readonly class SetupReport
         if ($step === 'yes' && $done) {
             $open = array_filter($this->rules->steps, fn (array $s): bool => $s['who'] === 'person' && $s['key'] !== 'yes' && ! ($marks[$s['key']]->done ?? false));
             $open === [] || throw new Refusal('First: '.reset($open)['title'].'.');
+            $it['country'] === null || $it['country'] === Country::here()->code || throw new Refusal('It is in another country. Say the last yes in that cell, on its page Launch.');
             $it['setup'] === true || throw new Refusal('The program has not finished its steps in that cell, or we have not heard it.');
         }
 

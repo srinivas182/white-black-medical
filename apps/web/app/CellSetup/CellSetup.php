@@ -7,6 +7,7 @@ namespace App\CellSetup;
 use App\Backup\BackupLock;
 use App\Backup\BackupMaker;
 use App\Centres\Centre;
+use App\Country\Country;
 use App\Identity\Phone;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ use Throwable;
  * To try it out everything happens in a database that is thrown away afterwards.
  *
  * @phpstan-type SetupRow array{key: string, state: 'done'|'already'|'stopped'|'failed'|'waits', words: string}
- * @phpstan-type SetupAsk array{cell: string, title: string, address: string, phone: string, person: string, other: string, secret: string, admin: string, adminPassword: string, test: bool}
+ * @phpstan-type SetupAsk array{cell: string, country: string, place: string, title: string, address: string, phone: string, person: string, other: string, secret: string, admin: string, adminPassword: string, test: bool}
  */
 final class CellSetup
 {
@@ -42,7 +43,7 @@ final class CellSetup
     public function run(array $ask, SetupFile $file, ?Closure $tell = null): array
     {
         $work = [
-            'machine' => fn (): array => $this->machine($file), 'keys' => fn (): array => $this->keys($ask, $file), 'database' => fn (): array => $this->database($ask, $file), 'tables' => fn (): array => $this->tables($file),
+            'machine' => fn (): array => $this->machine($file), 'country' => fn (): array => $this->country($ask, $file), 'keys' => fn (): array => $this->keys($ask, $file), 'database' => fn (): array => $this->database($ask, $file), 'tables' => fn (): array => $this->tables($file),
             'first' => fn (): array => $this->first($ask, $file), 'others' => fn (): array => $this->others($ask, $file), 'backup' => fn (): array => $this->backup($file), 'look' => fn (): array => $this->look($ask, $file),
         ];
         $rows = [];
@@ -90,9 +91,9 @@ final class CellSetup
             'DB_HOST' => $here('pgsql', 'host'), 'DB_PORT' => $here('pgsql', 'port'), 'DB_DATABASE' => self::TRY_DATABASE.$mark, 'DB_USERNAME' => $here('pgsql', 'username'), 'DB_PASSWORD' => $here('pgsql', 'password'),
             'DB_OWNER_USERNAME' => $here('pgsql_owner', 'username'), 'DB_OWNER_PASSWORD' => $here('pgsql_owner', 'password'), 'DB_BACKUP_USERNAME' => $here('pgsql_backup', 'username'), 'DB_BACKUP_PASSWORD' => $here('pgsql_backup', 'password'),
             'PHONE_INDEX_KEY' => config()->string('platform.phone_index_key'), 'BACKUP_PUBLIC_KEY' => $keys['public'], 'BACKUP_DISK' => 'local', 'APP_ENV' => 'local', 'PLATFORM_DEMO' => 'false', 'PLATFORM_LAUNCH_GATE' => 'false',
-            'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'PLATFORM_COUNTRY' => config()->string('platform.country'),
+            'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync',
         ]);
-        $ask = ['cell' => "try-{$mark}", 'title' => 'Only to try', 'address' => "https://try-{$mark}.example", 'phone' => '', 'person' => 'Made-up person', 'other' => config()->string('platform.cell').'|This cell|https://one.example', 'secret' => bin2hex(random_bytes(32)), 'admin' => $here('pgsql_restore', 'username'), 'adminPassword' => $here('pgsql_restore', 'password'), 'test' => true];
+        $ask = ['cell' => "try-{$mark}", 'country' => config()->string('platform.country'), 'place' => 'Only to try', 'title' => 'Only to try', 'address' => "https://try-{$mark}.example", 'phone' => '', 'person' => 'Made-up person', 'other' => config()->string('platform.cell').'|This cell|https://one.example', 'secret' => bin2hex(random_bytes(32)), 'admin' => $here('pgsql_restore', 'username'), 'adminPassword' => $here('pgsql_restore', 'password'), 'test' => true];
         $from = microtime(true);
 
         try {
@@ -136,6 +137,38 @@ final class CellSetup
         }
 
         return is_writable(is_file($file->path) ? $file->path : dirname($file->path)) ? ['done', 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION] : ['stopped', 'The file with the keys cannot be written here.'];
+    }
+
+    /**
+     * Never guessed. A cell that thinks it is in another country writes wrong money, days, phones and papers.
+     *
+     * @param  SetupAsk  $ask
+     * @return array{'done'|'already'|'stopped', string}
+     */
+    private function country(array $ask, SetupFile $file): array
+    {
+        $code = $file->get('PLATFORM_COUNTRY');
+        $said = mb_strtoupper($ask['country']);
+
+        if ($code === '' && $said === '' || $file->get('PLATFORM_DATA_PLACE') === '' && $ask['place'] === '') {
+            return ['stopped', 'Say in which country it works and where it stands: --country and --place'];
+        }
+
+        if ($code !== '' && $said !== '' && $code !== $said) {
+            return ['stopped', "This server is set up for {$code}. A cell never changes its country."];
+        }
+
+        $country = Country::all()[$code === '' ? $said : $code] ?? null;
+
+        if ($country === null) {
+            return ['stopped', "This program does not know the country {$said}. It comes with an update, after its points are checked."];
+        }
+
+        if ($country->test && ! $ask['test'] && ! $this->tries) {
+            return ['stopped', "{$country->title} is made up. Only a test cell may have it."];
+        }
+
+        return $file->fill(['PLATFORM_COUNTRY' => $country->code, 'PLATFORM_DATA_PLACE' => $ask['place']]) === 0 ? ['already', "{$country->title}, {$file->get('PLATFORM_DATA_PLACE')}"] : ['done', "{$country->title}, {$file->get('PLATFORM_DATA_PLACE')}"];
     }
 
     /**
@@ -272,6 +305,7 @@ final class CellSetup
         $own = CellFacts::now();
         $wrong = array_keys(array_filter([
             "it calls itself {$f['cell']}" => $f['cell'] !== $ask['cell'],
+            "it works as if it were in {$f['country']}" => $f['country'] !== $file->get('PLATFORM_COUNTRY'),
             'people cannot be found, PHONE_INDEX_KEY is another one' => $this->tries && $f['phones'] !== $own['phones'],
             'it has the same key as this cell' => $this->tries && $f['key'] === $own['key'],
         ]));
@@ -304,12 +338,12 @@ final class CellSetup
         return new CellDatabase(['host' => $file->get('DB_HOST') ?: '127.0.0.1', 'port' => $file->get('DB_PORT') ?: '5432', 'name' => $file->get('DB_DATABASE')], $file->get('DB_OWNER_USERNAME'), $file->get('DB_OWNER_PASSWORD'), $file->get('DB_USERNAME'), $file->get('DB_PASSWORD'), $file->get('DB_BACKUP_USERNAME'), $file->get('DB_BACKUP_PASSWORD'));
     }
 
-    /** @return array{cell: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>, phones: string, key: string} */
+    /** @return array{cell: string, country: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>, phones: string, key: string} */
     private function facts(SetupFile $file): array
     {
         $said = $this->artisan($file, ['cell:facts']);
 
-        /** @var array{cell: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>, phones: string, key: string} */
+        /** @var array{cell: string, country: string, hq: int, cells: list<string>, centres: int, ids: list<string>, tables: int, rows: array<string, int>, phones: string, key: string} */
         return json_decode(trim($said), true, flags: JSON_THROW_ON_ERROR);
     }
 

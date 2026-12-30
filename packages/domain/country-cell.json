@@ -1,0 +1,186 @@
+{
+  "about": "The way of a country to its own cell, and where each kind of data stands. The questions are ours, not a legal list. No law of a country stands here: a lawyer there says it, and two people of HQ write it down.",
+  "rules": {
+    "stay": "Everything has to stay in the country",
+    "ask": "It may leave, with conditions",
+    "free": "It may stand elsewhere"
+  },
+  "holds": {
+    "files": "Files of patients",
+    "health": "About health",
+    "money": "About money",
+    "phone": "Number or address"
+  },
+  "flows": [
+    {
+      "key": "server",
+      "title": "Servers and database",
+      "what": "The files of all patients.",
+      "holds": "files",
+      "kind": null
+    },
+    {
+      "key": "backup",
+      "title": "Backups",
+      "what": "Everything, locked. Also the place where the key lies.",
+      "holds": "files",
+      "kind": null
+    },
+    {
+      "key": "second",
+      "title": "Second site",
+      "what": "Everything, a few seconds later.",
+      "holds": "files",
+      "kind": null
+    },
+    {
+      "key": "support",
+      "title": "Our own help desk",
+      "what": "Who looks into a centre when it asks, and from which country.",
+      "holds": "files",
+      "kind": null
+    },
+    {
+      "key": "sms",
+      "title": "SMS",
+      "what": "Phone number and a short text. Never what it is about.",
+      "holds": "phone",
+      "kind": "sms"
+    },
+    {
+      "key": "whatsapp",
+      "title": "WhatsApp",
+      "what": "Phone number and a short text. Never what it is about.",
+      "holds": "phone",
+      "kind": "whatsapp"
+    },
+    {
+      "key": "email",
+      "title": "Email",
+      "what": "Address and text.",
+      "holds": "phone",
+      "kind": "email"
+    },
+    {
+      "key": "push",
+      "title": "Messages on phones",
+      "what": "A sign that something is new. Never what it is about.",
+      "holds": "phone",
+      "kind": "push"
+    },
+    {
+      "key": "online",
+      "title": "Online payment",
+      "what": "Amount and number of a bill. The service knows who pays.",
+      "holds": "money",
+      "kind": "online"
+    },
+    {
+      "key": "call",
+      "title": "Video and voice calls",
+      "what": "Picture and sound, locked.",
+      "holds": "health",
+      "kind": "call"
+    },
+    {
+      "key": "notes",
+      "title": "Drafts of notes (AI)",
+      "what": "The sound of a visit, without a name from us.",
+      "holds": "health",
+      "kind": "notes"
+    },
+    {
+      "key": "medicines",
+      "title": "Medicine warnings",
+      "what": "Medicines and allergies of somebody.",
+      "holds": "health",
+      "kind": "medicines"
+    },
+    {
+      "key": "sign",
+      "title": "Signature for prescriptions",
+      "what": "The prescription, or a mark of it.",
+      "holds": "health",
+      "kind": "sign"
+    },
+    {
+      "key": "claims",
+      "title": "Link to the medical aids",
+      "what": "Name, number, illness and price.",
+      "holds": "health",
+      "kind": "claims"
+    },
+    {
+      "key": "viewer",
+      "title": "Viewer for X-rays",
+      "what": "Pictures with a name.",
+      "holds": "health",
+      "kind": "viewer"
+    },
+    {
+      "key": "phone",
+      "title": "Phone service",
+      "what": "The number that called.",
+      "holds": "phone",
+      "kind": "phone"
+    }
+  ],
+  "kinds": {
+    "lines": "Points of the country",
+    "days": "Free days",
+    "taxes": "Changes of the tax",
+    "papers": "Papers",
+    "ways": "Ways to pay",
+    "rule": "Rule about where data may stand"
+  },
+  "steps": [
+    {
+      "key": "program",
+      "title": "The country is in the program",
+      "todo": "The technical team writes its money, days, phones and offices into the program, from checked answers. It comes with an update.",
+      "next": "Bring the country into the program"
+    },
+    {
+      "key": "kit",
+      "title": "Every point is checked",
+      "todo": "Open the country, and send each paper with questions to the person who knows it.",
+      "next": "Check every point"
+    },
+    {
+      "key": "rule",
+      "title": "A lawyer has said where data may stand",
+      "todo": "Write the answer below. A second person looks at the letter.",
+      "next": "Ask a lawyer where data may stand"
+    },
+    {
+      "key": "cell",
+      "title": "It has a cell of its own",
+      "todo": "Page Cells, Set up a cell. The command needs --country and --place.",
+      "next": "Set up its cell"
+    },
+    {
+      "key": "carried",
+      "title": "All its cells know the same",
+      "todo": "In the new cell, open this page and take over what the other one has written.",
+      "next": "Give all its cells the same"
+    },
+    {
+      "key": "places",
+      "title": "It is known where each kind of data stands",
+      "todo": "In the cell of the country, fill the list below. Each line needs a second person.",
+      "next": "Write down where data stands"
+    },
+    {
+      "key": "version",
+      "title": "All its cells run the same program",
+      "todo": "Bring the update round. A cell with an older program does not know new rules.",
+      "next": "Bring the update to all its cells"
+    },
+    {
+      "key": "yes",
+      "title": "Two people have said yes",
+      "todo": "Page Launch, in the cell of the country. This page opens nothing.",
+      "next": "Two people say yes"
+    }
+  ]
+}

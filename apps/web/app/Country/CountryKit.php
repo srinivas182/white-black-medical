@@ -93,6 +93,12 @@ final readonly class CountryKit
         ];
     }
 
+    /** Every point is checked by somebody who knows it. */
+    public function isChecked(string $code): bool
+    {
+        return ! in_array(false, array_map(fn (array $p): bool => $p['state'] === 'checked', $this->points($code, $this->lines([$code])->get($code, collect()))), true);
+    }
+
     /** @return array<string, mixed> One paper for one person, to take along */
     public function paper(string $code, string $work): array
     {
@@ -225,7 +231,7 @@ final readonly class CountryKit
         return $out;
     }
 
-    private static function mark(string $words): string
+    public static function mark(string $words): string
     {
         return hash('sha256', $words);
     }
