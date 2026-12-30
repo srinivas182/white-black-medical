@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. The same platfo
 |---|---|---|
 | 1 | Local patient words: new languages, local numbers and holidays, test with patients (role 51) | **Done on our side. No native speaker and no patient has tried a word** |
 | 2 | Local clinic rules: local forms, registration check, pilot practice (role 20) | **Done on our side. No paper of a real country is in it, and there is no line to any council** |
-| 3 | Local money and store: currency and tax, local payment, first distributor (roles 2, 55) | To build |
+| 3 | Local money and store: currency and tax, local payment, first distributor (roles 2, 55) | **Done on our side. No tax, way to pay or vendor of a real second country is in it, and we are connected to no payment service** |
 | 4 | New country cell: data stays in the country, country kit filled, update path (roles 1, 2) | To build |
 | 5 | Local laboratories: local test names, outside laboratories, reports (role 35) | To build |
 
@@ -89,3 +89,42 @@ Switch: `word-trials` for the button of the patients. Tables: `added_languages`,
 - [RLDatix](https://www.healthcareittoday.com/2025/09/09/think-youre-ready-to-scale-globally-read-this-first/): works with local teams before it begins in a country.
 - [JMIR 2026](https://medinform.jmir.org/2026/1/e104603/PDF): many systems stop after the trial.
 - **Still far ahead of us:** OpenMRS has been used in many countries for years.
+
+## Plan and decisions, part 3
+
+1. **A tax changes without a new program.** One person of HQ types the rate, the first day and the source. A second person looks at the source. Only from tomorrow on, never for today: bills of today are written already.
+2. **It can be taken out until the day before.** South Africa took a new VAT rate back a week before it began, in April 2025. What has begun stays, because bills stand on it.
+3. **A price stays as it is.** The tax is inside. The page tells the centre early what it keeps of a price before and after.
+4. **HQ writes how people pay in a country.** The name, what the number of a shop is called, and what the code of a payment is called. Somebody who pays like this reads it first, typed by a second person.
+5. **The centre types its own number.** The money goes straight there. We are not connected, hold nothing and take nothing.
+6. **Another number needs a second person and 24 hours,** the rule of the bank account (decision 0002). Who is alone waits 72 hours. Taking a number off and typing a new one is no way around it.
+7. **A payment needs its code and a look at the own phone or list.** The same code cannot be written down twice, unless the first one was undone.
+8. **It is kept as a transfer, with a second note beside it.** So the program before this one can still read each bill. It is not looked for at the bank.
+9. **Each day is compared with the list of the service.** When it is not the same, words are needed.
+10. **One first vendor per country.** The program sees seven points by itself, and people ask for four more: import, repair, spare parts, and who shows how it works. Choosing opens nothing.
+11. **Repaired on the way:** four pages wrote an R in front of money, also in a country with other money.
+
+## Limits, part 3
+
+- Nothing comes by itself: no message from a payment service arrives here. A person types the code.
+- The care app cannot write down such a payment, and the patient app does not show the number. Both are on the website.
+- Money that moves from the payment service to the bank is not matched with the bank file.
+- Money goes back by hand, at the service or by transfer.
+- One rate per country and day. A country with two or three rates needs more work.
+- For care before the day and a bill after it, the tax of the bill counts. An accountant has to say if that is right.
+- HQ sees up to 200 vendors to choose from, the newest ones.
+
+## Not proven, part 3
+
+- **No real second country.** Demo Pay and the tax of February in the pictures are made up, and say so.
+- No accountant has looked at the way a change of tax is done.
+- No centre has compared a real list of a real service.
+- No vendor has answered the four questions.
+
+## What we read, part 3
+
+- [EY on the VAT of South Africa](https://globaltaxnews.ey.com/news/2025-0943-south-african-vat-rate-increase-reversed-vat-rate-to-remain-at-15-percent-from-1-may-2025) and [the tax office](https://www.sars.gov.za/media-release/practical-implication-on-finance-ministers-decision-to-reverse-vat/): the new rate was taken back a week before its day.
+- [USENIX Security 2026, Rwanda](https://www.usenix.org/conference/usenixsecurity26/presentation/adewusi): shops often look at the phone of the customer, not at their own.
+- [A hospital in Rwanda](https://formative.jmir.org/2026/1/e107597/PDF): OpenClinic GA is connected to mobile money there.
+- [Hospitals with NEST360](https://jogh.org/wp-content/uploads/2026/09/jogh-16-04270n.pdf): few spare parts lay in the workshops, also after years of help.
+- **Still far ahead of us:** the hospital in Rwanda has a real connection, and we have none.

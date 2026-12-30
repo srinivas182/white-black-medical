@@ -1527,3 +1527,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1457 | Choosing a first practice opens a country | It opens nothing. The country gate stays as it is | Built, tested |
 | 1458 | A made-up paper is given to an office | Its title says made-up example, and the text under it too | Built |
 | 1459 | The same paper is signed twice by a second tap | One tap has one key. The second gives the same paper | Built, tested |
+| 1460 | A wrong tax stands on all bills of a country | Two people of HQ, with the source. Only from a day to come, and it can be taken out until the day before | Built, tested. An accountant has not looked |
+| 1461 | A tax is checked too late, and begins in the middle of a day | It cannot be checked any more when its day has come | Built, tested |
+| 1462 | Somebody changes the number, and patients pay a thief | Second person, 24 hours, and a message to everybody who may stop it | Built, tested |
+| 1463 | The number is taken off, and a new one typed as if it were the first | A second number is never a first one, also after the end of the old one | Built, tested |
+| 1464 | A patient shows an old or made-up message | The desk has to say that it sees the money on the own phone or list. The program cannot see if that is true | Built, tested |
+| 1465 | The same code pays two bills | A code that counts already is refused, with the number of the other bill | Built, tested |
+| 1466 | Money of the service is taken by somebody of the desk | Each day is compared with the list of the service, and a difference needs words | Built, tested. Only if somebody compares |
+| 1467 | The patient pays to a wrong number | The page shows the name that has to appear, and says when to stop | Built |
+| 1468 | Somebody of HQ chooses the own company as first vendor | Refused, as with every decision about an own company | Built, tested |
+| 1469 | A made-up way to pay comes to the live system | The demo runs only on test systems, and its name says made up | Built |

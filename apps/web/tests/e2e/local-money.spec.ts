@@ -53,7 +53,7 @@ test('a centre takes a payment the local way, and the patient sees the number of
     await expect(page.getByText(`Code ABC${owner.slice(4)}`)).toBeVisible();
 });
 
-test('HQ writes a tax and a way to pay that wait for a second person, and chooses the first vendor', async ({ page }) => {
+test('HQ writes a tax and a way to pay that wait for a second person, and chooses the first vendor', async ({ page, browser }) => {
     test.setTimeout(240_000);
     const [owner, seller] = [number(), number()];
     execFileSync('php', ['artisan', 'demo:shop', seller, `Ubuntu ${seller.slice(3)}`], { timeout: 120_000 });
@@ -93,6 +93,14 @@ test('HQ writes a tax and a way to pay that wait for a second person, and choose
     await page.getByRole('button', { name: 'Save the answer' }).click();
     await expect(page.getByText('Made-up engineer in Durban')).toBeVisible();
     await looksRight(page, 'money-hq');
+    const shop = await someone(browser);
+    await signIn(shop, seller);
+    await shop.getByRole('button', { name: /Ubuntu/ }).click();
+    await setUpSecondStep(shop);
+    await shop.getByRole('button', { name: /Ubuntu/ }).click();
+    await expect(shop.getByRole('heading', { name: 'You are the first vendor in your country' })).toBeVisible();
+    await expect(shop.getByText('Made-up engineer in Durban')).toBeVisible();
+    await looksRight(shop, 'money-vendor');
     await page.getByRole('button', { name: new RegExp(`^Take out 17.5%`) }).first().click();
     await expect(done(page)).toContainText('The tax stays as it was.');
     await page.getByRole('button', { name: `Do not use it any more: ${name}` }).click();
