@@ -1,0 +1,12 @@
+{
+  "about": "After going home. No day, no question, no number of calls, no thing for the home and no medical word stands here: the hospital writes them, and somebody else signs. The numbers here only keep pages small and links short.",
+  "rules": { "questions": 12, "mostDays": 30, "mostTries": 10, "mostReadDays": 30, "backDays": 30, "chartDays": 14, "things": 20, "asks": 12, "doorDays": 30, "doors": 3, "tries": 5, "openMinutes": 30, "looks": 6, "letters": 2000 },
+  "steps": { "wanted": "Still to arrange", "asked": "Arranged, not there yet", "there": "It is there", "shown": "It is there, and shown", "back": "Went back", "off": "Not needed any more" },
+  "parts": {
+    "for": "Why this person was here",
+    "done": "What was done",
+    "now": "How this person went home",
+    "changed": "What changed in the medicines, and why",
+    "open": "Results that are still open"
+  }
+}

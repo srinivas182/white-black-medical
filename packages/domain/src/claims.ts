@@ -25,6 +25,7 @@ export interface MedicalAidPage {
 }
 export interface ClaimLine { id: string; name: string; code: string; quantity: number; cents: number }
 export interface ClaimFile extends ClaimRow {
+    /** The claim of a whole stay in hospital. */ stay: boolean;
     codes: Code[]; confirmedBy: string; confirmedAt: string | null; question: string; lines: ClaimLine[]; auth: string; authUntil: string | null; referral: string; needs: { auth: boolean; referral: boolean };
     aid: MedicalAidPage['aid']; member: string; check: Check | null; share: { aid: number; patient: number } | null; looked: ProblemKey[]; ready: { by: string; at: string } | null;
     given: { way: string; on: string; reference: string; by: string } | null; backUntil: string | null; closed: string; history: { id: number; words: string; by: string; at: string }[];

@@ -10,6 +10,8 @@ use App\Centres\StaffMember;
 use App\Diary\Diary;
 use App\Diary\Visit;
 use App\Diary\VisitState;
+use App\HourChart\HourDesk;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Sleep\SleepDesk;
@@ -127,6 +129,8 @@ final readonly class StayDesk
             $holds === null || throw new Refusal($holds);
             BedTime::query()->where('stay_id', $stay->id)->whereNull('until_at')->get()->each(fn (BedTime $t) => $this->leave($t, $me));
             $stay->update(['state' => 'gone', 'way' => $way, 'end_words' => $words === '' ? null : $words, 'ended_by' => $me->id, 'ended_at' => now()]);
+            HourDesk::close($stay->id, $me);
+            $way === 'died' && app(Deaths::class)->quiet($stay->patient_id, $me);
             $this->say('stay.gone', $stay, $me, ['way' => mb_strtolower($this->rules->ways[$way])]);
 
             return $stay;

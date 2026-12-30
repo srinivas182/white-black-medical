@@ -17,7 +17,7 @@ final class BuyRequestForm extends FormRequest
     {
         return [
             'why' => ['nullable', 'string', 'max:300'], 'address' => ['required', 'string', 'min:8', 'max:300'], 'person' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'note' => ['nullable', 'string', 'max:200'],
-            'phone' => ['required', 'string', 'max:30', function (string $field, mixed $value, Closure $fail): void {
+            'phone' => ['bail', 'required', 'string', 'max:30', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Phone::from((string) $value, config()->string('platform.country'));
                 } catch (InvalidArgumentException) {

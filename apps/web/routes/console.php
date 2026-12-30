@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('visits:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('stays:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('operations:remind')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('home:ask')->hourly()->between('09:00', '18:00')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('online:remind')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('notes:clean')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 // A result that cannot wait and that nobody has confirmed.
@@ -41,6 +42,8 @@ Schedule::command('wards:nights')->hourlyAt(7)->withoutOverlapping()->onOneServe
 Schedule::command('finance:watch')->dailyAt('05:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('claims:measure')->dailyAt('05:12')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('teach:count')->dailyAt('05:05')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('wards:count')->dailyAt('04:30')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('hospital-app:measure')->dailyAt('04:40')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('results:measure')->dailyAt('04:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('cell:measure')->dailyAt('04:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();

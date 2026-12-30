@@ -1,0 +1,4 @@
+{
+  "about": "Ward by ward. The numbers are technical limits only. Which ward comes when, how many champions there are, and what has to be ready, is written by the hospital.",
+  "rules": { "mostReady": 25, "mostChampions": 60, "words": 400, "questions": 40, "weeks": 26, "staleHours": 48 }
+}

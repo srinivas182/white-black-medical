@@ -1,3 +1,4 @@
+import type { BillLookAt } from './money-day';
 import data from '../stay-final.json' with { type: 'json' };
 import type { MoneyState } from './patient-money';
 import type { SpecialPatient } from './specialists';
@@ -8,7 +9,7 @@ type Area = 'centres' | 'day' | 'money' | 'support' | 'control' | 'setup' | 'sto
 export const finalRules = data.rules;
 export type FinalState = 'write' | 'draft' | 'here' | 'closed' | 'none';
 export interface FinalRow { id: string; number: number; name: string; /** Null: still here. */ gone: string | null; days: number | null; aid: boolean; died: boolean; state: FinalState; /** Things without a price that nobody has answered. */ open: number; total: number | null; bill: number | null; /** What the patient pays now. */ due: number | null; money: MoneyState | null; held: number }
-export interface FinalBoard { rows: FinalRow[]; mayClose: boolean; chart: { labels: string[]; went: number[]; closed: number[] } }
+export interface FinalBoard { rows: FinalRow[]; mayClose: boolean; /** Compares with the old system. */ mayCheck?: boolean; chart: { labels: string[]; went: number[]; closed: number[] } }
 export interface FinalItem { id: string; name: string; unit: StayUnit }
 export interface FinalLine { item: string; name: string; unit: StayUnit; count: number; cents: number; found: number; why: string }
 export interface FinalLeft { key: string; name: string; count: number; unit: string; why: string }
@@ -19,7 +20,7 @@ export interface FinalFile {
     draft: { id: string; list: string; lines: FinalLine[]; left: FinalLeft[]; words: string | null; total: number; by: string; at: string; stops: string | null; vat: { id: string; name: string }[] } | null;
     closed: { bill: string; number: number; total: number; open: number; due: number; state: MoneyState; aid: number; part: number | null; by: string; at: string; lines: FinalLine[]; left: FinalLeft[]; words: string | null } | null;
     others: { id: string; number: number; day: string; total: number; lines: string[] }[]; told: { least: number; most: number } | null; held: number; admission: string | null; address: { above: number; ours: boolean } | null;
-    /** Paying in parts. Null: not here. */ plan: { owes: number; has: boolean; today: string } | null; can: { write: boolean; close: boolean; vat: boolean };
+    /** Paying in parts. Null: not here. */ plan: { owes: number; has: boolean; today: string } | null; can: { write: boolean; close: boolean; vat: boolean }; /** One of the first bills. Null: nobody has to look. */ look?: BillLookAt | null; mayLook?: boolean;
 }
 /** One line while somebody works on it. */
 export interface WorkLine { item: string; count: string; why: string }

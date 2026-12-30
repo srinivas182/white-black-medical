@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Country\Country;
+use App\LastDays\WordDesk;
 use App\Theatre\TheatrePages;
 use App\Wards\DutyDesk;
 use App\Wards\StayDesk;
@@ -49,7 +50,7 @@ final class WardsController extends CentreController
     {
         $this->open($request, Ability::SeeStays);
 
-        return Inertia::render('centre/Stay', [...$this->frame($request), 'stay' => app(WardReport::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request)), 'theatre' => app(TheatrePages::class)->ofStay($this->named($request, 'stay'), $this->me($request), $this->centre($request))]);
+        return Inertia::render('centre/Stay', [...$this->frame($request), 'stay' => app(WardReport::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request)), 'decision' => app(WordDesk::class)->on($this->centre($request)) && $this->me($request)->may(Ability::NurseWards) ? app(WordDesk::class)->short($this->named($request, 'stay'), Country::of($this->centre($request)->country)) : null, 'theatre' => app(TheatrePages::class)->ofStay($this->named($request, 'stay'), $this->me($request), $this->centre($request))]);
     }
 
     public function withdraw(Request $request): RedirectResponse
@@ -86,7 +87,7 @@ final class WardsController extends CentreController
         $stay = app(StayDesk::class)->end($this->named($request, 'stay'), $said['way'], $this->plain($said['words'] ?? ''), $this->me($request));
 
         // No cheer when somebody has died.
-        return to_route('centre.stay', $stay->id)->with('message', $this->done('It is written down', $said['way'] === 'died' ? 'The bed is off the board until somebody says that it can be used.' : 'The bed has to be cleaned now.'));
+        return to_route('centre.stay', $stay->id)->with('message', $said['way'] === 'died' ? $this->calmly('It is written down', 'The bed is off the board until somebody says that it can be used. Nothing is sent to this phone any more.') : $this->done('It is written down', 'The bed has to be cleaned now.'));
     }
 
     public function state(Request $request, WardRules $rules): RedirectResponse

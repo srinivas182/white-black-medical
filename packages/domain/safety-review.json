@@ -1,0 +1,17 @@
+{
+  "about": "A person from outside looks if the program is safe, and we repair what this person finds. No list of a paid standard stands here, and nothing says that a review has happened.",
+  "rules": { "tries": 5, "openMinutes": 60, "freshDays": 365, "most": 300, "weeks": 8, "keepMost": 180 },
+  "days": [14, 30, 60],
+  "kinds": {
+    "care": { "title": "Safety of care", "note": "Can a patient come to harm through the program? For somebody who knows clinical safety." },
+    "security": { "title": "Security", "note": "Can somebody get in who should not? For a company that tests security." }
+  },
+  "weights": {
+    "serious": { "title": "Serious", "note": "Somebody can come to harm, or somebody can read or change what is not theirs. Has to be repaired before real patients." },
+    "middle": { "title": "Middle", "note": "Can lead to harm together with something else." },
+    "small": { "title": "Small", "note": "Better another way, no harm in sight." }
+  },
+  "areas": {
+    "people": "The right patient", "medicine": "Medicine", "tests": "Tests and results", "wards": "Wards and theatre", "emergency": "Emergency", "messages": "Messages and calls", "access": "Who can see what", "data": "Lost or wrong data", "other": "Something else"
+  }
+}

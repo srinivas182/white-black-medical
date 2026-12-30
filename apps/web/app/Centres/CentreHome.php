@@ -9,6 +9,8 @@ use App\Access\RoleBook;
 use App\Activity\ActivityReport;
 use App\AfterCare\AfterCarePages;
 use App\AfterCare\CareFirst;
+use App\AfterHome\AfterDesk;
+use App\AfterHome\AfterPages;
 use App\Ambulances\AmbulanceDesk;
 use App\Ambulances\AmbulancePages;
 use App\BeforeOperation\BeforeDesk;
@@ -29,6 +31,8 @@ use App\Employers\EmployerDesk;
 use App\Employers\EmployerReport;
 use App\Eyes\EyeBook;
 use App\Eyes\EyeReport;
+use App\FamilySays\SayDesk;
+use App\FamilySays\SayPages;
 use App\Finance\FinanceReport;
 use App\Finance\Months;
 use App\Finance\ShareDesk;
@@ -38,6 +42,8 @@ use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowReport;
 use App\GoingHome\HomeDesk;
 use App\GoingHome\HomePages;
+use App\HospitalJobs\JobDesk;
+use App\HospitalJobs\JobPages;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
 use App\Imaging\ReadReport;
@@ -121,7 +127,7 @@ final readonly class CentreHome
             'centre' => ['name' => $look->name(), 'package' => $this->roles->packageTitle($centre->package)],
             'support' => ($look = SupportLooks::current($centre->id)) === null || ($look->state === 'asked' && ! $me->may(Ability::LetHqIn)) ? null : ['id' => $look->id, 'who' => $look->hq_name, 'state' => $look->state, 'areas' => array_values(array_intersect_key(SupportLook::AREAS, array_flip($look->areas))), 'until' => $look->ends_at?->copy()->setTimezone(Country::zone())->format('j M, H:i'), 'mayStop' => $me->may(Ability::LetHqIn)],
             'me' => ['id' => $me->id, 'name' => $me->name, 'roles' => array_map($this->roles->title(...), $me->roles)],
-            'can' => ['round' => $me->may(Ability::SeeRound), 'wardPaper' => $me->may(Ability::UseWardPaper), 'wardLead' => $me->may(Ability::LeadWards) || $me->may(Ability::GradeCare), 'wardShift' => $me->may(Ability::NurseWards), 'patientDay' => $me->may(Ability::CareForDay), 'meals' => $me->may(Ability::SeeMeals), 'stayMedicines' => $me->may(Ability::SeeStayMedicines), 'cupboards' => $me->may(Ability::SeeCupboards), 'wardScan' => $me->may(Ability::ScanOnWards), 'medicineRound' => $me->may(Ability::SeeMedicineRound), 'scanSetup' => $me->may(Ability::SetUpScans), 'samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
+            'can' => ['firstDays' => $me->may(Ability::SeeStart), 'round' => $me->may(Ability::SeeRound), 'wardPaper' => $me->may(Ability::UseWardPaper), 'failures' => $me->may(Ability::SeeFailures), 'patientApp' => $me->may(Ability::SeePatientApp), 'pilot' => $me->may(Ability::ComparePilot) || $me->may(Ability::RunPilot), 'wardLead' => $me->may(Ability::LeadWards) || $me->may(Ability::GradeCare), 'wardShift' => $me->may(Ability::NurseWards), 'patientDay' => $me->may(Ability::CareForDay), 'meals' => $me->may(Ability::SeeMeals), 'stayMedicines' => $me->may(Ability::SeeStayMedicines), 'cupboards' => $me->may(Ability::SeeCupboards), 'wardScan' => $me->may(Ability::ScanOnWards), 'medicineRound' => $me->may(Ability::SeeMedicineRound), 'scanSetup' => $me->may(Ability::SetUpScans), 'samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
             // New functions that this centre has now.
             'new' => $this->updates->of($centre),
             // Somebody practises. Everything is made up.
@@ -201,8 +207,13 @@ final readonly class CentreHome
             'operations' => $me->may(Ability::PrepareOperations) && app(BeforeDesk::class)->on($centre) ? app(BeforePages::class)->waiting($centre) : null,
             // Stays that are over and have no bill. Null: not here.
             'stayBills' => $me->may(Ability::WriteStayBills) && app(FinalDesk::class)->on($centre) ? app(FinalPages::class)->waiting() : null,
+            // What families said and nobody has read. Null: not here.
+            'says' => $me->may(Ability::HearFamilies) && app(SayDesk::class)->on($centre) ? app(SayPages::class)->waiting() : null,
+            // Jobs that nobody has taken, and people who may go but cannot. Null: not here.
+            'jobs' => $me->may(Ability::SeeJobs) && app(JobDesk::class)->on($centre) ? app(JobPages::class)->waiting() : null,
+            'leaving' => $me->may(Ability::HelpLeave) && app(JobDesk::class)->on($centre) ? app(JobPages::class)->held() : null,
             // Questions from people who went home. Null: not here.
-            'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() : null,
+            'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() + (app(AfterDesk::class)->on($centre) ? app(AfterPages::class)->waiting() : 0) : null,
             'theatre' => $me->may(Ability::SeeTheatre) && app(TheatreDesk::class)->on($centre) ? app(TheatrePages::class)->waiting($me) : null,
             'firstHour' => $me->may(Ability::RunFirstHour) && app(ArrivalBook::class)->on($centre) ? app(ArrivalPages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,

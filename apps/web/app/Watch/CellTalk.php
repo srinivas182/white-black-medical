@@ -32,7 +32,7 @@ final readonly class CellTalk
     /** @return array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, backup?: ?int, weeks?: ?int, setup?: ?bool, only?: ?string, print: string} */
     public function own(): array
     {
-        $open = Alarm::query()->whereNull('ended_at')->where('kind', '<>', 'test')->pluck('level');
+        $open = Alarm::query()->whereNull('ended_at')->whereNotIn('kind', ['test', 'practice'])->pluck('level');
 
         return [
             'version' => config()->string('platform.version'), 'test' => config()->boolean('platform.cell_test'), 'country' => Country::here()->code, 'place' => mb_substr(config()->string('platform.data_place'), 0, 120), 'ok' => ! $open->contains('now'), 'alarms' => $open->count(),

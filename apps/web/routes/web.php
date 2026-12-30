@@ -9,11 +9,13 @@ use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
 use App\Http\Controllers\Centre\AdmissionController;
 use App\Http\Controllers\Centre\AfterCareController;
+use App\Http\Controllers\Centre\AfterHomeController;
 use App\Http\Controllers\Centre\AmbulancesController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BedBoardController;
 use App\Http\Controllers\Centre\BenchController;
+use App\Http\Controllers\Centre\BillCheckController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\Centre\ClaimSideController;
 use App\Http\Controllers\Centre\CollectController;
 use App\Http\Controllers\Centre\ComingController;
 use App\Http\Controllers\Centre\CounselController;
+use App\Http\Controllers\Centre\DeathController;
 use App\Http\Controllers\Centre\DeskController;
 use App\Http\Controllers\Centre\DiaryController;
 use App\Http\Controllers\Centre\DrawersController;
@@ -32,7 +35,9 @@ use App\Http\Controllers\Centre\EmergencyBoardController;
 use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
+use App\Http\Controllers\Centre\FailuresController;
 use App\Http\Controllers\Centre\FamilyNewsController as CentreFamilyNews;
+use App\Http\Controllers\Centre\FamilySaysController;
 use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\FirstHourController;
 use App\Http\Controllers\Centre\FirstWeeksController;
@@ -41,7 +46,9 @@ use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HomePagesController;
 use App\Http\Controllers\Centre\HospitalDayController as CentreHospitalDay;
+use App\Http\Controllers\Centre\HospitalJobsController;
 use App\Http\Controllers\Centre\HospitalReportController;
+use App\Http\Controllers\Centre\HourChartController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
@@ -51,12 +58,14 @@ use App\Http\Controllers\Centre\InspectionsController;
 use App\Http\Controllers\Centre\LabController;
 use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
+use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
 use App\Http\Controllers\Centre\MedicineRoundController;
 use App\Http\Controllers\Centre\MoneyCheckController;
+use App\Http\Controllers\Centre\MoneyDayController;
 use App\Http\Controllers\Centre\MonitorController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
@@ -67,6 +76,7 @@ use App\Http\Controllers\Centre\OwnChecksController;
 use App\Http\Controllers\Centre\OwnPartController;
 use App\Http\Controllers\Centre\PackageController;
 use App\Http\Controllers\Centre\PassportController as CentrePassport;
+use App\Http\Controllers\Centre\PatientAppController;
 use App\Http\Controllers\Centre\PatientsController;
 use App\Http\Controllers\Centre\PhoneCallsController;
 use App\Http\Controllers\Centre\PlansController;
@@ -90,7 +100,9 @@ use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\SleepController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
+use App\Http\Controllers\Centre\StartDaysController;
 use App\Http\Controllers\Centre\StayBillsController;
+use App\Http\Controllers\Centre\StayClaimsController;
 use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
 use App\Http\Controllers\Centre\StayPricesController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
@@ -111,6 +123,8 @@ use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WardAccessController;
 use App\Http\Controllers\Centre\WardLeadController;
 use App\Http\Controllers\Centre\WardPaperController;
+use App\Http\Controllers\Centre\WardPilotController;
+use App\Http\Controllers\Centre\WardPlanController;
 use App\Http\Controllers\Centre\WardRoundController;
 use App\Http\Controllers\Centre\WardScanController;
 use App\Http\Controllers\Centre\WardsController;
@@ -136,6 +150,8 @@ use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
 use App\Http\Controllers\Hq\FixesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
+use App\Http\Controllers\Hq\HospitalAppController;
+use App\Http\Controllers\Hq\HospitalCareController;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
@@ -147,6 +163,7 @@ use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\ResultWatchController;
 use App\Http\Controllers\Hq\RoomController as HqRoomController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
+use App\Http\Controllers\Hq\SafetyReviewController;
 use App\Http\Controllers\Hq\SecondSiteController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
@@ -157,6 +174,7 @@ use App\Http\Controllers\Hq\TestWordsController;
 use App\Http\Controllers\Hq\TrainingController;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
+use App\Http\Controllers\Hq\WardByWardController;
 use App\Http\Controllers\Hq\WordsController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
@@ -166,6 +184,7 @@ use App\Http\Controllers\JoinController;
 use App\Http\Controllers\LabDoorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\NextController;
 use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\OverController;
 use App\Http\Controllers\Patient\CardController;
@@ -178,6 +197,7 @@ use App\Http\Controllers\Patient\HospitalDayController;
 use App\Http\Controllers\Patient\ImplantsController;
 use App\Http\Controllers\Patient\LeaveController;
 use App\Http\Controllers\Patient\MoneyController;
+use App\Http\Controllers\Patient\MyHospitalController;
 use App\Http\Controllers\Patient\OperationController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\PassportController;
@@ -185,6 +205,7 @@ use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
+use App\Http\Controllers\Patient\SaysController;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\StayController;
@@ -197,6 +218,7 @@ use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PulseController;
 use App\Http\Controllers\ReaderController;
+use App\Http\Controllers\ReviewerController;
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
@@ -277,6 +299,12 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     foreach (['open', 'ask', 'find', 'close'] as $step) {
         Route::post("/inspector/{$step}", [InspectorController::class, $step]);
     }
+    Route::get('/reviewer', [ReviewerController::class, 'show'])->name('reviewer');
+    Route::get('/reviewer/{token}', [ReviewerController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('reviewer.enter');
+    Route::post('/reviewer/points/{reviewpoint}', [ReviewerController::class, 'judge'])->whereUuid('reviewpoint');
+    foreach (['open', 'free', 'found', 'finish', 'close'] as $step) {
+        Route::post("/reviewer/{$step}", [ReviewerController::class, $step]);
+    }
     Route::get('/reader', [ReaderController::class, 'show'])->name('reader');
     Route::get('/reader/{token}', [ReaderController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('reader.enter');
     foreach (['yes', 'no', 'word', 'close'] as $step) {
@@ -296,6 +324,12 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::get('/advice/photos/{line}', [AdviceController::class, 'photo'])->whereUuid('line');
     foreach (['number', 'code', 'say', 'advise', 'decline', 'close'] as $step) {
         Route::post("/advice/{$step}", [AdviceController::class, $step]);
+    }
+    // The next doctor reads a report. See App\AfterHome\NextDoctor.
+    Route::get('/next', [NextController::class, 'show'])->name('next');
+    Route::get('/next/{token}', [NextController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('next.enter');
+    foreach (['open', 'took', 'ask', 'close'] as $step) {
+        Route::post("/next/{$step}", [NextController::class, $step]);
     }
     // Somebody of the family. See App\Wards\NewsDoor.
     Route::get('/family', [FamilyController::class, 'show'])->name('family');
@@ -414,6 +448,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
         Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
             Route::get('/', [StayController::class, 'index'])->name('me.stay');
+            Route::get('/all', [MyHospitalController::class, 'index'])->name('me.hospital');
             Route::get('/family', [FamilyNewsController::class, 'index'])->name('me.family');
             Route::get('/medicines', [StayMedicinesController::class, 'index'])->name('me.staymedicines');
             Route::get('/day', [HospitalDayController::class, 'index'])->name('me.day');
@@ -423,6 +458,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/said', [GoingHomeController::class, 'said']);
                 Route::post('/read', [GoingHomeController::class, 'read']);
                 Route::post('/ask', [GoingHomeController::class, 'ask']);
+                Route::post('/after', [GoingHomeController::class, 'after']);
+                Route::post('/doctors/{nextdoor}/{answer}', [GoingHomeController::class, 'doctor'])->whereUuid('nextdoor')->whereIn('answer', ['yes', 'no', 'stop']);
             });
             Route::get('/operation', [OperationController::class, 'index'])->name('me.operation');
             Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
@@ -462,6 +499,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/share', [PatientShare::class, 'store'])->middleware('throttle:share');
         Route::post('/me/share/{share}/no', [PatientShare::class, 'no'])->whereUuid('share');
         Route::post('/me/share/{share}/stop', [PatientShare::class, 'stop'])->whereUuid('share');
+        Route::get('/me/says', [SaysController::class, 'index'])->name('me.says');
+        Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -682,6 +721,8 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/patients/find', [PatientsController::class, 'find']);
             Route::get('/patients/{patient}', [PatientsController::class, 'show'])->whereUuid('patient')->name('patient');
             Route::put('/patients/{patient}', [PatientsController::class, 'update'])->whereUuid('patient');
+            Route::post('/patients/{patient}/died', [DeathController::class, 'tell'])->whereUuid('patient');
+            Route::post('/patients/{patient}/died/mistake', [DeathController::class, 'mistake'])->whereUuid('patient');
             Route::get('/diary', [DiaryController::class, 'index'])->name('diary');
             Route::get('/diary/online', [OnlineBookingController::class, 'index'])->name('booking');
             Route::put('/diary/online', [OnlineBookingController::class, 'update']);
@@ -1109,6 +1150,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'index'])->name('wardround');
                 Route::post('/round/rule', [WardRoundController::class, 'rule']);
                 Route::get('/day', [CentreHospitalDay::class, 'index'])->name('patientday');
+                Route::get('/patients', [PatientAppController::class, 'index'])->name('patientapp');
                 Route::whereUuid('leadrule')->prefix('/lead')->group(function (): void {
                     Route::get('/', [WardLeadController::class, 'index'])->name('wardlead');
                     Route::get('/ask', [WardLeadController::class, 'who']);
@@ -1167,6 +1209,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/menu/meals', [CentreHospitalDay::class, 'saveMeal']);
                 Route::post('/menu/dishes', [CentreHospitalDay::class, 'saveDish']);
                 Route::get('/shift', [WardShiftController::class, 'index'])->name('wardshift');
+                Route::post('/shift/hand-over', [WardShiftController::class, 'handOver'])->middleware('throttle:60,1');
+                Route::get('/hours', [HourChartController::class, 'index'])->name('hours_board');
+                Route::get('/hours/sheets', [HourChartController::class, 'sheets'])->name('hour_sheets');
+                Route::post('/hours/sheets', [HourChartController::class, 'saveSheet']);
+                Route::get('/last', [LastDaysController::class, 'index'])->name('last_board');
+                Route::get('/last/sheets', [LastDaysController::class, 'sheets'])->name('last_sheets');
+                Route::post('/last/sheets', [LastDaysController::class, 'saveSheet']);
+                Route::post('/care-sheets/{caresheet}/{end}', [HourChartController::class, 'sheetEnds'])->whereUuid('caresheet')->whereIn('end', ['sign', 'off']);
                 Route::get('/scores', [WardShiftController::class, 'scores'])->name('wardscores');
                 Route::post('/scores', [WardShiftController::class, 'saveScore']);
                 Route::post('/scores/{wardscore}/sign', [WardShiftController::class, 'signScore'])->whereUuid('wardscore');
@@ -1277,6 +1327,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/things/place', [AdmissionController::class, 'moveThing']);
             });
             Route::whereUuid('stay')->prefix('/stays/{stay}')->group(function (): void {
+                Route::get('/hours', [HourChartController::class, 'stay'])->name('stayhours');
+                Route::post('/hours/begin', [HourChartController::class, 'begin']);
+                Route::post('/hours/end', [HourChartController::class, 'end']);
+                Route::post('/hours', [HourChartController::class, 'write']);
+                Route::post('/hours/{hourline}', [HourChartController::class, 'correct'])->whereUuid('hourline');
+                Route::get('/words', [LastDaysController::class, 'words'])->name('staywords');
+                Route::post('/words', [LastDaysController::class, 'wish']);
+                Route::post('/words/decisions', [LastDaysController::class, 'decide']);
+                Route::post('/words/decisions/{line}/{answer}', [LastDaysController::class, 'answer'])->whereNumber('line')->whereIn('answer', ['agree', 'off']);
+                Route::get('/last', [LastDaysController::class, 'last'])->name('staylast');
+                Route::post('/last/time', [LastDaysController::class, 'time']);
+                Route::post('/last/hand', [LastDaysController::class, 'hand']);
+                Route::post('/last/notes', [LastDaysController::class, 'note']);
+                Route::post('/last/steps/{step}/{state}', [LastDaysController::class, 'step'])->whereNumber('step')->whereIn('state', ['done', 'skip', 'undo']);
                 Route::get('/risks', [WardLeadController::class, 'stay'])->name('stayrisks');
                 Route::post('/risks', [WardLeadController::class, 'risk']);
                 Route::post('/level', [WardLeadController::class, 'level']);
@@ -1441,6 +1505,46 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{theatrecase}/on/{moment}', [TheatreController::class, 'goOn'])->whereIn('moment', ['sleep', 'cut', 'leave']);
                 Route::post('/{theatrecase}/note', [TheatreController::class, 'note']);
                 Route::post('/{theatrecase}/added', [TheatreController::class, 'add']);
+            });
+            Route::whereUuid(['stay', 'afterrule', 'nextreport', 'nextdoor'])->whereNumber('line')->prefix('/after-home')->name('after')->group(function (): void {
+                Route::get('/', [AfterHomeController::class, 'index']);
+                Route::get('/rules', [AfterHomeController::class, 'rules'])->name('.rules');
+                Route::post('/rules', [AfterHomeController::class, 'saveRule']);
+                Route::post('/rules/{afterrule}/sign', [AfterHomeController::class, 'signRule']);
+                Route::post('/reports/{nextreport}/sign', [AfterHomeController::class, 'signReport']);
+                Route::post('/reports/{nextreport}/ask', [AfterHomeController::class, 'ask']);
+                Route::post('/doors/{nextdoor}/answer', [AfterHomeController::class, 'answer']);
+                Route::post('/doors/{nextdoor}/open', [AfterHomeController::class, 'openDoor']);
+                Route::post('/doors/{nextdoor}/stop', [AfterHomeController::class, 'stopDoor']);
+                Route::post('/doors/{nextdoor}/reply/{line}', [AfterHomeController::class, 'reply']);
+                Route::get('/{stay}', [AfterHomeController::class, 'show'])->name('.one');
+                Route::get('/{stay}/paper', [AfterHomeController::class, 'paper']);
+                Route::post('/{stay}/called', [AfterHomeController::class, 'called']);
+                Route::post('/{stay}/missed', [AfterHomeController::class, 'missed']);
+                Route::post('/{stay}/stop', [AfterHomeController::class, 'stop']);
+                Route::post('/{stay}/seen/{line}', [AfterHomeController::class, 'seen']);
+                Route::post('/{stay}/things', [AfterHomeController::class, 'thing']);
+                Route::post('/{stay}/things/{line}', [AfterHomeController::class, 'step']);
+                Route::post('/{stay}/report', [AfterHomeController::class, 'report']);
+            });
+            Route::whereUuid('familysay')->prefix('/family-says')->name('says')->group(function (): void {
+                Route::get('/', [FamilySaysController::class, 'index']);
+                Route::post('/', [FamilySaysController::class, 'store']);
+                Route::post('/{familysay}/{step}', [FamilySaysController::class, 'step'])->where('step', 'look|answer|hq');
+            });
+            Route::whereUuid(['hospitaljob', 'leavehold', 'stay'])->prefix('/jobs')->name('jobs')->group(function (): void {
+                Route::get('/', [HospitalJobsController::class, 'index']);
+                Route::post('/', [HospitalJobsController::class, 'ask']);
+                Route::get('/setup', [HospitalJobsController::class, 'setup'])->name('.setup');
+                Route::post('/setup/kinds', [HospitalJobsController::class, 'kind']);
+                Route::post('/setup/reasons', [HospitalJobsController::class, 'reason']);
+                Route::get('/trays', [HospitalJobsController::class, 'trays'])->name('.trays');
+                Route::post('/trays/{stay}', [HospitalJobsController::class, 'tray']);
+                Route::get('/leaving', [HospitalJobsController::class, 'leaving'])->name('.leaving');
+                Route::post('/leaving/{stay}/hold', [HospitalJobsController::class, 'hold']);
+                Route::post('/leaving/{stay}/ride', [HospitalJobsController::class, 'ride']);
+                Route::post('/holds/{leavehold}/solved', [HospitalJobsController::class, 'solved']);
+                Route::post('/{hospitaljob}/{step}', [HospitalJobsController::class, 'step'])->where('step', 'take|begin|back|done|off');
             });
             Route::whereUuid(['stay', 'homesheet', 'homepaper', 'homewords'])->whereNumber('line')->prefix('/going-home')->name('gohome')->group(function (): void {
                 Route::get('/', [HomePagesController::class, 'index']);
@@ -1744,6 +1848,80 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
             });
             // Not {stay}: whoever works with money belongs to no ward.
+            Route::whereUuid(['wardpilot', 'pilotstay', 'pilotchart'])->prefix('/pilot')->group(function (): void {
+                Route::get('/', [WardPilotController::class, 'index'])->name('pilot');
+                Route::post('/', [WardPilotController::class, 'plan'])->middleware('throttle:60,1');
+                Route::get('/charts/{pilotchart}', [WardPilotController::class, 'show'])->name('pilotchart');
+                Route::post('/charts/{pilotchart}', [WardPilotController::class, 'answer'])->middleware('throttle:120,1');
+                Route::get('/{wardpilot}', [WardPilotController::class, 'index'])->name('pilot.one');
+                Route::get('/{wardpilot}/paper', [WardPilotController::class, 'paper']);
+                Route::get('/{wardpilot}/talk', [WardPilotController::class, 'talking']);
+
+                foreach (['ready' => 'tick', 'begin' => 'begin', 'longer' => 'longer', 'stop' => 'stop', 'talk' => 'talk', 'tasks' => 'give', 'looks' => 'look', 'sign' => 'sign'] as $path => $what) {
+                    Route::post("/{wardpilot}/{$path}", [WardPilotController::class, $what])->middleware('throttle:120,1');
+                }
+
+                Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
+                Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
+            });
+            Route::where(['department' => 'theatre|emergency'])->whereUuid(['starthelp', 'startpoint'])->prefix('/first-days')->group(function (): void {
+                Route::get('/', [StartDaysController::class, 'index'])->name('firstdays');
+                Route::get('/{department}', [StartDaysController::class, 'show'])->name('firstdays.one');
+                Route::post('/{department}/helps/{starthelp}/off', [StartDaysController::class, 'helpOff'])->middleware('throttle:60,1');
+                Route::post('/{department}/points/{startpoint}', [StartDaysController::class, 'finish'])->middleware('throttle:60,1');
+
+                foreach (['list' => 'list', 'ready' => 'ready', 'date' => 'date', 'sign' => 'sign', 'begin' => 'begin', 'over' => 'over', 'back' => 'away', 'helps' => 'help', 'talks' => 'talk'] as $path => $what) {
+                    Route::post("/{department}/{$path}", [StartDaysController::class, $what])->middleware('throttle:120,1');
+                }
+            });
+            Route::whereUuid(['ward', 'champion', 'wardquestion'])->prefix('/ward-plan')->group(function (): void {
+                Route::get('/', [WardPlanController::class, 'index'])->name('wardplan');
+                Route::post('/', [WardPlanController::class, 'list'])->middleware('throttle:60,1');
+                Route::post('/champions/{champion}/{step}', [WardPlanController::class, 'champ'])->where('step', 'yes|no')->middleware('throttle:60,1');
+                Route::post('/questions/{wardquestion}', [WardPlanController::class, 'answer'])->middleware('throttle:60,1');
+                Route::get('/{ward}', [WardPlanController::class, 'show'])->name('wardplan.one');
+
+                foreach (['ready' => 'tick', 'date' => 'date', 'no-date' => 'noDate', 'champions' => 'champion', 'questions' => 'ask', 'sign' => 'sign', 'begin' => 'begin', 'back' => 'away'] as $path => $what) {
+                    Route::post("/{ward}/{$path}", [WardPlanController::class, $what])->middleware('throttle:120,1');
+                }
+            });
+            Route::whereUuid(['failplan', 'failpractice', 'nightcall'])->prefix('/failures')->group(function (): void {
+                Route::get('/', [FailuresController::class, 'index'])->name('failures');
+                Route::post('/plans', [FailuresController::class, 'plan'])->middleware('throttle:60,1');
+                Route::get('/plans/{failplan}/paper', [FailuresController::class, 'sheet']);
+                Route::post('/plans/{failplan}/{step}', [FailuresController::class, 'answer'])->where('step', 'yes|no');
+                Route::post('/practices', [FailuresController::class, 'start'])->middleware('throttle:60,1');
+                Route::get('/practices/{failpractice}', [FailuresController::class, 'practice'])->name('failpractice');
+
+                foreach (['steps' => 'mark', 'end' => 'end', 'tasks' => 'give', 'looks' => 'look', 'call' => 'call'] as $path => $what) {
+                    Route::post("/practices/{failpractice}/{$path}", [FailuresController::class, $what])->middleware('throttle:120,1');
+                }
+
+                Route::post('/calls', [FailuresController::class, 'call'])->middleware('throttle:30,1');
+                Route::post('/calls/{nightcall}/back', [FailuresController::class, 'callBack']);
+                Route::post('/calls/{nightcall}/over', [FailuresController::class, 'callOver']);
+            });
+            Route::whereUuid(['billstay', 'staydraft'])->prefix('/money-today')->group(function (): void {
+                Route::get('/', [MoneyDayController::class, 'index'])->name('moneyday');
+                Route::get('/days/{moneydate}', [MoneyDayController::class, 'day'])->name('moneyday.day')->where('moneydate', '\d{4}-\d{2}-\d{2}');
+                Route::post('/days/{moneydate}/read', [MoneyDayController::class, 'read'])->where('moneydate', '\d{4}-\d{2}-\d{2}')->middleware('throttle:60,1');
+                Route::post('/days/{moneydate}/close', [MoneyDayController::class, 'close'])->where('moneydate', '\d{4}-\d{2}-\d{2}')->middleware('throttle:60,1');
+                Route::post('/waits/{billstay}', [MoneyDayController::class, 'wait'])->middleware('throttle:120,1');
+                Route::post('/looks/{staydraft}', [MoneyDayController::class, 'look'])->middleware('throttle:60,1');
+
+                foreach (['plan', 'tick', 'sign', 'begin'] as $what) {
+                    Route::post("/{$what}", [MoneyDayController::class, $what])->middleware('throttle:120,1');
+                }
+            });
+            Route::whereUuid(['billstay', 'pricefix'])->prefix('/bill-check')->group(function (): void {
+                Route::get('/', [BillCheckController::class, 'index'])->name('billcheck');
+                Route::post('/prices', [BillCheckController::class, 'fix'])->middleware('throttle:60,1');
+                Route::post('/prices/{pricefix}/{step}', [BillCheckController::class, 'step'])->where('step', 'yes|no')->middleware('throttle:60,1');
+                Route::get('/{billstay}', [BillCheckController::class, 'show'])->name('billcheckstay');
+                Route::post('/{billstay}', [BillCheckController::class, 'say'])->middleware('throttle:60,1');
+                Route::post('/{billstay}/reason', [BillCheckController::class, 'reason'])->middleware('throttle:120,1');
+                Route::post('/{billstay}/again', [BillCheckController::class, 'again'])->middleware('throttle:60,1');
+            });
             Route::whereUuid(['billstay', 'stayitem'])->prefix('/stay-bills')->group(function (): void {
                 Route::get('/', [StayBillsController::class, 'index'])->name('staybills');
                 Route::post('/vat/{stayitem}', [StayBillsController::class, 'vat']);
@@ -1752,6 +1930,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{billstay}/none', [StayBillsController::class, 'none']);
                 Route::post('/{billstay}/close', [StayBillsController::class, 'close']);
                 Route::post('/{billstay}/deposit', [StayBillsController::class, 'deposit']);
+            });
+            Route::whereUuid(['claim', 'stayitem'])->prefix('/stay-claims')->group(function (): void {
+                Route::get('/', [StayClaimsController::class, 'index'])->name('stayclaims');
+                Route::get('/codes', [StayClaimsController::class, 'codes'])->name('stayclaims.codes');
+                Route::put('/codes/{stayitem}', [StayClaimsController::class, 'code']);
+                Route::get('/{claim}', [StayClaimsController::class, 'show'])->name('stayclaim');
+                Route::post('/{claim}/doctor', [StayClaimsController::class, 'doctor']);
+                Route::post('/{claim}/number', [StayClaimsController::class, 'number']);
             });
             Route::whereUuid(['patient', 'payplan'])->prefix('/plans')->group(function (): void {
                 Route::get('/', [PlansController::class, 'index'])->name('plans');
@@ -2021,6 +2207,18 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/centres', [CentresController::class, 'store']);
             Route::get('/results', [ResultWatchController::class, 'index'])->name('results');
             Route::post('/results', [ResultWatchController::class, 'store']);
+            Route::whereUuid(['hospital', 'promise', 'supporttime'])->prefix('/hospitals')->group(function (): void {
+                Route::get('/', [HospitalCareController::class, 'index'])->name('hospitals');
+                Route::post('/times', [HospitalCareController::class, 'time']);
+                Route::post('/times/{supporttime}/off', [HospitalCareController::class, 'timeOff']);
+                Route::post('/promises/{promise}', [HospitalCareController::class, 'finish']);
+                Route::get('/{hospital}', [HospitalCareController::class, 'show'])->name('hospital');
+                Route::post('/{hospital}/care', [HospitalCareController::class, 'care']);
+                Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
+            });
+            Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
+            Route::get('/hospital-app', [HospitalAppController::class, 'index'])->name('hospital-app');
+            Route::post('/hospital-app', [HospitalAppController::class, 'store']);
             Route::get('/test-words', [TestWordsController::class, 'index'])->name('test-words');
             Route::post('/test-words/readers', [TestWordsController::class, 'invite'])->middleware('throttle:30,1');
             Route::post('/test-words/readers/{reader}/stop', [TestWordsController::class, 'stop'])->whereUuid('reader');
@@ -2076,6 +2274,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/take', [OnCallController::class, 'take']);
                 Route::post('/note', [OnCallController::class, 'note'])->middleware('throttle:30,1');
                 Route::post('/explain', [OnCallController::class, 'explain']);
+                Route::post('/over', [OnCallController::class, 'over']);
             });
             Route::get('/countries', [CountriesController::class, 'index'])->name('countries');
             Route::post('/countries', [CountriesController::class, 'store'])->middleware('throttle:10,1');
@@ -2132,6 +2331,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/levels', [LevelsController::class, 'approve']);
             Route::post('/settings/levels/test', [LevelsController::class, 'test']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
+            Route::whereUuid(['safetyreview', 'reviewpoint'])->prefix('/safety-review')->group(function (): void {
+                Route::get('/', [SafetyReviewController::class, 'index'])->name('safety-review');
+                Route::post('/', [SafetyReviewController::class, 'invite'])->middleware('throttle:20,1');
+                Route::post('/points', [SafetyReviewController::class, 'found'])->middleware('throttle:60,1');
+                Route::post('/points/{reviewpoint}/{step}', [SafetyReviewController::class, 'step'])->where('step', 'fixed|keep|judge')->middleware('throttle:60,1');
+                Route::post('/{safetyreview}/stop', [SafetyReviewController::class, 'stop']);
+            });
             Route::get('/launch', [LaunchController::class, 'index'])->name('launch');
             Route::post('/launch/checks/{check}', [LaunchController::class, 'check'])->whereAlpha('check');
             Route::post('/launch/{door}/yes', [LaunchController::class, 'yes'])->whereIn('door', ['pilot', 'web', 'apps'])->middleware('throttle:10,1');

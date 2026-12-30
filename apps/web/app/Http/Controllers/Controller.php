@@ -30,4 +30,14 @@ abstract class Controller
     {
         return ['kind' => 'done', 'title' => $title, 'text' => $text];
     }
+
+    /**
+     * Without a flower and without a colour: for news that nobody cheers about.
+     *
+     * @return array{kind: string, title: string, text: string, quiet: true}
+     */
+    protected function calmly(string $title, string $text): array
+    {
+        return [...$this->done($title, $text), 'quiet' => true];
+    }
 }

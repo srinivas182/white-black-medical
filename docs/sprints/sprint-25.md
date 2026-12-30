@@ -32,7 +32,7 @@ Goal: whoever goes home knows which signs mean help and whom to call, what to do
 
 ## Limits, part 1
 
-- **It is not the medical report for the next doctor.** It is the page for the patient. The report comes with sprint 26.
+- **It is not the medical report for the next doctor.** It is the page for the patient. The report is in sprint 26, part 1.
 - Medicines stand there in the language in which they were written.
 - No artificial intelligence writes or simplifies anything here.
 - Family without an own yes sees nothing. The patient shows the phone or the paper.

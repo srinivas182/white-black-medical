@@ -156,7 +156,7 @@ final class WardStockController extends CentreController
         $said = $request->validate(['lines' => ['required', 'array', 'max:500'], 'lines.*.found' => ['nullable', 'integer', 'min:0', self::MOST], 'lines.*.why' => ['nullable', 'string', 'max:200']], ['lines.required' => 'Count at least one line.', 'lines.*.found.*' => 'Write a whole number.', 'lines.*.why.*' => 'At most 200 letters.']);
         $lines = [];
 
-        foreach ($said['lines'] as $id => $l) {
+        foreach ($said['lines'] ?? [] as $id => $l) {
             str()->isUuid((string) $id) && $lines[(string) $id] = ['found' => isset($l['found']) ? (int) $l['found'] : null, 'why' => $this->plain($l['why'] ?? '')];
         }
 

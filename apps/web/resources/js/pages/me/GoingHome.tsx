@@ -5,6 +5,7 @@ import { spoken, t } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
 import { AArrowUp, CalendarDays, Check, CircleStop, Ear, House, MessageCircleQuestion, Phone, Pill as PillIcon, Printer, Siren, Volume2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { HowAreYou, MyReport, MyThings } from '@/kit/afterhome';
 import { MyShell, shortDay } from '@/kit/MyShell';
 import { useAloud } from '@/kit/plain';
 import { Chips, small, taken } from '@/kit/special';
@@ -82,6 +83,7 @@ function One({ r }: { r: MyHomeRow }) {
     const part = (k: HomeKind, area: 'money' | 'centres' | 'support' | 'control') => of(r, k).length > 0 && <Card area={area} title={x[`title.${k}`]}><Lines lines={of(r, k)} x={x} lang={lang} big={big} /></Card>;
     return (
         <>
+            {r.after && <HowAreYou a={r.after} path={path(r, '').slice(0, -1)} numbers={[...r.emergency, ...of(r, 'contact').map((c) => ({ title: x[c.key]!, number: c.phone! }))]} />}
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl break-words">{r.inside ? t`${r.who} goes home soon` : t`${r.who} is at home`}</h2><p className="mt-1.5 text-lg break-words">{t`Written by ${r.centre} for you. Signed by ${r.signed.by}, ${shortDay(r.signed.at.slice(0, 10))}.`}</p>
                 <div className="mt-4 flex flex-wrap gap-2.5 print:hidden">{aloud.can && <Button icon={aloud.on ? CircleStop : Volume2} className="min-h-14 max-sm:w-full" onClick={() => (aloud.on ? aloud.stop() : aloud.read(homeAloud(r.lines, x)))}>{aloud.on ? t`Stop` : t`Read it to me`}</Button>}<Button quiet icon={AArrowUp} aria-pressed={big} className="max-sm:flex-1" onClick={() => setBig(!big)}>{big ? t`Smaller letters` : t`Bigger letters`}</Button><Button quiet icon={Printer} className="max-sm:flex-1" onClick={() => window.print()}>{t`Print`}</Button></div></section>
             {r.langs.length > 1 && <div className="mt-4"><Chips label={t`In which language do you want to read it?`} options={r.langs.map((l) => [l.key, l.title])} value={lang} onPick={setLang} /></div>}
@@ -92,7 +94,7 @@ function One({ r }: { r: MyHomeRow }) {
                     <Card area="control" title={t`Your medicines`}>{!m ? <p className="text-lg"><b>{t`There is no list yet.`}</b> {r.inside ? t`Ask before you go which medicines you take at home.` : t`Call the hospital and ask which medicines you take.`}</p> : <>{m.old && <p className="mb-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>{t`The ward has changed something since.`}</b> {t`Ask your nurse which list counts now.`}</p>}<ul className={`grid gap-2.5 ${big ? 'text-3xl leading-snug' : 'text-xl'}`}>{m.lines.map((l, i) => <li key={i} className="border-b border-line pb-2.5 break-words last:border-0"><b>{l.name}</b><span className="block">{l.state === 'stopped' ? lineWords('stopped') : l.how}</span><span className="block text-lg text-mute">{l.for}</span></li>)}</ul></>}</Card>
                     {part('next', 'centres')}
                     {r.read ? <p className="flex items-center gap-2 font-semibold"><Check size={22} aria-hidden className="text-good" />{t`You have read it. Language: ${r.read}`}</p> : <Button icon={Check} className="min-h-14 w-full print:hidden" disabled={busy} onClick={() => router.post(path(r, 'read'), { lang, key: newKey() }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>{t`I have read it`}</Button>}</div>
-                <div className="grid min-w-0 gap-4 print:hidden"><SayBack r={r} /><Ask r={r} />{part('why', 'support')}{part('done', 'control')}</div>
+                <div className="grid min-w-0 gap-4 print:hidden">{r.after && <MyReport a={r.after} path={path(r, '').slice(0, -1)} />}{r.after && <MyThings a={r.after} />}<SayBack r={r} /><Ask r={r} />{part('why', 'support')}{part('done', 'control')}</div>
             </div>
         </>
     );

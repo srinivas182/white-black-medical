@@ -11,11 +11,14 @@ use App\Bills\BillMaker;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\MoneyDay\MoneyGate;
 use App\OwnPart\OwnMoney;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Prices\VatSettings;
 use App\Refusal;
+use App\StayClaims\StayClaimDesk;
 use App\Updates\Updates;
 use App\Wards\Admission;
 use App\Wards\CaseDesk;
@@ -41,7 +44,7 @@ final readonly class FinalDesk
 
     public const string FAMILY = 'This person has died. Nothing about money goes out by itself. Talk with the family first, and give them the paper.';
 
-    public function __construct(private WardBook $book, private CaseDesk $cases, private Updates $updates, private Found $found, private BillMaker $bills, private DepositDesk $deposits, private OwnMoney $money, private ActivityLog $log) {}
+    public function __construct(private WardBook $book, private CaseDesk $cases, private Updates $updates, private Found $found, private BillMaker $bills, private DepositDesk $deposits, private OwnMoney $money, private ActivityLog $log, private MoneyGate $gate) {}
 
     public function on(Centre $centre): bool
     {
@@ -132,6 +135,7 @@ final readonly class FinalDesk
             $bill = $this->bills->make(new BillDraft($file, Patient::query()->findOrFail($file)->payer, null, [], '', '', $billTo, $of->total_cents, $of->id, stay: $lines), $centre, $me);
             $bill instanceof Bill || throw new Refusal('This bill needs a yes of somebody else.');
             $of->update(['closed_by' => $me->id, 'closed_at' => now(), 'bill_id' => $bill->id]);
+            app(StayClaimDesk::class)->begins($bill, $stay, $centre);
             // So the page of the prices can compare it with what was told before the stay.
             $plan = StayPlan::query()->where('stay_id', $stay->id)->value('id');
             $plan === null || StayBill::query()->firstOrCreate(['bill_id' => $bill->id], ['plan_id' => $plan, 'made_by' => $me->id]);
@@ -177,7 +181,7 @@ final readonly class FinalDesk
             return 'Something has no price. Say for each one what happens with it.';
         }
 
-        return self::withoutVat($of) === [] ? null : 'Say for each thing if VAT is in the price.';
+        return self::withoutVat($of) === [] ? $this->gate->stops($of, $centre) : 'Say for each thing if VAT is in the price.';
     }
 
     /** @return list<array{id: string, name: string}> */
@@ -191,9 +195,7 @@ final readonly class FinalDesk
     /** Somebody who has died: nothing goes out by itself, and nothing by one tap. A person talks with the family first. */
     public static function died(string $patientId): bool
     {
-        $files = Patient::query()->withoutGlobalScope('real')->where('merged_into', $patientId)->pluck('id')->push($patientId);
-
-        return Stay::query()->whereIn('patient_id', $files)->where('way', 'died')->exists();
+        return Deaths::has($patientId);
     }
 
     /** A bill that was taken back as a whole makes room for a new one. */

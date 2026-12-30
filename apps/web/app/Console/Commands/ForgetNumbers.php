@@ -23,6 +23,7 @@ final class ForgetNumbers extends Command
     {
         $before = now()->subDays($rules->number('phoneDays'));
         DB::table('talk_links')->where('ends_at', '<', now())->delete();
+        DB::table('next_door_links')->where('ends_at', '<', now())->delete();
         DB::table('interpreter_links')->where('ends_at', '<', now())->delete();
         // The details are locked, so the database cannot see who still has a number. A month leaves room for nights without a run.
         $days = [$before->copy()->subMonth(), $before];

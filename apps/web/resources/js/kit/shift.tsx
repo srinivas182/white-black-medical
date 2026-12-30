@@ -1,5 +1,6 @@
 import { newKey } from '@bwm/domain/bill';
-import { clockWords, everyList, everyWords, laterBy, scoreSign, whenOf, type Care, type NurseTask, type Score } from '@bwm/domain/ward-nurse';
+import { clockWords, everyList, everyWords, laterBy, scoreSign, whenOf, type Care, type NurseTask, type Score, type ShiftPerson } from '@bwm/domain/ward-nurse';
+import { toHandOver, whyLater } from '@bwm/domain/ward-ease';
 import { dues } from '@bwm/domain/ward-round';
 import { router, useForm } from '@inertiajs/react';
 import { Activity, Check, Clock4, HeartPulse, Repeat2 } from 'lucide-react';
@@ -22,7 +23,8 @@ function Later({ path, now, onDone }: { path: string; now: string; onDone: () =>
     const [pick, setPick] = useState('30');
     return (
         <form noValidate className="grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(`${path}/later`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
-            <Field label="Why not now?" unit="for example: sleeps, is at the X-ray" htmlFor="later-words" error={form.errors.words}><input id="later-words" maxLength={200} autoComplete="off" value={form.data.words} onChange={(e) => { form.setData('words', e.target.value); form.clearErrors('words'); }} /></Field>
+            <Chips label="Why not now?" options={whyLater.map((w) => [w, w] as [string, string])} value={whyLater.includes(form.data.words) ? form.data.words : ''} onPick={(w) => { form.setData('words', w); form.clearErrors('words'); }} />
+            <Field label="In your own words" unit="if it is something else" htmlFor="later-words" error={form.errors.words}><input id="later-words" maxLength={200} autoComplete="off" value={form.data.words} onChange={(e) => { form.setData('words', e.target.value); form.clearErrors('words'); }} /></Field>
             <Chips label="When then?" options={quick} value={pick} onPick={(v) => { setPick(v); if (v) form.setData('at', laterBy(now, Number(v))); form.clearErrors('at'); }} error={pick ? form.errors.at : undefined} />
             {!pick && <Field label="Day and time" htmlFor="later-at" error={form.errors.at}><input id="later-at" type="datetime-local" value={form.data.at} onChange={(e) => { form.setData('at', e.target.value); form.clearErrors('at'); }} /></Field>}
             <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Move it</Button></div>
@@ -94,5 +96,40 @@ export function CareBox({ c, stay, name, me, team }: { c: Care; stay: string; na
             </div>}
             {wrong((form.errors as Record<string, string | undefined>).key)}
         </div>
+    );
+}
+
+/** Offered to me by a colleague. I read the words of each one, then I take each one: one tap for all would mean that nobody read. */
+export function Offered({ people }: { people: ShiftPerson[] }) {
+    const [busy, setBusy] = useState('');
+    return (
+        <ul className="grid gap-3 lg:grid-cols-2">{people.map((p) => <li key={p.id} className="grid content-start gap-2.5 rounded-2xl border-2 border-k p-3.5">
+            <div><h3 className="text-xl break-words">{p.name}</h3><p>{p.place ?? 'No bed'}</p></div>
+            <p className="rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>{p.offered!.by} says:</b> {p.offered!.words}</p>
+            {p.score && <p><ScorePill score={p.score} /></p>}
+            <Button icon={Check} className="min-h-14" disabled={busy !== ''} aria-label={`I take over: ${p.name}`} onClick={() => { setBusy(p.id); router.post(`/centre/stays/${p.id}/care/take`, { key: newKey() }, { preserveScroll: true, onFinish: () => setBusy('') }); }}>I take over</Button>
+        </li>)}</ul>
+    );
+}
+
+/** The end of a shift: one colleague, and own words for each person. Nobody is ticked before. */
+export function HandOverAll({ people, me, team, onDone }: { people: ShiftPerson[]; me: string; team: { id: string; name: string }[]; onDone: () => void }) {
+    const mine = toHandOver(people, me);
+    const form = useForm<{ to: string; words: Record<string, string>; keys: Record<string, string>; off: string[] }>({ to: '', words: {}, keys: Object.fromEntries(mine.map((p) => [p.id, newKey()])), off: [] });
+    const d = form.data;
+    const errors = form.errors as Record<string, string | undefined>;
+    const goes = mine.filter((p) => !d.off.includes(p.id));
+    return (
+        <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((x) => ({ to: x.to, people: goes.map((p) => ({ stay: p.id, words: x.words[p.id] ?? '', key: x.keys[p.id] })) }) as never); form.post('/centre/beds/shift/hand-over', { preserveScroll: true, onSuccess: (r) => { if (taken(r)) onDone(); } }); }}>
+            <Chips label="To whom?" options={team.map((t) => [t.id, t.name] as [string, string])} value={d.to} onPick={(to) => { form.setData('to', to); form.clearErrors('to'); }} error={errors.to} />
+            <ul className="grid gap-3 lg:grid-cols-2">{mine.map((p) => { const stays = d.off.includes(p.id); return (
+                <li key={p.id} className="grid content-start gap-2.5 rounded-2xl border-[1.5px] border-line p-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="text-xl break-words">{p.name}</h3><p>{p.place ?? 'No bed'}</p></div>{p.score && <ScorePill score={p.score} />}</div>
+                    {stays ? <p>Stays with you.</p> : <Field label="What does your colleague have to know?" htmlFor={`over-${p.id}`} error={errors[`people.${goes.indexOf(p)}.words`]}><textarea id={`over-${p.id}`} aria-label={`What does your colleague have to know? ${p.name}`} rows={2} maxLength={500} value={d.words[p.id] ?? ''} onChange={(e) => { form.setData('words', { ...d.words, [p.id]: e.target.value }); form.clearErrors(); }} /></Field>}
+                    <Button quiet className={`${small} justify-self-start`} aria-label={`${stays ? 'Hand over too' : 'Stays with me'}: ${p.name}`} onClick={() => { form.setData('off', stays ? d.off.filter((x) => x !== p.id) : [...d.off, p.id]); form.clearErrors(); }}>{stays ? 'Hand over too' : 'Stays with me'}</Button>
+                </li>); })}</ul>
+            {wrong(errors.people)}
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing || goes.length === 0}>{goes.length === 1 ? 'Offer one person' : `Offer ${goes.length} people`}</Button></div>
+        </form>
     );
 }

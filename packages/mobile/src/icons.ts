@@ -35,6 +35,7 @@ export { default as QrCode } from 'lucide-react-native/icons/qr-code';
 export { default as Hand } from 'lucide-react-native/icons/hand';
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
+export { default as Hospital } from 'lucide-react-native/icons/hospital';
 export { default as History } from 'lucide-react-native/icons/rotate-ccw-clock';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as IdCard } from 'lucide-react-native/icons/id-card';

@@ -1,3 +1,5 @@
+import type { HospitalTime, MyHospitalPage } from '@bwm/domain/hospital-app';
+import type { Hard, MySaysPage, SayAbout } from '@bwm/domain/family-says';
 import type { MyImplantPage } from '@bwm/domain/theatre-stock';
 import type { MyHomePage } from '@bwm/domain/going-home';
 import type { MyOperationPage } from '@bwm/domain/before-operation';
@@ -284,7 +286,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Medicine lists of a stay that can be read. */ medicineLists?: number; /** Before an operation: how many have something open. Null: none planned. */ operation?: number | null; /** Pages for home that nobody has read. Null: there is none. */ goingHome?: number | null; /** Things in the body. Null: none. */ implants?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Everything about a hospital is on one page. Null or missing: the single buttons stay. */ hospital?: { now: HospitalTime | null; open: number; answers: number } | null; /** Answers to what somebody told a centre. Null: nobody asks. */ says?: number | null; /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Medicine lists of a stay that can be read. */ medicineLists?: number; /** Before an operation: how many have something open. Null: none planned. */ operation?: number | null; /** Pages for home that nobody has read. Null: there is none. */ goingHome?: number | null; /** Things in the body. Null: none. */ implants?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -396,6 +398,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         removePaper: (id: string, who: string) => call<PassportPage>('DELETE', `/me/passport/papers/${id}`, { who }),
         connectFile: (who: string, code: string) => call<{ centre: string; /** What the centre writes shows too. */ all?: boolean }>('POST', '/me/connect', { who, code }),
         /** Papers about work. The person reads first, then the employer may. */
+        myHospital: () => call<MyHospitalPage>('GET', '/me/stay/all'),
         stays: () => call<MyStayPage>('GET', '/me/stay'),
         stayForm: (link: string, stay: string, said: StayHealth & StayAbout) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/form`, said),
         stayAnswer: (link: string, stay: string, paper: string, yes: boolean) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/papers/${paper}`, { yes }),
@@ -403,9 +406,13 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         myStayMedicines: () => call<MyMedicinePage>('GET', '/me/stay/medicines'),
         implants: () => call<MyImplantPage>('GET', '/me/stay/implants'),
         myGoingHome: () => call<MyHomePage>('GET', '/me/stay/home'),
+        homeAfter: (link: string, paper: string, said: { rule: string; answers: Record<string, string>; words: string; key: string }) => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/after`, said),
+        homeDoctor: (link: string, paper: string, door: string, answer: 'yes' | 'no' | 'stop') => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/doctors/${door}/${answer}`),
         homeSay: (link: string, paper: string, step: 'said' | 'read' | 'ask', said: Record<string, unknown> & { key: string }) => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/${step}`, said),
         myOperation: () => call<MyOperationPage>('GET', '/me/stay/operation'),
         operationSay: (link: string, operation: string, step: 'answers' | 'times' | 'read' | 'ask' | 'no' | 'again', said: Record<string, unknown> & { sheet: string; key: string }) => call<MyOperationPage>('POST', `/me/stay/${link}/operation/${operation}/${step}`, said),
+        says: () => call<MySaysPage>('GET', '/me/says'),
+        sayTell: (said: { link: string; about: SayAbout; hard: Hard; words: string; named: boolean; key: string }) => call<MySaysPage>('POST', '/me/says', said),
         hospitalDay: () => call<MyDayPage>('GET', '/me/stay/day'),
         dayNeed: (link: string, stay: string, said: { kind: NeedKind; words: string; key: string }) => call<MyDayPage>('POST', `/me/stay/${link}/day/${stay}/needs`, said),
         dayNeedBack: (link: string, stay: string, need: string) => call<MyDayPage>('POST', `/me/stay/${link}/day/${stay}/needs/${need}/back`, {}),

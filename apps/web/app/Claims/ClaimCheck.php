@@ -11,6 +11,11 @@ use App\Centres\Centre;
 use App\ClaimStart\OwnChecks;
 use App\Patients\Patient;
 use App\Prices\Money;
+use App\StayClaims\StayClaimBook;
+use App\StayClaims\StayClaimCheck;
+use App\StayClaims\StayClaimDesk;
+use App\StayClaims\StayCode;
+use App\StayFinal\StayFinal;
 use App\Tenancy\CentreContext;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
@@ -38,17 +43,21 @@ final readonly class ClaimCheck
         $centre = Centre::query()->find(app(CentreContext::class)->requireCentreId());
         $limits = $centre !== null && app(CodeHints::class)->on($centre);
         $checks = $this->own->active($centre);
+        $stays = $centre !== null && app(StayClaimDesk::class)->on($centre) ? app(StayClaimBook::class)->finals(array_values($claims->pluck('bill_id')->all())) : new Collection;
+        $stayCodes = $stays->isEmpty() ? new Collection : StayCode::query()->pluck('code', 'item_id');
         $found = [];
 
         foreach ($claims as $c) {
+            $stay = $stays->get($c->bill_id);
             $problems = [];
             $add = function (string $key, string $about = '') use (&$problems): void {
                 $problems[] = ['key' => $key, 'about' => $about];
             };
             $patient = $patients[$c->patient_id];
-            $this->codeProblems($c, $list, $add);
+            $this->codeProblems($c, $list, $stay, $add);
             $limits && $this->limitProblems($c, $list ?? [], $patient, $add);
-            $this->billProblems($c, $services, $numbers, $doubles[$c->id] ?? [], $add);
+            $this->billProblems($c, $services, $numbers, $doubles[$c->id] ?? [], $stay === null ? null : $stayCodes, $add);
+            $stay === null || $centre === null || app(StayClaimCheck::class)->look($c, $stay, $centre, $add);
             $this->memberProblems($c, $patient, $people->get($patient->id), $this->near($c, $answers->get($patient->id, new Collection)), $add);
             $end = $c->back_until ?? $c->until;
             $days = (int) Carbon::parse($today)->diffInDays(Carbon::parse($end), false);
@@ -111,12 +120,12 @@ final readonly class ClaimCheck
     }
 
     /** @param  ?array<string, array{code: string, words: string, use: bool, first: bool, sex: string, from: ?int, to: ?int, start: string, end: string}>  $list */
-    private function codeProblems(Claim $c, ?array $list, callable $add): void
+    private function codeProblems(Claim $c, ?array $list, ?StayFinal $stay, callable $add): void
     {
         $codes = array_column($c->codes ?? [], 'code');
 
         if ($c->person_id === null) {
-            $add('no_person');
+            $add($stay === null ? 'no_person' : 'stay_doctor');
         }
 
         if ($codes === [] || $c->confirmed_at === null) {
@@ -147,14 +156,15 @@ final readonly class ClaimCheck
      * @param  Collection<string, ClaimService>  $services
      * @param  array{centre: string, people: array<string, array{practice: string, registration: string}>}  $numbers
      * @param  list<string>  $doubles
+     * @param  ?Collection<array-key, string>  $stayCodes  Only for the claim of a stay
      */
-    private function billProblems(Claim $c, Collection $services, array $numbers, array $doubles, callable $add): void
+    private function billProblems(Claim $c, Collection $services, array $numbers, array $doubles, ?Collection $stayCodes, callable $add): void
     {
         $extra = $c->extra ?? ['auth' => '', 'authUntil' => null, 'referral' => ''];
         $lines = $c->bill->lines;
 
         foreach ($lines->unique('service_id') as $l) {
-            ($services->get($l->service_id)->code ?? '') === '' && $add('service_code', $l->name);
+            ($stayCodes === null ? ($services->get($l->service_id)->code ?? '') : (string) $stayCodes->get($l->service_id)) === '' && $add($stayCodes === null ? 'service_code' : 'stay_code', $l->name);
         }
 
         $numbers['centre'] === '' && $add('centre_number');
@@ -173,7 +183,7 @@ final readonly class ClaimCheck
         [$theirs, $own] = $c->bill->payments->partition(fn (Payment $p): bool => $p->way === PayWay::MedicalAid)->map(fn (Collection $some): int => (int) $some->sum('amount_cents'))->all();
         $own > 0 && $add('paid', Money::text($own));
         $theirs > 0 && $add('aid_paid', Money::text($theirs));
-        $c->visit_id === null && $add('no_visit');
+        $c->visit_id === null && $stayCodes === null && $add('no_visit');
     }
 
     private function memberProblems(Claim $c, Patient $patient, ?ClaimPerson $person, ?BenefitCheck $answer, callable $add): void

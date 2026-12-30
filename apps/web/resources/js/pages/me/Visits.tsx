@@ -19,8 +19,8 @@ function Lines({ visits, empty }: { visits: MyVisit[]; empty: string }) {
         <ul className="grid gap-2.5 lg:grid-cols-2">
             {visits.map((v) => (
                 <li key={v.id} data-area={visitLooks[v.state][0]}>
-                    <button type="button" onClick={() => router.visit(`/me/visits/${v.link}/${v.id}`)} aria-label={t`Open the visit of ${v.who} on ${shortDay(v.day)}`} className="flex w-full items-start gap-3.5 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light">
-                        <span className="min-w-20 rounded-xl bg-k-tint px-2.5 py-2 text-center text-k-ink"><span className="num block text-xl">{v.time}</span><span className="block text-[0.95rem]">{shortDay(v.day)}</span></span>
+                    <button type="button" onClick={() => router.visit(`/me/visits/${v.link}/${v.id}`)} className="flex w-full items-start gap-3.5 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light">
+                        <span className="sr-only">{t`Open the visit of ${v.who} on ${shortDay(v.day)}`}. </span><span className="min-w-20 rounded-xl bg-k-tint px-2.5 py-2 text-center text-k-ink"><span className="num block text-xl">{v.time}</span><span className="block text-[0.95rem]">{shortDay(v.day)}</span></span>
                         <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-x-3 gap-y-1"><b className="font-head text-lg">{v.who}</b><VisitPill state={v.state} /></span><span className="block text-mute">{v.service}, {v.staff}</span><span className="block text-mute">{v.centre}</span></span>
                     </button>
                 </li>

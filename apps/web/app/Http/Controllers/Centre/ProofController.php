@@ -40,7 +40,11 @@ final class ProofController extends CentreController
         $claim = Claim::query()->with(['bill.lines', 'bill.payments', 'bill.creditNote'])->findOrFail($this->named($request, 'claim'));
         $this->me($request)->may(Ability::WorkClaims) || app(ProofDesk::class)->mayRelease($claim, $this->me($request)) || abort(403);
 
-        return Inertia::render('centre/ClaimProof', [...$this->frame($request), 'page' => app(ProofReport::class)->claim($claim, $this->centre($request), $this->me($request)), 'fresh' => $request->session()->get('claim_door')]);
+        $page = app(ProofReport::class)->claim($claim, $this->centre($request), $this->me($request));
+        // What the doctor reads here before the release is health, so it stands in the log.
+        (array) $page['drafts'] !== [] && app(ActivityLog::class)->centre($this->me($request), 'proof.read', ['number' => (string) $claim->bill->number, 'paper' => 'draft'], patientId: $claim->patient_id);
+
+        return Inertia::render('centre/ClaimProof', [...$this->frame($request), 'page' => $page, 'fresh' => $request->session()->get('claim_door')]);
     }
 
     /** Papers about health are opened one by one, and each time is written down. */
@@ -76,9 +80,9 @@ final class ProofController extends CentreController
     public function release(Request $request): RedirectResponse
     {
         $this->treats($request);
-        $said = $request->validate(['words' => ['nullable', 'string', 'max:1500'], 'minimum' => ['boolean'], 'needed' => ['boolean'], 'source' => ['nullable', 'uuid'], 'looked' => ['accepted']], ['words.*' => 'Write at most 1500 letters.', 'source.*' => 'Choose one.', 'looked.*' => 'Look first, and then tick it.']);
+        $said = $request->validate(['words' => ['nullable', 'string', 'max:1500'], 'minimum' => ['boolean'], 'needed' => ['boolean'], 'source' => ['nullable', 'uuid'], 'seen' => ['nullable', 'string', 'size:64'], 'looked' => ['accepted']], ['words.*' => 'Write at most 1500 letters.', 'source.*' => 'Choose one.', 'looked.*' => 'Look first, and then tick it.']);
 
-        return $this->to(app(ProofDesk::class)->release($this->named($request, 'proof'), ['words' => trim($said['words'] ?? ''), 'minimum' => $request->boolean('minimum'), 'needed' => $request->boolean('needed'), 'source' => $said['source'] ?? null], $this->centre($request), $this->me($request)), 'Released', 'It leaves only after a yes of the patient.');
+        return $this->to(app(ProofDesk::class)->release($this->named($request, 'proof'), ['words' => trim($said['words'] ?? ''), 'minimum' => $request->boolean('minimum'), 'needed' => $request->boolean('needed'), 'source' => $said['source'] ?? null, 'seen' => (string) ($said['seen'] ?? '')], $this->centre($request), $this->me($request)), 'Released', 'It leaves only after a yes of the patient.');
     }
 
     public function refuse(Request $request): RedirectResponse

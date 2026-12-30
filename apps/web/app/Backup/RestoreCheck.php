@@ -31,6 +31,8 @@ final readonly class RestoreCheck
             $checks[] = $this->check('The file is the one that was made', fn (): string => $this->sameFile($backup));
             $checks[] = $this->check('It opens and goes back into an empty database', function () use ($backup, $target, $privateKey): string {
                 $this->postgres->restore($target, BackupMaker::disk()->readStream($backup->path) ?? throw new RuntimeException('The file is gone.'), $privateKey);
+                // Fresh out of a file the database knows no numbers of its tables, and simple questions can take many minutes.
+                DB::connection('restored')->statement('analyze');
 
                 return '';
             });

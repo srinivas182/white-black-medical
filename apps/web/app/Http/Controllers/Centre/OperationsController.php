@@ -98,7 +98,7 @@ final class OperationsController extends CentreController
         $this->open($request, Ability::AnswerBeforeOperation);
         $talked = $request->boolean('talked');
         $said = $request->validate(['talked' => ['boolean'], 'words' => [Rule::requiredIf(! $talked), 'nullable', 'string', 'max:600'], 'key' => ['required', 'uuid']], ['words.*' => 'Write a short answer, or say that you talked about it.']);
-        $desk->reply($id = $this->named($request, 'operation'), (int) $request->route('line'), $talked ? null : $this->plain($said['words'] ?? ''), $said['key'], $this->me($request));
+        $desk->reply($id = $this->named($request, 'operation'), (int) $request->route('line'), $talked ? null : $this->plain($said['words'] ?? ''), $said['key'], $this->me($request), $this->centre($request));
 
         return $this->one($id, $talked ? 'Written down' : 'Answered', $talked ? 'The patient sees that you talked about it.' : 'The patient can read it now.');
     }

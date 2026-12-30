@@ -53,3 +53,28 @@ body.practising::after {
     body:has(#drop-label) #drop-label, body:has(#drop-label) #drop-label * { visibility: visible; }
     body:has(#drop-label) #drop-label { position: fixed; inset: 0 auto auto 0; width: 9cm; }
 }
+
+/* The dark page for the night, only for pages of the ward (kit/night.ts). Paper stays white. */
+@media screen {
+    html[data-look='night'] {
+        & body { background: #0c1120; }
+        & :is(.bg-white, dialog, input, select, textarea) { background-color: var(--card); }
+        & :is(input, select, textarea) { border-color: #7d89a8; }
+        & .bg-ink { background-color: #070b16; }
+        & .text-k { color: var(--k-text); }
+        & .border-k { border-color: var(--k-light); }
+        & .text-bad, & [class*='text-[#a3123f]'], & [class*='text-[#a3122a]'], & [class*='text-[#8a1734]'], & [class*='text-[#b3261e]'] { color: #ff9dab; }
+        & .border-bad { border-color: #ff7388; }
+        & [class*='text-[#0b6b45]'] { color: #7fe0b5; }
+        & [class*='text-[#8a5200]'], & [class*='text-[#8a5a00]'] { color: #ffd27a; }
+        & [class*='bg-[#fff1cf]'], & [class*='bg-[#fffaf0]'], & [class*='bg-[#fff8e6]'], & [class*='bg-[#fdeadd]'] { background-color: #3a2f12; }
+        & [class*='bg-[#fff5f6]'], & [class*='bg-[#fff0f2]'], & [class*='bg-[#fdecef]'], & [class*='bg-[#fde7ea]'], & [class*='bg-[#ffe3e0]'], & [class*='bg-[#fde8f3]'] { background-color: #3c1622; }
+        & [class*='bg-[#e2f5ec]'] { background-color: #123527; }
+        & [class*='bg-[#e8ecff]'], & [class*='bg-[#efe7ff]'], & [class*='bg-[#ede9fe]'] { background-color: #1f2a52; }
+        & [class*='bg-[#f1f4fa]'], & [class*='bg-[#f4f6fb]'], & [class*='bg-[#f3f5fa]'], & [class*='bg-[#eef1f8]'] { background-color: #212a45; }
+        & svg[role='img'] { filter: brightness(1.35); }
+        & svg line[stroke='#dfe4ee'] { stroke: #2c3652; }
+        & svg rect[fill='#dfe4ee'] { fill: #3b4767; }
+        & ::placeholder { color: #9aa5c0; }
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "about": "Jobs for porters, cleaning and kitchen, trays, and what holds people back from going home. Kinds of jobs, minutes and reasons are written by the hospital. None stands here. Only the technical limits and the few words that the program itself needs.",
+  "rules": { "mostKinds": 30, "mostReasons": 30, "mostOpen": 500, "mostHolds": 8, "chartDays": 14, "reasonDays": 28, "aheadHours": 48, "latestMinutes": 1440, "trayHours": 4 },
+  "groups": { "carry": "Take somebody or something", "clean": "Clean", "kitchen": "Kitchen", "other": "Something else" },
+  "rides": { "family": "Family or friends", "alone": "Goes alone", "taxi": "Taxi or bus", "hospital": "Car of the hospital", "ambulance": "Ambulance", "stays": "Goes to another place of care" },
+  "left": { "away": "Is not here now", "sleeps": "Sleeps", "no": "Does not want it", "ward": "The ward said no", "other": "Something else" }
+}

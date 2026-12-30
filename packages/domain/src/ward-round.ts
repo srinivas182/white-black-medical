@@ -1,3 +1,4 @@
+import type { NextOne } from './ward-ease';
 import type { QuestionLine } from './hospital-day';
 import type { SpecialPatient } from './specialists';
 import type { LateLine } from './ward-paper';
@@ -32,7 +33,7 @@ export interface WardSet { id: string; name: string; replaces: string | null; by
 export interface SetsPage { sets: WardSet[]; me: string; most: number; tests: { id: string; name: string; lab: string }[]; can: { write: boolean; sign: boolean } }
 export interface StayRound {
     id: string; number: number; open: boolean; patient: SpecialPatient; place: string | null; days: number | null; why: string | null; ready: boolean; seen: RoundRow['seen']; last: string | null; fresh: number; today: string; me: string;
-    /** Typed in later, after a time without network. */ paper?: LateLine[]; /** What the patient asked. Null: not here. */ questions?: QuestionLine[] | null; tasks: WardTaskRow[]; calls: CallRow[]; doctors: Doctor[]; sets: WardSet[]; tests: boolean; next: { id: string; name: string; place: string | null } | null; can: { round: boolean; story: boolean; write: boolean; ready: boolean };
+    /** Typed in later, after a time without network. */ paper?: LateLine[]; /** What the patient asked. Null: not here. */ questions?: QuestionLine[] | null; tasks: WardTaskRow[]; calls: CallRow[]; doctors: Doctor[]; sets: WardSet[]; tests: boolean; next: NextOne | null; can: { round: boolean; story: boolean; write: boolean; ready: boolean };
 }
 
 const late = (c: Pick<CallRow, 'state' | 'left'>): boolean => c.state === 'open' && c.left !== null && c.left < 0;

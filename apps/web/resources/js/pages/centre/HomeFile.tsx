@@ -2,7 +2,7 @@ import { newKey } from '@bwm/domain/bill';
 import { homeLook, homeTopics, topicKeys, type HomeAsk, type HomeFile as File, type HomeKind, type HomePaper, type HomeTopic } from '@bwm/domain/going-home';
 import { lineWords } from '@bwm/domain/stay-medicines';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, BedDouble, Check, CircleAlert, Ear, Languages as Tongue, Pencil, Phone, Printer, Signature } from 'lucide-react';
+import { ArrowLeft, BedDouble, Check, CircleAlert, Ear, HeartPulse, Languages as Tongue, Pencil, Phone, Printer, Signature } from 'lucide-react';
 import { useState } from 'react';
 import { Tick } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
@@ -107,7 +107,7 @@ export default function HomeFile({ file: f, ...frame }: CentreFrame & { file: Fi
     const shown = p?.texts[lang] ? lang : 'en';
     return (
         <CentreShell at="goingHome" title="Page for home" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/going-home')}>All</Button><Button quiet icon={BedDouble} onClick={() => router.visit(`/centre/stays/${f.stay}`)}>The stay</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/going-home')}>All</Button><Button quiet icon={BedDouble} onClick={() => router.visit(`/centre/stays/${f.stay}`)}>The stay</Button>{frame.new.includes('after-home') && <Button quiet icon={HeartPulse} onClick={() => router.visit(`/centre/after-home/${f.stay}`)}>Things and next doctor</Button>}</div>
             <section className="hero mb-4 rounded-3xl p-5 lg:p-7"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{f.patient.name}</h2><p className="mt-1 text-lg">{f.gone ? `Went home ${clock(f.gone)}` : f.may ? 'May go now' : 'Is still here'}{f.place && `. ${f.place}`}</p><p>File {f.patient.number}, {f.patient.age} years, born {day(f.patient.birthDate)}</p></div><Pill area={look.area}>{look.words}</Pill></div>
                 {!does && <div className="mt-4 flex flex-wrap gap-2.5">{!p && !f.draft && f.can.write && <Button icon={Pencil} className="min-h-14 max-sm:w-full" onClick={() => begin('write')}>Write the page</Button>}{f.patient.phone && <a href={`tel:${f.patient.phone}`} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-4 font-semibold"><Phone size={20} aria-hidden />Call</a>}</div>}</section>
             {does === 'write' && <Write f={f} onDone={back} />}

@@ -116,7 +116,7 @@ final readonly class DemoTheatreStock
     }
 
     /** @param  array<string, mixed>  $more */
-    private function write(TheatreCase $c, array $more, Centre $centre, StaffMember $by): null
+    public function write(TheatreCase $c, array $more, Centre $centre, StaffMember $by): null
     {
         $words = fn (string $k): string => (string) ($more[$k] ?? '');
         $this->desk->write($c->id, ['way' => match ($more['way'] ?? '') {

@@ -23,7 +23,11 @@ export type PaperBody =
     | { packet: { codes: string[]; lines: { name: string; code: string; quantity: number; cents: number }[]; total: number; person: { name: string; practice: string }; centre: { practice: string }; auth: string } }
     | { words: string; minimum: boolean; person: string; registration: string }
     | { test: string; day: string; values: { name: string; value: string; unit: string; low: string; high: string }[] }
-    | { day: string; person: string; items: { name: string; quantity: string; how: string }[] };
+    | { day: string; person: string; items: { name: string; quantity: string; how: string }[] }
+    | { stay: { number: number; from: string | null; until: string | null; nights: number; yes: string; yesUntil: string | null } }
+    | { operations: { day: string; times: { name: string; at: string }[] }[] }
+    | { implants: { day: string; name: string; amount: number; unit: string; batch: string; serial: string; vendor: string }[] }
+    | { title: string; day: string; signer: string; parts: { title: string; words: string }[] };
 
 export interface ProofPaperRow { id: string; kind: PaperKind; state: 'wanted' | 'ready' | 'no'; why: NoWhy | null; by: string; at: string | null }
 export interface ProofAsk {
@@ -34,9 +38,9 @@ export interface ProofLetter { id: string; step: 1 | 2; state: AppealState; cent
 export interface Sentence { key: string; title: string; /** Null: this claim does not prove it. */ words: string | null; not: string }
 export interface DoorRow { id: string; who: string; company: string; until: string; live: boolean; stopped: 'centre' | 'patient' | 'codes' | null; looks: { id: number; what: string; at: string }[]; questions: { id: string; words: string; answer: string | null; at: string }[] }
 export interface ClaimProofPage {
-    claim: { id: string; bill: number; patient: string; scheme: string; day: string; cents: number; open: number; state: string }; may: { work: boolean; release: boolean }; today: string; country: string;
+    claim: { id: string; bill: number; patient: string; scheme: string; day: string; cents: number; open: number; state: string }; may: { work: boolean; release: boolean }; /** What can be asked for here. */ kinds: PaperKind[]; died: boolean; today: string; country: string;
     answer: { kind: 'paid' | 'less' | 'none' | 'needs'; day: string; until: string | null; words: string; read: boolean } | null;
-    asks: ProofAsk[]; sources: { results: Source[]; scripts: Source[] } | null; note: string | null; letters: ProofLetter[]; /** 1: to the medical aid. 2: to the council. */ step: 1 | 2 | null; sentences: Sentence[]; doors: DoorRow[];
+    asks: ProofAsk[]; sources: { results: Source[]; scripts: Source[]; notes: Source[] } | null; /** Papers of a stay as they would leave now, to be read first. By kind, a note by its operation. */ drafts: Record<string, { body: PaperBody | null; why: string; seen: string }>; note: string | null; letters: ProofLetter[]; /** 1: to the medical aid. 2: to the council. */ step: 1 | 2 | null; sentences: Sentence[]; doors: DoorRow[];
 }
 export interface Source { id: string; name: string; day: string }
 interface About { claimId: string; bill: number; patient: string; scheme: string; cents: number }
@@ -66,6 +70,9 @@ export function paperLines(kind: PaperKind, body: PaperBody | null): string[] {
     if (!body) return [];
     if (kind === 'report' && 'words' in body) return [body.words, `${body.person}, ${body.registration}`];
     if (kind === 'result' && 'values' in body) return [body.test, ...body.values.map((v) => `${v.name}: ${v.value} ${v.unit}`.trim())];
+    if ('implants' in body) return body.implants.map((i) => [`${i.amount} × ${i.name}`, i.batch && t`batch ${i.batch}`, i.serial && t`serial number ${i.serial}`].filter(Boolean).join(', '));
+    if ('operations' in body) return body.operations.flatMap((o) => o.times.map((x) => `${o.day}, ${x.at}: ${x.name}`));
+    if ('parts' in body) return [`${body.title}, ${body.day}`, ...body.parts.map((p) => `${p.title}: ${p.words}`), body.signer];
     if (kind === 'script' && 'items' in body) return body.items.map((i) => `${i.name}, ${i.quantity}. ${i.how}`);
     return [];
 }

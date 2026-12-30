@@ -1,0 +1,4 @@
+{
+  "about": "Hospitals in their first weeks, seen from HQ. Technical limits only. How often HQ talks with a hospital, and who answers when, is decided by HQ. No patient, no ward by name, no person of a hospital.",
+  "rules": { "words": 600, "mostPromises": 8, "weeks": 8, "days": 28, "talks": 30, "staleHours": 48, "mostTimes": 60 }
+}

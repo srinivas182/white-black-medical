@@ -5,6 +5,7 @@ export interface AlarmLine {
     id: string; kind: string; title: string; words: string; level: Level; todo: string[];
     began: string; minutes: number; takenBy: string | null; mine: boolean; takenAfter: number | null; ended: string | null; lesson: string | null;
     calls: { name: string; at: string; arrived: boolean }[]; notes: { by: string; words: string; at: string }[];
+    /** Only for the call of a hospital. */ hospital: { by: string; phone: string; words: string; real: boolean; /** Minutes until the hospital was called back. */ back: number | null } | null;
 }
 export interface WatchCheck { key: string; title: string; ok: boolean; words: string }
 export interface DutyWeek { start: string; first: string | null; second: string | null; firstId: string | null; secondId: string | null; now: boolean }
@@ -20,6 +21,7 @@ export interface WatchPage {
     now: DutyWeek; weeks: DutyWeek[]; people: { id: string; name: string; role: string; nights: number }[]; mayPlan: boolean;
     good: { share: number | null; minutes: number; bad: number; missing: number }; answered: number | null; perWeek: number;
     hours: { labels: string[]; errors: number[]; slow: number[]; pages: number[] }; kinds: { name: string; value: number }[]; cells: CellLine[];
+    /** Calls of hospitals in the last 6 months, in minutes until somebody had them. */ nights: { real: number; practised: number; half: number | null; back: number | null; chart: { labels: string[]; night: number[]; day: number[] } };
 }
 
 export const watchAim = book.aim;

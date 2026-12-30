@@ -74,6 +74,20 @@ function Vat({ items, may }: { items: { id: string; name: string }[]; may: boole
     );
 }
 
+/** One of the first bills: somebody who did not write it compares every line. */
+function Look({ f }: { f: FinalFile }) {
+    const l = f.look!;
+    const [no, setNo] = useState(false);
+    const to = `/centre/money-today/looks/${f.draft!.id}`;
+    return (
+        <Card area="control" title="A second person looks" note="One of the first bills of your hospital">
+            {l.state !== 'none' && <p className="break-words"><b>{l.state === 'fine' ? 'Looked at, and right.' : 'Something was found:'}</b> {l.words} <span className="text-mute">{l.by}</span></p>}
+            {l.state !== 'fine' && (l.mine ? <p>You wrote this draft. Somebody else has to compare it with the papers.</p> : !f.mayLook ? <p>It waits for somebody who works with bills.</p> : no ? <WordsForm path={to} name="words" label="What is wrong?" button="Write it down" more={{ fine: false }} onDone={() => setNo(false)} />
+                : <><p className="mb-3">Compare every line with the papers of the stay.</p><div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setNo(true)}>Something is wrong</Button><Button icon={Check} onClick={() => router.post(to, { fine: true }, { preserveScroll: true })}>It is right</Button></div></>)}
+        </Card>
+    );
+}
+
 function Close({ f, path, dirty }: { f: FinalFile; path: string; dirty: boolean }) {
     const x = f.draft!;
     const form = useForm({ draft: x.id, read: false as boolean, others: false as boolean, billTo: '' });
@@ -144,6 +158,7 @@ export default function StayBill({ file: f, ...frame }: CentreFrame & { file: Fi
                     <div className="grid min-w-0 gap-4">
                         <Others f={f} />
                         {(f.told || f.held > 0) && <Card area="support" title="Good to know">{f.told && <p>The patient was told: {f.told.least === f.told.most ? `about ${money(f.told.most)}` : `${money(f.told.least)} to ${money(f.told.most)}`} to pay.</p>}{f.held > 0 && <p>{money(f.held)} deposit is here. After closing it can pay the bill.</p>}</Card>}
+                        {f.draft && f.look && <Look f={f} />}
                         {f.draft && <Close key={f.draft.id} f={f} path={path} dirty={dirty} />}
                         {f.can.close && !f.here && !f.none && (none ? <Card title="No bill from here"><WordsForm path={`${path}/none`} label="Why?" button="Take it off the list" more={{ key: newKey() }} onDone={() => setNone(false)} /></Card> : <Button quiet onClick={() => setNone(true)}>It was billed in another way</Button>)}
                     </div>

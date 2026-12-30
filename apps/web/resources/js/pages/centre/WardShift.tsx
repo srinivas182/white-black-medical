@@ -1,13 +1,14 @@
 import { shiftHead, shiftOrder, wantsDoctor, whenOf, whenWords, type ShiftBoard, type When } from '@bwm/domain/ward-nurse';
+import { offeredTo, toHandOver } from '@bwm/domain/ward-ease';
 import { router } from '@inertiajs/react';
-import { Activity, AlarmClock, CircleCheck, Clock4, PhoneCall, UserRoundX, UsersRound } from 'lucide-react';
+import { Activity, AlarmClock, CircleCheck, Clock4, PhoneCall, Repeat2, UserRoundX, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { BedTabs, FreshLine } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, ColumnChart } from '@/kit/charts';
 import { List } from '@/kit/List';
 import type { CentreFrame } from '@/kit/page';
-import { ScorePill, TaskCard } from '@/kit/shift';
+import { HandOverAll, Offered, ScorePill, TaskCard } from '@/kit/shift';
 import { Chips, small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Pill } from '@/kit/ui';
@@ -17,7 +18,10 @@ const area: Record<When, 'store' | 'day' | 'centres' | 'setup'> = { late: 'store
 
 /** The list of the shift: late, now, later. */
 export default function WardShift({ shift: b, ...frame }: CentreFrame & { shift: ShiftBoard }) {
-    const { stale } = useLive('shift', b, 30);
+    const ease = frame.new.includes('ward-ease');
+    const [over, setOver] = useState(false);
+    const { stale } = useLive('shift', b, 30, !over);
+    const offered = offeredTo(b.people, b.me);
     const mine = b.people.filter((p) => p.nurse?.id === b.me || p.offered?.id === b.me);
     const [who, setWho] = useState<'mine' | 'all'>(mine.length ? 'mine' : 'all');
     const [ward, setWard] = useState('');
@@ -38,11 +42,14 @@ export default function WardShift({ shift: b, ...frame }: CentreFrame & { shift:
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p><FreshLine at={b.at} stale={stale} /></div>
                 {call && <Button icon={PhoneCall} className="min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${call.id}/chart?call=1`)}>Call a doctor</Button>}
             </section>
+            {ease && offered.length > 0 && <Card area="support" title={offered.length === 1 ? 'One person is offered to you' : `${offered.length} people are offered to you`} note="Read the words, then take over one by one" className="mt-4"><Offered people={offered} /></Card>}
+            {ease && over && <Card area="support" title="Hand over at the end of the shift" note="Everybody stays with you until your colleague takes them" className="mt-4"><HandOverAll people={b.people} me={b.me} team={b.team} onDone={() => setOver(false)} /></Card>}
             <Tiles tiles={[
                 { area: 'store', icon: AlarmClock, value: String(of('late').length), label: 'Late' }, { area: 'day', icon: Clock4, value: String(of('now').length), label: 'Now', note: 'Within the next hour' },
                 { area: 'centres', icon: UserRoundX, value: String(alone.length), label: 'Without a nurse', note: `of ${people.length} ${people.length === 1 ? 'person' : 'people'}` }, { area: 'money', icon: CircleCheck, value: String(b.done), label: 'Done', note: 'All of the ward, 12 hours' },
             ]} />
             <div className="mt-4 grid gap-3"><Chips label="Whose tasks?" options={[['mine', `My people (${mine.length})`], ['all', `Everybody (${b.people.length})`]] as ['mine' | 'all', string][]} value={who} onPick={setWho} />{wards.length > 1 && <Chips label="Which ward?" options={[['', 'Each ward'], ...wards.map((w) => [w, w] as [string, string])]} value={ward} onPick={setWard} />}</div>
+            {ease && !over && b.team.length > 0 && toHandOver(b.people, b.me).length > 0 && <Button quiet icon={Repeat2} className="mt-3 max-sm:w-full" onClick={() => { setOver(true); window.scrollTo(0, 0); }}>Hand over my people</Button>}
             {who === 'mine' && mine.length === 0 && <p className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>You look after nobody yet.</b> Open a person below, and take over.</p>}
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">{(['late', 'now'] as When[]).map((w) => <Card key={w} area={area[w]} title={whenWords[w].title} note={whenWords[w].note}>

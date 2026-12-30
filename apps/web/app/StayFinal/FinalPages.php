@@ -13,6 +13,7 @@ use App\Country\Country;
 use App\Matching\PayPlan;
 use App\Matching\PlanDesk;
 use App\Matching\RemitDesk;
+use App\MoneyDay\MoneyDayPages;
 use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Prices\VatSettings;
@@ -78,7 +79,7 @@ final readonly class FinalPages
         $went = array_count_values(array_filter(array_column($rows, 'gone')));
         $closed = array_count_values(array_values($finals->whereNotNull('closed_at')->map(fn (StayFinal $f): string => $f->closed_at === null ? '' : CaseDesk::day($f->closed_at, $country))->all()));
 
-        return ['rows' => $rows, 'mayClose' => $me->may(Ability::MakeBills), 'chart' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'went' => array_map(fn (Carbon $d): int => $went[$d->toDateString()] ?? 0, $days), 'closed' => array_map(fn (Carbon $d): int => $closed[$d->toDateString()] ?? 0, $days)]];
+        return ['rows' => $rows, 'mayClose' => $me->may(Ability::MakeBills), 'mayCheck' => $me->may(Ability::CheckBills), 'chart' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'went' => array_map(fn (Carbon $d): int => $went[$d->toDateString()] ?? 0, $days), 'closed' => array_map(fn (Carbon $d): int => $closed[$d->toDateString()] ?? 0, $days)]];
     }
 
     /** @return array<string, mixed> */
@@ -110,6 +111,7 @@ final readonly class FinalPages
             'others' => $this->others($s, $country), 'told' => $this->told($s), 'held' => $admission === null ? 0 : array_sum(DepositDesk::held($admission->id)), 'admission' => $admission?->id,
             'address' => VatSettings::current()->registered ? ['above' => $country->fullInvoiceAbove, 'ours' => BillSettings::current()->address !== null] : null,
             'plan' => $live && $s->way !== 'died' && $this->plans->on($centre) && $me->may(Ability::MakeBills) ? ['owes' => $this->owes($file), 'has' => PayPlan::query()->where('patient_id', $file)->whereIn('state', ['offered', 'agreed'])->exists(), 'today' => $country->today()->toDateString()] : null,
+            'look' => app(MoneyDayPages::class)->look($f, $centre, $me), 'mayLook' => $me->may(Ability::CheckBills),
             'can' => ['write' => $me->may(Ability::WriteStayBills), 'close' => $me->may(Ability::MakeBills), 'vat' => $me->may(Ability::ManagePrices)],
         ];
     }

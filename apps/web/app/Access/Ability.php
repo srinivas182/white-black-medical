@@ -256,6 +256,11 @@ enum Ability
     /** Writes what a stay will cost most likely. */
     case CountStays;
     case WriteStayBills;
+    /** Compares the bills of stays with the ones of the system of before. */
+    case CheckBills;
+
+    /** Works on the claim of a whole stay. Sees no code and no note, only what is there and what is missing. */
+    case SeeStayClaims;
     /** Gives a bed, and moves somebody to another one. */
     /** Look who somebody is, print the band, and keep things. */
     case AdmitPeople;
@@ -293,6 +298,26 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Sees how theatre and emergency begin with real work, writes the talk of the day, and what was done. */
+    case SeeStart;
+    /** Writes the list, the day and the names for the beginning of theatre and emergency, and says that it begins or goes back. */
+    case LeadStart;
+    /** Can be named as the one who looks at it for the doctors, or for the nurses. */
+    case LeadStartAsDoctor;
+    case LeadStartAsNurse;
+    /** Plans, begins, stops and prolongs the pilot of a ward. */
+    case RunPilot;
+    /** Talks each day, types the chart of the old system, and says why something is different. */
+    case ComparePilot;
+    /** Can be named as the one who looks at a pilot for the doctors, or for the nurses. */
+    case LeadPilotAsDoctor;
+    case LeadPilotAsNurse;
+    /** Takes part when a failure is practised, and calls the support at any hour. */
+    case SeeFailures;
+    /** Writes and agrees plans for a failure, and leads a practice. */
+    case LeadFailures;
+    /** Where patients stop in the app, and what they ask. Sums only. */
+    case SeePatientApp;
     /** Tasks by the hour, measuring on the ward, who looks after whom. */
     case NurseWards;
     /** Writes the warning score of the hospital. Another person signs, who goes on rounds. */
@@ -301,6 +326,20 @@ enum Ability
     case CareForDay;
     /** Who eats what: the list of the kitchen. */
     case SeeMeals;
+    /** Reads and answers what families say. */
+    case HearFamilies;
+    /** The list of jobs of the hospital: places, never an illness. */
+    case SeeJobs;
+    /** Asks for a porter, for cleaning or for the kitchen. */
+    case AskJobs;
+    /** Takes jobs. The name of a patient comes only with the own job. */
+    case DoJobs;
+    /** Writes which jobs there are, and what can hold people back. */
+    case SetUpJobs;
+    /** Brings the trays. */
+    case BringMeals;
+    /** What holds people back from going home, and how they come home. */
+    case HelpLeave;
     /** Writes meals, dishes and kinds of food. */
     case SetMeals;
     /** Medicines of a stay, and the list from home. */
@@ -466,7 +505,9 @@ enum Ability
             self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::ReadNotes, self::FollowUp, self::WriteNotes => [...array_values(array_diff(self::CARE, ['community-health-worker'])), ...self::WARD_STAFF],
-            self::ConfirmCodes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            // Who treats in a hospital answers for the codes of a stay.
+            self::ConfirmCodes => [...array_values(array_diff(self::CARE, ['community-health-worker'])), 'surgeon', 'ward-doctor', 'anaesthetist'],
             self::OpenPassports => [...self::CARE, ...self::WARD_STAFF],
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
@@ -491,6 +532,8 @@ enum Ability
             self::AskStay => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife'],
             self::PlanStays => ['doctor-and-solo-gp', 'ward-doctor', 'practice-manager', 'admissions-clerk', 'bed-manager'],
             self::CountStays => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager'],
+            self::SeeStayClaims => ['centre-owner', 'practice-manager', 'case-manager', 'billing-and-claims'],
+            self::CheckBills => ['centre-owner', 'practice-manager', 'centre-finance', 'case-manager', 'billing-and-claims'],
             self::WriteStayBills => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager', 'billing-and-claims'],
             self::AdmitPeople => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'emergency-nurse-and-doctor'],
             self::AskPermissions => ['practice-manager', 'admissions-clerk', 'case-manager'],
@@ -513,6 +556,13 @@ enum Ability
             self::NurseWards => self::BED_CARE,
             self::CareForDay => self::BED_CARE,
             self::SeeMeals => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen'],
+            self::HearFamilies => ['centre-owner', 'practice-manager', 'quality-lead', 'ward-manager'],
+            self::SeeJobs => [...self::BED_CARE, ...self::BED_WORK, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen', 'theatre-manager', 'theatre-nurse'],
+            self::AskJobs => [...self::BED_CARE, ...self::BED_WORK, 'practice-manager', 'theatre-manager', 'theatre-nurse'],
+            self::DoJobs => ['porter-cleaning-and-kitchen', 'nurse', 'ward-nurse'],
+            self::SetUpJobs => ['centre-owner', 'practice-manager', 'bed-manager', 'ward-manager'],
+            self::BringMeals => ['porter-cleaning-and-kitchen', 'nurse', 'ward-nurse', 'ward-manager'],
+            self::HelpLeave => [...self::BED_CARE, ...self::BED_WORK, 'practice-manager'],
             self::SetMeals => ['centre-owner', 'practice-manager', 'ward-manager', 'porter-cleaning-and-kitchen'],
             self::SeeStayMedicines => [...self::BED_CARE, 'hospital-pharmacist'],
             self::OrderStayMedicines => ['doctor-and-solo-gp', 'ward-doctor'],
@@ -529,7 +579,15 @@ enum Ability
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
-            self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::SeeStart => [...self::BED_CARE, 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'centre-owner', 'practice-manager', 'quality-lead'],
+            self::LeadStart => ['centre-owner', 'practice-manager', 'quality-lead', 'theatre-manager', 'ward-manager'],
+            self::LeadStartAsDoctor => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::LeadStartAsNurse => ['nurse', 'ward-nurse', 'ward-manager', 'theatre-nurse', 'theatre-manager', 'emergency-nurse-and-doctor'],
+            self::ComparePilot => self::BED_CARE,
+            self::LeadPilotAsDoctor => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::LeadPilotAsNurse => ['ward-manager', 'ward-nurse', 'nurse', 'midwife'],
+            self::SetWardPaper, self::LeadFailures, self::RunPilot, self::SeePatientApp => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::SeeFailures => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'quality-lead', 'bed-manager', 'receptionist'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];

@@ -35,7 +35,7 @@ final class OwnPartController extends CentreController
     {
         $this->open($request, Ability::MakeBills);
         $said = $request->validate([
-            'amount' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
+            'amount' => ['bail', 'required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value);
                 } catch (InvalidArgumentException $e) {

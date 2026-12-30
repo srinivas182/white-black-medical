@@ -15,7 +15,12 @@
     "bill": { "title": "The bill", "who": "desk", "health": false },
     "report": { "title": "A short report of who treated", "who": "doctor", "health": true },
     "result": { "title": "One test result", "who": "doctor", "health": true },
-    "script": { "title": "One prescription", "who": "doctor", "health": true }
+    "script": { "title": "One prescription", "who": "doctor", "health": true },
+    "stay": { "title": "Days of the stay", "who": "desk", "health": false, "stay": true },
+    "theatre": { "title": "Times in the theatre", "who": "doctor", "health": true, "stay": true },
+    "implants": { "title": "What stays in the body, with batch numbers", "who": "doctor", "health": true, "stay": true },
+    "opnote": { "title": "The signed note of one operation", "who": "doctor", "health": true, "stay": true },
+    "home": { "title": "The signed report after the stay", "who": "doctor", "health": true, "stay": true }
   },
   "noWhys": { "not_there": "We do not have it", "too_much": "It is not needed for this question", "not_mine": "Another doctor or centre has it" },
   "giveWays": { "page": "By the page that closes", "site": "On the website of the medical aid", "paper": "By post or email" },

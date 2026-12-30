@@ -77,7 +77,7 @@ final readonly class HelpReport
     }
 
     /** @return array{id: string, number: int, kind: string, topic: string, stage: string, urgent: bool, unread: bool, at: string, waiting: ?int} */
-    private function line(HelpRequest $r): array
+    public function line(HelpRequest $r): array
     {
         return ['id' => $r->id, 'number' => $r->number, 'kind' => $r->kind, 'topic' => $this->topics[$r->kind][$r->topic] ?? $r->topic, 'stage' => $r->stage, 'urgent' => $r->urgent, 'unread' => $r->unread, 'at' => $this->at($r->created_at), 'waiting' => $r->waiting_since === null ? null : (int) $r->waiting_since->diffInMinutes(now())];
     }

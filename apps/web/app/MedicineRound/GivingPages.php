@@ -14,6 +14,7 @@ use App\Scans\ScanDesk;
 use App\Specialists\SpecialistBook;
 use App\StayMedicines\OrderDesk;
 use App\StayMedicines\StayMedicine;
+use App\WardEase\NextPerson;
 use App\Wards\AllergyWords;
 use App\Wards\NewsReport;
 use App\Wards\ShiftDesk;
@@ -83,6 +84,22 @@ final readonly class GivingPages
             'day' => ['given' => $given->count(), 'refused' => $day->where('kind', 'refused')->count(), 'not' => $day->where('kind', 'not')->count(), 'scanned' => $given->filter(fn (MedicineGive $g): bool => $g->band && $g->box)->count(), 'alone' => $given->filter(fn (MedicineGive $g): bool => isset($g->reasons['alone']))->count()],
             'chart' => $this->past($country), 'can' => $this->can($me),
         ];
+    }
+
+    /**
+     * Who waits for a medicine next, on the walk from this bed. What a question or a signature holds back does not call anybody.
+     *
+     * @return ?array{id: string, name: string, place: ?string, left: int, medicines: int, late: bool}
+     */
+    public function next(string $here, Centre $centre, StaffMember $me): ?array
+    {
+        $walk = $this->shift->walk($centre, $me);
+        $open = $this->slots(array_column($walk, 'id'), now()->subHours(GiveDesk::BACK), now()->addHours(GiveDesk::HOURS), Country::of($centre->country))->whereIn('state', ['due', 'late', 'missed']);
+        $stop = GiveDesk::closed(StayMedicine::query()->whereIn('id', $open->pluck('medicine')->unique())->get()->toBase());
+        $of = $open->reject(fn (array $x): bool => isset($stop[$x['medicine']]))->groupBy('stay');
+        $next = NextPerson::after($here, $walk, $of->map(fn (): bool => true)->all());
+
+        return $next === null ? null : [...$next, 'medicines' => $of[$next['id']]->count(), 'late' => $of[$next['id']]->contains(fn (array $x): bool => $x['state'] !== 'due')];
     }
 
     /** @return array<string, mixed> One patient */

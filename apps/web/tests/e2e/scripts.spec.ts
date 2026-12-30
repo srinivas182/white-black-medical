@@ -66,7 +66,7 @@ test('a prescription: warnings, signature, a pharmacy, a question, and the famil
     await home.getByRole('button', { name: 'Open', exact: true }).click();
     await menu(home, 'Passport');
     await home.getByRole('button', { name: 'My prescriptions' }).click();
-    await home.getByRole('button', { name: /^Show the code for Exampril/ }).first().click();
+    await home.getByRole('button', { name: /^Show the code: Exampril/ }).first().click();
     await expect(home.getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/)).toBeVisible();
     await looksRight(home, 'script-mine');
     await home.close();

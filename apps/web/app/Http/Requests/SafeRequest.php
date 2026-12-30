@@ -18,7 +18,7 @@ final class SafeRequest extends FormRequest
     {
         return [
             'what' => ['required', Rule::in(['bank', 'out', 'in', 'count'])], 'key' => ['required', 'uuid'],
-            'amount' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
+            'amount' => ['bail', 'required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value);
                 } catch (InvalidArgumentException $e) {

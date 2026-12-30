@@ -15,6 +15,8 @@ use App\Claims\ClaimCheck;
 use App\Claims\CodeHints;
 use App\Country\Country;
 use App\Look\Looks;
+use App\Patients\Deaths;
+use App\StayClaims\StayClaimPapers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -85,13 +87,14 @@ final readonly class ProofReport
 
         return [
             'claim' => ['id' => $claim->id, 'bill' => $claim->bill->number, 'patient' => $patient->name(), 'scheme' => (string) ($claim->bill->details['medicalAid']['scheme'] ?? ''), 'day' => $claim->day, 'cents' => $claim->bill->total_cents, 'open' => max(0, $claim->bill->open()), 'state' => $claim->state],
-            'may' => ['work' => $work, 'release' => $treated], 'today' => $country->today()->toDateString(), 'country' => $centre->country,
+            'may' => ['work' => $work, 'release' => $treated], 'kinds' => $this->rules->kinds($this->desk->ofStay($claim, $centre)), 'died' => Deaths::has($claim->patient_id), 'today' => $country->today()->toDateString(), 'country' => $centre->country,
             'answer' => $answer === null || ! $work ? null : ['kind' => $answer->kind, 'day' => $answer->day, 'until' => $answer->until, 'words' => $this->appeals->reason($answer), 'read' => $answer->confirmed_at !== null],
             'asks' => array_values($asks->map(fn (ClaimAsk $a): array => [
                 'id' => $a->id, 'day' => $a->day, 'until' => $a->until, 'days' => (int) Carbon::parse($country->today()->toDateString())->diffInDays(Carbon::parse($a->until), false), 'words' => $a->words, 'state' => $a->state, 'by' => (string) $names->get($a->made_by),
                 'papers' => array_values($papers->get($a->id, collect())->map(fn (ClaimProof $p): array => ['id' => $p->id, 'kind' => $p->kind, 'state' => $p->state, 'why' => $p->why, 'by' => (string) $names->get($p->done_by), 'at' => $p->done_at === null ? null : $at($p->done_at)])->all()),
                 'health' => $this->desk->hasHealth($papers->get($a->id, collect())), 'agreed' => $a->agreed, 'agreedWay' => $a->agreed_way, 'agreedAt' => $a->agreed_at === null ? null : $at($a->agreed_at), 'missing' => $a->state === 'open' ? $this->desk->missing($a) : [], 'givenWay' => $a->given_way, 'givenOn' => $a->given_on,
             ])->all()),
+            'drafts' => (object) ($wants && $this->desk->ofStay($claim, $centre) ? app(StayClaimPapers::class)->drafts($claim, array_values($papers->get($open->id, collect())->where('state', 'wanted')->pluck('kind')->all()), $centre) : []),
             'sources' => $wants ? $this->desk->sources($claim, $centre) : null, 'note' => $wants && $me->may(Ability::ReadNotes) ? (CodeHints::note($claim, $patient, $me)->body['think'] ?? null) : null,
             'letters' => array_values($letters->map(fn (ClaimAppeal $a): array => ['id' => $a->id, 'step' => $a->step, 'state' => $a->state, 'cents' => $a->cents, 'to' => $a->body['to'], 'keys' => array_column($a->body['parts'], 'key'), 'own' => $a->body['own'], 'signer' => $a->body['signer'], 'givenOn' => $a->given_on, 'due' => $a->given_on === null ? null : Carbon::parse($a->given_on)->addDays($this->rules->number('answerDays'))->toDateString(), 'resultOn' => $a->result_on, 'won' => $a->won_cents])->all()),
             'step' => $step, 'sentences' => $writes ? $this->appeals->sentences($claim, $answer, $centre) : [],

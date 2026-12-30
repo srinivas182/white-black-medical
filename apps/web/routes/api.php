@@ -73,10 +73,12 @@ use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
 use App\Http\Controllers\Patient\ImplantsController;
 use App\Http\Controllers\Patient\MoneyController;
+use App\Http\Controllers\Patient\MyHospitalController;
 use App\Http\Controllers\Patient\OperationController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomAnswers;
+use App\Http\Controllers\Patient\SaysController;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\StayController;
 use App\Http\Controllers\Patient\StayMedicinesController;
@@ -223,6 +225,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
             Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [StayController::class, 'index']);
+                Route::get('/all', [MyHospitalController::class, 'index']);
                 Route::get('/family', [FamilyNewsController::class, 'index']);
                 Route::get('/medicines', [StayMedicinesController::class, 'index']);
                 Route::get('/day', [HospitalDayController::class, 'index']);
@@ -232,6 +235,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                     Route::post('/said', [GoingHomeController::class, 'said']);
                     Route::post('/read', [GoingHomeController::class, 'read']);
                     Route::post('/ask', [GoingHomeController::class, 'ask']);
+                    Route::post('/after', [GoingHomeController::class, 'after']);
+                    Route::post('/doctors/{nextdoor}/{answer}', [GoingHomeController::class, 'doctor'])->whereUuid('nextdoor')->whereIn('answer', ['yes', 'no', 'stop']);
                 });
                 Route::get('/operation', [OperationController::class, 'index']);
                 Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
@@ -271,6 +276,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/share', [ShareController::class, 'store'])->middleware('throttle:share');
             Route::post('/me/share/{share}/no', [ShareController::class, 'no'])->whereUuid('share');
             Route::post('/me/share/{share}/stop', [ShareController::class, 'stop'])->whereUuid('share');
+            Route::get('/me/says', [SaysController::class, 'index']);
+            Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
             Route::get('/me/help', [HelpController::class, 'index']);
             Route::post('/me/help', [HelpController::class, 'store'])->middleware('throttle:help');
             Route::get('/me/help/{help}', [HelpController::class, 'show'])->whereUuid('help');

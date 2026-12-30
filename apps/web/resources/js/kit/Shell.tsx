@@ -110,13 +110,13 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
 /** The welcome panel: what matters now, one sentence, one button, and the flower. */
 export function Welcome({ title, text, action, flower }: { title: string; text: string; action?: { label: string; icon: LucideIcon; run: () => void }; flower: ReactNode }) {
     return (
-        <section className="hero grid items-center gap-2 overflow-hidden rounded-[1.75rem] p-5 sm:grid-cols-[1fr_auto] sm:p-7 lg:rounded-[2.25rem] lg:px-10">
-            <div>
-                <h2 className="max-w-[16ch] text-[1.9rem] sm:text-[2.4rem] lg:text-[2.9rem]">{title}</h2>
+        <section className="hero grid grid-cols-[minmax(0,1fr)] items-center gap-2 overflow-hidden rounded-[1.75rem] p-5 sm:grid-cols-[1fr_auto] sm:p-7 lg:rounded-[2.25rem] lg:px-10">
+            <div className="min-w-0">
+                <h2 className="max-w-[16ch] break-words text-[1.9rem] sm:text-[2.4rem] lg:text-[2.9rem]">{title}</h2>
                 <p className="mt-2.5 max-w-[42ch] text-lg">{text}</p>
                 {action && <Button icon={action.icon} onClick={action.run} className="mt-4 max-sm:w-full lg:min-h-14 lg:text-xl">{action.label}</Button>}
             </div>
-            <div className="mx-auto w-56 sm:w-60 lg:w-72">{flower}</div>
+            <div className="mx-auto w-56 max-w-full sm:w-60 lg:w-72">{flower}</div>
         </section>
     );
 }

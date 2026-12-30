@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Patient;
 
+use App\AfterHome\MyAfterHome;
 use App\GoingHome\HomeRules;
 use App\GoingHome\MyGoingHome;
 use App\Http\Controllers\Controller;
@@ -43,6 +44,35 @@ final class GoingHomeController extends Controller
         $said = $request->validate([...self::KEY, 'words' => ['required', 'string', 'min:3', 'max:400']], ['words.*' => 'Write your question, 3 to 400 letters.']);
 
         return $this->say($request, 'ask', ['words' => $this->plain($said['words'])], 'Your question is there', 'The hospital answers here. Do you feel worse? Then do not wait, call.');
+    }
+
+    /** How are you, some days after going home. */
+    public function after(Request $request, MyAfterHome $mine): RedirectResponse|JsonResponse
+    {
+        $said = $request->validate([...self::KEY, 'rule' => ['required', 'uuid'], 'answers' => ['present', 'array'], 'answers.*' => ['nullable', 'in:yes,no,unknown'], 'words' => ['nullable', 'string', 'max:600']], ['answers.*' => 'Please answer every question.', 'words.*' => 'Use at most 600 letters.']);
+        $look = $mine->said($this->account($request), $this->named($request, 'link'), $this->named($request, 'homepaper'), $said['rule'], $said['answers'], $this->plain($said['words'] ?? ''), $said['key']);
+
+        // No friendly flower above "please call now": the page itself says it, on top and in red.
+        return $look && ! $request->is('api/*') ? to_route('me.gohome') : $this->back($request, 'Thank you', 'Somebody of the hospital reads it. Do you feel worse later? Then call.');
+    }
+
+    /** Yes, no, or not any more: may this doctor read the report? */
+    public function doctor(Request $request, MyAfterHome $mine): RedirectResponse|JsonResponse
+    {
+        $answer = $this->named($request, 'answer');
+        [$account, $link, $paper, $door] = [$this->account($request), $this->named($request, 'link'), $this->named($request, 'homepaper'), $this->named($request, 'nextdoor')];
+        $answer === 'stop' ? $mine->stop($account, $link, $paper, $door) : $mine->answer($account, $link, $paper, $door, $answer === 'yes');
+
+        return $this->back($request, ...match ($answer) {
+            'yes' => ['You said yes', 'The hospital sends the report to this doctor. You can stop it at any time.'],
+            'no' => ['You said no', 'Nothing goes out. Your care stays the same.'],
+            default => ['Stopped', 'This doctor cannot open the report any more.'],
+        });
+    }
+
+    private function back(Request $request, string $title, string $text): RedirectResponse|JsonResponse
+    {
+        return $request->is('api/*') ? response()->json(app(MyGoingHome::class)->page($this->account($request))) : to_route('me.gohome')->with('message', $this->done($title, $text));
     }
 
     private const array KEY = ['key' => ['required', 'uuid']];

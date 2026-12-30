@@ -7,6 +7,7 @@ namespace App\Watch;
 use App\Access\HqAbility;
 use App\Access\RoleBook;
 use App\Country\Country;
+use App\Failures\NightReport;
 use App\Identity\HqMember;
 use App\Safety\NoticeReport;
 use Illuminate\Database\Eloquent\Collection as Rows;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /** The page of the person on call. */
 final readonly class WatchReport
 {
-    public function __construct(private WatchRules $rules, private RoleBook $roles, private CellTalk $talk) {}
+    public function __construct(private WatchRules $rules, private RoleBook $roles, private CellTalk $talk, private NightReport $nights) {}
 
     public function waiting(): int
     {
@@ -36,10 +37,10 @@ final readonly class WatchReport
 
         return [
             'open' => $pick($open), 'toExplain' => $pick($ask), 'past' => $pick($past), 'checks' => $this->checks(), 'now' => $weeks[0], 'weeks' => $weeks, 'people' => $this->people(), 'mayPlan' => $me->may(HqAbility::HandleUpdates),
-            'good' => $this->good(), 'hours' => $this->hours(), 'cells' => $this->cells(),
+            'good' => $this->good(), 'hours' => $this->hours(), 'cells' => $this->cells(), 'nights' => $this->nights->page(),
             'answered' => ($m = DB::table('alarms')->whereNotNull('taken_at')->where('level', 'now')->where('created_at', '>', now()->subDays(90))->selectRaw('percentile_cont(0.5) within group (order by extract(epoch from taken_at - created_at)) as m')->value('m')) === null ? null : (int) ceil($m / 60),
-            'perWeek' => DB::table('alarms')->where('level', 'now')->where('kind', '<>', 'test')->where('created_at', '>', now()->subDays(7))->count(),
-            'kinds' => array_values(DB::table('alarms')->where('kind', '<>', 'test')->where('created_at', '>', now()->subDays(90))->selectRaw('kind, count(*) as n')->groupBy('kind')->orderByDesc('n')->limit(8)->get()
+            'perWeek' => DB::table('alarms')->where('level', 'now')->whereNotIn('kind', ['test', 'practice'])->where('created_at', '>', now()->subDays(7))->count(),
+            'kinds' => array_values(DB::table('alarms')->whereNotIn('kind', ['test', 'practice'])->where('created_at', '>', now()->subDays(90))->selectRaw('kind, count(*) as n')->groupBy('kind')->orderByDesc('n')->limit(8)->get()
                 ->map(fn (object $k): array => ['name' => $this->rules->kinds[$k->kind]['title'] ?? $k->kind, 'value' => (int) $k->n])->all()),
         ];
     }
@@ -156,6 +157,7 @@ final readonly class WatchReport
         }
 
         $lines = [];
+        $hospitals = $this->nights->ofAlarms($ids);
 
         foreach ($alarms as $a) {
             $kind = $this->rules->kinds[$a->kind] ?? ['title' => $a->kind, 'todo' => []];
@@ -163,7 +165,7 @@ final readonly class WatchReport
                 'id' => $a->id, 'kind' => $a->kind, 'title' => $kind['title'], 'words' => $a->words, 'level' => $a->level, 'todo' => $kind['todo'], 'began' => $this->time($a->created_at),
                 'minutes' => (int) $a->created_at->diffInMinutes($a->ended_at ?? now()), 'takenBy' => $a->taker?->name, 'mine' => $a->taken_by === $me->id,
                 'takenAfter' => $a->taken_at === null ? null : (int) $a->created_at->diffInMinutes($a->taken_at), 'ended' => $a->ended_at === null ? null : $this->time($a->ended_at), 'lesson' => $a->lesson,
-                'calls' => array_slice($calls[$a->id] ?? [], 0, 30), 'notes' => array_slice($notes[$a->id] ?? [], 0, 50),
+                'calls' => array_slice($calls[$a->id] ?? [], 0, 30), 'notes' => array_slice($notes[$a->id] ?? [], 0, 50), 'hospital' => $hospitals[$a->id] ?? null,
             ];
         }
 

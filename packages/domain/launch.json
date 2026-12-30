@@ -15,6 +15,8 @@
     { "key": "backup", "door": "pilot", "auto": true, "title": "A backup was put back and compared", "note": "Within the last 31 days, and a backup each night. See Safety." },
     { "key": "server", "door": "pilot", "auto": true, "title": "All settings of the server are safe", "note": "See Protection, This server." },
     { "key": "outside", "door": "pilot", "auto": true, "title": "An outside company has tested the security", "note": "Written down under Protection, Practices, and it went well." },
+    { "key": "review", "door": "pilot", "auto": true, "title": "Somebody from outside has looked at the safety of care", "note": "Within a year, and this person has said so. See Safety review." },
+    { "key": "serious", "door": "pilot", "auto": true, "title": "No serious point is open", "note": "Repaired is not enough: somebody else has looked and says that it is good. See Safety review." },
     { "key": "breach", "door": "pilot", "auto": true, "title": "No breach is open", "note": "See Protection." },
     { "key": "oncall", "door": "pilot", "auto": true, "title": "Two people are on call, and it was tried", "note": "This week is planned, and a test alarm was taken in the last 30 days. See On call." },
     { "key": "watcher", "door": "pilot", "auto": false, "title": "Somebody outside watches us", "note": "A service that opens /pulse each minute and calls us, also when everything here stands still." },

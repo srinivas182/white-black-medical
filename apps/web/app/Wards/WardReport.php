@@ -102,7 +102,7 @@ final readonly class WardReport
         $now = $times->firstWhere('until_at', null);
 
         return [
-            'id' => $s->id, 'number' => $s->number, 'state' => $s->state, 'coming' => StayPlan::query()->where('stay_id', $s->id)->value('id'), 'patient' => $this->book->who($s->patient), 'why' => $reads ? $s->why : null, 'wish' => $s->ward_id === null ? null : $wards[$s->ward_id], 'place' => $now === null ? null : $place($now->bed_id),
+            'id' => $s->id, 'number' => $s->number, 'state' => $s->state, 'died' => $s->way === 'died', 'coming' => StayPlan::query()->where('stay_id', $s->id)->value('id'), 'patient' => $this->book->who($s->patient), 'why' => $reads ? $s->why : null, 'wish' => $s->ward_id === null ? null : $wards[$s->ward_id], 'place' => $now === null ? null : $place($now->bed_id),
             'since' => $s->in_at === null ? null : $this->time($s->in_at, $country), 'days' => $s->in_at === null ? null : (int) $s->in_at->diffInDays($s->ended_at ?? now()), 'ready' => $s->ready_at !== null, 'lines' => array_map(fn (array $l): array => array_diff_key($l, ['sort' => 0]), $lines),
             // Null: taking people in is not turned on here.
             'admission' => app(AdmissionDesk::class)->on($centre) ? app(AdmissionReport::class)->short($s->id) : null,

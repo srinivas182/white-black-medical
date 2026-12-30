@@ -158,6 +158,20 @@ final readonly class ShiftDesk
         });
     }
 
+    /**
+     * All or nothing: one mistake, and nobody is offered.
+     *
+     * @param  list<array{stay: string, words: string, key: string}>  $people
+     */
+    public function handOver(array $people, string $to, Centre $centre, StaffMember $me): void
+    {
+        DB::transaction(function () use ($people, $to, $centre, $me): void {
+            foreach ($people as $p) {
+                $this->care($p['stay'], 'give', $to, $p['words'], $p['key'], $centre, $me);
+            }
+        });
+    }
+
     /** @return list<WardCare> Newest first */
     public static function lines(string $stay): array
     {

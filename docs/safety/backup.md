@@ -20,7 +20,7 @@ The six checks: the file is the one that was made, it opens and restores, every 
 1. Stop the website, so nobody writes. Tell HQ.
 2. Find out what happened first. A criminal can still be inside: then use a new server and new passwords.
 3. `backup:test` on the closed server with the backup you want to use. Only go on when all six are good.
-4. Restore into the new database as `bwm_owner`, run `migrate`, then `separation:check`, then **`accounts:erase-again`**: it erases the people again who were erased after this backup.
+4. Restore into the new database as `bwm_owner`, run `analyze` in it (without it simple questions can take many minutes, seen on 30 December 2026), run `migrate`, then `separation:check`, then **`accounts:erase-again`**: it erases the people again who were erased after this backup.
 5. Two people look at three centres. Then open the website.
 6. If data of patients was lost or stolen it is a breach: HQ, Safety, Tell centres.
 

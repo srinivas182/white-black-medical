@@ -1,6 +1,6 @@
 import { homeHead, homeLook, homeOrder, type HomeBoard } from '@bwm/domain/going-home';
 import { router } from '@inertiajs/react';
-import { DoorOpen, FileText, MessageCircleQuestion, PhoneCall, UserRoundCheck } from 'lucide-react';
+import { DoorOpen, FileText, HeartPulse, MessageCircleQuestion, PhoneCall, UserRoundCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, ColumnChart } from '@/kit/charts';
@@ -33,6 +33,7 @@ export default function GoingHome({ board: b, ...frame }: CentreFrame & { board:
                 { title: 'Next step', cell: (r) => { const s = homeLook(r); return <span className="grid justify-items-start gap-1"><Pill area={s.area}>{s.words}</Pill>{!r.medicines && <span className="text-mute">No medicine list yet</span>}{!r.inApp && <span className="text-mute">Not in the app, print it</span>}</span>; } },
                 { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open: ${r.name}`} onClick={() => router.visit(`/centre/going-home/${r.id}`)}>Open</Button> }]} /></Card>
             <ChartCard title="Who went home in 14 days" note="People for each day. Look at it with the team, it says nothing about one nurse" className="mt-4" first="Day" labels={b.chart.labels} series={series}><ColumnChart label="People for each day" labels={b.chart.labels} series={series} /></ChartCard>
+            {frame.new.includes('after-home') && <Button quiet icon={HeartPulse} className="mt-4 mr-2.5 max-sm:w-full" onClick={() => router.visit('/centre/after-home')}>Some days after going home</Button>}
             <Button quiet icon={FileText} className="mt-4 max-sm:w-full" onClick={() => router.visit('/centre/going-home/sheets')}>Sheets of the hospital, and the languages</Button>
         </CentreShell>
     );

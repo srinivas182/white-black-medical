@@ -7,6 +7,9 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Country\Country;
 use App\Http\Requests\VitalsRequest;
+use App\LastDays\WordDesk;
+use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use App\Wards\ScoreDesk;
 use App\Wards\ShiftDesk;
 use App\Wards\ShiftPages;
@@ -34,8 +37,9 @@ final class WardShiftController extends CentreController
     {
         $this->open($request, Ability::NurseWards);
         $page = app(ShiftPages::class)->chart($this->named($request, 'stay'), $this->centre($request), $this->me($request));
+        $page['next'] = $this->eases($request) ? app(ShiftPages::class)->next($page['id'], $this->centre($request), $this->me($request)) : null;
 
-        return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render('centre/StayChart', [...$this->frame($request), 'chart' => $page]);
+        return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render('centre/StayChart', [...$this->frame($request), 'chart' => $page, 'decision' => app(WordDesk::class)->on($this->centre($request)) ? app(WordDesk::class)->short($this->named($request, 'stay'), Country::of($this->centre($request)->country)) : null]);
     }
 
     public function measure(VitalsRequest $request, ShiftDesk $desk): RedirectResponse|JsonResponse
@@ -85,6 +89,19 @@ final class WardShiftController extends CentreController
         return $this->app($request) ? response()->json(['message' => $this->done($title, $text)]) : back()->with('message', $this->done($title, $text));
     }
 
+    /** The end of a shift: everybody goes to one colleague at once, each with own words. */
+    public function handOver(Request $request, ShiftDesk $desk): RedirectResponse
+    {
+        $this->open($request, Ability::NurseWards);
+        abort_unless($this->eases($request), 404);
+        $said = $request->validate(['to' => ['required', 'uuid'], 'people' => ['required', 'array', 'min:1', 'max:60'], 'people.*.stay' => ['required', 'uuid', 'distinct'], 'people.*.words' => ['required', 'string', 'min:3', 'max:500'], 'people.*.key' => ['required', 'uuid', 'distinct']],
+            ['to.*' => 'Choose a colleague.', 'people.*.words.*' => 'Write what your colleague has to know, 3 to 500 letters.', 'people.*' => 'Choose at least one person.']);
+        $desk->handOver(array_values(array_map(fn (array $p): array => ['stay' => (string) $p['stay'], 'words' => $this->plain((string) $p['words']), 'key' => (string) $p['key']], $said['people'])), (string) $said['to'], $this->centre($request), $this->me($request));
+        $message = $this->done('Offered to your colleague', 'Everybody stays with you until your colleague takes them, one by one.');
+
+        return back()->with('message', $message);
+    }
+
     public function scores(Request $request): Response
     {
         $this->open($request, Ability::NurseWards, Ability::WriteScores);
@@ -125,6 +142,11 @@ final class WardShiftController extends CentreController
         $desk->off($this->named($request, 'wardscore'), $this->me($request));
 
         return to_route('centre.wardscores')->with('message', $this->done('Taken away', 'From now on there is no score with it. Old ones stay.'));
+    }
+
+    private function eases(Request $request): bool
+    {
+        return app(Updates::class)->has(NextPerson::UPDATE, $this->centre($request));
     }
 
     private function app(Request $request): bool

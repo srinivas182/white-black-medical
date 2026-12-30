@@ -12,6 +12,7 @@ use App\Identity\Phone;
 use App\Patients\Patient;
 use App\Updates\Update;
 use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use App\Wards\ScoreDesk;
 use App\Wards\ShiftDesk;
 use App\Wards\Stay;
@@ -29,8 +30,12 @@ final readonly class DemoWardNurse
     public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
     {
         DB::select("select pg_advisory_xact_lock(hashtext('demo:updates'))");
-        $row = Update::query()->firstOrNew(['key' => ShiftDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
-        $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
+
+        foreach ([ShiftDesk::UPDATE, NextPerson::UPDATE] as $key) {
+            $row = Update::query()->firstOrNew(['key' => $key], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+            $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
+        }
+
         $this->updates->forget();
         $nurse = $this->team->invite($phone === '' ? Phone::madeUp() : Phone::from($phone), 'Sister Zanele Mokoena', ['ward-nurse'], $owner);
         $nurse->update(['status' => 'active']);
@@ -74,7 +79,7 @@ final readonly class DemoWardNurse
                     continue;
                 }
 
-                $turn = ['systolic' => 118 + ($i * 7 + $n * 5) % 19, 'diastolic' => 70 + ($i * 3 + $n * 4) % 13, 'pulse' => 66 + ($i * 5 + $n * 3) % 17, 'breaths' => 14 + ($i + $n) % 5, 'temperature' => 36.4 + (($i + $n * 2) % 7) / 10, 'oxygen' => 95 + ($i + $n) % 4];
+                $turn = ['systolic' => 118 + ($i * 7 + $n * 5) % 19, 'diastolic' => 70 + ($i * 3 + $n * 4) % 13, 'pulse' => 66 + ($i * 5 + $n * 3) % 17, 'breaths' => 14 + ($i + $n) % 5, 'temperature' => round(36.4 + (($i + $n * 2) % 7) / 10, 1), 'oxygen' => 95 + ($i + $n) % 4];
                 $this->desk->measure($s->id, [...$calm, ...($i === 5 ? $change : $turn), ...$no], $i === 5 && $n === 4 ? 'Made-up example: shivers, and says she feels bad' : '', $at->startOfMinute(), $key(), $centre, $n % 2 === 0 ? $grace : $nurse);
                 // The task was ended at the hour of the measurement, not when this example was made.
                 WardTask::query()->where('stay_id', $s->id)->where('kind', 'measure')->where('done_at', '>', now()->subMinute())->update(['due_at' => $at->copy()->subMinutes(5), 'done_at' => $at]);

@@ -1,0 +1,54 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { done, looksRight, number, setUpSecondStep, signIn } from './people';
+
+test('theatre in its first days: the talk of today, a serious point until it is done, and emergency gets its day', async ({ page }) => {
+    test.setTimeout(240_000);
+    const [owner, desk, patient, surgeon, nurse, doctor] = [number(), number(), number(), number(), number(), number()];
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, `--beds=${desk}`, `--coming=${patient}`, `--operations=${surgeon}`, '--theatre', `--first-hour=${nurse}`, `--first-hour-doctor=${doctor}`, '--emergency-board', '--first-days']);
+    await signIn(page, owner);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await page.goto('/centre/theatre');
+    await page.getByRole('button', { name: 'First days' }).click();
+    await expect(page.getByRole('heading', { name: 'Talk together today' })).toBeVisible();
+    await looksRight(page, 'days-theatre');
+
+    await page.getByRole('button', { name: 'Write the talk of today' }).click();
+    await page.getByLabel('How does it go?').fill('Made-up example: two teams, both calm');
+    await page.getByRole('button', { name: 'Something has to change' }).click();
+    await page.getByLabel(/^What has to change/).fill('Made-up example: the second room has no paper');
+    await page.getByRole('button', { name: 'Write the talk down' }).click();
+    await expect(page.getByText('Say if somebody could be harmed.')).toBeVisible();
+    await page.getByRole('button', { name: /Yes, it is serious/ }).click();
+    await looksRight(page, 'days-talk');
+    await page.getByRole('button', { name: 'Write the talk down' }).click();
+    await expect(done(page)).toContainText('Open points stay on top');
+    await expect(page.getByRole('heading', { name: 'A serious point is open' })).toBeVisible();
+    await page.getByRole('button', { name: 'Done: Made-up example: the second room has no paper' }).click();
+    await page.getByLabel('What was done?').fill('Made-up example: paper lies in both rooms');
+    await page.getByRole('button', { name: 'It is done' }).click();
+    await expect(done(page)).toContainText('Tell the team in the next talk.');
+    await expect(page.getByRole('heading', { name: 'It runs, and you have talked today' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Theatre and emergency' }).click();
+    await expect(page.getByRole('heading', { name: 'Emergency department' })).toBeVisible();
+    await looksRight(page, 'days-both');
+    await page.getByRole('button', { name: 'Open Emergency department' }).click();
+    await expect(page.getByRole('heading', { name: /^It begins on/ })).toBeVisible();
+    await page.getByRole('checkbox', { name: /paper lies at the desk/ }).click();
+    await expect(page.getByText('1 of 4 not ready.')).toBeVisible();
+    await page.getByRole('button', { name: 'Add somebody' }).click();
+    await page.getByRole('button', { name: 'Put it in the plan' }).click();
+    await expect(page.getByText('Write the name.')).toBeVisible();
+    await page.getByLabel(/^Who helps/).fill('Sister Zanele');
+    await page.getByLabel('On which day?').fill(new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+    await page.getByLabel('From', { exact: true }).fill('07:00');
+    await page.getByLabel('Until', { exact: true }).fill('19:00');
+    await page.getByRole('button', { name: 'Put it in the plan' }).click();
+    await expect(done(page)).toContainText('The team sees who helps on this day.');
+    await expect(page.getByText('Nobody 00:00 to 07:00, 19:00 to 24:00')).toBeVisible();
+    await looksRight(page, 'days-emergency');
+});

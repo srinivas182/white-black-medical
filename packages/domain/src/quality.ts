@@ -11,7 +11,7 @@ export const startLists = book.start;
 export const infectionStart = { least: book.infection.leastDefault, days: book.infection.daysDefault };
 export const lineMost = book.lineMost;
 
-export interface QualityTask { id: string; title: string; who: string; mine: boolean; due: string; late: boolean; from: string; about: 'incident' | 'infection' | 'round' | 'risk' | ''; incident: string | null; done: { by: string; note: string } | null; /** A month has gone: did it help? */ ask: boolean; helped: boolean | null; /** A photo is asked for. */ photo: boolean; /** wait: somebody else has to look at it. */ look: '' | 'wait' | 'fine' | 'back'; mayLook: boolean; marks: Mark[]; lines: string[] }
+export interface QualityTask { id: string; title: string; who: string; mine: boolean; due: string; late: boolean; from: string; about: 'incident' | 'infection' | 'round' | 'risk' | 'practice' | 'pilot' | ''; incident: string | null; done: { by: string; note: string } | null; /** A month has gone: did it help? */ ask: boolean; helped: boolean | null; /** A photo is asked for. */ photo: boolean; /** wait: somebody else has to look at it. */ look: '' | 'wait' | 'fine' | 'back'; mayLook: boolean; marks: Mark[]; lines: string[] }
 export interface TeamLesson { id: string; title: string; words: string; at: string; read: boolean; /** Only for the lead, and only how many. */ readers: number | null }
 export interface CheckListLine { id: string; name: string; kind: 'ticks' | 'hands'; every: number; active: boolean; last: string | null; place: string; percent: number | null; next: string; late: boolean }
 export interface CheckListFull { id: string; name: string; kind: 'ticks' | 'hands'; lines: { key: string; text: string }[]; every: number; active: boolean }

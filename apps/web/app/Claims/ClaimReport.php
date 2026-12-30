@@ -18,6 +18,9 @@ use App\Patients\Patient;
 use App\Prices\Service;
 use App\Proof\ProofDesk;
 use App\Proof\ProofReport;
+use App\StayClaims\StayClaimBook;
+use App\StayClaims\StayClaimDesk;
+use App\StayClaims\StayCode;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -78,6 +81,8 @@ final readonly class ClaimReport
         $confirm = $this->desk->mayConfirm($claim, $me);
         $patient = ClaimCheck::patients(collect([$claim]))[$claim->patient_id];
         $services = ClaimService::query()->get()->keyBy('service_id');
+        $stay = app(StayClaimDesk::class)->on($centre) && app(StayClaimBook::class)->final($claim) !== null;
+        $stayCodes = $stay ? StayCode::query()->pluck('code', 'item_id') : new Collection;
         $extra = $claim->extra ?? ['auth' => '', 'authUntil' => null, 'referral' => ''];
         $answer = $this->check->answer($claim);
         $at = fn (Carbon $t): string => $t->copy()->setTimezone($country->timezone)->format('Y-m-d H:i');
@@ -85,8 +90,8 @@ final readonly class ClaimReport
         $aid = $answer->cents ?? ($answer?->left_over === 'none' ? 0 : null);
 
         return [
-            ...$row, 'codes' => $claim->codes ?? [], 'confirmedBy' => $claim->confirmed_by === null ? '' : (string) StaffMember::query()->find($claim->confirmed_by)?->name, 'confirmedAt' => $claim->confirmed_at === null ? null : $at($claim->confirmed_at), 'question' => $claim->question ?? '',
-            'lines' => array_values($claim->bill->lines->map(fn (BillLine $l): array => ['id' => (string) $l->getKey(), 'name' => $l->name, 'code' => $services->get($l->service_id)->code ?? '', 'quantity' => $l->quantity, 'cents' => $l->amount_cents])->all()),
+            ...$row, 'stay' => $stay && $me->may(Ability::SeeStayClaims), 'codes' => $claim->codes ?? [], 'confirmedBy' => $claim->confirmed_by === null ? '' : (string) StaffMember::query()->find($claim->confirmed_by)?->name, 'confirmedAt' => $claim->confirmed_at === null ? null : $at($claim->confirmed_at), 'question' => $claim->question ?? '',
+            'lines' => array_values($claim->bill->lines->map(fn (BillLine $l): array => ['id' => (string) $l->getKey(), 'name' => $l->name, 'code' => $services->get($l->service_id)->code ?? (string) $stayCodes->get($l->service_id), 'quantity' => $l->quantity, 'cents' => $l->amount_cents])->all()),
             'auth' => $extra['auth'], 'authUntil' => $extra['authUntil'], 'referral' => $extra['referral'],
             'needs' => ['auth' => $claim->bill->lines->contains(fn (BillLine $l): bool => $services->get($l->service_id)->auth ?? false), 'referral' => $claim->bill->lines->contains(fn (BillLine $l): bool => $services->get($l->service_id)->referral ?? false)],
             'aid' => $claim->bill->details['medicalAid'] ?? null, 'member' => (string) ClaimPerson::query()->where('patient_id', $patient->id)->first()?->member, 'check' => $answer === null ? null : $this->answer($answer),
@@ -141,13 +146,14 @@ final readonly class ClaimReport
         $today = $country->today();
         $problems = $this->check->of($claims->whereIn('state', ['open', 'ready'])->values(), $today->toDateString());
         $patients = ClaimCheck::patients($claims);
+        $names = StaffMember::query()->pluck('name', 'id');
 
-        return array_values($claims->map(function (Claim $c) use ($problems, $patients, $today, $me): array {
+        return array_values($claims->map(function (Claim $c) use ($problems, $patients, $today, $me, $names): array {
             $d = $c->bill->details;
             $until = $c->back_until ?? $c->until;
 
             return [
-                'id' => $c->id, 'bill' => $c->bill->number, 'billId' => $c->bill_id, 'patient' => $patients[$c->patient_id]->name(), 'patientId' => $patients[$c->patient_id]->id, 'file' => $patients[$c->patient_id]->file_number, 'scheme' => (string) ($d['medicalAid']['scheme'] ?? ''), 'person' => (string) ($d['doctor'] ?? ''), 'mine' => $c->person_id === $me->id,
+                'id' => $c->id, 'bill' => $c->bill->number, 'billId' => $c->bill_id, 'patient' => $patients[$c->patient_id]->name(), 'patientId' => $patients[$c->patient_id]->id, 'file' => $patients[$c->patient_id]->file_number, 'scheme' => (string) ($d['medicalAid']['scheme'] ?? ''), 'person' => (string) (($d['doctor'] ?? '') ?: $names->get((string) $c->person_id)), 'mine' => $c->person_id === $me->id,
                 'day' => $c->day, 'cents' => $c->bill->total_cents, 'state' => $c->state, 'confirmed' => $c->confirmed_at !== null, 'asked' => $c->question !== null, 'problems' => $problems[$c->id] ?? [], 'until' => $until, 'days' => (int) Carbon::parse($today->toDateString())->diffInDays(Carbon::parse($until), false),
             ];
         })->all());

@@ -1,14 +1,15 @@
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { House, BedDouble, Slice, ClipboardPenLine, Timer, Inbox, Ambulance, Building2, FileCheck2, Baby, FlaskConical, GraduationCap, LogOut, BadgeCheck, Palmtree, Phone, LockKeyhole, MapPinned, Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, ScanLine, Settings, ShieldCheck, Smile, Sparkles, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench, ClipboardCheck, Siren, Microscope, Repeat, Scale } from 'lucide-react';
+import { MessageCircleHeart, DoorOpen, ListChecks, House, BedDouble, Slice, ClipboardPenLine, Timer, Inbox, Ambulance, Building2, FileCheck2, Baby, FlaskConical, GraduationCap, LogOut, BadgeCheck, Palmtree, Phone, LockKeyhole, MapPinned, Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, ScanLine, Settings, ShieldCheck, Smile, Sparkles, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench, ClipboardCheck, Siren, Microscope, Repeat, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DeskBar } from './offline';
+import { useNightPage } from './night';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'beds' | 'results' | 'repeats' | 'collect' | 'employers' | 'ambulances' | 'firstHour' | 'operations' | 'goingHome' | 'theatre' | 'afterCare' | 'stayBills' | 'labQuality' | 'labTrial' | 'claims' | 'follow' | 'imaging' | 'home' | 'quality' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'counsel' | 'births' | 'rounds' | 'trips' | 'calls' | 'work' | 'mine' | 'bench' | 'start' | 'practice' | 'import' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { beds: '/centre/beds', results: '/centre/results', repeats: '/centre/repeats', collect: '/centre/collect', employers: '/centre/employers', theatre: '/centre/theatre', ambulances: '/centre/ambulances', firstHour: '/centre/first-hour', operations: '/centre/operations', goingHome: '/centre/going-home', afterCare: '/centre/after-care', stayBills: '/centre/stay-bills', labQuality: '/centre/lab-quality', labTrial: '/centre/lab-trial', claims: '/centre/claims', follow: '/centre/follow-ups', imaging: '/centre/imaging', home: '/centre', quality: '/centre/quality', counsel: '/centre/counsel', births: '/centre/births', rounds: '/centre/rounds', trips: '/centre/trips', calls: '/centre/calls', work: '/centre/work', mine: '/centre/mine', bench: '/centre/bench', start: '/centre/start', practice: '/centre/practice', import: '/centre/import', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'says' | 'jobs' | 'leaving' | 'beds' | 'results' | 'repeats' | 'collect' | 'employers' | 'ambulances' | 'firstHour' | 'operations' | 'goingHome' | 'theatre' | 'afterCare' | 'stayBills' | 'labQuality' | 'labTrial' | 'claims' | 'follow' | 'imaging' | 'home' | 'quality' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'counsel' | 'births' | 'rounds' | 'trips' | 'calls' | 'work' | 'mine' | 'bench' | 'start' | 'practice' | 'import' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { says: '/centre/family-says', jobs: '/centre/jobs', leaving: '/centre/jobs/leaving', beds: '/centre/beds', results: '/centre/results', repeats: '/centre/repeats', collect: '/centre/collect', employers: '/centre/employers', theatre: '/centre/theatre', ambulances: '/centre/ambulances', firstHour: '/centre/first-hour', operations: '/centre/operations', goingHome: '/centre/going-home', afterCare: '/centre/after-care', stayBills: '/centre/stay-bills', labQuality: '/centre/lab-quality', labTrial: '/centre/lab-trial', claims: '/centre/claims', follow: '/centre/follow-ups', imaging: '/centre/imaging', home: '/centre', quality: '/centre/quality', counsel: '/centre/counsel', births: '/centre/births', rounds: '/centre/rounds', trips: '/centre/trips', calls: '/centre/calls', work: '/centre/work', mine: '/centre/mine', bench: '/centre/bench', start: '/centre/start', practice: '/centre/practice', import: '/centre/import', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -34,7 +35,7 @@ function PracticeBar() {
 }
 
 /** The frame for everyone who works in a centre. The menu shows only what the role may do. */
-export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; title: string; frame: CentreFrame; children: ReactNode }) {
+export function CentreShell({ at, title, frame, children, night = false }: { /** A page of the ward behind another menu. */ night?: boolean;  at: Key | 'help'; title: string; frame: CentreFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [
         { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
         ...(frame.can.queue ? [{ key: 'queue', label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
@@ -64,6 +65,8 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.afterCare != null ? [{ key: 'afterCare', label: 'After care', icon: HandCoins, area: 'money', count: frame.afterCare } as const] : []),
         ...(frame.stayBills != null ? [{ key: 'stayBills', label: 'Bills of stays', icon: ReceiptText, area: 'money', count: frame.stayBills } as const] : []),
         ...(frame.theatre != null ? [{ key: 'theatre', label: 'Theatre', icon: Slice, area: 'store', count: frame.theatre } as const] : []),
+        ...(frame.jobs != null ? [{ key: 'jobs', label: 'Jobs', icon: ListChecks, area: 'day', count: frame.jobs } as const] : []),
+        ...(frame.leaving != null ? [{ key: 'leaving', label: 'Leaving', icon: DoorOpen, area: 'centres', count: frame.leaving } as const] : []),
         ...(frame.goingHome != null ? [{ key: 'goingHome', label: 'Going home', icon: House, area: 'money', count: frame.goingHome } as const] : []),
         ...(frame.operations != null ? [{ key: 'operations', label: 'Operations', icon: ClipboardPenLine, area: 'control', count: frame.operations } as const] : []),
         ...(frame.firstHour != null ? [{ key: 'firstHour', label: 'First hour', icon: Timer, area: 'store', count: frame.firstHour } as const] : []),
@@ -84,6 +87,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.register && frame.new.includes('desk-offline') ? [{ key: 'desk', label: 'Without internet', icon: WifiOff, area: 'support' } as const] : []),
         ...(frame.new.includes('practice') ? [{ key: 'practice', label: 'Practice', icon: GraduationCap, area: 'day' } as const] : []),
         ...(frame.practising ? [] : [{ key: 'safety', label: 'Safety', icon: ShieldCheck, area: 'control', count: frame.safety } as const]),
+        ...(frame.says != null ? [{ key: 'says', label: 'Families', icon: MessageCircleHeart, area: 'support', count: frame.says } as const] : []),
         ...(frame.quality != null ? [{ key: 'quality', label: 'Quality', icon: Sparkles, area: 'money', count: frame.quality } as const] : []),
         ...(frame.leaveAsks != null ? [{ key: 'work', label: 'People', icon: Palmtree, area: 'money', count: frame.leaveAsks } as const] : []),
         ...(frame.new.includes('staff') && !frame.practising ? [{ key: 'mine', label: 'My work', icon: BadgeCheck, area: 'day' } as const] : []),
@@ -93,6 +97,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.package && !frame.can.connect ? [{ key: 'package', label: 'Package', icon: Package, area: 'setup' } as const] : []),
         ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
+    useNightPage((at === 'beds' || night) && frame.new.includes('ward-ease'));
     return (
         <Shell brand={frame.centre.name} look={frame.look} menu={menu} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
             {frame.support && !(at === 'help' && frame.support.state === 'asked') && <LookBar look={frame.support} />}

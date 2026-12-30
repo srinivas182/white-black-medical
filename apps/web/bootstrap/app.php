@@ -8,14 +8,17 @@ use App\Http\Middleware\OnlyOneSite;
 use App\Http\Middleware\OnlyOurAddress;
 use App\Http\Middleware\OwnLimit;
 use App\Http\Middleware\QuietReload;
+use App\Http\Middleware\ReadableWords;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionStillOpen;
+use App\Http\WrongShape;
 use App\Patients\DoublesFound;
 use App\Refusal;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append([OnlyOurAddress::class, SecurityHeaders::class, OnlyOneSite::class]);
+        $middleware->append([OnlyOurAddress::class, SecurityHeaders::class, ReadableWords::class, OnlyOneSite::class]);
         $middleware->prepend(CountPages::class);
         $middleware->alias(['throttle' => OwnLimit::class]);
         $middleware->redirectGuestsTo('/sign-in');
@@ -42,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $request->is('api/*') || $request->wantsJson() ? response()->json(['message' => $message], 409) : back()->with('message', $message);
         });
+        $exceptions->map(ErrorException::class, fn (ErrorException $e): Throwable => WrongShape::is($e) ? new BadRequestHttpException('One word belongs here, not a list.', $e) : $e);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
