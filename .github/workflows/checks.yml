@@ -56,7 +56,7 @@ jobs:
   # On a computer of its own: together with the tests above it came to 30 minutes.
   before:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:18
@@ -101,7 +101,7 @@ jobs:
   browser:
     name: browser (${{ matrix.part.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

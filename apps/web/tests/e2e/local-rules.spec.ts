@@ -30,7 +30,7 @@ test('a practice looks up a number and signs a paper of its country, and HQ writ
     await page.goto('/centre/patients');
     await page.getByRole('button', { name: /^Open the file of/ }).filter({ visible: true }).first().click();
     await page.getByRole('button', { name: 'Papers of the country' }).click();
-    await page.getByRole('button', { name: /^Write: Made-up example/ }).click();
+    await page.getByRole('button', { name: 'Write: Made-up example: fit to travel' }).click();
     await page.getByRole('button', { name: 'Sign it' }).click();
     await expect(page.getByText('This paper needs an answer here.').first()).toBeVisible();
     await page.getByLabel('Day of the trip').fill(new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10));
