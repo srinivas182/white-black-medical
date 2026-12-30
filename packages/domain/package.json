@@ -56,6 +56,7 @@
     "./family-says": "./src/family-says.ts",
     "./bill-check": "./src/bill-check.ts",
     "./failures": "./src/failures.ts",
+    "./ward-pilot": "./src/ward-pilot.ts",
     "./ward-ease": "./src/ward-ease.ts",
     "./hospital-reports": "./src/hospital-reports.ts",
     "./sleep": "./src/sleep.ts",

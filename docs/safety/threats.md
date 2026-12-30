@@ -1447,3 +1447,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1377 | People are blamed for being slow | Charts without names, and the field asks what, not who. The name beside a step says who tapped | Built |
 | 1378 | Somebody wakes the support for fun | At most 10 calls a day from one hospital, one at a time, each with a name | Built, tested in part |
 | 1379 | A call stays open for ever | The hospital and the support can both end it, with words | Built, tested |
+| 1380 | People take the page for a yes: "the program says it is safe" | No such words anywhere, tested. Only people sign, with own words | Built, tested |
+| 1381 | Work goes on in ours, and the old system is empty | It stands on every page that the old one leads. **Open: the program cannot see the old one** | Built. **Open** |
+| 1382 | Whoever types looks at our chart first | Not shown, not counted, and the page asks for it. **Open: another page shows it** | Built, tested. **Open** |
+| 1383 | Only easy patients are compared | The program chooses, and a choice by hand stands beside the chart | Built, tested |
+| 1384 | A dangerous difference is explained away | Only a lead closes it, also when the reason sounds harmless | Built, tested |
+| 1385 | One person signs for both | Two named leads, refused by the program and by the database | Built, tested |
+| 1386 | A signature stays while something new is found | The page says "Something is new since" | Built, tested |
+| 1387 | People do not speak openly in the talk | Nobody is written down with what was said. **Open: the names of those who were there stand beside it** | Built. **Open: the hospital decides** |
+| 1388 | Names of patients stand in the talk or in the report | The page asks for none, the report has none. **Open: words are not read by the program** | Built, tested in part. **Open** |
+| 1389 | Writing twice tires people, and mistakes happen | At most eight weeks, a pause with one tap, and a question about it each day | Built, tested |

@@ -120,6 +120,7 @@ use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WardAccessController;
 use App\Http\Controllers\Centre\WardLeadController;
 use App\Http\Controllers\Centre\WardPaperController;
+use App\Http\Controllers\Centre\WardPilotController;
 use App\Http\Controllers\Centre\WardRoundController;
 use App\Http\Controllers\Centre\WardScanController;
 use App\Http\Controllers\Centre\WardsController;
@@ -1837,6 +1838,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
             });
             // Not {stay}: whoever works with money belongs to no ward.
+            Route::whereUuid(['wardpilot', 'pilotstay', 'pilotchart'])->prefix('/pilot')->group(function (): void {
+                Route::get('/', [WardPilotController::class, 'index'])->name('pilot');
+                Route::post('/', [WardPilotController::class, 'plan'])->middleware('throttle:60,1');
+                Route::get('/charts/{pilotchart}', [WardPilotController::class, 'show'])->name('pilotchart');
+                Route::post('/charts/{pilotchart}', [WardPilotController::class, 'answer'])->middleware('throttle:120,1');
+                Route::get('/{wardpilot}', [WardPilotController::class, 'index'])->name('pilot.one');
+                Route::get('/{wardpilot}/paper', [WardPilotController::class, 'paper']);
+                Route::get('/{wardpilot}/talk', [WardPilotController::class, 'talking']);
+
+                foreach (['ready' => 'tick', 'begin' => 'begin', 'longer' => 'longer', 'stop' => 'stop', 'talk' => 'talk', 'tasks' => 'give', 'looks' => 'look', 'sign' => 'sign'] as $path => $what) {
+                    Route::post("/{wardpilot}/{$path}", [WardPilotController::class, $what])->middleware('throttle:120,1');
+                }
+
+                Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
+                Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
+            });
             Route::whereUuid(['failplan', 'failpractice', 'nightcall'])->prefix('/failures')->group(function (): void {
                 Route::get('/', [FailuresController::class, 'index'])->name('failures');
                 Route::post('/plans', [FailuresController::class, 'plan'])->middleware('throttle:60,1');

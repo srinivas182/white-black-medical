@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $ask_on
  * @property ?bool $helped
  * @property ?string $risk_id
+ * @property ?string $pilot_id Found while a ward worked in two systems
  * @property ?string $practice_id Did not work while a failure was practised
  * @property ?string $line Which line of the walk
  * @property bool $want_photo
@@ -42,9 +43,9 @@ final class QualityTask extends Model
 
     protected $table = 'quality_tasks';
 
-    protected $fillable = ['incident_id', 'round_id', 'alarm_id', 'title', 'for_id', 'due_on', 'made_by', 'done_at', 'done_by', 'note', 'ask_on', 'helped', 'key', 'risk_id', 'practice_id', 'line', 'want_photo', 'look', 'looked_by', 'looked_at', 'alone'];
+    protected $fillable = ['incident_id', 'round_id', 'alarm_id', 'title', 'for_id', 'due_on', 'made_by', 'done_at', 'done_by', 'note', 'ask_on', 'helped', 'key', 'risk_id', 'practice_id', 'pilot_id', 'line', 'want_photo', 'look', 'looked_by', 'looked_at', 'alone'];
 
-    protected $attributes = ['incident_id' => null, 'round_id' => null, 'alarm_id' => null, 'done_at' => null, 'done_by' => null, 'note' => null, 'ask_on' => null, 'helped' => null, 'risk_id' => null, 'practice_id' => null, 'line' => null, 'want_photo' => false, 'look' => '', 'looked_by' => null, 'looked_at' => null, 'alone' => false];
+    protected $attributes = ['incident_id' => null, 'round_id' => null, 'alarm_id' => null, 'done_at' => null, 'done_by' => null, 'note' => null, 'ask_on' => null, 'helped' => null, 'risk_id' => null, 'practice_id' => null, 'pilot_id' => null, 'line' => null, 'want_photo' => false, 'look' => '', 'looked_by' => null, 'looked_at' => null, 'alone' => false];
 
     protected function casts(): array
     {

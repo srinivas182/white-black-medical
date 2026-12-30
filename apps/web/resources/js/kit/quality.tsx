@@ -25,7 +25,7 @@ export function TaskForm({ team, about, onDone, start = '', photo, to = '/centre
     );
 }
 
-const abouts = { incident: 'From a report', infection: 'From infections', round: 'From a walk', risk: 'From a risk', practice: 'From a practised failure', '': 'For quality' } as const;
+const abouts = { incident: 'From a report', infection: 'From infections', round: 'From a walk', risk: 'From a risk', practice: 'From a practised failure', pilot: 'From the pilot of a ward', '': 'For quality' } as const;
 
 /** What was done, and a photo of how it is now. */
 function DoneForm({ task: t, photos, onDone }: { task: QualityTask; photos: boolean; onDone: () => void }) {

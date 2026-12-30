@@ -1,0 +1,20 @@
+{
+  "about": "One ward works with the old system and with ours. The numbers here are technical limits. How many charts, how many minutes may lie between, and what has to be ready, is written by the hospital.",
+  "rules": { "days": 14, "mostDays": 56, "pairMinutes": 240, "mostLines": 80, "mostReady": 25, "mostPoints": 12, "mostLeast": 500, "mostMinutes": 120, "charts": 200, "talkMinutes": 5 },
+  "given": { "given": "Given", "refused": "Refused", "not": "Not given" },
+  "reasons": {
+    "late": { "title": "Written down later in one of the two", "breaks": false, "words": false },
+    "way": { "title": "Both are right, only written in another way", "breaks": false, "words": true },
+    "theirs": { "title": "The old system is wrong", "breaks": false, "words": true },
+    "missing": { "title": "Nobody wrote it down here", "breaks": false, "words": true },
+    "fixed": { "title": "Ours was wrong, and it is repaired", "breaks": false, "words": true },
+    "ours": { "title": "Ours is wrong", "breaks": true, "words": true },
+    "open": { "title": "We do not know yet", "breaks": true, "words": false }
+  },
+  "points": {
+    "near": { "title": "What nearly went wrong?", "area": "store" },
+    "slow": { "title": "What was harder than in the old system?", "area": "day" },
+    "change": { "title": "What do we do in another way today?", "area": "centres" },
+    "good": { "title": "What went well?", "area": "money" }
+  }
+}

@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: report of
 | 2 | Doctor and nurse fixes: fewer taps, faster round, night shift test | **Done on our side. No nurse and no doctor has tried it** |
 | 3 | Bill check: compare every bill, fix price rules, test with a medical aid | **Done on our side. No real bill was compared, and no real medical aid was asked** |
 | 4 | Failure practice: power, network and server, paper, support at night (role 5) | **Done on our side. No hospital has practised, and nobody was woken at night** |
-| 5 | Ward pilot: two weeks side by side, daily safety talk, compare charts (roles 39, 40, 41) | Next |
+| 5 | Ward pilot: two weeks side by side, daily safety talk, compare charts (roles 39, 40, 41) | **Done on our side. No ward has tried it, and nobody has signed** |
 
 **Finished when** clinical and nursing leads sign that it is safe. **From others:** hospital staff released for training, and a hospital that wants to try.
 
@@ -193,3 +193,54 @@ Switch: `failures`. Abilities: `SeeFailures` (wards, reception, bed manager, lea
 - [Boston Children's Hospital](https://nenic.memberclicks.net/assets/documents/2019_Symposium/2019%20Nenic%20BCH%20Lessons%20Learned.pdf): every point after a failure gets a person, and somebody follows it to the end.
 - [SAFER guide of the United States](https://www.healthit.gov/wp-content/uploads/2025/06/SAFER-Guide-2.-Contingency-Planning-Final.pdf): a list for hospitals to check themselves. We copied nothing from it.
 - **Still far ahead of us:** Epic has a copy to read during a failure (part 4 of sprint 21). We have paper.
+
+# Part 5 (27E): one ward beside its old system
+
+There is no hospital yet, so no ward has worked in two systems. We built what it needs for the first two weeks.
+
+## Plan and decisions, part 5
+
+1. **The old system leads.** This stands on every page, until the hospital decides something else in writing.
+2. **The hospital writes the rules:** what has to be ready, how many charts, how many minutes may lie between the two, and who the two leads are. We have no numbers.
+3. **What the program knows stands beside it:** plans for a failure, practice with paper, phone numbers, warning score. It shows this, and holds nobody back.
+4. **A talk each day, standing, a few minutes.** On top stands what is open since the last one. Then four questions. Empty means that nobody said something. What was said is kept, never by whom.
+5. **The talk ends with a decision: it goes on, or we pause.** A pause stops the comparing until the next talk.
+6. **The old chart is typed first.** Ours is not shown, and the page does not even say how many lines we have.
+7. **The program chooses the patient:** whoever was compared least. Whoever chooses another one can do so, and it stands beside the chart.
+8. **Line by line:** measurements, medicines, allergies. "5 mg" and "5mg" are the same, "5 mg" and "50 mg" never.
+9. **Somebody else says why something is different.** The database refuses whoever typed it.
+10. **"Could it have harmed?" is asked at each difference.** After a yes only a lead can close it. Nobody takes a yes back in silence.
+11. **Two leads sign, with own words.** Not before the days are over, enough charts are compared, and nothing is open. One more chart, and the page says that something is new since.
+12. **The program never says that a ward is safe.** Two names open nothing.
+13. **14 more days** with one tap, at most eight weeks. Writing everything twice makes people tired.
+
+Switch: `ward-pilot`. Abilities: `RunPilot`, `ComparePilot`, `LeadPilotAsDoctor`, `LeadPilotAsNurse`. Tables: `ward_pilots`, `pilot_ticks`, `pilot_talks`, `pilot_charts`, `pilot_answers`, `pilot_signs`, all only added to, and one column in `quality_tasks`.
+
+**Also changed:** the page with visits in the patient app looks for news by itself, every 20 seconds. Before, somebody who had arrived could look at an old page.
+
+## Limits, part 5
+
+- Not compared: notes, orders, how awake somebody is, extra oxygen, results of the laboratory.
+- The old chart is typed by hand. No file and no picture of it can be read.
+- Whoever typed it can have looked at our chart before, on another page.
+- The name of a medicine has to be written in the same way, otherwise it shows as two lines and a person explains it.
+- The four questions of the talk are ours. A hospital cannot change them yet.
+- Not in the care app.
+- Reports under Safety are not counted here.
+- The two leads cannot be changed while a pilot runs. If one leaves, the pilot is stopped and planned again.
+
+## Not proven, part 5
+
+- No nurse, no doctor and no hospital has used it.
+- How long it takes to type an old chart on a real night.
+- Whether two weeks and a few minutes of talk are enough to find what matters.
+
+## What we read, part 5
+
+- [Baylor Scott & White in Texas](https://www.ama-assn.org/delivering-care/patient-support-advocacy/ehr-safety-concerns-uncovered-addressed-daily-huddle): a new hospital with a new system, and a meeting each day for safety. It found more problems than reports did.
+- [Vanderbilt University Medical Center](https://pmc.ncbi.nlm.nih.gov/articles/PMC6920050): what helped in the first three weeks after the start.
+- [Hospitals in Ontario](https://pmc.ncbi.nlm.nih.gov/articles/PMC10291486): looking for dangers before the start, and not only after it.
+
+# End of sprint 27
+
+All five parts are built. **The aim of the sprint is not reached:** it says that the clinical and the nursing lead sign that it is safe. This needs a real ward. Our program is ready for it.

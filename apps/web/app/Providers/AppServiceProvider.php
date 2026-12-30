@@ -113,6 +113,7 @@ use App\Trips\TripRules;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
 use App\WardLead\LeadLimits;
+use App\WardPilot\PilotRules;
 use App\Wards\WardGate;
 use App\Wards\WardRules;
 use App\Watch\WatchRules;
@@ -212,6 +213,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
         $this->app->singleton(SleepRules::class, fn (): SleepRules => new SleepRules(base_path('../../packages/domain/sleep.json')));
         $this->app->singleton(HospitalLimits::class, fn (): HospitalLimits => new HospitalLimits(base_path('../../packages/domain/hospital-reports.json')));
+        $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));
         $this->app->singleton(FinalLimits::class, fn (): FinalLimits => new FinalLimits(base_path('../../packages/domain/stay-final.json')));

@@ -298,6 +298,13 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Plans, begins, stops and prolongs the pilot of a ward. */
+    case RunPilot;
+    /** Talks each day, types the chart of the old system, and says why something is different. */
+    case ComparePilot;
+    /** Can be named as the one who looks at a pilot for the doctors, or for the nurses. */
+    case LeadPilotAsDoctor;
+    case LeadPilotAsNurse;
     /** Takes part when a failure is practised, and calls the support at any hour. */
     case SeeFailures;
     /** Writes and agrees plans for a failure, and leads a practice. */
@@ -563,7 +570,10 @@ enum Ability
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
-            self::SetWardPaper, self::LeadFailures => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::ComparePilot => self::BED_CARE,
+            self::LeadPilotAsDoctor => ['doctor-and-solo-gp', 'ward-doctor'],
+            self::LeadPilotAsNurse => ['ward-manager', 'ward-nurse', 'nurse', 'midwife'],
+            self::SetWardPaper, self::LeadFailures, self::RunPilot => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::SeeFailures => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'quality-lead', 'bed-manager', 'receptionist'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

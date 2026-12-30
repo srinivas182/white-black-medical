@@ -26,7 +26,7 @@ final readonly class TaskDesk
 
     public function __construct(private QualityRules $rules, private Messenger $messenger, private Looks $looks, private Marks $marks) {}
 
-    /** @param  array{incident_id?: string, round_id?: string, alarm_id?: string, risk_id?: string, practice_id?: string, line?: string, want_photo?: bool}  $about */
+    /** @param  array{incident_id?: string, round_id?: string, alarm_id?: string, risk_id?: string, practice_id?: string, pilot_id?: string, line?: string, want_photo?: bool}  $about */
     public function give(array $about, string $title, string $who, string $due, string $key, Centre $centre, StaffMember $me): QualityTask
     {
         return DB::transaction(function () use ($about, $title, $who, $due, $key, $centre, $me): QualityTask {
@@ -54,8 +54,8 @@ final readonly class TaskDesk
         DB::transaction(function () use ($id, $note, $lead, $centre, $me, $jpg): void {
             $task = QualityTask::query()->lockForUpdate()->when(! $lead, fn ($q) => $q->where('for_id', $me->id))->findOrFail($id);
             $task->done_at === null || throw new Refusal('This is done already.');
-            // Repairs of a walk, of a risk and of a practised failure are looked at by somebody else.
-            $looks = $task->practice_id !== null || $this->marks->on($centre) && ($task->round_id !== null || $task->risk_id !== null || $task->want_photo);
+            // Repairs of a walk, of a risk, of a practised failure and of a pilot are looked at by somebody else.
+            $looks = $task->practice_id !== null || $task->pilot_id !== null || $this->marks->on($centre) && ($task->round_id !== null || $task->risk_id !== null || $task->want_photo);
             $looks && $task->want_photo && $jpg === null && throw ValidationException::withMessages(['picture' => 'Add a photo of how it is now.']);
             $task->update(['look' => $looks ? 'wait' : '', 'done_at' => now(), 'done_by' => $me->id, 'note' => $note, 'ask_on' => Country::of($centre->country)->today()->addDays($this->rules->number('helpedAfterDays'))->toDateString()]);
             $looks && $this->line($task, "Done: {$note}", $me);
