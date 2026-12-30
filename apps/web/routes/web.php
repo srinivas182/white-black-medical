@@ -43,6 +43,7 @@ use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HomePagesController;
 use App\Http\Controllers\Centre\HospitalDayController as CentreHospitalDay;
+use App\Http\Controllers\Centre\HospitalJobsController;
 use App\Http\Controllers\Centre\HospitalReportController;
 use App\Http\Controllers\Centre\HourChartController;
 use App\Http\Controllers\Centre\HoursController;
@@ -1507,6 +1508,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{stay}/things', [AfterHomeController::class, 'thing']);
                 Route::post('/{stay}/things/{line}', [AfterHomeController::class, 'step']);
                 Route::post('/{stay}/report', [AfterHomeController::class, 'report']);
+            });
+            Route::whereUuid(['hospitaljob', 'leavehold', 'stay'])->prefix('/jobs')->name('jobs')->group(function (): void {
+                Route::get('/', [HospitalJobsController::class, 'index']);
+                Route::post('/', [HospitalJobsController::class, 'ask']);
+                Route::get('/setup', [HospitalJobsController::class, 'setup'])->name('.setup');
+                Route::post('/setup/kinds', [HospitalJobsController::class, 'kind']);
+                Route::post('/setup/reasons', [HospitalJobsController::class, 'reason']);
+                Route::get('/trays', [HospitalJobsController::class, 'trays'])->name('.trays');
+                Route::post('/trays/{stay}', [HospitalJobsController::class, 'tray']);
+                Route::get('/leaving', [HospitalJobsController::class, 'leaving'])->name('.leaving');
+                Route::post('/leaving/{stay}/hold', [HospitalJobsController::class, 'hold']);
+                Route::post('/leaving/{stay}/ride', [HospitalJobsController::class, 'ride']);
+                Route::post('/holds/{leavehold}/solved', [HospitalJobsController::class, 'solved']);
+                Route::post('/{hospitaljob}/{step}', [HospitalJobsController::class, 'step'])->where('step', 'take|begin|back|done|off');
             });
             Route::whereUuid(['stay', 'homesheet', 'homepaper', 'homewords'])->whereNumber('line')->prefix('/going-home')->name('gohome')->group(function (): void {
                 Route::get('/', [HomePagesController::class, 'index']);

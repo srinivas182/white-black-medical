@@ -40,6 +40,8 @@ use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowReport;
 use App\GoingHome\HomeDesk;
 use App\GoingHome\HomePages;
+use App\HospitalJobs\JobDesk;
+use App\HospitalJobs\JobPages;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
 use App\Imaging\ReadReport;
@@ -203,6 +205,9 @@ final readonly class CentreHome
             'operations' => $me->may(Ability::PrepareOperations) && app(BeforeDesk::class)->on($centre) ? app(BeforePages::class)->waiting($centre) : null,
             // Stays that are over and have no bill. Null: not here.
             'stayBills' => $me->may(Ability::WriteStayBills) && app(FinalDesk::class)->on($centre) ? app(FinalPages::class)->waiting() : null,
+            // Jobs that nobody has taken, and people who may go but cannot. Null: not here.
+            'jobs' => $me->may(Ability::SeeJobs) && app(JobDesk::class)->on($centre) ? app(JobPages::class)->waiting() : null,
+            'leaving' => $me->may(Ability::HelpLeave) && app(JobDesk::class)->on($centre) ? app(JobPages::class)->held() : null,
             // Questions from people who went home. Null: not here.
             'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() + (app(AfterDesk::class)->on($centre) ? app(AfterPages::class)->waiting() : 0) : null,
             'theatre' => $me->may(Ability::SeeTheatre) && app(TheatreDesk::class)->on($centre) ? app(TheatrePages::class)->waiting($me) : null,

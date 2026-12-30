@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a patient
 | 2 | Intensive care and end of life: hourly chart, respectful process, required papers (roles 39, 41) | **Done on our side. No ward has used it** |
 | 3 | Hospital claims: stay, theatre and implants, proof pack, answers (roles 15, 48) | **Done on our side. No hospital and no medical aid has used it** |
 | 4 | Safety review fixes: outside review, fix list, second security test (role 9) | Built. **The outside review itself has not happened** |
-| 5 | Discharge and support staff: what holds people back, porters, meals and cleaning (roles 49, 50) | |
+| 5 | Discharge and support staff: what holds people back, porters, meals and cleaning (roles 49, 50) | **Done on our side. No hospital has used it** |
 
 **Finished when** the outside safety review has no open serious point. **From others:** an independent safety reviewer.
 
@@ -241,7 +241,7 @@ See `docs/safety/security-test.md`. More than 5,000 senseless requests against o
 - A message when something new is written down. HQ sees it as a number in the menu.
 - A file such as a picture beside a finding.
 
-- Our list of dangers is old in places: some early lines still say "comes in sprint 3" though it is built. Each has to be read again before somebody from outside gets it.
+- Our list of dangers was old in places. 15 early lines were put right in part 5. The others should be read again before somebody from outside gets the list.
 
 ## Not proven, part 4
 
@@ -264,3 +264,67 @@ Public pages, 30 December 2026.
 1. Who looks at the safety of care: a doctor or nurse who knows safety of programs, and who does not work for us?
 2. Which company tests the security, once the test system runs on your hosting?
 3. Is a review once a year enough, or after each large change?
+
+---
+
+# Part 5: discharge and support staff
+
+## What we built
+
+| Page | For whom | What it does |
+|---|---|---|
+| Jobs | Porter, cleaning, kitchen (role 50). Wards and desks ask | One list. "I do it", ask for the name and look at the band, go, done. Given back with a reason |
+| Trays | Whoever brings meals | At the bed: this tray, ask the ward first, or stop, nothing to eat |
+| Who can go home | Discharge coordinator (role 49), wards, desks | Who may go and since when, what holds them back, who can solve it, the way home, and one tap to ask a porter |
+| Jobs and reasons | Owner, practice manager, bed and ward manager | The hospital writes its jobs, its minutes and its reasons |
+
+Cleaning of beds and the list of the kitchen were there already (sprints 20 and 21). They were not built again. The jobs page leads to them.
+
+## Decisions, part 5
+
+1. **No illness for support staff.** A place and what the job needs. The name comes only with the own job.
+2. **Nobody is given a job by the program.** People take them. No numbers about one person.
+3. **Jobs, minutes and reasons belong to the hospital.** The program begins empty.
+4. **"May go" is only said by whoever treats.** This page only shows what is missing, and sends nobody home.
+5. **The tray reads the list of this moment,** not the one that the kitchen printed.
+6. **The way home is only written down.** Nobody is called or booked.
+
+**Database, only added:** `job_kinds`, `hospital_jobs`, `job_lines`, `meal_trays`, `leave_reasons`, `leave_holds`, `leave_rides`. **API v1:** nothing. **Switch:** `support-jobs`, only for the package Hospital.
+
+## Limits, part 5
+
+- On the website, which fits a phone. Not in the care app, and no sound or message for a new job. The page looks for news every 15 seconds while it is open.
+- The band is looked at and ticked, not scanned.
+- Cleaning rounds that come back each day are not there. A hospital can only ask for one job at a time.
+- Where a porter is, nobody sees. That is on purpose.
+- How much somebody has eaten is not written here.
+- Reasons are written by a person. Nothing is guessed.
+
+## Not proven, part 5
+
+- No porter, no kitchen and no ward has used it. All jobs and reasons in the pictures are invented.
+- Whether people go home earlier with it. We do not promise it.
+- Whether porters want to use their own phone, and who pays for the data.
+
+## Why this matters here
+
+- [Study in a hospital in Cape Town, 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10916326/): the reasons for long stays were many and lay with different teams. So one page names the reason and the team.
+
+## Leaders, part 5
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Epic](https://www.epic.com/software/patient-flow/), USA | Gives jobs by itself to who is near, and makes them by itself from appointments. Porters use a phone | **Far ahead: used in large hospitals.** Two of them [wrote of 3 to 5 minutes saved for each way](https://www.epic.com/epic/post/epics-transport-app-helps-boost-patient-satisfaction-33-hackensack) |
+| [TeleTracking](https://core.ac.uk/download/85137198.pdf), USA | Porters write down delays, and a hospital used that to find why people leave late | Ahead: real data. We have the same idea, and no data |
+
+**Their gap, as far as we read:** managers watch how productive each person is ([page of a hospital that uses Epic](https://epicsupport.sites.uiowa.edu/node/686)). We show only numbers of everybody together.
+
+## To ask, part 5
+
+1. Which jobs do porters get in your first hospital, and who may ask?
+2. Do they have a phone of the hospital, or their own?
+3. Should a new job make a sound? That needs the care app.
+4. Who writes the reasons, and who looks at them each week?
+5. Labour lawyer: how long may the lines of who did which job be kept?

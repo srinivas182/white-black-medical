@@ -304,6 +304,18 @@ enum Ability
     case CareForDay;
     /** Who eats what: the list of the kitchen. */
     case SeeMeals;
+    /** The list of jobs of the hospital: places, never an illness. */
+    case SeeJobs;
+    /** Asks for a porter, for cleaning or for the kitchen. */
+    case AskJobs;
+    /** Takes jobs. The name of a patient comes only with the own job. */
+    case DoJobs;
+    /** Writes which jobs there are, and what can hold people back. */
+    case SetUpJobs;
+    /** Brings the trays. */
+    case BringMeals;
+    /** What holds people back from going home, and how they come home. */
+    case HelpLeave;
     /** Writes meals, dishes and kinds of food. */
     case SetMeals;
     /** Medicines of a stay, and the list from home. */
@@ -519,6 +531,12 @@ enum Ability
             self::NurseWards => self::BED_CARE,
             self::CareForDay => self::BED_CARE,
             self::SeeMeals => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen'],
+            self::SeeJobs => [...self::BED_CARE, ...self::BED_WORK, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen', 'theatre-manager', 'theatre-nurse'],
+            self::AskJobs => [...self::BED_CARE, ...self::BED_WORK, 'practice-manager', 'theatre-manager', 'theatre-nurse'],
+            self::DoJobs => ['porter-cleaning-and-kitchen', 'nurse', 'ward-nurse'],
+            self::SetUpJobs => ['centre-owner', 'practice-manager', 'bed-manager', 'ward-manager'],
+            self::BringMeals => ['porter-cleaning-and-kitchen', 'nurse', 'ward-nurse', 'ward-manager'],
+            self::HelpLeave => [...self::BED_CARE, ...self::BED_WORK, 'practice-manager'],
             self::SetMeals => ['centre-owner', 'practice-manager', 'ward-manager', 'porter-cleaning-and-kitchen'],
             self::SeeStayMedicines => [...self::BED_CARE, 'hospital-pharmacist'],
             self::OrderStayMedicines => ['doctor-and-solo-gp', 'ward-doctor'],

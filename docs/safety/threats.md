@@ -9,30 +9,30 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 3 | A page runs foreign code | Strict content policy without inline code, security headers | Built |
 | 4 | Test screens open on the live system | Off unless turned on, and tested | Built |
 | 5 | Known holes in packages | Checked on every change | Built |
-| 6 | Stolen password of staff | Authenticator app for all staff and HQ, asked again after 30 quiet minutes. No passwords to steal. New device warning and lost laptop button come in sprint 6 | Built, in part |
+| 6 | Stolen password of staff | Authenticator app for all staff and HQ, asked again after 30 quiet minutes. No passwords to steal. "Sign out everywhere else" ends a lost laptop or phone | Built, tested. **Open: no warning about a new device** |
 | 7 | Lost or sold phone number of a patient | Each new sign-in types a birth date before any page of the family opens. Five tries a day, wrong ones are in the history of the account | Built, tested. Somebody who knows the birth date gets in |
-| 8 | Staff look at records without a reason | Log that the app can only add to. Opening of records and alerts follow | Log built, rest sprint 6 |
-| 9 | Someone else gives consent | One-time code and photo match, or ID with a staff witness | Sprint 6, lawyer checks |
-| 10 | Bank details changed by a cheat | Two people, waiting time, message to the owner | Sprint 3 |
-| 11 | False payment message | Signed messages, amount checked, each handled once | Sprint 3 |
-| 12 | Health details in SMS, WhatsApp or notifications | Templates without health words | Sprint 3 |
+| 8 | Staff look at records without a reason | Log that the app can only add to. Each opened record is written down, unusual looks are asked about, and on wards only the own ward is open | Built, tested. **Open: a person has to read what is found** |
+| 9 | Someone else gives consent | A code on the phone together with the birth date. There is no photo match and no witness | Built, tested. **Open: a health lawyer. Who has the phone and knows the birth date gets in** |
+| 10 | Bank details changed by a cheat | Two people, waiting time, message to the owner | Built, tested. **Open: two people cannot help when both are fooled. Call the known number** |
+| 11 | False payment message | Signed messages, amount checked, each handled once | Built, tested with a test service. No real one is connected |
+| 12 | Health details in SMS, WhatsApp or notifications | Templates without health words | Built, tested |
 | 13 | Dangerous file upload | Only pictures, drawn again by us, so nothing hidden stays. Private and locked. PDF is refused until there is a virus scan | Built, tested. Logos: see 73 |
-| 14 | Prescription copied or changed | Accredited signature, code used once | Sprint 7 |
-| 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Sprint 8 |
+| 14 | Prescription copied or changed | Signed ones never change, the pharmacy opens it with a code and writes down what it gave | Built, tested. **Open: no accredited signature service is connected** |
+| 15 | AI writes something wrong | Draft only, doctor signs, source shown, works without AI | Built, tested with a test service. **Open: no real AI service. A doctor can still sign without reading** |
 | 16 | Data lost or locked by criminals | Locked backup each night that the server itself cannot open, and a restore that is really practised (`docs/safety/backup.md`) | Built, tested. Storage that cannot be deleted needs the hosting account |
-| 17 | Power or internet failure | Reception keeps working, sync without doubles | Sprint 10 |
+| 17 | Power or internet failure | Reception keeps working, sync without doubles | Built, tested for the desk, and lists on paper for wards. Not tried in a real power cut |
 | 19 | Someone takes over a staff phone number before the first sign-in | The first sign-in sets up the second step, so it must happen soon after the invitation. Invitations end after 7 days | Built |
 | 20 | Guessing codes | 5 tries per code, 5 codes per hour per number, limit per address | Built |
 | 21 | A lost or stolen phone with the app | Token in the safe of the phone, not in its backup; second step per shift; sign out everywhere from the website | Built |
 | 22 | Data used for something the person did not agree to | One question per purpose, no answer means no, answers cannot be changed | Built, each use must ask |
 | 23 | Someone at an open computer downloads the data of a family | Fresh sign-in, five downloads a day, a line in the history | Built |
-| 18 | Our own staff misuse access | Timed access with a yes from the centre, all logged | Sprint 5 |
+| 18 | Our own staff misuse access | Timed access with a yes from the centre, all logged | Built, tested |
 | 24 | Two files for one person, so an allergy is missed | Same ID number is stopped, a look-alike needs an answer that is logged | Built |
 | 25 | Staff look at files out of curiosity | Only roles that need it, each opening is logged and shown on the file | Built, alerts later |
 | 26 | A centre finds out that a person uses the platform elsewhere | No hint at registration, marks of two centres cannot be compared | Built |
 | 27 | Staff take cash and hide it by changing a bill | Bills and payments cannot be changed in the database, undo needs a manager and a reason, all in the log, cash of today on the screen | Built, cash-up per person later |
 | 28 | Discounts for friends | Limit set by the owner, above it a yes from a manager, reason on the bill | Built |
-| 29 | Somebody changes the bank account on the bills | Only the owner, second step, a line in the log | Built, a message to the owner comes with sprint 3 |
+| 29 | Somebody changes the bank account on the bills | Only the owner, second step, and a second person or a waiting time | Built, tested |
 | 30 | A second tap or a slow line makes a bill or payment twice | Each has a key that works once | Built |
 | 31 | A false doctor opens a centre | Three checks before a yes, the person is called on a number found by HQ, every tick in the log | Built, automatic check of the register later |
 | 32 | The public page is flooded | 10 requests per hour per address, one open request per phone | Built, a human check can follow |
@@ -1013,9 +1013,9 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 943 | A dirty bed is given | Only a bed that somebody called clean can be given. **Whether it is clean nobody can see from here** | Built, tested |
 | 944 | Somebody is sent home without the word of a doctor | The page says it, and asks why. It does not stop it | Built, tested. The hospital decides |
 | 945 | The board says something else than the ward | Every step has a name and a time. **When people do not write moves down, it is wrong.** A look around the ward each shift stays necessary | Known |
-| 946 | The program is off and nobody knows who lies where | **The list on paper comes with sprint 21D.** Until then print the page | Open |
+| 946 | The program is off and nobody knows who lies where | A list of each ward for paper, printed before and kept on the computer of the ward | Built, tested. **Open: not tried in a real failure** |
 | 947 | Somebody works two shifts without rest | The planner reads how many hours lie between. It is not stopped | Built, tested. To ask |
-| 948 | Messages go on to the family of somebody who has died in a stay | **Not stopped by the end of the stay.** Has to be done in the file | Open, sprint 26 |
+| 948 | Messages go on to the family of somebody who has died in a stay | Every message is refused in one place once it is written that somebody has died. See 1301 | Built, tested |
 | 949 | A wrong stay is written, for example for somebody else | "Was never here, a mistake" ends it. The line stays, and the bed was taken in between | Built, tested |
 | 950 | Somebody taps yes at home, and it is taken for consent to an operation | Both sides read that it is not. Consent for an operation is not built here | Built. A hospital can still write a wrong paper: to teach |
 | 951 | A paper changes after somebody said yes | New words are a new paper and are asked again. The old answer stays with the old words | Built, tested |
@@ -1096,7 +1096,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1026 | Lines from paper look like live ones, or have a wrong time | Marked as from paper, both times and names, the time starts empty, only times inside the failure | Built, tested |
 | 1027 | A paper is forgotten | The number of missing patients stands in the menu until each one has an answer | Built, tested |
 | 1028 | A mistake in typing | Another person compares, a wrong line stays readable | Built, tested. The second person can overlook it |
-| 1029 | A medicine is given twice, because it stands on paper only | No medicines here, and the pages say so. Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |
+| 1029 | A medicine is given twice, because it stands on paper only | Words with a dose are refused in tasks. Medicines have an own round with two scans | Built, tested. Paper beside it stays a danger |
 | 1030 | Nobody has practised it | Practice with day, people and what went wrong, and the next day by the rule of the hospital | Built, tested. Nobody is forced |
 | 1031 | A patient gets worse and nobody notices | Hours for each measurement, late ones on top and in the menu, the score of the hospital | Built, tested. Somebody has to look at the list. No message on the phone yet |
 | 1032 | Somebody notices and calls nobody | One tap from the score to the call, filled in. The page shows until then that nobody called | Built, tested. If it helps is not proven |
@@ -1107,7 +1107,7 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1037 | A patient falls between two shifts | The first name stays until the other one takes over. Who has nobody stands on top | Built, tested |
 | 1038 | A task disappears because nobody had time | A reason and a new hour, nobody can change them | Built, tested |
 | 1039 | A wrong key makes a false score | Corrected with a reason, the old line stays crossed out, the score is counted again | Built, tested |
-| 1040 | A medicine is planned as a task | Words with a dose are refused | Built, tested. The safe way comes in sprint 22 |
+| 1040 | A medicine is planned as a task | Words with a dose are refused | Built, tested. The medicine round is the place for it |
 | 1041 | A patient uses the phone in place of the bell | Every page says that it is not the bell. For pain and "I feel worse" that stands first | Built, tested. Every ward has to say it too |
 | 1042 | A wish stands there and nobody looks | Pain on top, a number in the menu, everybody's when no nurse is there, the usual time until somebody comes | Built, tested. No sound and no message yet |
 | 1043 | A patient reads something before a doctor has said it | Tasks never appear by themselves. A person writes each line and ticks that the patient knows about it | Built, tested. The person can be wrong |
@@ -1402,3 +1402,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1332 | Our list of dangers gets into wrong hands | A link and a code on two ways, five tries, one hour, at once closed by HQ | Built, tested |
 | 1333 | Somebody writes the name of a patient into a finding | The form asks for no names | Partly. **Open: the program does not see it** |
 | 1334 | Pasted words with a hidden sign stop a form | The sign is taken out, broken letters are refused with a clear answer | Built, tested |
+| 1335 | The wrong person is brought to the X-ray | The porter asks for name and birth date and looks at the band. Without the tick nobody goes | Built, tested. **Open: it is a tick, not a scan** |
+| 1336 | A porter reads why somebody is ill | Only a place and what the job needs. The name comes with the own job and is gone after it | Built, tested. **Open: somebody can still type an illness into "needs"** |
+| 1337 | Two porters go, or nobody goes | One can take it, the second is told. What nobody takes stays on top with its time | Built, tested. **The ward still has to call** |
+| 1338 | Somebody gets a meal before an operation | The tray asks the list of this moment. "Nothing to eat" cannot be ticked away | Built, tested. **Only if the ward has written it down** |
+| 1339 | A tray with something that makes ill | The same words are found and the ward is asked first | Partly. **It compares words, not food** |
+| 1340 | Somebody is sent home because the page is waiting | Only whoever treats says "may go". The page has no such button and no limit of hours | Built, tested |
+| 1341 | "Way home" is written, and everybody thinks that a car is booked | The page says that nobody was called or booked | Built |
+| 1342 | A porter is judged by the number of jobs | All numbers are of everybody together. Names stand only at open jobs | Built, tested. **Open: the lines are stored. A labour lawyer has to read it** |
+| 1343 | A patient waits because the job was given back | The reason stands on the job, and it is on the list again at once | Built, tested |
+| 1344 | The list of dangers says "open" where it is built, or the other way round | 15 old lines were compared with the program on 30 December 2026 | **Only these lines. The others have not been read again** |

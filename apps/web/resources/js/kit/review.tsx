@@ -59,9 +59,9 @@ export function Tick({ on, onChange, error, children }: { on: boolean; onChange:
 }
 
 /** The first few, and the others with one tap. */
-export function Few<T>({ all, most, what, children }: { all: T[]; most: number; what: string; children: (x: T) => ReactNode }) {
+export function Few<T>({ all, most, what, grid, children }: { all: T[]; most: number; what: string; /** Side by side on a large screen. */ grid?: boolean; children: (x: T) => ReactNode }) {
     const [many, setMany] = useState(most);
-    return <><ul className="grid gap-3">{all.slice(0, many).map(children)}</ul>{all.length > many && <Button quiet className="mt-3" onClick={() => setMany(many + 10)}>Show more {what} ({all.length - many})</Button>}</>;
+    return <><ul className={`grid gap-3 ${grid ? 'items-start md:grid-cols-2 xl:grid-cols-3' : ''}`}>{all.slice(0, many).map(children)}</ul>{all.length > many && <Button quiet className="mt-3" onClick={() => setMany(many + 10)}>Show more {what} ({all.length - many})</Button>}</>;
 }
 
 const SHOWN = 8;
