@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Country\Country;
 use App\Http\Requests\VitalsRequest;
+use App\LastDays\WordDesk;
 use App\Wards\ScoreDesk;
 use App\Wards\ShiftDesk;
 use App\Wards\ShiftPages;
@@ -35,7 +36,7 @@ final class WardShiftController extends CentreController
         $this->open($request, Ability::NurseWards);
         $page = app(ShiftPages::class)->chart($this->named($request, 'stay'), $this->centre($request), $this->me($request));
 
-        return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render('centre/StayChart', [...$this->frame($request), 'chart' => $page]);
+        return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render('centre/StayChart', [...$this->frame($request), 'chart' => $page, 'decision' => app(WordDesk::class)->on($this->centre($request)) ? app(WordDesk::class)->short($this->named($request, 'stay'), Country::of($this->centre($request)->country)) : null]);
     }
 
     public function measure(VitalsRequest $request, ShiftDesk $desk): RedirectResponse|JsonResponse

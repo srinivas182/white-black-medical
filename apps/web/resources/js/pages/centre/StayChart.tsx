@@ -1,3 +1,4 @@
+import type { ShortDecision } from '@bwm/domain/close-care';
 import { callWords, clockWords, inOrder, olderScore, partTitle, silentWords, wantsDoctor, type ChartSet, type StayChartPage } from '@bwm/domain/ward-nurse';
 import { newest, numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { router } from '@inertiajs/react';
@@ -5,6 +6,7 @@ import { Syringe, Activity, Archive, ArrowLeft, Clock4, HandHeart, HeartPulse, L
 import { useState } from 'react';
 import { at, CallForm, NotTheAlarm } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
+import { CloseButtons, DecisionNote } from '@/kit/closecare';
 import { ChartCard, LineChart } from '@/kit/charts';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
@@ -35,7 +37,7 @@ function OneSet({ s, onFix, mayFix }: { s: ChartSet; onFix: () => void; mayFix: 
 }
 
 /** One person on the ward: what was measured, how it goes, what is to do next. */
-export default function StayChart({ chart: c, ...frame }: CentreFrame & { chart: StayChartPage }) {
+export default function StayChart({ chart: c, decision, ...frame }: CentreFrame & { decision?: ShortDecision | null; chart: StayChartPage }) {
     const asks = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
     const [does, setDoes] = useState<'' | 'measure' | 'call' | 'plan' | ChartSet>(c.open && asks.has('call') ? 'call' : c.open && asks.has('measure') ? 'measure' : '');
     const [off, setOff] = useState('');
@@ -55,7 +57,8 @@ export default function StayChart({ chart: c, ...frame }: CentreFrame & { chart:
     const quiet = c.silent && silentWords[c.silent];
     return (
         <CentreShell at="beds" title="Chart of the ward" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/shift')}>Tasks by the hour</Button>{frame.can.medicineRound && frame.new.includes('medicine-round') && <Button quiet icon={Syringe} onClick={() => router.visit(`/centre/stays/${c.id}/give`)}>Medicines to give</Button>}{frame.can.cupboards && frame.new.includes('ward-stock') && <Button quiet icon={Archive} onClick={() => router.visit(`/centre/stays/${c.id}/items`)}>Take from a cupboard</Button>}{c.can.round && calls && <Button quiet icon={Stethoscope} onClick={() => router.visit(`/centre/stays/${c.id}/round`)}>The round</Button>}{frame.can.stayMedicines && frame.new.includes('stay-medicines') && <Button quiet icon={PillIcon} onClick={() => router.visit(`/centre/stays/${c.id}/medicines`)}>Medicines</Button>}{frame.can.patientDay && frame.new.includes('hospital-day') && <Button quiet icon={HandHeart} onClick={() => router.visit(`/centre/stays/${c.id}/day`)}>Wishes, food and day</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/shift')}>Tasks by the hour</Button><CloseButtons id={c.id} here={c.open} fresh={frame.new} />{frame.can.medicineRound && frame.new.includes('medicine-round') && <Button quiet icon={Syringe} onClick={() => router.visit(`/centre/stays/${c.id}/give`)}>Medicines to give</Button>}{frame.can.cupboards && frame.new.includes('ward-stock') && <Button quiet icon={Archive} onClick={() => router.visit(`/centre/stays/${c.id}/items`)}>Take from a cupboard</Button>}{c.can.round && calls && <Button quiet icon={Stethoscope} onClick={() => router.visit(`/centre/stays/${c.id}/round`)}>The round</Button>}{frame.can.stayMedicines && frame.new.includes('stay-medicines') && <Button quiet icon={PillIcon} onClick={() => router.visit(`/centre/stays/${c.id}/medicines`)}>Medicines</Button>}{frame.can.patientDay && frame.new.includes('hospital-day') && <Button quiet icon={HandHeart} onClick={() => router.visit(`/centre/stays/${c.id}/day`)}>Wishes, food and day</Button>}</div>
+            {c.open && <DecisionNote d={decision ?? null} id={c.id} />}
             {typeof does === 'object' ? <VitalsForm patient={c.patient} old={does} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
                 : does === 'measure' ? <VitalsForm patient={c.patient} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
                 : does === 'call' ? <CallForm stay={c.id} doctors={c.doctors} onDone={back} to="chart" start={s ? callWords(s, live.find((x) => x.total !== null)) : undefined} /> : (

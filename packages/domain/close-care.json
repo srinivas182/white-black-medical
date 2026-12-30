@@ -1,0 +1,15 @@
+{
+  "about": "Chart by the hour, wishes, and when somebody has died. No limit, no colour, no score, no step and no text of an official paper stands here: the hospital writes its sheets, and somebody else signs. The numbers only keep pages small.",
+  "rules": { "lines": 40, "sheets": 20, "backHours": 24, "lateMinutes": 30, "typeBackHours": 24, "steps": 40, "words": 1000, "most": 1000000 },
+  "every": { "15": "Every 15 minutes", "30": "Every 30 minutes", "60": "Every hour", "120": "Every 2 hours", "240": "Every 4 hours" },
+  "kinds": { "number": "A number", "words": "Words", "in": "Goes in", "out": "Comes out" },
+  "wishes": {
+    "matters": "What matters to me",
+    "with": "Who shall be with me",
+    "customs": "Faith and customs",
+    "place": "Where I want to be",
+    "not": "What I do not want",
+    "speaks": "Who speaks for me",
+    "paper": "A paper that I have written"
+  }
+}

@@ -1371,3 +1371,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1301 | A message goes to somebody who has died | Every message is refused in one place, also those that waited | Built, tested |
 | 1302 | Somebody living is written down as dead | Name and birth date are ticked, a mistake is taken back with a reason, and all of it stays in the list | Built, tested |
 | 1303 | A borrowed thing never goes back, or never comes | Both days stand on the list and turn red | Built, tested |
+| 1304 | A line by the hour goes to the wrong patient | Name, bed, file and birth date stand above the form | Built, seen in the pictures |
+| 1305 | An hour nobody wrote looks as if it was looked at | It stays empty and says "No line". Nothing is filled in | Built, tested |
+| 1306 | A sum of drinks and urine is read as complete | The page says when hours are missing or units are not the same | Built, tested |
+| 1307 | Somebody takes the chart for an alarm | No limits and no warning colours for numbers. Each page says that it is not the alarm | Built. **Open: a real ward tries it** |
+| 1308 | A number is changed later without a trace | A corrected line stays readable, with a reason. The database refuses to change or delete it | Built, tested |
+| 1309 | Treatment is held back because of one person's note | A decision counts only when a second doctor agrees. A wish alone is never shown as a decision | Built, tested. **Open: a health lawyer reads the page** |
+| 1310 | An old decision still counts when things have changed | It has a day to look at it again. Everybody at the bed can take it away at once | Built, tested |
+| 1311 | "Nothing is written" is read as "do everything" or "do nothing" | The page says that it says nothing about what to do, and to ask the doctor | Built |
+| 1312 | A decision is not seen in the theatre, the emergency or the next stay | Known gap. It stands on the pages of the stay only | **Open** |
+| 1313 | The wrong person is handed over after a death | Two people read name and band before it | Built, tested. The second person does not sign in |
+| 1314 | A family learns of a death from a phone | Nothing goes to a family by itself | Built, tested |
+| 1315 | An official paper is missing | The hospital writes its own steps, a second doctor signs. "Not needed" wants a reason | Built, tested. **Open: a health lawyer reads the list of a real hospital** |

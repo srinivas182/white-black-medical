@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\Country\Country;
 use App\Identity\Phone;
+use App\LastDays\WordDesk;
 use App\Wards\CallDesk;
 use App\Wards\RoundDesk;
 use App\Wards\RoundPages;
@@ -36,7 +38,7 @@ final class WardRoundController extends CentreController
         $this->open($request, Ability::SeeRound);
         $page = app(RoundPages::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request));
 
-        return $request->expectsJson() && ! $request->hasHeader('X-Inertia') ? response()->json(['page' => $page]) : Inertia::render('centre/RoundStay', [...$this->frame($request), 'round' => $page]);
+        return $request->expectsJson() && ! $request->hasHeader('X-Inertia') ? response()->json(['page' => $page]) : Inertia::render('centre/RoundStay', [...$this->frame($request), 'round' => $page, 'decision' => app(WordDesk::class)->on($this->centre($request)) ? app(WordDesk::class)->short($this->named($request, 'stay'), Country::of($this->centre($request)->country)) : null]);
     }
 
     public function order(Request $request, RoundDesk $desk, WardRules $rules): RedirectResponse|JsonResponse

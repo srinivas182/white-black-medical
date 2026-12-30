@@ -53,6 +53,7 @@
     "./hospital-reports": "./src/hospital-reports.ts",
     "./sleep": "./src/sleep.ts",
     "./after-home": "./src/after-home.ts",
+    "./close-care": "./src/close-care.ts",
     "./ward-lead": "./src/ward-lead.ts",
     "./going-home": "./src/going-home.ts",
     "./before-operation": "./src/before-operation.ts",

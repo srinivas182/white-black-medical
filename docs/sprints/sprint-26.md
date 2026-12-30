@@ -5,7 +5,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a patient
 | Part | What | State |
 |---|---|---|
 | 1 | After two days: call or message, home equipment, the next doctor gets the report (role 51) | **Done on our side. No patient and no doctor outside has used it** |
-| 2 | Intensive care and end of life: hourly chart, respectful process, required papers (roles 39, 41) | |
+| 2 | Intensive care and end of life: hourly chart, respectful process, required papers (roles 39, 41) | **Done on our side. No ward has used it** |
 | 3 | Hospital claims: stay, theatre and implants, proof pack, answers (roles 15, 48) | |
 | 4 | Safety review fixes: outside review, fix list, second security test (role 9) | |
 | 5 | Discharge and support staff: what holds people back, porters, meals and cleaning (roles 49, 50) | |
@@ -76,3 +76,65 @@ Public pages, 30 December 2026. We have not used these products.
 3. Health lawyer: is the yes to the next doctor right like this, also for children, and for somebody who cannot decide?
 4. Three practices: link with a code, or paper?
 5. Who may write down that somebody has died: only reception, or nurses too?
+
+# Part 2 (26B): intensive care and end of life
+
+Goal: a ward sees every hour of somebody who is very ill, everybody at the bed knows what this person wishes, and after a death nothing is forgotten and nobody is hurried.
+
+## Plan and decisions, part 2
+
+1. **The hospital writes its own lines by the hour**, how often, and what goes in or comes out. A doctor who did not write them signs.
+2. **What the ward measured already stands beside it.** Nobody types a blood pressure twice.
+3. **An hour nobody wrote stays empty, and says so.** Nothing is filled in.
+4. **The sums add only what was written.** The page says when hours are missing or when units are not the same.
+5. **No limits, no warning colours, no alarm.** We know no right number for a patient.
+6. **A corrected line stays readable,** with a reason and a name.
+7. **A running chart goes on with the sheet it began with,** also when the hospital signs a new one.
+8. **Whoever writes sees the name of the patient above the form.**
+9. **Wishes in the person's own words,** with who said it. An older wish stays readable.
+10. **A decision counts only when a second doctor agrees.** It says what was decided and what goes on, with whom it was talked about, and until when to look again. Everybody at the bed can take it away at once.
+11. **"Nothing is written" means only that.** The page then says: ask the doctor.
+12. **When somebody has died:** the time and who said it, the steps and papers of the hospital, what this person wished, things we still keep, and who takes over. Two people read name and band before that.
+13. **No tiles, no charts and no count of deaths.** No flower. Nothing goes to a family by itself.
+
+Switches: `hour-chart` and `last-days`. Tables: `care_sheets`, `hour_charts`, `hour_lines`, `care_words`, `last_steps`, all only added to. Reading and writing as for the nurses of a ward, decisions and signatures as for the round. Demo: `--nurse --close`.
+
+## Limits, part 2
+
+- **Monitors, pumps and breathing machines of a ward are not connected.** Numbers are typed.
+- Wishes and decisions do not go over to the next stay.
+- A decision is not shown in the theatre, in the emergency or in the care app.
+- The official forms are filled in on paper. We did not copy or invent them.
+- A patient cannot write wishes in the app. They stand in "download my data".
+- The staff pages are on the website, not in the care app.
+- The second person at the handover does not sign in.
+
+## Not proven, part 2
+
+- No ward, no doctor and no family has used it. All lines, wishes and steps in the pictures are invented.
+- Whether writing is quicker than on the big paper of an intensive care ward.
+- Whether the page fits the law. A health lawyer has not read it.
+
+## Rules and studies, part 2
+
+- [HPCSA Booklet 7, 2023](https://knowledgehub.health.gov.za/system/files/2024-06/Booklet_7-Guidelines_withholding_andwithdrawing_treatment_FINAL_%20March2023.pdf), changed in [November 2025](https://bowmanslaw.com/insights/south-africa-updates-to-the-health-professions-council-ethical-guidelines/). A patient may now name somebody who speaks for them. Our page has a place for that name. It does not check a right.
+- [Finding such papers in an emergency](https://pmc.ncbi.nlm.nih.gov/articles/PMC9199955): why the decision stands on top of each page of the stay.
+- [Staff in England about their paper form, 2026](https://www.nottingham.ac.uk/emran/documents/issue58-emran-sept2026-respect-qualitative-wiecek.pdf): they want it on the computer first of all.
+
+## Leaders, part 2
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Philips IntelliSpace Critical Care](https://www.usa.philips.com/healthcare/product/HCNOCTN332/intellispace-critical-care-and-anesthesia-information-system) | One sheet with numbers straight from monitors, pumps, breathing machines and the laboratory, and help with decisions | **Far ahead: machines are connected, real wards use it.** Ours is typed by hand |
+| [Epic](https://pmc.ncbi.nlm.nih.gov/articles/PMC9199955) | A column that is always there shows what matters about a patient | Ahead: everywhere in the hospital. Ours only on the pages of the stay |
+| [ReSPECT in Leeds](https://pmc.ncbi.nlm.nih.gov/articles/PMC8313194) | Digital plans, used for many patients, with studies | Ahead: proven in use. Ours needs a second doctor, and keeps a wish and a decision apart |
+
+## To ask, part 2
+
+1. Which intensive care ward gives us its sheet, and who signs it?
+2. Health lawyer: is it right that two doctors are needed, and what counts for children and for somebody who cannot decide?
+3. Should wishes go over to the next stay, and who looks at them again?
+4. Which official papers does a hospital in each province need after a death?
+5. Which monitors does the pilot ward have? A link needs an answer from SAHPRA first.
