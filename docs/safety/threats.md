@@ -1557,3 +1557,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1487 | A file carries names of patients | They are not read and the file is not kept. What we keep is locked | Built, tested |
 | 1488 | The month on paper shows who had a careful test | Sums only, and such a test has no name there | Built, tested |
 | 1489 | Another cell brings a second test with the same name | It is shown as different, and not taken over | Built, tested |
+| 1490 | A false doctor signs up alone and sees patients | Only set-up and made-up patients are open. A person looks up four things first | Built, tested. The check is only as good as the person |
+| 1491 | Somebody uses the numbers of a real doctor | We call a number that we found ourselves. After the check, numbers cannot be changed here | Built. The call is work of people |
+| 1492 | A new page is open before the check by mistake | A list says what is open. Everything else goes back to the first page | Built, tested |
+| 1493 | A practice before the check sends messages or invites strangers | No messages and no team. The jobs of the program see only active centres | Built, tested |
+| 1494 | Real patients are typed before the check | No page for patients is open. The practice says on each page that nobody is real | Built, tested |
+| 1495 | Thousands of false starts fill the system | A code on the phone, one start for each request, a limit per day, and a limit of the cell | Built, tested |
+| 1496 | A doctor gets an invoice that nobody wanted | Without a yes of the owner, beside the price, there is no invoice | Built, tested |
+| 1497 | The price changes between reading and yes | The yes is refused, and the page has to be read again | Built, tested |
+| 1498 | Files are closed because the free days are over | Nothing closes. HQ calls | Built, tested |
+| 1499 | Self sign-up opens on the live system too early | Off at first, only the super admin opens it, and the launch door has to be open | Built, tested |
