@@ -1412,3 +1412,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1342 | A porter is judged by the number of jobs | All numbers are of everybody together. Names stand only at open jobs | Built, tested. **Open: the lines are stored. A labour lawyer has to read it** |
 | 1343 | A patient waits because the job was given back | The reason stands on the job, and it is on the list again at once | Built, tested |
 | 1344 | The list of dangers says "open" where it is built, or the other way round | 15 old lines were compared with the program on 30 December 2026 | **Only these lines. The others have not been read again** |
+| 1345 | Somebody writes about pain or an emergency, and nobody reads it for days | On top of the page stand the emergency numbers and the words not to write urgent things here | Built. **Open: nothing reads the words. Somebody may still write it** |
+| 1346 | A patient is treated worse after a bad message | Without a name is chosen from the start, and the page says that care stays the same | Built, tested. **Open: from the words somebody may be guessed. The page says so** |
+| 1347 | HQ reads about the illness of a patient | The message never leaves the centre. A person writes anew, and the given name is stopped | Built, tested. **Open: other names or an illness in the new words are not seen by the program** |
+| 1348 | Harm is hidden behind a kind answer | The page asks if somebody was hurt, and leads to Safety | Built. **Open: a person has to decide it** |
+| 1349 | A bad message disappears | Messages and answers can only be added, also in the database | Built, tested |
+| 1350 | A formal complaint is taken for a message, and its terms pass | It stands under the limits: this is not the register of complaints | **Open: the centre keeps its own register** |
+| 1351 | A blind person hears other words than the ones on the button | Buttons repaired, and an automatic check on every patient page | Built, tested. **Open: nobody with a screen reader has tried it** |
+| 1352 | With large letters a button lies outside the phone | Eight walks on the smallest phone with large letters, with every change | Built, tested |
