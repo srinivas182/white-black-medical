@@ -1,3 +1,4 @@
+import { foundAs } from './local-lab';
 import data from '../follow.json' with { type: 'json' };
 import type { FreshReport, ImageExam, ImageState } from './imaging';
 import type { QuickOrder } from './inbox';
@@ -45,8 +46,7 @@ export const quickDays = (today: string): [string, string][] => [[today, 'Today'
 export const orderLine = (kind: 'tests' | 'picture', what: string[], number: number): string => `${kind === 'tests' ? 'Tests ordered' : 'Picture ordered'}: ${what.join(', ')} (order ${number})`;
 export const addLine = (text: string | undefined, line: string): string => [text?.trim(), line].filter(Boolean).join('\n');
 /** Often used ones first, then by name. What is picked never disappears. */
-export function pickTests<T extends { id: string; name: string }>(tests: T[], often: string[], typed: string, picked: string[]): T[] {
-    const words = typed.trim().toLowerCase();
+export function pickTests<T extends { id: string; name: string }>(tests: T[], often: string[], typed: string, picked: string[], alike: Record<string, string[]> = {}): T[] {
     const rank = (t: T) => { const i = often.indexOf(t.id); return i < 0 ? often.length : i; };
-    return tests.filter((t) => picked.includes(t.id) || t.name.toLowerCase().includes(words)).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    return tests.filter((t) => picked.includes(t.id) || foundAs(t.name, alike[t.id] ?? [], typed) !== null).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }

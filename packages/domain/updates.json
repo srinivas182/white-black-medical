@@ -576,6 +576,17 @@
       "words": "Ways to pay that people use in your country, for example with the phone, can stand on your bills with your own number. The money goes straight to you. When you write down such a payment, you type the code of the message, and the same code cannot be used twice. The page also tells you early when a tax changes, and what that does to your prices.",
       "back": "The pages are gone and nobody is shown your number. Payments that are written down stay on the bills.",
       "law": "An accountant in your country has looked at the tax. The centre has its own account for each way to pay."
+    },
+    {
+      "key": "local-lab",
+      "title": "Test names and files of other laboratories",
+      "since": "2027.13",
+      "care": true,
+      "where": "/centre/tests/local",
+      "for": "tests",
+      "words": "A test has many names. Say once which tests of your laboratories are the same. Then you find it under each name, and you see it when somebody ordered it elsewhere a short time ago. Results of another laboratory can come as a file. We match them by the number on the tube, never by a name. A second person still compares each one with the paper before a doctor sees it. A month on paper shows how many tests there were and how long they took.",
+      "back": "The page is gone. Results that came in stay, and are typed by hand again.",
+      "law": "The other laboratory may send its results as a file, and both sides have written down how it comes safely."
     }
   ]
 }

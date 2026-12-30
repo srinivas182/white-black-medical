@@ -1,6 +1,6 @@
 import { pointSays, type CountryFile, type CountryPoint } from '@bwm/domain/country-kit';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Landmark, Pencil, Server, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Landmark, Pencil, Server, TriangleAlert, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -87,6 +87,7 @@ export default function Country({ page: p, ...frame }: HqFrame & { page: Country
                     <Card area="support" title="Papers, and the first practice" note="What the country asks a clinic to write, and where we begin"><Button icon={FileText} onClick={() => router.visit(`/hq/countries/${p.code}/forms`)}>Open the papers</Button></Card>
                     <Card area="control" title="Its own cell" note="What is ready, where data stands, and what other cells know"><Button icon={Server} onClick={() => router.visit(`/hq/countries/${p.code}/cell`)}>Open the way</Button></Card>
                     <Card area="money" title="Money, and the first vendor" note="A tax that changes, how people pay there, and who sells first"><Button icon={Landmark} onClick={() => router.visit(`/hq/countries/${p.code}/money`)}>Open the money</Button></Card>
+                    <Card area="centres" title="Names of blood tests" note="What people there call a test, so doctors find it"><Button icon={TestTubes} onClick={() => router.visit(`/hq/countries/${p.code}/tests`)}>Open the names</Button></Card>
                     {p.extra !== null && <ExtraDays p={p} />}
                     {p.free.length > 0 && <Card title="Free days in the next 12 months" note="Not counted as working days"><ul className="grid gap-1.5">{p.free.map((f) => <li key={f.day} className="flex flex-wrap justify-between gap-x-3 border-b border-line pb-1.5 last:border-0"><span>{f.name}</span><b>{day(f.day)}</b></li>)}</ul></Card>}
                 </div>

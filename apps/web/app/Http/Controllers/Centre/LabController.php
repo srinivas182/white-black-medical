@@ -24,6 +24,7 @@ use App\Lab\LabSample;
 use App\Lab\LabSetup;
 use App\Lab\LabTest;
 use App\LabTrial\LabTrialReport;
+use App\LocalLab\SameTests;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -57,7 +58,7 @@ final class LabController extends CentreController
             return to_route('centre.tests.setup');
         }
 
-        return Inertia::render('centre/Tests', [...$this->frame($request), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'outside' => app(PickupDesk::class)->on($this->centre($request)), 'elsewhere' => app(LabTrialReport::class)->elsewhere(), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
+        return Inertia::render('centre/Tests', [...$this->frame($request), 'local' => app(SameTests::class)->on($this->centre($request)) && array_any([Ability::SetUpLab, Ability::TypeResults, Ability::KeepLab], fn (Ability $a): bool => $this->me($request)->may($a)), 'board' => $report->board($this->centre($request), $this->me($request)), 'plain' => $this->me($request)->may(Ability::ShowResults) && app(PlainDesk::class)->on($this->centre($request)) ? app(PlainReport::class)->waiting($this->me($request)) : null, 'outside' => app(PickupDesk::class)->on($this->centre($request)), 'elsewhere' => app(LabTrialReport::class)->elsewhere(), 'letters' => $this->readsResults($request) ? app(BenchReport::class)->letters($this->centre($request), $this->me($request)) : null]);
     }
 
     private function readsResults(Request $request): bool
@@ -87,7 +88,7 @@ final class LabController extends CentreController
     {
         $this->open($request, Ability::SetUpLab);
 
-        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true), 'results' => app(Updates::class)->has(LabBench::UPDATE, $this->centre($request)), 'outside' => app(OutsideResults::class)->on($this->centre($request))]);
+        return Inertia::render('centre/TestsSetup', [...$this->frame($request), ...$report->list(true), 'results' => app(Updates::class)->has(LabBench::UPDATE, $this->centre($request)), 'outside' => app(OutsideResults::class)->on($this->centre($request)), 'local' => app(SameTests::class)->on($this->centre($request))]);
     }
 
     public function place(Request $request, LabSetup $setup): RedirectResponse

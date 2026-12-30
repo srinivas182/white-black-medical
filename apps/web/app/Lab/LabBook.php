@@ -13,6 +13,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowRules;
+use App\LocalLab\SameTests;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Scripts\ScriptCode;
@@ -62,7 +63,7 @@ final readonly class LabBook
             $said['in_app'] && throw ValidationException::withMessages(['in_app' => "Leave {$careful->pluck('name')->join(', ')} out of the app, or order it apart from the others."]);
         }
 
-        $doubts = $said['sure'] ? [] : $this->again($patient, $tests, Country::of($centre->country));
+        $doubts = $said['sure'] ? [] : $this->again($patient, $tests, $centre);
 
         if ($doubts !== []) {
             return $doubts;
@@ -118,14 +119,22 @@ final readonly class LabBook
      * @param  Collection<int, LabTest>  $tests
      * @return list<string>
      */
-    private function again(Patient $patient, Collection $tests, Country $country): array
+    private function again(Patient $patient, Collection $tests, Centre $centre): array
     {
+        $country = Country::of($centre->country);
         $names = $tests->pluck('name')->all();
+        // The same test at another laboratory, often under another name.
+        $twins = app(SameTests::class)->twins(array_values($tests->pluck('id')->all()), $centre);
         $said = [];
 
-        foreach (LabSample::query()->with('order')->whereIn('patient_id', CareBook::files($patient))->whereIn('state', ['wait', 'label', 'taken', 'sent', 'here'])->where('created_at', '>', now()->subDays($this->rules->repeatDays))->latest()->get() as $s) {
+        foreach (LabSample::query()->with(['order', 'lab'])->whereIn('patient_id', CareBook::files($patient))->whereIn('state', ['wait', 'label', 'taken', 'sent', 'here'])->where('created_at', '>', now()->subDays($this->rules->repeatDays))->latest()->get() as $s) {
             foreach (array_intersect($s->tests, $names) as $name) {
                 $said[$name] ??= "{$name} was ordered on {$s->order->created_at->copy()->setTimezone($country->timezone)->format('j M')} already.";
+            }
+
+            foreach ($tests as $t) {
+                $at = array_search(true, array_map(fn (string $id): bool => in_array($id, $twins[$t->id] ?? [], true), $s->test_ids ?? []), true);
+                $at === false || $said[$t->name] ??= "{$t->name} was ordered on {$s->order->created_at->copy()->setTimezone($country->timezone)->format('j M')} already, as {$s->tests[$at]} at {$s->lab->name}.";
             }
         }
 

@@ -10,6 +10,8 @@ use App\Country\CountryKit;
 use App\Country\CountryLine;
 use App\Country\TaxRates;
 use App\Identity\HqMember;
+use App\LocalLab\CountryTest;
+use App\LocalLab\TestNames;
 use App\LocalMoney\CountryWay;
 use App\LocalRules\CountryForm;
 use App\Refusal;
@@ -28,12 +30,12 @@ use stdClass;
  * one brings it, another one compares and says yes. What is there already is never changed.
  *
  * @phpstan-type Item array<string, mixed>
- * @phpstan-type Body array{lines: list<Item>, days: list<Item>, taxes: list<Item>, papers: list<Item>, ways: list<Item>, rule: list<Item>}
+ * @phpstan-type Body array{lines: list<Item>, days: list<Item>, taxes: list<Item>, papers: list<Item>, ways: list<Item>, tests: list<Item>, rule: list<Item>}
  */
 final readonly class CountryPack
 {
     /** What makes two things the same thing. */
-    private const array KEYS = ['lines' => 'item', 'days' => 'day', 'taxes' => 'from', 'papers' => 'title', 'ways' => 'title', 'rule' => 'flow'];
+    private const array KEYS = ['lines' => 'item', 'days' => 'day', 'taxes' => 'from', 'papers' => 'title', 'ways' => 'title', 'tests' => 'title', 'rule' => 'flow'];
 
     public function __construct(private CountryKit $kit, private CellRules $rules, private CellTalk $talk, private TaxRates $tax, private ActivityLog $log) {}
 
@@ -49,6 +51,7 @@ final readonly class CountryPack
             'taxes' => array_values($two('tax_changes')->sortBy('from_day')->map(fn (stdClass $t): array => ['from' => $t->from_day, 'rate' => (int) $t->basis_points, 'source' => $t->source])->all()),
             'papers' => array_values(CountryForm::inUse($code)->get()->map(fn (CountryForm $f): array => ['title' => $f->title, 'who' => $f->who, 'source' => $f->source, 'fields' => $f->fields, 'is' => (string) $f->expert_is, 'on' => (string) $f->read_on])->all()),
             'ways' => array_values(CountryWay::inUse($code)->get()->map(fn (CountryWay $w): array => ['title' => $w->title, 'number_name' => $w->number_name, 'number_hint' => $w->number_hint, 'code_name' => $w->code_name, 'source' => $w->source, 'is' => (string) $w->expert_is, 'on' => (string) $w->read_on])->all()),
+            'tests' => array_values(CountryTest::inUse($code)->get()->map(fn (CountryTest $t): array => ['title' => $t->title, 'names' => $t->names, 'source' => $t->source, 'is' => (string) $t->expert_is, 'on' => (string) $t->read_on])->all()),
             'rule' => array_values($two('data_places')->where('flow', 'rule')->map(fn (stdClass $r): array => ['flow' => 'rule', 'answer' => $r->answer, 'words' => $r->words, 'source' => $r->source])->all()),
         ];
     }
@@ -143,16 +146,19 @@ final readonly class CountryPack
         $points = array_column($this->kit->page($code)['points'], null, 'key');
         $busy = Eyes::used() > 0;
         $today = Country::here()->today()->toDateString();
+        // Also names that still wait here: one name may mean only one test.
+        $names = TestNames::used($code);
         $out = [];
 
         foreach ($this->rules->kinds as $kind => $title) {
             $known = array_column($here[$kind], null, self::KEYS[$kind]);
-            $rows = array_map(function (array $r) use ($kind, $known, $points, $busy, $today): array {
+            $rows = array_map(function (array $r) use ($kind, $known, $points, $busy, $today, &$names): array {
                 $key = (string) $r[self::KEYS[$kind]];
                 $own = $known[$key] ?? null;
                 $state = match (true) {
                     $own !== null => $this->plain($kind, $own) === $this->plain($kind, $r) ? 'same' : 'other',
                     // What the program says itself can only be checked when it says the same.
+                    $kind === 'tests' && array_intersect($names, array_map(TestNames::plain(...), [$r['title'], ...$r['names']])) !== [] => 'other',
                     $kind === 'lines' && ($points[$key]['built'] ?? false) => $points[$key]['words'] === $r['words'] ? 'new' : 'update',
                     $kind === 'lines' && ! isset($points[$key]) => 'update',
                     $kind === 'lines' && $points[$key]['words'] !== '' && $points[$key]['words'] !== $r['words'] => 'other',
@@ -161,10 +167,12 @@ final readonly class CountryPack
                     default => 'new',
                 };
 
+                $kind === 'tests' && $state === 'new' && array_push($names, ...array_map(TestNames::plain(...), [$r['title'], ...$r['names']]));
+
                 return ['title' => match ($kind) {
                     'lines' => $points[$key]['title'] ?? $key, 'taxes' => ($r['rate'] / 100).'% from '.$key, 'days' => "{$key}: {$r['title']}", 'rule' => $this->rules->rules[$r['answer']], default => $key
                 }, 'more' => mb_substr(match ($kind) {
-                    'lines', 'rule' => "{$r['words']}. {$r['source']}", default => (string) $r['source']
+                    'lines', 'rule' => "{$r['words']}. {$r['source']}", 'tests' => implode(', ', $r['names']).". {$r['source']}", default => (string) $r['source']
                 }, 0, 400), 'state' => $state];
             }, $body[$kind]);
             $out[] = ['key' => $kind, 'title' => $title, 'rows' => $rows];
@@ -221,6 +229,8 @@ final readonly class CountryPack
             DB::table('tax_changes')->insert([...$new, 'from_day' => $r['from'], 'basis_points' => $r['rate'], 'source' => $r['source']]);
         } elseif ($kind === 'papers') {
             CountryForm::create([...array_diff_key($new, ['id' => 1, 'created_at' => 1]), ...$read, 'title' => $r['title'], 'who' => $r['who'], 'source' => $r['source'], 'fields' => $r['fields']]);
+        } elseif ($kind === 'tests') {
+            CountryTest::create([...array_diff_key($new, ['id' => 1, 'created_at' => 1]), ...$read, 'title' => $r['title'], 'names' => $r['names'], 'source' => $r['source']]);
         } elseif ($kind === 'ways') {
             CountryWay::create([...array_diff_key($new, ['id' => 1, 'created_at' => 1]), ...$read, ...array_intersect_key($r, array_flip(['title', 'number_name', 'number_hint', 'code_name', 'source']))]);
         } else {
@@ -246,11 +256,13 @@ final readonly class CountryPack
             'papers' => ['present', 'array', 'max:100'], 'papers.*.title' => [...$words(100), 'distinct'], 'papers.*.who' => ['required', 'in:doctor,care'], 'papers.*.source' => $words(300), 'papers.*.is' => $words(120), 'papers.*.on' => $day, 'papers.*.fields' => ['required', 'array', 'min:1', 'max:40'],
             'papers.*.fields.*.key' => ['required', 'regex:/^f\d{1,2}$/'], 'papers.*.fields.*.label' => $words(200), 'papers.*.fields.*.kind' => ['required', 'in:text,long,number,date,choice,tick'], 'papers.*.fields.*.must' => ['required', 'boolean'], 'papers.*.fields.*.options' => ['present', 'array', 'max:60'], 'papers.*.fields.*.options.*' => ['string', 'max:200'],
             'ways' => ['present', 'array', 'max:60'], 'ways.*.title' => [...$words(60), 'distinct'], 'ways.*.number_name' => $words(60), 'ways.*.number_hint' => $words(60), 'ways.*.code_name' => $words(60), 'ways.*.source' => $words(300), 'ways.*.is' => $words(120), 'ways.*.on' => $day,
+            // A cell with the program before this one does not know them.
+            'tests' => ['sometimes', 'array', 'max:500'], 'tests.*.title' => [...$words(80), 'distinct'], 'tests.*.names' => ['present', 'array', 'max:12'], 'tests.*.names.*' => ['string', 'max:60'], 'tests.*.source' => $words(300), 'tests.*.is' => $words(120), 'tests.*.on' => $day,
             'rule' => ['present', 'array', 'max:1'], 'rule.*.flow' => ['required', 'in:rule'], 'rule.*.answer' => ['required', 'in:'.implode(',', array_keys($this->rules->rules))], 'rule.*.words' => $words(300), 'rule.*.source' => $words(300),
         ]);
         $check->fails() && throw new Refusal('The other cell has sent something that we do not understand. Nothing was taken over.');
         /** @var Body $good */
-        $good = $check->validated();
+        $good = ['tests' => [], ...$check->validated()];
 
         return array_map(array_values(...), $good);
     }
@@ -259,7 +271,7 @@ final readonly class CountryPack
     private function body(stdClass $p): array
     {
         /** @var Body */
-        return json_decode((string) $p->body, true, flags: JSON_THROW_ON_ERROR);
+        return ['tests' => [], ...json_decode((string) $p->body, true, flags: JSON_THROW_ON_ERROR)];
     }
 
     private function open(string $code, string $id): stdClass

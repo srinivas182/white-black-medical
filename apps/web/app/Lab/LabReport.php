@@ -14,6 +14,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Inbox\OrderSets;
+use App\LocalLab\SameTests;
 use App\Look\Looks;
 use App\Patients\Patient;
 use App\Scripts\Prescriber;
@@ -114,7 +115,7 @@ final readonly class LabReport
         return [
             'patient' => $this->book->who($patient), 'unchecked' => $patient->unchecked, 'may' => ['order' => $me->may(Ability::OrderTests), 'take' => $me->may(Ability::TakeSamples)],
             'orders' => array_values($orders->map(fn (LabOrder $o): array => ['id' => $o->id, 'number' => $o->number, 'at' => $this->time($o->created_at, $country), 'reason' => $o->about['reason'], 'urgent' => $o->urgent, 'samples' => $rows->filter(fn (array $r): bool => $of->get($r['id']) === $o->id)->values()->all()])->all()),
-            ...$this->list(false), 'quick' => $me->may(Ability::OrderTests) ? app(OrderSets::class)->offer($patient, $centre, $me) : null,
+            ...$this->list(false), 'alike' => app(SameTests::class)->names($centre), 'beside' => $me->may(Ability::ReadNotes) ? app(SameTests::class)->beside($patient, $centre) : [], 'quick' => $me->may(Ability::OrderTests) ? app(OrderSets::class)->offer($patient, $centre, $me) : null,
         ];
     }
 

@@ -13,6 +13,7 @@ use App\CountryCell\DataPlaces;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
+use App\LocalLab\CountryTest;
 use App\Updates\Update;
 use App\Watch\Cell;
 use App\Watch\CellTalk;
@@ -118,6 +119,19 @@ it('never changes what stands here, and takes no tax that has begun where bills 
     expect([$rows['taxes'][0]['state'], $rows['rule'][0]['state'], $rows['ways'][0]['state']])->toBe(['late', 'other', 'new']);
     ($this->hq)('/packs/'.($this->page)()['pack']['id'].'/check', [], CC_LAND)->assertSessionHas('message.title', '3 things were taken over');
     expect(DB::table('tax_changes')->count())->toBe(0)->and(($this->page)()['rule']['now']['answer'])->toBe('free');
+});
+
+it('brings the names of tests, and never one name for two tests', function (): void {
+    ($this->cell)('za-2');
+    $row = ['country' => 'ZA', 'source' => 'Ours', 'made_by' => HqMember::query()->orderBy('id')->value('id'), 'by' => 'A'];
+    CountryTest::create([...$row, 'title' => 'Our kidney test', 'names' => ['K.F.T.']]);
+    $test = fn (string $title, array $names): array => ['title' => $title, 'names' => $names, 'source' => 'Made up', 'is' => 'works in a laboratory', 'on' => '2027-09-01'];
+    Http::fake(['*/api/cells/country' => Http::response(['pack' => ['lines' => [], 'days' => [], 'taxes' => [], 'papers' => [], 'ways' => [], 'rule' => [], 'tests' => [$test('Blood count', ['FBC']), $test('Renal profile', ['KFT']), $test('Haemogram', ['fbc'])]]])]);
+    ($this->hq)('/packs', ['cell' => 'za-2'])->assertSessionHas('message.kind', 'done');
+    $rows = array_column(($this->page)()['pack']['kinds'], 'rows', 'key')['tests'];
+    expect(array_column($rows, 'state'))->toBe(['new', 'other', 'other']);
+    ($this->hq)('/packs/'.($this->page)()['pack']['id'].'/check', [], CC_LAND)->assertSessionHas('message.kind', 'done');
+    expect(CountryTest::inUse('ZA')->pluck('title')->all())->toBe(['Blood count'])->and(app(CountryPack::class)->collect('ZA')['tests'][0]['names'])->toBe(['FBC']);
 });
 
 it('takes nothing that looks wrong, and nothing from a cell that does not answer', function (array $answer): void {

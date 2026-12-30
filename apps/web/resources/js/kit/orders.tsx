@@ -7,6 +7,7 @@ import { tubes, type LabPlace, type LabTest } from '@bwm/domain/lab';
 import { useForm } from '@inertiajs/react';
 import { Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { foundAs } from '@bwm/domain/local-lab';
 import { ask } from './ask';
 import { Doubts } from './imaging';
 import { day } from './money';
@@ -14,7 +15,7 @@ import { chip } from './passport';
 import { Chips, small, taken, wrong } from './special';
 import { Button, Field, Notice, type Message } from './ui';
 
-export interface OrderFile { patient: { id: string }; inApp: boolean; labs: LabPlace[]; tests: LabTest[]; quick?: QuickOrder | null }
+export interface OrderFile { patient: { id: string }; inApp: boolean; labs: LabPlace[]; tests: LabTest[]; quick?: QuickOrder | null; /** Other names of a test, as people say them in this country. */ alike?: Record<string, string[]> | [] }
 export interface PictureFile { patient: { id: string }; exams: ImageExam[]; may: { self: boolean } }
 /** From inside a note. */
 export interface Quiet { reason: string; onDone: (kind: 'tests' | 'picture', what: string[], number: number) => void }
@@ -62,6 +63,8 @@ export function OrderForm({ f, doubts: first = [], often = [], quiet }: { f: Ord
     const form = useForm({ key: newKey(), tests: [] as string[], reason: quiet?.reason ?? '', urgent: false as boolean, in_app: false as boolean, by: '' as '' | 'patient' | 'parent' | 'carer', who: '', sure: false as boolean, talked: false as boolean });
     const careful = f.tests.filter((t) => t.careful && form.data.tests.includes(t.id));
     const [find, setFind] = useState('');
+    // PHP sends an empty list when nothing stands in it.
+    const alike = (f.alike && !Array.isArray(f.alike) ? f.alike : {}) as Record<string, string[]>;
     const errors = form.errors as Record<string, string | undefined>;
     const picked = f.tests.filter((t) => form.data.tests.includes(t.id));
     const out = [...new Set(picked.map((t) => f.labs.find((l) => l.id === t.labId)).filter((l) => l && !l.own).map((l) => l!.name))];
@@ -87,8 +90,8 @@ export function OrderForm({ f, doubts: first = [], often = [], quiet }: { f: Ord
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void send(false); }}>
                 <Notice message={message} />
                 {quick && <Quick q={quick} picked={picked} reason={form.data.reason} onChange={(sets) => setQuick({ ...quick, sets })} onPick={(tests, reason) => { form.setData((d) => ({ ...d, sure: false, tests, reason })); form.clearErrors('tests', 'reason'); setDoubts([]); }} />}
-                {f.tests.length > 12 && <Field label="Find a test" htmlFor="find-test"><input id="find-test" value={find} onChange={(e) => setFind(e.target.value)} /></Field>}
-                <fieldset><legend className="mb-1.5 font-semibold">Which tests?</legend><div className="flex flex-wrap gap-2">{pickTests(f.tests, often, find, form.data.tests).map((t) => <button key={t.id} type="button" aria-pressed={form.data.tests.includes(t.id)} className={chip(form.data.tests.includes(t.id))} onClick={() => toggle(t.id)}>{t.name}</button>)}</div>{wrong(errors.tests)}</fieldset>
+                {(f.tests.length > 12 || Object.keys(alike).length > 0) && <Field label="Find a test" htmlFor="find-test"><input id="find-test" value={find} onChange={(e) => setFind(e.target.value)} /></Field>}
+                <fieldset><legend className="mb-1.5 font-semibold">Which tests?</legend><div className="flex flex-wrap gap-2">{pickTests(f.tests, often, find, form.data.tests, alike).map((t) => <button key={t.id} type="button" aria-pressed={form.data.tests.includes(t.id)} className={chip(form.data.tests.includes(t.id))} onClick={() => toggle(t.id)}>{t.name}{(foundAs(t.name, alike[t.id] ?? [], find) || '') && ` (${foundAs(t.name, alike[t.id] ?? [], find)})`}</button>)}</div>{wrong(errors.tests)}</fieldset>
                 {picked.length > 0 && <div className="rounded-2xl bg-k-tint p-3.5"><p><b>{cups.length} {cups.length === 1 ? 'tube' : 'tubes'}:</b> {cups.map((t) => tubes[t.tube].toLowerCase()).join(', ')}</p>{before.map((b) => <p key={b}><b>Tell the patient:</b> {b}</p>)}</div>}
                 <Field label="Why?" unit="the laboratory reads it" htmlFor="test-reason" error={errors.reason}><input id="test-reason" maxLength={300} autoComplete="off" value={form.data.reason} onChange={(e) => { form.setData('reason', e.target.value); form.clearErrors('reason'); }} /></Field>
                 {out.length > 0 && <div className="grid gap-3 rounded-2xl border-[1.5px] border-line p-3.5">

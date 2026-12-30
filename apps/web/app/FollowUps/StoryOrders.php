@@ -23,6 +23,7 @@ use App\Lab\LabResult;
 use App\Lab\LabSample;
 use App\Lab\LabTest;
 use App\Lab\LabWork;
+use App\LocalLab\SameTests;
 use App\Patients\Patient;
 use App\Specialists\SpecialistBook;
 use App\Updates\Updates;
@@ -51,7 +52,7 @@ final readonly class StoryOrders
         $list = $tests ? $this->lab->list(false) : ['labs' => [], 'tests' => []];
 
         return ['orders' => [
-            'tests' => $tests ? ['labs' => $list['labs'], 'tests' => $list['tests'], 'often' => $this->often($me), 'quick' => $this->sets->offer($patient, $centre, $me)] : null,
+            'tests' => $tests ? ['labs' => $list['labs'], 'tests' => $list['tests'], 'often' => $this->often($me), 'alike' => app(SameTests::class)->names($centre), 'quick' => $this->sets->offer($patient, $centre, $me)] : null,
             'exams' => $pictures ? $this->images->exams(true) : null,
             'inApp' => $this->people->sees($patient),
             'waiting' => $this->waiting($patient, Country::of($centre->country), $tests, $pictures),

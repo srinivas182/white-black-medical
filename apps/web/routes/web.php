@@ -60,6 +60,7 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
+use App\Http\Controllers\Centre\LocalLabController;
 use App\Http\Controllers\Centre\LocalMoneyController;
 use App\Http\Controllers\Centre\LocalRulesController;
 use App\Http\Controllers\Centre\LookController;
@@ -150,6 +151,7 @@ use App\Http\Controllers\Hq\CountriesController;
 use App\Http\Controllers\Hq\CountryCellController;
 use App\Http\Controllers\Hq\CountryFormsController;
 use App\Http\Controllers\Hq\CountryMoneyController;
+use App\Http\Controllers\Hq\CountryTestsController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
@@ -960,6 +962,10 @@ Route::middleware('auth')->group(function (): void {
                 }
 
                 Route::post('/find', [LabController::class, 'find']);
+                Route::get('/local', [LocalLabController::class, 'index'])->name('tests.local');
+                Route::post('/local/link/{test}', [LocalLabController::class, 'link'])->whereUuid('test');
+                Route::post('/local/read', [LocalLabController::class, 'read'])->middleware('throttle:30,1');
+                Route::get('/local/month', [LocalLabController::class, 'month'])->name('tests.month');
                 Route::get('/setup', [LabController::class, 'setup'])->name('tests.setup');
                 Route::post('/setup/places', [LabController::class, 'place']);
                 Route::post('/setup/tests', [LabController::class, 'test']);
@@ -2321,6 +2327,12 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/ways/{countryway}/off', [CountryMoneyController::class, 'wayOff']);
                 Route::post('/vendor', [CountryMoneyController::class, 'vendor']);
                 Route::post('/vendor/{item}', [CountryMoneyController::class, 'vendorSay'])->whereAlpha('item')->middleware('throttle:60,1');
+            });
+            Route::where(['land' => '[A-Z]{2}'])->whereUuid('countrytest')->prefix('/countries/{land}/tests')->group(function (): void {
+                Route::get('/', [CountryTestsController::class, 'index'])->name('country.tests');
+                Route::post('/', [CountryTestsController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/{countrytest}/check', [CountryTestsController::class, 'check']);
+                Route::post('/{countrytest}/off', [CountryTestsController::class, 'off']);
             });
             Route::where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid(['dataplace', 'countrypack'])->prefix('/countries/{land}/cell')->group(function (): void {
                 Route::get('/', [CountryCellController::class, 'index'])->name('country.cell');
