@@ -63,6 +63,8 @@ use App\Machines\MachineReport;
 use App\MedicineRound\GivingPages;
 use App\NoteHelp\SecondSignature;
 use App\Notes\NoteDraft;
+use App\OwnStart\OwnStart;
+use App\OwnStart\TryingGate;
 use App\Patients\Patient;
 use App\PhoneDesk\PhoneBook;
 use App\PhoneDesk\PhoneReport;
@@ -130,6 +132,10 @@ final readonly class CentreHome
             'can' => ['localPapers' => $me->may(Ability::WriteLocalPapers), 'councils' => $me->may(Ability::KeepRegister), 'firstDays' => $me->may(Ability::SeeStart), 'round' => $me->may(Ability::SeeRound), 'wardPaper' => $me->may(Ability::UseWardPaper), 'failures' => $me->may(Ability::SeeFailures), 'patientApp' => $me->may(Ability::SeePatientApp), 'pilot' => $me->may(Ability::ComparePilot) || $me->may(Ability::RunPilot), 'wardLead' => $me->may(Ability::LeadWards) || $me->may(Ability::GradeCare), 'wardShift' => $me->may(Ability::NurseWards), 'patientDay' => $me->may(Ability::CareForDay), 'meals' => $me->may(Ability::SeeMeals), 'stayMedicines' => $me->may(Ability::SeeStayMedicines), 'cupboards' => $me->may(Ability::SeeCupboards), 'wardScan' => $me->may(Ability::ScanOnWards), 'medicineRound' => $me->may(Ability::SeeMedicineRound), 'scanSetup' => $me->may(Ability::SetUpScans), 'samples' => $me->may(Ability::SeeSamples), 'team' => $me->may(Ability::ManageTeam), 'activity' => $me->may(Ability::SeeActivity), 'bringIn' => $me->may(Ability::BringInPatients), 'patients' => $me->may(Ability::SeePatients), 'register' => $me->may(Ability::RegisterPatients), 'bills' => $me->may(Ability::SeeBills), 'makeBills' => $me->may(Ability::MakeBills), 'diary' => $me->may(Ability::SeeDiary), 'book' => $me->may(Ability::BookVisits), 'queue' => $me->may(Ability::SeeQueue), 'online' => $me->may(Ability::SeeOnline), 'scripts' => $me->may(Ability::SeeScripts), 'prescribe' => $me->may(Ability::Prescribe), 'care' => $me->may(Ability::GiveCare), 'notes' => $me->may(Ability::ReadNotes), 'income' => $me->may(Ability::SeeIncome), 'messages' => $me->may(Ability::SeeMessages), 'connect' => $me->may(Ability::ManageConnections), 'package' => $me->may(Ability::AskForPackage), 'machines' => $me->may(Ability::SeeMachines), 'store' => $me->may(Ability::SeeStore), 'reports' => $me->may(Ability::SeeReports), 'shares' => $me->may(Ability::SeeShares)],
             // New functions that this centre has now.
             'new' => $this->updates->of($centre),
+            // HQ has not checked this doctor yet: only the set-up is open.
+            'trying' => $centre->status === TryingGate::STATUS,
+            // The free days end some day, and only the owner says what then.
+            'freeUntil' => $me->isOwner() && $centre->practice_of === null ? OwnStart::query()->whereKey($centre->id)->whereNotNull('opened_at')->whereNull('answer')->value('free_until') : null,
             // Somebody practises. Everything is made up.
             'practising' => app(PracticeGate::class)->isHere(),
             ...$this->menu->of($centre, $me, $app, fn (): array => $this->waiting($centre, $me, $app)),

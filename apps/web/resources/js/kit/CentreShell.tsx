@@ -3,13 +3,14 @@ import { router } from '@inertiajs/react';
 import { MessageCircleHeart, DoorOpen, ListChecks, House, BedDouble, Slice, ClipboardPenLine, Timer, Inbox, Ambulance, Building2, FileCheck2, Baby, FlaskConical, GraduationCap, LogOut, BadgeCheck, Palmtree, Phone, LockKeyhole, MapPinned, Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, ScanLine, Settings, ShieldCheck, Smile, Sparkles, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench, ClipboardCheck, Siren, Microscope, Repeat, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DeskBar } from './offline';
+import { day } from './money';
 import { useNightPage } from './night';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
 
-type Key = 'says' | 'jobs' | 'leaving' | 'beds' | 'results' | 'repeats' | 'collect' | 'employers' | 'ambulances' | 'firstHour' | 'operations' | 'goingHome' | 'theatre' | 'afterCare' | 'stayBills' | 'labQuality' | 'labTrial' | 'claims' | 'follow' | 'imaging' | 'home' | 'quality' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'counsel' | 'births' | 'rounds' | 'trips' | 'calls' | 'work' | 'mine' | 'bench' | 'start' | 'practice' | 'import' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
-const paths: Record<Key, string> = { says: '/centre/family-says', jobs: '/centre/jobs', leaving: '/centre/jobs/leaving', beds: '/centre/beds', results: '/centre/results', repeats: '/centre/repeats', collect: '/centre/collect', employers: '/centre/employers', theatre: '/centre/theatre', ambulances: '/centre/ambulances', firstHour: '/centre/first-hour', operations: '/centre/operations', goingHome: '/centre/going-home', afterCare: '/centre/after-care', stayBills: '/centre/stay-bills', labQuality: '/centre/lab-quality', labTrial: '/centre/lab-trial', claims: '/centre/claims', follow: '/centre/follow-ups', imaging: '/centre/imaging', home: '/centre', quality: '/centre/quality', counsel: '/centre/counsel', births: '/centre/births', rounds: '/centre/rounds', trips: '/centre/trips', calls: '/centre/calls', work: '/centre/work', mine: '/centre/mine', bench: '/centre/bench', start: '/centre/start', practice: '/centre/practice', import: '/centre/import', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
+type Key = 'begin' | 'says' | 'jobs' | 'leaving' | 'beds' | 'results' | 'repeats' | 'collect' | 'employers' | 'ambulances' | 'firstHour' | 'operations' | 'goingHome' | 'theatre' | 'afterCare' | 'stayBills' | 'labQuality' | 'labTrial' | 'claims' | 'follow' | 'imaging' | 'home' | 'quality' | 'online' | 'queue' | 'desk' | 'diary' | 'steps' | 'talks' | 'patients' | 'scripts' | 'bills' | 'income' | 'finance' | 'share' | 'prices' | 'shelf' | 'machines' | 'programmes' | 'tests' | 'teeth' | 'eyes' | 'therapy' | 'counsel' | 'births' | 'rounds' | 'trips' | 'calls' | 'work' | 'mine' | 'bench' | 'start' | 'practice' | 'import' | 'reports' | 'store' | 'safety' | 'team' | 'activity' | 'messages' | 'package' | 'settings';
+const paths: Record<Key, string> = { begin: '/centre/begin', says: '/centre/family-says', jobs: '/centre/jobs', leaving: '/centre/jobs/leaving', beds: '/centre/beds', results: '/centre/results', repeats: '/centre/repeats', collect: '/centre/collect', employers: '/centre/employers', theatre: '/centre/theatre', ambulances: '/centre/ambulances', firstHour: '/centre/first-hour', operations: '/centre/operations', goingHome: '/centre/going-home', afterCare: '/centre/after-care', stayBills: '/centre/stay-bills', labQuality: '/centre/lab-quality', labTrial: '/centre/lab-trial', claims: '/centre/claims', follow: '/centre/follow-ups', imaging: '/centre/imaging', home: '/centre', quality: '/centre/quality', counsel: '/centre/counsel', births: '/centre/births', rounds: '/centre/rounds', trips: '/centre/trips', calls: '/centre/calls', work: '/centre/work', mine: '/centre/mine', bench: '/centre/bench', start: '/centre/start', practice: '/centre/practice', import: '/centre/import', online: '/centre/online', queue: '/centre/queue', desk: '/centre/desk', diary: '/centre/diary', steps: '/centre/steps', talks: '/centre/talks', patients: '/centre/patients', scripts: '/centre/scripts', bills: '/centre/bills', income: '/centre/income', finance: '/centre/finance', share: '/centre/my-share', prices: '/centre/prices', shelf: '/centre/shelf', machines: '/centre/machines', reports: '/centre/reports', programmes: '/centre/programmes', tests: '/centre/tests', teeth: '/centre/teeth', eyes: '/centre/eyes', therapy: '/centre/therapy', store: '/centre/store', safety: '/centre/safety', team: '/centre/team', activity: '/centre/activity', messages: '/centre/messages', package: '/centre/package', settings: '/centre/settings' };
 
 /** Nobody of HQ looks in without everybody here seeing it. */
 function LookBar({ look }: { look: NonNullable<CentreFrame['support']> }) {
@@ -34,9 +35,20 @@ function PracticeBar() {
     );
 }
 
+/** Nobody may type a real patient before somebody has checked the doctor. */
+function TryingBar() {
+    return <section aria-label="Set-up" className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f6ec] p-4"><Footprints aria-hidden className="shrink-0" /><p className="min-w-48 flex-1"><b className="font-head text-lg">You are setting up</b><span className="block">What you save here stays. Real patients come after our check.</span></p><Button quiet onClick={() => router.visit('/centre/begin')}>Your steps</Button></section>;
+}
+
+/** Only the owner sees it, until there is a yes or a no. */
+function FreeBar({ until }: { until: string }) {
+    return <section aria-label="Free days" className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#e2f6ec] p-4"><HandCoins aria-hidden className="shrink-0" /><p className="min-w-48 flex-1"><b className="font-head text-lg">Free until {day(until)}</b><span className="block">Without your yes there is no invoice. Look at the price when you have time.</span></p><Button quiet onClick={() => router.visit('/centre/begin')}>Look at it</Button></section>;
+}
+
 /** The frame for everyone who works in a centre. The menu shows only what the role may do. */
 export function CentreShell({ at, title, frame, children, night = false }: { /** A page of the ward behind another menu. */ night?: boolean;  at: Key | 'help'; title: string; frame: CentreFrame; children: ReactNode }) {
-    const menu: MenuItem<Key>[] = [
+    const whole: MenuItem<Key>[] = [
+        ...(frame.trying || frame.freeUntil || at === 'begin' ? [{ key: 'begin', label: frame.trying ? 'Begin' : 'First days', icon: Footprints, area: 'money' } as const] : []),
         { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
         ...(frame.can.queue ? [{ key: 'queue', label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
         ...(frame.can.online ? [{ key: 'online', label: 'Online', icon: Video, area: 'money', count: frame.online } as const] : []),
@@ -97,12 +109,16 @@ export function CentreShell({ at, title, frame, children, night = false }: { /**
         ...(frame.can.package && !frame.can.connect ? [{ key: 'package', label: 'Package', icon: Package, area: 'setup' } as const] : []),
         ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
+    // Before our check only the set-up is open.
+    const menu = frame.trying ? whole.filter((m) => ['begin', 'prices', 'bills', 'diary', 'activity'].includes(m.key)) : whole;
     useNightPage((at === 'beds' || night) && frame.new.includes('ward-ease'));
     return (
         <Shell brand={frame.centre.name} look={frame.look} menu={menu} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
             {frame.support && !(at === 'help' && frame.support.state === 'asked') && <LookBar look={frame.support} />}
             {frame.practising && <PracticeBar />}
-            {!frame.practising && <DeskBar frame={frame} />}
+            {!frame.practising && !frame.trying && <DeskBar frame={frame} />}
+            {frame.trying && at !== 'begin' && <TryingBar />}
+            {frame.freeUntil && at === 'home' && <FreeBar until={frame.freeUntil} />}
             <Notice message={useMessage()} />
             {children}
         </Shell>

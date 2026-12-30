@@ -77,6 +77,7 @@ use App\Monitors\MonitorRules;
 use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
 use App\OwnPart\OwnPartRules;
+use App\OwnStart\TryingGate;
 use App\Packages\Modules;
 use App\Packages\VendorPlan;
 use App\Plain\PlainRules;
@@ -260,6 +261,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));
         $this->app->singleton(StartRules::class, fn (): StartRules => new StartRules(base_path('../../packages/domain/start.json')));
         $this->app->scoped(PracticeGate::class);
+        $this->app->scoped(TryingGate::class);
         $this->app->singleton(PeopleWorkRules::class, fn (): PeopleWorkRules => new PeopleWorkRules(base_path('../../packages/domain/people-work.json')));
         $this->app->singleton(PeopleCareRules::class, fn (): PeopleCareRules => new PeopleCareRules(base_path('../../packages/domain/people-care.json')));
         $this->app->singleton(SpecialistRules::class, fn (): SpecialistRules => new SpecialistRules(base_path('../../packages/domain/specialists.json')));

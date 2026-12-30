@@ -1,7 +1,7 @@
 import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { useForm } from '@inertiajs/react';
-import { Building2, FlaskConical, Handshake, Hospital, PartyPopper, PhoneCall, Send, ShieldCheck, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Building2, Clock, FlaskConical, Handshake, Hospital, PartyPopper, PhoneCall, Rocket, Send, ShieldCheck, Stethoscope, type LucideIcon } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Door } from '@/kit/Door';
 import { Button, Choice, Field, IconBox } from '@/kit/ui';
@@ -13,13 +13,27 @@ const next: [LucideIcon, Area, string][] = [
     [Building2, 'store', 'Your centre opens. You sign in with the phone number you gave us.'],
 ];
 
-export default function Join({ packages, sent }: { packages: { key: string; title: string }[]; sent: boolean }) {
+const begin: [LucideIcon, Area, string][] = [
+    [Clock, 'day', 'Set your prices and hours, and practise a visit with made-up patients.'],
+    [ShieldCheck, 'money', 'Type your two numbers. A person looks them up and calls you.'],
+    [Building2, 'store', 'We open your practice. Then real patients can come, and the free days begin.'],
+];
+
+export default function Join({ packages, sent, alone, own }: { packages: { key: string; title: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
     const form = useForm({ package: '', centre_name: '', town: '', practice_number: '', contact_name: '', phone: '' });
     const { data, errors } = form;
     type Key = keyof typeof data;
     const change = (key: Key, value: string) => { form.setData(key, value); form.clearErrors(key); };
     const text = (key: Key) => ({ id: key, value: data[key], onChange: (e: { target: { value: string } }) => change(key, e.target.value) });
 
+    if (sent && own) {
+        return (
+            <Door icon={Rocket} title="You can begin now" text="Sign in with the phone number that you gave us. Then:">
+                <ol className="grid gap-3">{begin.map(([icon, area, words]) => <li key={words} data-area={area} className="flex items-center gap-4 rounded-3xl bg-k-tint p-4"><IconBox icon={icon} /><span className="text-lg">{words}</span></li>)}</ol>
+                <a href="/sign-in" className="mt-6 flex min-h-14 items-center justify-center rounded-2xl bg-k px-5 font-head text-lg font-bold text-white">Sign in and begin</a>
+            </Door>
+        );
+    }
     if (sent) {
         return (
             <Door icon={PartyPopper} title="We have your request" text="This happens next:">
@@ -37,6 +51,7 @@ export default function Join({ packages, sent }: { packages: { key: string; titl
                     <div className="grid gap-2.5 sm:grid-cols-2">{packages.map((p) => <Choice key={p.key} on={data.package === p.key} onPick={() => change('package', p.key)} title={p.title} icon={looks[p.key]?.[0]} area={looks[p.key]?.[1]} />)}</div>
                     {errors.package && <p role="alert" className="mt-1.5 font-semibold text-bad">{errors.package}</p>}
                 </fieldset>
+                {alone && data.package === alone.package && <p className="flex items-start gap-3 rounded-3xl bg-[#e2f6ec] p-4"><Rocket aria-hidden className="mt-0.5 shrink-0" /><span><b className="font-head text-lg">You can begin today</b><span className="block">Set up and practise at once. {alone.freeDays > 0 && `${alone.freeDays} days are free after we open your practice. `}No card, and no invoice without your yes.</span></span></p>}
                 <Field label="Name of the practice or centre" htmlFor="centre_name" error={errors.centre_name}><input {...text('centre_name')} autoComplete="organization" /></Field>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Town or suburb" htmlFor="town" error={errors.town}><input {...text('town')} autoComplete="address-level2" /></Field>

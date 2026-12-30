@@ -22,6 +22,8 @@ use App\Http\Middleware\EnterVendor;
 use App\Identity\Account;
 use App\Joining\Joining;
 use App\Look\Looks;
+use App\OwnStart\Beginning;
+use App\OwnStart\OwnStartPages;
 use App\Shop\VendorMember;
 use App\Tenancy\CentreContext;
 use App\Watch\CellTalk;
@@ -114,6 +116,16 @@ final class StartController extends Controller
         EnterVendor::choose($request, $vendor);
 
         return to_route('vendor.home');
+    }
+
+    /** Begin alone, or go back to what was begun. */
+    public function begin(Request $request, string $number, Beginning $begin): RedirectResponse
+    {
+        $centre = $begin->begin($this->account($request), (int) $number);
+        app(OwnStartPages::class)->practised(Centre::query()->findOrFail($centre), $this->account($request)->id);
+        EnterCentre::choose($request, $centre);
+
+        return to_route('centre.begin');
     }
 
     public function choose(Request $request, string $centre, Workplaces $workplaces): RedirectResponse

@@ -38,6 +38,7 @@ export interface CentreFrame {
     /** Things to do for patients today, and results that cannot wait. Null: not here. */ follow: number | null;
     /** Tasks, lessons and infections that wait for this person. Null: not here. */ quality: number | null;
     /** Somebody practises. Everything here is made up. */ practising: boolean;
+    /** HQ has not checked this doctor yet. */ trying: boolean; /** For the owner, until there is an answer. */ freeUntil: string | null;
     /** Days off that wait for an answer. Null: not here. */ leaveAsks: number | null; /** People who wait for a call back. Null: not here. */ callsWait: number | null;
     /** Patients who ask for the next prescription. Null: not here. */ repeats: number | null;
     /** Visits for samples, for whoever sees no test. Null: not here, or it stands under Tests. */ collect: number | null;

@@ -14,6 +14,7 @@ use App\Http\Controllers\Centre\AmbulancesController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BedBoardController;
+use App\Http\Controllers\Centre\BeginController;
 use App\Http\Controllers\Centre\BenchController;
 use App\Http\Controllers\Centre\BillCheckController;
 use App\Http\Controllers\Centre\BillsController;
@@ -164,6 +165,7 @@ use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\OnCallController;
+use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -256,6 +258,7 @@ use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
+use App\Http\Middleware\OnlySetUp;
 use App\Http\Middleware\OwnWard;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
@@ -582,6 +585,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/second-step/set-up', [SecondStepController::class, 'confirm'])->middleware('throttle:sign-in');
 
     Route::middleware(RequireSecondStep::class)->group(function (): void {
+        Route::post('/start/begin/{number}', [StartController::class, 'begin'])->whereNumber('number')->middleware('throttle:10,1');
         Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
 
         // Outside the centre on purpose: one request works for one centre only.
@@ -594,7 +598,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
         Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->middleware(ClosedInPractice::class)->whereUuid(['patient', 'paper']);
 
-        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
+        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OnlySetUp::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
@@ -1049,6 +1053,12 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/start', [CentreStartController::class, 'guide'])->name('start');
             Route::post('/start/{step}', [CentreStartController::class, 'skip'])->whereAlpha('step');
             Route::get('/practice', [CentreStartController::class, 'practice'])->name('practice');
+            Route::get('/begin', [BeginController::class, 'index'])->name('begin');
+
+            foreach (['numbers', 'yes', 'no'] as $what) {
+                Route::post("/begin/{$what}", [BeginController::class, $what])->middleware('throttle:20,1');
+            }
+
             Route::whereUuid('import')->prefix('/import')->group(function (): void {
                 Route::get('/', [ImportController::class, 'index'])->name('import');
                 Route::post('/', [ImportController::class, 'store'])->middleware('throttle:10,1');
@@ -2448,6 +2458,8 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
             Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
+            Route::get('/own-starts', [OwnStartsController::class, 'index'])->name('own-starts');
+            Route::post('/own-starts/rules', [OwnStartsController::class, 'rules'])->middleware('throttle:20,1');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
             Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');
             Route::put('/requests/{join}/checks', [RequestsController::class, 'check'])->whereUuid('join');

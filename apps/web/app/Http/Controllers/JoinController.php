@@ -8,6 +8,7 @@ use App\Access\RoleBook;
 use App\Country\Country;
 use App\Identity\Phone;
 use App\Joining\Joining;
+use App\OwnStart\OwnStartRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,8 @@ final class JoinController extends Controller
     {
         return Inertia::render('Join', [
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title']], $this->roles->packages()),
-            'sent' => $request->session()->get('join_sent') === true,
+            'alone' => app(OwnStartRules::class)->closed() === null ? ['package' => OwnStartRules::PACKAGE, 'freeDays' => app(OwnStartRules::class)->now()['freeDays']] : null,
+            'own' => $request->session()->get('join_own') === true, 'sent' => $request->session()->get('join_sent') === true,
         ]);
     }
 
@@ -55,6 +57,6 @@ final class JoinController extends Controller
             'practice_number' => ($data['practice_number'] ?? '') === '' ? null : $data['practice_number'], 'contact_name' => trim($data['contact_name']),
         ], $phone);
 
-        return to_route('join')->with('join_sent', true);
+        return to_route('join')->with('join_sent', true)->with('join_own', $data['package'] === OwnStartRules::PACKAGE && app(OwnStartRules::class)->closed() === null);
     }
 }

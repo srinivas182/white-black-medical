@@ -587,6 +587,17 @@
       "words": "A test has many names. Say once which tests of your laboratories are the same. Then you find it under each name, and you see it when somebody ordered it elsewhere a short time ago. Results of another laboratory can come as a file. We match them by the number on the tube, never by a name. A second person still compares each one with the paper before a doctor sees it. A month on paper shows how many tests there were and how long they took.",
       "back": "The page is gone. Results that came in stay, and are typed by hand again.",
       "law": "The other laboratory may send its results as a file, and both sides have written down how it comes safely."
+    },
+    {
+      "key": "own-start",
+      "title": "A doctor begins alone",
+      "since": "2027.13",
+      "care": false,
+      "where": "/hq/own-starts",
+      "for": "all",
+      "words": "For HQ: a doctor who works alone can begin at once after signing in with a code: prices, address, hours, and a whole visit with made-up patients. Real patients and messages open after a person of our team has looked up the numbers. Then some free days begin. Nothing is paid without a yes of the owner, who sees the price first.",
+      "back": "Nobody can begin alone any more. Whoever has begun can finish, and practices that are open stay open.",
+      "law": "A lawyer has read the agreement for free days, and somebody of HQ looks up doctors every working day."
     }
   ]
 }

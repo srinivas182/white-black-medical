@@ -133,7 +133,7 @@ final readonly class RoomReport
     /** New centres in a week, over the last twelve. */
     private function perWeek(): float
     {
-        return round(Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->where('created_at', '>=', now()->subWeeks(12))->count() / 12, 1);
+        return round(Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->where('status', '<>', 'retired')->where('created_at', '>=', now()->subWeeks(12))->count() / 12, 1);
     }
 
     /** @return array{labels: list<string>, database: list<float>, centres: list<int>} */

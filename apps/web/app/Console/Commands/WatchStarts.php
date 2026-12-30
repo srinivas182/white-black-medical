@@ -8,6 +8,7 @@ use App\Booking\BookingWatch;
 use App\Centres\Centre;
 use App\FirstWeeks\FirstWeeks;
 use App\Moving\ImportBook;
+use App\OwnStart\Beginning;
 use App\Start\StartGuide;
 use App\Start\StartRules;
 use App\Tenancy\CentreContext;
@@ -43,6 +44,7 @@ final class WatchStarts extends Command
         }
 
         app(FirstWeeks::class)->forget();
+        app(Beginning::class)->endOld();
         $this->components->info("{$seen} new centres, {$gone} old lists thrown away.");
 
         return self::SUCCESS;

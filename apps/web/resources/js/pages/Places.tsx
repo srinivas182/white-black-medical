@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, LogOut, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
+import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, LogOut, Rocket, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
 import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
 import { Button, IconBox } from '@/kit/ui';
@@ -17,7 +17,7 @@ function Place({ icon, area, title, text, go }: { icon: LucideIcon; area: Area; 
     );
 }
 
-interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; asked: string }
+interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; begin: 'begin' | 'go' | ''; asked: string }
 
 export default function Places({ centres, hqRole, ended, requests, vendors, employers, ambulances, rides, elsewhere }: { ambulances: { id: string; name: string }[]; rides: { id: string; centre: string }[]; employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
     return (
@@ -27,7 +27,8 @@ export default function Places({ centres, hqRole, ended, requests, vendors, empl
                 <div key={r.number} className="mb-3 rounded-3xl bg-[#fff1cf] p-4">
                     <p className="font-head text-lg font-bold">{r.stage === 'refused' ? `We cannot open ${r.centre} yet` : `Your request for ${r.centre}`}</p>
                     <p>{r.stage === 'refused' ? r.reason : r.stage === 'checking' ? 'We are checking it now, and will call you.' : `We received it on ${r.asked}. Nobody has looked at it yet.`}</p>
-                    {r.stage === 'refused' && <a href="/join" className="mt-3 inline-flex min-h-11 items-center rounded-2xl bg-white px-4 font-head font-bold">Ask again</a>}
+                    {r.begin !== '' && <><p className="mt-1">{r.begin === 'go' ? 'What you set up is kept.' : 'You need not wait. Set up your prices and hours now, and practise with made-up patients.'}</p><Button icon={Rocket} className="mt-3 max-sm:w-full" onClick={() => router.post(`/start/begin/${r.number}`)}>{r.begin === 'go' ? 'Go on with your set-up' : 'Begin now'}</Button></>}
+                    {r.stage === 'refused' && r.begin === '' && <a href="/join" className="mt-3 inline-flex min-h-11 items-center rounded-2xl bg-white px-4 font-head font-bold">Ask again</a>}
                 </div>
             ))}
             <ul className="grid gap-3">

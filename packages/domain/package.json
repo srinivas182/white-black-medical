@@ -59,6 +59,7 @@
     "./failures": "./src/failures.ts",
     "./ward-pilot": "./src/ward-pilot.ts",
     "./local-lab": "./src/local-lab.ts",
+    "./own-start": "./src/own-start.ts",
     "./local-money": "./src/local-money.ts",
     "./local-rules": "./src/local-rules.ts",
     "./start-days": "./src/start-days.ts",

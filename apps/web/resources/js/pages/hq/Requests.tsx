@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Check, Hourglass, Inbox, Link2, SearchCheck, Timer, X, type LucideIcon } from 'lucide-react';
+import { Check, Hourglass, Inbox, Link2, Rocket, SearchCheck, Timer, X, type LucideIcon } from 'lucide-react';
 import type { Area } from '@bwm/design';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -7,8 +7,9 @@ import { List } from '@/kit/List';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Pill } from '@/kit/ui';
 
-export interface RequestLine { id: string; number: number; centre: string; town: string; package: string; stage: 'new' | 'checking' | 'approved' | 'refused'; checks: number; asked: string; waiting: number }
+export interface RequestLine { id: string; number: number; centre: string; town: string; package: string; stage: 'new' | 'checking' | 'approved' | 'refused'; checks: number; of: number; /** Began alone. */ alone: boolean; asked: string; waiting: number }
 interface Props extends HqFrame {
+    /** The page of doctors who begin alone is there. */ ownStarts: boolean;
     all: boolean; requests: RequestLine[]; weeks: { labels: string[]; values: number[] }; packages: { name: string; value: number }[];
     numbers: { new: number; checking: number; approved: number; refused: number; days: number | null };
 }
@@ -19,7 +20,7 @@ export function RequestPill({ stage }: { stage: RequestLine['stage'] }) {
     return <Pill area={area} icon={icon}>{word}</Pill>;
 }
 
-export default function Requests({ all, requests, weeks, packages, numbers: n, ...frame }: Props) {
+export default function Requests({ all, requests, weeks, packages, numbers: n, ownStarts, ...frame }: Props) {
     const open = n.new + n.checking;
     const oldest = all ? undefined : requests[0];
     return (
@@ -36,14 +37,15 @@ export default function Requests({ all, requests, weeks, packages, numbers: n, .
             ]} />
             <Card title={all ? 'All requests' : 'Waiting for an answer'} className="mt-4" action={<Button quiet className="!min-h-11 !px-3 !text-base" onClick={() => router.visit(all ? '/hq/requests' : '/hq/requests?all=1', { preserveScroll: true })}>{all ? 'Only waiting' : 'Show all'}</Button>}>
                 <List rows={requests} id={(r) => r.id} caption="Requests to join" empty={all ? 'No requests yet.' : 'Nobody is waiting.'} columns={[
-                    { title: 'Centre', cell: (r) => <span><b className="font-head text-lg">{r.centre}</b><span className="block text-mute">{r.town}</span></span> },
+                    { title: 'Centre', cell: (r) => <span><b className="font-head text-lg">{r.centre}</b><span className="block text-mute">{r.town}{r.alone && ', began alone'}</span></span> },
                     { title: 'Package', cell: (r) => r.package },
                     { title: 'Asked', cell: (r) => r.asked },
-                    { title: 'Checks', cell: (r) => `${r.checks} of 3` },
+                    { title: 'Checks', cell: (r) => `${r.checks} of ${r.of}` },
                     { title: 'State', cell: (r) => <RequestPill stage={r.stage} /> },
                     { title: '', right: true, cell: (r) => <Button quiet className="!min-h-11" onClick={() => router.visit(`/hq/requests/${r.id}`)} aria-label={`Open the request of ${r.centre}`}>Open</Button> },
                 ]} />
             </Card>
+            {ownStarts && <Card area="money" title="Doctors who begin alone" note="Who sets up now, who waits for our check, and who has free days" className="mt-4"><Button icon={Rocket} onClick={() => router.visit('/hq/own-starts')}>Open</Button></Card>}
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <ChartCard title="Requests" note="Per week, last 8 weeks" first="Week of" labels={weeks.labels} series={[{ name: 'Requests', values: weeks.values }]}><ColumnChart label="Requests per week" labels={weeks.labels} series={[{ name: 'Requests', values: weeks.values }]} /></ChartCard>
                 <Card title="What they are" note="All requests"><BarList rows={packages} /></Card>

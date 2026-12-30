@@ -29,7 +29,7 @@ final readonly class CellMeasure
         $messages = 0;
         $since = now()->subDays($this->rules->monthDays);
 
-        foreach (Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->lazyById(200) as $centre) {
+        foreach (Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->where('status', '<>', 'retired')->lazyById(200) as $centre) {
             try {
                 [$people, $sent] = $this->context->run($centre->id, function () use ($since): array {
                     // A centre with its own service pays it itself.
