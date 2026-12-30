@@ -11,6 +11,7 @@ use App\Country\Country;
 use App\Identity\Account;
 use App\Look\Looks;
 use App\Privacy\AccountEvents;
+use App\Theatre\MyYes;
 use App\Wards\MyStays;
 use App\Wards\StayPlan;
 use Illuminate\Support\Collection;
@@ -100,7 +101,7 @@ final readonly class MyOperation
             // What the hospital does with an answer is not said here: people would answer for the program.
             'questions' => array_map(fn (array $q): array => ['key' => $q['key'], 'kind' => $q['kind']], $sheet->body['questions']), 'stops' => array_map(fn (array $s): array => array_diff_key($s, ['words' => 0]), $this->pages->stops($o, $sheet, $country)),
             'said' => $said === null || $said->sheet_id !== $sheet->id ? null : ['answers' => $said->body['answers'], 'at' => $this->pages->time($said->created_at, $country)], 'before' => $said === null || $said->sheet_id === $sheet->id ? [] : $this->before($said, $sheet),
-            'timesRead' => $state['times'], 'read' => $state['read'], 'no' => $state['no'], 'ready' => $state['ready'],
+            'timesRead' => $state['times'], 'read' => $state['read'], 'no' => $state['no'], 'ready' => $state['ready'], 'yes' => app(MyYes::class)->forOperation($o->id, $country),
             'asks' => array_values($lines->where('kind', 'ask')->map(fn (OperationLine $l): array => ['id' => $l->id, 'words' => $l->body['words'], 'at' => $this->pages->time($l->created_at, $country), 'reply' => ($r = $replies->get($l->id)) === null ? null : ['words' => $r->body['words'], 'by' => $r->by, 'at' => $this->pages->time($r->created_at, $country)]])->all()),
         ];
     }

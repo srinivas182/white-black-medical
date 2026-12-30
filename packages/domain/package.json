@@ -45,6 +45,7 @@
     "./vendor-plan": "./src/vendor-plan.ts",
     "./watch": "./src/watch.ts",
     "./emergency-board": "./src/emergency-board.ts",
+    "./theatre": "./src/theatre.ts",
     "./before-operation": "./src/before-operation.ts",
     "./second-site": "./src/second-site.ts",
     "./imaging": "./src/imaging.ts",

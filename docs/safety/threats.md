@@ -1237,3 +1237,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1167 | Another person answers for the patient | The same link and birth date as for the stay. By phone: who said it and who wrote it | Built, tested |
 | 1168 | Words change after they were signed | Refused in the database too | Built, tested |
 | 1169 | The clock of the phone is wrong | The time left is counted from the clock of the server | Built |
+| 1170 | Operation on the wrong side | The side stands large on the page. The mark is compared with the plan, the yes belongs to one side, the note asks for it by hand | Built, tested. **It does not replace looking at the body** |
+| 1171 | A yes for something else is used | Another operation or side takes yes and mark away. An open page of before is refused | Built, tested |
+| 1172 | Somebody has said no at home, and nobody in the theatre knows | The yes is gone at once, and "Stop" stands on top | Built, tested. **Open: somebody has to look at the page** |
+| 1173 | A no is gone around with "nobody can be asked" | Refused after a no | Built, tested |
+| 1174 | The program holds up an emergency | Each step has a way on with a reason, also without a file or signed words | Built, tested. **The paper on the wall stays** |
+| 1175 | A check is ticked and not done | One line at a time, no "all yes", at least two names | Built. **Open: only people in the room can see it** |
+| 1176 | A check is typed in afterwards as if it was in time | The real time and the time of typing are both kept, and it counts as late | Built, tested. **Open: nobody proves the time that is typed** |
+| 1177 | A message in green hides that something is wrong | A check with a "no" is shown as stopped | Built, tested |
+| 1178 | We are blamed for lines of a check that are missing | The hospital writes, another doctor signs. The program holds none | Built, tested |
+| 1179 | A young child signs | Refused under 12. From 12 a hint, and who was beside | Built, tested. **Open: a health lawyer** |
+| 1180 | The drawing on the screen is not enough before a court | Paper is always possible | Built. **Open: a health lawyer** |
+| 1181 | Somebody else signs the note | Only whoever is written down as operating | Built, tested |
+| 1182 | A signed note is changed | Refused in the database too. Only additions with name and time | Built, tested |
+| 1183 | An empty field is read as "no problem" | "None" and "nothing" have to be written | Built, tested |
+| 1184 | The note is written days later | It stands on the menu of the surgeon until it is signed | Built, tested. **Open: who asks** |
+| 1185 | Notes and consents are read by people who do not need them | Only roles of care, each opening is written down, locked in the database | Built, tested |

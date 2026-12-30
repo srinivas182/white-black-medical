@@ -4,8 +4,8 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a full op
 
 | Part | What | State |
 |---|---|---|
-| 1 | Before the operation: questions at home, no-food reminder, consent in the own language (role 51) | Now |
-| 2 | Surgeon: consent and marking, safety check, operation note (role 44) | |
+| 1 | Before the operation: questions at home, no-food reminder, consent in the own language (role 51) | **Done on our side. No patient has used it** |
+| 2 | Surgeon: consent and marking, safety check, operation note (role 44) | **Done on our side. No surgeon has used it** |
 | 3 | Theatre charges and implants (role 54) | |
 | 4 | Numbers from monitors: read only, gap warning | |
 | 5 | Theatre plan and count (roles 43, 45) | |
@@ -66,3 +66,61 @@ Goal: whoever has an operation knows until when to eat and drink, has answered t
 | Large hospital systems (Epic, Oracle) | Questions and papers in the portal of the patient | Costly. Languages of South Africa have to be built by each hospital | Eleven languages have their place, with two people for each |
 | Synopsis, MyPreOp | Long, proven questions at home, a rating for the anaesthetist | A separate product. Their questions are theirs | One place with the stay, the papers and the bill. No rating: that needs a doctor and maybe a licence |
 | Message services | Cheap reminders | Say "8 hours before". The patient has to count | The time on the clock, new after every change |
+
+# Part 2 (24B): the surgeon
+
+Goal: nobody is operated on without a yes that counts, on the wrong side, or without a note that the ward can read.
+
+## Plan and decisions, part 2
+
+1. **One page for one operation, six steps:** yes, mark, three checks, note. What comes next stands first.
+2. **A yes belongs to one operation and one side.** Change one of them, and the yes and the mark do not count any more. A new time or another surgeon leaves the yes as it is.
+3. **Only after a talk.** A doctor ticks that they have talked, in which language, and who helped with it. Reading at home shows up beside it and is never the yes.
+4. **A no counts at once,** at the bed or at home, from anybody, without a reason. "Nobody can be asked" is refused after a no.
+5. **On the screen or on paper.** On the screen the words of the hospital stand above the signature, with operation and side. On paper: where it lies.
+6. **The mark is compared.** The surgeon looks at the body and says which side is marked. Another side than planned: stop.
+7. **The check has the lines of the hospital.** One line at a time, large, to be read aloud. No button answers all of them. Two people at least.
+8. **A "no" keeps the check open** until it is read again, or somebody writes why it goes on. This is never shown in green.
+9. **Typed in later is allowed and is shown.** It does not count as in time in the chart.
+10. **An emergency is never held up.** Each step has a way on, with a reason, a name and the time. It works for somebody without a name, and before the hospital has signed anything.
+11. **Only whoever operated signs the note.** The side is chosen by hand, also when somebody else has written a draft. Another side than planned needs words. Afterwards nothing changes, something can only be added.
+12. **"None" and "nothing" have to be written** for problems and for what stays in the body. An empty field could mean both.
+13. **The patient has a copy of the yes** at home, in the app and in "download my data".
+
+## Limits, part 2
+
+- No line of the check of the World Health Organization or of anybody else is in the program. The three moments are only headings.
+- The program does not know medicine. It does not say that somebody may be operated on, and it does not judge if somebody can decide.
+- A signature on a screen is a drawing, not an accredited electronic signature.
+- The words that are signed are in the language that the hospital has written and signed. Otherwise it is the paper.
+- A tick proves that somebody tapped, not that somebody read aloud.
+- Implants and charges come in part 3, the count of swabs and tools in part 5. Until then the note is signed without a count in the program.
+- Without network the paper check on the wall counts. It can be typed in later.
+- The pages for staff are on the website, not in the care app. No draft from AI.
+
+## Not proven
+
+- No surgeon, anaesthetist or theatre nurse has used it. We do not know if one line at a time is too slow in a real theatre.
+- Not tried with gloves, or on a screen on the wall of a theatre.
+- Whether fewer operations go wrong. Studies on checks disagree.
+
+## The law, for a lawyer to check
+
+- National Health Act: informed consent, in a language that this person understands as far as possible. When nobody can be asked: who may decide, and in which order.
+- Children's Act, section 129: under 12 a parent. From 12, if mature enough, with a parent beside them for an operation. Under 12 the program does not take the signature of the child. Everything else is a hint.
+- The guidance of the HPCSA (booklet 4): who may ask for consent, and who answers for it.
+- If a drawing on a screen is enough as written proof, and how long it is kept.
+
+## Studies, part 2
+
+- In five British hospitals, observers saw the check before the cut tried in 87 of 100 operations, and the last one in 9 of 100, while the own numbers of hospitals are high. So a late one and one that was left out are counted by themselves here.
+- In a South African study the check was used in about 64 of 100 operations. In another one it was poorly used in 6 of 9 hospitals.
+- Notes with fixed fields were more complete than dictated ones (89 against 60 of 100 points in one study), and were there sooner.
+
+## Leaders, part 2
+
+| Who | Good at | Gap | We |
+|---|---|---|---|
+| Epic OpTime, Oracle Health | The whole theatre in one large system | Costly, long to set up. A check can be ticked in one go | One line at a time, late ones counted by themselves |
+| Concentric Health | Used across more than 35 NHS trusts, with 3,000 texts written by clinicians, and consent from home | A product for consent. Mark, check and note are somewhere else | One yes that is gone when the side changes. **Behind: we have no ready texts, each hospital writes its own** |
+| Paper on the wall | Works without power, everybody knows it | Ticked afterwards, and nobody sees it | The same words, printed from here, and typed in later with the real time |

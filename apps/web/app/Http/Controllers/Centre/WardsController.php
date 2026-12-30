@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
 use App\Country\Country;
+use App\Theatre\TheatrePages;
 use App\Wards\DutyDesk;
 use App\Wards\StayDesk;
 use App\Wards\WardBook;
@@ -48,7 +49,7 @@ final class WardsController extends CentreController
     {
         $this->open($request, Ability::SeeStays);
 
-        return Inertia::render('centre/Stay', [...$this->frame($request), 'stay' => app(WardReport::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/Stay', [...$this->frame($request), 'stay' => app(WardReport::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request)), 'theatre' => app(TheatrePages::class)->ofStay($this->named($request, 'stay'), $this->me($request), $this->centre($request))]);
     }
 
     public function withdraw(Request $request): RedirectResponse

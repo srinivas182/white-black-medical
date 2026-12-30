@@ -95,6 +95,7 @@ use App\Http\Controllers\Centre\TeachController;
 use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
+use App\Http\Controllers\Centre\TheatreController;
 use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
@@ -1332,6 +1333,25 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go', [AfterCareController::class, 'askOff']);
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
+            });
+            Route::whereUuid(['theatrecase', 'theatreform'])->prefix('/theatre')->name('theatre')->group(function (): void {
+                Route::get('/', [TheatreController::class, 'index']);
+                Route::post('/', [TheatreController::class, 'begin']);
+                Route::get('/forms', [TheatreController::class, 'forms'])->name('.forms');
+                Route::post('/forms', [TheatreController::class, 'saveForm']);
+                Route::post('/forms/{theatreform}/sign', [TheatreController::class, 'signForm']);
+                Route::post('/forms/{theatreform}/off', [TheatreController::class, 'formOff']);
+                Route::get('/{theatrecase}', [TheatreController::class, 'show'])->name('.one');
+                Route::post('/{theatrecase}', [TheatreController::class, 'change']);
+                Route::post('/{theatrecase}/off', [TheatreController::class, 'off']);
+                Route::post('/{theatrecase}/yes', [TheatreController::class, 'yes']);
+                Route::post('/{theatrecase}/back', [TheatreController::class, 'back']);
+                Route::post('/{theatrecase}/without', [TheatreController::class, 'without']);
+                Route::post('/{theatrecase}/mark', [TheatreController::class, 'mark']);
+                Route::post('/{theatrecase}/check/{moment}', [TheatreController::class, 'check'])->whereIn('moment', ['sleep', 'cut', 'leave']);
+                Route::post('/{theatrecase}/on/{moment}', [TheatreController::class, 'goOn'])->whereIn('moment', ['sleep', 'cut', 'leave']);
+                Route::post('/{theatrecase}/note', [TheatreController::class, 'note']);
+                Route::post('/{theatrecase}/added', [TheatreController::class, 'add']);
             });
             Route::whereUuid(['operation', 'operationsheet', 'operationwords'])->prefix('/operations')->name('operations')->group(function (): void {
                 Route::get('/', [OperationsController::class, 'index']);

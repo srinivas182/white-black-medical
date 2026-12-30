@@ -122,6 +122,22 @@ enum Ability
     case WriteOperationSheets;
     /** Signs it. A doctor who did not write it. */
     case SignOperationSheets;
+    /** Sees the list of operations, and what the ward has to do afterwards. */
+    case SeeTheatre;
+    /** Puts an operation on the list, and changes it. */
+    case KeepTheatre;
+    /** Talks with the patient before an operation, and writes down the yes. */
+    case TakeConsent;
+    /** Operates, marks, and signs the note. */
+    case Operate;
+    /** Reads the check aloud and writes the answers. */
+    case CheckTheatre;
+    /** Writes a note of an operation, for whoever operated to sign. */
+    case WriteOperationNote;
+    /** Writes the words of a consent and the check of the hospital. */
+    case WriteTheatreForms;
+    /** Signs them. A doctor who did not write it. */
+    case SignTheatreForms;
     /** Sees what happens with the money after an emergency. The care team writes what was done, the desk who pays. */
     case SeeAfterCare;
     /** Lets employers in and ends it, with prices. */
@@ -375,6 +391,13 @@ enum Ability
             self::PrepareOperations, self::AnswerBeforeOperation => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'ward-nurse', 'ward-manager'],
             self::WriteOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],
             self::SignOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::SeeTheatre => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'ward-nurse', 'ward-manager'],
+            self::KeepTheatre => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse'],
+            self::TakeConsent, self::SignTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::Operate => ['surgeon', 'doctor-and-solo-gp'],
+            self::CheckTheatre => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
+            self::WriteOperationNote => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'theatre-nurse'],
+            self::WriteTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],
             self::SeeAfterCare => [...self::DESK, 'billing-and-claims', 'centre-finance', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-doctor', 'emergency-nurse-and-doctor'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],
             self::SignFitness => ['doctor-and-solo-gp'],

@@ -1,0 +1,23 @@
+{
+  "about": "Consent, marking, the three checks and the note of an operation. No line of a checklist and no word of a consent stands here: the hospital writes them, and a doctor who did not write them signs. Reading at home is never a yes.",
+  "rules": { "items": 25, "days": 14, "signAge": 12, "adult": 18, "mostAdded": 20, "mostOpen": 200 },
+  "sides": { "left": "Left", "right": "Right", "both": "Both sides", "none": "Has no side" },
+  "who": { "patient": "The patient", "parent": "A parent or guardian", "other": "Somebody else who may decide" },
+  "moments": {
+    "sleep": { "title": "Before sleep", "short": "Sleep" },
+    "cut": { "title": "Before the cut", "short": "Cut" },
+    "leave": { "title": "Before leaving the room", "short": "Leave" }
+  },
+  "note": {
+    "done": { "title": "What was done", "must": true, "help": "" },
+    "found": { "title": "What was found", "must": true, "help": "" },
+    "team": { "title": "Who was there", "must": true, "help": "names, and what each of them did" },
+    "times": { "title": "Beginning and end", "must": true, "help": "by the clock" },
+    "problems": { "title": "Problems", "must": true, "help": "write \"none\" if there was none" },
+    "blood": { "title": "Loss of blood", "must": false, "help": "" },
+    "left": { "title": "What stays in the body", "must": true, "help": "write \"nothing\" if nothing stays" },
+    "samples": { "title": "Samples", "must": false, "help": "what was taken, and where it went" },
+    "after": { "title": "What the ward has to do", "must": true, "help": "and when somebody has to be called" },
+    "told": { "title": "What the patient or the family was told", "must": false, "help": "" }
+  }
+}
