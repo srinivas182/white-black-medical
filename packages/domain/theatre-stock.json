@@ -1,0 +1,11 @@
+{
+  "about": "What an operation used. No price, no list of implants and no rule about how long a register is kept stands here.",
+  "rules": { "most": 99, "mostRows": 200, "months": 6, "tellDays": 90, "mostStep": 60, "mostLeast": 600 },
+  "ways": {
+    "stays": { "title": "Stays in the body", "short": "Stays" },
+    "used": { "title": "Used up", "short": "Used" },
+    "opened": { "title": "Opened, not used", "short": "Opened" }
+  },
+  "moments": { "room": "Patient comes into the room", "cut": "First cut", "close": "Closed", "out": "Patient leaves the room" },
+  "stops": { "pulled": "This batch was called back", "ended": "The end date has passed" }
+}

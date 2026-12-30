@@ -9,6 +9,8 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Refusal;
 use App\Shelf\ShelfItem;
+use App\TheatreStock\TheatreCharges;
+use App\TheatreStock\TheatreUse;
 use App\Wards\CaseDesk;
 use App\Wards\PriceDesk;
 use App\Wards\StayItem;
@@ -61,12 +63,16 @@ final readonly class ChargeDesk
             $price === null || $out[$price] = ($out[$price] ?? 0) + $u->amount;
         }
 
+        foreach (app(TheatreCharges::class)->used($stay) as $price => $count) {
+            $out[$price] = ($out[$price] ?? 0) + $count;
+        }
+
         return $out;
     }
 
     /** Things that somebody used, and nobody has said what they cost. */
     public function waiting(): int
     {
-        return StockUse::query()->whereNull('undone_at')->whereNotIn('item_id', ChargeLink::query()->select('item_id'))->distinct()->count('item_id');
+        return StockUse::query()->whereNull('undone_at')->whereNotIn('item_id', ChargeLink::query()->select('item_id'))->distinct()->pluck('item_id')->concat(TheatreUse::query()->whereNull('undone_at')->where('way', '<>', 'opened')->whereNotIn('item_id', ChargeLink::query()->select('item_id'))->distinct()->pluck('item_id'))->unique()->count();
     }
 }

@@ -17,6 +17,7 @@ use App\Shelf\ShelfPlace;
 use App\Shelf\ShelfRules;
 use App\Shelf\ShelfStock;
 use App\Specialists\SpecialistBook;
+use App\TheatreStock\TheatreUse;
 use App\Wards\CaseDesk;
 use App\Wards\NewsReport;
 use App\Wards\PriceDesk;
@@ -144,7 +145,7 @@ final readonly class CupboardPages
         $used = $uses->groupBy('item_id');
         $names = $this->names();
         $places = ShelfPlace::query()->whereNotNull('ward_id')->pluck('id');
-        $items = ShelfItem::query()->where(fn ($q) => $q->whereIn('id', $used->keys())->orWhereIn('id', ShelfStock::query()->whereIn('place_id', $places)->select('item_id')))->orderByRaw('lower(name)')->orderBy('id')->get();
+        $items = ShelfItem::query()->where(fn ($q) => $q->whereIn('id', $used->keys())->orWhereIn('id', ShelfStock::query()->whereIn('place_id', $places)->select('item_id'))->orWhereIn('id', TheatreUse::query()->whereNull('undone_at')->select('item_id')))->orderByRaw('lower(name)')->orderBy('id')->get();
         $prices = StayItem::query()->where(['active' => true, 'unit' => 'once'])->orderBy('name')->orderBy('id')->get();
         $stays = Stay::query()->with(['patient' => fn ($q) => $q->withoutGlobalScope('real')])->where('state', 'in')->whereIn('id', $uses->pluck('stay_id')->unique())->orderBy('in_at')->orderBy('id')->get();
 

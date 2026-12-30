@@ -1,7 +1,7 @@
 import type { Area } from '@bwm/design';
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { BadgeCheck, BadgePercent, Building, ClipboardList, Clock, EyeOff, Package, PencilLine, ReceiptText, RotateCcw, ScrollText, Store, Truck, Users, Wallet, Warehouse, Wrench, X, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BadgePercent, Building, ClipboardList, Clock, EyeOff, Package, PackageCheck, PencilLine, ReceiptText, RotateCcw, ScrollText, Store, Truck, Users, Wallet, Warehouse, Wrench, X, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessage } from './page';
 import { Shell, type MenuItem } from './Shell';
@@ -12,8 +12,8 @@ export interface VendorFrame { /** New functions that this vendor has. */ new: s
 export interface LicenceLine { id: string; kind: string; title: string; number: string; ends: string; left: number; state: 'waiting' | 'refused' | 'good' | 'soon' | 'ended' | 'old'; reason: string | null }
 export interface ProductLine { id: string; number: number; name: string; brand: string; unit: string; group: string; price: number; photo: string | null; stock: 'here' | 'order'; days: number; stage: 'draft' | 'waiting' | 'approved' | 'refused'; reason: string | null; state: 'open' | 'new' | 'off' | 'closed' | 'licence' }
 
-type Key = 'package' | 'service' | 'returns' | 'quotes' | 'home' | 'deliveries' | 'branches' | 'orders' | 'products' | 'licences' | 'money' | 'team' | 'company';
-const paths: Record<Key, string> = { home: '/vendor', package: '/vendor/package', service: '/vendor/service', returns: '/vendor/returns', quotes: '/vendor/quotes', orders: '/vendor/orders', branches: '/vendor/branches', deliveries: '/vendor/deliveries', money: '/vendor/money', products: '/vendor/products', licences: '/vendor/licences', team: '/vendor/team', company: '/vendor/company' };
+type Key = 'used' | 'package' | 'service' | 'returns' | 'quotes' | 'home' | 'deliveries' | 'branches' | 'orders' | 'products' | 'licences' | 'money' | 'team' | 'company';
+const paths: Record<Key, string> = { used: '/vendor/used', home: '/vendor', package: '/vendor/package', service: '/vendor/service', returns: '/vendor/returns', quotes: '/vendor/quotes', orders: '/vendor/orders', branches: '/vendor/branches', deliveries: '/vendor/deliveries', money: '/vendor/money', products: '/vendor/products', licences: '/vendor/licences', team: '/vendor/team', company: '/vendor/company' };
 
 /** The frame of a vendor. */
 export function VendorShell({ at, title, frame, children }: { at: Key | 'help'; title: string; frame: VendorFrame; children: ReactNode }) {
@@ -23,9 +23,10 @@ export function VendorShell({ at, title, frame, children }: { at: Key | 'help'; 
     const service: MenuItem<Key>[] = after ? [{ key: 'service', label: 'Service', icon: Wrench, area: 'money' }] : [];
     const goods: MenuItem<Key>[] = after ? [{ key: 'returns', label: 'Returns', icon: RotateCcw, area: 'support' }] : [];
     const quotes: MenuItem<Key>[] = after ? [{ key: 'quotes', label: 'Prices', icon: BadgePercent, area: 'store' }] : [];
+    const used: MenuItem<Key>[] = frame.new.includes('used-goods') ? [{ key: 'used', label: 'Used', icon: PackageCheck, area: 'centres' }] : [];
     // People with one kind of work see only that. The server checks it too.
-    const menu: MenuItem<Key>[] = frame.me.key === 'sales-agent' ? quotes : frame.me.key === 'returns-officer' ? [...service, ...goods] : branch ? [{ key: 'branches', label: 'My branch', icon: Warehouse, area: 'store' }, { key: 'orders', label: 'Orders', icon: ClipboardList, area: 'day' }, ...drives, ...service] : [
-        { key: 'home', label: 'My shop', icon: Store, area: 'store' }, { key: 'orders', label: 'Orders', icon: ClipboardList, area: 'day' }, ...quotes, ...drives, ...service, ...goods, { key: 'branches', label: 'Branches', icon: Warehouse, area: 'support' }, { key: 'products', label: 'Products', icon: Package, area: 'centres' }, { key: 'licences', label: 'Licences', icon: ScrollText, area: 'money' },
+    const menu: MenuItem<Key>[] = frame.me.key === 'sales-agent' ? quotes : frame.me.key === 'returns-officer' ? [...service, ...goods] : branch ? [{ key: 'branches', label: 'My branch', icon: Warehouse, area: 'store' }, { key: 'orders', label: 'Orders', icon: ClipboardList, area: 'day' }, ...used, ...drives, ...service] : [
+        { key: 'home', label: 'My shop', icon: Store, area: 'store' }, { key: 'orders', label: 'Orders', icon: ClipboardList, area: 'day' }, ...used, ...quotes, ...drives, ...service, ...goods, { key: 'branches', label: 'Branches', icon: Warehouse, area: 'support' }, { key: 'products', label: 'Products', icon: Package, area: 'centres' }, { key: 'licences', label: 'Licences', icon: ScrollText, area: 'money' },
         ...(frame.me.admin ? [{ key: 'money', label: 'Getting paid', icon: Wallet, area: 'control' } as const, ...(frame.new.includes('vendor-package') ? [{ key: 'package', label: 'Our package', icon: ReceiptText, area: 'day' } as const] : []), { key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []), { key: 'company', label: 'Company', icon: Building, area: 'setup' },
     ];
     return (

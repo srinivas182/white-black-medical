@@ -2053,6 +2053,23 @@ test('patient app: before an operation', async ({ page }) => {
     await expect(page.getByText('Before the operation of Nomvula')).toBeVisible();
 });
 
+test('patient app: what I carry in my body', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [desk, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, `--coming=${patient}`, '--operations=', '--shelf', '--theatre', '--theatre-stock=']);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill('25');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('1983');
+    await press(page, 'Open');
+    await press(page, 'What I carry in my body');
+    await expect(page.getByText('You carry one thing in your body')).toBeVisible();
+    await expect(page.getByText('HX77')).toBeVisible();
+    await shot(page, 'patient-implants');
+});
+
 test('patient app: what a stay costs until now', async ({ page }) => {
     test.setTimeout(120_000);
     const [desk, patient] = [number(), number()];

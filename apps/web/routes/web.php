@@ -96,6 +96,7 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\Centre\TheatreController;
+use App\Http\Controllers\Centre\TheatreStockController;
 use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
@@ -165,6 +166,7 @@ use App\Http\Controllers\Patient\FamilyNewsController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
+use App\Http\Controllers\Patient\ImplantsController;
 use App\Http\Controllers\Patient\LeaveController;
 use App\Http\Controllers\Patient\MoneyController;
 use App\Http\Controllers\Patient\OperationController;
@@ -204,6 +206,7 @@ use App\Http\Controllers\Vendor\ReturnsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ServiceController;
 use App\Http\Controllers\Vendor\ShopController;
+use App\Http\Controllers\Vendor\UsedGoodsController;
 use App\Http\Controllers\WritesController;
 use App\Http\Middleware\CallPage;
 use App\Http\Middleware\ClosedInPractice;
@@ -405,6 +408,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/family', [FamilyNewsController::class, 'index'])->name('me.family');
             Route::get('/medicines', [StayMedicinesController::class, 'index'])->name('me.staymedicines');
             Route::get('/day', [HospitalDayController::class, 'index'])->name('me.day');
+            Route::get('/implants', [ImplantsController::class, 'index'])->name('me.implants');
             Route::get('/operation', [OperationController::class, 'index'])->name('me.operation');
             Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
                 Route::post('/answers', [OperationController::class, 'answers']);
@@ -1334,13 +1338,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
             });
-            Route::whereUuid(['theatrecase', 'theatreform'])->prefix('/theatre')->name('theatre')->group(function (): void {
+            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse'])->prefix('/theatre')->name('theatre')->group(function (): void {
                 Route::get('/', [TheatreController::class, 'index']);
                 Route::post('/', [TheatreController::class, 'begin']);
                 Route::get('/forms', [TheatreController::class, 'forms'])->name('.forms');
                 Route::post('/forms', [TheatreController::class, 'saveForm']);
                 Route::post('/forms/{theatreform}/sign', [TheatreController::class, 'signForm']);
                 Route::post('/forms/{theatreform}/off', [TheatreController::class, 'formOff']);
+                Route::get('/things', [TheatreStockController::class, 'index'])->name('.things');
+                Route::post('/things/rule', [TheatreStockController::class, 'rule']);
+                Route::post('/things/{theatreuse}/settle', [TheatreStockController::class, 'settle']);
+                Route::post('/things/look', [TheatreStockController::class, 'look']);
+                Route::get('/{theatrecase}/used', [TheatreStockController::class, 'show'])->name('.used');
+                Route::post('/{theatrecase}/used', [TheatreStockController::class, 'write']);
+                Route::post('/{theatrecase}/used/{theatreuse}/undo', [TheatreStockController::class, 'undo']);
+                Route::post('/{theatrecase}/out/{theatreuse}', [TheatreStockController::class, 'out']);
+                Route::post('/{theatrecase}/time', [TheatreStockController::class, 'time']);
                 Route::get('/{theatrecase}', [TheatreController::class, 'show'])->name('.one');
                 Route::post('/{theatrecase}', [TheatreController::class, 'change']);
                 Route::post('/{theatrecase}/off', [TheatreController::class, 'off']);
@@ -1869,6 +1882,8 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/stock/{stock}/count', [BranchesController::class, 'count'])->name('count');
                 Route::post('/stock/{stock}/bring', [BranchesController::class, 'bring'])->name('bring');
             });
+            Route::get('/used', [UsedGoodsController::class, 'index'])->name('used');
+            Route::post('/used/{usedgoods}/seen', [UsedGoodsController::class, 'seen'])->whereUuid('usedgoods');
             Route::get('/recalls', [RecallsController::class, 'index'])->name('recalls');
             Route::post('/recalls', [RecallsController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/money', [VendorMoneyController::class, 'show'])->name('money');

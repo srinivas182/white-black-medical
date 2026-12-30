@@ -15,6 +15,7 @@ use App\Patients\Patient;
 use App\Refusal;
 use App\Safety\NoticeDesk;
 use App\Safety\SafetyNotice;
+use App\TheatreStock\TheatreUse;
 use App\Updates\Updates;
 use Closure;
 
@@ -129,6 +130,17 @@ final readonly class Pulls
             $people[$id] ??= ['amount' => 0, 'day' => '', 'sure' => true];
             $people[$id]['amount'] -= $move->amount;
             $move->amount < 0 && $people[$id]['day'] = $move->created_at->copy()->setTimezone($zone)->toDateString();
+        }
+
+        // Operated without a name, and known since then.
+        foreach (TheatreUse::query()->with(['case.patient', 'case.arrival'])->where('item_id', $item->id)->whereNull('patient_id')->where('way', '<>', 'opened')->whereNull('undone_at')->when($batch !== null, fn ($q) => $q->whereIn('stock_id', ShelfStock::query()->where('batch_plain', NoticeDesk::plain($batch))->select('id')))->where('created_at', '>=', $since)->orderBy('created_at')->get() as $use) {
+            $id = $use->case->file()?->id;
+
+            if ($id !== null) {
+                $people[$id] ??= ['amount' => 0, 'day' => '', 'sure' => true];
+                $people[$id]['amount'] += $use->amount;
+                $people[$id]['day'] = $use->day;
+            }
         }
 
         $people = array_filter($people, fn (array $p): bool => $p['amount'] > 0);
