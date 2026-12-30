@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
+require_once __DIR__.'/Addresses.php';
+
 pest()->extend(TestCase::class)->in('Feature', 'Separation', 'Unit');
 
 // The tables are made once by the owner user. Each test runs as the app user and is undone afterwards.

@@ -18,7 +18,7 @@ final class AmountRequest extends FormRequest
         $moving = $this->route('drawer') !== null;
 
         return [
-            'amount' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
+            'amount' => ['bail', 'required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value);
                 } catch (InvalidArgumentException $e) {

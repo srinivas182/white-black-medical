@@ -129,7 +129,7 @@ final readonly class Matcher
      */
     public static function never(): Builder
     {
-        $pairs = fn (string $id): Builder => Payment::query()->from('payments as gone')->join('payments as first', 'first.id', '=', 'gone.undoes_id')->whereColumn('first.day', 'gone.day')->select($id);
+        $pairs = fn (string $id): Builder => Payment::query()->from('payments as gone')->join('payments as first', 'first.id', '=', 'gone.undoes_id')->whereNotNull('gone.undoes_id')->whereColumn('first.day', 'gone.day')->select($id);
 
         return $pairs('gone.id')->union($pairs('first.id'));
     }

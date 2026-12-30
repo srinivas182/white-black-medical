@@ -1,0 +1,74 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { done, looksRight, menu, number, setUpSecondStep, signIn, someone } from './people';
+
+test('somebody from outside writes down what is not safe, HQ repairs it, and only he can say that it is good', async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    const [boss, title] = [number(), `The allergy is hard to see ${number().slice(2)}`];
+    execFileSync('php', ['artisan', 'hq:add', boss, 'Lindiwe Maseko']);
+    execFileSync('php', ['artisan', 'demo:review', boss]);
+    await signIn(page, boss);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: /^HQ/ }).click();
+    await menu(page, 'Safety review');
+    await expect(page.getByRole('region', { name: 'Points' }).getByRole('listitem').first()).toBeVisible();
+    await looksRight(page, 'review-hq');
+
+    await page.getByRole('button', { name: 'Ask somebody from outside' }).click();
+    await page.getByLabel('First and last name').fill('Thandi Nkosi');
+    await page.getByLabel('Works at').fill('Safe Care Check');
+    await page.getByLabel('Why can this person judge it?').fill('Ten years of clinical safety');
+    await page.getByLabel('What to look at, and where is the test system?').fill('Wards and medicine on the test system, with made-up patients');
+    await looksRight(page, 'review-invite');
+    await page.getByRole('button', { name: 'Open the page' }).click();
+    await expect(page.getByText('Only somebody who does not work for us')).toBeVisible();
+    await page.getByLabel('This person does not work for us').check();
+    await page.getByRole('button', { name: 'Open the page' }).click();
+    const [link, code] = [await page.getByTestId('reviewer-link').innerText(), await page.getByTestId('reviewer-code').innerText()];
+    await looksRight(page, 'review-link');
+
+    const other = await someone(browser);
+    await other.goto(new URL(link).pathname);
+    await expect(other).toHaveURL(/\/reviewer$/);
+    await looksRight(other, 'review-door');
+    await other.getByLabel('Code').fill(code);
+    await other.getByRole('button', { name: 'Open it' }).click();
+    await other.getByLabel('I do not work for Black and White Medicals').check();
+    await other.getByRole('button', { name: 'Begin' }).click();
+    await expect(other.getByRole('heading', { name: 'What can go wrong, as we see it' })).toBeVisible();
+    await looksRight(other, 'review-outside');
+    await other.getByRole('button', { name: 'All (' }).click();
+    await other.getByLabel('Find').fill('allergy');
+    await other.getByRole('button', { name: /^Not safe enough: danger/ }).first().click();
+    await other.getByLabel('Title').fill(title);
+    await other.getByLabel('What can happen').fill('On a small phone I had to push the page up before I saw it.');
+    await other.getByRole('button', { name: /^Serious/ }).click();
+    await other.getByRole('button', { name: 'Medicine', exact: true }).click();
+    await looksRight(other, 'review-found');
+    await other.getByRole('button', { name: 'Write it down' }).click();
+    await expect(done(other)).toContainText('Written down');
+
+    await page.reload();
+    const row = page.getByRole('region', { name: 'Points' }).getByRole('listitem').filter({ hasText: title });
+    await expect(row.getByRole('button', { name: /^Live with/ })).toHaveCount(0);
+    await row.getByRole('button', { name: /is repaired$/ }).click();
+    await row.getByLabel('What was changed?').fill('It stands at the top now, on every size.');
+    await row.getByLabel('What shows it?').fill('AllergyTest');
+    await row.getByRole('button', { name: 'Write it down' }).click();
+    await expect(done(page)).toContainText('Written down');
+    await page.getByRole('button', { name: /^Wait for a look \(/ }).click();
+    await expect(row).toContainText('Only somebody from outside can say that it is good now.');
+
+    await other.reload();
+    const mine = other.getByRole('region', { name: 'Waits for you' }).getByRole('listitem').filter({ hasText: title });
+    await mine.getByRole('button', { name: /^Say if point/ }).click();
+    await mine.getByLabel('What have you looked at').fill('Three phones. It is at the top.');
+    await looksRight(other, 'review-judge');
+    await mine.getByRole('button', { name: 'It is good now' }).click();
+    await expect(done(other)).toContainText('Written down');
+    await expect(mine).toHaveCount(0);
+    await page.reload();
+    await page.getByRole('button', { name: /^Closed \(/ }).click();
+    await expect(row).toContainText('Looked at: it is good');
+});

@@ -14,6 +14,7 @@ use App\Protection\Drill;
 use App\Protection\ProtectionReport;
 use App\Protection\ServerCheck;
 use App\Safety\NoticeReport;
+use App\SafetyReview\ReviewDesk;
 use App\Support\HelpRequest;
 use App\Watch\Alarm;
 use App\Watch\DutyWeek;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 /** What must be true before real people are in the system. The platform checks what it can, a person confirms the rest. */
 final readonly class LaunchList
 {
-    public function __construct(private LaunchRules $rules, private ActivityLog $log, private ServerCheck $server, private ProtectionReport $protection, private AppRules $apps, private BookingWatch $bookings) {}
+    public function __construct(private LaunchRules $rules, private ActivityLog $log, private ServerCheck $server, private ProtectionReport $protection, private AppRules $apps, private BookingWatch $bookings, private ReviewDesk $reviews) {}
 
     /**
      * @param  array{pilot: ?Carbon, web: ?Carbon}  $since  Since when these doors are open
@@ -69,6 +70,8 @@ final readonly class LaunchList
             'server' => ! in_array(false, array_column($this->server->rows($request), 'ok'), true),
             'outside' => Drill::query()->where('kind', 'outside')->where('day', '>', now()->subYear()->toDateString())->orderByDesc('day')->orderByDesc('created_at')->first()?->ok === true,
             'oncall' => ! in_array(null, DutyWeek::people(), true) && Alarm::query()->where('kind', 'test')->whereNotNull('taken_at')->where('created_at', '>', now()->subDays(30))->exists(),
+            'review' => $this->reviews->isReviewed(),
+            'serious' => ! $this->reviews->hasSerious(),
             'breach' => ! $this->protection->hasOpenBreach(),
             'contact' => $contact['email'] !== '' && $contact['phone'] !== '',
             // Days before the first centre is open are quiet too, but they say nothing.

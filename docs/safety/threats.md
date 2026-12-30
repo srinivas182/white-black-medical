@@ -1392,3 +1392,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1322 | The desk says yes for somebody who has died | Refused. A health lawyer has to say who may agree | Built, tested. **Open: a health lawyer** |
 | 1323 | A case manager reads illnesses | No code, no kind of operation and no words of a note on this page. What stays in the body is named, as on the bill | Built, tested |
 | 1324 | The note of another patient goes out | Only signed operations of this stay can be chosen | Built, tested |
+| 1325 | We think that our own test is enough | The page Launch stays red until somebody from outside has said that he has finished. HQ has no button for it | Built, tested. **Open: nobody from outside has looked yet** |
+| 1326 | Somebody from our own team plays the person from outside | This person has to say that he does not work for us, with his name and the time. HQ says the same when it opens the page | Partly. **Open: the program cannot check it** |
+| 1327 | We close what somebody from outside has found | Only somebody from outside can. We can only write what was repaired | Built, tested |
+| 1328 | Something serious is repaired, and nobody looks again | It counts as open until somebody else says that it is good | Built, tested |
+| 1329 | Something serious is put aside for later | Not possible. Middle and small ones only until a day, at most 180 days | Built, tested |
+| 1330 | A finding is made smaller or taken away | The program may not change or delete it, the database refuses it | Built, tested |
+| 1331 | The page for the person from outside shows patients or centres | It holds only our list of dangers and the points. It has no data of a centre | Built, tested |
+| 1332 | Our list of dangers gets into wrong hands | A link and a code on two ways, five tries, one hour, at once closed by HQ | Built, tested |
+| 1333 | Somebody writes the name of a patient into a finding | The form asks for no names | Partly. **Open: the program does not see it** |
+| 1334 | Pasted words with a hidden sign stop a form | The sign is taken out, broken letters are refused with a clear answer | Built, tested |

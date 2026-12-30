@@ -18,7 +18,6 @@ use App\Tenancy\CentreContext;
 use App\Updates\Update;
 use App\Updates\UpdateRules;
 use Illuminate\Http\Middleware\TrustProxies;
-use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -30,7 +29,6 @@ use Symfony\Component\HttpFoundation\Cookie;
 const SEC_OWNER = '0821400001';
 const SEC_PORTER = '0821400002';
 const SEC_STRANGER = '0821400003';
-const NOBODY = '0192f000-0000-7000-8000-000000000000';
 
 /** Open for everybody, with the reason. A new one has to be written here, by a person who thought about it. */
 const OPEN = [
@@ -39,7 +37,7 @@ const OPEN = [
     'privacy' => 'words for everybody', 'support' => 'words for everybody', 'get-the-app' => 'words for everybody', 'delete-account' => 'the stores want it open', 'join' => 'a new centre asks', 'sell' => 'a new vendor asks', 'language' => 'the choice of a language', 'words/{lang}' => 'our texts',
     'desk' => 'an empty page that works without internet, the data stay locked on the computer', 'desk-helper.js' => 'part of it',
     'looks/{centre}/{mark}.png' => 'logos', 'shop/photos/{photo}.jpg' => 'photos of products', 'pay/{word}' => 'a secret word in the link', 'screen' => 'a code for the screen in the waiting room', 'screen/state' => 'the same',
-    'over' => 'a hospital that takes a patient over, with a code of one time', 'advice' => 'a doctor outside, with a code and a phone number', 'rx' => 'a pharmacy, with a code', 'next' => 'the next doctor whom the patient named, with a link and a code', 'scheme' => 'one person at a medical aid, with a link and a code', 'inspector' => 'one inspector, with a link and a code', 'reader' => 'a doctor or a native speaker who reads our texts, with a link and a code. Nothing of a centre or a patient, see TestWordsTest', 'carry' => 'a courier, with the code on the outside of one bag. No patient', 'drop' => 'whoever brings a parcel, with the code on its outside. No patient, no medicine', 'lab' => 'a laboratory, with a code', 'call' => 'a link to one call', 'interpreter/{code}' => 'a link to one call',
+    'over' => 'a hospital that takes a patient over, with a code of one time', 'advice' => 'a doctor outside, with a code and a phone number', 'rx' => 'a pharmacy, with a code', 'next' => 'the next doctor whom the patient named, with a link and a code', 'scheme' => 'one person at a medical aid, with a link and a code', 'inspector' => 'one inspector, with a link and a code', 'reviewer' => 'somebody from outside who judges how safe the program is, with a link and a code. Our list of dangers, nothing of a centre or a patient, see SafetyReviewTest', 'reader' => 'a doctor or a native speaker who reads our texts, with a link and a code. Nothing of a centre or a patient, see TestWordsTest', 'carry' => 'a courier, with the code on the outside of one bag. No patient', 'drop' => 'whoever brings a parcel, with the code on its outside. No patient, no medicine', 'lab' => 'a laboratory, with a code', 'call' => 'a link to one call', 'interpreter/{code}' => 'a link to one call',
     'demo' => 'only on a test system', 'writes' => 'the hosting asks which of two sites works, yes or no', 'api/site' => 'the other site of this cell, with a signature', 'api/hooks' => 'other services, with a signature', 'api/machines' => 'machines of a laboratory, each with a key of its own, see LabMachinesTest', 'api/monitors' => 'a monitor has a key of its own, can only put numbers in, and gets nothing back', 'api/fhir' => 'other systems, each with a key of its own, see ExchangeTest', 'pulse' => 'yes or no for a service outside', 'api/cells' => 'other cells, with a signature', 'api/v1/sign-in' => 'the door', 'api/v1/look-around' => 'only on a test system', 'api/v1/words' => 'our texts', '_inertia/devtools' => 'only on a developer computer',
 ];
 
@@ -48,41 +46,6 @@ const FOR_THE_TEAM = ['centre', 'centre/help', 'centre/help/films', 'centre/help
 
 /** Steps for everybody of the team. They only reach something of the person, or they are reports. */
 const TEAM_STEPS = '~^centre/(counsel/close|arrive|home|help|practice|mine|safety/(report|notices)|work/leaves|quality/(tasks|lessons)|statements|my-share)(/|$)~';
-
-/** @return list<array{Route, string}> */
-function allRoutes(string $start = ''): array
-{
-    $found = [];
-
-    foreach (app('router')->getRoutes()->getRoutes() as $route) {
-        foreach (array_diff($route->methods(), ['HEAD', 'OPTIONS', 'QUERY', 'PATCH']) as $method) {
-            str_starts_with($route->uri(), $start) && $found[] = [$route, $method];
-        }
-    }
-
-    return $found;
-}
-
-/** @param  array<string, string>  $ids */
-function addressOf(Route $route, array $ids = []): string
-{
-    // A step such as "yes|no" needs one of its own words, else the address does not exist and nothing is tested.
-    $any = function (string $name) use ($route): string {
-        $rule = $route->wheres[$name] ?? null;
-
-        return match (true) {
-            $rule === 'w[0-9a-f]{15}' => 'w0123456789abcde',
-            $rule === '[A-Z]{2}' => 'ZA',
-            $rule !== null && str_starts_with($rule, '\d{4}-') => '2027-01-04',
-            $rule === null, str_contains($rule, 'a-f'), str_contains($rule, '\\da-') => NOBODY,
-            preg_match('~^\(?[\w-]+(\|[\w-]+)*\)?$~', $rule) === 1 => explode('|', trim($rule, '()'))[0],
-            str_contains($rule, 'A-Z') || str_contains($rule, 'a-z') => 'abcdefgh',
-            default => '1',
-        };
-    };
-
-    return '/'.ltrim((string) preg_replace_callback('/\{(\w+)\??\}/', fn (array $m): string => $ids[$m[1]] ?? $any($m[1]), $route->uri()), '/');
-}
 
 function isOpen(string $uri): bool
 {
@@ -253,7 +216,7 @@ it('never opens anything of another centre, not with the right number either', f
     $roles = array_column(array_filter(json_decode((string) file_get_contents(base_path('../../packages/domain/roles.json')), true), fn (array $r): bool => in_array($r['group'], ['centre', 'care-team', 'laboratory', 'hospital'], true)), 'key');
     $in($mine, fn () => DB::table('staff_members')->update(['roles' => json_encode($roles), 'status' => 'active']));
 
-    $tables = ['caresheet' => 'care_sheets', 'hourline' => 'hour_lines', 'afterrule' => 'after_rules', 'nextreport' => 'next_reports', 'nextdoor' => 'next_doors', 'sleeprule' => 'sleep_rules', 'billstay' => 'stays', 'stayitem' => 'stay_items', 'leadrule' => 'lead_rules', 'homesheet' => 'home_sheets', 'homepaper' => 'home_papers', 'homewords' => 'home_words', 'countlist' => 'theatre_count_lists', 'theatresample' => 'theatre_samples', 'theatreplace' => 'theatre_places', 'monitor' => 'monitors', 'monitorlink' => 'monitor_links', 'monitormark' => 'monitor_marks', 'arrival' => 'arrivals', 'arrivaltask' => 'arrival_tasks', 'arrivalbay' => 'arrival_bays', 'theatrecase' => 'theatre_cases', 'theatreuse' => 'theatre_uses', 'theatreform' => 'theatre_forms', 'operation' => 'operations', 'operationsheet' => 'operation_sheets', 'operationwords' => 'operation_words', 'hourform' => 'hour_forms', 'carrier' => 'ambulance_links', 'ambulance' => 'ambulance_asks', 'gate' => 'ambulance_places', 'medicinegive' => 'medicine_gives', 'roundrule' => 'medicine_round_rules', 'scandevice' => 'scan_devices', 'scanname' => 'scan_names', 'scanlabel' => 'scan_labels', 'cupboard' => 'shelf_places', 'stocktrip' => 'ward_stock_trips', 'stockuse' => 'ward_stock_uses', 'stockmove' => 'shelf_moves', 'staymedicine' => 'stay_medicines', 'medicinetalk' => 'medicine_talks', 'homemedicine' => 'home_medicines', 'medicinelist' => 'medicine_lists', 'medicinerisk' => 'medicine_risk_rules', 'dayline' => 'day_lines', 'patientneed' => 'patient_needs', 'roundquestion' => 'round_questions', 'wardscore' => 'ward_score_rules', 'wardgap' => 'ward_gaps', 'wardlate' => 'ward_lates', 'wardnumber' => 'ward_numbers', 'caseask' => 'case_asks', 'casepaper' => 'case_papers', 'casecount' => 'case_counts', 'wardcall' => 'ward_calls', 'wardtask' => 'ward_tasks', 'wardset' => 'ward_sets', 'relative' => 'family_people', 'pause' => 'visit_breaks', 'mark' => 'bed_marks', 'peek' => 'ward_openings', 'pricelist' => 'stay_lists', 'piece' => 'stay_items', 'admission' => 'admissions', 'coming' => 'stay_plans', 'sheet' => 'stay_papers', 'thing' => 'stay_things', 'ward' => 'wards', 'bed' => 'beds', 'stay' => 'stays', 'shift' => 'ward_shifts', 'duty' => 'ward_duties', 'check' => 'own_checks', 'pilot' => 'lab_trials', 'pair' => 'lab_trial_rows', 'stand' => 'result_stand_ins', 'bundle' => 'order_sets', 'say' => 'lab_says', 'patient' => 'patients', 'example' => 'code_examples', 'ask' => 'claim_asks', 'again' => 'repeat_asks', 'proof' => 'claim_papers', 'appeal' => 'claim_appeals', 'opening' => 'claim_doors', 'asking' => 'claim_questions', 'inspection' => 'inspections', 'pickup' => 'lab_pickups', 'dossier' => 'inspection_files', 'wish' => 'inspection_asks', 'defect' => 'inspection_findings', 'employer' => 'employers', 'contact' => 'employer_people', 'hand' => 'employer_workers', 'group' => 'employer_days', 'seat' => 'employer_seats', 'fitness' => 'fit_papers', 'account' => 'employer_invoices', 'repair' => 'lab_fixes', 'guide' => 'lab_methods', 'edition' => 'lab_method_versions', 'policy' => 'lab_methods', 'remit' => 'remits', 'one' => 'remit_lines', 'gone' => 'bill_let_gos', 'payplan' => 'pay_plans', 'mark' => 'quality_marks', 'risk' => 'quality_risks', 'task' => 'quality_tasks', 'list' => 'quality_lists', 'system' => 'exchange_systems', 'training' => 'trainings', 'visit' => 'visits', 'order' => 'orders', 'help' => 'help_requests', 'plan' => 'care_plans', 'talk' => 'talks', 'bill' => 'bills', 'product' => 'products', 'machine' => 'centre_machines', 'room' => 'rooms', 'member' => 'staff_members', 'person' => 'staff_members', 'place' => 'queue_places', 'drawer' => 'drawers', 'script' => 'prescriptions', 'incident' => 'incidents', 'note' => 'notes', 'buy' => 'buy_requests', 'sample' => 'lab_samples', 'image' => 'image_orders', 'file' => 'image_files', 'draft' => 'note_helps', 'work' => 'lab_works', 'phrase' => 'lab_phrases', 'sentence' => 'plain_phrases', 'follow' => 'follow_ups', 'claim' => 'claims', 'trip' => 'trips', 'codes' => 'code_lists', 'bag' => 'lab_bags', 'invoice' => 'hq_invoices', 'item' => 'shelf_items', 'stock' => 'shelf_stock', 'cost' => 'centre_costs', 'service' => 'services', 'list' => 'quality_lists', 'statement' => 'doctor_statements', 'test' => 'lab_tests', 'payment' => 'payments', 'infection' => 'infections', 'lesson' => 'lessons', 'task' => 'quality_tasks', 'way' => 'ways', 'line' => 'bank_lines', 'repeat' => 'cost_repeats', 'set' => 'vital_signs', 'treatment' => 'treatments'];
+    $tables = addressTables();
     $ids = [];
 
     foreach ($tables as $name => $table) {

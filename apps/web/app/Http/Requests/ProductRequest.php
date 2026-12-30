@@ -30,7 +30,7 @@ final class ProductRequest extends FormRequest
     {
         return [
             'cold' => ['sometimes', 'boolean'],
-            'price' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
+            'price' => ['bail', 'required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value) >= 100 || $fail('The price is at least R1.');
                 } catch (InvalidArgumentException $e) {

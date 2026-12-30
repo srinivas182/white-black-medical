@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a patient
 | 1 | After two days: call or message, home equipment, the next doctor gets the report (role 51) | **Done on our side. No patient and no doctor outside has used it** |
 | 2 | Intensive care and end of life: hourly chart, respectful process, required papers (roles 39, 41) | **Done on our side. No ward has used it** |
 | 3 | Hospital claims: stay, theatre and implants, proof pack, answers (roles 15, 48) | **Done on our side. No hospital and no medical aid has used it** |
-| 4 | Safety review fixes: outside review, fix list, second security test (role 9) | |
+| 4 | Safety review fixes: outside review, fix list, second security test (role 9) | Built. **The outside review itself has not happened** |
 | 5 | Discharge and support staff: what holds people back, porters, meals and cleaning (roles 49, 50) | |
 
 **Finished when** the outside safety review has no open serious point. **From others:** an independent safety reviewer.
@@ -203,3 +203,64 @@ Public pages, 30 December 2026. We have not used these products.
 3. Health lawyer: who may agree when somebody has died?
 4. Do long stays need a claim in the middle, and how often?
 5. May the bill name a ward such as "Ward for the mind"? Or should the price list use neutral names?
+
+---
+
+# Part 4: safety review
+
+**Nobody from outside has looked at this program yet.** This part makes it possible, and repairs what our own second test has found.
+
+## What we built
+
+| Page | For whom | What it does |
+|---|---|---|
+| Safety review | HQ, compliance and super admin (role 9) | Asks somebody from outside, shows what was found, what is repaired, and what waits for a second look |
+| `/reviewer` | One person from outside, without an account | Reads our list of dangers, weak places first. Writes down what is not safe. Says later if it is good |
+| Launch | HQ | Two new lines that the program checks itself: somebody from outside has finished within a year, and no serious point is open |
+
+## Rules
+
+1. What somebody from outside has found, only somebody from outside closes.
+2. What we found ourselves, a second person of HQ closes, never who repaired it.
+3. Something serious cannot wait. Something smaller can, with a reason and a day.
+4. Only the person from outside can say that the review is finished. HQ has no such button, and the demo never makes one up.
+5. Nothing that was written down can be changed or deleted.
+
+## Second security test
+
+See `docs/safety/security-test.md`. More than 5,000 senseless requests against our own program: about 30 error pages found, all repaired. No data of another person came out.
+
+**For people who write the program:** words now pass `ReadableWords` first. A list where one word belongs is answered with 400 through `WrongShape`.
+
+**Database, only added:** `safety_reviews`, `review_points`, `review_lines`. **API v1:** nothing changed. **No switch:** this is about the program and not about how a centre works.
+
+## Not in this part
+
+- The review itself. It needs a person and costs money.
+- A test by a security company, on the real hosting.
+- A message when something new is written down. HQ sees it as a number in the menu.
+- A file such as a picture beside a finding.
+
+- Our list of dangers is old in places: some early lines still say "comes in sprint 3" though it is built. Each has to be read again before somebody from outside gets it.
+
+## Not proven, part 4
+
+- That a person who knows clinical safety can work with this page. Nobody has tried it.
+- That our list of dangers is whole. That is just what somebody from outside should say.
+- That our test finds what an attacker finds.
+
+## Leaders, part 4
+
+Public pages, 30 December 2026.
+
+| Who | What they do | Compared with us |
+|---|---|---|
+| [England, rules for makers](https://england.nhs.uk/long-read/national-review-of-clinical-risk-management-standardsdcb0129-and-dcb0160-supporting-information/) | A maker needs a named person for clinical safety, and papers about risks | Ahead: they have the person. We have the list and the page |
+| [Cohere Health with HackerOne](https://www.hackerone.com/blog/continuous-security-validation-cohere-health), USA | Tests by plan, and people from outside who look all year | **Far ahead: real people from outside** |
+| Large hospital programs, USA | [Contracts kept customers from speaking about faults](https://medcitynews.com/?p=70521) (2015). A rule of 2020 limits that, but [the doctors' association](https://www.ama-assn.org/system/files/regulatory-myths-ehr-gag-clauses.pdf) saw little change by 2023 | Our weak places stand first on the page |
+
+## To ask, part 4
+
+1. Who looks at the safety of care: a doctor or nurse who knows safety of programs, and who does not work for us?
+2. Which company tests the security, once the test system runs on your hosting?
+3. Is a review once a year enough, or after each large change?

@@ -27,7 +27,7 @@ final class HomeListRequest extends FormRequest
         $new = $this->isMethod('post') ? 'required' : 'nullable';
 
         return [
-            'person' => [$new, 'uuid'], 'name' => [$new, 'string', 'max:80', 'regex:/\p{L}/u'], 'phone' => [$new, 'string', 'max:30', $phone], 'call_name' => [$new, 'string', 'max:80', 'regex:/\p{L}/u'], 'call_phone' => [$new, 'string', 'max:30', $phone],
+            'person' => [$new, 'uuid'], 'name' => [$new, 'string', 'max:80', 'regex:/\p{L}/u'], 'phone' => ['bail', $new, 'string', 'max:30', $phone], 'call_name' => [$new, 'string', 'max:80', 'regex:/\p{L}/u'], 'call_phone' => ['bail', $new, 'string', 'max:30', $phone],
             'until' => ['required', 'date_format:Y-m-d'], 'asked' => ['boolean'], 'tasks' => ['required', 'array', 'max:20'], 'tasks.*.what' => ['required', 'string', 'max:160'], 'tasks.*.medicine' => ['boolean'],
             'tasks.*.times' => ['required', 'array', 'min:1'], 'tasks.*.times.*' => [Rule::in(self::TIMES)], 'tasks.*.days' => ['array'], 'tasks.*.days.*' => ['integer', 'between:1,7'],
         ];

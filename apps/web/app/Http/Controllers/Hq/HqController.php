@@ -17,6 +17,7 @@ use App\Joining\JoinRequest;
 use App\Protection\Protection;
 use App\Protection\ProtectionReport;
 use App\Safety\NoticeReport;
+use App\SafetyReview\ReviewPages;
 use App\Shop\StoreReport;
 use App\Start\StartReport;
 use App\Support\HelpRequest;
@@ -42,7 +43,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, mayWatch: bool, openAlarms: int, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayCountries: bool, mayTrends: bool, mayWords: bool} */
+    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, mayWatch: bool, openAlarms: int, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, openReview: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayCountries: bool, mayTrends: bool, mayWords: bool} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -58,6 +59,7 @@ abstract class HqController extends Controller
             'mayStore' => $store, 'openStore' => $store ? app(StoreReport::class)->waiting() : 0,
             'mayMove' => $moves = $me->may(HqAbility::MoveOrders), 'openLate' => $moves ? app(LateReport::class)->waiting() : 0,
             'maySafety' => $safety = $me->may(HqAbility::HandleSafety), 'openSafety' => $safety ? app(NoticeReport::class)->waiting() : 0,
+            'openReview' => $safety ? app(ReviewPages::class)->waiting() : 0,
             'mayProtect' => $protects = $safety && app(Protection::class)->on(), 'openProtect' => $protects ? app(ProtectionReport::class)->waiting() : 0,
             'mayUpdate' => $updates = $me->may(HqAbility::HandleUpdates), 'openUpdates' => $updates ? app(UpdateReport::class)->waiting() : 0,
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,

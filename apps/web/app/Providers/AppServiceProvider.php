@@ -78,6 +78,8 @@ use App\Repeats\RepeatRules;
 use App\Reports\ReportRules;
 use App\ResultWatch\ResultWatchRules;
 use App\Safety\SafetyRules;
+use App\SafetyReview\ReviewRules;
+use App\SafetyReview\ThreatBook;
 use App\SecondSite\SiteGate;
 use App\SecondSite\SiteRules;
 use App\Security\AppKeyVault;
@@ -170,6 +172,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RepeatRules::class, fn (): RepeatRules => new RepeatRules(base_path('../../packages/domain/repeat.json')));
         $this->app->singleton(CollectRules::class, fn (): CollectRules => new CollectRules(base_path('../../packages/domain/collect.json')));
         $this->app->singleton(InspectionRules::class, fn (): InspectionRules => new InspectionRules(base_path('../../packages/domain/inspect.json')));
+        $this->app->singleton(ReviewRules::class, fn (): ReviewRules => new ReviewRules(base_path('../../packages/domain/safety-review.json')));
+        $this->app->singleton(ThreatBook::class, fn (): ThreatBook => new ThreatBook(base_path('../../docs/safety/threats.md')));
         $this->app->singleton(ProofRules::class, fn (): ProofRules => new ProofRules(base_path('../../packages/domain/proof.json')));
         $this->app->singleton(CodeWords::class, fn (): CodeWords => new CodeWords(base_path('../../packages/domain/code-hints.json')));
         $this->app->singleton(EmployerRules::class, fn (): EmployerRules => new EmployerRules(base_path('../../packages/domain/employers.json'), app(ExchangeRules::class)));

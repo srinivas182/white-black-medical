@@ -16,7 +16,7 @@ final class RefundRequest extends FormRequest
     {
         return [
             'key' => ['required', 'uuid'], 'reason' => ['required', 'string', 'max:200'],
-            'amount' => ['required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
+            'amount' => ['bail', 'required', 'string', 'max:20', function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Money::parse((string) $value);
                 } catch (InvalidArgumentException $e) {

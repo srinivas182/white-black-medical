@@ -27,7 +27,7 @@ final class VendorRequest extends FormRequest
         return [
             'name' => $name, 'company' => ['required', 'string', 'max:160', 'regex:/\p{L}/u'], 'company_number' => ['required', 'regex:#'.$country->companyNumber.'#'], 'vat_number' => ['nullable', "regex:/{$country->vatNumber}/"],
             'town' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'],
-            'phone' => ['required', 'string', 'max:30', function (string $field, mixed $value, Closure $fail) use ($country): void {
+            'phone' => ['bail', 'required', 'string', 'max:30', function (string $field, mixed $value, Closure $fail) use ($country): void {
                 try {
                     Phone::from((string) $value, $country->code);
                 } catch (InvalidArgumentException) {

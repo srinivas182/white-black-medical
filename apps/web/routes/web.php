@@ -152,6 +152,7 @@ use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\ResultWatchController;
 use App\Http\Controllers\Hq\RoomController as HqRoomController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
+use App\Http\Controllers\Hq\SafetyReviewController;
 use App\Http\Controllers\Hq\SecondSiteController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
@@ -203,6 +204,7 @@ use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PulseController;
 use App\Http\Controllers\ReaderController;
+use App\Http\Controllers\ReviewerController;
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\SharedPassportController;
@@ -282,6 +284,12 @@ Route::middleware('throttle:pharmacy')->group(function (): void {
     Route::get('/inspector/{token}', [InspectorController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('inspector.enter');
     foreach (['open', 'ask', 'find', 'close'] as $step) {
         Route::post("/inspector/{$step}", [InspectorController::class, $step]);
+    }
+    Route::get('/reviewer', [ReviewerController::class, 'show'])->name('reviewer');
+    Route::get('/reviewer/{token}', [ReviewerController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('reviewer.enter');
+    Route::post('/reviewer/points/{reviewpoint}', [ReviewerController::class, 'judge'])->whereUuid('reviewpoint');
+    foreach (['open', 'free', 'found', 'finish', 'close'] as $step) {
+        Route::post("/reviewer/{$step}", [ReviewerController::class, $step]);
     }
     Route::get('/reader', [ReaderController::class, 'show'])->name('reader');
     Route::get('/reader/{token}', [ReaderController::class, 'enter'])->where('token', '[0-9a-f]{40}')->name('reader.enter');
@@ -2198,6 +2206,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/settings/levels', [LevelsController::class, 'approve']);
             Route::post('/settings/levels/test', [LevelsController::class, 'test']);
             Route::post('/settings/levels/stop', [LevelsController::class, 'stop']);
+            Route::whereUuid(['safetyreview', 'reviewpoint'])->prefix('/safety-review')->group(function (): void {
+                Route::get('/', [SafetyReviewController::class, 'index'])->name('safety-review');
+                Route::post('/', [SafetyReviewController::class, 'invite'])->middleware('throttle:20,1');
+                Route::post('/points', [SafetyReviewController::class, 'found'])->middleware('throttle:60,1');
+                Route::post('/points/{reviewpoint}/{step}', [SafetyReviewController::class, 'step'])->where('step', 'fixed|keep|judge')->middleware('throttle:60,1');
+                Route::post('/{safetyreview}/stop', [SafetyReviewController::class, 'stop']);
+            });
             Route::get('/launch', [LaunchController::class, 'index'])->name('launch');
             Route::post('/launch/checks/{check}', [LaunchController::class, 'check'])->whereAlpha('check');
             Route::post('/launch/{door}/yes', [LaunchController::class, 'yes'])->whereIn('door', ['pilot', 'web', 'apps'])->middleware('throttle:10,1');
