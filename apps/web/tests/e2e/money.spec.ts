@@ -70,7 +70,7 @@ test('a patient sees the likely cost, pays the own part and asks; the desk decid
     await me.goto('/me/book');
     await me.getByLabel('Name or town').fill(centre);
     await press(me, 'Find');
-    await press(me, `Book at ${centre}`);
+    await press(me, new RegExp(`^Book at ${centre}`));
     await press(me, 'Nomvula Khoza');
     await me.getByRole('button', { name: /^Doctor visit/ }).click();
     await me.getByRole('button', { name: /, \d+ free$/ }).nth(2).click();
