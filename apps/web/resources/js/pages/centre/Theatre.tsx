@@ -1,7 +1,7 @@
 import { newKey } from '@bwm/domain/bill';
 import { theatreHead, theatreLook, theatreSides, theatreStep, type TheatreBoard, type TheatreSide } from '@bwm/domain/theatre';
 import { router, useForm } from '@inertiajs/react';
-import { Activity, CalendarDays, CalendarRange, FileText, ListChecks, NotebookPen, Plus, ScanSearch, Siren, SquareCheckBig, TestTubes, UserRoundX } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, FileText, ListChecks, Moon, NotebookPen, Plus, ScanSearch, Siren, SquareCheckBig, TestTubes, UserRoundX } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, ColumnChart } from '@/kit/charts';
@@ -59,6 +59,7 @@ export default function Theatre({ board: b, ...frame }: CentreFrame & { board: T
                 { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open: ${r.name}`} onClick={() => router.visit(`/centre/theatre/${r.id}`)}>Open</Button> }]} /></Card>
             <ChartCard title="The three checks" note="Finished operations, last 14 days. A check typed in later does not count as in time" className="mt-4" first="Day" labels={b.chart.labels} series={series}><ColumnChart label="The three checks" labels={b.chart.labels} series={series} /></ChartCard>
             <Button quiet icon={FileText} className="mt-4 max-sm:w-full" onClick={() => router.visit('/centre/theatre/forms')}>Words of the consent, and your check</Button>
+            {b.sleep && <Button quiet icon={Moon} className="mt-4 sm:ml-2.5 max-sm:w-full" onClick={() => router.visit('/centre/sleep')}>Sleep and recovery</Button>}
             {b.plan && <Button quiet icon={CalendarRange} className="mt-4 sm:ml-2.5 max-sm:w-full" onClick={() => router.visit('/centre/theatre/plan')}>Plan of the rooms</Button>}
             {b.samples !== null && <><Button quiet={b.samples === 0} icon={TestTubes} className="mt-4 sm:ml-2.5 max-sm:w-full" onClick={() => router.visit('/centre/theatre/samples')}>{`Samples${b.samples ? ` (${b.samples} not arrived)` : ''}`}</Button><Button quiet icon={ListChecks} className="mt-4 sm:ml-2.5 max-sm:w-full" onClick={() => router.visit('/centre/theatre/counts')}>What is counted</Button></>}
             {b.monitors && <Button quiet icon={Activity} className="mt-4 sm:ml-2.5 max-sm:w-full" onClick={() => router.visit('/centre/theatre/monitors')}>Monitors</Button>}

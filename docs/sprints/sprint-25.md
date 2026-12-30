@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: from slee
 | 2 | Ward manager: staff against need, risks by bed, supplies (role 40) | **Done on our side. No ward has used it** |
 | 3 | Final bill: one bill for the stay, own part, payment plan (roles 16, 48) | **Done on our side. No hospital has made a bill with it** |
 | 4 | Hospital reports: beds, waits, infections, fair comparison, no names (role 10) | **Done on our side. No hospital has read it** |
-| 5 | Anaesthetist and recovery: assessment, automatic record, recovery score (role 46) | |
+| 5 | Anaesthetist and recovery: assessment, automatic record, recovery score (role 46) | **Done on our side. No theatre has used it** |
 
 **Finished when** nobody leaves recovery without the score. **From others:** the recovery score of the hospital.
 
@@ -231,3 +231,55 @@ Public pages, 30 December 2026. We have not used these products.
 2. Which hospital reads the page for a month and says what is missing?
 3. Quality lead: who may see infections by ward?
 4. Privacy lawyer: is the new yes for HQ clear, and are five hospitals enough?
+
+# Part 5 (25E): sleep and recovery
+
+Goal: nobody leaves recovery without the score.
+
+## Plan and decisions, part 5
+
+- **Six steps, one next button:** look, begin, asleep, hand over, wake up, sign.
+- **The look before counts only for exactly this operation.** When the operation or the side changes, somebody looks again. An emergency goes on, with a reason.
+- **The numbers come from the monitor** (sprint 24), read only. Minutes without numbers are counted and said, also before signing. Nothing is filled in.
+- **What was given is typed by a person.** A wrong line is crossed out with a reason and stays readable. No line can be changed or deleted, also not in the database.
+- **The score is the hospital's own.** One person writes it, another signs it. We propose no score, no points and no limit. A limit that nobody can reach is refused.
+- **Leaving needs:** every line answered, enough points together, the least points on a line, as many times in a row as the hospital wants, and a score that is not too old.
+- **Leaving without the score is possible,** because no page may keep a person who has to go. It needs a reason and a second person, and another doctor looks at it afterwards.
+- **The stay cannot end** while somebody still sleeps or lies in recovery.
+- The anaesthetist signs after recovery. Later only additions, with name and time.
+- The page has no alarm and says so.
+- Switch: `sleep`. Abilities: `GiveSleep`, `WatchWaking`. Tables: `sleep_rules`, `sleep_lines`.
+
+## Limits, part 5
+
+- The link to the monitor ends when the surgeon signs the note. After that, numbers in recovery may stop.
+- Back to theatre needs a new operation in the program.
+- Allergies are shown, not compared with what is given.
+- No known recovery score is built in: they can belong to somebody.
+- No message to a phone when a score is due.
+- The patient has no page for it, only "download my data".
+- The care app does not have it. The website fits a phone.
+
+## Not proven, part 5
+
+- No anaesthetist and no recovery nurse has used it. Questions, score and medicines in the pictures are invented.
+- No real monitor is connected. SAHPRA has not answered.
+- If a team is quick enough with it during an operation.
+
+## Leaders, part 5
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Who | What they do | Compared with us |
+|---|---|---|
+| [MetaVision Anaesthesia, iMDsoft](https://www.news-medical.net/MetaVision-Anaesthesia-from-iMDsoft) | Numbers from devices every minute, look before, warnings | **Far ahead: real devices, real theatres, years of use** |
+| [iPro, recovery room](https://www.digitaljournal.com/life/digital-system-to-monitor-recovery-room-patients/article/525497) | A module of its own for recovery | Ahead: used by patients. We cannot see on public pages if leaving is held back |
+
+**What guidelines want:** [a look before for every patient](https://pmc.ncbi.nlm.nih.gov/articles/PMC8517724), [a handover and a finished record](https://rcoa.ac.uk/documents/novice-guide/recovery-postoperative-visit), [records made by the machine](https://pmc.ncbi.nlm.nih.gov/articles/PMC5063182), and [the same standard at every level in South Africa](https://www.sajaa.co.za/index.php/sajaa/article/view/2851/3150).
+
+## To ask, part 5
+
+1. Which head of anaesthesia gives us the questions and the score, and may the hospital use that score?
+2. Who may agree when somebody leaves without the score: a second nurse, or only a doctor?
+3. Should the monitor stay connected until the person leaves recovery?
+4. SAHPRA: does adding up a recovery score make us a medical device?

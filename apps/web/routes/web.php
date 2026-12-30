@@ -88,6 +88,7 @@ use App\Http\Controllers\Centre\SettingsController as CentreSettings;
 use App\Http\Controllers\Centre\SharesController;
 use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
+use App\Http\Controllers\Centre\SleepController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StayBillsController;
 use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
@@ -1366,6 +1367,17 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go', [AfterCareController::class, 'askOff']);
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
+            });
+            Route::whereUuid(['theatrecase', 'sleeprule'])->prefix('/sleep')->name('sleep')->group(function (): void {
+                Route::get('/', [SleepController::class, 'index']);
+                Route::get('/rules', [SleepController::class, 'rules'])->name('.rules');
+                Route::post('/rules', [SleepController::class, 'saveRule']);
+                Route::post('/rules/{sleeprule}/sign', [SleepController::class, 'signRule']);
+                Route::get('/{theatrecase}', [SleepController::class, 'show'])->name('.one');
+
+                foreach (['look', 'unseen', 'begin', 'given', 'note', 'undo', 'end', 'came', 'score', 'left', 'without', 'seen', 'sign', 'add'] as $what) {
+                    Route::post("/{theatrecase}/{$what}", [SleepController::class, $what]);
+                }
             });
             Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark', 'countlist', 'theatresample', 'theatreplace'])->prefix('/theatre')->name('theatre')->group(function (): void {
                 Route::get('/', [TheatreController::class, 'index']);

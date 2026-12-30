@@ -1349,3 +1349,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1279 | An old yes is used for new numbers | A new and separate yes | Built, tested |
 | 1280 | A goal looks like a rule of ours | We propose none. The page says whose goal it is | Built, tested |
 | 1281 | Somebody reads "safe" out of good numbers | The page says that it only counts | Built |
+| 1282 | Somebody leaves recovery too early | The program holds until the hospital's score is reached and new enough | Built, tested. **Open: a hospital's own score** |
+| 1283 | Somebody who has to go is held back by a page | Leaving without the score, with a reason and a second person | Built, tested |
+| 1284 | Leaving without the score becomes normal | Counted on the page, and another doctor looks at each one | Built, tested |
+| 1285 | The look before was for another operation or side | It counts only for this version of the operation | Built, tested |
+| 1286 | A limit is set that nobody can reach, or by one person alone | Refused. Another person signs | Built, tested |
+| 1287 | A line of the record is changed afterwards | The database refuses it. Wrong lines are crossed out and stay | Built, tested |
+| 1288 | A gap in the numbers looks like a quiet time | Minutes without numbers are counted and said before signing | Built, tested |
+| 1289 | Somebody trusts the page instead of the monitor | "This page has no alarm" on every page of it | Built |
+| 1290 | A medicine is given that the person cannot have | Allergies stand at the top, also when nobody wrote one | Built. **Open: not compared** |
+| 1291 | The stay ends while somebody still sleeps | Refused, but not when the person has died | Built, tested |
+| 1292 | A score is used that belongs to somebody | The page asks where it is from. We bring none | Built. **Open: the hospital asks the owner** |
