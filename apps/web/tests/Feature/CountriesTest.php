@@ -107,6 +107,9 @@ it('opens each page of a centre in a country where everything is different, with
             $view = $answer->baseResponse instanceof Response ? $answer->baseResponse->getOriginalContent() : null;
             $text = $view instanceof View ? (string) json_encode($view->getData()['page']['props'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : (string) $answer->getContent();
 
+            // The number of a row can hold the five digits of an emergency number by chance. Nobody reads it.
+            $text = (string) preg_replace('/\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/', 'id', $text);
+
             foreach (['South Afric', 'Johannesburg', 'HPCSA', 'SAHPRA', 'CIPC', '10177', '+27', '"za"', 'ZAR', 'POPIA'] as $word) {
                 str_contains($text, $word) && $found[] = "{$path}: {$word}, ".mb_substr($text, max(0, (int) mb_strpos($text, $word) - 60), 130);
             }
