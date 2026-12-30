@@ -228,7 +228,7 @@ Public pages, 30 December 2026. We have not used these products.
 
 ## Second security test
 
-See `docs/safety/security-test.md`. More than 5,000 senseless requests against our own program: about 30 error pages found, all repaired. No data of another person came out.
+See `docs/safety/security-test.md`. More than 5,000 senseless requests against our own program: about 40 error pages found, all repaired. No data of another person came out.
 
 **For people who write the program:** words now pass `ReadableWords` first. A list where one word belongs is answered with 400 through `WrongShape`.
 

@@ -37,13 +37,13 @@ Known weak spots in the parts of others are looked for with each change too (`co
 - People: a call from somebody who says he is from support.
 
 ## Second security test, 30 December 2026
-Again made by us, on our own machine, with made-up patients. The first test asks who gets in. This one asks **what somebody can break who is already in**. It now runs with every change: `tests/Feature/SecondSecurityTest.php`.
+Again made by us, on our own machine, with made-up patients. The first test asks who gets in. This one asks **what somebody can break who is already in**. The main part now runs with every change: `tests/Feature/SecondSecurityTest.php`. Of the six kinds it sends one to all addresses of a centre, and four to all others, so that it stays short.
 
 | What we did | Result |
 |---|---|
 | Opened all 366 pages of a centre as somebody with every role, and compared every table before and after | Looking changes nothing, except the log of who has looked and the first day of a centre |
-| Sent six kinds of senseless things into every field of every writing address of a centre, over 5,000 times | **About 30 error pages.** No data of another person came out. All repaired |
-| The same for patients, vendors, HQ, the phone apps and people without an account | See the test |
+| Sent six kinds of senseless things into every field of every writing address of a centre, over 5,000 times | **About 40 error pages.** No data of another person came out. All repaired |
+| The same for patients, vendors, HQ, the phone apps and people without an account | Two more error pages for patients, repaired |
 | Looked at the rights of the program in the database | It cannot pass the wall between centres, and cannot make or change tables |
 | Read the program text for known weak places: words sent into the database, files of strangers, addresses of strangers, tables for Excel | Nothing found |
 
@@ -52,7 +52,7 @@ Again made by us, on our own machine, with made-up patients. The first test asks
 |---|---|---|
 | 9 | A hidden zero sign, as it can come along when somebody pastes from a file, led to an error page on more than 20 forms | It is taken out before the program sees it |
 | 10 | Broken letters led to an error page, and deep inside to the database | Refused at the door |
-| 11 | A list where one word belongs led to an error page on 8 addresses | Answered as a mistake of the sender |
+| 11 | A list where one word belongs led to an error page on 16 addresses | Answered as a mistake of the sender |
 | 12 | The money page of the bank could take a very long time when the database did not know its numbers yet | It only looks at payments that were taken back |
 | 13 | After putting back a backup the database would have been very slow, because it had not counted its tables yet | One more step in the restore test and in the plan for the bad day |
 
