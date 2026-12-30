@@ -158,8 +158,10 @@ test('the money check says what does not fit, and somebody writes why', async ({
     await looksRight(page, 'money-check-paper');
     await press(page, 'Back');
     await expect(page.getByRole('navigation', { name: 'Parts of finance' })).toBeVisible();
-    await page.getByText('Safe and deposits').click();
-    await press(page, /^Open again: A deposit was not seen/);
+    // On the last day of a month the safe has to be counted too. Then this part is open already.
+    const again = page.getByRole('button', { name: /^Open again: A deposit was not seen/ }).filter({ visible: true }).first();
+    if (!(await again.isVisible())) await page.getByText('Safe and deposits').click();
+    await again.click();
     await expect(done(page)).toContainText('It is open again');
 
     // A bill in two parts: the bank shows R40 of R90.
