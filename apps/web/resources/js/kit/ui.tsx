@@ -56,7 +56,14 @@ export type Message = { kind: 'done' | 'stopped' | 'failed'; title: string; text
 export function Notice({ message, action }: { message: Message | null; action?: ReactNode }) {
     const box = useRef<HTMLDivElement>(null);
     // The button can be far below the message on a phone, so bring the message into view.
-    useEffect(() => { if (message) box.current?.scrollIntoView({ block: 'nearest' }); }, [message]);
+    // After a form the browser gets its old place back a moment later, so look once more when that is over.
+    useEffect(() => {
+        if (!message) return;
+        const look = () => box.current?.scrollIntoView({ block: 'nearest' });
+        look();
+        const again = setTimeout(look, 200);
+        return () => clearTimeout(again);
+    }, [message]);
     const look = { done: 'bg-[#e2f5ec]', stopped: 'bg-[#fff1cf]', failed: 'bg-[#fde7ea]' };
     return (
         <div ref={box} className="scroll-mt-4" role={message?.kind === 'done' ? 'status' : 'alert'}>
