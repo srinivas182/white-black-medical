@@ -598,6 +598,17 @@
       "words": "For HQ: a doctor who works alone can begin at once after signing in with a code: prices, address, hours, and a whole visit with made-up patients. Real patients and messages open after a person of our team has looked up the numbers. Then some free days begin. Nothing is paid without a yes of the owner, who sees the price first.",
       "back": "Nobody can begin alone any more. Whoever has begun can finish, and practices that are open stay open.",
       "law": "A lawyer has read the agreement for free days, and somebody of HQ looks up doctors every working day."
+    },
+    {
+      "key": "library",
+      "title": "Library for centres",
+      "since": "2027.13",
+      "care": false,
+      "where": "/centre/library",
+      "for": "library",
+      "words": "Centres lend each other what works: the steps of a visit, lists for looking around, and reports. You see every word before something of yours goes out, and other centres never see that it comes from you. A person of our team reads each one, and a registered doctor when it is about care. You take a copy, change it, and switch it on yourself. Then you say if it helps.",
+      "back": "The page is gone. Copies that you have made stay with you.",
+      "law": "Somebody of HQ reads what comes in. A registered doctor is there for what is about care. A lawyer has read what a centre allows when it lends something."
     }
   ]
 }

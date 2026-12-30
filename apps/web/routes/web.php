@@ -61,6 +61,7 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
+use App\Http\Controllers\Centre\LibraryController;
 use App\Http\Controllers\Centre\LocalLabController;
 use App\Http\Controllers\Centre\LocalMoneyController;
 use App\Http\Controllers\Centre\LocalRulesController;
@@ -164,6 +165,7 @@ use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LevelsController;
+use App\Http\Controllers\Hq\LibraryDeskController;
 use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
@@ -1053,6 +1055,15 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/start', [CentreStartController::class, 'guide'])->name('start');
             Route::post('/start/{step}', [CentreStartController::class, 'skip'])->whereAlpha('step');
             Route::get('/practice', [CentreStartController::class, 'practice'])->name('practice');
+            Route::whereUuid(['libraryitem', 'thing'])->prefix('/library')->group(function (): void {
+                Route::get('/', [LibraryController::class, 'index'])->name('library');
+                Route::post('/', [LibraryController::class, 'send'])->middleware('throttle:20,1');
+                Route::get('/before/{kind}/{thing}', [LibraryController::class, 'before'])->whereIn('kind', ['way', 'list', 'report']);
+
+                foreach (['take', 'say', 'back'] as $what) {
+                    Route::post("/{libraryitem}/{$what}", [LibraryController::class, $what])->middleware('throttle:60,1');
+                }
+            });
             Route::get('/begin', [BeginController::class, 'index'])->name('begin');
 
             foreach (['numbers', 'yes', 'no'] as $what) {
@@ -2458,6 +2469,13 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
             Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
+            Route::whereUuid('libraryitem')->prefix('/library')->group(function (): void {
+                Route::get('/', [LibraryDeskController::class, 'index'])->name('library');
+
+                foreach (['read', 'doctor', 'off'] as $what) {
+                    Route::post("/{libraryitem}/{$what}", [LibraryDeskController::class, $what])->middleware('throttle:60,1');
+                }
+            });
             Route::get('/own-starts', [OwnStartsController::class, 'index'])->name('own-starts');
             Route::post('/own-starts/rules', [OwnStartsController::class, 'rules'])->middleware('throttle:20,1');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');

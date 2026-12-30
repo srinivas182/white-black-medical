@@ -213,6 +213,8 @@ enum Ability
     case KeepMachines;
     /** Counted groups, never names. What a report may count hangs on the other abilities too: see ReportDesk. */
     case SeeReports;
+    /** Takes ways of working from other centres, and lends the own ones. No patient stands in them. */
+    case UseLibrary;
     /** Costs, the file of the bank and the months: see Months for the update switch. */
     case SeeFinance;
     /** Say yes to a cost that somebody else wrote. A practice manager up to the limit for buying: see Costs. */
@@ -521,6 +523,7 @@ enum Ability
             self::Dispense => ['doctor-and-solo-gp', 'nurse', 'stock-and-dispensary'],
             self::SeeMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead', ...self::CARE],
             self::KeepMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead'],
+            self::UseLibrary => ['centre-owner', 'practice-manager', 'quality-lead'],
             self::SeeReports => ['centre-owner', 'practice-manager', 'centre-finance', 'quality-lead'],
             self::LookAfterPeople => ['centre-owner', 'practice-manager', 'human-resources'],
             self::AnswerCalls => [...self::DESK, 'call-centre-agent'],
