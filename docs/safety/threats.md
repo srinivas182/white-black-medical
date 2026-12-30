@@ -1497,3 +1497,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1427 | Hospitals or our own people are ranked | Order by need and then by name, no count of a person | Built |
 | 1428 | HQ writes a patient or a name into a talk | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
 | 1429 | A hospital goes live without a phone number for support | **Open: the owner gives the number before going live** | **Open** |
+| 1430 | An operation or an emergency waits, because a list is not ready | Theatre, board and first hour never ask this page. A test reads their code for it | Built, tested |
+| 1431 | Somebody reads two names as: it is safe | The page says that names open nothing, and that it cannot know if a team is ready | Built |
+| 1432 | A lead signs, and then the list changes | Both names are old, and it cannot begin | Built, tested |
+| 1433 | A serious point is forgotten | It stands on top, HQ sees that one is open, and the first days cannot be ended | Built, tested |
+| 1434 | A team must go back at once, also at night | One tap with a reason, also with open points. **Open: the hospital decides who may do it at night** | Built, tested. **Open** |
+| 1435 | Nobody helps at night, and nobody has noticed it | Empty hours of the emergency department are named for 7 days | Built, tested |
+| 1436 | Numbers are read as how good a person is | Only sums of a day, no names, and the page says it. Nobody is counted by deaths | Built |
+| 1437 | A name of a patient stands in a talk | The page asks for none, and the words are locked. **Open: they are not read by the program** | Built. **Open** |
+| 1438 | Harm is written only here, and not in the report of incidents | The form says it. **Open: it does not write the report by itself** | Built. **Open** |
+| 1439 | HQ reads what a team has said | Only how many points are open | Built, tested |

@@ -101,6 +101,7 @@ use App\Specialists\SpecialistRules;
 use App\Staff\PeopleWorkRules;
 use App\Start\PracticeGate;
 use App\Start\StartRules;
+use App\StartDays\StartDaysRules;
 use App\StayFinal\FinalLimits;
 use App\Support\Films;
 use App\Support\HelpReport;
@@ -221,6 +222,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(WardPlanRules::class, fn (): WardPlanRules => new WardPlanRules(base_path('../../packages/domain/ward-plan.json')));
         $this->app->singleton(MoneyDayRules::class, fn (): MoneyDayRules => new MoneyDayRules(base_path('../../packages/domain/money-day.json')));
         $this->app->singleton(CareRules::class, fn (): CareRules => new CareRules(base_path('../../packages/domain/hospital-care.json')));
+        $this->app->singleton(StartDaysRules::class, fn (): StartDaysRules => new StartDaysRules(base_path('../../packages/domain/start-days.json')));
         $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));

@@ -5,7 +5,7 @@ import { ago } from './watch';
 /** Hospitals in their first weeks, seen from HQ. Numbers, and words that HQ wrote itself. */
 export interface CareRow {
     id: string; name: string; careId: string | null; care: string | null; wards: { live: number; of: number; next: string | null; stale: boolean } | null; open: number; urgent: number; /** Minutes the oldest question waits. */ waits: number | null;
-    /** The hospital calls for help right now. */ alarm: boolean; calls: number; talked: string | null; next: string | null; ours: number; theirs: number; late: number;
+    /** The hospital calls for help right now. */ alarm: boolean; /** Serious points of the first days of theatre and emergency. */ serious: number; calls: number; talked: string | null; next: string | null; ours: number; theirs: number; late: number;
 }
 export interface SupportTime { id: string; /** 1 is Monday. */ day: number; from: number; until: number; who: string }
 export interface CarePlan { times: SupportTime[]; duty: { first: string | null; second: string | null } }
@@ -13,7 +13,7 @@ export interface CareBoard { today: string; rows: CareRow[]; calls: number; peop
 export interface CarePromise { id: string; talk: string; words: string; who: 'we' | 'hospital'; due: string; done: { by: string; at: string; words: string | null } | null }
 export interface CareFile {
     today: string; row: CareRow; careId: string | null; people: { id: string; name: string }[]; open: HelpLine[]; calls: { id: string; at: string; taken: number | null; over: boolean }[]; weeks: string[]; asked: number[]; called: number[];
-    talks: { id: string; words: string; next: string | null; by: string; at: string }[]; promises: CarePromise[]; young: string[];
+    talks: { id: string; words: string; next: string | null; by: string; at: string }[]; promises: CarePromise[]; young: string[]; starts: { key: 'theatre' | 'emergency'; state: 'none' | 'date' | 'live' | 'over' | 'back'; goes: string | null; open: number; serious: number }[];
 }
 
 export const careWords = book.rules.words;
@@ -24,7 +24,7 @@ export const promiseWho: Record<CarePromise['who'], string> = { we: 'We do it', 
 /** What we have to do for this hospital, the most pressing first. Empty: nothing that we know. */
 export function careNeeds(r: CareRow, today: string): string[] {
     return [
-        ...(r.alarm ? ['It calls for help now'] : []), ...(r.urgent ? [r.urgent === 1 ? 'One urgent question' : `${r.urgent} urgent questions`] : []), ...(r.care === null ? ['Nobody of us cares for it'] : []),
+        ...(r.alarm ? ['It calls for help now'] : []), ...(r.urgent ? [r.urgent === 1 ? 'One urgent question' : `${r.urgent} urgent questions`] : []), ...(r.serious ? ['A serious point is open in its first days'] : []), ...(r.care === null ? ['Nobody of us cares for it'] : []),
         ...(r.late ? [r.late === 1 ? 'We are late with one promise' : `We are late with ${r.late} promises`] : []),
         ...(r.talked === null ? ['Nobody has talked with it'] : r.next === null ? ['No next talk'] : r.next < today && r.talked < r.next ? ['The talk is due'] : r.next === today && r.talked < today ? ['Talk today'] : []),
         ...(r.wards?.stale ? ['Its wards were not counted'] : []),
@@ -32,14 +32,14 @@ export function careNeeds(r: CareRow, today: string): string[] {
 }
 /** Who needs us stands on top. Then by name: no hospital is better or worse than another. */
 export function careFirst(rows: CareRow[], today: string): CareRow[] {
-    const weight = (r: CareRow): number => (r.alarm ? 0 : r.urgent ? 1 : careNeeds(r, today).length ? 2 : 3);
+    const weight = (r: CareRow): number => (r.alarm ? 0 : r.urgent || r.serious ? 1 : careNeeds(r, today).length ? 2 : 3);
     return [...rows].sort((a, b) => weight(a) - weight(b) || a.name.localeCompare(b.name));
 }
 export const waitWords = (r: Pick<CareRow, 'open' | 'waits'>): string => (r.open === 0 ? 'None' : `${r.open}, ${r.waits === null || r.waits < 1 ? 'just now' : `waits ${ago(r.waits)}`}`);
 
 export const clock = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 /** The hours of a day in which nobody is planned. */
-export function emptyHours(times: SupportTime[], day: number): { from: number; until: number }[] {
+export function emptyHours<D extends number | string>(times: { day: D; from: number; until: number }[], day: D): { from: number; until: number }[] {
     const out: { from: number; until: number }[] = [];
     let at = 0;
     for (const t of times.filter((x) => x.day === day).sort((a, b) => a.from - b.from)) {

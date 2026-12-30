@@ -1,4 +1,5 @@
 import { careNeeds, careWords, mostPromises, promiseWho, waitWords, type CareFile, type CarePromise } from '@bwm/domain/hospital-care';
+import { departments, startStates } from '@bwm/domain/start-days';
 import { ago } from '@bwm/domain/watch';
 import { router, useForm } from '@inertiajs/react';
 import { BedDouble, Check, MessageCircleQuestion, Moon, PhoneCall, Plus, ScrollText, X } from 'lucide-react';
@@ -97,6 +98,7 @@ export default function HospitalFile({ file: f, ...frame }: HqFrame & { file: Ca
                     <Care key={f.careId ?? ''} f={f} />
                     <Card title="Questions that wait">{f.open.length ? <ul className="grid gap-2.5">{f.open.map((q) => <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-[1.5px] border-line p-3"><span className="min-w-0"><b>{q.topic}</b>{q.urgent && <Pill area="store">Urgent</Pill>}<span className="block text-mute">Number {q.number}</span></span><Button quiet className={small} aria-label={`Open question ${q.number}`} onClick={() => router.visit(`/hq/help/${q.id}`)}>Open</Button></li>)}</ul> : <p>None.</p>}</Card>
                     <Card title="Calls for help" note="The hospital tapped Help now">{f.calls.length ? <ul className="grid gap-2">{f.calls.map((c) => <li key={c.id} className="flex flex-wrap justify-between gap-2"><span>{at(c.at)}</span><b>{c.taken === null ? 'Nobody has it yet' : c.taken < 1 ? 'Taken at once' : `Taken after ${ago(c.taken)}`}{!c.over && ', not over'}</b></li>)}</ul> : <p>None in the last weeks.</p>}</Card>
+                    {f.starts.length > 0 && <Card title="Theatre and emergency" note="How far they are. We see no words of the hospital"><ul className="grid gap-2.5">{f.starts.map((s) => <li key={s.key} className="flex flex-wrap items-center justify-between gap-2"><span><b>{departments[s.key].title}</b>{s.goes && <span className="block text-mute">{day(s.goes)}</span>}{s.open > 0 && <span className="block text-mute">{s.open} {s.open === 1 ? 'point' : 'points'} open{s.serious > 0 && `, ${s.serious} serious`}</span>}</span><Pill area={s.serious ? 'store' : startStates[s.state].area}>{startStates[s.state].words}</Pill></li>)}</ul></Card>}
                     <Card title="New functions here" note="Still being given out. This hospital is among the first">{f.young.length ? <ul className="grid list-disc gap-1.5 pl-5">{f.young.map((y) => <li key={y}>{y}</li>)}</ul> : <p>None. Everything here runs everywhere.</p>}</Card>
                 </div>
             </div>

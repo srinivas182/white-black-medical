@@ -100,6 +100,7 @@ use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\SleepController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
+use App\Http\Controllers\Centre\StartDaysController;
 use App\Http\Controllers\Centre\StayBillsController;
 use App\Http\Controllers\Centre\StayClaimsController;
 use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
@@ -1862,6 +1863,16 @@ Route::middleware('auth')->group(function (): void {
 
                 Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
                 Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
+            });
+            Route::where(['department' => 'theatre|emergency'])->whereUuid(['starthelp', 'startpoint'])->prefix('/first-days')->group(function (): void {
+                Route::get('/', [StartDaysController::class, 'index'])->name('firstdays');
+                Route::get('/{department}', [StartDaysController::class, 'show'])->name('firstdays.one');
+                Route::post('/{department}/helps/{starthelp}/off', [StartDaysController::class, 'helpOff'])->middleware('throttle:60,1');
+                Route::post('/{department}/points/{startpoint}', [StartDaysController::class, 'finish'])->middleware('throttle:60,1');
+
+                foreach (['list' => 'list', 'ready' => 'ready', 'date' => 'date', 'sign' => 'sign', 'begin' => 'begin', 'over' => 'over', 'back' => 'away', 'helps' => 'help', 'talks' => 'talk'] as $path => $what) {
+                    Route::post("/{department}/{$path}", [StartDaysController::class, $what])->middleware('throttle:120,1');
+                }
             });
             Route::whereUuid(['ward', 'champion', 'wardquestion'])->prefix('/ward-plan')->group(function (): void {
                 Route::get('/', [WardPlanController::class, 'index'])->name('wardplan');

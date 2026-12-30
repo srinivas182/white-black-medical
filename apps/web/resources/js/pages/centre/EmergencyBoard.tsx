@@ -6,6 +6,7 @@ import { BedDouble, Monitor, Palette, Plus, Settings2, Siren, Timer, TriangleAle
 import { FreshLine } from '@/kit/beds';
 import { NotTheAlarm } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
+import { FirstDaysButton } from '@/kit/firstdays';
 import { BarList } from '@/kit/charts';
 import { BoardCard, Bays, Colour } from '@/kit/emergency';
 import { List } from '@/kit/List';
@@ -43,7 +44,7 @@ export default function EmergencyBoard({ board: b, ...frame }: CentreFrame & { b
             </div>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 {b.form && <Card area="setup" title="What the colours mean here" note="Written by your hospital, signed by a doctor"><ul className="grid gap-2.5">{b.form.lines.map((l, i) => <li key={l.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line pb-2.5 last:border-0"><Colour place={i} name={l.name} colour={l.colour} /><span className="min-w-40 flex-1 break-words">{l.help}<span className="block text-mute">{[l.minutes !== null && (l.minutes === 0 ? 'A doctor at once' : `A doctor in ${l.minutes} min`), l.again !== null && `look again each ${l.again} min`].filter(Boolean).join(', ') || 'No time'}</span></span></li>)}</ul></Card>}
-                <Card area="control" title="More"><div className="flex flex-wrap gap-2.5"><Button quiet icon={Monitor} className="max-sm:w-full" onClick={() => router.visit('/centre/emergency-board/wall')}>For the screen on the wall</Button><Button quiet icon={Timer} className="max-sm:w-full" onClick={() => router.visit('/centre/first-hour')}>First hour</Button>{b.setup && <Button quiet icon={Settings2} className="max-sm:w-full" onClick={() => router.visit('/centre/emergency-board/setup')}>Colours and bays</Button>}</div>
+                <Card area="control" title="More"><div className="flex flex-wrap gap-2.5"><Button quiet icon={Monitor} className="max-sm:w-full" onClick={() => router.visit('/centre/emergency-board/wall')}>For the screen on the wall</Button><Button quiet icon={Timer} className="max-sm:w-full" onClick={() => router.visit('/centre/first-hour')}>First hour</Button><FirstDaysButton to="emergency" className="max-sm:w-full" />{b.setup && <Button quiet icon={Settings2} className="max-sm:w-full" onClick={() => router.visit('/centre/emergency-board/setup')}>Colours and bays</Button>}</div>
                     <p className="mt-3 flex items-start gap-2"><Siren size={20} aria-hidden className="mt-1 shrink-0" />The board makes no sound and calls nobody. Whoever gets worse needs your eyes, not this page.</p></Card>
             </div>
         </CentreShell>

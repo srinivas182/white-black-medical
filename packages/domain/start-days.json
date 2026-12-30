@@ -1,0 +1,4 @@
+{
+  "about": "Theatre and emergency begin. Technical limits only. What has to be ready, on which day it begins, who helps and when the first days are over, is written by the hospital.",
+  "rules": { "mostReady": 25, "words": 600, "mostPoints": 6, "days": 14, "helpDays": 7, "mostHelps": 60, "talks": 21 }
+}

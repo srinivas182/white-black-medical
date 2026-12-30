@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { careFirst, careHead, careNeeds, dutyWords, emptyHours, emptyMinutes, emptyWords, waitWords, type CareRow } from './hospital-care';
 
-const row = (r: Partial<CareRow> = {}): CareRow => ({ id: 'a', name: 'Hillside', careId: 'p', care: 'Naledi', wards: { live: 1, of: 4, next: null, stale: false }, open: 0, urgent: 0, waits: null, alarm: false, calls: 0, talked: '2027-10-01', next: '2027-10-08', ours: 0, theirs: 0, late: 0, ...r });
+const row = (r: Partial<CareRow> = {}): CareRow => ({ id: 'a', name: 'Hillside', careId: 'p', care: 'Naledi', wards: { live: 1, of: 4, next: null, stale: false }, open: 0, urgent: 0, waits: null, alarm: false, serious: 0, calls: 0, talked: '2027-10-01', next: '2027-10-08', ours: 0, theirs: 0, late: 0, ...r });
 const time = (day: number, from: number, until: number) => ({ id: `${day}${from}`, day, from, until, who: 'Naledi' });
 const today = '2027-10-04';
 

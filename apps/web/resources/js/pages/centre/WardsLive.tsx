@@ -1,32 +1,16 @@
-import { planHead, sameDay, wardCounts, wardNeeds, wardStates, type ReadyLine, type WardPlanPage, type WardRow } from '@bwm/domain/ward-plan';
-import { router, useForm } from '@inertiajs/react';
-import { BedDouble, CalendarDays, CircleCheckBig, GitCompareArrows, ListChecks, MessageCircleQuestion, Plus, Trash2, UserRoundCheck } from 'lucide-react';
+import { planHead, sameDay, wardCounts, wardNeeds, wardStates, type WardPlanPage, type WardRow } from '@bwm/domain/ward-plan';
+import { router } from '@inertiajs/react';
+import { BedDouble, CalendarDays, CircleCheckBig, GitCompareArrows, ListChecks, MessageCircleQuestion, UserRoundCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BedTabs } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, ColumnChart } from '@/kit/charts';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
-import { small, taken, wrong } from '@/kit/special';
+import { small } from '@/kit/special';
 import { Tiles } from '@/kit/Tiles';
-import { Button, Card, Field, Pill } from '@/kit/ui';
-import { Questions } from '@/kit/wardplan';
-
-/** One list for all wards, in the words of the hospital. We propose nothing. */
-function ReadyForm({ list, onDone }: { list: ReadyLine[]; onDone?: () => void }) {
-    const form = useForm<{ lines: { key: string | null; words: string }[] }>({ lines: list.length ? list : [{ key: null, words: '' }] });
-    const errors = form.errors as Record<string, string | undefined>;
-    const put = (lines: { key: string | null; words: string }[]) => { form.setData('lines', lines); form.clearErrors(); };
-    const lines = form.data.lines;
-    return (
-        <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post('/centre/ward-plan', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone?.(); } }); }}>
-            {lines.map((l, i) => <Field key={i} label={`Thing ${i + 1}`} htmlFor={`l-${i}`} error={errors[`lines.${i}.words`]}><div className="flex gap-2"><input id={`l-${i}`} className="min-w-0 flex-1" maxLength={160} autoComplete="off" value={l.words} onChange={(e) => put(lines.map((x, n) => (n === i ? { ...x, words: e.target.value } : x)))} /><Button quiet icon={Trash2} className={small} disabled={lines.length === 1} aria-label={`Take out thing ${i + 1}`} onClick={() => put(lines.filter((_, n) => n !== i))} /></div></Field>)}
-            {wrong(errors.lines)}
-            <Button quiet icon={Plus} className="justify-self-start" onClick={() => put([...lines, { key: null, words: '' }])}>One more thing</Button>
-            <div className="flex flex-wrap gap-2.5">{onDone && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" disabled={form.processing}>Use this list for every ward</Button></div>
-        </form>
-    );
-}
+import { Button, Card, Pill } from '@/kit/ui';
+import { Questions, ReadyForm } from '@/kit/wardplan';
 
 function WardCard({ w }: { w: WardRow }) {
     const s = wardStates[w.state];
@@ -61,11 +45,11 @@ export default function WardsLive({ plan: p, ...frame }: CentreFrame & { plan: W
                 { area: 'day', icon: CalendarDays, value: String(n.date), label: 'Have a day', note: n.none ? `${n.none} without one` : undefined }, { area: 'store', icon: MessageCircleQuestion, value: String(n.open), label: 'Questions wait' },
             ]} />
             {twice.map((t) => <p key={t.day} className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>{t.wards.join(' and ')} begin on the same day,</b> {day(t.day)}. Are there enough people to help both?</p>)}
-            {p.list.length === 0 && <Card area="centres" title="What has to be ready before a ward begins?" note="Your hospital writes it once, and it counts for every ward. We have no list" className="mt-4">{p.may.run ? <ReadyForm list={[]} /> : <p>Your ward manager can write it.</p>}</Card>}
+            {p.list.length === 0 && <Card area="centres" title="What has to be ready before a ward begins?" note="Your hospital writes it once, and it counts for every ward. We have no list" className="mt-4">{p.may.run ? <ReadyForm path="/centre/ward-plan" button="Use this list for every ward" list={[]} /> : <p>Your ward manager can write it.</p>}</Card>}
             <section aria-label="Wards" className="mt-4">{p.wards.length === 0 ? <Card title="No ward yet"><Button icon={BedDouble} onClick={() => router.visit('/centre/beds/setup')}>Write down the wards</Button></Card> : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{p.wards.map((w) => <WardCard key={w.id} w={w} />)}</ul>}</section>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <ChartCard title="Wards that work with it" note="By the end of each week. Light: planned, and it can still move" first="Week from" labels={p.line.labels} series={values}>{p.line.labels.length ? <ColumnChart label="Wards that work with it, by week" labels={p.line.labels} series={values} now={p.line.now} /> : <p>No ward has a day yet.</p>}</ChartCard>
-                {p.list.length > 0 && <Card area="centres" title="What has to be ready" note="The same list for every ward" action={p.may.run && !edit ? <Button quiet icon={ListChecks} className={small} onClick={() => setEdit(true)}>Change</Button> : undefined}>{edit ? <ReadyForm list={p.list} onDone={() => setEdit(false)} /> : <ul className="grid gap-1.5">{p.list.map((l) => <li key={l.key} className="flex gap-2.5 break-words"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-k" />{l.words}</li>)}</ul>}</Card>}
+                {p.list.length > 0 && <Card area="centres" title="What has to be ready" note="The same list for every ward" action={p.may.run && !edit ? <Button quiet icon={ListChecks} className={small} onClick={() => setEdit(true)}>Change</Button> : undefined}>{edit ? <ReadyForm path="/centre/ward-plan" button="Use this list for every ward" list={p.list} onDone={() => setEdit(false)} /> : <ul className="grid gap-1.5">{p.list.map((l) => <li key={l.key} className="flex gap-2.5 break-words"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-k" />{l.words}</li>)}</ul>}</Card>}
             </div>
             <Questions rows={p.questions} answer={p.may.answer} />
         </CentreShell>

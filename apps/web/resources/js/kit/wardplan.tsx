@@ -1,9 +1,10 @@
-import type { PlanQuestion } from '@bwm/domain/ward-plan';
-import { MessageCircleQuestion } from 'lucide-react';
+import type { PlanQuestion, ReadyLine } from '@bwm/domain/ward-plan';
+import { useForm } from '@inertiajs/react';
+import { MessageCircleQuestion, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { at } from './calls';
-import { small, WordsForm } from './special';
-import { Button, Card, Pill } from './ui';
+import { small, taken, WordsForm, wrong } from './special';
+import { Button, Card, Field, Pill } from './ui';
 
 /** A question is answered once, and every ward reads the answer. */
 export function Questions({ rows, answer, title = 'Questions and answers' }: { rows: PlanQuestion[]; answer: boolean; title?: string }) {
@@ -23,5 +24,21 @@ export function Questions({ rows, answer, title = 'Questions and answers' }: { r
             </li>)}</ul>}
             {!word && !all && shown.length > 6 && <Button quiet className="mt-3 max-sm:w-full" onClick={() => setAll(true)}>Show all {shown.length}</Button>}
         </Card>
+    );
+}
+
+/** What has to be ready, in the words of the hospital. We propose nothing. */
+export function ReadyForm({ list, path, button, onDone }: { list: ReadyLine[]; path: string; button: string; onDone?: () => void }) {
+    const form = useForm<{ lines: { key: string | null; words: string }[] }>({ lines: list.length ? list : [{ key: null, words: '' }] });
+    const errors = form.errors as Record<string, string | undefined>;
+    const put = (lines: { key: string | null; words: string }[]) => { form.setData('lines', lines); form.clearErrors(); };
+    const lines = form.data.lines;
+    return (
+        <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post(path, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone?.(); } }); }}>
+            {lines.map((l, i) => <Field key={i} label={`Thing ${i + 1}`} htmlFor={`l-${i}`} error={errors[`lines.${i}.words`]}><div className="flex gap-2"><input id={`l-${i}`} className="min-w-0 flex-1" maxLength={160} autoComplete="off" value={l.words} onChange={(e) => put(lines.map((x, n) => (n === i ? { ...x, words: e.target.value } : x)))} /><Button quiet icon={Trash2} className={small} disabled={lines.length === 1} aria-label={`Take out thing ${i + 1}`} onClick={() => put(lines.filter((_, n) => n !== i))} /></div></Field>)}
+            {wrong(errors.lines)}
+            <Button quiet icon={Plus} className="justify-self-start" onClick={() => put([...lines, { key: null, words: '' }])}>One more thing</Button>
+            <div className="flex flex-wrap gap-2.5">{onDone && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" disabled={form.processing}>{button}</Button></div>
+        </form>
     );
 }

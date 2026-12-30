@@ -298,6 +298,13 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Sees how theatre and emergency begin with real work, writes the talk of the day, and what was done. */
+    case SeeStart;
+    /** Writes the list, the day and the names for the beginning of theatre and emergency, and says that it begins or goes back. */
+    case LeadStart;
+    /** Can be named as the one who looks at it for the doctors, or for the nurses. */
+    case LeadStartAsDoctor;
+    case LeadStartAsNurse;
     /** Plans, begins, stops and prolongs the pilot of a ward. */
     case RunPilot;
     /** Talks each day, types the chart of the old system, and says why something is different. */
@@ -572,6 +579,10 @@ enum Ability
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
+            self::SeeStart => [...self::BED_CARE, 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'centre-owner', 'practice-manager', 'quality-lead'],
+            self::LeadStart => ['centre-owner', 'practice-manager', 'quality-lead', 'theatre-manager', 'ward-manager'],
+            self::LeadStartAsDoctor => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::LeadStartAsNurse => ['nurse', 'ward-nurse', 'ward-manager', 'theatre-nurse', 'theatre-manager', 'emergency-nurse-and-doctor'],
             self::ComparePilot => self::BED_CARE,
             self::LeadPilotAsDoctor => ['doctor-and-solo-gp', 'ward-doctor'],
             self::LeadPilotAsNurse => ['ward-manager', 'ward-nurse', 'nurse', 'midwife'],

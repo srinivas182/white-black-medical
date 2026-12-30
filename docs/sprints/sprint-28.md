@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request.
 | 2 | Ward by ward: two more wards, champions, dates for the other wards | **Done on our side. No real ward has a day** |
 | 3 | Hospital money live (role 16) | **Done on our side. No real bill was made** |
 | 4 | Watch and support (roles 1, 5) | **Done on our side. No real hospital was called, and there is no support phone number** |
-| 5 | Theatre and emergency live (roles 42, 43) | To build |
+| 5 | Theatre and emergency live (roles 42, 43) | **Done on our side. No real theatre and no real emergency department has begun** |
 
 # Part 1 (28A): my hospital, on one page
 
@@ -175,3 +175,46 @@ No switch: only HQ sees it. Abilities: `HandleHelp` reads and writes, `HandleUpd
 - [Hospitals with an easy start](https://www.beckershospitalreview.com/healthcare-information-technology/ehrs/preparing-for-epic-inside-the-hospitals-making-go-live-look-easy): two rooms for support, one in the hospital and one at the head office.
 - [Small hospitals, asked by KLAS](https://www.healthcareitnews.com/news/small-hospitals-changing-ehrs-faster-large-hospitals-says-klas-report): many want more help and better training.
 - **Still far ahead of us:** these makers have people in the hospital in the first weeks.
+
+# Part 5 (28E): first days of theatre and emergency
+
+The plan of the rooms, the three checks, the count, sleep and recovery, the board and the first hour were there. Missing was the way from "it is built" to "today we begin", and the days after it.
+
+## Plan and decisions, part 5
+
+1. **Each of the two begins for itself**, on a day that the hospital writes. We recommend theatre first, because there most work is planned and a day can be made easier. The page says so, and holds nobody back.
+2. **The list of what has to be ready is written by the hospital.** Each of the two has its own.
+3. **Two leads sign with own words**, one for the doctors and one for the nurses. A new day, a new line or a new tick makes both names old.
+4. **A person says that it begins.** Nothing is switched on or off. **An operation, the board and the first hour never ask this page.** A test reads the code for it.
+5. **Who stands beside the team:** names and hours for the next 7 days. The emergency department never closes, so its empty hours are named, the nights too.
+6. **The talk of each day:** how does it go, and what has to change? For each point somebody says if a person could be harmed.
+7. **A serious point stays on top** until somebody writes what was done. While one is open, the first days cannot be ended. Going back to the old way is always possible.
+8. **Two numbers for each:** finished operations and the minutes between two of them in one room. People who came, and how long half of them stayed. They tell how the work goes, never how good a person is.
+9. **Days since a serious point.** The sprint plan asks for two weeks without a serious fault. The page counts them, and the hospital decides when it is enough.
+10. **HQ sees** how far both are, and how many points are open. No words, no person.
+
+Switch: `first-days`. Abilities: `SeeStart`, `LeadStart`, `LeadStartAsDoctor`, `LeadStartAsNurse`. Tables: `start_lists`, `start_ticks`, `start_dates`, `start_signs`, `start_lives`, `start_helps`, `start_talks`, `start_points`, and `start_sums` for HQ.
+
+Also repaired here: the week of the staff on the wards had lost its page to Ward by ward (28B). The browser tests of GitHub found it. A label on a phone breaks into two lines now, so a page is never wider than the screen while its letters still load.
+
+## Limits, part 5
+
+- Only talks that somebody writes are counted. A day without a talk is shown, and nobody is called.
+- A serious point wakes nobody. For that there is Help now.
+- The minutes between two operations need both times and a room in the plan.
+- We do not compare with the time before, because that was not in our program.
+- Who helps is typed as a name. This person gets no message.
+- Not in the care app.
+
+## Not proven, part 5
+
+- No real theatre and no real emergency department has begun with it.
+- How long a talk takes, and if teams write it on a hard day.
+- **Finished when** (sprint plan): two weeks without a serious fault, and exact bills. This needs a real hospital.
+
+## What we read, part 5
+
+- [Brigham and Women's Hospital](https://www.ama-assn.org/practice-management/digital/ehr-switch-poses-learning-curve-surgical-suite): a fifth fewer operations were planned for two weeks, and the time between two operations still grew in the first month.
+- [Study of an emergency department](https://pmc.ncbi.nlm.nih.gov/articles/PMC3961764): people stayed longer at first, and after 4 to 8 weeks it was as before.
+- [Lions Gate Hospital in Canada](https://www.cambridge.org/core/journals/canadian-journal-of-emergency-medicine/issue/C0AA70BDDEFADBCE74E7FF99FC1FEBC4?pageNum=6): extra doctors were on duty, and still fewer patients were seen in each hour.
+- **Still far ahead of us:** these hospitals have done it with real patients.

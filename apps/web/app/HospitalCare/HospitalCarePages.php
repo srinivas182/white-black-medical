@@ -63,6 +63,7 @@ final readonly class HospitalCarePages
             'weeks' => array_map(fn (string $w): string => Carbon::parse($w)->format('j M'), $weeks), 'asked' => array_map(fn (string $w): int => $asked[$w] ?? 0, $weeks), 'called' => array_map(fn (string $w): int => $called[$w] ?? 0, $weeks),
             'talks' => array_values($talks->map(fn (stdClass $t): array => ['id' => $t->id, 'words' => $t->words, 'next' => $t->next_on, 'by' => $t->by, 'at' => $this->time(Carbon::parse($t->created_at), $country)])->all()),
             'promises' => array_values($promises->map(fn (stdClass $p): array => ['id' => $p->id, 'talk' => $p->talk_id, 'words' => $p->words, 'who' => $p->who, 'due' => $p->due_on, 'done' => $p->done_at === null ? null : ['by' => $p->done_by, 'at' => $this->time(Carbon::parse($p->done_at), $country), 'words' => $p->done_words]])->all()),
+            'starts' => array_values(DB::table('start_sums')->where('for_centre_id', $centre->id)->orderByDesc('department')->get()->map(fn (stdClass $s): array => ['key' => $s->department, 'state' => $s->state, 'goes' => $s->goes_on, 'open' => $s->open, 'serious' => $s->serious])->all()),
             // Functions that are still being given out: with these a hospital is among the first.
             'young' => array_values(array_map(fn (string $k): string => (string) $this->news->all[$k]['title'], array_filter($this->updates->of($centre), fn (string $k): bool => DB::table('updates')->where(['key' => $k])->whereNot('state', 'done')->exists()))),
         ];
@@ -82,10 +83,11 @@ final readonly class HospitalCarePages
         $help = DB::table('help_requests')->whereIn('for_centre_id', $ids)->where('stage', 'open')->groupBy('for_centre_id')->selectRaw('for_centre_id, count(*)::int as n, count(*) filter (where urgent)::int as urgent, min(waiting_since) as since')->get()->keyBy('for_centre_id');
         $alarms = Alarm::query()->where('kind', 'hospital')->whereNull('ended_at')->whereIn('about', $ids)->pluck('about')->flip();
         $calls = DB::table('night_calls')->whereIn('for_centre_id', $ids)->whereNull('practice_id')->where('created_at', '>', now()->subDays($this->rules->number('days')))->groupBy('for_centre_id')->selectRaw('for_centre_id, count(*)::int as n')->pluck('n', 'for_centre_id');
+        $serious = DB::table('start_sums')->whereIn('for_centre_id', $ids)->where('state', 'live')->groupBy('for_centre_id')->selectRaw('for_centre_id, sum(serious)::int as n')->pluck('n', 'for_centre_id');
         $talks = DB::table('hospital_talks')->whereIn('for_centre_id', $ids)->whereIn('id', DB::table('hospital_talks')->selectRaw('distinct on (for_centre_id) id')->orderBy('for_centre_id')->orderByDesc('created_at'))->get()->keyBy('for_centre_id');
         $promises = DB::table('hospital_promises')->whereIn('for_centre_id', $ids)->whereNull('done_at')->get()->groupBy('for_centre_id');
 
-        return array_values(Centre::query()->whereKey($ids)->where('status', 'active')->orderBy('name')->orderBy('id')->get()->toBase()->map(function (Centre $c) use ($cares, $sums, $names, $help, $alarms, $calls, $talks, $promises, $today): array {
+        return array_values(Centre::query()->whereKey($ids)->where('status', 'active')->orderBy('name')->orderBy('id')->get()->toBase()->map(function (Centre $c) use ($cares, $sums, $names, $help, $alarms, $calls, $talks, $promises, $serious, $today): array {
             [$sum, $h, $talk, $open] = [$sums->get($c->id), $help->get($c->id), $talks->get($c->id), $promises->get($c->id) ?? new Collection];
             $who = $cares->get($c->id)?->hq_member_id;
             // Somebody who has left HQ cares for nobody.
@@ -95,7 +97,7 @@ final readonly class HospitalCarePages
                 'id' => $c->id, 'name' => $c->name, 'careId' => $who, 'care' => $who === null ? null : $names[$who],
                 'wards' => $sum === null ? null : ['live' => $sum->live, 'of' => $sum->wards, 'next' => $sum->next_on, 'stale' => Carbon::parse($sum->counted_at)->lt(now()->subHours($this->rules->number('staleHours')))],
                 'open' => $h === null ? 0 : $h->n, 'urgent' => $h === null ? 0 : $h->urgent, 'waits' => $h?->since === null ? null : (int) Carbon::parse($h->since)->diffInMinutes(now()),
-                'alarm' => $alarms->has($c->id), 'calls' => $calls[$c->id] ?? 0,
+                'alarm' => $alarms->has($c->id), 'serious' => $serious[$c->id] ?? 0, 'calls' => $calls[$c->id] ?? 0,
                 'talked' => $talk === null ? null : Carbon::parse($talk->created_at)->setTimezone(Country::of($c->country)->timezone)->toDateString(), 'next' => $talk?->next_on,
                 'ours' => $open->where('who', 'we')->count(), 'theirs' => $open->where('who', 'hospital')->count(), 'late' => $open->where('who', 'we')->where('due_on', '<', $today)->count(),
             ];
