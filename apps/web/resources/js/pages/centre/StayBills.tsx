@@ -1,6 +1,6 @@
 import { finalHead, finalLook, finalShown, type FinalBoard, type FinalFilter, type FinalRow } from '@bwm/domain/stay-final';
 import { router } from '@inertiajs/react';
-import { FileCheck2, HandCoins, PiggyBank, ReceiptText, ScanSearch } from 'lucide-react';
+import { FileCheck2, HandCoins, PiggyBank, ReceiptText, Scale, ScanSearch } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { ChartCard, ColumnChart } from '@/kit/charts';
@@ -33,7 +33,7 @@ export default function StayBills({ board: b, ...frame }: CentreFrame & { board:
     const held = b.rows.filter((r) => r.held > 0);
     return (
         <CentreShell at="stayBills" title="Bills of stays" frame={frame}>
-            {frame.new.includes('stay-claims') && <div className="mb-4"><Button quiet icon={FileCheck2} onClick={() => router.visit('/centre/stay-claims')}>Claims of stays</Button></div>}
+            <div className="mb-4 flex flex-wrap gap-2.5 empty:hidden">{frame.new.includes('stay-claims') && <Button quiet icon={FileCheck2} onClick={() => router.visit('/centre/stay-claims')}>Claims of stays</Button>}{frame.new.includes('bill-check') && b.mayCheck && <Button quiet icon={Scale} onClick={() => router.visit('/centre/bill-check')}>Compare with the old system</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{head.title}</h2><p className="mt-1 text-lg">{head.text}</p></section>
             <Tiles tiles={[{ area: 'day', icon: ReceiptText, value: String(finalShown(b.rows, 'open').length), label: 'Without a bill' }, { area: 'support', icon: ScanSearch, value: String(b.rows.filter((r) => r.state === 'draft').length), label: 'Drafts to check', note: b.mayClose ? undefined : 'Billing closes them' }, { area: 'store', icon: HandCoins, value: money(sum(closed, 'due')), label: 'Patients pay now', note: 'From bills of stays' }, { area: 'money', icon: PiggyBank, value: money(sum(held, 'held')), label: 'Deposits not used', note: `${held.length} ${held.length === 1 ? 'person' : 'people'}` }]} />
             <Card area="money" title="Stays of the last 90 days" note="Whoever waits longest stands first" className="mt-4">

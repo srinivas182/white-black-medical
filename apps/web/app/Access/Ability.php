@@ -256,6 +256,8 @@ enum Ability
     /** Writes what a stay will cost most likely. */
     case CountStays;
     case WriteStayBills;
+    /** Compares the bills of stays with the ones of the system of before. */
+    case CheckBills;
 
     /** Works on the claim of a whole stay. Sees no code and no note, only what is there and what is missing. */
     case SeeStayClaims;
@@ -511,6 +513,7 @@ enum Ability
             self::PlanStays => ['doctor-and-solo-gp', 'ward-doctor', 'practice-manager', 'admissions-clerk', 'bed-manager'],
             self::CountStays => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager'],
             self::SeeStayClaims => ['centre-owner', 'practice-manager', 'case-manager', 'billing-and-claims'],
+            self::CheckBills => ['centre-owner', 'practice-manager', 'centre-finance', 'case-manager', 'billing-and-claims'],
             self::WriteStayBills => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager', 'billing-and-claims'],
             self::AdmitPeople => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'emergency-nurse-and-doctor'],
             self::AskPermissions => ['practice-manager', 'admissions-clerk', 'case-manager'],

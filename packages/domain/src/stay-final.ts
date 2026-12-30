@@ -8,7 +8,7 @@ type Area = 'centres' | 'day' | 'money' | 'support' | 'control' | 'setup' | 'sto
 export const finalRules = data.rules;
 export type FinalState = 'write' | 'draft' | 'here' | 'closed' | 'none';
 export interface FinalRow { id: string; number: number; name: string; /** Null: still here. */ gone: string | null; days: number | null; aid: boolean; died: boolean; state: FinalState; /** Things without a price that nobody has answered. */ open: number; total: number | null; bill: number | null; /** What the patient pays now. */ due: number | null; money: MoneyState | null; held: number }
-export interface FinalBoard { rows: FinalRow[]; mayClose: boolean; chart: { labels: string[]; went: number[]; closed: number[] } }
+export interface FinalBoard { rows: FinalRow[]; mayClose: boolean; /** Compares with the old system. */ mayCheck?: boolean; chart: { labels: string[]; went: number[]; closed: number[] } }
 export interface FinalItem { id: string; name: string; unit: StayUnit }
 export interface FinalLine { item: string; name: string; unit: StayUnit; count: number; cents: number; found: number; why: string }
 export interface FinalLeft { key: string; name: string; count: number; unit: string; why: string }

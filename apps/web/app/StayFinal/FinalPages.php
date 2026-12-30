@@ -78,7 +78,7 @@ final readonly class FinalPages
         $went = array_count_values(array_filter(array_column($rows, 'gone')));
         $closed = array_count_values(array_values($finals->whereNotNull('closed_at')->map(fn (StayFinal $f): string => $f->closed_at === null ? '' : CaseDesk::day($f->closed_at, $country))->all()));
 
-        return ['rows' => $rows, 'mayClose' => $me->may(Ability::MakeBills), 'chart' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'went' => array_map(fn (Carbon $d): int => $went[$d->toDateString()] ?? 0, $days), 'closed' => array_map(fn (Carbon $d): int => $closed[$d->toDateString()] ?? 0, $days)]];
+        return ['rows' => $rows, 'mayClose' => $me->may(Ability::MakeBills), 'mayCheck' => $me->may(Ability::CheckBills), 'chart' => ['labels' => array_map(fn (Carbon $d): string => $d->format('j M'), $days), 'went' => array_map(fn (Carbon $d): int => $went[$d->toDateString()] ?? 0, $days), 'closed' => array_map(fn (Carbon $d): int => $closed[$d->toDateString()] ?? 0, $days)]];
     }
 
     /** @return array<string, mixed> */

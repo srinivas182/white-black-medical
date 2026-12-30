@@ -1428,3 +1428,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1358 | Everybody is handed over with empty or the same words | Words are needed for each person, all or nothing | Built, tested. **Open: the program does not judge the words** |
 | 1359 | A warning is not seen on the dark page | Each sign has words, and contrast is checked on 34 pages | Built, tested. **Open: nobody has read it in a dark room** |
 | 1360 | The way leads from an infection to somebody who is weak | Stands under the limits | **Open: the ward plans this itself** |
+| 1361 | Somebody copies our numbers and calls it compared | Ours is shown only after the old bill is typed | Built, tested. **Open: whoever wrote our bill knows it** |
+| 1362 | Two mistakes take each other away, and the totals are the same | Compared line by line, and the page says "by chance" | Built, tested |
+| 1363 | A wrong price of the old system is taken over here | The number is not filled in. A second person types it from the paper without seeing it | Built, tested. **Open: both can look at the same wrong paper** |
+| 1364 | One person changes prices of past days alone | The database refuses the own yes, and the old list stays | Built, tested |
+| 1365 | A bill that a patient has already changes in silence | Only drafts can be written again. A bill that is made says that it has the old price | Built, tested |
+| 1366 | "1,520" is read as one or as one thousand | It is refused, and a person types it | Built, tested |
+| 1367 | Names of patients stand in what is pasted | Only lines with an amount are taken, and they are locked. **Open: a name in a line would be kept** | Built. **Open** |
+| 1368 | The test with made-up medical aids is taken for a promise | The page says that it says nothing about a real one. It is not there on a live system | Built, tested |
+| 1369 | The hospital switches the old system off too early | The page says that the old bill counts until finance says something else | Built. **Open: people decide it** |

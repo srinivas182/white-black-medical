@@ -1,0 +1,12 @@
+{
+  "about": "Every bill of a stay beside the bill of the system of before. The numbers are technical limits of ours. No price, no code and no rule of a medical aid stands here.",
+  "rules": { "boardDays": 90, "mostStays": 300, "mostLines": 200, "mostNames": 2000, "chartWeeks": 8, "mostCount": 100000 },
+  "reasons": {
+    "price": { "title": "The price here is wrong", "next": "Ask for the right price below. A second person has to say yes.", "breaks": true, "words": false },
+    "count": { "title": "Counted wrong here", "next": "Repair it on the bill of the stay, then come back.", "breaks": true, "words": false },
+    "missing": { "title": "Nobody wrote it down here", "next": "Ask the ward. Then write it on the bill of the stay.", "breaks": true, "words": false },
+    "theirs": { "title": "The old system is wrong", "next": "It counts as clear. Repair it there too.", "breaks": false, "words": true },
+    "way": { "title": "Both are right, only written in another way", "next": "It counts as clear. The sum of the bill has to be right all the same.", "breaks": false, "words": true },
+    "open": { "title": "We do not know yet", "next": "It stays open.", "breaks": true, "words": false }
+  }
+}

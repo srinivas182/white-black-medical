@@ -6,8 +6,8 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: report of
 |---|---|---|
 | 1 | Patient and family fixes: what families report, words and languages, calls | **Done on our side. No family has reported anything yet** |
 | 2 | Doctor and nurse fixes: fewer taps, faster round, night shift test | **Done on our side. No nurse and no doctor has tried it** |
-| 3 | Bill check: compare every bill, fix price rules, test with a medical aid | Next |
-| 4 | Failure practice: power, network and server, paper, support at night (role 5) | |
+| 3 | Bill check: compare every bill, fix price rules, test with a medical aid | **Done on our side. No real bill was compared, and no real medical aid was asked** |
+| 4 | Failure practice: power, network and server, paper, support at night (role 5) | Next |
 | 5 | Ward pilot: two weeks side by side, daily safety talk, compare charts (roles 39, 40, 41) | |
 
 **Finished when** clinical and nursing leads sign that it is safe. **From others:** hospital staff released for training, and a hospital that wants to try.
@@ -99,3 +99,50 @@ Switch: `ward-ease`. No new table. New tests: `WardEaseTest`, `tests/e2e/night-s
 - [A study of vital signs](https://pmc.ncbi.nlm.nih.gov/articles/PMC6371263): the way of writing them down differs, and is little studied.
 - [Epic Rover](https://ehealth.connect-care.ca/epic-systems/epic-modules/rover): lists, charts and scans on the phone of the nurse, in real use. **Far ahead of us.** On the pages that we read we found nothing about a button to the next bed.
 - [Dragon Copilot for nurses](https://support.microsoft.com/en-US/dragon-copilot/nurses/get-oriented-with-the-dragon-copilot-experience-for-nurses): spoken words become a draft of the chart, and it has a dark page. We have no speech for measurements.
+
+# Part 3 (27C): every bill beside the old one
+
+There is no pilot, so no real bill was compared. We built the way in which a hospital does it, before our bills count.
+
+## Plan and decisions, part 3
+
+1. **The old bill first, ours later.** Somebody pastes or types the bill of the old system. Only then ours is shown, so nobody copies.
+2. **To the cent, line by line.** The total from the paper has to be the sum of the lines. The differences of all lines are the difference of the totals. Equal totals with different lines are never called the same.
+3. **What it is called there.** A person chooses once what a name of the old system is here. The next time the page knows it.
+4. **"1,520" is not guessed.** It can be one or one thousand. The person types it again.
+5. **The price behind it.** The same other price for one piece, on one bill or on many, stands on top: a price is wrong, and not a bill. **The page does not say who is right.**
+6. **Two people repair a price.** One writes the right price and where it stands. The other one does not see the number, and types it from the paper. Both have to be the same.
+7. **The old list stays.** A new list takes its place, for the same people and from the same day. Other lists with the same number are named, and nobody changes them by itself.
+8. **A draft is written again with one tap,** with the same numbers of nights and things. **A bill that is made never changes.** Whoever wants another one takes the whole bill back first.
+9. **A reason counts as long as both say the same as then.** "The price here is wrong" does not make it clear. Only the repair does.
+10. **The test with a medical aid** runs only against our own test switch, with three made-up medical aids: only amounts go there, no name and no words. It shows that every line adds up. On a live system it is not there.
+
+Switch: `bill-check`. Abilities: `CheckBills` (owner, practice manager, finance, case manager, billing), and `AgreeStayPrices` for the yes. Tables: `bill_sides`, `bill_side_reasons`, `bill_names`, only added to, and `price_fixes`, where only the answer can be written, once.
+
+**A rule that changed:** "Prices of past days never change" still holds for every new list. The only way around it is a repair by two people, and every bill that is made keeps its price.
+
+**Also repaired:** after a form a message could stay partly outside the phone, because the browser moved the page back a moment later. The checks on GitHub found it.
+
+## Limits, part 3
+
+- One stay at a time. A file with many old bills cannot be read yet.
+- Only bills of stays. Bills of the desk are not compared here.
+- Amounts are compared as they stand, with VAT. If the old system shows them without VAT, every line differs.
+- Only a price can be repaired here. How nights are counted, and what belongs to a package, is repaired on their own pages.
+- Whoever wrote our bill can also type the old one, and then knows ours.
+- "The same in a row" is a number to read. The program does not decide when our bills may count.
+- Somebody who has got an estimate with the wrong price keeps this estimate. The page for the patient says when a bill is more than what was told.
+
+## Not proven, part 3
+
+- No hospital has compared a bill. The formats of old systems are not known to us.
+- No finance person and no accountant has read it, also not the repair of a price from a past day.
+- The test with made-up medical aids says nothing about a real one.
+
+## What we read, part 3
+
+- [Panacea, USA](https://www.panaceainc.com/his-implementation-charge-data-mistakes-safeguards/): wrong prices often come in while a new system is set up, and nobody at the top knows it.
+- [Becker's, USA](https://www.beckershospitalreview.com/finance/tips-to-minimize-cash-flow-issues-when-converting-to-a-new-rcm-system.html): run both systems beside each other for a month or more.
+- [A glossary about changing billing systems](https://flexprice.io/glossary/billing-system-migration): whoever compares only totals does not see mistakes that take each other away.
+- [Craneware Trisus](https://www.thecranewaregroup.com/media/r53f35q0/ig_trisus-chargemaster_20260204.pdf): a program that looks after price lists of hospitals. **Far ahead for the price list itself:** benchmarks, codes, many hospitals. On the pages that we read we found nothing about a second person who types the price without seeing it.
+- [South Africa, 2023](https://www.dailymaverick.co.za/article/2023-08-28-mediclinic-whistle-blower-claims-spark-flurry-of-industry-investigations/): a hospital group was accused of wrong bills, and medical aids began to look. We do not judge it. It shows why every change of a price needs two names.

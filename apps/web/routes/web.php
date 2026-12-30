@@ -15,6 +15,7 @@ use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BedBoardController;
 use App\Http\Controllers\Centre\BenchController;
+use App\Http\Controllers\Centre\BillCheckController;
 use App\Http\Controllers\Centre\BillsController;
 use App\Http\Controllers\Centre\BirthsController;
 use App\Http\Controllers\Centre\BuyingController;
@@ -1835,6 +1836,15 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
             });
             // Not {stay}: whoever works with money belongs to no ward.
+            Route::whereUuid(['billstay', 'pricefix'])->prefix('/bill-check')->group(function (): void {
+                Route::get('/', [BillCheckController::class, 'index'])->name('billcheck');
+                Route::post('/prices', [BillCheckController::class, 'fix'])->middleware('throttle:60,1');
+                Route::post('/prices/{pricefix}/{step}', [BillCheckController::class, 'step'])->where('step', 'yes|no')->middleware('throttle:60,1');
+                Route::get('/{billstay}', [BillCheckController::class, 'show'])->name('billcheckstay');
+                Route::post('/{billstay}', [BillCheckController::class, 'say'])->middleware('throttle:60,1');
+                Route::post('/{billstay}/reason', [BillCheckController::class, 'reason'])->middleware('throttle:120,1');
+                Route::post('/{billstay}/again', [BillCheckController::class, 'again'])->middleware('throttle:60,1');
+            });
             Route::whereUuid(['billstay', 'stayitem'])->prefix('/stay-bills')->group(function (): void {
                 Route::get('/', [StayBillsController::class, 'index'])->name('staybills');
                 Route::post('/vat/{stayitem}', [StayBillsController::class, 'vat']);
