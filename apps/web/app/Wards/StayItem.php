@@ -16,15 +16,16 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $unit night, day, minute or once
  * @property ?string $ward_id
  * @property bool $active
+ * @property ?string $vat_kind standard, zero or exempt. Null: nobody has said it
  * @property string $made_by
  */
 final class StayItem extends Model
 {
     use BelongsToCentre, HasUuids;
 
-    protected $fillable = ['name', 'unit', 'ward_id', 'active', 'made_by'];
+    protected $fillable = ['name', 'unit', 'ward_id', 'active', 'vat_kind', 'made_by'];
 
-    protected $attributes = ['active' => true, 'ward_id' => null];
+    protected $attributes = ['active' => true, 'ward_id' => null, 'vat_kind' => null];
 
     protected function casts(): array
     {

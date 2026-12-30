@@ -79,6 +79,8 @@ use App\Staff\LeaveDesk;
 use App\Staff\WorkReport;
 use App\Start\PracticeGate;
 use App\Start\StartGuide;
+use App\StayFinal\FinalDesk;
+use App\StayFinal\FinalPages;
 use App\StayMedicines\MedicinePages;
 use App\Support\SupportLook;
 use App\Support\SupportLooks;
@@ -197,6 +199,8 @@ final readonly class CentreHome
             // Emergencies whose money waits for somebody at the desk. Null: not here.
             'afterCare' => $me->may(Ability::MakeBills) && app(CareFirst::class)->on($centre) ? app(AfterCarePages::class)->waiting() : null,
             'operations' => $me->may(Ability::PrepareOperations) && app(BeforeDesk::class)->on($centre) ? app(BeforePages::class)->waiting($centre) : null,
+            // Stays that are over and have no bill. Null: not here.
+            'stayBills' => $me->may(Ability::WriteStayBills) && app(FinalDesk::class)->on($centre) ? app(FinalPages::class)->waiting() : null,
             // Questions from people who went home. Null: not here.
             'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() : null,
             'theatre' => $me->may(Ability::SeeTheatre) && app(TheatreDesk::class)->on($centre) ? app(TheatrePages::class)->waiting($me) : null,

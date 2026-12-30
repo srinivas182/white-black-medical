@@ -1327,3 +1327,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1257 | Nobody looks at a risk again | After the hours of the hospital the bed goes to the top | Built, tested |
 | 1258 | "None written" is read as "no risk" | The page says that it does not mean that | Built |
 | 1259 | Copied scales of others | We propose none, and the form warns | Built. **Open: what a hospital types in** |
+| 1260 | Something used is left off the bill, and nobody notices | It stands apart, with a stop until somebody wrote what happens with it | Built, tested |
+| 1261 | Something is charged twice | One bill for a stay, held by the database. Other bills of the days stand beside it, with a tick | Built, tested. **Open: a person can tick without looking** |
+| 1262 | A number is changed in silence | Every number that differs needs a reason, and all drafts are kept | Built, tested |
+| 1263 | A bill is closed on an old draft | The draft is compared again at closing | Built, tested |
+| 1264 | A closed bill is changed | Rights and a trigger in the database | Built, tested |
+| 1265 | The deposit pays the part of the medical aid | It pays at most what the patient has to pay now | Built, tested |
+| 1266 | A family gets a message about money after a death | No message, no plan in the account, bill not in the account. Paper only | Built, tested. **Open: a health lawyer** |
+| 1267 | The bill tells about the illness | Only names from the price list. The form says: nothing about the illness | Built. **Open: names on the price list, and free words** |
+| 1268 | A patient is kept because of money | Nothing in going home reads the bill. The page says it | Built |
+| 1269 | The bill is higher than what was told, and nobody says it | The patient and the desk both read it | Built, tested |
+| 1270 | Wrong VAT | Asked for each thing, and no closing before | Built, tested. **Open: an accountant** |

@@ -249,6 +249,7 @@ enum Ability
     case PlanStays;
     /** Writes what a stay will cost most likely. */
     case CountStays;
+    case WriteStayBills;
     /** Gives a bed, and moves somebody to another one. */
     /** Look who somebody is, print the band, and keep things. */
     case AdmitPeople;
@@ -482,6 +483,7 @@ enum Ability
             self::AskStay => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife'],
             self::PlanStays => ['doctor-and-solo-gp', 'ward-doctor', 'practice-manager', 'admissions-clerk', 'bed-manager'],
             self::CountStays => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager'],
+            self::WriteStayBills => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager', 'billing-and-claims'],
             self::AdmitPeople => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'emergency-nurse-and-doctor'],
             self::AskPermissions => ['practice-manager', 'admissions-clerk', 'case-manager'],
             self::TakeDeposits => ['centre-owner', 'practice-manager', 'admissions-clerk'],

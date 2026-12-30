@@ -23,6 +23,8 @@ final readonly class BillDraft
         public ?string $madeBy = null,
         /** The emergency that this bill is for. */
         public ?string $after = null,
+        /** @var ?list<array{service_id: string, name: string, quantity: int, price_cents: int, vat_kind: string, vat_rate: int}> Lines of a stay, with the prices of its own list. Then `lines` is empty. */
+        public ?array $stay = null,
     ) {}
 
     /** @return array<string, mixed> */

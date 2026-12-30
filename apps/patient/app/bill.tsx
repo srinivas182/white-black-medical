@@ -2,6 +2,7 @@ import { ApiError, type Message } from '@bwm/api';
 import { newKey } from '@bwm/domain/bill';
 import { moneySteps, moneyStates } from '@bwm/domain/patient-money';
 import { doorState, lookWords, paperKinds, paperLines } from '@bwm/domain/proof';
+import { myStayWords, myUnit } from '@bwm/domain/stay-final';
 import { say, t } from '@bwm/domain/words';
 import { areas } from '@bwm/design';
 import { Button, Card, Field, Panel, Screen, T, dayText, useLoad, useSession } from '@bwm/mobile';
@@ -28,6 +29,7 @@ export default function Bill() {
     const key = useRef('');
     const b = data?.page.bill;
     const s = b && moneyStates[b.state];
+    const stay = b?.stay ? myStayWords(b.stay, b.due + b.payments.reduce((n, p) => n + (p.aid ? 0 : p.amount), 0), rands, dayText) : null;
     const attempt = async (work: () => Promise<void>) => {
         setWorking(true); setTold(null);
         try { await work(); } catch (e) {
@@ -43,6 +45,7 @@ export default function Bill() {
                 <Panel area={s.area}>
                     <T look="strong">{say(s.title)}</T><T look="title" style={{ fontSize: 44, lineHeight: 50 }}>{rands(b.due > 0 ? b.due : b.total)}</T>
                     <T style={{ fontSize: 18 }}>{say(s.text)}</T>
+                    {stay && <T>{stay.stay}</T>}{!!stay?.told && <T>{stay.told}</T>}{!!b.stay?.words && <T>{b.stay.words}</T>}
                     {b.part && <T look="strong">{`${say(b.part.why)}.${b.part.words ? ` ${b.part.words}` : ''}`}</T>}
                     {b.due > 0 && (b.online ? <><Button icon={CreditCard} label={t`Pay ${rands(b.due)}`} busy={working} onPress={() => void attempt(async () => { await Linking.openURL((await api.payBill(link, id)).address); })} /><T>{t`The money goes straight to the centre. We never see your card.`}</T></> : <T look="strong">{t`This centre takes no payment online. Pay at the desk.`}</T>)}
                 </Panel>
@@ -51,8 +54,9 @@ export default function Bill() {
                     {!!b.sent && <T look="mute">{b.scheme ? t`Sent to ${b.scheme} on ${dayText(b.sent)}.` : t`Sent to the medical aid on ${dayText(b.sent)}.`}</T>}
                 </Card>}
                 <Card title={t`What stands on it`}>
-                    {b.lines.map((l, i) => <Line key={i} name={l.name} note={l.quantity > 1 ? t`${l.quantity} times` : undefined} amount={rands(l.amount)} />)}
+                    {b.lines.map((l, i) => <Line key={i} name={l.name} note={b.stay ? (myUnit(l.quantity, l.unit, rands(l.price ?? 0)) ?? undefined) : l.quantity > 1 ? t`${l.quantity} times` : undefined} amount={rands(l.amount)} />)}
                     <Line name={t`Whole bill`} amount={rands(b.total)} />
+                    {b.stay && <T look="mute">{t`Everything of the hospital for this stay stands on this one bill. Doctors with their own practice may send their own.`}</T>}
                     {b.payments.map((p) => <Line key={p.id} name={p.aid ? t`Paid by the medical aid` : t`Paid by you`} note={dayText(p.day)} amount={rands(p.amount)} />)}
                 </Card>
                 {b.proof && <Card title={t`Papers for your medical aid`} note={t`It asked for more about this claim. You decide.`}>

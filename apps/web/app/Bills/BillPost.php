@@ -16,6 +16,7 @@ use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Refusal;
+use App\StayFinal\FinalDesk;
 use App\Tenancy\CentreContext;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -31,6 +32,7 @@ final readonly class BillPost
         }
 
         $this->first->stop($bill->patient_id);
+        FinalDesk::died($bill->patient_id) && throw new Refusal(FinalDesk::FAMILY);
         $due = $this->money->due($bill);
         $due === 0 && $bill->open() > 0 && throw new Refusal('The patient has nothing to pay now. First the medical aid answers, then you write down the own part.');
         $limit = "bill-sent:{$bill->id}";
