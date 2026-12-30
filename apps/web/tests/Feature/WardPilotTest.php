@@ -136,7 +136,8 @@ it('hides our chart until the old one is typed, and keeps both as they were', fu
     ($this->go)();
     $first = ($this->measure)(['pulse' => 87, 'temperature' => 36.8], '06:00');
     $sheet = ($this->as)(PILOT_NURSE)->get("/centre/pilot/{$this->pilot}/people/{$this->Nomvula}")->assertOk()->viewData('page')['props']['sheet'];
-    expect(json_encode($sheet))->not->toContain('87')->not->toContain('36.8')->not->toContain('secret');
+    // The identity numbers are random, and can hold an 87 by themselves.
+    expect(preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/', '', (string) json_encode($sheet)))->not->toContain('87')->not->toContain('36.8')->not->toContain('secret');
     ($this->type)([($this->line)('pulse', '900', '06:00')])->assertSessionHasErrors('lines.0.value');
     ($this->type)([($this->line)('pulse', '87', null), ($this->line)('given', 'given', '06:00')])->assertSessionHasErrors(['lines.0.at', 'lines.1.words']);
     ($this->type)([($this->line)('pulse', '87', '06:00')], ['all' => false])->assertSessionHasErrors('all');
