@@ -157,6 +157,8 @@ Switch: `word-trials` for the button of the patients. Tables: `added_languages`,
 - **No lawyer has said where data may stand,** also not for South Africa.
 - Whether 16 kinds of data are all of them. A lawyer and the person for data protection have to look.
 
+**Tried on 30 December 2026** with `deploy/practice/cells.sh`: two running programs, each with its own database. A tax and a rule, checked in the first one, were brought into the second one over the network. Afterwards both had the same mark. Both ran on one computer.
+
 ## What we read, part 4
 
 This is reading, not legal advice.
