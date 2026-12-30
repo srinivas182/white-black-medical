@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $contact_name
  * @property string $phone
  * @property string $phone_index
+ * @property ?string $partner_id Through whom it came
  * @property string $stage new, checking, approved or refused
  * @property list<string> $checks
  * @property ?string $reason
@@ -40,7 +41,7 @@ final class JoinRequest extends Model
 
     public const array OPEN = ['new', 'checking'];
 
-    protected $fillable = ['centre_name', 'town', 'package', 'practice_number', 'council_number', 'trying_centre_id', 'contact_name', 'phone', 'phone_index', 'stage', 'checks', 'reason', 'handled_by', 'opened_centre_id', 'decided_at'];
+    protected $fillable = ['centre_name', 'town', 'package', 'practice_number', 'council_number', 'trying_centre_id', 'partner_id', 'contact_name', 'phone', 'phone_index', 'stage', 'checks', 'reason', 'handled_by', 'opened_centre_id', 'decided_at'];
 
     protected $attributes = ['stage' => 'new', 'checks' => '[]', 'reason' => null, 'handled_by' => null, 'opened_centre_id' => null, 'decided_at' => null];
 

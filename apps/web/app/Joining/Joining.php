@@ -15,6 +15,7 @@ use App\Messages\Messenger;
 use App\OwnStart\Beginning;
 use App\OwnStart\OwnStart;
 use App\OwnStart\TryingGate;
+use App\Partners\Partners;
 use App\Refusal;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +28,7 @@ final readonly class Joining
      * One open request per phone number. A second one changes nothing and says nothing,
      * so nobody can find out who has asked before.
      *
-     * @param  array{centre_name: string, town: string, package: string, practice_number: ?string, contact_name: string}  $data
+     * @param  array{centre_name: string, town: string, package: string, practice_number: ?string, contact_name: string, partner_id: ?string}  $data
      */
     public function ask(array $data, Phone $phone): void
     {
@@ -71,6 +72,7 @@ final readonly class Joining
 
             $centre = $r->trying_centre_id !== null ? app(Beginning::class)->open($r, $name, $by) : $this->opener->open($name, $r->package, Phone::from($r->phone, config()->string('platform.country')), $r->contact_name, $by);
             $r->update(['stage' => 'approved', 'opened_centre_id' => $centre->id, 'handled_by' => $by->id, 'decided_at' => now()]);
+            app(Partners::class)->came($r, $centre);
             $this->log->hq($by, 'join.approved', ['request' => $r->id, 'centre' => $name]);
 
             return $centre;

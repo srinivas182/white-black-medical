@@ -1,7 +1,7 @@
 import { plain } from '@bwm/domain/place';
 import { lastsWords, type ShelfState } from '@bwm/domain/order';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Boxes, CalendarClock, Check, ClipboardList, Hourglass, Pencil, Plus, Power, Timer, Truck } from 'lucide-react';
+import { ArrowLeft, Boxes, CalendarClock, Check, ClipboardList, Hourglass, Pencil, Plus, Power, Target, Timer, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BranchForm, ShelfPill, type BranchLine } from '@/kit/branches';
 import { ChartCard, ColumnChart } from '@/kit/charts';
@@ -63,7 +63,7 @@ export default function Branch({ branch: b, may, numbers: n, goods, products, ot
     const all = n.took + n.missed;
     return (
         <VendorShell at="branches" title={b.name} frame={frame}>
-            {!frame.me.branch && <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/vendor/branches')}>All branches</Button></div>}
+            <div className="mb-4 flex flex-wrap gap-2.5 empty:hidden">{!frame.me.branch && <Button quiet icon={ArrowLeft} onClick={() => router.visit('/vendor/branches')}>All branches</Button>}{frame.new.includes('branch-aims') && <Button quiet icon={Target} onClick={() => router.visit(`/vendor/branches/${b.id}/aims`)}>Target and earnings</Button>}</div>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{!b.open ? 'This branch is closed' : n.waiting > 0 ? `${n.waiting} ${n.waiting === 1 ? 'order needs' : 'orders need'} your yes` : n.send > 0 ? `${n.send} to send` : goods.length === 0 ? 'What lies here?' : 'Everything is done'}</h2><p className="mt-1 text-lg break-words">{!b.open ? 'It gets no orders.' : n.waiting > 0 ? 'Answer soon, or it goes to another branch.' : goods.length === 0 ? 'Write down the first goods. Then orders find this branch.' : `Delivers to ${[b.town, ...b.places].join(', ')}.`}</p></div>
                 {b.open && n.waiting + n.send > 0 ? <Button icon={ClipboardList} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/vendor/orders')}>Open the orders</Button> : open !== 'add' && <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => setOpen('add')}>Goods came in</Button>}

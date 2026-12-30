@@ -237,6 +237,8 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'report.deleted': { icon: ChartColumn, area: 'store', say: (d) => `deleted the report "${d.title}"` },
     'report.counted': { icon: ChartColumn, area: 'money', say: () => 'said yes: HQ counts this centre together with others' },
     'report.not_counted': { icon: ChartColumn, area: 'control', say: () => 'said no: HQ does not count this centre any more' },
+    'partner.shared': { icon: BadgeCheck, area: 'centres', say: (d) => `let ${d.name} see how far the set-up is` },
+    'partner.closed': { icon: BadgeCheck, area: 'control', say: (d) => `closed the set-up for ${d.name}` },
     'library.sent': { icon: BadgeCheck, area: 'store', say: (d) => `sent "${d.title}" to the library for other centres` },
     'library.back': { icon: BadgeCheck, area: 'control', say: (d) => `took "${d.title}" back from the library` },
     'library.taken': { icon: BadgeCheck, area: 'centres', say: (d) => `took a copy of "${d.title}" from the library` },

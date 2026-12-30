@@ -25,7 +25,7 @@ const words = ({ action, details: d }: VendorEvent): string => ({
     'money.first': 'saved the bank account', 'money.asked': 'asked to change the bank account', 'money.agreed': 'said yes to the new bank account', 'money.stopped': 'stopped the change of the bank account', 'money.ways': 'changed how centres can pay',
     'order.passed': `${d.branch} passed on order ${d.number}: ${d.why}`, 'order.moved': `took order ${d.number} from ${d.branch}, because nobody answered`, 'order.handed': `gave order ${d.number} to ${d.branch}`,
     'crew.invited': `invited ${d.person} to the delivery app: ${d.work}`, 'delivery.planned': `planned order ${d.number} for ${d.day}, ${d.driver}`, 'delivery.cash': `took ${money(Number(d.total))} cash from ${d.person}`, 'delivery.solved': `solved order ${d.number}: ${d.why}`,
-    'branch.added': `opened the branch ${d.branch}`, 'branch.changed': `changed the branch ${d.branch}`, 'branch.closed': `closed the branch ${d.branch}`, 'branch.opened': `opened the branch ${d.branch} again`, 'branch.hours': `gave branches ${d.hours} working hours to answer`, 'stock.counted': `counted ${d.product} in ${d.branch}: ${d.now} in place of ${d.before} (${d.why})`,
+    'branch.aim': `wrote target and earnings of ${d.branch} from ${d.month}`, 'branch.added': `opened the branch ${d.branch}`, 'branch.changed': `changed the branch ${d.branch}`, 'branch.closed': `closed the branch ${d.branch}`, 'branch.opened': `opened the branch ${d.branch} again`, 'branch.hours': `gave branches ${d.hours} working hours to answer`, 'stock.counted': `counted ${d.product} in ${d.branch}: ${d.now} in place of ${d.before} (${d.why})`,
     'order.ordered': `ordered for ${d.total}, number ${d.number}`, ...orderWords(d),
 })[action] ?? action;
 

@@ -609,6 +609,28 @@
       "words": "Centres lend each other what works: the steps of a visit, lists for looking around, and reports. You see every word before something of yours goes out, and other centres never see that it comes from you. A person of our team reads each one, and a registered doctor when it is about care. You take a copy, change it, and switch it on yourself. Then you say if it helps.",
       "back": "The page is gone. Copies that you have made stay with you.",
       "law": "Somebody of HQ reads what comes in. A registered doctor is there for what is about care. A lawyer has read what a centre allows when it lends something."
+    },
+    {
+      "key": "partners",
+      "title": "Partners that bring centres",
+      "since": "2027.13",
+      "care": false,
+      "where": "/hq/partners",
+      "for": "all",
+      "words": "For HQ: companies that bring centres get an own page. You type what is agreed, a second person agrees, and then the partner. A centre reads who told it about us, and that this company gets a fee from HQ. The fee comes only out of what the centre has paid to HQ for its package. Nothing of patients, orders or bills of a centre is ever counted.",
+      "back": "The page of the partners is gone and their links do nothing. What was agreed and paid stays written down.",
+      "law": "The owner has decided that HQ pays partners at all. A lawyer has read the agreement, also what a doctor may get who tells others about us."
+    },
+    {
+      "key": "branch-aims",
+      "title": "Target and earnings of a branch",
+      "since": "2027.13",
+      "care": false,
+      "who": "vendor",
+      "where": "/vendor/branches",
+      "for": "store",
+      "words": "For each branch you type a target of orders in a month, and what the branch gets for each order that has arrived. The branch sees its own numbers. The money goes between you and your branch. We take no part of it.",
+      "back": "The page is gone. What you have typed is kept."
     }
   ]
 }

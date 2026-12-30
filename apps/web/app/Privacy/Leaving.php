@@ -17,6 +17,7 @@ use App\Identity\FrontDoor;
 use App\Identity\HqMember;
 use App\Messages\HqMessage;
 use App\Messages\Messenger;
+use App\Partners\PartnerPerson;
 use App\Passport\Papers;
 use App\Refusal;
 use App\Sharing\Sharing;
@@ -85,6 +86,7 @@ final readonly class Leaving
                 $this->context->run($door->for_centre_id, fn () => EmployerPerson::query()->where('account_id', $now->id)->get()->each(app(EmployerDesk::class)->end(...)));
             }
 
+            PartnerPerson::query()->where('account_id', $now->id)->get()->each(fn (PartnerPerson $p) => $p->update(['state' => 'stopped', 'name' => 'Somebody who has left', 'phone' => '']));
             AmbulancePerson::query()->where('account_id', $now->id)->get()->each(fn (AmbulancePerson $p) => $p->update(['state' => 'stopped', 'team_id' => null, 'name' => 'Somebody who has left', 'phone' => '']));
             $this->sharing->stopAll($now);
             app(HomeCare::class)->stopAll($now);

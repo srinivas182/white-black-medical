@@ -169,6 +169,7 @@ use App\Http\Controllers\Hq\LibraryDeskController;
 use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
+use App\Http\Controllers\Hq\PartnersController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\ResultWatchController;
@@ -198,6 +199,7 @@ use App\Http\Controllers\LogoController;
 use App\Http\Controllers\NextController;
 use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\OverController;
+use App\Http\Controllers\Partner\PartnerController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\FamilyNewsController;
@@ -258,6 +260,7 @@ use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
+use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
 use App\Http\Middleware\OnlySetUp;
@@ -2090,6 +2093,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/team', [TeamController::class, 'index'])->name('team');
             Route::get('/package', [PackageController::class, 'index'])->name('package');
             Route::put('/package/account', [PackageController::class, 'details']);
+            Route::post('/package/partner', [PackageController::class, 'share']);
             Route::get('/package/invoices/{invoice}', [PackageController::class, 'paper'])->whereUuid('invoice');
             Route::post('/package/{module}/buy', [PackageController::class, 'buy'])->whereAlpha('module');
             Route::post('/package/{module}/stop', [PackageController::class, 'stop'])->whereAlpha('module');
@@ -2136,6 +2140,20 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/teams/{team}/{to}', [AmbulanceController::class, 'turnTeam'])->where('to', 'on|off|gone')->name('turn');
             Route::post('/people', [AmbulanceController::class, 'invite'])->middleware('throttle:20,1');
             Route::post('/people/{person}/stop', [AmbulanceController::class, 'stopPerson']);
+        });
+
+        Route::post('/start/partners/{partner}', [StartController::class, 'choosePartner'])->whereUuid('partner');
+        Route::middleware(EnterPartner::class)->whereUuid(['partnertalk', 'partnerterm', 'partnerperson'])->prefix('partner')->name('partner.')->group(function (): void {
+            Route::get('/', [PartnerController::class, 'home'])->name('home');
+            Route::get('/talks', [PartnerController::class, 'talks'])->name('talks');
+            Route::post('/talks', [PartnerController::class, 'addTalk'])->middleware('throttle:60,1')->name('talks.add');
+            Route::put('/talks/{partnertalk}', [PartnerController::class, 'moveTalk'])->name('talks.move');
+            Route::delete('/talks/{partnertalk}', [PartnerController::class, 'dropTalk'])->name('talks.drop');
+            Route::get('/money', [PartnerController::class, 'money'])->name('money');
+            Route::post('/money/{partnerterm}', [PartnerController::class, 'answer']);
+            Route::get('/people', [PartnerController::class, 'people'])->name('people');
+            Route::post('/people', [PartnerController::class, 'invite'])->middleware('throttle:20,1');
+            Route::post('/people/{partnerperson}/stop', [PartnerController::class, 'stop']);
         });
 
         Route::post('/start/vendors/{vendor}', [StartController::class, 'chooseVendor'])->whereUuid('vendor');
@@ -2219,6 +2237,8 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/branches', [BranchesController::class, 'store']);
             Route::put('/branches/hours', [BranchesController::class, 'hours']);
             Route::get('/branches/{branch}', [BranchesController::class, 'show'])->whereUuid('branch')->name('branch');
+            Route::get('/branches/{branch}/aims', [BranchesController::class, 'aims'])->whereUuid('branch')->name('branch.aims');
+            Route::post('/branches/{branch}/aims', [BranchesController::class, 'setAims'])->whereUuid('branch');
             Route::whereUuid(['branch', 'stock'])->prefix('/branches/{branch}')->name('branch.')->group(function (): void {
                 Route::put('/', [BranchesController::class, 'update'])->name('update');
                 Route::post('/turn', [BranchesController::class, 'turn'])->name('turn');
@@ -2265,6 +2285,20 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
             });
             Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
+            Route::whereUuid(['partner', 'partnerterm', 'partnerpaper', 'partnerperson', 'centre'])->prefix('/partners')->group(function (): void {
+                Route::get('/', [PartnersController::class, 'index'])->name('partners');
+                Route::post('/', [PartnersController::class, 'store'])->middleware('throttle:30,1');
+                Route::get('/{partner}', [PartnersController::class, 'show'])->name('partner');
+                Route::post('/{partner}/terms', [PartnersController::class, 'propose']);
+                Route::post('/{partner}/terms/{partnerterm}/agree', [PartnersController::class, 'second']);
+                Route::post('/{partner}/terms/{partnerterm}/off', [PartnersController::class, 'drop']);
+                Route::post('/{partner}/centres/{centre}/end', [PartnersController::class, 'endCentre']);
+                Route::post('/{partner}/papers', [PartnersController::class, 'paper']);
+                Route::post('/{partner}/papers/{partnerpaper}/paid', [PartnersController::class, 'paid']);
+                Route::post('/{partner}/people', [PartnersController::class, 'invite'])->middleware('throttle:20,1');
+                Route::post('/{partner}/people/{partnerperson}/stop', [PartnersController::class, 'stopPerson']);
+                Route::post('/{partner}/end', [PartnersController::class, 'end']);
+            });
             Route::get('/hospital-app', [HospitalAppController::class, 'index'])->name('hospital-app');
             Route::post('/hospital-app', [HospitalAppController::class, 'store']);
             Route::get('/test-words', [TestWordsController::class, 'index'])->name('test-words');

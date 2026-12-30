@@ -19,8 +19,8 @@ const begin: [LucideIcon, Area, string][] = [
     [Building2, 'store', 'We open your practice. Then real patients can come, and the free days begin.'],
 ];
 
-export default function Join({ packages, sent, alone, own }: { packages: { key: string; title: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
-    const form = useForm({ package: '', centre_name: '', town: '', practice_number: '', contact_name: '', phone: '' });
+export default function Join({ packages, sent, alone, own, partner = null }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; packages: { key: string; title: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
+    const form = useForm({ package: '', centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', by: partner?.code ?? '' });
     const { data, errors } = form;
     type Key = keyof typeof data;
     const change = (key: Key, value: string) => { form.setData(key, value); form.clearErrors(key); };
@@ -59,6 +59,9 @@ export default function Join({ packages, sent, alone, own }: { packages: { key: 
                     <Field label="Your name" htmlFor="contact_name" error={errors.contact_name}><input {...text('contact_name')} autoComplete="name" /></Field>
                     <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder={land().phone.example} /></Field>
                 </div>
+                {partner && <div className="rounded-3xl bg-[#e8ecfe] p-4"><p className="font-head text-lg font-bold break-words">{partner.name} told you about us</p>
+                    <p className="mt-1 break-words">This company gets a fee from us when your centre has paid for its package. You do not pay more. It sees the name and place of your practice, and if it is open. It never sees patients or bills.</p>
+                    <label className="mt-2 flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={data.by === ''} onChange={(e) => change('by', e.target.checked ? '' : partner.code)} className="!size-6 !min-h-0 shrink-0" />Nobody sent me. Leave this company out</label></div>}
                 <Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>Send my request</Button>
                 <p>Do you sell equipment or supplies? <a href="/sell" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open a shop</a></p>
                 <p className="text-mute">We use your name and number only to answer this request.</p>
