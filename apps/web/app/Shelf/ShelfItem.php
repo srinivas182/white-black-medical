@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property ?string $code
  * @property int $least
  * @property bool $off
+ * @property ?string $side left or right: made for this side only
  */
 final class ShelfItem extends Model
 {
@@ -28,9 +29,9 @@ final class ShelfItem extends Model
 
     protected $table = 'shelf_items';
 
-    protected $fillable = ['name', 'strength', 'unit', 'schedule', 'book', 'product_id', 'code', 'least', 'off'];
+    protected $fillable = ['name', 'strength', 'unit', 'schedule', 'book', 'product_id', 'code', 'least', 'off', 'side'];
 
-    protected $attributes = ['strength' => '', 'schedule' => null, 'book' => false, 'product_id' => null, 'code' => null, 'least' => 0, 'off' => false];
+    protected $attributes = ['strength' => '', 'schedule' => null, 'book' => false, 'product_id' => null, 'code' => null, 'least' => 0, 'off' => false, 'side' => null];
 
     /** @return array<string, string> */
     protected function casts(): array

@@ -36,8 +36,8 @@ function Move({ r, places, onBack }: { r: ShelfRow; places: string[]; onBack: ()
 }
 
 function Change({ i, units, onBack }: { i: ShelfItemFile; units: string[]; onBack: () => void }) {
-    const form = useForm({ name: i.name, strength: i.strength, unit: i.unit, schedule: i.schedule ?? '', book: i.book, least: String(i.least), code: i.code ?? '', off: i.off });
-    const set = (k: 'name' | 'strength' | 'unit' | 'schedule' | 'least' | 'code', v: string) => { form.setData(k, v); form.clearErrors(k); };
+    const form = useForm({ name: i.name, strength: i.strength, unit: i.unit, schedule: i.schedule ?? '', book: i.book, least: String(i.least), code: i.code ?? '', side: i.side ?? '', off: i.off });
+    const set = (k: 'name' | 'strength' | 'unit' | 'schedule' | 'least' | 'code' | 'side', v: string) => { form.setData(k, v); form.clearErrors(k); };
     return (
         <Card area="setup" title="Change it" className="mt-4">
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); form.put(`/centre/shelf/items/${i.id}`, { onSuccess: onBack }); }}>
@@ -47,6 +47,7 @@ function Change({ i, units, onBack }: { i: ShelfItemFile; units: string[]; onBac
                 <Field label="Schedule" htmlFor="schedule" error={form.errors.schedule}><select id="schedule" value={form.data.schedule} onChange={(e) => set('schedule', e.target.value)}><option value="">Not a medicine</option>{['0', '1', '2', '3', '4', '5', '6'].map((s) => <option key={s} value={s}>{scheduleWords(s)}</option>)}</select></Field>
                 <Field label="Never less than" unit={form.data.unit} htmlFor="least" error={form.errors.least}><input id="least" inputMode="numeric" value={form.data.least} onChange={(e) => set('least', e.target.value.replace(/\D/g, ''))} /></Field>
                 <Field label="Number in the barcode" unit="14 figures" htmlFor="code" error={form.errors.code}><input id="code" inputMode="numeric" maxLength={14} value={form.data.code} onChange={(e) => set('code', e.target.value.replace(/\D/g, ''))} /></Field>
+                {form.data.schedule === '' && <Field label="Made for one side only" unit="for implants" htmlFor="side"><select id="side" value={form.data.side} onChange={(e) => set('side', e.target.value)}><option value="">For both sides</option><option value="left">Only left</option><option value="right">Only right</option></select></Field>}
                 {form.data.schedule === '5' && <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.book} onChange={(e) => form.setData('book', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />Keep it in the book for controlled medicines</label>}
                 <label className="flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={form.data.off} onChange={(e) => form.setData('off', e.target.checked)} className="!size-6 !min-h-0 shrink-0" />We do not use it any more</label>
                 <div className="flex flex-wrap gap-2.5 sm:col-span-2 max-sm:*:w-full"><Button type="submit" icon={Check} disabled={form.processing}>Save</Button><Button quiet onClick={onBack}>Back</Button></div>

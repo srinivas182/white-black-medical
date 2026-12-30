@@ -138,8 +138,8 @@ final class ShelfController extends CentreController
     {
         $this->open($request, Ability::KeepShelf);
         $item = ShelfItem::query()->findOrFail($this->part($request, 'item'));
-        $data = $request->validate([...$this->itemRules(), 'off' => ['boolean']], self::ITEM_WORDS);
-        app(ShelfBook::class)->saveItem($item, [...$this->said($data), 'off' => $request->boolean('off')], $this->me($request));
+        $data = $request->validate([...$this->itemRules(), 'off' => ['boolean'], 'side' => ['nullable', Rule::in(['left', 'right'])]], self::ITEM_WORDS);
+        app(ShelfBook::class)->saveItem($item, [...$this->said($data), 'off' => $request->boolean('off'), ...($request->has('side') ? ['side' => $data['side'] ?? null] : [])], $this->me($request));
 
         return to_route('centre.shelf.item', $item->id)->with('message', $this->done('Saved', 'Old lines stay as they were.'));
     }

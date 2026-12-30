@@ -8,9 +8,9 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a full op
 | 2 | Surgeon: consent and marking, safety check, operation note (role 44) | **Done on our side. No surgeon has used it** |
 | 3 | Theatre charges and implants (role 54) | **Done on our side. No theatre and no vendor has used it** |
 | 4 | Numbers from monitors: read only, gap warning, list of monitors | **Done on our side. No real monitor was connected** |
-| 5 | Theatre plan and count (roles 43, 45) | |
+| 5 | Theatre plan, count and samples (roles 43, 45) | **Done on our side. No theatre has used it** |
 
-**Finished when** the case cannot close when the count is wrong. **From others:** the safety checklist of the hospital.
+**Finished when** the case cannot close when the count is wrong. **True in the program and tested, not yet tried by a hospital.** **From others:** the safety checklist of the hospital.
 
 # Part 1 (24A): before the operation
 
@@ -150,7 +150,7 @@ Goal: whoever carries a batch is found in seconds, and what an operation used do
 - Only things that a vendor sells in our store reach the page of a vendor. Others hear it by phone, as today.
 - No message goes to the vendor. The page has no number on the menu yet.
 - Something that was put in elsewhere, or before this page, cannot be written as taken out here. It goes into the note.
-- No sets of tools, no cleaning of tools, no warning for left and right of an implant.
+- No sets of tools, no cleaning of tools, (left and right of an implant came in part 5).
 - Costs need the price lists of a stay. A day without a stay has none.
 - Controlled medicines stay on the page of the cupboards, with two names.
 - Our program does not send anything to a register of implants.
@@ -240,3 +240,60 @@ Goal: what the monitor shows during an operation stands in the record by itself,
 | Philips Capsule, for example in Cambridge | Connects monitors, breathing machines and devices for anaesthesia of many makers with the record, for years | A product of its own that is bought and installed beside the record | One page in the record. **Far behind: no real device connected** |
 | Epic with Capsule, for example Memorial in Florida | Numbers go into the record of the theatre by themselves, on hundreds of devices | A project for large hospitals. On the pages that we read we found nothing about how gaps are shown | Gaps, wrong clocks and crossed out numbers on one page, with their reason |
 | Paper of the anaesthetist | Works without a network, everybody can read it | Written from memory when it is busy | Typed numbers have another shape, and the time of typing stands there |
+
+# Part 5 (24E): plan, count and samples
+
+Goal: what goes in comes out, what was taken out reaches the laboratory, and nobody is planned twice.
+
+## Plan and decisions, part 5
+
+1. **The hospital writes what is counted, and when.** One writes, somebody else signs. The program holds no thing and no moment. No text of the WHO, AORN or another standard was copied.
+2. **Two people, aloud, and both names stand there.** The database refuses a count with one person.
+3. **The number is not shown while counting.** Whoever knows that it should be 30, finds 30. The page says it afterwards.
+4. **A wrong count stops loudly,** on the page of the count, on the page of the operation and on the list. The first words are: say it aloud to the surgeon.
+5. **No signed note while the count is wrong.** Two ways out: found and counted again, or written what was done, with the doctor who decided it. The second one never turns green.
+6. **The last count is only the last one when nothing went in after it.** One more swab, and it is missing again.
+7. **An emergency is never held up.** The patient can leave the room at any time. "Nobody can count" is one tap and a reason.
+8. **A right count is no proof.** The page says so in the moment when it is right.
+9. **Samples:** what, side, in what it lies, read back aloud by a second person. The other side than the operation stops, and needs a reason. The label has name, birth date, number, side in full words and bars.
+10. **"There is no sample" has to be said** before the note is signed. So nobody forgets the question.
+11. **A sample stays on a list until somebody says that the laboratory has it.** After 24 hours it stands in red. The 24 hours are our own choice, only for the list.
+12. **The plan:** room, time, team, and tools of which there is only one. It says when a room (with the minutes for cleaning that the hospital wrote), a person or a tool is needed twice, and when somebody is on leave. Nothing is moved by the program.
+13. **An emergency always gets in,** with a reason. Whatever clashes then stays red until a person moves it.
+14. **One time.** The plan and the page of the operation show the same. Whoever waits at home gets a message when the time changes, because the hours without food change too.
+15. **Left and right of an implant.** A thing on the shelf can be made for one side only. For the other side the program stops.
+
+## Limits, part 5
+
+- Counting is typed. No scanner, no swabs with a chip, no camera.
+- The second person is chosen from a list and does not sign in. A name can be chosen that was not there.
+- Samples are not ordered in our laboratory by themselves. The test is ordered on its own page. The bars on the label are read only by a person here.
+- No message goes to a phone about a wrong count or a sample that is late. The pages show it.
+- A wrong count does not write an incident by itself.
+- The plan knows leave, not shifts. It does not suggest a better order and does not know recovery beds.
+- Pages of the theatre are on the website, not in the care app.
+
+## Not proven
+
+- No theatre nurse has counted with it. If it is fast enough with gloves and noise is the first thing to look at.
+- If counting without seeing the number finds more mistakes. We think so, and have found no trial.
+- If one screen in the room is enough for count, checks and samples at the same time.
+
+## The law, for a lawyer to check
+
+- If these lines are enough beside or instead of the paper count, who signs them, and how long they are kept.
+- Who has to be told after something was left behind, and when.
+
+## Studies, part 5
+
+- In one large American hospital, 34 things were left behind in four years. In 21 of these 34 the count had been called right. So a count helps, and never proves.
+- Another observation found a count that did not fit in one of eight operations.
+- In a children's hospital, errors with samples went from 10 to 2.3 of 1,000 after better labels, a pause to read back, and a clear way to hand them over. It was a report of their own work, not a trial.
+
+## Leaders, part 5
+
+| Who | Good at | Gap | We |
+|---|---|---|---|
+| Epic, for example at Johns Hopkins Bayview | Samples are scanned at each step on the way to the laboratory | Costly, for large hospitals. It was added after a sample was lost | A list of what has not arrived, and a label with the side. **Behind: no scan at each step** |
+| Swabs with chips (radio) | Finds a swab in the body. Five organisations reported 93 of 100 fewer left behind | Swabs and a device that cost extra | Works without buying anything. **Behind: we find nothing in a body** |
+| White board and paper | Everybody in the room sees it, works without power | Nobody sees it later, and the number stands there while people count | The number stays hidden until both have counted |

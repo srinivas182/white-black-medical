@@ -7,5 +7,5 @@
     "opened": { "title": "Opened, not used", "short": "Opened" }
   },
   "moments": { "room": "Patient comes into the room", "cut": "First cut", "close": "Closed", "out": "Patient leaves the room" },
-  "stops": { "pulled": "This batch was called back", "ended": "The end date has passed" }
+  "stops": { "pulled": "This batch was called back", "ended": "The end date has passed", "side": "This is made for the other side" }
 }

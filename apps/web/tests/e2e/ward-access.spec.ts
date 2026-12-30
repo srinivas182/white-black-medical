@@ -70,8 +70,12 @@ test('the hospital writes the size of its bands, and scans the test band', async
     await page.getByRole('button', { name: 'Save the size' }).click();
     await expect(done(page)).toContainText('The size is saved');
     await looksRight(page, 'band-setup');
+    // Nobody can print before the size has come. On GitHub it came late once, and the strip was as wide as the page.
+    await page.route('**/bands/size.css', async (r) => { await new Promise((go) => { setTimeout(go, 1500); }); await r.continue(); });
     await page.getByRole('button', { name: 'Open the test band' }).click();
     await expect(page.getByRole('heading', { name: 'Test band', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'The size comes' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeEnabled();
     await looksRight(page, 'band-test');
 
     // On paper: exactly this size, one page, nothing cut off.

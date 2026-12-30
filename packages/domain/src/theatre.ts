@@ -16,10 +16,11 @@ export type MarkState = 'done' | 'without' | 'old' | 'none';
 /** "late": typed in afterwards. "open": something in it was wrong. "on": it went on, with a reason. */
 export type MomentState = 'done' | 'late' | 'open' | 'on' | 'none';
 export interface TheatreState { said: SaidState; marked: MarkState; /** Before sleep, before the cut, before leaving. */ checks: MomentState[]; written: 'none' | 'note' | 'signed' }
-export interface TheatreRow extends TheatreState { id: string; name: string; number: number | null; what: string; side: TheatreSide; day: string; at: string | null; urgent: boolean; surgeon: string; mine: boolean }
+export type CountStateKey = 'none' | 'open' | 'wrong' | 'settled' | 'right' | 'without';
+export interface TheatreRow extends TheatreState { /** State of the count. Null: not counted here. */ count?: CountStateKey | null; id: string; name: string; number: number | null; what: string; side: TheatreSide; day: string; at: string | null; urgent: boolean; surgeon: string; mine: boolean }
 export interface TheatreWho { from: 'operation' | 'stay' | 'arrival'; id: string; name: string; about: string; what: string }
 interface Named { id: string; name: string }
-export interface TheatreBoard { today: string; rows: TheatreRow[]; chart: { labels: string[]; full: number[]; part: number[] }; /** The page of implants is there, and for this person. */ things: boolean; /** The list of monitors is there. */ monitors: boolean; hasCheck: boolean; can: { add: boolean; write: boolean }; who: TheatreWho[]; surgeons: Named[]; me: string }
+export interface TheatreBoard { today: string; rows: TheatreRow[]; chart: { labels: string[]; full: number[]; part: number[] }; /** The page of implants is there, and for this person. */ things: boolean; /** The list of monitors is there. */ monitors: boolean; /** The plan with rooms is there. */ plan: boolean; /** Samples that no laboratory has yet. Null: no such list. */ samples: number | null; hasCheck: boolean; can: { add: boolean; write: boolean }; who: TheatreWho[]; surgeons: Named[]; me: string }
 
 export interface CheckLine { key: string; words: string; /** "No" is wrong here. */ want: boolean; /** "Does not apply" is allowed. */ na: boolean }
 export interface CheckDone { kind: 'check' | 'on'; lines?: { words: string; answer: 'yes' | 'no' | 'na'; bad: boolean; note: string }[]; people?: string[]; open?: number; why?: string; staff: string; at: string; /** Typed in later than it happened. */ written: string | null }
@@ -30,7 +31,7 @@ export interface TheatreFile extends TheatreState {
     id: string; version: number; patient: { id: string; name: string; number: number; age: number; birthDate: string; phone: string | null } | null; name: string; arrival: number | null; allergies: { words: string; from: string; day: string }[]; child: boolean; what: string; side: TheatreSide; day: string; at: string | null; urgent: string | null; surgeon: Named; open: boolean; off: string | null;
     home: { id: string; read: string | null; no: boolean; words: string; tell: number; unseen: boolean; asks: number } | null; yes: TheatreYes | null; back: { by: string; words: string; staff: string; at: string } | null; mark: { kind: 'mark' | 'unmark'; side?: TheatreSide; words: string; awake?: boolean; staff: string; at: string } | null;
     moments: TheatreMoment[]; form: string | null; note: TheatreNote | null; added: { id: number; words: string; by: string; at: string }[]; consents: { id: string; lang: string; title: string; words: string }[]; languages: Record<string, string>;
-    steps: { id: number; kind: 'yes' | 'back' | 'without' | 'mark' | 'unmark' | 'check' | 'on' | 'note' | 'signed' | 'added' | 'changed'; moment: MomentKey | null; words: string; by: string; at: string }[]; /** What stays in the body. Null: not written down here. */ things: string[] | null; /** Numbers from monitors are on. */ numbers: boolean; surgeons: Named[]; me: string; can: { yes: boolean; check: boolean; note: boolean; keep: boolean };
+    steps: { id: number; kind: 'yes' | 'back' | 'without' | 'mark' | 'unmark' | 'check' | 'on' | 'note' | 'signed' | 'added' | 'changed'; moment: MomentKey | null; words: string; by: string; at: string }[]; /** What stays in the body. Null: not written down here. */ things: string[] | null; /** Numbers from monitors are on. */ numbers: boolean; /** The count and the samples. Null: not here. */ count: { state: CountStateKey; words: string; samples: number; waits: number; /** Somebody has said if there is a sample. */ asked: boolean } | null; surgeons: Named[]; me: string; can: { yes: boolean; check: boolean; note: boolean; keep: boolean };
 }
 export interface TheatreForm { id: string; kind: 'consent' | 'check'; lang: string; title: string; words: string; moments: Record<MomentKey, CheckLine[]> | null; by: string; byId: string; at: string; signed: { by: string; at: string } | null }
 export interface TheatreForms { me: string; can: { write: boolean; sign: boolean }; most: number; languages: Record<string, string>; forms: TheatreForm[] }
@@ -56,9 +57,10 @@ export function theatreStep(r: TheatreState): TheatreStep {
     return open >= 0 ? keys[open]! : 'note';
 }
 /** One line for the list. */
-export function theatreLook(r: TheatreState): { area: Area; words: string } {
+export function theatreLook(r: TheatreState & { count?: CountStateKey | null | { state: CountStateKey } }): { area: Area; words: string } {
     if (r.written === 'signed') return { area: 'money', words: 'Finished' };
     if (r.said === 'back') return { area: 'store', words: 'Stop: this person says no' };
+    if ((typeof r.count === 'string' ? r.count : r.count?.state) === 'wrong') return { area: 'store', words: 'Stop: the count is wrong' };
     if (r.checks.includes('open')) return { area: 'store', words: 'Something in a check is wrong' };
     const s = theatreStep(r);
     if (s === 'said') return { area: r.said === 'old' ? 'store' : 'day', words: r.said === 'old' ? 'Changed: ask for the yes again' : 'No yes yet' };

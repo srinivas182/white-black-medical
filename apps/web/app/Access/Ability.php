@@ -144,6 +144,12 @@ enum Ability
     case ConnectMonitors;
     /** Keeps the list of monitors, what their codes mean, and their keys. */
     case SetUpMonitors;
+    /** Signs what the hospital counts in an operation. Never the person who wrote it. */
+    case SignCounts;
+    /** Puts an operation into a room at a time, with team and tools. */
+    case PlanTheatre;
+    /** Keeps the rooms and the tools of which there is only one. */
+    case SetUpTheatre;
     /** Writes the words of a consent and the check of the hospital. */
     case WriteTheatreForms;
     /** Signs them. A doctor who did not write it. */
@@ -409,7 +415,9 @@ enum Ability
             self::WriteOperationNote => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'theatre-nurse'],
             self::UseTheatreThings => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::ConnectMonitors => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
-            self::SetUpMonitors => ['theatre-manager'],
+            self::SetUpMonitors, self::SetUpTheatre => ['theatre-manager'],
+            self::SignCounts => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-manager'],
+            self::PlanTheatre => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::FindImplants => ['doctor-and-solo-gp', 'surgeon', 'theatre-nurse', 'theatre-manager', 'hospital-pharmacist', 'stock-and-dispensary', 'quality-lead'],
             self::SettleTheatreThings => ['theatre-manager', 'stock-and-dispensary'],
             self::WriteTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],

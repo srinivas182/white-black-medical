@@ -7,7 +7,7 @@ export const shelfUnits = data.units;
 export const wasteWords = data.waste as Record<WasteKey, string>;
 export const moveWords = data.kinds as Record<MoveKind, string>;
 
-export interface ShelfItem { id: string; name: string; strength: string; title: string; unit: string; schedule: string | null; /** Stands in the book for controlled medicines. */ book: boolean; least: number; off: boolean; /** Only what is still good. */ left: number; low: boolean; ends: string | null; /** Where it was put last. */ place: string | null; /** The same thing in the store. */ store: string | null }
+export interface ShelfItem { id: string; name: string; strength: string; title: string; unit: string; schedule: string | null; /** Stands in the book for controlled medicines. */ book: boolean; least: number; /** Made for this side only. */ side: 'left' | 'right' | null; off: boolean; /** Only what is still good. */ left: number; low: boolean; ends: string | null; /** Where it was put last. */ place: string | null; /** The same thing in the store. */ store: string | null }
 export interface ShelfRow { id: string; itemId: string; name: string; unit: string; place: string; batch: string; ends: string | null; days: number | null; count: number; pulled: boolean }
 export interface ShelfMove { id: number; at: string; kind: MoveKind; name: string; unit: string; amount: number; balance: number; words: string | null; batch: string; by: string; book: boolean; second: string | null; patient: string | null }
 export interface ShelfGive {

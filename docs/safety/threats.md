@@ -1284,3 +1284,20 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1214 | A typed number hides what the monitor wrote | Both stand there, with another shape | Built, tested |
 | 1215 | We sell a medical device without knowing it | Off until SAHPRA has answered in writing. HQ has to tick it | **Open: ask SAHPRA** |
 | 1216 | Made-up numbers get into the live system | The program that plays a monitor refuses there | Built |
+| 1217 | A swab is left behind | A wrong count stops loudly, and no note is signed without words about it | Built, tested. **Open: a right count is no proof** |
+| 1218 | People type the number that they expect | It is not shown while they count | Built, tested. **Open: it stands on the page before** |
+| 1219 | One person counts alone and types another name | The second one has to be somebody of the theatre, never the same person | Built, tested. **Open: the second person does not sign in** |
+| 1220 | Something more goes in after the last count | Then the last count is missing again | Built, tested |
+| 1221 | Whoever has an old page open leaves out the new thing | Refused: count that too | Built, tested |
+| 1222 | The count holds up a patient who has to leave the room | It holds up only the signature. A reason is always possible | Built, tested |
+| 1223 | Somebody writes a reason to get rid of the red page | It stays wrong in the record for ever, with the name of a doctor, and stands in the log | Built, tested. **Open: who reads it afterwards** |
+| 1224 | The wrong side stands on a sample | It is compared with the operation, stops, and needs a reason | Built, tested |
+| 1225 | Two samples are mixed up | One label each, before the next one is taken out, with number, what and side | Built. **Open: the label can be stuck on the wrong pot** |
+| 1226 | A sample gets lost on the way | It stays on a list until the laboratory has it, red after 24 hours | Built, tested. **Open: somebody has to look at the list** |
+| 1227 | Nobody thinks of a sample | Yes or no has to be said before the signature | Built, tested |
+| 1228 | One surgeon stands in two rooms at the same time | Shown when planning, and again when something changes later | Built, tested |
+| 1229 | An operation that takes longer, and the next patient is already asleep | Whoever is still in the room keeps it, and the next one turns red | Built, tested. **Open: no message to the other team** |
+| 1230 | The program refuses an emergency because the room is taken | It always gets in, with a reason | Built, tested |
+| 1231 | The plan is changed, and the patient at home fasts for the wrong time | The new time goes to the page and the message of the patient | Built, tested |
+| 1232 | Somebody reads in the plan who is operated on another ward | "Another patient", only room and time | Built |
+| 1233 | An implant for the right side goes into the left one | It stops when the thing is marked for one side | Built, tested. **Open: somebody has to mark it** |
