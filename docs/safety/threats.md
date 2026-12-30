@@ -1507,3 +1507,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1437 | A name of a patient stands in a talk | The page asks for none, and the words are locked. **Open: they are not read by the program** | Built. **Open** |
 | 1438 | Harm is written only here, and not in the report of incidents | The form says it. **Open: it does not write the report by itself** | Built. **Open** |
 | 1439 | HQ reads what a team has said | Only how many points are open | Built, tested |
+| 1440 | A patient writes about an illness when a text is not clear | No free words. Only our own texts are taken, everything else is refused | Built, tested |
+| 1441 | Somebody finds out which patient told us | No account, no address and no time is kept, only the day | Built, tested |
+| 1442 | A wrong holiday closes a day or moves a date | A source and a second person before it counts, and it can be taken out | Built, tested |
+| 1443 | One person checks the own entry | Refused by the program and by the database | Built, tested |
+| 1444 | A new language is offered with half of the pages in English | The first pages have to be read by a native speaker completely, as before | Built, tested |
+| 1445 | A language of one country is offered in another | Only the languages of this country and those that HQ added | Built, tested |
+| 1446 | A person who tries our words reads something wrong about health | On the live system only texts that native speakers have read | Built, tested |
+| 1447 | A name or an illness is typed into the answer of a person who tries a text | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
+| 1448 | A text is right and still not understood, and somebody acts on it | Tries with people, and patients can say it. **Open: nobody has done it** | Built. **Open** |
+| 1449 | The made-up language comes to the live system | Its country cannot be used there, and drafts are never shown there | Built, tested |
