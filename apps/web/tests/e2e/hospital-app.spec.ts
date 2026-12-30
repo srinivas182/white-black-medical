@@ -68,6 +68,8 @@ test('HQ sees where patients of all hospitals stop, and writes down what is bett
     await menu(page, 'Hospital app');
     await expect(page.getByRole('heading', { name: 'Most stop at: tick what is in the bag' })).toBeVisible();
     await expect(page.getByText('In 1 week something is left out')).toBeVisible();
+    const more = page.getByRole('button', { name: /^Show all \d+$/ });
+    if (await more.count()) await more.click();
     await expect(page.getByTestId('change').filter({ hasText: 'bigger boxes' }).first()).toContainText('does not prove');
     await looksRight(page, 'way-hq');
     await page.getByRole('button', { name: 'Write down what is better' }).click();

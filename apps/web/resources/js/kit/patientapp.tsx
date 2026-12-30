@@ -1,13 +1,13 @@
 import { appPart, asked, changeWords, did, stops, waitNames, type AppBoard, type AppChange } from '@bwm/domain/hospital-app';
 import { CircleHelp, Flag, MessageCircleQuestion, Smartphone } from 'lucide-react';
+import { useState } from 'react';
 import { BarList, ChartCard, ColumnChart, LineChart } from './charts';
 import { day } from './money';
 import { Tiles } from './Tiles';
-import { Card, Pill } from './ui';
+import { Button, Card, Pill } from './ui';
 
 const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
 const when: Record<string, string> = { before: 'Before the hospital', inside: 'In the hospital', after: 'After the hospital' };
-export { when };
 
 /** The numbers of the hospital app. The same for one hospital and for HQ. */
 export function AppNumbers({ b, steps }: { b: AppBoard; steps: Record<string, { when: string }> }) {
@@ -42,8 +42,9 @@ export function AppNumbers({ b, steps }: { b: AppBoard; steps: Record<string, { 
 }
 
 export function Changes({ rows }: { rows: AppChange[] }) {
-    return rows.length === 0 ? <p>Nothing is written down yet.</p> : <ul className="grid gap-2.5">{rows.map((c) => (
+    const [all, setAll] = useState(false);
+    return rows.length === 0 ? <p>Nothing is written down yet.</p> : <><ul className="grid items-start gap-2.5 lg:grid-cols-2">{(all ? rows : rows.slice(0, 4)).map((c) => (
         <li key={c.id} data-testid="change" className="min-w-0 rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-start justify-between gap-2"><b className="min-w-0 flex-1 font-head text-lg break-words">{appPart(c.key)}</b><Pill area={c.before === null || c.since === null ? 'setup' : c.since > c.before ? 'money' : 'store'}>{c.before === null || c.since === null ? 'Too early' : c.since > c.before ? 'Higher since' : c.since === c.before ? 'The same' : 'Lower since'}</Pill></div>
             <p className="break-words">{c.words}</p><p className="text-mute">{changeWords(c)}</p><p className="text-mute">{c.by}, {day(c.day)}</p></li>
-    ))}</ul>;
+    ))}</ul>{rows.length > 4 && !all && <Button quiet className="mt-3 max-sm:w-full" onClick={() => setAll(true)}>Show all {rows.length}</Button>}</>;
 }
