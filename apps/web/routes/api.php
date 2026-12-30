@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\LookAroundController;
 use App\Http\Controllers\Api\MachineDoorController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\MonitorDoorController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PassportController;
 use App\Http\Controllers\Api\PatientsController;
@@ -104,6 +105,9 @@ Route::prefix('fhir/r4/{place}')->name('api.fhir.')->whereUuid('place')->group(f
     Route::post('/token', [FhirController::class, 'token'])->middleware('throttle:exchange-key');
     Route::get('/{type}/{id?}', [FhirController::class, 'read'])->whereIn('type', array_keys(ExchangeRules::TYPES))->where('id', '[A-Za-z0-9\\-]{1,64}')->middleware('throttle:exchange')->name('read');
 });
+
+// Monitors of a theatre, each with a key of its own. They only put numbers in, and get nothing back.
+Route::post('monitors/{place}/say', [MonitorDoorController::class, 'say'])->whereUuid('place')->middleware('throttle:monitor')->name('api.monitors');
 
 // Machines of a laboratory, each with a key of its own. They only put something in, and get nothing back.
 Route::prefix('machines/{place}')->name('api.machines.')->whereUuid('place')->middleware('throttle:lab-machine')->group(function (): void {

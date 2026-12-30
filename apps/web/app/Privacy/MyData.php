@@ -16,6 +16,7 @@ use App\Identity\Account;
 use App\Identity\Person;
 use App\Inspections\InspectionReport;
 use App\Joining\Joining;
+use App\Monitors\MyNumbers;
 use App\OwnPart\MyMoney;
 use App\Passport\OwnRecord;
 use App\Passport\Paper;
@@ -75,7 +76,7 @@ final readonly class MyData
             'bills' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'online' => 0, 'answered' => 0, 'decide' => 0]), app(MyMoney::class)->page($account)['rows']),
             'pictures' => array_map(fn (array $r): array => array_diff_key($r, ['link' => 0, 'id' => 0, 'fresh' => 0]), app(MyResults::class)->page($account)['pictures']),
             'emergency_cards' => app(Cards::class)->export($account),
-            'hospital' => app(MyStays::class)->export($account), 'costs_of_a_stay_now' => app(MyStays::class)->page($account)['now'], 'medicine_lists_of_a_stay' => app(MyMedicines::class)->export($account), 'implants' => app(MyImplants::class)->page($account)['rows'], 'operations' => app(MyYes::class)->export($account), 'before_an_operation' => app(MyOperation::class)->export($account), 'day_in_hospital' => app(MyHospitalDay::class)->export($account), 'news_for_the_family' => app(MyFamilyNews::class)->export($account),
+            'hospital' => app(MyStays::class)->export($account), 'costs_of_a_stay_now' => app(MyStays::class)->page($account)['now'], 'medicine_lists_of_a_stay' => app(MyMedicines::class)->export($account), 'implants' => app(MyImplants::class)->page($account)['rows'], 'numbers_of_monitors' => app(MyNumbers::class)->export($account), 'operations' => app(MyYes::class)->export($account), 'before_an_operation' => app(MyOperation::class)->export($account), 'day_in_hospital' => app(MyHospitalDay::class)->export($account), 'news_for_the_family' => app(MyFamilyNews::class)->export($account),
             'help_at_home' => app(HomeCare::class)->export($account),
             'papers' => $this->papersOf($people->modelKeys(), $names->all()),
             'centre_files' => 'A medical centre keeps its own file of its patients, with their visits, care and bills. Here you find only what you see in your account. Ask the centre for a copy of the file.',

@@ -1,0 +1,14 @@
+{
+  "rules": { "every": 60, "gap": 3, "again": 10, "silent": 5, "drift": 60, "lateHours": 24, "mostSaid": 200, "mostRows": 60, "mostStrange": 40, "mostMonitors": 200, "mostHours": 48, "days": 14 },
+  "signs": {
+    "pulse": { "title": "Pulse", "units": ["/min"], "low": 0, "high": 350, "steady": true },
+    "oxygen": { "title": "Oxygen in the blood", "units": ["%"], "low": 0, "high": 100, "steady": true },
+    "upper": { "title": "Blood pressure, upper", "units": ["mmHg"], "low": 0, "high": 350, "steady": false },
+    "lower": { "title": "Blood pressure, lower", "units": ["mmHg"], "low": 0, "high": 300, "steady": false },
+    "middle": { "title": "Blood pressure, middle", "units": ["mmHg"], "low": 0, "high": 320, "steady": false },
+    "breaths": { "title": "Breaths", "units": ["/min"], "low": 0, "high": 150, "steady": true },
+    "carbon": { "title": "Carbon dioxide, breathed out", "units": ["mmHg", "kPa"], "low": 0, "high": 200, "steady": true },
+    "warmth": { "title": "Temperature", "units": ["°C"], "low": 10, "high": 45, "steady": false }
+  },
+  "ends": { "hand": "Ended by hand", "out": "The patient left the room", "closed": "The note was signed", "off": "The operation did not happen", "moved": "The monitor was connected to another operation", "wrong": "Not the same as on the screen", "stopped": "The key of the monitor was ended" }
+}

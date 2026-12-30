@@ -12,6 +12,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\FirstHour\Arrival;
+use App\Monitors\MonitorLink;
 use App\Refusal;
 use App\Updates\Updates;
 use App\Wards\Stay;
@@ -104,6 +105,7 @@ final readonly class TheatreDesk
             $case = $this->open($id);
             $this->lines($case)->contains(fn (TheatreLine $l): bool => $l->kind === 'check' && $l->moment !== 'sleep') && throw new Refusal('The operation has begun. Write a note, also when it was stopped.');
             $case->update(['off_by' => $me->id, 'off_at' => now(), 'off_words' => $words]);
+            MonitorLink::endAll($case->id, 'off', $me);
             $this->log->centre($me, 'theatre.off', ['person' => $case->name()], patientId: $case->patient_id);
         });
     }
@@ -252,6 +254,7 @@ final readonly class TheatreDesk
 
             if ($sign) {
                 $case->update(['closed_at' => now()]);
+                MonitorLink::endAll($case->id, 'closed', $me);
                 $this->log->centre($me, 'theatre.signed', ['person' => $case->name()], patientId: $case->patient_id);
             }
         });
