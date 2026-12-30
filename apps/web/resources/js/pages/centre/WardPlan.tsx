@@ -1,54 +1,73 @@
-import { shiftWords, type WardPlanPage } from '@bwm/domain/wards';
+import { planHead, sameDay, wardCounts, wardNeeds, wardStates, type ReadyLine, type WardPlanPage, type WardRow } from '@bwm/domain/ward-plan';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CalendarCheck, CircleAlert, Plus, Star } from 'lucide-react';
+import { BedDouble, CalendarDays, CircleCheckBig, GitCompareArrows, ListChecks, MessageCircleQuestion, Plus, Trash2, UserRoundCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BedTabs } from '@/kit/beds';
 import { CentreShell } from '@/kit/CentreShell';
+import { ChartCard, ColumnChart } from '@/kit/charts';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
-import { Chips, small, taken } from '@/kit/special';
+import { small, taken, wrong } from '@/kit/special';
+import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Field, Pill } from '@/kit/ui';
+import { Questions } from '@/kit/wardplan';
 
-const weekday = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
-
-function Put({ p, on, shift, onDone }: { p: WardPlanPage; on: string; shift: string; onDone: () => void }) {
-    const form = useForm({ ward: p.ward!.id, shift, day: on, person: '', leads: false });
+/** One list for all wards, in the words of the hospital. We propose nothing. */
+function ReadyForm({ list, onDone }: { list: ReadyLine[]; onDone?: () => void }) {
+    const form = useForm<{ lines: { key: string | null; words: string }[] }>({ lines: list.length ? list : [{ key: null, words: '' }] });
+    const errors = form.errors as Record<string, string | undefined>;
+    const put = (lines: { key: string | null; words: string }[]) => { form.setData('lines', lines); form.clearErrors(); };
+    const lines = form.data.lines;
     return (
-        <form noValidate className="mt-2 grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post('/centre/beds/plan', { preserveScroll: true, onSuccess: (x) => { if (taken(x)) onDone(); } }); }}>
-            <Field label="Who works?" htmlFor="plan-person" error={form.errors.person}><select id="plan-person" value={form.data.person} onChange={(e) => { form.setData('person', e.target.value); form.clearErrors('person'); }}><option value="">Choose</option>{p.team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" className="size-6" checked={form.data.leads} onChange={(e) => form.setData('leads', e.target.checked)} />Leads the shift</label>
-            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Plan</Button></div>
+        <form noValidate className="grid gap-3" onSubmit={(e) => { e.preventDefault(); form.post('/centre/ward-plan', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone?.(); } }); }}>
+            {lines.map((l, i) => <Field key={i} label={`Thing ${i + 1}`} htmlFor={`l-${i}`} error={errors[`lines.${i}.words`]}><div className="flex gap-2"><input id={`l-${i}`} className="min-w-0 flex-1" maxLength={160} autoComplete="off" value={l.words} onChange={(e) => put(lines.map((x, n) => (n === i ? { ...x, words: e.target.value } : x)))} /><Button quiet icon={Trash2} className={small} disabled={lines.length === 1} aria-label={`Take out thing ${i + 1}`} onClick={() => put(lines.filter((_, n) => n !== i))} /></div></Field>)}
+            {wrong(errors.lines)}
+            <Button quiet icon={Plus} className="justify-self-start" onClick={() => put([...lines, { key: null, words: '' }])}>One more thing</Button>
+            <div className="flex flex-wrap gap-2.5">{onDone && <Button quiet onClick={onDone}>Back</Button>}<Button type="submit" disabled={form.processing}>Use this list for every ward</Button></div>
         </form>
     );
 }
 
-/** Who works on which ward, one week at a time. */
-export default function WardPlan({ plan: p, ...frame }: CentreFrame & { plan: WardPlanPage }) {
-    const [at, setAt] = useState('');
-    const go = (ward: string, week: string) => router.get('/centre/beds/plan', { ward, week }, { preserveScroll: true });
-    const first = p.days[0]!.day;
+function WardCard({ w }: { w: WardRow }) {
+    const s = wardStates[w.state];
+    const needs = wardNeeds(w);
     return (
-        <CentreShell at="beds" title="Who works" frame={frame}>
-            <BedTabs at="plan" can={p.can} />
-            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{p.ward === null ? 'No ward yet' : p.missing > 0 ? `${p.missing} ${p.missing === 1 ? 'place is' : 'places are'} still open` : `${p.ward.name}, ${day(first)} to ${day(p.days[6]!.day)}`}</h2><p className="mt-1 text-lg">{p.ward === null ? 'Write down the wards and shifts first.' : p.shifts.length === 0 ? 'Write down the shifts first.' : p.missing > 0 ? `In ${p.ward.name}, this week.` : 'Everybody that you asked for is planned, as far as numbers are written down.'}</p></section>
-            {p.mine.length > 0 && <Card title="My next shifts" className="mt-4"><ul className="grid gap-2 sm:grid-cols-2">{p.mine.map((m) => <li key={m.from} className="flex items-start gap-3 rounded-2xl bg-k-tint p-3"><CalendarCheck size={22} aria-hidden className="mt-0.5 shrink-0" /><span><b>{weekday(m.from.slice(0, 10))}, {day(m.from.slice(0, 10))}</b><span className="block">{m.from.slice(11)} to {m.until.slice(11)}, {m.ward}{m.leads && ', you lead'}</span></span></li>)}</ul></Card>}
-            {p.ward && <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-                {p.wards.length > 1 ? <Chips label="Ward" options={p.wards.map((w) => [w.id, w.name] as [string, string])} value={p.ward.id} onPick={(v) => go(v, first)} /> : <span />}
-                <div className="flex gap-2.5"><Button quiet icon={ArrowLeft} aria-label="The week before" onClick={() => go(p.ward!.id, p.before)}>Before</Button><Button quiet icon={ArrowRight} aria-label="The next week" onClick={() => go(p.ward!.id, p.after)}>Next</Button></div>
-            </div>}
-            {p.ward && p.shifts.length > 0 && <div className="mt-4 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{p.days.map((d) => (
-                <Card key={d.day} area={d.today ? 'day' : undefined} title={`${weekday(d.day)}, ${day(d.day)}`} note={d.today ? 'Today' : undefined} className={d.past ? 'opacity-75' : ''}>
-                    <ul className="grid gap-4">{d.shifts.map((s) => {
-                        const shift = p.shifts.find((x) => x.id === s.shift)!;
-                        const key = `${d.day}/${s.shift}`;
-                        return (
-                            <li key={s.shift}>
-                                <div className="flex flex-wrap items-center gap-2"><b className="font-head">{shift.name}</b><span className="text-mute">{shiftWords(shift)}</span>{s.missing > 0 && <Pill area="store" icon={CircleAlert}>{s.missing} missing</Pill>}</div>
-                                {s.people.length ? <ul className="mt-1.5 grid gap-1.5">{s.people.map((x) => <li key={x.id} className={`flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 ${x.mine ? 'bg-k-tint font-semibold' : 'bg-[#f4f6fb]'}`}>{x.leads && <Star size={17} aria-label="Leads" />}<span className="min-w-20 flex-1 break-words">{x.name}</span>{x.away && <Pill area="store">Is away</Pill>}{p.can.plan && !x.over && <Button quiet className={small} aria-label={`Take out: ${x.name}, ${weekday(d.day)}, ${shift.name}`} onClick={() => router.post(`/centre/beds/plan/${x.id}/off`, {}, { preserveScroll: true })}>Take out</Button>}</li>)}</ul> : <p className="mt-1 text-mute">Nobody yet.</p>}
-                                {p.can.plan && !d.past && shift.active && (at === key ? <Put p={p} on={d.day} shift={s.shift} onDone={() => setAt('')} /> : <Button quiet icon={Plus} className={`${small} mt-2`} aria-label={`Plan somebody: ${weekday(d.day)}, ${shift.name}`} onClick={() => setAt(key)}>Plan somebody</Button>)}
-                            </li>);
-                    })}</ul>
-                </Card>))}</div>}
+        <li data-area={s.area} data-testid="ward" className="flex min-w-0 flex-col rounded-3xl border-[1.5px] border-line p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="min-w-0 text-xl break-words">{w.name}</h3><Pill area={w.late ? 'store' : s.area}>{w.late ? 'The day has passed' : s.words}</Pill></div>
+            {w.state !== 'live' && <p className="mt-1 text-lg">{w.goes ? <b>{day(w.goes)}</b> : w.back ? 'Went back to its old way' : 'No day yet'}{w.moved > 0 && <span className="text-mute">, moved {w.moved === 1 ? 'once' : `${w.moved} times`}</span>}</p>}
+            {w.state !== 'live' && w.of > 0 && <><div className="mt-2 h-3 overflow-hidden rounded-full bg-line" role="img" aria-label={`${w.done} of ${w.of} ready`}><span className="block h-full rounded-full bg-k" style={{ width: `${(w.done / w.of) * 100}%` }} /></div><p className="text-mute">{w.done} of {w.of} ready</p></>}
+            <p className="mt-1.5">{w.champions === 0 ? 'No champion yet' : `${w.champions} ${w.champions === 1 ? 'champion' : 'champions'}`}{w.asked > 0 && `, ${w.asked} asked`}{w.open > 0 && `, ${w.open} ${w.open === 1 ? 'question waits' : 'questions wait'}`}</p>
+            {needs.length > 0 && <ul className="mt-1.5 grid gap-1">{needs.map((n) => <li key={n} className="flex gap-2 break-words"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink" />{n}</li>)}</ul>}
+            <Button quiet={w.state === 'live'} className={`${small} mt-3 self-start max-sm:w-full`} aria-label={`Open ${w.name}`} onClick={() => router.visit(`/centre/ward-plan/${w.id}`)}>Open</Button>
+        </li>
+    );
+}
+
+/** All wards on one page. The hospital decides which one comes when. */
+export default function WardPlan({ plan: p, ...frame }: CentreFrame & { plan: WardPlanPage }) {
+    const [edit, setEdit] = useState(false);
+    const head = planHead(p, day);
+    const n = wardCounts(p.wards);
+    const twice = sameDay(p.wards);
+    const values = [{ name: 'Wards', values: p.line.wards }];
+    return (
+        <CentreShell at="beds" title="Ward by ward" frame={frame}>
+            <BedTabs at="wardplan" can={{ ask: false, setup: false }} />
+            {p.asked.map((a) => <section key={a.id} aria-label="You are asked" data-area="support" className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-k-tint p-4"><UserRoundCheck aria-hidden className="shrink-0 text-k max-sm:hidden" /><p className="min-w-48 flex-1"><b className="font-head text-lg">Do you want to be a champion of {a.ward}, {a.shift}?</b><br />Colleagues ask you first. You may say no, and nobody asks why.</p>
+                <div className="flex gap-2.5 max-sm:w-full max-sm:[&>button]:flex-1"><Button quiet aria-label={`No: ${a.ward}, ${a.shift}`} onClick={() => router.post(`/centre/ward-plan/champions/${a.id}/no`, {}, { preserveScroll: true })}>No</Button><Button aria-label={`Yes: ${a.ward}, ${a.shift}`} onClick={() => router.post(`/centre/ward-plan/champions/${a.id}/yes`, {}, { preserveScroll: true })}>Yes</Button></div></section>)}
+            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl break-words">{head.title}</h2><p className="mt-1 text-lg break-words">{head.text}</p><p className="mt-2 text-mute">This page switches nothing on. Your hospital decides, ward by ward.</p></section>
+            <Tiles tiles={[
+                { area: 'money', icon: CircleCheckBig, value: String(n.live), label: 'Work with it', note: `Of ${p.wards.length} wards` }, { area: 'centres', icon: GitCompareArrows, value: String(n.pilot), label: 'Try it', note: 'Beside the old system' },
+                { area: 'day', icon: CalendarDays, value: String(n.date), label: 'Have a day', note: n.none ? `${n.none} without one` : undefined }, { area: 'store', icon: MessageCircleQuestion, value: String(n.open), label: 'Questions wait' },
+            ]} />
+            {twice.map((t) => <p key={t.day} className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>{t.wards.join(' and ')} begin on the same day,</b> {day(t.day)}. Are there enough people to help both?</p>)}
+            {p.list.length === 0 && <Card area="centres" title="What has to be ready before a ward begins?" note="Your hospital writes it once, and it counts for every ward. We have no list" className="mt-4">{p.may.run ? <ReadyForm list={[]} /> : <p>Your ward manager can write it.</p>}</Card>}
+            <section aria-label="Wards" className="mt-4">{p.wards.length === 0 ? <Card title="No ward yet"><Button icon={BedDouble} onClick={() => router.visit('/centre/beds/setup')}>Write down the wards</Button></Card> : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{p.wards.map((w) => <WardCard key={w.id} w={w} />)}</ul>}</section>
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                <ChartCard title="Wards that work with it" note="By the end of each week. Light: planned, and it can still move" first="Week from" labels={p.line.labels} series={values}>{p.line.labels.length ? <ColumnChart label="Wards that work with it, by week" labels={p.line.labels} series={values} now={p.line.now} /> : <p>No ward has a day yet.</p>}</ChartCard>
+                {p.list.length > 0 && <Card area="centres" title="What has to be ready" note="The same list for every ward" action={p.may.run && !edit ? <Button quiet icon={ListChecks} className={small} onClick={() => setEdit(true)}>Change</Button> : undefined}>{edit ? <ReadyForm list={p.list} onDone={() => setEdit(false)} /> : <ul className="grid gap-1.5">{p.list.map((l) => <li key={l.key} className="flex gap-2.5 break-words"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-k" />{l.words}</li>)}</ul>}</Card>}
+            </div>
+            <Questions rows={p.questions} answer={p.may.answer} />
         </CentreShell>
     );
 }

@@ -57,7 +57,7 @@ final readonly class PilotPages
         $talks = $this->talks($p, $names, $country, $me);
 
         return [
-            ...$base, ...$this->numbers($p, $country), 'pilot' => $this->head($p, $names, $country), 'ready' => $this->ready($p, $names, $country), 'facts' => $p->begun_at === null ? $this->facts($p, $country) : [],
+            ...$base, ...$this->numbers($p, $country), 'pilot' => $this->head($p, $names, $country), 'ready' => $this->ready($p, $names, $country), 'facts' => $p->begun_at === null ? $this->facts($p->ward_id, $country) : [],
             'talk' => array_find($talks, fn (array $t): bool => $t['day'] === $today), 'talks' => array_slice($talks, 0, 14), 'charts' => array_slice($this->charts($p, $names, $country, $me), 0, $this->rules->number('charts')),
             'next' => $next === null || $next['stay'] === null ? null : $next, 'people' => $live && $me->may(Ability::ComparePilot) ? $this->state->people($p, $centre, $me) : [], 'missing' => $p->begun_at === null || $p->stopped_at !== null ? [] : $this->state->missing($p, $today), 'print' => $this->state->print($p),
         ];
@@ -187,12 +187,12 @@ final readonly class PilotPages
     }
 
     /** @return list<array{words: string, ok: bool, note: string}> What the program knows from other pages. It holds nobody back */
-    private function facts(WardPilot $p, Country $country): array
+    public function facts(string $ward, Country $country): array
     {
         $plans = count(array_filter(array_keys($this->fails->kinds), fn (string $k): bool => FailDesk::agreed($k) !== null));
         $practised = FailPractice::query()->whereNotNull('ended_at')->where('stopped', false)->max('created_at');
-        $drill = WardDrill::query()->where('ward_id', $p->ward_id)->max('day');
-        $printed = WardPrint::query()->where('ward_id', $p->ward_id)->max('printed_at');
+        $drill = WardDrill::query()->where('ward_id', $ward)->max('day');
+        $printed = WardPrint::query()->where('ward_id', $ward)->max('printed_at');
         $score = WardScoreRule::query()->whereNotNull('signed_at')->whereNull('off_at')->exists();
         $numbers = WardNumber::query()->whereNull('off_at')->count();
         $day = fn (mixed $at): string => is_string($at) ? Carbon::parse($at)->setTimezone($country->timezone)->format('j M Y') : 'Never';

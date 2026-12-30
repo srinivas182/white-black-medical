@@ -1467,3 +1467,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1397 | HQ believes that a change helped, and it did not | Before and since stand side by side, with the words that this proves nothing alone. Too few people: no comparison | Built, tested |
 | 1398 | Somebody changes what was written about an improvement | The database refuses to change or delete it | Built, tested |
 | 1399 | The count of the night is missing, and old numbers look new | After 48 hours the page says loudly that they are old. **Open: no alarm wakes anybody for this** | Built, tested. **Open: alarm** |
+| 1400 | A ward begins although something is missing | The list of the hospital, the day and two names have to be there. A person says that it begins. The page switches nothing on | Built, tested |
+| 1401 | People believe that the page calls a ward safe | It never says so. It says that it does not know if a ward is ready | Built, tested |
+| 1402 | Somebody signs for another person | Only the named lead. The database refuses everybody else | Built, tested |
+| 1403 | A lead signs, and then something changes | Day, list and every tick are part of what was signed. The old name says that something is new | Built, tested |
+| 1404 | Somebody is made a champion without wanting it | It counts only after an own yes. No is possible at any time, and nobody asks why | Built, tested |
+| 1405 | Champions are compared, or have to help beside a full day of work | Nobody is counted by answers. **Open: free time is decided by the hospital** | Built, tested. **Open** |
+| 1406 | A shift has nobody to ask, often at night | Each shift without a champion stands on the page of all wards. It holds nobody back | Built, tested |
+| 1407 | Names of patients stand in a question that all wards read | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
+| 1408 | Something urgent is written as a question | The page says: go to a person. **Open: no message goes to a champion** | Built. **Open** |
+| 1409 | HQ pushes a hospital, or ranks hospitals by speed | Numbers only, no order by speed, and the words to help and never to push. No name of a ward comes to HQ | Built, tested |

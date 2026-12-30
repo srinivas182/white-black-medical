@@ -122,6 +122,7 @@ use App\Http\Controllers\Centre\WardAccessController;
 use App\Http\Controllers\Centre\WardLeadController;
 use App\Http\Controllers\Centre\WardPaperController;
 use App\Http\Controllers\Centre\WardPilotController;
+use App\Http\Controllers\Centre\WardPlanController;
 use App\Http\Controllers\Centre\WardRoundController;
 use App\Http\Controllers\Centre\WardScanController;
 use App\Http\Controllers\Centre\WardsController;
@@ -170,6 +171,7 @@ use App\Http\Controllers\Hq\TestWordsController;
 use App\Http\Controllers\Hq\TrainingController;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
+use App\Http\Controllers\Hq\WardByWardController;
 use App\Http\Controllers\Hq\WordsController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
@@ -1859,6 +1861,17 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
                 Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
             });
+            Route::whereUuid(['ward', 'champion', 'wardquestion'])->prefix('/ward-plan')->group(function (): void {
+                Route::get('/', [WardPlanController::class, 'index'])->name('wardplan');
+                Route::post('/', [WardPlanController::class, 'list'])->middleware('throttle:60,1');
+                Route::post('/champions/{champion}/{step}', [WardPlanController::class, 'champ'])->where('step', 'yes|no')->middleware('throttle:60,1');
+                Route::post('/questions/{wardquestion}', [WardPlanController::class, 'answer'])->middleware('throttle:60,1');
+                Route::get('/{ward}', [WardPlanController::class, 'show'])->name('wardplan.one');
+
+                foreach (['ready' => 'tick', 'date' => 'date', 'no-date' => 'noDate', 'champions' => 'champion', 'questions' => 'ask', 'sign' => 'sign', 'begin' => 'begin', 'back' => 'away'] as $path => $what) {
+                    Route::post("/{ward}/{$path}", [WardPlanController::class, $what])->middleware('throttle:120,1');
+                }
+            });
             Route::whereUuid(['failplan', 'failpractice', 'nightcall'])->prefix('/failures')->group(function (): void {
                 Route::get('/', [FailuresController::class, 'index'])->name('failures');
                 Route::post('/plans', [FailuresController::class, 'plan'])->middleware('throttle:60,1');
@@ -2169,6 +2182,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/centres', [CentresController::class, 'store']);
             Route::get('/results', [ResultWatchController::class, 'index'])->name('results');
             Route::post('/results', [ResultWatchController::class, 'store']);
+            Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
             Route::get('/hospital-app', [HospitalAppController::class, 'index'])->name('hospital-app');
             Route::post('/hospital-app', [HospitalAppController::class, 'store']);
             Route::get('/test-words', [TestWordsController::class, 'index'])->name('test-words');
