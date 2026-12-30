@@ -20,7 +20,7 @@ final class WardPlanController extends CentreController
     {
         $this->open($request);
 
-        return Inertia::render('centre/WardPlan', [...$this->frame($request), 'plan' => $pages->all($this->centre($request), $this->me($request))]);
+        return Inertia::render('centre/WardsLive', [...$this->frame($request), 'plan' => $pages->all($this->centre($request), $this->me($request))]);
     }
 
     public function show(Request $request, WardPlanPages $pages): Response
