@@ -4,15 +4,17 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { Bars } from '@/kit/lab';
 import { day } from '@/kit/money';
 import { useMessage } from '@/kit/page';
+import { usePaperSize } from '@/kit/papersize';
 import { Button, Notice } from '@/kit/ui';
 
 /** Own labels in the size that the hospital wrote. */
 export default function ScanLabel({ label: l, many, from }: { label: OwnLabel; many: number; from: string | null }) {
     const shown = `${l.code[0]} ${l.code.slice(1, 5)} ${l.code.slice(5, 9)} ${l.code.slice(9)}`;
+    const sized = usePaperSize('/centre/beds/scan/labels/size.css');
     return (
         <main className="mx-auto max-w-[56rem] p-4 sm:p-8 print:m-0 print:max-w-none print:p-0" data-area="support">
             <Head title="Labels"><link head-key="label-size" rel="stylesheet" href="/centre/beds/scan/labels/size.css" /></Head>
-            <div className="print:hidden"><Notice message={useMessage()} /><h1 className="mb-4 text-3xl break-words">{many === 1 ? 'Label' : `${many} labels`} for {l.name}</h1><div className="mb-6 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit(from ? `/centre/beds/cupboards/${from}` : '/centre/beds/cupboards')}>Back</Button><Button icon={Printer} className="max-sm:w-full" onClick={() => window.print()}>Print</Button></div></div>
+            <div className="print:hidden"><Notice message={useMessage()} /><h1 className="mb-4 text-3xl break-words">{many === 1 ? 'Label' : `${many} labels`} for {l.name}</h1><div className="mb-6 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit(from ? `/centre/beds/cupboards/${from}` : '/centre/beds/cupboards')}>Back</Button><Button icon={Printer} className="max-sm:w-full" disabled={!sized} onClick={() => window.print()}>{sized ? 'Print' : 'The size comes'}</Button></div></div>
             <div className="grid gap-4 sm:grid-cols-2 print:block">{Array.from({ length: many }, (_, i) => (
                 <section key={i} aria-label={`Label ${i + 1}`} className="own-label grid content-between gap-2 rounded-2xl border-2 border-ink bg-white p-4 print:rounded-none">
                     <div><p className="label-name font-head text-2xl leading-tight font-bold break-words">{l.name}</p>{l.cupboard ? <p className="label-words text-lg">Cupboard</p> : <p className="label-words text-lg break-words">{l.batch ? `Batch ${l.batch}` : 'No batch'}{l.ends && <>, ends <b>{day(l.ends)}</b></>}</p>}</div>
