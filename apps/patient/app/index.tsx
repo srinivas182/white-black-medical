@@ -23,6 +23,7 @@ export default function Home() {
                     {data.goingHome != null && <Button quiet={data.goingHome === 0} icon={HeartPulse} label={t`My page for home`} onPress={() => router.navigate('/going-home')} />}
                     {data.hospitalDay != null && <Button icon={HeartPulse} label={t`My day in hospital`} onPress={() => router.navigate('/hospital-day')} />}
                     {data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
+                    {data.says != null && <Button quiet={data.says === 0} icon={HeartPulse} label={data.says > 0 ? t`The centre has answered you` : t`Tell us how it was`} onPress={() => router.navigate('/says')} />}
                     {data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
                     {data.operation != null && <Button quiet={data.operation === 0} icon={UtensilsCrossed} label={data.operation > 0 ? t`Read and answer before the operation, and see until when to eat` : t`You are ready for the operation. See until when to eat`} onPress={() => router.navigate('/operation')} />}
                     {data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}

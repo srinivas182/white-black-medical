@@ -39,7 +39,7 @@ function Paper({ r, p }: { r: MyStayRow; p: MyStayRow['papers'][number] }) {
                 <>
                     <p className="break-words whitespace-pre-wrap">{p.body}</p><p className="rounded-2xl bg-[#f4f6fb] p-3.5 break-words"><b>{t`If you say no:`}</b> {p.no}</p>
                     <div className="flex flex-wrap gap-2.5"><Button icon={Check} aria-label={t`Yes: ${p.title}`} className="min-h-14 flex-1" onClick={() => say(true)}>{t`Yes`}</Button><Button quiet icon={X} aria-label={t`No: ${p.title}`} className="min-h-14 flex-1" onClick={() => say(false)}>{t`No`}</Button></div>
-                </>) : <Button quiet className="justify-self-start" aria-label={t`Read or change: ${p.title}`} onClick={() => setAgain(true)}>{t`Read or change it`}</Button>}
+                </>) : <Button quiet className="justify-self-start" aria-label={`${t`Read or change it`}: ${p.title}`} onClick={() => setAgain(true)}>{t`Read or change it`}</Button>}
         </li>
     );
 }

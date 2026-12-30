@@ -10,7 +10,7 @@ interface Place { id: string; name: string; town: string; logo: string | null; /
 
 const List = ({ places }: { places: Place[] }) => (
     <ul className="grid gap-2.5 md:grid-cols-2">
-        {places.map((p) => <li key={p.id}><button type="button" onClick={() => router.visit(`/me/book/${p.id}`)} aria-label={t`Book at ${p.name}`} className="flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light">{p.logo ? <OwnLogo logo={p.logo} className="h-11 w-16 !p-0" /> : <IconBox icon={Building2} />}<span className="min-w-0 flex-1"><b className="block font-head text-lg break-words">{p.name}</b><span className="text-mute">{p.town}</span>{p.now && <span className="mt-1 block"><Pill area="money" icon={Radio}>{t`Free now`}</Pill></span>}</span><ChevronRight size={22} aria-hidden className="shrink-0 text-k" /></button></li>)}
+        {places.map((p) => <li key={p.id}><button type="button" onClick={() => router.visit(`/me/book/${p.id}`)} className="flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light">{p.logo ? <OwnLogo logo={p.logo} className="h-11 w-16 !p-0" /> : <IconBox icon={Building2} />}<span className="min-w-0 flex-1"><b className="block font-head text-lg break-words"><span className="sr-only">{t`Book at`} </span>{p.name}</b><span className="text-mute">{p.town}</span>{p.now && <span className="mt-1 block"><Pill area="money" icon={Radio}>{t`Free now`}</Pill></span>}</span><ChevronRight size={22} aria-hidden className="shrink-0 text-k" /></button></li>)}
     </ul>
 );
 

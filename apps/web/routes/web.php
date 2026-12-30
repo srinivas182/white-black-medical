@@ -35,6 +35,7 @@ use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
 use App\Http\Controllers\Centre\FamilyNewsController as CentreFamilyNews;
+use App\Http\Controllers\Centre\FamilySaysController;
 use App\Http\Controllers\Centre\FinanceController;
 use App\Http\Controllers\Centre\FirstHourController;
 use App\Http\Controllers\Centre\FirstWeeksController;
@@ -193,6 +194,7 @@ use App\Http\Controllers\Patient\PeopleController;
 use App\Http\Controllers\Patient\PrivacyController;
 use App\Http\Controllers\Patient\ResultsController;
 use App\Http\Controllers\Patient\RoomController as PatientRoomPages;
+use App\Http\Controllers\Patient\SaysController;
 use App\Http\Controllers\Patient\ScriptsController as MyScriptsController;
 use App\Http\Controllers\Patient\ShareController as PatientShare;
 use App\Http\Controllers\Patient\StayController;
@@ -485,6 +487,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/share', [PatientShare::class, 'store'])->middleware('throttle:share');
         Route::post('/me/share/{share}/no', [PatientShare::class, 'no'])->whereUuid('share');
         Route::post('/me/share/{share}/stop', [PatientShare::class, 'stop'])->whereUuid('share');
+        Route::get('/me/says', [SaysController::class, 'index'])->name('me.says');
+        Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -1508,6 +1512,11 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{stay}/things', [AfterHomeController::class, 'thing']);
                 Route::post('/{stay}/things/{line}', [AfterHomeController::class, 'step']);
                 Route::post('/{stay}/report', [AfterHomeController::class, 'report']);
+            });
+            Route::whereUuid('familysay')->prefix('/family-says')->name('says')->group(function (): void {
+                Route::get('/', [FamilySaysController::class, 'index']);
+                Route::post('/', [FamilySaysController::class, 'store']);
+                Route::post('/{familysay}/{step}', [FamilySaysController::class, 'step'])->where('step', 'look|answer|hq');
             });
             Route::whereUuid(['hospitaljob', 'leavehold', 'stay'])->prefix('/jobs')->name('jobs')->group(function (): void {
                 Route::get('/', [HospitalJobsController::class, 'index']);

@@ -25,6 +25,7 @@ export interface CentreFrame {
     /** Stays that are over and have no bill. Null: not here. */ stayBills?: number | null;
     /** Emergencies whose money waits for the desk. Null: not here. */ afterCare?: number | null;
     /** Notes of mine after an operation that are not signed. Null: not here. */ theatre?: number | null;
+    /** What families said and nobody has read. Null: not here. */ says?: number | null;
     /** Jobs that nobody has taken. Null: not here. */ jobs?: number | null;
     /** People who may go, and something holds them back. Null: not here. */ leaving?: number | null;
     /** Questions of people who went home. Null: not here. */ goingHome?: number | null;

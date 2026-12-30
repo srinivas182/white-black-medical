@@ -1,0 +1,8 @@
+{
+  "about": "What patients and families say about how it was, in their own words. No score of a paid questionnaire stands here, and nobody is counted by name.",
+  "rules": { "letters": 1000, "mostEachDay": 5, "weeks": 8, "boardDays": 90, "freshDays": 14, "most": 200 },
+  "subjects": {
+    "time": "Getting a time, or waiting", "words": "Words I did not understand", "people": "How somebody talked with me", "call": "A call by phone or video", "stay": "My days in hospital", "home": "Going home", "money": "A bill or a price", "page": "This page or the app", "other": "Something else"
+  },
+  "hard": { "1": "It was easy", "2": "It was a little hard", "3": "It was very hard" }
+}

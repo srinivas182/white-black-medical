@@ -40,7 +40,7 @@ test('some days after going home: answers, a call, a thing, and the report to th
     await page.getByRole('button', { name: 'Read the report' }).click();
     await expect(page.getByText('Example: listen to the lung')).toBeVisible();
     await looksRight(page, 'after-mine-call');
-    await page.getByRole('button', { name: 'Yes, Dr Example Naidoo may read it' }).click();
+    await page.getByRole('button', { name: 'Yes, this doctor may read it: Dr Example Naidoo' }).click();
     await expect(done(page)).toContainText('You said yes');
 
     // A doctor sees it on top, looks, and sends the report.

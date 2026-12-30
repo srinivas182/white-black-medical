@@ -18,10 +18,10 @@ test('a patient asks again, the doctor signs, and the medicine comes to the righ
     await expect(home.getByLabel('Your birth date')).toHaveCount(0);
     await home.goto('/me/scripts');
     await expect(home.getByText(/^The next one from/)).toBeVisible();
-    await press(home, /^Show the code for Invental/);
+    await press(home, /^(Show the code|Code for the next time): Invental/);
     const script = (await home.getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/).textContent())!.trim();
     await press(home, 'Hide the code');
-    await press(home, /^Ask for a new prescription of Exampril/);
+    await press(home, /^Ask for a new one: Exampril/);
     await press(home, 'Send it to my centre');
     await expect(home.getByText('Choose yes or no.')).toBeVisible();
     await press(home, 'Yes');

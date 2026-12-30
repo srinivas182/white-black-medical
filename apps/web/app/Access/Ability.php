@@ -304,6 +304,8 @@ enum Ability
     case CareForDay;
     /** Who eats what: the list of the kitchen. */
     case SeeMeals;
+    /** Reads and answers what families say. */
+    case HearFamilies;
     /** The list of jobs of the hospital: places, never an illness. */
     case SeeJobs;
     /** Asks for a porter, for cleaning or for the kitchen. */
@@ -531,6 +533,7 @@ enum Ability
             self::NurseWards => self::BED_CARE,
             self::CareForDay => self::BED_CARE,
             self::SeeMeals => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen'],
+            self::HearFamilies => ['centre-owner', 'practice-manager', 'quality-lead', 'ward-manager'],
             self::SeeJobs => [...self::BED_CARE, ...self::BED_WORK, 'centre-owner', 'practice-manager', 'porter-cleaning-and-kitchen', 'theatre-manager', 'theatre-nurse'],
             self::AskJobs => [...self::BED_CARE, ...self::BED_WORK, 'practice-manager', 'theatre-manager', 'theatre-nurse'],
             self::DoJobs => ['porter-cleaning-and-kitchen', 'nurse', 'ward-nurse'],

@@ -47,7 +47,7 @@ function AskAgain({ s }: { s: MyScript }) {
                 : <><p className="mt-1 break-words">“{a.answer}”</p><Button icon={CalendarCheck} className={`mt-3 ${small}`} onClick={() => router.visit('/me/book')}>{t`Book a visit`}</Button></>}</section>
     );
     if (free.length === 0 || a?.state === 'yes') return null;
-    if (!open) return <Button icon={MessageCircleQuestion} className="mt-4 max-sm:w-full" aria-label={t`Ask for a new prescription of ${s.items[free[0]!]?.name}`} onClick={() => setOpen(true)}>{t`Ask for a new one`}</Button>;
+    if (!open) return <Button icon={MessageCircleQuestion} className="mt-4 max-sm:w-full" aria-label={`${t`Ask for a new one`}: ${s.items[free[0]!]?.name}`} onClick={() => setOpen(true)}>{t`Ask for a new one`}</Button>;
     return (
         <form noValidate className="mt-4 grid gap-4 rounded-3xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(`/me/scripts/${s.link}/${s.id}/ask`, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) setOpen(false); } }); }}>
             {free.length > 1 && <fieldset><legend className="mb-1.5 font-semibold">{t`What do you need?`}</legend>{free.map((n) => <label key={n} className="flex min-h-11 items-center gap-3"><input type="checkbox" className="!size-6 !min-h-0 shrink-0" checked={form.data.lines.includes(n)} onChange={(e) => form.setData('lines', e.target.checked ? [...form.data.lines, n].sort() : form.data.lines.filter((x) => x !== n))} /><span className="min-w-0 break-words">{s.items[n]?.name}</span></label>)}{wrong(errors.lines)}</fieldset>}
@@ -82,7 +82,7 @@ function One({ s }: { s: MyScript }) {
                     {s.state === 'open' && <p className="mt-1">{t`Go before ${day(s.present)}. After that you need a new one.`}</p>}
                     <Button quiet className="mt-3" onClick={() => setOpen(false)}>{t`Hide the code`}</Button>
                 </div>
-            ) : <Button quiet={!!s.parcel?.code} className="mt-4 max-sm:w-full" onClick={() => setOpen(true)} aria-label={t`Show the code for ${s.items[0]?.name}`}>{s.parcel?.code ? t`Code for the next time` : t`Show the code`}</Button>)}
+            ) : <Button quiet={!!s.parcel?.code} className="mt-4 max-sm:w-full" onClick={() => setOpen(true)} aria-label={`${s.parcel?.code ? t`Code for the next time` : t`Show the code`}: ${s.items[0]?.name}`}>{s.parcel?.code ? t`Code for the next time` : t`Show the code`}</Button>)}
         </Card>
     );
 }

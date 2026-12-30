@@ -29,7 +29,7 @@ const files = {
     packages: [`${web}/pages/me/Packages.tsx`, `${web}/kit/packages.tsx`, `${app}/packages.tsx`],
     money: [`${web}/kit/proof.tsx`, 'packages/domain/src/proof.ts', `${web}/pages/me/Money.tsx`, `${web}/pages/me/Bill.tsx`, `${web}/kit/ownMoney.tsx`, `${app}/money.tsx`, `${app}/bill.tsx`, 'apps/patient/cost.tsx', 'packages/domain/src/patient-money.ts', 'packages/domain/src/stay-final.ts'],
     emergency: [`${web}/pages/me/Emergency.tsx`, `${app}/emergency.tsx`],
-    help: [`${web}/pages/MyHelp.tsx`, `${web}/kit/help.tsx`, `${web}/kit/AskMe.tsx`, `${app}/help.tsx`, `${mobile}/help.tsx`],
+    help: [`${web}/pages/me/Says.tsx`, `${app}/says.tsx`, 'packages/domain/src/family-says.ts', `${web}/pages/MyHelp.tsx`, `${web}/kit/help.tsx`, `${web}/kit/AskMe.tsx`, `${app}/help.tsx`, `${mobile}/help.tsx`],
 };
 /** Lists of ours that a page puts through say(). */
 const lists = {
@@ -40,6 +40,7 @@ const lists = {
     share: { 'inspect.ts': ['fileParts'], 'exchange.ts': ['kindWords', 'whatWords'], 'employers.ts': ['kindWords'] },
     money: { 'proof.ts': ['paperKinds'] },
     emergency: { 'trips.ts': ['cardPoints'] },
+    help: { 'family-says.ts': ['saySubjects', 'sayHard'] },
     packages: { 'package.ts': ['packageStates'] },
 };
 const controllers = {
@@ -54,7 +55,7 @@ const controllers = {
     money: ['Patient/MoneyController'],
     emergency: ['Patient/CardController'],
     packages: ['Patient/PackagesController'],
-    help: ['Patient/HelpController', 'Api/HelpController'],
+    help: ['Patient/SaysController', 'Patient/HelpController', 'Api/HelpController'],
 };
 
 /** Files that nobody else reads: there no word may stand beside t``. */

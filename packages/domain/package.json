@@ -53,6 +53,7 @@
     "./stay-claims": "./src/stay-claims.ts",
     "./safety-review": "./src/safety-review.ts",
     "./hospital-jobs": "./src/hospital-jobs.ts",
+    "./family-says": "./src/family-says.ts",
     "./hospital-reports": "./src/hospital-reports.ts",
     "./sleep": "./src/sleep.ts",
     "./after-home": "./src/after-home.ts",

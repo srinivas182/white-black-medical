@@ -55,7 +55,7 @@ test('one story over all centres, with own medicines, allergies and papers', asy
     await expect(page.getByText(new RegExp(`Thandi Radebe.*${centre}|${centre}.*Thandi Radebe`)).first()).toBeVisible();
     await looksRight(page, 'passport');
 
-    await page.getByRole('button', { name: /^All values of/ }).first().click();
+    await page.getByRole('button', { name: /^Show all \d+ values: / }).first().click();
     await expect(page.getByText('Awake?').first()).toBeVisible();
     const link = page.getByRole('link', { name: 'Open Blood test' });
     const picture = await page.request.get((await link.getAttribute('href'))!);
