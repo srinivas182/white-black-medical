@@ -1,0 +1,8 @@
+{
+  "about": "Limits of the hospital report. The safe number of patients, and how many hospitals HQ needs, stand in reports.json. Goals come from the hospital only.",
+  "ask": 10,
+  "older": 65,
+  "chance": 0.005,
+  "nightHours": 6,
+  "longestMinutes": 10080
+}

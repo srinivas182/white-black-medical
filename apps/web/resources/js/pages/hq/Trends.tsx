@@ -1,6 +1,7 @@
 import { plain } from '@bwm/domain/place';
 import { shortName } from '@bwm/domain/reports';
-import { Building2, CalendarX, Clock, EyeOff, ShieldCheck, Stethoscope } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { BedDouble, Building2, CalendarX, Clock, EyeOff, ShieldCheck, Stethoscope } from 'lucide-react';
 import { ChartCard, ColumnChart, LineChart } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
 import { List } from '@/kit/List';
@@ -28,6 +29,7 @@ export default function Trends({ trends: t, ...frame }: Props) {
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{l ? `${l.month}: ${l.centres} centres together` : 'No month yet'}</h2><p className="mt-1 text-lg">{l ? 'Only sums over many centres. No centre, no patient and no name can be found here.' : `The first month shows when ${t.least} centres took part for a whole month.`}</p></div>
             </section>
+            <button type="button" onClick={() => router.visit('/hq/trends/hospitals')} className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light"><IconBox icon={BedDouble} area="centres" /><span><b className="block font-head text-lg">Hospitals together</b><span className="block text-mute">Beds, waits and infections</span></span></button>
             <Tiles tiles={[
                 { area: 'centres', icon: Building2, value: `${t.taking} of ${t.all}`, label: 'Centres take part', note: 'Their owner said yes' },
                 { area: 'support', icon: Stethoscope, value: l ? big(l.visits) : 'None', label: 'Visits', note: l ? `${big(l.people)} patients` : undefined },

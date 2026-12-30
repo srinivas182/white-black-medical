@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $practice_of A practice centre of this one. Its status is never active
  * @property string $locked_key
  * @property ?Carbon $counted_since The owner agreed that HQ counts this centre in groups
+ * @property ?Carbon $hospital_counted_since The owner agreed that HQ counts beds and waits together with other hospitals
  * @property ?string $counted_by
  * @property ?Carbon $first_opened_at
  * @property Carbon $created_at
@@ -35,6 +36,6 @@ final class Centre extends Model
 
     protected function casts(): array
     {
-        return ['first_opened_at' => 'datetime', 'counted_since' => 'datetime'];
+        return ['first_opened_at' => 'datetime', 'counted_since' => 'datetime', 'hospital_counted_since' => 'datetime'];
     }
 }

@@ -38,6 +38,7 @@ use App\FirstWeeks\TrainingRules;
 use App\FollowUps\FollowRules;
 use App\GoingHome\HomeRules;
 use App\HomeCare\HomeCare;
+use App\HospitalReports\HospitalLimits;
 use App\Hosting\HostingRules;
 use App\Hosting\JobTimes;
 use App\Identity\AppToken;
@@ -198,6 +199,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
         $this->app->singleton(CountRules::class, fn (): CountRules => new CountRules(base_path('../../packages/domain/theatre-count.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
+        $this->app->singleton(HospitalLimits::class, fn (): HospitalLimits => new HospitalLimits(base_path('../../packages/domain/hospital-reports.json')));
         $this->app->singleton(FinalLimits::class, fn (): FinalLimits => new FinalLimits(base_path('../../packages/domain/stay-final.json')));
         $this->app->singleton(LeadLimits::class, fn (): LeadLimits => new LeadLimits(base_path('../../packages/domain/ward-lead.json')));
         $this->app->singleton(HomeRules::class, fn (): HomeRules => new HomeRules(base_path('../../packages/domain/going-home.json')));

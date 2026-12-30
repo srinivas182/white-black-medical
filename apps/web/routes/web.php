@@ -41,6 +41,7 @@ use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
 use App\Http\Controllers\Centre\HomePagesController;
 use App\Http\Controllers\Centre\HospitalDayController as CentreHospitalDay;
+use App\Http\Controllers\Centre\HospitalReportController;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
 use App\Http\Controllers\Centre\ImportController;
@@ -1552,6 +1553,12 @@ Route::middleware('auth')->group(function (): void {
                     Route::post("/{plan}/{$what}", [TherapyController::class, $what]);
                 }
             });
+            Route::prefix('/hospital-report')->middleware('throttle:60,1')->group(function (): void {
+                Route::get('/', [HospitalReportController::class, 'index'])->name('hospital-report');
+                Route::get('/file', [HospitalReportController::class, 'file']);
+                Route::post('/goal', [HospitalReportController::class, 'goal']);
+                Route::post('/count', [HospitalReportController::class, 'count']);
+            });
             Route::whereUuid('report')->prefix('/reports')->middleware('throttle:60,1')->group(function (): void {
                 Route::get('/', [ReportsController::class, 'index'])->name('reports');
                 Route::get('/show', [ReportsController::class, 'show'])->name('report.show');
@@ -2140,6 +2147,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/protection/people/{member}/end', [ProtectionController::class, 'end'])->whereUuid('member')->middleware('throttle:10,1');
             Route::post('/protection/{breach}/{step}', [ProtectionController::class, 'step'])->whereUuid('breach')->whereAlpha('step')->middleware('throttle:30,1');
             Route::get('/trends', [TrendsController::class, 'index'])->name('trends');
+            Route::get('/trends/hospitals', [TrendsController::class, 'hospitals'])->name('trends.hospitals');
             Route::get('/updates', [UpdatesController::class, 'index'])->name('updates');
             Route::post('/updates/check', [UpdatesController::class, 'check'])->middleware('throttle:10,1');
             Route::where(['update' => '[a-z-]+'])->prefix('/updates/{update}')->group(function (): void {

@@ -1338,3 +1338,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1268 | A patient is kept because of money | Nothing in going home reads the bill. The page says it | Built |
 | 1269 | The bill is higher than what was told, and nobody says it | The patient and the desk both read it | Built, tested |
 | 1270 | Wrong VAT | Asked for each thing, and no closing before | Built, tested. **Open: an accountant** |
+| 1271 | Somebody finds a patient in a small ward | Under 10 patients there are no details, and one more ward is hidden when it could be worked out | Built, tested. **Open: a statistician tries to break it** |
+| 1272 | The number of infections is worked out from the rate | The rate comes from the rounded number | Built, tested |
+| 1273 | Wards are ranked, and people get blamed | By name, what is different comes first, no person of the team in it | Built, tested. **Open: how a manager uses it** |
+| 1274 | Luck is taken for bad work | The page says when the difference can be luck | Built, tested. **Open: a statistician** |
+| 1275 | Nothing written down looks like nothing happened | Said in words, and never zero, on the page, in the chart and in the file | Built, tested |
+| 1276 | Few infections because nobody writes them | "Is everything written down?" stands there | Built |
+| 1277 | Numbers of nights are changed later | Only added, no right to change them | Built, tested |
+| 1278 | HQ learns about one hospital | A yes of the owner, five hospitals, none more than half, single numbers deleted | Built, tested. **Open: a privacy lawyer** |
+| 1279 | An old yes is used for new numbers | A new and separate yes | Built, tested |
+| 1280 | A goal looks like a rule of ours | We propose none. The page says whose goal it is | Built, tested |
+| 1281 | Somebody reads "safe" out of good numbers | The page says that it only counts | Built |
