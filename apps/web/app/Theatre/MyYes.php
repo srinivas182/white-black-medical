@@ -12,6 +12,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Identity\Account;
 use App\Look\Looks;
+use App\Sleep\SleepPages;
 use App\TheatreCount\CountPages;
 use App\Wards\MyStays;
 
@@ -47,7 +48,7 @@ final readonly class MyYes
                 $country = Country::of($centre->country);
                 $names = StaffMember::query()->pluck('name', 'id');
 
-                return array_values(TheatreCase::query()->where('patient_id', $link->patient_id)->orderBy('day')->orderBy('id')->get()->map(fn (TheatreCase $c): array => ['person' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name(), 'day' => $c->day, 'operation' => $c->what, 'side' => $this->rules->sides[$c->side], 'surgeon' => (string) $names->get($c->surgeon_id), 'happened' => $c->off_at === null, 'yes' => $this->of($c, $country), 'note_signed' => $this->pages->time($c->closed_at, $country), ...($c->closed_at === null ? [] : app(CountPages::class)->mine($c))])->all());
+                return array_values(TheatreCase::query()->where('patient_id', $link->patient_id)->orderBy('day')->orderBy('id')->get()->map(fn (TheatreCase $c): array => ['person' => $link->person->first_name, 'centre' => $this->looks->of($centre)->name(), 'day' => $c->day, 'operation' => $c->what, 'side' => $this->rules->sides[$c->side], 'surgeon' => (string) $names->get($c->surgeon_id), 'happened' => $c->off_at === null, 'yes' => $this->of($c, $country), 'note_signed' => $this->pages->time($c->closed_at, $country), 'anaesthesia' => app(SleepPages::class)->mine($c, $country), ...($c->closed_at === null ? [] : app(CountPages::class)->mine($c))])->all());
             }) ?? []));
         }
 

@@ -156,6 +156,12 @@ enum Ability
     case SettleTheatreThings;
     /** Says which monitor is with which patient, and types numbers by hand. */
     case ConnectMonitors;
+
+    /** Looks before an anaesthesia, gives it and signs its record. */
+    case GiveSleep;
+
+    /** Looks after people who wake up, and takes the score. */
+    case WatchWaking;
     /** Keeps the list of monitors, what their codes mean, and their keys. */
     case SetUpMonitors;
     /** Signs what the hospital counts in an operation. Never the person who wrote it. */
@@ -435,6 +441,8 @@ enum Ability
             self::CheckTheatre => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::WriteOperationNote => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'theatre-nurse'],
             self::UseTheatreThings => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
+            self::GiveSleep => ['doctor-and-solo-gp', 'anaesthetist'],
+            self::WatchWaking => ['doctor-and-solo-gp', 'anaesthetist', 'theatre-nurse'],
             self::ConnectMonitors => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::SetUpMonitors, self::SetUpTheatre => ['theatre-manager'],
             self::SignCounts => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-manager'],

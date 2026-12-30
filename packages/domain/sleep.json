@@ -1,0 +1,6 @@
+{
+  "about": "Anaesthesia and recovery. No question, no point of a score, no limit and no medicine stands here: the hospital writes its questions and its score, and somebody else signs.",
+  "rules": { "questions": 40, "parts": 12, "options": 8, "mostPoints": 100, "mostAgain": 120, "mostTimes": 3, "days": 14, "backDays": 3, "mostLines": 400 },
+  "ways": { "vein": "Into a vein", "breathe": "Breathed in", "spine": "Near the spine", "nerve": "Near a nerve", "skin": "Under the skin", "muscle": "Into a muscle", "mouth": "By mouth", "other": "Another way" },
+  "to": { "ward": "To the ward", "close": "To a ward with more care", "home": "Goes home", "elsewhere": "To another hospital", "theatre": "Back to the theatre" }
+}

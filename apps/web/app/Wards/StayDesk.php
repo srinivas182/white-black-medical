@@ -12,6 +12,7 @@ use App\Diary\Visit;
 use App\Diary\VisitState;
 use App\Patients\Patient;
 use App\Refusal;
+use App\Sleep\SleepDesk;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -121,6 +122,9 @@ final readonly class StayDesk
             $stay = $this->in($id);
             // No rule of ours. But when nobody who treats has said it, somebody has to write why.
             $stay->ready_at !== null || $words !== '' || throw new Refusal('Nobody who treats this patient has said "may go". Write down why the stay ends now.');
+            // Whoever has died, or was never here, is not held up by a missing score.
+            $holds = in_array($way, ['died', 'mistake'], true) ? null : app(SleepDesk::class)->holds($stay->patient_id);
+            $holds === null || throw new Refusal($holds);
             BedTime::query()->where('stay_id', $stay->id)->whereNull('until_at')->get()->each(fn (BedTime $t) => $this->leave($t, $me));
             $stay->update(['state' => 'gone', 'way' => $way, 'end_words' => $words === '' ? null : $words, 'ended_by' => $me->id, 'ended_at' => now()]);
             $this->say('stay.gone', $stay, $me, ['way' => mb_strtolower($this->rules->ways[$way])]);

@@ -17,6 +17,7 @@ use App\FirstHour\Arrival;
 use App\Monitors\MonitorDesk;
 use App\Shelf\ShelfItem;
 use App\Shelf\ShelfStock;
+use App\Sleep\SleepDesk;
 use App\Specialists\SpecialistBook;
 use App\TheatreCount\CountDesk;
 use App\TheatreCount\CountPages;
@@ -54,7 +55,7 @@ final readonly class TheatrePages
         $rows = $cases->toBase()->filter(fn (TheatreCase $c): bool => $this->gate->shows($centre, $me, $wards[$c->patient_id ?? ''] ?? null))
             ->map(fn (TheatreCase $c): array => ['id' => $c->id, 'name' => $c->name(), 'number' => $c->file()?->file_number, 'what' => $c->what, 'side' => $c->side, 'day' => $c->day, 'at' => $this->time($c->at, $country), 'urgent' => $c->urgent !== null, 'surgeon' => (string) $names->get($c->surgeon_id), 'mine' => $c->surgeon_id === $me->id, 'count' => $counts[$c->id] ?? null, ...$this->state($c, $lines->get($c->id) ?? new Collection)]);
 
-        return ['today' => $today->toDateString(), 'rows' => array_values($rows->all()), 'chart' => $this->chart($country), 'things' => app(TheatreStockDesk::class)->on($centre) && $me->may(Ability::FindImplants), 'monitors' => app(MonitorDesk::class)->on($centre), 'plan' => app(PlanDesk::class)->on($centre), 'samples' => $counts === null ? null : app(CountPages::class)->waits(), 'hasCheck' => app(TheatreFormDesk::class)->counts('check') !== null, 'can' => ['add' => $me->may(Ability::KeepTheatre), 'write' => $me->may(Ability::WriteTheatreForms)], 'who' => $me->may(Ability::KeepTheatre) ? $this->free($centre, $me, $country) : [], 'surgeons' => $this->surgeons(), 'me' => $me->id];
+        return ['today' => $today->toDateString(), 'rows' => array_values($rows->all()), 'chart' => $this->chart($country), 'things' => app(TheatreStockDesk::class)->on($centre) && $me->may(Ability::FindImplants), 'monitors' => app(MonitorDesk::class)->on($centre), 'plan' => app(PlanDesk::class)->on($centre), 'sleep' => app(SleepDesk::class)->on($centre), 'samples' => $counts === null ? null : app(CountPages::class)->waits(), 'hasCheck' => app(TheatreFormDesk::class)->counts('check') !== null, 'can' => ['add' => $me->may(Ability::KeepTheatre), 'write' => $me->may(Ability::WriteTheatreForms)], 'who' => $me->may(Ability::KeepTheatre) ? $this->free($centre, $me, $country) : [], 'surgeons' => $this->surgeons(), 'me' => $me->id];
     }
 
     /** @return array<string, mixed> */
@@ -89,7 +90,7 @@ final readonly class TheatrePages
             'consents' => array_values($forms->where('kind', 'consent')->map(fn (TheatreForm $f): array => ['id' => $f->id, 'lang' => $f->lang, 'title' => $this->languages->languages[$f->lang], 'words' => $f->body['words']])->all()), 'languages' => $this->languages->languages,
             'steps' => array_values($lines->reverse()->map(fn (TheatreLine $l): array => ['id' => $l->id, 'kind' => $l->kind, 'moment' => $l->moment, 'words' => $this->say($l), 'by' => $l->body['staff'], 'at' => $this->time($l->created_at, $country)])->all()),
             'things' => app(TheatreStockDesk::class)->on($centre) ? array_values(TheatreUse::query()->where('case_id', $c->id)->whereNull('undone_at')->where('way', 'stays')->orderBy('created_at')->orderBy('id')->get()->map(fn (TheatreUse $u): string => trim(($u->amount > 1 ? "{$u->amount} x " : '').ShelfItem::query()->whereKey($u->item_id)->firstOrFail()->title().(($b = ShelfStock::query()->whereKey($u->stock_id)->firstOrFail()->batch) === '' ? '' : ", batch {$b}").($u->serial === '' ? '' : ", number {$u->serial}")))->all()) : null,
-            'numbers' => app(MonitorDesk::class)->on($centre), 'count' => app(CountPages::class)->short($c, $centre), 'surgeons' => $this->surgeons(), 'me' => $me->id, 'can' => ['yes' => $me->may(Ability::TakeConsent), 'check' => $me->may(Ability::CheckTheatre), 'note' => $me->may(Ability::WriteOperationNote), 'keep' => $me->may(Ability::KeepTheatre)],
+            'numbers' => app(MonitorDesk::class)->on($centre), 'sleep' => app(SleepDesk::class)->on($centre), 'count' => app(CountPages::class)->short($c, $centre), 'surgeons' => $this->surgeons(), 'me' => $me->id, 'can' => ['yes' => $me->may(Ability::TakeConsent), 'check' => $me->may(Ability::CheckTheatre), 'note' => $me->may(Ability::WriteOperationNote), 'keep' => $me->may(Ability::KeepTheatre)],
         ];
     }
 
