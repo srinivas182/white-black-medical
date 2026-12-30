@@ -6,7 +6,7 @@ Started 30 December 2026. Five parts, each its own pull request.
 |---|---|---|
 | 1 | Hospital in the app: all patient features, watch questions, improve | **Done on our side. No patient has used it** |
 | 2 | Ward by ward: two more wards, champions, dates for the other wards | **Done on our side. No real ward has a day** |
-| 3 | Hospital money live (role 16) | To build |
+| 3 | Hospital money live (role 16) | **Done on our side. No real bill was made** |
 | 4 | Watch and support (roles 1, 5) | To build |
 | 5 | Theatre and emergency live (roles 42, 43) | To build |
 
@@ -96,3 +96,44 @@ Switch: `ward-plan`. No new ability: whoever works with beds reads and asks, who
 - [Queen Victoria Hospital in England, 2025](https://www.digitalhealth.net/2025/11/queen-victoria-hospitals-first-epr-goes-live): 120 people of the staff became champions.
 - [Vanderbilt University Medical Center](https://pmc.ncbi.nlm.nih.gov/articles/PMC6920050): what helped in the first three weeks.
 - **Still far ahead of us:** these hospitals have really done it, with teams walking through the wards day and night.
+
+# Part 3 (28C): hospital money live
+
+One bill for the stay, claims, prices, deposits and the comparison with the old system were there. Missing were the morning of whoever works with them, and the first days with real money.
+
+## Plan and decisions, part 3
+
+1. **One list for the morning.** Stays without a bill, drafts to look at or to close, claims that came back, a yes of the medical aid that ends. Each line opens the page where the work is done. Nothing is done twice.
+2. **Why does it wait?** A person writes it, names who can help, and can put it off until a day. On that day it comes back by itself.
+3. **Before the first real bill:** the hospital writes what has to be ready, two people sign, and a person begins. Until then no bill of a stay can be closed.
+4. **The first bills need a second person.** How many, the hospital decides. It counts for exactly this draft.
+5. **A hospital that makes bills of stays already goes on.** The new function never stops it.
+6. **A day of money is closed when drawers, card machine and bank agree.** First somebody types what stands there. Only then our number is shown.
+7. **When it does not agree,** one person writes why, and another one agrees. No amount is changed.
+8. **Medical aids and online payments come later.** They do not hold the day. The Money check of the month looks for them.
+9. **No limit from us.** The groups of days are for the eye. Leaders speak of three to five days. We do not write it on the page.
+
+Switch: `money-day`. Abilities: `CheckBills` works here, `SeeFinance` writes the list and begins. Tables: `money_plans`, `money_ticks`, `money_signs`, `money_begins`, `bill_waits`, `bill_looks`, `money_reads`, `money_days`, all only added to.
+
+## Limits, part 3
+
+- Days without a bill are counted, not the money that waits: before a bill is written nobody knows the amount.
+- The number of the card machine is typed by hand. No machine and no bank is connected.
+- A transfer counts on the day that a person wrote. The bank can show it one day later.
+- No message goes to whoever can help. It stands on the page.
+- A difference in a drawer keeps its own way with its own yes. It is shown, and not asked again.
+- Not in the care app.
+
+## Not proven, part 3
+
+- No real bill of a stay was made, and no accountant has seen how a day is closed.
+- No real medical aid was asked.
+- How long this work takes on a busy morning.
+
+## What we read, part 3
+
+- [HFMA, list of measures](https://www.hfma.org/wp-content/uploads/2023/10/2023-Edition-MAP-Keys.pdf): days until the bill after a stay is one of the numbers that hospitals in the United States follow.
+- [HealthLeaders](https://www.healthleadersmedia.com/finance/dont-let-dnfb-cripple-hospital-cash-flow): most of them begin to look after three days.
+- [Hospital in Texas after a new system](https://www.beckershospitalreview.com/finance/texas-hospital-encounters-billing-cash-flow-issues-after-cerner-go-live): stays without a bill piled up, and money came later.
+- [Hospital in Maine](https://www.healthcareitnews.com/news/go-live-gone-wrong): work was done and written down, and nothing was charged.
+- **Still far ahead of us:** these systems send claims by themselves and learn from millions of answers.

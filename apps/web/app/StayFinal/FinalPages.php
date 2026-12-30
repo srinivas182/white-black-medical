@@ -13,6 +13,7 @@ use App\Country\Country;
 use App\Matching\PayPlan;
 use App\Matching\PlanDesk;
 use App\Matching\RemitDesk;
+use App\MoneyDay\MoneyDayPages;
 use App\OwnPart\OwnMoney;
 use App\Patients\Patient;
 use App\Prices\VatSettings;
@@ -110,6 +111,7 @@ final readonly class FinalPages
             'others' => $this->others($s, $country), 'told' => $this->told($s), 'held' => $admission === null ? 0 : array_sum(DepositDesk::held($admission->id)), 'admission' => $admission?->id,
             'address' => VatSettings::current()->registered ? ['above' => $country->fullInvoiceAbove, 'ours' => BillSettings::current()->address !== null] : null,
             'plan' => $live && $s->way !== 'died' && $this->plans->on($centre) && $me->may(Ability::MakeBills) ? ['owes' => $this->owes($file), 'has' => PayPlan::query()->where('patient_id', $file)->whereIn('state', ['offered', 'agreed'])->exists(), 'today' => $country->today()->toDateString()] : null,
+            'look' => app(MoneyDayPages::class)->look($f, $centre, $me), 'mayLook' => $me->may(Ability::CheckBills),
             'can' => ['write' => $me->may(Ability::WriteStayBills), 'close' => $me->may(Ability::MakeBills), 'vat' => $me->may(Ability::ManagePrices)],
         ];
     }

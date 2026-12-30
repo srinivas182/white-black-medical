@@ -1,3 +1,4 @@
+import type { BillLookAt } from './money-day';
 import data from '../stay-final.json' with { type: 'json' };
 import type { MoneyState } from './patient-money';
 import type { SpecialPatient } from './specialists';
@@ -19,7 +20,7 @@ export interface FinalFile {
     draft: { id: string; list: string; lines: FinalLine[]; left: FinalLeft[]; words: string | null; total: number; by: string; at: string; stops: string | null; vat: { id: string; name: string }[] } | null;
     closed: { bill: string; number: number; total: number; open: number; due: number; state: MoneyState; aid: number; part: number | null; by: string; at: string; lines: FinalLine[]; left: FinalLeft[]; words: string | null } | null;
     others: { id: string; number: number; day: string; total: number; lines: string[] }[]; told: { least: number; most: number } | null; held: number; admission: string | null; address: { above: number; ours: boolean } | null;
-    /** Paying in parts. Null: not here. */ plan: { owes: number; has: boolean; today: string } | null; can: { write: boolean; close: boolean; vat: boolean };
+    /** Paying in parts. Null: not here. */ plan: { owes: number; has: boolean; today: string } | null; can: { write: boolean; close: boolean; vat: boolean }; /** One of the first bills. Null: nobody has to look. */ look?: BillLookAt | null; mayLook?: boolean;
 }
 /** One line while somebody works on it. */
 export interface WorkLine { item: string; count: string; why: string }

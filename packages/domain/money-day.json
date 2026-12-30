@@ -1,0 +1,4 @@
+{
+  "about": "The first days with real money of a hospital. Technical limits only. What has to be ready, how many first bills a second person looks at, and how long a bill may wait, is decided by the hospital.",
+  "rules": { "mostReady": 25, "mostLooks": 200, "days": 14, "most": 200, "ahead": 2 }
+}

@@ -65,6 +65,7 @@ use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
 use App\Http\Controllers\Centre\MedicineRoundController;
 use App\Http\Controllers\Centre\MoneyCheckController;
+use App\Http\Controllers\Centre\MoneyDayController;
 use App\Http\Controllers\Centre\MonitorController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
@@ -1887,6 +1888,18 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/calls', [FailuresController::class, 'call'])->middleware('throttle:30,1');
                 Route::post('/calls/{nightcall}/back', [FailuresController::class, 'callBack']);
                 Route::post('/calls/{nightcall}/over', [FailuresController::class, 'callOver']);
+            });
+            Route::whereUuid(['billstay', 'staydraft'])->prefix('/money-today')->group(function (): void {
+                Route::get('/', [MoneyDayController::class, 'index'])->name('moneyday');
+                Route::get('/days/{moneydate}', [MoneyDayController::class, 'day'])->name('moneyday.day')->where('moneydate', '\d{4}-\d{2}-\d{2}');
+                Route::post('/days/{moneydate}/read', [MoneyDayController::class, 'read'])->where('moneydate', '\d{4}-\d{2}-\d{2}')->middleware('throttle:60,1');
+                Route::post('/days/{moneydate}/close', [MoneyDayController::class, 'close'])->where('moneydate', '\d{4}-\d{2}-\d{2}')->middleware('throttle:60,1');
+                Route::post('/waits/{billstay}', [MoneyDayController::class, 'wait'])->middleware('throttle:120,1');
+                Route::post('/looks/{staydraft}', [MoneyDayController::class, 'look'])->middleware('throttle:60,1');
+
+                foreach (['plan', 'tick', 'sign', 'begin'] as $what) {
+                    Route::post("/{$what}", [MoneyDayController::class, $what])->middleware('throttle:120,1');
+                }
             });
             Route::whereUuid(['billstay', 'pricefix'])->prefix('/bill-check')->group(function (): void {
                 Route::get('/', [BillCheckController::class, 'index'])->name('billcheck');

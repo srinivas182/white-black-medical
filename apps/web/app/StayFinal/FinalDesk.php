@@ -11,6 +11,7 @@ use App\Bills\BillMaker;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\MoneyDay\MoneyGate;
 use App\OwnPart\OwnMoney;
 use App\Patients\Deaths;
 use App\Patients\Patient;
@@ -43,7 +44,7 @@ final readonly class FinalDesk
 
     public const string FAMILY = 'This person has died. Nothing about money goes out by itself. Talk with the family first, and give them the paper.';
 
-    public function __construct(private WardBook $book, private CaseDesk $cases, private Updates $updates, private Found $found, private BillMaker $bills, private DepositDesk $deposits, private OwnMoney $money, private ActivityLog $log) {}
+    public function __construct(private WardBook $book, private CaseDesk $cases, private Updates $updates, private Found $found, private BillMaker $bills, private DepositDesk $deposits, private OwnMoney $money, private ActivityLog $log, private MoneyGate $gate) {}
 
     public function on(Centre $centre): bool
     {
@@ -180,7 +181,7 @@ final readonly class FinalDesk
             return 'Something has no price. Say for each one what happens with it.';
         }
 
-        return self::withoutVat($of) === [] ? null : 'Say for each thing if VAT is in the price.';
+        return self::withoutVat($of) === [] ? $this->gate->stops($of, $centre) : 'Say for each thing if VAT is in the price.';
     }
 
     /** @return list<array{id: string, name: string}> */

@@ -549,6 +549,10 @@
     { "key": "ward-plan", "title": "Ward by ward", "since": "2027.12", "care": true, "where": "/centre/ward-plan", "for": "beds", "package": "hospital",
       "words": "For hospitals. All wards on one page: which one works with it, which one tries it, which one has a day, and which one has none. You write one list of what has to be ready, and the same list counts for every ward. Each ward has champions in every shift, whom colleagues ask first, and nobody is one without saying yes. A question is answered once, and every ward can read the answer. A day moves only with a reason. The lead of the doctors and the lead of the nurses sign, and then a person says that the ward begins. It switches nothing on.",
       "back": "The pages are gone. Every day, tick, name, question and signature stays written down. The wards work as they do now.",
-      "law": "The hospital has decided in writing who may say that a ward begins, and who may take it back. The people of the wards have time to help colleagues, also at night." }
+      "law": "The hospital has decided in writing who may say that a ward begins, and who may take it back. The people of the wards have time to help colleagues, also at night." },
+    { "key": "money-day", "title": "Money today", "since": "2027.12", "care": false, "where": "/centre/money-today", "for": "beds", "package": "hospital",
+      "words": "For hospitals with bills of stays. One page for the day of whoever works with money: stays without a bill and why they wait, drafts to close, claims that came back, permissions that end, and days that nobody has closed. Before the first real bill your hospital writes what has to be ready, and two people sign. So many first bills as you decide are looked at by a second person. A day of money is closed when drawers, card machine and bank agree. When they do not, one person writes why, and another one agrees. It needs One bill for the stay.",
+      "back": "The page is gone, and a bill of a stay is closed by one person again. Reasons, signatures and closed days stay written down.",
+      "law": "The accountant has read how a day is closed, and which papers are kept. The hospital has decided in writing who may begin with real bills. Hospitals that make bills of stays already go on without a break." }
   ]
 }

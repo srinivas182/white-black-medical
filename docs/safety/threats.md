@@ -1477,3 +1477,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1407 | Names of patients stand in a question that all wards read | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
 | 1408 | Something urgent is written as a question | The page says: go to a person. **Open: no message goes to a champion** | Built. **Open** |
 | 1409 | HQ pushes a hospital, or ranks hospitals by speed | Numbers only, no order by speed, and the words to help and never to push. No name of a ward comes to HQ | Built, tested |
+| 1410 | A real bill of a stay goes out before the hospital is ready | The list of the hospital and two names have to be there, and a person begins. The desk that closes a bill asks for it, and the database wants two names | Built, tested |
+| 1411 | A mistake in one of the first bills | So many first bills as the hospital decides need a second person, for exactly this draft. A new draft needs a new look | Built, tested |
+| 1412 | Somebody looks at the own bill as the second person | The page and the database refuse it | Built, tested |
+| 1413 | A hospital that makes bills already is stopped by the new function | It goes on without a break when it closed a bill of a stay before | Built, tested |
+| 1414 | Somebody types the number that fits, and not the one from the slip | Our number is shown only after the number from there is typed. Every reading is kept. **Open: whoever knows our number from another page can still do it** | Built, tested. **Open** |
+| 1415 | A day is closed although money is missing | A difference needs a reason of one person and the yes of another. The database refuses it alone | Built, tested |
+| 1416 | Something is written into a day after it was closed | The day says that something is new since, and has to be closed again | Built, tested |
+| 1417 | Words about an illness stand in the reason why a bill waits | The page asks for none, and the words are locked. **Open: they are not read by the program** | Built. **Open** |
+| 1418 | A number of a card or an account is typed into a reason | The page asks not to do it. **Open: words are not read by the program** | Built. **Open** |
+| 1419 | A bill holds a patient or stops care | Nothing on this page has to do with leaving or with care, and it says so | Built |

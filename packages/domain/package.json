@@ -58,6 +58,7 @@
     "./failures": "./src/failures.ts",
     "./ward-pilot": "./src/ward-pilot.ts",
     "./ward-plan": "./src/ward-plan.ts",
+    "./money-day": "./src/money-day.ts",
     "./hospital-app": "./src/hospital-app.ts",
     "./ward-ease": "./src/ward-ease.ts",
     "./hospital-reports": "./src/hospital-reports.ts",

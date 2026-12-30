@@ -65,6 +65,7 @@ use App\Matching\MatchRules;
 use App\Messages\Messenger;
 use App\Messages\PrivateWords;
 use App\Messages\Templates;
+use App\MoneyDay\MoneyDayRules;
 use App\Monitors\MonitorRules;
 use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
@@ -217,6 +218,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(HospitalLimits::class, fn (): HospitalLimits => new HospitalLimits(base_path('../../packages/domain/hospital-reports.json')));
         $this->app->singleton(AppRules::class, fn (): AppRules => new AppRules(base_path('../../packages/domain/hospital-app.json')));
         $this->app->singleton(WardPlanRules::class, fn (): WardPlanRules => new WardPlanRules(base_path('../../packages/domain/ward-plan.json')));
+        $this->app->singleton(MoneyDayRules::class, fn (): MoneyDayRules => new MoneyDayRules(base_path('../../packages/domain/money-day.json')));
         $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));
