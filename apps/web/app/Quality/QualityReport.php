@@ -240,7 +240,7 @@ final readonly class QualityReport
     {
         return [
             'id' => $t->id, 'title' => $t->title, 'who' => $names[$t->for_id] ?? '', 'mine' => $t->for_id === $me->id, 'due' => $t->due_on, 'late' => $t->done_at === null && $t->due_on < $today, 'from' => $names[$t->made_by] ?? '', 'about' => match (true) {
-                $t->incident_id !== null => 'incident', $t->alarm_id !== null => 'infection', $t->round_id !== null => 'round', $t->risk_id !== null => 'risk', default => ''
+                $t->incident_id !== null => 'incident', $t->alarm_id !== null => 'infection', $t->round_id !== null => 'round', $t->risk_id !== null => 'risk', $t->practice_id !== null => 'practice', default => ''
             },
             'incident' => $me->may(Ability::HandleSafety) ? $t->incident_id : null, 'done' => $t->done_at === null ? null : ['by' => $names[$t->done_by] ?? '', 'note' => (string) $t->note], 'ask' => $t->done_at !== null && $t->look !== 'wait' && $t->helped === null && $t->ask_on !== null && $t->ask_on <= $today, 'helped' => $t->helped,
         ];

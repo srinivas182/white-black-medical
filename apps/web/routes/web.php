@@ -35,6 +35,7 @@ use App\Http\Controllers\Centre\EmergencyBoardController;
 use App\Http\Controllers\Centre\EmployersController;
 use App\Http\Controllers\Centre\ExchangeController;
 use App\Http\Controllers\Centre\EyesController;
+use App\Http\Controllers\Centre\FailuresController;
 use App\Http\Controllers\Centre\FamilyNewsController as CentreFamilyNews;
 use App\Http\Controllers\Centre\FamilySaysController;
 use App\Http\Controllers\Centre\FinanceController;
@@ -1836,6 +1837,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
             });
             // Not {stay}: whoever works with money belongs to no ward.
+            Route::whereUuid(['failplan', 'failpractice', 'nightcall'])->prefix('/failures')->group(function (): void {
+                Route::get('/', [FailuresController::class, 'index'])->name('failures');
+                Route::post('/plans', [FailuresController::class, 'plan'])->middleware('throttle:60,1');
+                Route::get('/plans/{failplan}/paper', [FailuresController::class, 'sheet']);
+                Route::post('/plans/{failplan}/{step}', [FailuresController::class, 'answer'])->where('step', 'yes|no');
+                Route::post('/practices', [FailuresController::class, 'start'])->middleware('throttle:60,1');
+                Route::get('/practices/{failpractice}', [FailuresController::class, 'practice'])->name('failpractice');
+
+                foreach (['steps' => 'mark', 'end' => 'end', 'tasks' => 'give', 'looks' => 'look', 'call' => 'call'] as $path => $what) {
+                    Route::post("/practices/{failpractice}/{$path}", [FailuresController::class, $what])->middleware('throttle:120,1');
+                }
+
+                Route::post('/calls', [FailuresController::class, 'call'])->middleware('throttle:30,1');
+                Route::post('/calls/{nightcall}/back', [FailuresController::class, 'callBack']);
+                Route::post('/calls/{nightcall}/over', [FailuresController::class, 'callOver']);
+            });
             Route::whereUuid(['billstay', 'pricefix'])->prefix('/bill-check')->group(function (): void {
                 Route::get('/', [BillCheckController::class, 'index'])->name('billcheck');
                 Route::post('/prices', [BillCheckController::class, 'fix'])->middleware('throttle:60,1');
@@ -2185,6 +2202,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/take', [OnCallController::class, 'take']);
                 Route::post('/note', [OnCallController::class, 'note'])->middleware('throttle:30,1');
                 Route::post('/explain', [OnCallController::class, 'explain']);
+                Route::post('/over', [OnCallController::class, 'over']);
             });
             Route::get('/countries', [CountriesController::class, 'index'])->name('countries');
             Route::post('/countries', [CountriesController::class, 'store'])->middleware('throttle:10,1');

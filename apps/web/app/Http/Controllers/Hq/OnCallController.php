@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Failures\NightDesk;
 use App\Watch\AlarmDesk;
 use App\Watch\WatchReport;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,15 @@ final class OnCallController extends HqController
         $desk->explain($alarm, $this->words($request, 10), $this->me($request));
 
         return $this->back('Thank you', 'The next person who has this finds your words.');
+    }
+
+    /** Only for the call of a hospital. */
+    public function over(Request $request, string $alarm, NightDesk $desk): RedirectResponse
+    {
+        $this->allow($request, HqAbility::KeepRunning);
+        $desk->overByHq($alarm, $this->words($request, 10), $this->me($request));
+
+        return $this->back('It is over', 'The hospital reads your words.');
     }
 
     public function test(Request $request, AlarmDesk $desk): RedirectResponse

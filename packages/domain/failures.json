@@ -1,0 +1,34 @@
+{
+  "about": "Practising a failure in a hospital: power, network or server. No steps and no minutes stand here. The questions only help to remember: who does it, and how fast, is written by each hospital.",
+  "rules": { "mostSteps": 25, "mostPeople": 100, "boardShows": 12, "practiceHours": 12, "callsADay": 10, "leastDays": 7, "mostDays": 730, "mostMinutes": 600, "nightFrom": 20, "nightUntil": 7, "chartMonths": 6 },
+  "kinds": {
+    "power": { "title": "The power is gone", "text": "Light, machines at the beds, printers, the network, and doors that open by themselves.", "questions": [
+      { "key": "machines", "words": "Who goes to each patient whose machine needs power?" },
+      { "key": "light", "words": "Where are the lamps, and who brings them?" },
+      { "key": "back", "words": "Who looks if the generator has started, and who starts it by hand?" },
+      { "key": "list", "words": "Who has a printed list of the ward, or writes names and beds by hand?" },
+      { "key": "cold", "words": "Who looks at the fridges with medicines and blood?" },
+      { "key": "lifts", "words": "Who looks if somebody is in a lift?" },
+      { "key": "bell", "words": "The bells at the beds are silent. Who walks from bed to bed?" },
+      { "key": "call", "words": "Who is called, and with which phone?" }
+    ] },
+    "network": { "title": "The network is gone", "text": "The computers have power, but no page opens. Phones over the network may be silent too.", "questions": [
+      { "key": "list", "words": "Who prints the list of each ward, from the computer that is ready?" },
+      { "key": "medicines", "words": "Where is the paper for the medicines, and who fetches it?" },
+      { "key": "calls", "words": "How is a doctor called now?" },
+      { "key": "results", "words": "How do urgent results of the laboratory come to the ward?" },
+      { "key": "write", "words": "Who looks that every line has a time and a name?" },
+      { "key": "service", "words": "Who calls the people who look after the network?" },
+      { "key": "back", "words": "Who types it in later, and who compares it?" }
+    ] },
+    "server": { "title": "The program does not answer", "text": "Network and power are there, but Black and White Medicals is away, for every ward at once.", "questions": [
+      { "key": "support", "words": "Who calls the support, and who else is told?" },
+      { "key": "all", "words": "Who tells all wards to go to paper?" },
+      { "key": "list", "words": "Who prints the list of each ward, from the computer that is ready?" },
+      { "key": "medicines", "words": "Where is the paper for the medicines, and who fetches it?" },
+      { "key": "emergency", "words": "How does the emergency department know who came first, and who is worst?" },
+      { "key": "new", "words": "How is somebody taken in who comes now?" },
+      { "key": "back", "words": "Who says when everybody goes back to the program?" }
+    ] }
+  }
+}

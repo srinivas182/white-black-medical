@@ -42,6 +42,8 @@
     { "key": "duty", "title": "Nobody is planned for an alarm", "level": "day", "looks": "Who is on call this week and the next one", "todo": ["Open On call and plan two people for each week.", "Until then an alarm goes to all super admins."] },
     { "key": "reach", "title": "No test alarm this month", "level": "day", "looks": "A test alarm that somebody has answered", "todo": ["Open On call and send a test alarm.", "It tells if the phone of the person on call rings. Try it in the night too."] },
     { "key": "cell", "title": "Another cell is silent", "level": "now", "looks": "The other cells", "todo": ["Open the address of that cell. Does the sign-in come?", "No: call the hosting, and the person who is on call there.", "Yes: only the line between the cells is broken. Look at the secret under Cells."] },
+    { "key": "hospital", "title": "A hospital needs help now", "level": "now", "looks": "", "todo": ["Tap I take it. The hospital sees your name.", "Call the number that stands above. Ask first: is every patient safe, and are you on paper?", "Look at this page: does the program work for the others? Then it is their network or their power.", "Write down what you tried. When the hospital works again, tap It is over."] },
+    { "key": "practice", "title": "A hospital practises a failure", "level": "now", "looks": "", "todo": ["Tap I take it, as if it was real.", "Call the number that stands above, and say your name.", "Nothing is broken. The hospital ends it."] },
     { "key": "test", "title": "Test alarm", "level": "now", "looks": "", "todo": ["Nothing is broken. Tap I take it, so that we know you can be reached."] }
   ]
 }

@@ -1,7 +1,7 @@
 import type { Area } from '@bwm/design';
 import { ago, badMinutesAllowed, goodShare, watchAim, watchHead, type AlarmLine, type CellLine, type DutyWeek, type WatchPage } from '@bwm/domain/watch';
 import { router, useForm } from '@inertiajs/react';
-import { BellRing, Check, CircleAlert, Clock, Hand, HeartPulse, Moon, Siren, X } from 'lucide-react';
+import { BellRing, Check, CircleAlert, Clock, Hand, HeartPulse, Moon, Phone, Siren, X } from 'lucide-react';
 import { useState } from 'react';
 import { BarList, ChartCard, ColumnChart, LineChart } from '@/kit/charts';
 import { CellPill } from '@/kit/cells';
@@ -25,6 +25,7 @@ function Story({ a }: { a: AlarmLine }) {
 function Open({ a }: { a: AlarmLine }) {
     const [writing, setWriting] = useState(false);
     const [story, setStory] = useState(false);
+    const [over, setOver] = useState(false);
     const [busy, setBusy] = useState(false);
     const area: Area = a.level === 'now' ? 'store' : 'day';
     return (
@@ -32,11 +33,13 @@ function Open({ a }: { a: AlarmLine }) {
             <div className="flex flex-wrap items-center gap-2"><h3 className="min-w-0 flex-1 text-xl break-words">{a.title}</h3><Pill area={area} icon={a.level === 'now' ? Siren : Clock}>{a.level === 'now' ? 'Day and night' : 'In the daytime'}</Pill></div>
             <p className="break-words">{a.words}. <span className="text-mute">Since {a.began}, {ago(a.minutes)}</span></p>
             <p className="mt-1 font-semibold">{a.takenBy ? a.mine ? 'You have it.' : `${a.takenBy} has it.` : 'Nobody has it yet.'}</p>
+            {a.hospital && <div className="mt-3 grid gap-1 rounded-2xl bg-white p-3.5 ring-[1.5px] ring-line"><p className="break-words"><b>{a.hospital.by}:</b> {a.hospital.words}</p><a href={`tel:${a.hospital.phone.replace(/[^\d+]/g, '')}`} className="num inline-flex min-h-11 items-center gap-2 text-2xl font-bold"><Phone size={22} aria-hidden />{a.hospital.phone}</a>{!a.hospital.real && <p className="font-semibold">Only practised. Nothing is broken.</p>}{a.hospital.back !== null && <p>The hospital was called back {a.hospital.back < 1 ? 'in less than a minute' : `after ${ago(a.hospital.back)}`}.</p>}</div>}
             <ol className="mt-3 grid gap-2">{a.todo.map((t, i) => <li key={t} className="flex gap-2.5"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white font-head font-bold ring-[1.5px] ring-line" aria-hidden>{i + 1}</span><span className="min-w-0">{t}</span></li>)}</ol>
-            {writing ? <WordsForm path={`/hq/on-call/${a.id}/note`} name="words" label="What did you find?" button="Write it down" onDone={() => setWriting(false)} /> : (
+            {over ? <WordsForm path={`/hq/on-call/${a.id}/over`} name="words" label="What was it, and what helped? The hospital reads it" button="It is over" onDone={() => setOver(false)} /> : writing ? <WordsForm path={`/hq/on-call/${a.id}/note`} name="words" label="What did you find?" button="Write it down" onDone={() => setWriting(false)} /> : (
                 <div className="mt-4 flex flex-wrap gap-2.5">
                     {!a.mine && <Button icon={Hand} disabled={busy} quiet={a.takenBy !== null} className="max-sm:w-full" aria-label={`${a.takenBy ? 'Take it over' : 'I take it'}: ${a.title}`} onClick={() => router.post(`/hq/on-call/${a.id}/take`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>{a.takenBy ? 'Take it over' : 'I take it'}</Button>}
                     <Button quiet aria-label={`Write a note: ${a.title}`} onClick={() => setWriting(true)}>Write a note</Button>
+                    {a.hospital && a.takenBy !== null && <Button quiet icon={Check} aria-label={`It is over: ${a.title}`} onClick={() => setOver(true)}>It is over</Button>}
                     <Button quiet aria-expanded={story} aria-label={`What happened: ${a.title}`} onClick={() => setStory(!story)}>{story ? 'Hide what happened' : 'What happened'}</Button>
                 </div>
             )}
@@ -98,6 +101,7 @@ export default function OnCall({ page: p, ...frame }: HqFrame & { page: WatchPag
     const bad = p.checks.filter((c) => !c.ok);
     const shares = [{ name: 'Broke', values: p.hours.errors }, { name: 'Slow', values: p.hours.slow }];
     const pages = [{ name: 'Pages', values: p.hours.pages }];
+    const nights = [{ name: 'At night, 20 to 7', values: p.nights.chart.night }, { name: 'In the daytime', values: p.nights.chart.day }];
     const percent = (n: number) => `${n}%`;
     return (
         <HqShell at="watch" title="On call" frame={frame}>
@@ -124,6 +128,7 @@ export default function OnCall({ page: p, ...frame }: HqFrame & { page: WatchPag
                     </Card>
                 </div>
                 <div className="grid min-w-0 gap-4">
+                    {(p.nights.real > 0 || p.nights.practised > 0) && <ChartCard title="Hospitals that called" note={`${p.nights.real} for real, ${p.nights.practised} practised, in 6 months. Minutes until somebody had it, half are faster`} first="Month" labels={p.nights.chart.labels} series={nights}><ColumnChart label="Minutes until somebody had the call of a hospital" labels={p.nights.chart.labels} series={nights} side />{p.nights.back !== null && <p className="mt-2">Half of them were called back within <b>{ago(p.nights.back)}</b>.</p>}</ChartCard>}
                     <Card title="Who is on call" note="From Monday 08:00. Called first, then after 10 minutes the second, after 20 minutes all super admins">
                         <ul className="grid gap-2.5">{p.weeks.map((w) => <Week key={w.start} w={w} people={p.people} may={p.mayPlan} />)}</ul>
                         <p className="mt-3 text-mute">Woken at night? Then the next day begins later. The law asks for 12 hours of rest.</p>

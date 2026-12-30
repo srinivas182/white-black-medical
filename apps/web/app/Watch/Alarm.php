@@ -34,6 +34,9 @@ final class Alarm extends Model
 
     public const null UPDATED_AT = null;
 
+    /** A hospital called. People say when it is over, not the program. */
+    public const array CALLS = ['hospital', 'practice'];
+
     protected $fillable = ['kind', 'about', 'level', 'words', 'step', 'called_at', 'taken_by', 'taken_at', 'ended_at', 'lesson', 'created_at'];
 
     protected $attributes = ['about' => '', 'step' => 0, 'called_at' => null, 'taken_by' => null, 'taken_at' => null, 'ended_at' => null, 'lesson' => null];

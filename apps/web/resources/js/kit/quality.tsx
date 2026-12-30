@@ -11,11 +11,11 @@ import { Button, Field, Pill } from './ui';
 const keyOf = () => crypto.randomUUID();
 
 /** A change without a person and a day does not happen. */
-export function TaskForm({ team, about, onDone, start = '', photo }: { team: Colleague[]; about?: { about: 'incident' | 'round' | 'alarm' | 'risk'; of: string; line?: string }; onDone: () => void; start?: string; /** Can a photo be asked for? */ photo?: boolean }) {
-    const form = useForm({ key: keyOf(), title: start, who: '', due: '', photo: false, ...about });
+export function TaskForm({ team, about, onDone, start = '', photo, to = '/centre/quality/tasks', step }: { /** Another page gives it. */ to?: string; step?: string; team: Colleague[]; about?: { about: 'incident' | 'round' | 'alarm' | 'risk'; of: string; line?: string }; onDone: () => void; start?: string; /** Can a photo be asked for? */ photo?: boolean }) {
+    const form = useForm({ key: keyOf(), title: start, who: '', due: '', photo: false, ...about, ...(step === undefined ? {} : { step }) });
     const e = form.errors as Record<string, string | undefined>;
     return (
-        <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-4 sm:grid-cols-2" onSubmit={(ev) => { ev.preventDefault(); form.post('/centre/quality/tasks', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+        <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-4 sm:grid-cols-2" onSubmit={(ev) => { ev.preventDefault(); form.post(to, { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
             <div className="sm:col-span-2"><Field label="What has to change?" htmlFor="t-title" error={e.title}><input id="t-title" autoComplete="off" maxLength={300} value={form.data.title} onChange={(ev) => { form.setData('title', ev.target.value); form.clearErrors('title'); }} /></Field></div>
             <Field label="Who does it?" htmlFor="t-who" error={e.who}><select id="t-who" value={form.data.who} onChange={(ev) => { form.setData('who', ev.target.value); form.clearErrors('who'); }}><option value="">Choose</option>{team.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
             <Field label="Until" htmlFor="t-due" error={e.due}><input id="t-due" type="date" value={form.data.due} onChange={(ev) => { form.setData('due', ev.target.value); form.clearErrors('due'); }} /></Field>
@@ -25,7 +25,7 @@ export function TaskForm({ team, about, onDone, start = '', photo }: { team: Col
     );
 }
 
-const abouts = { incident: 'From a report', infection: 'From infections', round: 'From a walk', risk: 'From a risk', '': 'For quality' } as const;
+const abouts = { incident: 'From a report', infection: 'From infections', round: 'From a walk', risk: 'From a risk', practice: 'From a practised failure', '': 'For quality' } as const;
 
 /** What was done, and a photo of how it is now. */
 function DoneForm({ task: t, photos, onDone }: { task: QualityTask; photos: boolean; onDone: () => void }) {

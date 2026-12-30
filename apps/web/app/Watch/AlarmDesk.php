@@ -109,6 +109,26 @@ final readonly class AlarmDesk
         $this->call($id);
     }
 
+    /** A hospital calls. The first person is called at once, the rest follows each minute as always. */
+    public function callNow(string $id): void
+    {
+        $this->call($id);
+    }
+
+    /** Only for the call of a hospital: the program cannot see by itself that it is over. */
+    public function over(string $id, string $words, string $by): void
+    {
+        $alarm = DB::transaction(function () use ($id, $words, $by): Alarm {
+            $alarm = Alarm::query()->lockForUpdate()->whereIn('kind', Alarm::CALLS)->findOrFail($id);
+            $alarm->ended_at === null || throw new Refusal('It is over already.');
+            $alarm->update(['ended_at' => now(), 'lesson' => $words]);
+            $this->write($alarm, mb_substr($by, 0, 120), 'said that it is over');
+
+            return $alarm;
+        });
+        $this->tellOver($alarm);
+    }
+
     public function plan(string $monday, string $first, ?string $second, HqMember $by): void
     {
         $people = HqMember::query()->whereKey(array_filter([$first, $second]))->get()->filter(fn (HqMember $m): bool => $m->may(HqAbility::KeepRunning));
@@ -207,7 +227,7 @@ final readonly class AlarmDesk
 
         $alarm = Alarm::query()->findOrFail($id);
         $title = $this->rules->kinds[$alarm->kind]['title'] ?? $alarm->kind;
-        $test = $alarm->kind === 'test' ? 'Nothing is broken.' : '';
+        $test = in_array($alarm->kind, ['test', 'practice'], true) ? 'Nothing is broken.' : '';
         $news = trim("{$title}. {$test}").($alarm->step > 1 ? ' Nobody has taken it yet.' : '');
 
         foreach ($people as $member) {
@@ -249,7 +269,7 @@ final readonly class AlarmDesk
         $title = $this->rules->kinds[$alarm->kind]['title'] ?? $alarm->kind;
 
         foreach (HqMember::query()->whereKey($ids->all())->limit(self::MOST)->get() as $member) {
-            $this->send($member, "it works again ({$title}).", $alarm);
+            $this->send($member, in_array($alarm->kind, Alarm::CALLS, true) ? "it is over ({$title})." : "it works again ({$title}).", $alarm);
         }
     }
 

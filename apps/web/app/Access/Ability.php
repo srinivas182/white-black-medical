@@ -298,6 +298,10 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Takes part when a failure is practised, and calls the support at any hour. */
+    case SeeFailures;
+    /** Writes and agrees plans for a failure, and leads a practice. */
+    case LeadFailures;
     /** Tasks by the hour, measuring on the ward, who looks after whom. */
     case NurseWards;
     /** Writes the warning score of the hospital. Another person signs, who goes on rounds. */
@@ -559,7 +563,8 @@ enum Ability
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
-            self::SetWardPaper => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::SetWardPaper, self::LeadFailures => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::SeeFailures => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'quality-lead', 'bed-manager', 'receptionist'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],
         }) !== [];
