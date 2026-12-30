@@ -25,6 +25,8 @@ Why it works like this: [decision 0004](decisions/0004-safe-updates.md).
 
 For each cell: `before`, `tables`, `switch`, `after` three times good in a row. If not: the old version comes back and nobody else gets the new one.
 
+**Order:** the test cell, one live cell of the country with most cells, then one cell of each other country, then a tenth, half and the rest. With `--night 1-5` each cell waits until it is night there.
+
 `cells.json`: `[{"name": "test", "version": "2027.1", "test": true}, {"name": "za-1", "version": "2027.1"}]`
 
 `php artisan cells:list` writes this list from the page Cells. A cell that is silent is not on it.

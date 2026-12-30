@@ -1537,3 +1537,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1467 | The patient pays to a wrong number | The page shows the name that has to appear, and says when to stop | Built |
 | 1468 | Somebody of HQ chooses the own company as first vendor | Refused, as with every decision about an own company | Built, tested |
 | 1469 | A made-up way to pay comes to the live system | The demo runs only on test systems, and its name says made up | Built |
+| 1470 | A new cell works with the rules of another country | It is not set up without its country, and at the end the program says itself where it works | Built, tested |
+| 1471 | Health data stands in another country and nobody knows | 16 kinds of data with country, company and contract. The first door stays closed until all are known | Built, tested. The program believes what people write |
+| 1472 | Somebody writes a wrong place to get the door open | Another person has to read the contract, and both names stay | Built, tested |
+| 1473 | A service is said to be unused, and sends data | It is red as soon as it is switched on at HQ | Built, tested. Not for services of a single centre |
+| 1474 | A cell that was broken into sends wrong rules to all others | A signed letter, a check of each part, a person who brings it and another one who compares. Nothing here is changed | Built, tested |
+| 1475 | Names of people go from one cell to another with the rules | Only words, days and numbers travel. The other cell is named, not the person | Built, tested |
+| 1476 | A phone number, or its mark, goes over a border | Cells of another country are not asked, and get no answer | Built, tested |
+| 1477 | An update breaks the rules of a country in all its cells at once | One cell of each country alone, with a day of rest | Built, tested with a made-up hosting |
+| 1478 | An update goes round in the middle of a working day | Each cell waits for its own night, if the person who starts it says so | Built, tested with a made-up hosting |
+| 1479 | A cell is called ready, and nobody has heard it | A silent cell is named, and the step stays open | Built, tested |

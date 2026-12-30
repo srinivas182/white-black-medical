@@ -9,7 +9,7 @@ Started 30 December 2026. Five parts, each its own pull request. The same platfo
 | 1 | Local patient words: new languages, local numbers and holidays, test with patients (role 51) | **Done on our side. No native speaker and no patient has tried a word** |
 | 2 | Local clinic rules: local forms, registration check, pilot practice (role 20) | **Done on our side. No paper of a real country is in it, and there is no line to any council** |
 | 3 | Local money and store: currency and tax, local payment, first distributor (roles 2, 55) | **Done on our side. No tax, way to pay or vendor of a real second country is in it, and we are connected to no payment service** |
-| 4 | New country cell: data stays in the country, country kit filled, update path (roles 1, 2) | To build |
+| 4 | New country cell: data stays in the country, country kit filled, update path (roles 1, 2) | **Done on our side. No server is rented in any country, and no lawyer has said where data may stand** |
 | 5 | Local laboratories: local test names, outside laboratories, reports (role 35) | To build |
 
 **Finished when** (sprint plan): a practice in the second country has its first visit. **From others:** the country, and people who live and work there.
@@ -128,3 +128,42 @@ Switch: `word-trials` for the button of the patients. Tables: `added_languages`,
 - [A hospital in Rwanda](https://formative.jmir.org/2026/1/e107597/PDF): OpenClinic GA is connected to mobile money there.
 - [Hospitals with NEST360](https://jogh.org/wp-content/uploads/2026/09/jogh-16-04270n.pdf): few spare parts lay in the workshops, also after years of help.
 - **Still far ahead of us:** the hospital in Rwanda has a real connection, and we have none.
+
+## Plan and decisions, part 4
+
+1. **A cell knows its country from the first minute.** Before, the command for a new cell never asked. Every new cell would have worked as if it were in South Africa. Now it stops without `--country` and `--place`, with a country that the program does not know, and with a made-up one.
+2. **Where data stands is a list, not a promise.** 16 kinds of data, from the servers to the messages. For each one: which country, which company, which contract. A second person reads the contract.
+3. **The law is written down by two people, from a letter of a lawyer.** Three answers: it has to stay, it may leave with conditions, it may stand elsewhere. We never fill it in.
+4. **What is against the rule is red and comes first.** So is a service that is "not used" and switched on.
+5. **What two people have checked in one cell can be brought to another one.** Points, free days, taxes, papers, ways to pay, and the rule. One person brings it, another one compares. What is there already is never changed. No name of a person travels.
+6. **Not even the mark of a phone number crosses a border.** A cell asks only cells of its own country if somebody works there.
+7. **The door of the first centre has two more checks:** every point of the country is checked, and the places of data are known. This counts for South Africa too.
+8. **Updates try each country first in one cell.** One cell of a new country is never the first live one. With `--night 1-5` each cell waits for its own night.
+9. **A silent cell is never called ready.**
+
+## Limits, part 4
+
+- The list says what people have written. The program cannot see where a company really keeps data.
+- Services that a centre connects by itself, such as online payment, are not seen here. The list asks for them, and a person has to know.
+- Translated words do not travel with the rest yet. Each cell has them checked again.
+- A tax that has begun already is not taken into a cell with centres.
+- An older cell does not say if it knows the same. The page says so.
+- A doctor who works in two countries signs in at two addresses.
+- The tool for the real hosting is still to write, as since sprint 7.
+
+## Not proven, part 4
+
+- **No server stands in any country,** and no update has gone over a border.
+- **No lawyer has said where data may stand,** also not for South Africa.
+- Whether 16 kinds of data are all of them. A lawyer and the person for data protection have to look.
+
+## What we read, part 4
+
+This is reading, not legal advice.
+
+- [PwC Rwanda, June 2026](https://www.pwc.com/rw/en/assets/pdf/data-protection-in-rwand.pdf): keeping personal data in the country is the starting point there.
+- [Chambers, Nigeria](https://chambers.com/articles/data-localisation-in-nigeria-separating-myth-from-reality): no single law there keeps all data inside, it depends on the kind.
+- [CIPESA, June 2026](https://cipesa.org/wp-content/files/briefs/Towards_Regulation_of_App-Based_Health_Data_in_Africa_1.pdf): some countries move towards keeping health data at home.
+- [HIT Consultant](https://hitconsultant.net/?p=93599): most buyers outside America ask first where the data stands.
+- [KLAS, in Healthcare IT News](https://www.healthcareitnews.com/news/epic-cerner-and-others-moving-expanding-global-ehr-market-says-klas): customers of the large vendors tell of late starts and trouble with editions for one country.
+- **Still far ahead of us:** the large vendors really run in many countries.

@@ -6,17 +6,18 @@ A cell is one whole program with its own database, keys, address and about 1 000
 HQ, Room and cost: weeks until this cell is full. The person on call gets a message **12 weeks before**, or at 80 percent, whatever comes first.
 
 ## A new cell
-HQ, Cells, "Add a cell", then "Setup". The page has 14 steps. Eight are done by one command on the new server:
+HQ, Cells, "Add a cell", then "Setup". The page has 15 steps. Nine are done by one command on the new server:
 
 ```
 export CELL_ADMIN_USER=…  CELL_ADMIN_PASSWORD=…  CELL_SECRET=…
-php artisan cell:setup za-3 --address=https://… --other="za-1|Cape Town 1|https://…" --phone=… --person="…"
+php artisan cell:setup za-3 --address=https://… --country=ZA --place="…" --other="za-1|Cape Town 1|https://…" --phone=… --person="…"
 ```
 
 | Step | What the command does | When it stops |
 |---|---|---|
 | Server | Looks for the parts of PHP and if the file with the keys can be written | Install what is missing |
 | Keys | Makes the key of the program and three passwords **on that server**. They stand only in `.env`, readable for its owner | `PHONE_INDEX_KEY` and `BACKUP_PUBLIC_KEY` have to be typed in from the safe. It never makes them up |
+| Country | Writes down in which country it works and where it stands. **It is never guessed and never changes** | `--country` or `--place` is missing, or the program does not know the country yet |
 | Database | Makes the database and three users. The user of the program cannot change a table | Name and password of the administrator are wrong. They are not kept |
 | Tables | All tables, as `bwm_owner` | |
 | First person | The first super admin | `--phone` and `--person` are missing |
@@ -41,3 +42,14 @@ Cells, and the page "Open a centre", say it with the reason. This cell, as long 
 **A cell for one group**, for example a group of hospitals: in the empty cell, HQ, Cells, "Only for one group". Write the name of the group and where the contract is. The other cells hear it within a minute. From then on "Open a centre" asks to which group a centre belongs, sends centres of the group there, and the cell refuses everybody else, also with a yes. It works only while the cell is empty, and it cannot be taken back while centres are inside. The program never moves a centre. Renting servers for it is a decision of the owner.
 
 **No real person goes into a second cell before there is one central list of people.**
+
+## A cell in another country
+HQ, Countries, the country, "Its own cell": eight steps, from checked answers to the yes of two people. The page opens nothing.
+1. Prepare the country in the first cell: points, papers, tax, ways to pay, and what a lawyer says about the place of data.
+2. The technical team brings the country into the program. It comes with an update.
+3. Set up the cell with `--country` and `--place`.
+4. In the new cell: "Its own cell", "Bring it here". Another person compares it.
+5. In the new cell: write down where each kind of data stands. Each line needs a second person.
+6. Page Launch of the new cell.
+
+Between cells go numbers each minute, and what two people have checked about a country. Never a name, a patient or a centre. Cells of another country are not asked about phones.
