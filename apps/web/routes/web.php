@@ -150,6 +150,7 @@ use App\Http\Controllers\Hq\FirstOrdersController;
 use App\Http\Controllers\Hq\FixesController;
 use App\Http\Controllers\Hq\HelpController as HqHelp;
 use App\Http\Controllers\Hq\HospitalAppController;
+use App\Http\Controllers\Hq\HospitalCareController;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
@@ -2195,6 +2196,15 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/centres', [CentresController::class, 'store']);
             Route::get('/results', [ResultWatchController::class, 'index'])->name('results');
             Route::post('/results', [ResultWatchController::class, 'store']);
+            Route::whereUuid(['hospital', 'promise', 'supporttime'])->prefix('/hospitals')->group(function (): void {
+                Route::get('/', [HospitalCareController::class, 'index'])->name('hospitals');
+                Route::post('/times', [HospitalCareController::class, 'time']);
+                Route::post('/times/{supporttime}/off', [HospitalCareController::class, 'timeOff']);
+                Route::post('/promises/{promise}', [HospitalCareController::class, 'finish']);
+                Route::get('/{hospital}', [HospitalCareController::class, 'show'])->name('hospital');
+                Route::post('/{hospital}/care', [HospitalCareController::class, 'care']);
+                Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
+            });
             Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
             Route::get('/hospital-app', [HospitalAppController::class, 'index'])->name('hospital-app');
             Route::post('/hospital-app', [HospitalAppController::class, 'store']);

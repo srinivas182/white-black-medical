@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request.
 | 1 | Hospital in the app: all patient features, watch questions, improve | **Done on our side. No patient has used it** |
 | 2 | Ward by ward: two more wards, champions, dates for the other wards | **Done on our side. No real ward has a day** |
 | 3 | Hospital money live (role 16) | **Done on our side. No real bill was made** |
-| 4 | Watch and support (roles 1, 5) | To build |
+| 4 | Watch and support (roles 1, 5) | **Done on our side. No real hospital was called, and there is no support phone number** |
 | 5 | Theatre and emergency live (roles 42, 43) | To build |
 
 # Part 1 (28A): my hospital, on one page
@@ -137,3 +137,41 @@ Switch: `money-day`. Abilities: `CheckBills` works here, `SeeFinance` writes the
 - [Hospital in Texas after a new system](https://www.beckershospitalreview.com/finance/texas-hospital-encounters-billing-cash-flow-issues-after-cerner-go-live): stays without a bill piled up, and money came later.
 - [Hospital in Maine](https://www.healthcareitnews.com/news/go-live-gone-wrong): work was done and written down, and nothing was charged.
 - **Still far ahead of us:** these systems send claims by themselves and learn from millions of answers.
+
+# Part 4 (28D): watch and support
+
+On call, night calls, Help, Fixes, Training and Ward by ward were there. Nobody could see one hospital as a whole, and nowhere stood who of us calls it, what we promised, and in which hours nobody answers.
+
+## Plan and decisions, part 4
+
+1. **One page per hospital**, for the support: wards live, questions that wait, calls for help, functions that are still new there. All of it comes from what is counted already.
+2. **A hospital comes on the list by itself** when its first ward works with the program. HQ can put it there earlier, and says when the first weeks are over. No number of weeks is invented by us.
+3. **One named person** cares for a hospital. Who leaves HQ cares for nobody, and the page says so.
+4. **A talk is written down** with what was agreed, who does it, and until when. It cannot be changed later, only ticked.
+5. **Only our own promise is called late as something we have to do.** The hospital is not pushed.
+6. **Who stands on top:** a call for help, an urgent question, then who needs us. Then by name. No hospital is compared.
+7. **Who answers when:** a week with the empty hours shown. In the empty hours an urgent call goes to who is on call, as before. No person is counted.
+8. **A count of the night that is missing** (wards, hospital app) is now an alarm of the day, in the same line as results and claims.
+
+No switch: only HQ sees it. Abilities: `HandleHelp` reads and writes, `HandleUpdates` changes the hours. Tables: `hospital_cares`, `hospital_talks`, `hospital_promises`, `support_times`, `night_counts`. Test system: `demo:hospitals`.
+
+## Limits, part 4
+
+- **There is no support phone number.** The owner has to give one before going live. We did not invent any.
+- The hours say who answers questions. They wake nobody: that is done by On call.
+- No message goes to our own person when a talk is due. It stands on the page.
+- The hospital does not see on its own pages what was agreed. Our person tells it.
+- Words that HQ writes are not read by the program. The page asks for no patient and no name.
+- A count that has never run gives no alarm, so that a new system is quiet.
+
+## Not proven, part 4
+
+- No real hospital was called, and no real week of support was planned.
+- How many people it takes to answer day and night.
+
+## What we read, part 4
+
+- [Vanderbilt University Medical Center](https://news.vumc.org/?p=270465): the maker of its system came back for visits after the start, as a fixed part of the plan.
+- [Hospitals with an easy start](https://www.beckershospitalreview.com/healthcare-information-technology/ehrs/preparing-for-epic-inside-the-hospitals-making-go-live-look-easy): two rooms for support, one in the hospital and one at the head office.
+- [Small hospitals, asked by KLAS](https://www.healthcareitnews.com/news/small-hospitals-changing-ehrs-faster-large-hospitals-says-klas-report): many want more help and better training.
+- **Still far ahead of us:** these makers have people in the hospital in the first weeks.

@@ -43,6 +43,7 @@ use App\FollowUps\FollowRules;
 use App\GoingHome\HomeRules;
 use App\HomeCare\HomeCare;
 use App\HospitalApp\AppRules;
+use App\HospitalCare\CareRules;
 use App\HospitalJobs\JobLimits;
 use App\HospitalReports\HospitalLimits;
 use App\Hosting\HostingRules;
@@ -219,6 +220,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AppRules::class, fn (): AppRules => new AppRules(base_path('../../packages/domain/hospital-app.json')));
         $this->app->singleton(WardPlanRules::class, fn (): WardPlanRules => new WardPlanRules(base_path('../../packages/domain/ward-plan.json')));
         $this->app->singleton(MoneyDayRules::class, fn (): MoneyDayRules => new MoneyDayRules(base_path('../../packages/domain/money-day.json')));
+        $this->app->singleton(CareRules::class, fn (): CareRules => new CareRules(base_path('../../packages/domain/hospital-care.json')));
         $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));

@@ -1487,3 +1487,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1417 | Words about an illness stand in the reason why a bill waits | The page asks for none, and the words are locked. **Open: they are not read by the program** | Built. **Open** |
 | 1418 | A number of a card or an account is typed into a reason | The page asks not to do it. **Open: words are not read by the program** | Built. **Open** |
 | 1419 | A bill holds a patient or stops care | Nothing on this page has to do with leaving or with care, and it says so | Built |
+| 1420 | Support sees a patient, a name of the staff or a ward by name on the page of a hospital | Only numbers and the subject of a question. Name and words stay in Help, where the hospital wrote them to us | Built, tested |
+| 1421 | Nobody of us calls a hospital, because each thinks another one does | One named person. Without one the hospital stands on the list as needing us | Built, tested |
+| 1422 | The person who cares has left HQ | Then nobody cares for it, and the page says so. Their hours count as empty | Built, tested |
+| 1423 | A promise of ours is forgotten | It has a day, and stands on top when the day has passed | Built, tested |
+| 1424 | What was agreed is changed later | Talks and promises can only be added and ticked, the database refuses the rest | Built, tested |
+| 1425 | Somebody trusts the plan of hours in an emergency, and nobody is there | Empty hours are shown, and an urgent call goes through On call at any hour, not through this plan | Built, tested |
+| 1426 | A count of the night fails, and HQ looks at old numbers for days | Alarm of the day, and old numbers are marked | Built, tested |
+| 1427 | Hospitals or our own people are ranked | Order by need and then by name, no count of a person | Built |
+| 1428 | HQ writes a patient or a name into a talk | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
+| 1429 | A hospital goes live without a phone number for support | **Open: the owner gives the number before going live** | **Open** |

@@ -95,8 +95,9 @@ final readonly class Eyes
             $this->ask('counts', function (): array {
                 $late = [];
 
-                foreach (['result_looks' => 'results', 'claim_nights' => 'claims'] as $table => $what) {
-                    $at = DB::table($table)->max('counted_at');
+                $last = ['results' => DB::table('result_looks')->max('counted_at'), 'claims' => DB::table('claim_nights')->max('counted_at'), ...DB::table('night_counts')->pluck('counted_at', 'key')->all()];
+
+                foreach ($last as $what => $at) {
                     // Never counted: this system is new.
                     $at !== null && Carbon::parse((string) $at)->lt(now()->subHours(app(ClaimStartRules::class)->number('nightHours'))) && $late[] = $what;
                 }
