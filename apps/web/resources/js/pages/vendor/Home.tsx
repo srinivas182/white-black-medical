@@ -1,3 +1,5 @@
+import { vendorAll, vendorLeft, type FirstVendor } from '@bwm/domain/local-money';
+import { VendorPoints } from '@/kit/firstvendor';
 import { router } from '@inertiajs/react';
 import { BadgeCheck, Building, ClipboardList, Clock, Eye, Package, Plus, ScrollText, Send, Store, Wallet } from 'lucide-react';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
@@ -9,9 +11,9 @@ import { Button, Card } from '@/kit/ui';
 import { leftWords, LicencePill, ProductState, VendorShell, type LicenceLine, type ProductLine, type VendorFrame } from '@/kit/VendorShell';
 import { VendorLines, type VendorEvent } from '@/kit/VendorLines';
 
-interface Props extends VendorFrame { canBuy: boolean; orders: { answer: number; send: number }; numbers: { open: number; waiting: number; all: number; views: number; back: number }; steps: Record<'company' | 'licence' | 'product' | 'sent' | 'answer', boolean>; days: { labels: string[]; values: number[] }; most: { name: string; value: number }[]; todo: ProductLine[]; licences: LicenceLine[]; log: VendorEvent[] }
+interface Props extends VendorFrame { canBuy: boolean; /** The first vendor of its country. */ first: FirstVendor | null; orders: { answer: number; send: number }; numbers: { open: number; waiting: number; all: number; views: number; back: number }; steps: Record<'company' | 'licence' | 'product' | 'sent' | 'answer', boolean>; days: { labels: string[]; values: number[] }; most: { name: string; value: number }[]; todo: ProductLine[]; licences: LicenceLine[]; log: VendorEvent[] }
 
-export default function Home({ canBuy, orders, numbers: n, steps, days, most, todo, licences, log, ...frame }: Props) {
+export default function Home({ canBuy, first, orders, numbers: n, steps, days, most, todo, licences, log, ...frame }: Props) {
     const petals = [
         { icon: Building, area: 'setup', label: 'Company', done: steps.company }, { icon: ScrollText, area: 'money', label: 'Licence', done: steps.licence }, { icon: Package, area: 'centres', label: 'Product', done: steps.product },
         { icon: Send, area: 'store', label: 'Sent', done: steps.sent }, { icon: BadgeCheck, area: 'control', label: 'Our yes', done: steps.answer },
@@ -33,6 +35,7 @@ export default function Home({ canBuy, orders, numbers: n, steps, days, most, to
             ]} />
             {(orders.answer > 0 || orders.send > 0) && <Card area="day" title={orders.answer > 0 ? `${orders.answer} ${orders.answer === 1 ? 'order needs' : 'orders need'} your yes` : `${orders.send} ${orders.send === 1 ? 'order' : 'orders'} to send`} note="Answer in time. After that the centre can cancel free." className="mt-4"><Button icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/vendor/orders')}>Open the orders</Button></Card>}
             {!canBuy && stage !== 'refused' && <Card area="money" title="Say how centres pay you" note="Before that nobody can put your products in a basket." className="mt-4">{frame.me.admin ? <Button icon={Wallet} className="max-sm:w-full" onClick={() => router.visit('/vendor/money')}>Choose now</Button> : <p>An admin of your team has to do this.</p>}</Card>}
+            {first && <Card area="store" title="You are the first vendor in your country" note={vendorLeft(first) ? `${vendorAll(first) - vendorLeft(first)} of ${vendorAll(first)} points are ready. HQ writes down your answers` : 'Everything is ready'} className="mt-4"><VendorPoints v={first} /></Card>}
             {(todo.length > 0 || licences.length > 0) && (
                 <Card area="support" title="Please look at this" className="mt-4">
                     <ul className="grid gap-2.5">

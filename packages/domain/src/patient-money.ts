@@ -1,3 +1,4 @@
+import type { PayHere } from './local-money';
 import data from '../patient-money.json' with { type: 'json' };
 import type { MyProof } from './proof';
 import type { MyStayBill } from './stay-final';
@@ -44,7 +45,7 @@ export interface MyBillRow {
     part: { amount: number; why: string; words: string | null } | null; online: boolean; /** A question waits for the desk. */ asked: boolean; answered: boolean; /** Papers for the medical aid wait for a yes or no. */ decide?: boolean;
 }
 export interface MyBill extends MyBillRow {
-    phone: string | null; lines: { name: string; quantity: number; amount: number; /** Added in 2027.10. */ price?: number; /** night, day, minute or once. Null: a service. */ unit?: string | null }[]; /** The bill of a stay in hospital. */ stay?: MyStayBill | null; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[]; /** Papers for the medical aid. Null: nobody asked. */ proof?: MyProof | null;
+    /** Added in 2027.13. */ ways?: PayHere[]; phone: string | null; lines: { name: string; quantity: number; amount: number; /** Added in 2027.10. */ price?: number; /** night, day, minute or once. Null: a service. */ unit?: string | null }[]; /** The bill of a stay in hospital. */ stay?: MyStayBill | null; payments: { id: string; aid: boolean; way: string; amount: number; day: string }[]; talk: BillLine[]; /** Papers for the medical aid. Null: nobody asked. */ proof?: MyProof | null;
 }
 export interface BillLine { id: number; mine: boolean; words: string; name: string; at: string }
 export interface PlanDay { due: string; cents: number; paid: number; state: 'paid' | 'late' | 'now' | 'later' }

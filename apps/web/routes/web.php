@@ -60,6 +60,7 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
+use App\Http\Controllers\Centre\LocalMoneyController;
 use App\Http\Controllers\Centre\LocalRulesController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
@@ -147,6 +148,7 @@ use App\Http\Controllers\Hq\ClaimStartsController;
 use App\Http\Controllers\Hq\CostController;
 use App\Http\Controllers\Hq\CountriesController;
 use App\Http\Controllers\Hq\CountryFormsController;
+use App\Http\Controllers\Hq\CountryMoneyController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
@@ -1867,6 +1869,13 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
                 Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
             });
+            Route::whereUuid(['countryway', 'centreway', 'bill'])->group(function (): void {
+                Route::get('/local-money', [LocalMoneyController::class, 'index'])->name('localmoney');
+                Route::post('/local-money/{countryway}/number', [LocalMoneyController::class, 'ask'])->middleware('throttle:20,1');
+                Route::post('/local-money/{countryway}/days', [LocalMoneyController::class, 'compare'])->middleware('throttle:60,1');
+                Route::post('/local-money/numbers/{centreway}/{step}', [LocalMoneyController::class, 'answer'])->where('step', 'yes|stop');
+                Route::post('/bills/{bill}/local-payments', [LocalMoneyController::class, 'receive'])->middleware('throttle:60,1');
+            });
             Route::whereUuid(['localpaper', 'member', 'patient'])->group(function (): void {
                 Route::get('/local-rules', [LocalRulesController::class, 'index'])->name('localrules');
                 Route::post('/local-rules/people/{member}', [LocalRulesController::class, 'look'])->middleware('throttle:60,1');
@@ -2301,6 +2310,16 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/pilot', [CountryFormsController::class, 'pilot']);
                 Route::post('/{countryform}/check', [CountryFormsController::class, 'check']);
                 Route::post('/{countryform}/off', [CountryFormsController::class, 'off']);
+            });
+            Route::where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid(['countryway', 'taxchange'])->prefix('/countries/{land}/money')->group(function (): void {
+                Route::get('/', [CountryMoneyController::class, 'index'])->name('country.money');
+                Route::post('/tax', [CountryMoneyController::class, 'tax'])->middleware('throttle:30,1');
+                Route::post('/tax/{taxchange}/{step}', [CountryMoneyController::class, 'taxStep']);
+                Route::post('/ways', [CountryMoneyController::class, 'way'])->middleware('throttle:30,1');
+                Route::post('/ways/{countryway}/check', [CountryMoneyController::class, 'wayCheck']);
+                Route::post('/ways/{countryway}/off', [CountryMoneyController::class, 'wayOff']);
+                Route::post('/vendor', [CountryMoneyController::class, 'vendor']);
+                Route::post('/vendor/{item}', [CountryMoneyController::class, 'vendorSay'])->whereAlpha('item')->middleware('throttle:60,1');
             });
             Route::post('/countries/{land}/free-days', [CountriesController::class, 'freeDay'])->where('land', '[A-Z]{2}')->middleware('throttle:30,1');
             Route::post('/countries/{land}/free-days/{freeday}/{step}', [CountriesController::class, 'freeDayStep'])->where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid('freeday');

@@ -9,6 +9,7 @@ use App\Bills\Payment;
 use App\Bills\PayWay;
 use App\Bills\SafeMove;
 use App\Centres\StaffMember;
+use App\LocalMoney\LocalPayment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -124,6 +125,7 @@ final readonly class Matcher
     /**
      * Written down and undone on the same day: a mistake, and both lines never were at the bank.
      * Undone on a later day the money was there, and went back. Then the bank shows both.
+     * Money of a local way to pay goes to another service. It is compared there, not with the bank.
      *
      * @return Builder<Payment>
      */
@@ -131,7 +133,7 @@ final readonly class Matcher
     {
         $pairs = fn (string $id): Builder => Payment::query()->from('payments as gone')->join('payments as first', 'first.id', '=', 'gone.undoes_id')->whereNotNull('gone.undoes_id')->whereColumn('first.day', 'gone.day')->select($id);
 
-        return $pairs('gone.id')->union($pairs('first.id'));
+        return $pairs('gone.id')->union($pairs('first.id'))->union(LocalPayment::lines());
     }
 
     /** @param  Collection<int, BankLine>  $lines */

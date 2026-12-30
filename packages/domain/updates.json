@@ -565,6 +565,17 @@
     { "key": "country-rules", "title": "Rules of your country", "since": "2027.13", "care": true, "where": "/centre/local-rules", "for": "councils",
       "words": "Papers that your country asks for stand in the file of a patient. HQ writes them with their source, and somebody who works in your country has read them. For each colleague you look up the number at the council, and write down what stood there, until when it counts, and who has looked. The page also says which functions stay closed, because nobody has written the rules of your country for them.",
       "back": "The pages are gone. Signed papers and everything about the numbers stay written down.",
-      "law": "Somebody in your country has said which papers are needed, and how long they are kept. The centre knows what it does when a colleague is not in the register." }
+      "law": "Somebody in your country has said which papers are needed, and how long they are kept. The centre knows what it does when a colleague is not in the register." },
+    {
+      "key": "local-money",
+      "title": "Money of your country",
+      "since": "2027.13",
+      "care": false,
+      "where": "/centre/local-money",
+      "for": "bills",
+      "words": "Ways to pay that people use in your country, for example with the phone, can stand on your bills with your own number. The money goes straight to you. When you write down such a payment, you type the code of the message, and the same code cannot be used twice. The page also tells you early when a tax changes, and what that does to your prices.",
+      "back": "The pages are gone and nobody is shown your number. Payments that are written down stay on the bills.",
+      "law": "An accountant in your country has looked at the tax. The centre has its own account for each way to pay."
+    }
   ]
 }

@@ -1,5 +1,6 @@
+import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, Check, HandCoins, Hourglass, Package, Vault, ReceiptText, Settings, UserRound, X } from 'lucide-react';
+import { Banknote, Check, HandCoins, Hourglass, Package, Vault, ReceiptText, Settings, Smartphone, UserRound, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BillList, type BillLine } from '@/kit/BillList';
 import { CentreShell } from '@/kit/CentreShell';
@@ -14,7 +15,7 @@ interface Waiting { id: string; patient: string; asker: string; discount: string
 interface Refund { id: string; amount: number; reason: string; asker: string; bill: string; number: number; patient: string }
 interface Props extends CentreFrame {
     refunds: Refund[]; changes: MoneyChange[];
-    bills: BillLine[]; waiting: Waiting[]; /** Decisions and questions that wait. Null: not here. */ own: number | null; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
+    bills: BillLine[]; waiting: Waiting[]; /** Decisions and questions that wait. Null: not here. */ own: number | null; localMoney: boolean; onlyOpen: boolean; mayApprove: boolean; settings: { address: string; bank: string; percent: string } | null;
     numbers: { billedToday: number; receivedToday: number; open: number; openCount: number; ways: { name: string; value: number }[]; days: { labels: string[]; values: number[] } };
 }
 
@@ -36,7 +37,7 @@ function SettingsForm({ settings, onDone }: { settings: NonNullable<Props['setti
     );
 }
 
-export default function Bills({ bills, waiting, refunds, changes, own, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
+export default function Bills({ bills, waiting, refunds, changes, own, localMoney, onlyOpen, mayApprove, settings, numbers: n, ...frame }: Props) {
     const [setting, setSetting] = useState(() => new URLSearchParams(window.location.search).has('settings'));
     const [busy, setBusy] = useState(false);
     const answer = (id: string, yes: boolean) => router.post(`/centre/discounts/${id}`, { yes }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
@@ -51,6 +52,7 @@ export default function Bills({ bills, waiting, refunds, changes, own, onlyOpen,
                 <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
                     {frame.owed !== null && <Button quiet icon={Package} onClick={() => router.visit('/centre/visit-packages')}>Paid ahead{frame.owed > 0 && ` (${frame.owed})`}</Button>}
                     {own !== null && <Button quiet icon={HandCoins} onClick={() => router.visit('/centre/bills/own')}>What patients pay{own > 0 && ` (${own})`}</Button>}
+                    {localMoney && <Button quiet icon={Smartphone} onClick={() => router.visit('/centre/local-money')}>More ways to pay, and tax</Button>}
                     <Button quiet icon={Vault} onClick={() => router.visit('/centre/cash')}>Cash-up</Button>
                     {settings && <Button quiet icon={Settings} onClick={() => setSetting(true)}>Settings</Button>}
                     {frame.can.makeBills && <Button icon={UserRound} onClick={() => router.visit('/centre/patients')}>Choose a patient</Button>}
@@ -62,7 +64,7 @@ export default function Bills({ bills, waiting, refunds, changes, own, onlyOpen,
                     <ul className="grid gap-2.5">
                         {waiting.map((w) => (
                             <li key={w.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-k-tint p-3.5">
-                                <span className="min-w-52 flex-1"><b className="font-head text-lg">{w.patient}</b><span className="block">Discount {w.discount.includes('%') ? w.discount : `R${w.discount.replace(/^R\s*/i, '')}`}, then {money(w.total)} to pay</span><span className="block text-mute">{w.asker}: {w.reason}</span></span>
+                                <span className="min-w-52 flex-1"><b className="font-head text-lg">{w.patient}</b><span className="block">Discount {w.discount.includes('%') ? w.discount : `${land().sign}${w.discount.replace(/^R\s*/i, '')}`}, then {money(w.total)} to pay</span><span className="block text-mute">{w.asker}: {w.reason}</span></span>
                                 {mayApprove && <span className="flex gap-2.5 max-sm:w-full max-sm:*:flex-1"><Button quiet icon={X} disabled={busy} onClick={() => answer(w.id, false)} aria-label={`No to the discount for ${w.patient}`}>No</Button><Button icon={Check} disabled={busy} onClick={() => answer(w.id, true)} aria-label={`Yes to the discount for ${w.patient}`}>Yes</Button></span>}
                             </li>
                         ))}

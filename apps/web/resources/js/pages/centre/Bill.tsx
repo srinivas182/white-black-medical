@@ -1,13 +1,14 @@
 import { land } from '@bwm/domain/place';
 import { handWays, newKey, payWays, refundStates, type PayWay } from '@bwm/domain/bill';
 import { router, useForm } from '@inertiajs/react';
-import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Package, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
+import { Ban, Banknote, Check, CreditCard, Copy, Globe, Landmark, Smartphone, Package, Printer, QrCode, Send, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Area } from '@bwm/design';
 import type { BillFile } from '@/kit/bill';
 import { BillPill } from '@/kit/BillList';
 import { CentreShell } from '@/kit/CentreShell';
 import { day, money } from '@/kit/money';
+import type { PayHere } from '@bwm/domain/local-money';
 import type { OwnSide } from '@bwm/domain/patient-money';
 import { OwnPartCard } from '@/kit/ownMoney';
 import type { CentreFrame } from '@/kit/page';
@@ -16,14 +17,23 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 const wayLooks: Record<PayWay, [LucideIcon, Area]> = { cash: [Banknote, 'money'], card: [CreditCard, 'centres'], bank_transfer: [Landmark, 'setup'], medical_aid: [ShieldCheck, 'support'], online: [Globe, 'day'] };
 const plain = (cents: number) => `${Math.floor(cents / 100)}${cents % 100 ? `,${String(cents % 100).padStart(2, '0')}` : ''}`;
 
-function Pay({ bill }: { bill: BillFile }) {
-    const form = useForm({ key: newKey(), way: (bill.payer === 'medical_aid' ? 'medical_aid' : '') as PayWay | '', amount: plain(bill.open) });
-    const save = (e: FormEvent) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/payments`, { preserveState: 'errors' }); };
+function Pay({ bill, ways }: { bill: BillFile; ways: PayHere[] }) {
+    const form = useForm({ key: newKey(), way: (bill.payer === 'medical_aid' ? 'medical_aid' : '') as string, amount: plain(bill.open), code: '', seen: false });
+    const local = ways.find((w) => w.id === form.data.way);
+    const errors = form.errors as Record<string, string | undefined>;
+    const pick = (way: string) => { form.setData('way', way); form.clearErrors(); };
+    const save = (e: FormEvent) => { e.preventDefault(); form.post(`/centre/bills/${bill.id}/${local ? 'local-payments' : 'payments'}`, { preserveState: 'errors' }); };
     return (
         <Card title="Write down a payment" note="After the money is in your drawer or account">
             <form onSubmit={save} noValidate className="grid gap-4">
-                <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How is it paid?">{handWays.map((w) => <Choice key={w} on={form.data.way === w} onPick={() => { form.setData('way', w); form.clearErrors('way'); }} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}</div>
-                {form.errors.way && <p role="alert" className="font-semibold text-bad">{form.errors.way}</p>}
+                <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How is it paid?">{handWays.map((w) => <Choice key={w} on={form.data.way === w} onPick={() => pick(w)} title={payWays[w]} icon={wayLooks[w][0]} area={wayLooks[w][1]} />)}{ways.map((w) => <Choice key={w.id} on={form.data.way === w.id} onPick={() => pick(w.id)} title={w.title} icon={Smartphone} area="day" />)}</div>
+                {errors.way && <p role="alert" className="font-semibold text-bad">{errors.way}</p>}
+                {local && <div className="grid gap-3 rounded-2xl bg-k-tint p-3.5">
+                    <p className="break-words">{local.numberName}: <b>{local.number}</b>, {local.name}. The patient writes: bill {bill.number}.</p>
+                    <Field label={local.codeName} htmlFor="code" error={errors.code}><input id="code" maxLength={40} autoComplete="off" autoCapitalize="characters" value={form.data.code} onChange={(e) => { form.setData('code', e.target.value); form.clearErrors('code'); }} /></Field>
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3"><input type="checkbox" className="!min-h-0 size-6 shrink-0 accent-[var(--k)]" checked={form.data.seen} onChange={(e) => { form.setData('seen', e.target.checked); form.clearErrors('seen'); }} /><span>I see the money on our own phone or list</span></label>
+                    {errors.seen && <p role="alert" className="font-semibold text-bad">{errors.seen}</p>}
+                </div>}
                 <Field label="Amount" unit={`${land().moneyName}`} htmlFor="amount" error={form.errors.amount}><input id="amount" inputMode="decimal" autoComplete="off" className="num !text-2xl" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} /></Field>
                 <Button type="submit" icon={Check} disabled={form.processing}>Save the payment</Button>
             </form>
@@ -87,7 +97,7 @@ function Why({ title, note, button, url, onBack }: { title: string; note: string
     );
 }
 
-export default function Bill({ own, claim, bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { /** Null: not here. */ own: OwnSide | null; claim: string | null; bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
+export default function Bill({ ways, own, claim, bill: b, payLink, mayGiveBack, mayReceive, mayCorrect, ...frame }: CentreFrame & { ways: PayHere[]; /** Null: not here. */ own: OwnSide | null; claim: string | null; bill: BillFile; payLink: { address: string; picture: string } | null; mayGiveBack: boolean; mayReceive: boolean; mayCorrect: boolean }) {
     const [asking, setAsking] = useState<string | null>(null);
     const payment = b.payments.find((p) => p.id === asking);
     const back = payment && b.online.back[payment.id];
@@ -118,7 +128,7 @@ export default function Bill({ own, claim, bill: b, payLink, mayGiveBack, mayRec
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
                     {own && !b.corrects && <OwnPartCard key={`${own.part?.amount}${own.state}`} id={b.id} open={b.open} s={own} may={mayReceive} />}
-                    {mayReceive && !b.corrects && b.open > 0 && <Pay key={b.open} bill={b} />}
+                    {mayReceive && !b.corrects && b.open > 0 && <Pay key={b.open} bill={b} ways={ways} />}
                     {mayReceive && !b.corrects && b.open < 0 && Object.values(b.online.back).every((o) => o.left === 0) && <HandBack key={b.open} bill={b} />}
                     {mayReceive && b.online.possible && <PayOnline bill={b} due={own?.due ?? b.open} link={shown} />}
                     <Card title="Payments">
@@ -126,7 +136,7 @@ export default function Bill({ own, claim, bill: b, payLink, mayGiveBack, mayRec
                             <ul className="grid gap-3">
                                 {b.payments.map((p) => (
                                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line pb-3 last:border-0 last:pb-0">
-                                        <span className="min-w-40 flex-1"><b>{payWays[p.way]}</b>{p.undoes && ', undone'}<span className="block text-mute">Receipt {p.number}, {day(p.day)}, {p.by}</span>{p.note && <span className="block">{p.note}</span>}</span>
+                                        <span className="min-w-40 flex-1"><b>{p.local?.title ?? payWays[p.way]}</b>{p.undoes && ', undone'}<span className="block text-mute">Receipt {p.number}, {day(p.day)}, {p.by}</span>{p.local && <span className="block break-words">Code {p.local.code}</span>}{p.note && <span className="block">{p.note}</span>}</span>
                                         <b className="num text-xl">{money(p.amount)}</b>
                                         {mayReceive && (b.online.back[p.id]?.left ?? 0) > 0 && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => { setAsking(p.id); window.scrollTo(0, 0); }} aria-label={`Give back the payment of ${money(p.amount)}`}>Give back</Button>}
                                         {mayCorrect && p.way !== 'online' && !p.undone && !p.undoes && <Button quiet icon={Undo2} className="!min-h-11 !px-3 !text-base" onClick={() => { setAsking(p.id); window.scrollTo(0, 0); }} aria-label={`Undo the payment of ${money(p.amount)}`}>Undo</Button>}

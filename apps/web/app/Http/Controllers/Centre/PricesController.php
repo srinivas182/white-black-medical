@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\LocalMoney\LocalMoneyPages;
+use App\LocalMoney\WayDesk;
 use App\Prices\Money;
 use App\Prices\Payer;
 use App\Prices\PriceBook;
@@ -36,7 +38,7 @@ final class PricesController extends CentreController
 
         return Inertia::render('centre/Prices', [
             ...$this->frame($request),
-            'today' => $today,
+            'today' => $today, 'nextTax' => $vat->registered && app(WayDesk::class)->on($this->centre($request)) ? LocalMoneyPages::next($country) : null,
             'mayChange' => $mayChange,
             'vat' => ['registered' => $vat->registered, 'number' => $mayChange ? $vat->number : null, 'rate' => $rate / 100, 'hint' => $country->vatNumberHint],
             'people' => array_map(fn (string $id, string $name): array => ['id' => $id, 'name' => $name], array_keys($people), $people),

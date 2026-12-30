@@ -1,3 +1,4 @@
+import type { PayHere } from '@bwm/domain/local-money';
 import { payWays } from '@bwm/domain/bill';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
@@ -7,7 +8,7 @@ import { day, money } from '@/kit/money';
 import { Button } from '@/kit/ui';
 
 /** The paper the patient gets. Only the centre stands on it, never the platform. */
-export default function BillPaper({ bill: b, look }: { bill: BillFile; look: OwnLook }) {
+export default function BillPaper({ bill: b, look, ways }: { bill: BillFile; look: OwnLook; ways: PayHere[] }) {
     const d = b.details;
     const name = b.corrects ? 'Credit note' : d.vatNumber ? 'Tax invoice' : 'Invoice';
     const vatWord = (l: BillFile['lines'][number]) => (l.vatKind === 'exempt' ? 'Exempt' : `${l.vatRate}%`);
@@ -35,12 +36,13 @@ export default function BillPaper({ bill: b, look }: { bill: BillFile; look: Own
             <dl className="ml-auto grid max-w-80 grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 border-t-2 border-ink pt-3 tabular-nums">
                 {d.vatNumber && <><dt>Without VAT</dt><dd className="text-right">{money(b.total - b.vat)}</dd><dt>VAT</dt><dd className="text-right">{money(b.vat)}</dd></>}
                 <dt className="font-head text-xl font-bold">Total</dt><dd className="num text-right text-xl">{money(b.total)}</dd>
-                {!b.corrects && b.payments.map((p) => <div key={p.id} className="contents"><dt>{p.undoes ? 'Undone, ' : ''}{payWays[p.way]}, {day(p.day)}<span className="block text-mute">Receipt {p.number}</span></dt><dd className="text-right">{money(-p.amount)}</dd></div>)}
+                {!b.corrects && b.payments.map((p) => <div key={p.id} className="contents"><dt>{p.undoes ? 'Undone, ' : ''}{p.local?.title ?? payWays[p.way]}, {day(p.day)}<span className="block text-mute">Receipt {p.number}{p.local && `, code ${p.local.code}`}</span></dt><dd className="text-right">{money(-p.amount)}</dd></div>)}
                 {b.creditNote && <><dt>Credit note {b.creditNote.number}</dt><dd className="text-right">{money(-b.creditNote.amount)}</dd></>}
                 {!b.corrects && <><dt className="font-bold">{b.open < 0 ? 'To give back' : 'Still to pay'}</dt><dd className="text-right font-bold">{money(Math.abs(b.open))}</dd></>}
             </dl>
             {b.corrects && <p className="mt-5">Reason: {d.reason}</p>}
             {!b.corrects && b.open > 0 && d.bank && <section className="mt-7 rounded-2xl border border-line p-4"><p className="font-semibold">Pay by bank transfer to</p><p className="whitespace-pre-line">{d.bank}</p><p>Use as reference: bill {b.number}</p></section>}
+            {!b.corrects && b.open > 0 && ways.map((w) => <section key={w.id} className="mt-4 rounded-2xl border border-line p-4"><p className="font-semibold">Pay with {w.title}</p><p className="break-words">{w.numberName}: <b>{w.number}</b>, {w.name}</p><p>Write: bill {b.number}</p></section>)}
         </main>
     );
 }
