@@ -1,0 +1,4 @@
+{
+  "about": "Count, samples and plan of the theatre. What is counted, and when, stands here nowhere: the hospital writes it, and somebody else signs it. A right count is no proof that nothing was left behind.",
+  "rules": { "items": 30, "times": 8, "most": 500, "names": 60, "samples": 40, "mostRows": 200, "days": 14, "waitHours": 24, "places": 60, "longest": 1440, "mostTeam": 12 }
+}

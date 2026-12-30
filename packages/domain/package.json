@@ -46,6 +46,7 @@
     "./watch": "./src/watch.ts",
     "./emergency-board": "./src/emergency-board.ts",
     "./monitors": "./src/monitors.ts",
+    "./theatre-count": "./src/theatre-count.ts",
     "./theatre-stock": "./src/theatre-stock.ts",
     "./theatre": "./src/theatre.ts",
     "./before-operation": "./src/before-operation.ts",

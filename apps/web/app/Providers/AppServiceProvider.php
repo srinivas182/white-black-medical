@@ -95,6 +95,7 @@ use App\Tenancy\CentreContext;
 use App\TestWords\TestWordDesk;
 use App\TestWords\TestWordRules;
 use App\Theatre\TheatreRules;
+use App\TheatreCount\CountRules;
 use App\TheatreStock\TheatreStockRules;
 use App\Trips\TripRules;
 use App\Updates\UpdateRules;
@@ -192,6 +193,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CountryKit::class, fn ($app): CountryKit => new CountryKit(base_path('../../packages/domain/country-kit.json'), $app->make(Updates::class), $app->make(UpdateRules::class), $app->make(ActivityLog::class)));
         $this->app->singleton(TheatreStockRules::class, fn (): TheatreStockRules => new TheatreStockRules(base_path('../../packages/domain/theatre-stock.json')));
         $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
+        $this->app->singleton(CountRules::class, fn (): CountRules => new CountRules(base_path('../../packages/domain/theatre-count.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));

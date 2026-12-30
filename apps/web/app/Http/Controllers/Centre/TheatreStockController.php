@@ -39,9 +39,9 @@ final class TheatreStockController extends CentreController
     public function look(Request $request, TheatreStockDesk $desk): JsonResponse
     {
         $this->open($request, Ability::UseTheatreThings);
-        $said = $request->validate(['code' => ['required', 'string', 'max:200']]);
+        $said = $request->validate(['code' => ['required', 'string', 'max:200'], 'side' => ['nullable', 'string', 'max:5']]);
 
-        return new JsonResponse(['thing' => $desk->look($said['code'], $this->centre($request))]);
+        return new JsonResponse(['thing' => $desk->look($said['code'], $this->centre($request), $said['side'] ?? null)]);
     }
 
     public function write(Request $request, TheatreStockDesk $desk, TheatreStockRules $rules): RedirectResponse

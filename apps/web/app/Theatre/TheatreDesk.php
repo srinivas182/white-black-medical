@@ -14,6 +14,8 @@ use App\Country\Country;
 use App\FirstHour\Arrival;
 use App\Monitors\MonitorLink;
 use App\Refusal;
+use App\TheatreCount\CountDesk;
+use App\TheatrePlan\TheatreSlot;
 use App\Updates\Updates;
 use App\Wards\Stay;
 use App\Wards\StayPlan;
@@ -94,6 +96,7 @@ final readonly class TheatreDesk
             $other = $what !== $case->what || $side !== $case->side;
             $this->write($case, 'changed', null, ['from' => $case->what, 'fromSide' => $case->side, 'to' => $what, 'toSide' => $side, 'other' => $other], $key, $me);
             $case->update(['what' => $what, 'side' => $side, 'at' => $new?->copy()->utc(), 'surgeon_id' => $this->doctor($surgeon)->id, 'version' => $case->version + ($other ? 1 : 0)]);
+            TheatreSlot::follow($case, $me->id);
 
             return $other;
         });
@@ -250,6 +253,8 @@ final readonly class TheatreDesk
 
             $sign && $case->surgeon_id !== $me->id && throw new Refusal('Only the person who operated signs. Save it, and ask this person. Did somebody else operate? Change that first.');
             $sign && $side !== $case->side && mb_strlen($differs) < 3 && throw new Refusal('This is not the side that was planned. Write what happened.');
+            $holds = $sign ? app(CountDesk::class)->holds($case) : null;
+            $holds === null || throw new Refusal($holds);
             $this->write($case, $sign ? 'signed' : 'note', null, ['side' => $side, 'differs' => $side === $case->side ? '' : $differs, 'fields' => $fields], $key, $me);
 
             if ($sign) {

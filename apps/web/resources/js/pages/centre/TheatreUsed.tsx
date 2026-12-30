@@ -49,13 +49,14 @@ function Add({ f }: { f: File }) {
     const fromShelf = (s: ShelfThing): Pick => ({ ...empty, stock: s.id, item: s.item, name: s.name, batch: s.batch, ends: s.ends, left: s.left, stop: s.state === 'good' ? null : s.state });
     const scan = async (code: string) => {
         setBusy(true); setError('');
-        const a = await ask<{ thing: Looked }>('POST', '/centre/theatre/things/look', { code });
+        const a = await ask<{ thing: Looked }>('POST', '/centre/theatre/things/look', { code, side: f.side });
         setBusy(false);
         if (!a.ok) { setError(a.message.text); loud(); return; }
         const l = a.data.thing;
         if (l.state === 'unknown' && !l.code) { setError('This is not the number of a thing. Scan the label again, or find it by name.'); loud(); return; }
-        if (l.state === 'pulled' || l.state === 'ended') loud();
-        setPick({ stock: l.stock, item: l.item, name: l.name, batch: l.batch, ends: l.ends, serial: l.serial, code: l.code, scanned: true, left: l.left, stop: l.state === 'pulled' || l.state === 'ended' ? l.state : null });
+        const stop = l.state === 'good' || l.state === 'unknown' ? null : l.state;
+        if (stop) loud();
+        setPick({ stock: l.stock, item: l.item, name: l.name, batch: l.batch, ends: l.ends, serial: l.serial, code: l.code, scanned: true, left: l.left, stop });
     };
     const done = () => { setPick(null); setFind(''); };
     return (

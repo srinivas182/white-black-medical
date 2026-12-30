@@ -195,7 +195,7 @@ final readonly class ShelfReport
             $good = $stock->get($i->id, collect())->filter(fn (ShelfStock $s): bool => ($s->ends_on === null || $s->ends_on >= $today) && ! $pulled($i, $s->batch));
             $left = (int) $good->sum('count');
 
-            return ['id' => $i->id, 'name' => $i->name, 'strength' => $i->strength, 'title' => $i->title(), 'unit' => $i->unit, 'schedule' => $i->schedule, 'book' => $i->book, 'least' => $i->least, 'off' => $i->off, 'left' => $left, 'low' => $left < $i->least, 'ends' => $good->min('ends_on'), 'place' => $places->get($i->id), 'store' => $i->product_id];
+            return ['id' => $i->id, 'name' => $i->name, 'strength' => $i->strength, 'title' => $i->title(), 'unit' => $i->unit, 'schedule' => $i->schedule, 'book' => $i->book, 'least' => $i->least, 'side' => $i->side, 'off' => $i->off, 'left' => $left, 'low' => $left < $i->least, 'ends' => $good->min('ends_on'), 'place' => $places->get($i->id), 'store' => $i->product_id];
         })->all());
     }
 

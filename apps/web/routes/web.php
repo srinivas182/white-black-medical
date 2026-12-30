@@ -97,6 +97,8 @@ use App\Http\Controllers\Centre\TeamController;
 use App\Http\Controllers\Centre\TeethController;
 use App\Http\Controllers\Centre\TextsController;
 use App\Http\Controllers\Centre\TheatreController;
+use App\Http\Controllers\Centre\TheatreCountController;
+use App\Http\Controllers\Centre\TheatrePlanController;
 use App\Http\Controllers\Centre\TheatreStockController;
 use App\Http\Controllers\Centre\TherapyController;
 use App\Http\Controllers\Centre\TripsController;
@@ -1339,7 +1341,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
             });
-            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark'])->prefix('/theatre')->name('theatre')->group(function (): void {
+            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark', 'countlist', 'theatresample', 'theatreplace'])->prefix('/theatre')->name('theatre')->group(function (): void {
                 Route::get('/', [TheatreController::class, 'index']);
                 Route::post('/', [TheatreController::class, 'begin']);
                 Route::get('/forms', [TheatreController::class, 'forms'])->name('.forms');
@@ -1350,6 +1352,28 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/things/rule', [TheatreStockController::class, 'rule']);
                 Route::post('/things/{theatreuse}/settle', [TheatreStockController::class, 'settle']);
                 Route::post('/things/look', [TheatreStockController::class, 'look']);
+                Route::get('/plan', [TheatrePlanController::class, 'index'])->name('.plan');
+                Route::post('/plan', [TheatrePlanController::class, 'put']);
+                Route::post('/plan/places', [TheatrePlanController::class, 'place']);
+                Route::post('/plan/places/{theatreplace}/off', [TheatrePlanController::class, 'placeOff']);
+                Route::post('/plan/{theatrecase}/off', [TheatrePlanController::class, 'off']);
+                Route::get('/counts', [TheatreCountController::class, 'list'])->name('.counts');
+                Route::post('/counts', [TheatreCountController::class, 'saveList']);
+                Route::post('/counts/{countlist}/sign', [TheatreCountController::class, 'signList']);
+                Route::get('/samples', [TheatreCountController::class, 'samples'])->name('.samples');
+                Route::get('/samples/{theatresample}/label', [TheatreCountController::class, 'label'])->name('.label');
+                Route::post('/samples/{theatresample}/gone', [TheatreCountController::class, 'gone']);
+                Route::post('/samples/{theatresample}/here', [TheatreCountController::class, 'arrived']);
+                Route::post('/samples/{theatresample}/off', [TheatreCountController::class, 'sampleOff']);
+                Route::get('/{theatrecase}/count', [TheatreCountController::class, 'show'])->name('.count');
+                Route::post('/{theatrecase}/count', [TheatreCountController::class, 'count']);
+                Route::post('/{theatrecase}/count/in', [TheatreCountController::class, 'in']);
+                Route::post('/{theatrecase}/count/undo', [TheatreCountController::class, 'undo']);
+                Route::post('/{theatrecase}/count/settle', [TheatreCountController::class, 'settle']);
+                Route::post('/{theatrecase}/count/without', [TheatreCountController::class, 'without']);
+                Route::post('/{theatrecase}/count/team', [TheatreCountController::class, 'team']);
+                Route::post('/{theatrecase}/samples', [TheatreCountController::class, 'sample']);
+                Route::post('/{theatrecase}/samples/none', [TheatreCountController::class, 'noSample']);
                 Route::get('/monitors', [MonitorController::class, 'index'])->name('.monitors');
                 Route::post('/monitors', [MonitorController::class, 'add']);
                 Route::post('/monitors/{monitor}', [MonitorController::class, 'change']);

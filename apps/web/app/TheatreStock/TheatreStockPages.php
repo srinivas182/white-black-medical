@@ -46,7 +46,7 @@ final readonly class TheatreStockPages
         return [
             'id' => $id, 'name' => $case->name(), 'number' => $file?->file_number, 'what' => $case->what, 'side' => $case->side, 'day' => $case->day, 'signed' => $case->closed_at !== null, 'may' => $may,
             'carries' => $this->rows($this->desk->carried($case), $names, $country),
-            'uses' => $this->rows($uses, $names, $country), 'shelf' => $may ? $this->shelf($centre) : [], 'items' => $may ? array_values(ShelfItem::query()->where(['off' => false, 'book' => false])->orderByRaw('lower(name)')->orderBy('id')->get()->map(fn (ShelfItem $i): array => ['id' => $i->id, 'name' => $i->title()])->all()) : [],
+            'uses' => $this->rows($uses, $names, $country), 'shelf' => $may ? $this->shelf($centre, $case->side) : [], 'items' => $may ? array_values(ShelfItem::query()->where(['off' => false, 'book' => false])->orderByRaw('lower(name)')->orderBy('id')->get()->map(fn (ShelfItem $i): array => ['id' => $i->id, 'name' => $i->title()])->all()) : [],
             'times' => array_map(fn (string $m): array => ['key' => $m, 'at' => isset($times[$m]) ? $this->time($times[$m], $country) : null], array_keys($this->rules->moments)),
             'room' => isset($times['room'], $times['out']) ? (int) round($times['room']->diffInMinutes($times['out'])) : null, 'cut' => isset($times['cut'], $times['close']) ? (int) round($times['cut']->diffInMinutes($times['close'])) : null,
             'costs' => ($me->may(Ability::CountStays) || $me->may(Ability::SettleTheatreThings)) && $this->prices->on($centre) ? $this->costs($case, $country) : null,
@@ -139,13 +139,13 @@ final readonly class TheatreStockPages
     }
 
     /** @return list<array<string, mixed>> */
-    private function shelf(Centre $centre): array
+    private function shelf(Centre $centre, string $side): array
     {
         $all = $this->desk->shelf()->get()->toBase()->reject(fn (ShelfStock $s): bool => $s->item->book || $s->item->off);
         $pulled = Pulls::look($all->map(fn (ShelfStock $s): ShelfItem => $s->item)->all());
         $today = Country::of($centre->country)->today()->toDateString();
 
-        return array_values($all->map(fn (ShelfStock $s): array => ['id' => $s->id, 'item' => $s->item_id, 'name' => $s->item->title(), 'unit' => $s->item->unit, 'place' => $s->place->name, 'batch' => $s->batch, 'ends' => $s->ends_on, 'left' => $s->count, 'state' => $pulled($s->item, $s->batch) ? 'pulled' : ($s->ends_on !== null && $s->ends_on < $today ? 'ended' : 'good')])
+        return array_values($all->map(fn (ShelfStock $s): array => ['id' => $s->id, 'item' => $s->item_id, 'name' => $s->item->title(), 'unit' => $s->item->unit, 'place' => $s->place->name, 'batch' => $s->batch, 'ends' => $s->ends_on, 'left' => $s->count, 'state' => $pulled($s->item, $s->batch) ? 'pulled' : ($s->item->side !== null && in_array($side, ['left', 'right'], true) && $s->item->side !== $side ? 'side' : ($s->ends_on !== null && $s->ends_on < $today ? 'ended' : 'good'))])
             ->sortBy(fn (array $s): string => mb_strtolower($s['name']).($s['ends'] ?? '9999'))->all());
     }
 

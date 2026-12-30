@@ -54,9 +54,9 @@ final readonly class TheatreStockDesk
     /**
      * What is this in my hand? Writes nothing.
      *
-     * @return array{state: 'good'|'pulled'|'ended'|'unknown', item: ?string, name: string, unit: string, batch: string, ends: ?string, serial: string, stock: ?string, left: int, code: ?string}
+     * @return array{state: 'good'|'pulled'|'side'|'ended'|'unknown', item: ?string, name: string, unit: string, batch: string, ends: ?string, serial: string, stock: ?string, left: int, code: ?string}
      */
-    public function look(string $raw, Centre $centre): array
+    public function look(string $raw, Centre $centre, ?string $side = null): array
     {
         $code = Codes::read($raw);
         $item = $code->kind === 'box' ? ShelfItem::query()->where('code', $code->code)->orderBy('off')->orderBy('id')->first() : null;
@@ -71,14 +71,18 @@ final readonly class TheatreStockDesk
         $batch = $code->batch ?? $stock->batch ?? '';
         $ends = $stock->ends_on ?? $code->endsOn;
 
-        return ['state' => $this->stop($item, $batch, $ends, $centre) ?? 'good', 'item' => $item->id, 'name' => $item->title(), 'unit' => $item->unit, 'batch' => $batch, 'ends' => $ends, 'serial' => $serial, 'stock' => $stock?->id, 'left' => $stock->count ?? 0, 'code' => $code->code];
+        return ['state' => $this->stop($item, $batch, $ends, $centre, $side) ?? 'good', 'item' => $item->id, 'name' => $item->title(), 'unit' => $item->unit, 'batch' => $batch, 'ends' => $ends, 'serial' => $serial, 'stock' => $stock?->id, 'left' => $stock->count ?? 0, 'code' => $code->code];
     }
 
-    /** @return 'pulled'|'ended'|null */
-    public function stop(ShelfItem $item, string $batch, ?string $ends, Centre $centre): ?string
+    /**
+     * @param  ?string  $side  Of the operation
+     * @return 'pulled'|'side'|'ended'|null
+     */
+    public function stop(ShelfItem $item, string $batch, ?string $ends, Centre $centre, ?string $side = null): ?string
     {
         return match (true) {
             Pulls::isPulled($item, $batch) => 'pulled',
+            $item->side !== null && in_array($side, ['left', 'right'], true) && $item->side !== $side => 'side',
             $ends !== null && $ends < Country::of($centre->country)->today()->toDateString() => 'ended',
             default => null,
         };
@@ -99,7 +103,7 @@ final readonly class TheatreStockDesk
             $item = $stock->item;
             $item->book && throw new Refusal('This is a controlled medicine. Write it on the page of the cupboards, with a second name.');
             $said['way'] === 'stays' && $stock->batch === '' && $said['serial'] === '' && throw ValidationException::withMessages(['batch' => 'Type the batch or the serial number from the label. Without it nobody can be found later.']);
-            $stop = $this->stop($item, $stock->batch, $said['stock'] === null ? $said['ends'] : $stock->ends_on, $centre);
+            $stop = $this->stop($item, $stock->batch, $said['stock'] === null ? $said['ends'] : $stock->ends_on, $centre, $case->side);
             // Not a door that is locked: a wall with a bell. In an emergency the record has to say the truth.
             $stop !== null && mb_strlen($said['over']) < 5 && throw new Refusal("Stop. {$this->rules->stops[$stop]}: {$item->title()}, batch {$stock->batch}. Take another one. If it was used all the same, write why.");
             $patient = $case->file()?->id;
