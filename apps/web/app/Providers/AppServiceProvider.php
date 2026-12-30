@@ -101,6 +101,7 @@ use App\TheatreStock\TheatreStockRules;
 use App\Trips\TripRules;
 use App\Updates\UpdateRules;
 use App\Updates\Updates;
+use App\WardLead\LeadLimits;
 use App\Wards\WardGate;
 use App\Wards\WardRules;
 use App\Watch\WatchRules;
@@ -196,6 +197,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
         $this->app->singleton(CountRules::class, fn (): CountRules => new CountRules(base_path('../../packages/domain/theatre-count.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
+        $this->app->singleton(LeadLimits::class, fn (): LeadLimits => new LeadLimits(base_path('../../packages/domain/ward-lead.json')));
         $this->app->singleton(HomeRules::class, fn (): HomeRules => new HomeRules(base_path('../../packages/domain/going-home.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));

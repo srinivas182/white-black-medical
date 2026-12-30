@@ -1,0 +1,4 @@
+{
+  "about": "Technical limits of the page of the ward manager. No number of nurses, no risk, no hour and no advice stands here: the hospital writes them, and a second person signs.",
+  "rules": { "aheadHours": 36, "weekDays": 7, "mostLevels": 6, "mostPer": 60, "mostRisks": 20, "mostTodo": 6, "mostAgain": 168, "restShown": 24 }
+}

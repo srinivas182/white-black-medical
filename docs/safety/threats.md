@@ -1315,3 +1315,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1245 | A phone on the table shows that somebody is in hospital | The message says only "something to read" | Built, tested. The name of the hospital stands in it |
 | 1246 | A signed page is changed afterwards | The database refuses it. Only a new version, signed again | Built, tested |
 | 1247 | The phone number on the page is wrong, or nobody answers | It has to be a number. A person has to call it once | **Open: only the hospital can check it** |
+| 1248 | A manager believes that a ward is safe because the page is green | The word is not used. The page says that it only counts, and that a person decides | Built, tested |
+| 1249 | A number of nurses or a risk comes from the program | There is none in it. The hospital writes, somebody else signs, and before that nothing is shown | Built, tested |
+| 1250 | No number is written, and the page looks good | It says "Some numbers are not written yet" | Built, tested |
+| 1251 | A doctor or a cleaner in the plan is counted as a nurse | The hospital chooses which roles count | Built, tested |
+| 1252 | People without a level make the need look small | They are counted on the card: "It can be more" | Built, tested |
+| 1253 | The page tells why somebody is away | Nobody can write it. Who is away is only left out of the list | Built, tested. **Open: a free note could still say it** |
+| 1254 | Nurses are ranked by who says yes most often | Alphabet only, no count of answers | Built, tested |
+| 1255 | Somebody works too long because a page made it easy | Hours of rest and of the week stand beside each name. It stops nobody | Built, tested. **Open: a labour lawyer** |
+| 1256 | A risk disappears when the hospital takes the rule away | It stays at the bed until a person ends it | Built, tested |
+| 1257 | Nobody looks at a risk again | After the hours of the hospital the bed goes to the top | Built, tested |
+| 1258 | "None written" is read as "no risk" | The page says that it does not mean that | Built |
+| 1259 | Copied scales of others | We propose none, and the form warns | Built. **Open: what a hospital types in** |

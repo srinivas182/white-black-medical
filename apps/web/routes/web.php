@@ -106,6 +106,7 @@ use App\Http\Controllers\Centre\TripsController;
 use App\Http\Controllers\Centre\VisitPackagesController;
 use App\Http\Controllers\Centre\VoiceController;
 use App\Http\Controllers\Centre\WardAccessController;
+use App\Http\Controllers\Centre\WardLeadController;
 use App\Http\Controllers\Centre\WardPaperController;
 use App\Http\Controllers\Centre\WardRoundController;
 use App\Http\Controllers\Centre\WardScanController;
@@ -1105,6 +1106,18 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/round', [WardRoundController::class, 'index'])->name('wardround');
                 Route::post('/round/rule', [WardRoundController::class, 'rule']);
                 Route::get('/day', [CentreHospitalDay::class, 'index'])->name('patientday');
+                Route::whereUuid('leadrule')->prefix('/lead')->group(function (): void {
+                    Route::get('/', [WardLeadController::class, 'index'])->name('wardlead');
+                    Route::get('/ask', [WardLeadController::class, 'who']);
+                    Route::post('/ask', [WardLeadController::class, 'ask']);
+                    Route::post('/note', [WardLeadController::class, 'note']);
+                    Route::post('/came/{duty}', [WardLeadController::class, 'came']);
+                    Route::get('/rules', [WardLeadController::class, 'rules'])->name('leadrules');
+                    Route::post('/rules/care', [WardLeadController::class, 'care']);
+                    Route::post('/rules/risk', [WardLeadController::class, 'riskRule']);
+                    Route::post('/rules/{leadrule}/sign', [WardLeadController::class, 'sign']);
+                    Route::post('/rules/{leadrule}/off', [WardLeadController::class, 'off']);
+                });
                 Route::whereUuid(['scandevice', 'scanname', 'scanlabel'])->prefix('/scan')->group(function (): void {
                     Route::get('/', [WardScanController::class, 'index'])->name('wardscan');
                     Route::post('/', [WardScanController::class, 'scan'])->middleware('throttle:240,1');
@@ -1261,6 +1274,9 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/things/place', [AdmissionController::class, 'moveThing']);
             });
             Route::whereUuid('stay')->prefix('/stays/{stay}')->group(function (): void {
+                Route::get('/risks', [WardLeadController::class, 'stay'])->name('stayrisks');
+                Route::post('/risks', [WardLeadController::class, 'risk']);
+                Route::post('/level', [WardLeadController::class, 'level']);
                 Route::get('/', [WardsController::class, 'stay'])->name('stay');
                 Route::post('/withdraw', [WardsController::class, 'withdraw']);
                 Route::post('/bed', [WardsController::class, 'give']);
