@@ -1517,3 +1517,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1447 | A name or an illness is typed into the answer of a person who tries a text | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
 | 1448 | A text is right and still not understood, and somebody acts on it | Tries with people, and patients can say it. **Open: nobody has done it** | Built. **Open** |
 | 1449 | The made-up language comes to the live system | Its country cannot be used there, and drafts are never shown there | Built, tested |
+| 1450 | A paper of a country is wrong, and doctors sign it | A second person of HQ types who from that country has read it. No centre sees it before | Built, tested. Whether the reader is right is not known to the program |
+| 1451 | Somebody changes a paper after it was signed | The signed words are kept with the paper. A change is a new version | Built, tested |
+| 1452 | Somebody signs who may not | The paper says doctor or nurse, and the rule is checked on the server | Built, tested |
+| 1453 | Somebody works without being in the register | A colleague looks and writes it down. Old looks and ends are shown | Built, tested. The program stops nobody |
+| 1454 | Somebody writes down a good look for the own number | Refused as long as a colleague can look. Who works alone is marked as typed by the person | Built, tested |
+| 1455 | A look is taken for a proof | The page says that there is no line to the register | Built |
+| 1456 | A paper shows the file of another centre | Papers are closed to other centres in the database | Built, tested |
+| 1457 | Choosing a first practice opens a country | It opens nothing. The country gate stays as it is | Built, tested |
+| 1458 | A made-up paper is given to an office | Its title says made-up example, and the text under it too | Built |
+| 1459 | The same paper is signed twice by a second tap | One tap has one key. The second gives the same paper | Built, tested |

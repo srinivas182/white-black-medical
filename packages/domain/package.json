@@ -57,6 +57,7 @@
     "./bill-check": "./src/bill-check.ts",
     "./failures": "./src/failures.ts",
     "./ward-pilot": "./src/ward-pilot.ts",
+    "./local-rules": "./src/local-rules.ts",
     "./start-days": "./src/start-days.ts",
     "./hospital-care": "./src/hospital-care.ts",
     "./ward-plan": "./src/ward-plan.ts",

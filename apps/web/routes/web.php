@@ -60,6 +60,7 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
+use App\Http\Controllers\Centre\LocalRulesController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
@@ -145,6 +146,7 @@ use App\Http\Controllers\Hq\ClaimLinksController;
 use App\Http\Controllers\Hq\ClaimStartsController;
 use App\Http\Controllers\Hq\CostController;
 use App\Http\Controllers\Hq\CountriesController;
+use App\Http\Controllers\Hq\CountryFormsController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
@@ -1865,6 +1867,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
                 Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
             });
+            Route::whereUuid(['localpaper', 'member', 'patient'])->group(function (): void {
+                Route::get('/local-rules', [LocalRulesController::class, 'index'])->name('localrules');
+                Route::post('/local-rules/people/{member}', [LocalRulesController::class, 'look'])->middleware('throttle:60,1');
+                Route::get('/local-papers/{localpaper}', [LocalRulesController::class, 'paper'])->name('localpaper');
+                Route::post('/local-papers/{localpaper}/back', [LocalRulesController::class, 'takeBack'])->middleware('throttle:30,1');
+                Route::get('/patients/{patient}/local-papers', [LocalRulesController::class, 'patient'])->name('localpapers');
+                Route::post('/patients/{patient}/local-papers', [LocalRulesController::class, 'sign'])->middleware('throttle:60,1');
+            });
             Route::where(['department' => 'theatre|emergency'])->whereUuid(['starthelp', 'startpoint'])->prefix('/first-days')->group(function (): void {
                 Route::get('/', [StartDaysController::class, 'index'])->name('firstdays');
                 Route::get('/{department}', [StartDaysController::class, 'show'])->name('firstdays.one');
@@ -2285,6 +2295,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/countries', [CountriesController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/countries/{land}', [CountriesController::class, 'show'])->where('land', '[A-Z]{2}')->name('country');
             Route::get('/countries/{land}/questions/{who}', [CountriesController::class, 'paper'])->where('land', '[A-Z]{2}')->whereAlpha('who');
+            Route::where(['land' => '[A-Z]{2}'])->whereUuid('countryform')->prefix('/countries/{land}/forms')->group(function (): void {
+                Route::get('/', [CountryFormsController::class, 'index'])->name('country.forms');
+                Route::post('/', [CountryFormsController::class, 'store'])->middleware('throttle:30,1');
+                Route::post('/pilot', [CountryFormsController::class, 'pilot']);
+                Route::post('/{countryform}/check', [CountryFormsController::class, 'check']);
+                Route::post('/{countryform}/off', [CountryFormsController::class, 'off']);
+            });
             Route::post('/countries/{land}/free-days', [CountriesController::class, 'freeDay'])->where('land', '[A-Z]{2}')->middleware('throttle:30,1');
             Route::post('/countries/{land}/free-days/{freeday}/{step}', [CountriesController::class, 'freeDayStep'])->where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid('freeday');
             Route::post('/countries/{land}/{point}', [CountriesController::class, 'say'])->where('land', '[A-Z]{2}')->whereAlpha('point')->middleware('throttle:60,1');

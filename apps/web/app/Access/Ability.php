@@ -298,6 +298,11 @@ enum Ability
     case UseWardPaper;
     /** Phone numbers for the ward, and how often it practises. */
     case SetWardPaper;
+    /** Looks up colleagues in the register of the council, and writes down what stood there. */
+    case KeepRegister;
+    /** Fills papers that the country asks for. Some of them need a doctor. */
+    case WriteLocalPapers;
+    case SignLocalAsDoctor;
     /** Sees how theatre and emergency begin with real work, writes the talk of the day, and what was done. */
     case SeeStart;
     /** Writes the list, the day and the names for the beginning of theatre and emergency, and says that it begins or goes back. */
@@ -579,6 +584,9 @@ enum Ability
             self::FillCupboards => ['hospital-pharmacist', 'stock-and-dispensary'],
             self::SetUpCupboards => ['hospital-pharmacist', 'stock-and-dispensary', 'ward-manager', 'practice-manager', 'centre-owner'],
             self::WriteScores => ['doctor-and-solo-gp', 'ward-doctor', 'ward-manager', 'quality-lead'],
+            self::KeepRegister => ['centre-owner', 'practice-manager', 'human-resources', 'quality-lead'],
+            self::WriteLocalPapers => [...self::CARE, 'ward-nurse', 'ward-manager', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::SignLocalAsDoctor => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
             self::SeeStart => [...self::BED_CARE, 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'centre-owner', 'practice-manager', 'quality-lead'],
             self::LeadStart => ['centre-owner', 'practice-manager', 'quality-lead', 'theatre-manager', 'ward-manager'],
             self::LeadStartAsDoctor => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],

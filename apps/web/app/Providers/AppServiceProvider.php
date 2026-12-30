@@ -62,6 +62,7 @@ use App\LabMachines\LinkRules;
 use App\LabQuality\LabQualityRules;
 use App\LabTrial\LabTrialRules;
 use App\Launch\LaunchRules;
+use App\LocalRules\LocalRules;
 use App\Look\Looks;
 use App\Machines\MachineRules;
 use App\Matching\MatchRules;
@@ -227,6 +228,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MoneyDayRules::class, fn (): MoneyDayRules => new MoneyDayRules(base_path('../../packages/domain/money-day.json')));
         $this->app->singleton(CareRules::class, fn (): CareRules => new CareRules(base_path('../../packages/domain/hospital-care.json')));
         $this->app->singleton(StartDaysRules::class, fn (): StartDaysRules => new StartDaysRules(base_path('../../packages/domain/start-days.json')));
+        $this->app->singleton(LocalRules::class, fn (): LocalRules => new LocalRules(base_path('../../packages/domain/local-rules.json')));
         $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));

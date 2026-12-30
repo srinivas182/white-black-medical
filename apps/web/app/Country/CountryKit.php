@@ -214,7 +214,7 @@ final readonly class CountryKit
     }
 
     /** @return list<string> */
-    private function shut(Country $c): array
+    public function shut(Country $c): array
     {
         $out = [...($c->hasRulesFor('scripts') ? [] : ['Prescriptions']), ...($c->hasRulesFor('store') ? [] : ['Store'])];
 

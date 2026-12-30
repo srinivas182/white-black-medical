@@ -1,6 +1,6 @@
 import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
-import { Check, Clock, MailOpen, Pencil, UserPlus, UserRoundCheck, UserX, UsersRound } from 'lucide-react';
+import { BadgeCheck, Check, Clock, MailOpen, Pencil, UserPlus, UserRoundCheck, UserX, UsersRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { List } from '@/kit/List';
@@ -71,6 +71,7 @@ export default function Team({ members, choices, ...frame }: CentreFrame & { mem
                         <div className="min-w-60 flex-1"><h2 className="text-3xl">Everyone has their own sign-in</h2><p className="mt-1 text-lg">So the log always shows who did what.</p></div>
                         <Button icon={UserPlus} className="max-sm:w-full" onClick={() => start('new')}>Invite someone</Button>
                     </section>
+                    {frame.can.councils && frame.new.includes('country-rules') && <div className="mt-4"><Button quiet icon={BadgeCheck} className="max-sm:w-full" onClick={() => router.visit('/centre/local-rules')}>Numbers at the council, and rules of your country</Button></div>}
                     <Tiles tiles={[
                         { area: 'money', icon: UserRoundCheck, value: count('active'), label: 'Working', note: 'With access now' },
                         { area: 'store', icon: Clock, value: count('invited'), label: 'Invited', note: count('ended') === '0' ? 'Not signed in yet' : `${count('ended')} came too late` },

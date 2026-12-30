@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. The same platfo
 | Part | What | State |
 |---|---|---|
 | 1 | Local patient words: new languages, local numbers and holidays, test with patients (role 51) | **Done on our side. No native speaker and no patient has tried a word** |
-| 2 | Local clinic rules: local forms, registration check, pilot practice (role 20) | To build |
+| 2 | Local clinic rules: local forms, registration check, pilot practice (role 20) | **Done on our side. No paper of a real country is in it, and there is no line to any council** |
 | 3 | Local money and store: currency and tax, local payment, first distributor (roles 2, 55) | To build |
 | 4 | New country cell: data stays in the country, country kit filled, update path (roles 1, 2) | To build |
 | 5 | Local laboratories: local test names, outside laboratories, reports (role 35) | To build |
@@ -55,3 +55,37 @@ Switch: `word-trials` for the button of the patients. Tables: `added_languages`,
 - [Consent in South African clinics](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10823893/): women were asked in five languages what a text means. A right translation was not enough.
 - [University of Michigan](https://ihpi.umich.edu/news-events/news/language-barriers-health-care-have-fallen-not-online-study-shows): 29 of 100 hospitals offer their patient page only in English.
 - **Still far ahead of us:** these teams have really sat down with people.
+
+## Plan and decisions, part 2
+
+1. **A paper is written at HQ, without a programmer.** Title, who signs, where the official paper stands, and up to a list of questions of five kinds.
+2. **Nobody brings a paper into use alone.** One person of HQ writes it. A second person types who works in that country and has read it. Until then no centre sees it.
+3. **A paper in use is never changed.** A change is a new version, and it needs a reader again. Signed papers keep the words they were signed with.
+4. **The doctor signs, or the nurse, as the paper says.** Name, number at the council and time stand under it. When no number is known, the paper says so. A wrong paper is taken back with a reason. It stays to be read.
+5. **The number at the council is looked up by a colleague.** The colleague writes down what stood there, how it was looked up, and until when it is valid. It is a record of a look, not a proof.
+6. **A doctor who works alone may write down the own number.** Nobody else is there to look. The page then says "Typed by the person".
+7. **The program stops nobody from working.** "Not in the register" is shown to the leaders. What happens then is decided by the centre.
+8. **One first practice per country.** HQ chooses it. It then stands in the list for closer care of sprint 28. Choosing opens no country and no function.
+9. **What is closed in the country is shown to the centre,** in plain words, instead of a button that does not work.
+
+## Limits, part 2
+
+- There is no line to the register of any council. A person looks and types.
+- Nobody gets a message when a number ends soon. It stands on the page.
+- A paper has no official layout, no stamp and no picture. It prints in our own layout.
+- Papers are on the website, not in the care app. The patient does not see them in the patient app.
+- HQ does not see who is in the register and who is not.
+
+## Not proven, part 2
+
+- **No real paper of any country is in the program.** The one in the pictures is made up, and says so.
+- Whether an office accepts a paper in our layout. A person in that country has to ask.
+- **No practice outside South Africa has used it.** The second country is not chosen yet.
+
+## What we read, part 2
+
+- [Kenya's medical council](https://kmpdc.go.ke/) and [The Star](https://www.the-star.co.ke/news/2023-05-08-how-to-verify-license-status-of-medics-hospitals-via-short-code): anybody can look up a doctor online or by SMS.
+- [OpenMRS](https://pmc.ncbi.nlm.nih.gov/articles/PMC1839638): forms are data, and people who do not program can make them.
+- [RLDatix](https://www.healthcareittoday.com/2025/09/09/think-youre-ready-to-scale-globally-read-this-first/): works with local teams before it begins in a country.
+- [JMIR 2026](https://medinform.jmir.org/2026/1/e104603/PDF): many systems stop after the trial.
+- **Still far ahead of us:** OpenMRS has been used in many countries for years.
