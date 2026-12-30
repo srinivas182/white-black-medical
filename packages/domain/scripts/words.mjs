@@ -19,7 +19,7 @@ const rules = json('words/places.json');
 /** Where each file belongs. The first place that has a text keeps it. */
 const files = {
     door: [`${web}/pages/SignIn.tsx`, `${web}/kit/Door.tsx`, `${mobile}/sign-in.tsx`],
-    home: [`${web}/pages/Me.tsx`, `${web}/kit/LanguageChoice.tsx`, `${web}/kit/MyShell.tsx`, `${web}/kit/Shell.tsx`, `${web}/pages/me/Door.tsx`, `${app}/index.tsx`, `${app}/_layout.tsx`, `${app}/add.tsx`, 'apps/patient/relations.ts', 'apps/patient/birth-date.tsx', 'apps/patient/parts.tsx', ...['frame', 'parts', 'old', 'language', 'date', 'pick', 'flower', 'room', 'scan'].map((f) => `${mobile}/${f}.tsx`), `${web}/kit/Flower.tsx`],
+    home: [`${web}/pages/Me.tsx`, `${web}/kit/Unclear.tsx`, `${web}/kit/LanguageChoice.tsx`, `${web}/kit/MyShell.tsx`, `${web}/kit/Shell.tsx`, `${web}/pages/me/Door.tsx`, `${app}/index.tsx`, `${app}/_layout.tsx`, `${app}/add.tsx`, 'apps/patient/relations.ts', 'apps/patient/birth-date.tsx', 'apps/patient/parts.tsx', ...['frame', 'parts', 'old', 'language', 'date', 'pick', 'flower', 'room', 'scan'].map((f) => `${mobile}/${f}.tsx`), `${web}/kit/Flower.tsx`],
     visits: [`${web}/pages/me/Visits.tsx`, `${web}/pages/me/Places.tsx`, `${web}/pages/me/Visit.tsx`, `${web}/pages/me/Book.tsx`, `${web}/kit/VisitList.tsx`, `${web}/kit/DayStrip.tsx`, `${web}/kit/charts.tsx`, `${app}/visits.tsx`, `${app}/visit.tsx`, `${app}/book.tsx`, `${app}/places.tsx`],
     privacy: [`${web}/pages/MyPrivacy.tsx`, `${web}/pages/me/Leave.tsx`, `${app}/privacy.tsx`, `${mobile}/account.tsx`],
     passport: [`${web}/pages/me/Passport.tsx`, `${web}/pages/me/Scripts.tsx`, `${web}/kit/passport.tsx`, `${app}/passport.tsx`, `${app}/scripts.tsx`, `${mobile}/passport.tsx`, 'packages/domain/src/passport.ts', `${mobile}/script-code.tsx`],
@@ -89,6 +89,8 @@ const plain = (node) => (node.type === 'StringLiteral' ? node.value : node.type 
 // The name of the paper that most people have, in each real country.
 for (const c of json('countries.json')) if (!c.test) {
     if (c.idNumber) add('home', c.idNumber.title);
+    c.emergency.forEach((n) => add('help', n.title));
+    c.holidays.days.forEach((h) => add('help', h.title));
     // As in app/Identity/Phone.php, hint().
     add('door', `Check the number. It has ${c.phone.length + c.phone.trunk.length} digits, for example ${c.phone.example}.`);
 }

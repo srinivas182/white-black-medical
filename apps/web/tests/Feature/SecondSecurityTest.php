@@ -32,7 +32,7 @@ beforeEach(function (): void {
 /** Somebody with every role in a centre with everything in it, and all new functions on. */
 function everythingOpen(object $test): array
 {
-    $test->artisan('demo:centre', ['phone' => TWO_ALL, 'name' => 'Theirs', '--finance' => '', '--scripts' => true, '--talks' => true, '--steps' => true, '--specialists' => true, '--trips' => '', '--beds' => '', '--coming' => '', '--operations' => '', '--theatre' => true, '--first-days' => true, '--theatre-stock' => '', '--monitors' => true, '--count' => true, '--sleep' => true, '--access' => '', '--cleans' => '', '--news' => '', '--round' => '', '--nurse' => '', '--day' => '', '--home' => true, '--after' => true, '--close' => true, '--lead' => '', '--stay-bill' => '', '--bill-check' => true, '--failures' => true, '--ward-pilot' => true, '--ward-plan' => true, '--money-day' => true, '--hospital-app' => true, '--claims' => '', '--stay-claims' => true, '--jobs' => '', '--says' => '', '--hospital-report' => true, '--medicines' => '', '--cases' => '', '--paper' => true, '--shelf' => true, '--cupboards' => '', '--scans' => true, '--giving' => true, '--ambulances' => '', '--first-hour' => '', '--emergency-board' => true, '--after-care' => ''])->assertSuccessful();
+    $test->artisan('demo:centre', ['phone' => TWO_ALL, 'name' => 'Theirs', '--finance' => '', '--scripts' => true, '--talks' => true, '--steps' => true, '--specialists' => true, '--trips' => '', '--beds' => '', '--coming' => '', '--operations' => '', '--theatre' => true, '--first-days' => true, '--country-rules' => true, '--local-money' => true, '--library' => true, '--own-free' => true, '--local-lab' => true, '--theatre-stock' => '', '--monitors' => true, '--count' => true, '--sleep' => true, '--access' => '', '--cleans' => '', '--news' => '', '--round' => '', '--nurse' => '', '--day' => '', '--home' => true, '--after' => true, '--close' => true, '--lead' => '', '--stay-bill' => '', '--bill-check' => true, '--failures' => true, '--ward-pilot' => true, '--ward-plan' => true, '--money-day' => true, '--hospital-app' => true, '--claims' => '', '--stay-claims' => true, '--jobs' => '', '--says' => '', '--hospital-report' => true, '--medicines' => '', '--cases' => '', '--paper' => true, '--shelf' => true, '--cupboards' => '', '--scans' => true, '--giving' => true, '--ambulances' => '', '--first-hour' => '', '--emergency-board' => true, '--after-care' => ''])->assertSuccessful();
 
     foreach (array_keys(app(UpdateRules::class)->all) as $key) {
         Update::query()->updateOrCreate(['key' => $key], ['state' => 'done', 'percent' => 100, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
@@ -40,7 +40,7 @@ function everythingOpen(object $test): array
 
     // All of it was written a second ago in one go, so the database has not counted it yet, and would choose slow ways.
     DB::statement('set local enable_nestloop = off');
-    $centre = Centre::query()->sole();
+    $centre = Centre::query()->where('name', 'Theirs')->sole();
     $in = fn (Closure $work): mixed => app(CentreContext::class)->run($centre->id, $work);
     $roles = array_column(array_filter(json_decode((string) file_get_contents(base_path('../../packages/domain/roles.json')), true), fn (array $r): bool => in_array($r['group'], ['centre', 'care-team', 'laboratory', 'hospital'], true)), 'key');
     $in(fn () => DB::table('staff_members')->where('id', StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->isOwner())->id)->update(['roles' => json_encode($roles)]));

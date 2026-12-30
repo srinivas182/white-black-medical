@@ -14,6 +14,7 @@ use App\Http\Controllers\Centre\AmbulancesController;
 use App\Http\Controllers\Centre\AnswersController;
 use App\Http\Controllers\Centre\BankController;
 use App\Http\Controllers\Centre\BedBoardController;
+use App\Http\Controllers\Centre\BeginController;
 use App\Http\Controllers\Centre\BenchController;
 use App\Http\Controllers\Centre\BillCheckController;
 use App\Http\Controllers\Centre\BillsController;
@@ -60,6 +61,10 @@ use App\Http\Controllers\Centre\LabQualityController;
 use App\Http\Controllers\Centre\LabTrialController;
 use App\Http\Controllers\Centre\LastDaysController;
 use App\Http\Controllers\Centre\LettersController;
+use App\Http\Controllers\Centre\LibraryController;
+use App\Http\Controllers\Centre\LocalLabController;
+use App\Http\Controllers\Centre\LocalMoneyController;
+use App\Http\Controllers\Centre\LocalRulesController;
 use App\Http\Controllers\Centre\LookController;
 use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
@@ -145,6 +150,10 @@ use App\Http\Controllers\Hq\ClaimLinksController;
 use App\Http\Controllers\Hq\ClaimStartsController;
 use App\Http\Controllers\Hq\CostController;
 use App\Http\Controllers\Hq\CountriesController;
+use App\Http\Controllers\Hq\CountryCellController;
+use App\Http\Controllers\Hq\CountryFormsController;
+use App\Http\Controllers\Hq\CountryMoneyController;
+use App\Http\Controllers\Hq\CountryTestsController;
 use App\Http\Controllers\Hq\DisputesController;
 use App\Http\Controllers\Hq\ExchangeController as HqExchange;
 use App\Http\Controllers\Hq\FirstOrdersController;
@@ -156,7 +165,9 @@ use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LevelsController;
+use App\Http\Controllers\Hq\LibraryDeskController;
 use App\Http\Controllers\Hq\OnCallController;
+use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -249,6 +260,7 @@ use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
+use App\Http\Middleware\OnlySetUp;
 use App\Http\Middleware\OwnWard;
 use App\Http\Middleware\RequireSecondStep;
 use Illuminate\Support\Facades\Route;
@@ -501,6 +513,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/share/{share}/stop', [PatientShare::class, 'stop'])->whereUuid('share');
         Route::get('/me/says', [SaysController::class, 'index'])->name('me.says');
         Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
+        Route::post('/me/unclear', [LanguageController::class, 'unclear'])->middleware('throttle:20,60');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -574,6 +587,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/second-step/set-up', [SecondStepController::class, 'confirm'])->middleware('throttle:sign-in');
 
     Route::middleware(RequireSecondStep::class)->group(function (): void {
+        Route::post('/start/begin/{number}', [StartController::class, 'begin'])->whereNumber('number')->middleware('throttle:10,1');
         Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
 
         // Outside the centre on purpose: one request works for one centre only.
@@ -586,7 +600,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/centre/patients/{patient}/story', [SharedPassportController::class, 'story'])->whereUuid('patient')->name('story');
         Route::get('/centre/patients/{patient}/passport/papers/{paper}', [SharedPassportController::class, 'paper'])->middleware(ClosedInPractice::class)->whereUuid(['patient', 'paper']);
 
-        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
+        Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OnlySetUp::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
@@ -954,6 +968,10 @@ Route::middleware('auth')->group(function (): void {
                 }
 
                 Route::post('/find', [LabController::class, 'find']);
+                Route::get('/local', [LocalLabController::class, 'index'])->name('tests.local');
+                Route::post('/local/link/{test}', [LocalLabController::class, 'link'])->whereUuid('test');
+                Route::post('/local/read', [LocalLabController::class, 'read'])->middleware('throttle:30,1');
+                Route::get('/local/month', [LocalLabController::class, 'month'])->name('tests.month');
                 Route::get('/setup', [LabController::class, 'setup'])->name('tests.setup');
                 Route::post('/setup/places', [LabController::class, 'place']);
                 Route::post('/setup/tests', [LabController::class, 'test']);
@@ -1037,6 +1055,21 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/start', [CentreStartController::class, 'guide'])->name('start');
             Route::post('/start/{step}', [CentreStartController::class, 'skip'])->whereAlpha('step');
             Route::get('/practice', [CentreStartController::class, 'practice'])->name('practice');
+            Route::whereUuid(['libraryitem', 'thing'])->prefix('/library')->group(function (): void {
+                Route::get('/', [LibraryController::class, 'index'])->name('library');
+                Route::post('/', [LibraryController::class, 'send'])->middleware('throttle:20,1');
+                Route::get('/before/{kind}/{thing}', [LibraryController::class, 'before'])->whereIn('kind', ['way', 'list', 'report']);
+
+                foreach (['take', 'say', 'back'] as $what) {
+                    Route::post("/{libraryitem}/{$what}", [LibraryController::class, $what])->middleware('throttle:60,1');
+                }
+            });
+            Route::get('/begin', [BeginController::class, 'index'])->name('begin');
+
+            foreach (['numbers', 'yes', 'no'] as $what) {
+                Route::post("/begin/{$what}", [BeginController::class, $what])->middleware('throttle:20,1');
+            }
+
             Route::whereUuid('import')->prefix('/import')->group(function (): void {
                 Route::get('/', [ImportController::class, 'index'])->name('import');
                 Route::post('/', [ImportController::class, 'store'])->middleware('throttle:10,1');
@@ -1864,6 +1897,21 @@ Route::middleware('auth')->group(function (): void {
                 Route::get('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'type']);
                 Route::post('/{wardpilot}/people/{pilotstay}', [WardPilotController::class, 'chart'])->middleware('throttle:60,1');
             });
+            Route::whereUuid(['countryway', 'centreway', 'bill'])->group(function (): void {
+                Route::get('/local-money', [LocalMoneyController::class, 'index'])->name('localmoney');
+                Route::post('/local-money/{countryway}/number', [LocalMoneyController::class, 'ask'])->middleware('throttle:20,1');
+                Route::post('/local-money/{countryway}/days', [LocalMoneyController::class, 'compare'])->middleware('throttle:60,1');
+                Route::post('/local-money/numbers/{centreway}/{step}', [LocalMoneyController::class, 'answer'])->where('step', 'yes|stop');
+                Route::post('/bills/{bill}/local-payments', [LocalMoneyController::class, 'receive'])->middleware('throttle:60,1');
+            });
+            Route::whereUuid(['localpaper', 'member', 'patient'])->group(function (): void {
+                Route::get('/local-rules', [LocalRulesController::class, 'index'])->name('localrules');
+                Route::post('/local-rules/people/{member}', [LocalRulesController::class, 'look'])->middleware('throttle:60,1');
+                Route::get('/local-papers/{localpaper}', [LocalRulesController::class, 'paper'])->name('localpaper');
+                Route::post('/local-papers/{localpaper}/back', [LocalRulesController::class, 'takeBack'])->middleware('throttle:30,1');
+                Route::get('/patients/{patient}/local-papers', [LocalRulesController::class, 'patient'])->name('localpapers');
+                Route::post('/patients/{patient}/local-papers', [LocalRulesController::class, 'sign'])->middleware('throttle:60,1');
+            });
             Route::where(['department' => 'theatre|emergency'])->whereUuid(['starthelp', 'startpoint'])->prefix('/first-days')->group(function (): void {
                 Route::get('/', [StartDaysController::class, 'index'])->name('firstdays');
                 Route::get('/{department}', [StartDaysController::class, 'show'])->name('firstdays.one');
@@ -2225,12 +2273,16 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/test-words/{text}', [TestWordsController::class, 'write'])->where('text', '[a-z0-9-]{2,40}');
             Route::post('/test-words/{text}/back', [TestWordsController::class, 'back'])->where('text', '[a-z0-9-]{2,40}');
             Route::get('/words/{lang?}', [WordsController::class, 'index'])->whereAlpha('lang')->name('words');
+            Route::post('/words', [WordsController::class, 'language'])->middleware('throttle:10,1');
             Route::whereAlpha('lang')->prefix('/words/{lang}')->group(function (): void {
+                Route::get('/trials', [WordsController::class, 'trials'])->name('words.trials');
+                Route::post('/off', [WordsController::class, 'languageOff']);
                 Route::get('/table', [WordsController::class, 'table']);
                 Route::post('/table', [WordsController::class, 'import'])->middleware('throttle:20,1');
                 Route::where(['word' => 'w[0-9a-f]{15}'])->group(function (): void {
                     Route::put('/{word}', [WordsController::class, 'write']);
                     Route::post('/{word}/check', [WordsController::class, 'check']);
+                    Route::post('/{word}/try', [WordsController::class, 'try'])->middleware('throttle:120,1');
                     Route::post('/{word}/back', [WordsController::class, 'back']);
                 });
             });
@@ -2280,6 +2332,38 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/countries', [CountriesController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/countries/{land}', [CountriesController::class, 'show'])->where('land', '[A-Z]{2}')->name('country');
             Route::get('/countries/{land}/questions/{who}', [CountriesController::class, 'paper'])->where('land', '[A-Z]{2}')->whereAlpha('who');
+            Route::where(['land' => '[A-Z]{2}'])->whereUuid('countryform')->prefix('/countries/{land}/forms')->group(function (): void {
+                Route::get('/', [CountryFormsController::class, 'index'])->name('country.forms');
+                Route::post('/', [CountryFormsController::class, 'store'])->middleware('throttle:30,1');
+                Route::post('/pilot', [CountryFormsController::class, 'pilot']);
+                Route::post('/{countryform}/check', [CountryFormsController::class, 'check']);
+                Route::post('/{countryform}/off', [CountryFormsController::class, 'off']);
+            });
+            Route::where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid(['countryway', 'taxchange'])->prefix('/countries/{land}/money')->group(function (): void {
+                Route::get('/', [CountryMoneyController::class, 'index'])->name('country.money');
+                Route::post('/tax', [CountryMoneyController::class, 'tax'])->middleware('throttle:30,1');
+                Route::post('/tax/{taxchange}/{step}', [CountryMoneyController::class, 'taxStep']);
+                Route::post('/ways', [CountryMoneyController::class, 'way'])->middleware('throttle:30,1');
+                Route::post('/ways/{countryway}/check', [CountryMoneyController::class, 'wayCheck']);
+                Route::post('/ways/{countryway}/off', [CountryMoneyController::class, 'wayOff']);
+                Route::post('/vendor', [CountryMoneyController::class, 'vendor']);
+                Route::post('/vendor/{item}', [CountryMoneyController::class, 'vendorSay'])->whereAlpha('item')->middleware('throttle:60,1');
+            });
+            Route::where(['land' => '[A-Z]{2}'])->whereUuid('countrytest')->prefix('/countries/{land}/tests')->group(function (): void {
+                Route::get('/', [CountryTestsController::class, 'index'])->name('country.tests');
+                Route::post('/', [CountryTestsController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/{countrytest}/check', [CountryTestsController::class, 'check']);
+                Route::post('/{countrytest}/off', [CountryTestsController::class, 'off']);
+            });
+            Route::where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid(['dataplace', 'countrypack'])->prefix('/countries/{land}/cell')->group(function (): void {
+                Route::get('/', [CountryCellController::class, 'index'])->name('country.cell');
+                Route::post('/places', [CountryCellController::class, 'place'])->middleware('throttle:60,1');
+                Route::post('/places/{dataplace}/{step}', [CountryCellController::class, 'placeStep']);
+                Route::post('/packs', [CountryCellController::class, 'fetch'])->middleware('throttle:10,1');
+                Route::post('/packs/{countrypack}/{step}', [CountryCellController::class, 'packStep']);
+            });
+            Route::post('/countries/{land}/free-days', [CountriesController::class, 'freeDay'])->where('land', '[A-Z]{2}')->middleware('throttle:30,1');
+            Route::post('/countries/{land}/free-days/{freeday}/{step}', [CountriesController::class, 'freeDayStep'])->where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid('freeday');
             Route::post('/countries/{land}/{point}', [CountriesController::class, 'say'])->where('land', '[A-Z]{2}')->whereAlpha('point')->middleware('throttle:60,1');
             Route::get('/room', [HqRoomController::class, 'index'])->name('room');
             Route::post('/room', [HqRoomController::class, 'store'])->middleware('throttle:60,1');
@@ -2385,6 +2469,15 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
             Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
+            Route::whereUuid('libraryitem')->prefix('/library')->group(function (): void {
+                Route::get('/', [LibraryDeskController::class, 'index'])->name('library');
+
+                foreach (['read', 'doctor', 'off'] as $what) {
+                    Route::post("/{libraryitem}/{$what}", [LibraryDeskController::class, $what])->middleware('throttle:60,1');
+                }
+            });
+            Route::get('/own-starts', [OwnStartsController::class, 'index'])->name('own-starts');
+            Route::post('/own-starts/rules', [OwnStartsController::class, 'rules'])->middleware('throttle:20,1');
             Route::get('/requests', [RequestsController::class, 'index'])->name('requests');
             Route::get('/requests/{join}', [RequestsController::class, 'show'])->whereUuid('join')->name('request');
             Route::put('/requests/{join}/checks', [RequestsController::class, 'check'])->whereUuid('join');

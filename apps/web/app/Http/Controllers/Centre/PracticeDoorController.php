@@ -8,6 +8,8 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnterCentre;
+use App\OwnStart\OwnStartPages;
+use App\OwnStart\TryingGate;
 use App\Start\Practice;
 use App\Start\PracticePerson;
 use App\Start\StartRules;
@@ -47,6 +49,14 @@ final class PracticeDoorController extends Controller
 
         EnterCentre::choose($request, $real);
 
+        $trying = Centre::query()->whereKey($real)->where('status', TryingGate::STATUS)->first();
+
+        if ($trying !== null) {
+            app(OwnStartPages::class)->practised($trying, $this->account($request)->id);
+
+            return to_route('centre.begin')->with('message', ['kind' => 'done', 'title' => 'Back at your set-up', 'text' => 'Real patients come after our check.']);
+        }
+
         return to_route('centre.home')->with('message', ['kind' => 'done', 'title' => 'Back at your centre', 'text' => 'From here on everything is real.']);
     }
 
@@ -61,7 +71,7 @@ final class PracticeDoorController extends Controller
     private function who(Request $request, CentreContext $context, Updates $updates): array
     {
         $id = $request->session()->get('practice_of') ?? $request->session()->get('centre_id');
-        $real = Centre::query()->where(['status' => 'active', 'cell' => config()->string('platform.cell')])->find(is_string($id) ? $id : null) ?? abort(404);
+        $real = Centre::query()->whereIn('status', ['active', TryingGate::STATUS])->where('cell', config()->string('platform.cell'))->find(is_string($id) ? $id : null) ?? abort(404);
         abort_unless($updates->has(Practice::UPDATE, $real), 404);
         $me = $context->run($real->id, function () use ($request): ?PracticePerson {
             $me = StaffMember::query()->where(['account_id' => $this->account($request)->id, 'status' => 'active'])->first();

@@ -13,6 +13,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Files\Table;
+use App\LocalMoney\LocalPayment;
 use App\Prices\Money;
 use App\Refusal;
 use App\Updates\Updates;
@@ -162,7 +163,7 @@ final readonly class MoneyCheck
     }
 
     /**
-     * Cash is seen when its drawer is finished. Everything else is seen when a line of the bank shows it.
+     * Cash is seen when its drawer is finished. Everything else is seen when a line of the bank shows it, or when the day of a local way to pay was compared.
      *
      * @return list<array{name: string, cents: int, seen: int}>
      */
@@ -170,7 +171,7 @@ final readonly class MoneyCheck
     {
         $done = Drawer::query()->where('state', 'agreed')->select('id');
         $of = fn (bool $seen): array => Payment::query()->whereBetween('day', [$month, $end])
-            ->when($seen, fn ($q) => $q->where(fn ($w) => $w->where(fn ($c) => $c->where('way', PayWay::Cash)->whereIn('drawer_id', $done))->orWhere(fn ($b) => $b->where('way', '<>', PayWay::Cash)->whereIn('id', Matcher::seen()))))
+            ->when($seen, fn ($q) => $q->where(fn ($w) => $w->where(fn ($c) => $c->where('way', PayWay::Cash)->whereIn('drawer_id', $done))->orWhere(fn ($b) => $b->where('way', '<>', PayWay::Cash)->where(fn ($s) => $s->whereIn('id', Matcher::seen())->orWhereIn('id', LocalPayment::compared())))))
             ->toBase()->selectRaw('way, sum(amount_cents) as cents')->groupBy('way')->pluck('cents', 'way')->all();
         [$all, $seen] = [$of(false), $of(true)];
 

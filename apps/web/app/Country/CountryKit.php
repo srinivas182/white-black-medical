@@ -77,7 +77,7 @@ final readonly class CountryKit
     }
 
     /** @return array<string, mixed> */
-    public function page(string $code): array
+    public function page(string $code, ?HqMember $me = null): array
     {
         $title = $this->title($code);
         $points = $this->points($code, $this->lines([$code])->get($code, collect()));
@@ -89,7 +89,14 @@ final readonly class CountryKit
             'groups' => $this->rules['groups'], 'points' => $points, 'works' => $this->rules['works'],
             'free' => $country === null ? [] : array_values(array_filter(array_map(fn (int $i): ?array => ($name = $country->holiday($day = $year->copy()->addDays($i))) === null ? null : ['day' => $day->toDateString(), 'name' => $name], range(0, 364)))),
             'shut' => $country === null ? [] : $this->shut($country),
+            'extra' => $country === null || $me === null ? null : app(FreeDays::class)->list($code, $me),
         ];
+    }
+
+    /** Every point is checked by somebody who knows it. */
+    public function isChecked(string $code): bool
+    {
+        return ! in_array(false, array_map(fn (array $p): bool => $p['state'] === 'checked', $this->points($code, $this->lines([$code])->get($code, collect()))), true);
     }
 
     /** @return array<string, mixed> One paper for one person, to take along */
@@ -213,7 +220,7 @@ final readonly class CountryKit
     }
 
     /** @return list<string> */
-    private function shut(Country $c): array
+    public function shut(Country $c): array
     {
         $out = [...($c->hasRulesFor('scripts') ? [] : ['Prescriptions']), ...($c->hasRulesFor('store') ? [] : ['Store'])];
 
@@ -224,7 +231,7 @@ final readonly class CountryKit
         return $out;
     }
 
-    private static function mark(string $words): string
+    public static function mark(string $words): string
     {
         return hash('sha256', $words);
     }

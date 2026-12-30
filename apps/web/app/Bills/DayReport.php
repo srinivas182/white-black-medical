@@ -7,6 +7,7 @@ namespace App\Bills;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\LocalMoney\LocalPayment;
 use App\Look\Looks;
 use App\Wards\StayMoney;
 use Illuminate\Support\Carbon;
@@ -35,6 +36,7 @@ final readonly class DayReport
             ])->all(),
             'stillOpen' => Drawer::query()->where('state', 'open')->where('opened_at', '<', Carbon::parse($day, $country->timezone)->addDay())->get()->map(fn (Drawer $d): string => $names[$d->staff_member_id] ?? '')->values()->all(),
             'ways' => array_map(fn (PayWay $w): array => ['name' => $w->label(), 'value' => $sum($w), 'count' => $payments->where('way', $w)->count() + $deposits->where('way', $w)->whereNull('payment_id')->count()], PayWay::cases()),
+            'local' => array_values(LocalPayment::query()->whereIn('payment_id', $payments->map(fn (Payment $p): string => $p->undoes_id ?? $p->id)->all())->get()->groupBy('title')->map(fn ($of, string $title): array => ['name' => $title, 'value' => (int) $payments->filter(fn (Payment $p): bool => $of->contains('payment_id', $p->undoes_id ?? $p->id))->sum('amount_cents')])->all()),
             'received' => $sum(null), 'deposits' => (int) $deposits->sum('amount_cents'), 'billed' => (int) Bill::query()->where('day', $day)->sum('total_cents'),
             'toSafe' => (int) $closed->whereIn('state', ['waiting', 'agreed'])->sum($this->drawers->toSafe(...)),
             'banked' => SafeMove::query()->where(['day' => $day, 'kind' => 'bank'])->whereNotIn('id', SafeMove::query()->whereNotNull('undoes_id')->select('undoes_id'))->get()->map(fn (SafeMove $m): array => ['id' => $m->id, 'amount' => -$m->amount_cents, 'slip' => $m->note, 'by' => $names[$m->moved_by] ?? ''])->all(),

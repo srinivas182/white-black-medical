@@ -10,6 +10,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
+use App\LocalMoney\LocalPayment;
 use App\Online\OnlineReport;
 use App\Patients\Patient;
 use App\Prices\Payer;
@@ -76,6 +77,7 @@ final readonly class BillReport
     {
         $names = StaffMember::query()->whereIn('id', $b->payments->pluck('received_by'))->get()->mapWithKeys(fn (StaffMember $m): array => [$m->id => $m->name]);
         $undone = $b->payments->pluck('undoes_id')->filter()->all();
+        $local = LocalPayment::query()->whereIn('payment_id', $b->payments->pluck('id')->all())->get()->keyBy('payment_id');
         $corrected = $b->corrects_id === null ? null : Bill::query()->findOrFail($b->corrects_id);
 
         return [
@@ -85,6 +87,8 @@ final readonly class BillReport
             'payments' => $b->payments->map(fn (Payment $p): array => [
                 'id' => $p->id, 'number' => $p->number, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day, 'by' => $p->received_by === null ? 'Payment service' : $names[$p->received_by] ?? '', 'note' => $p->note,
                 'undone' => in_array($p->id, $undone, true), 'undoes' => $p->undoes_id !== null,
+                // Null: not a local way to pay.
+                'local' => ($l = $local->get($p->undoes_id ?? $p->id)) === null ? null : ['title' => $l->title, 'code' => $l->code],
             ])->all(),
             'online' => $this->online->ofBill($b), 'package' => PatientPackage::query()->where('bill_id', $b->corrects_id ?? $b->id)->first()?->id,
             'creditNote' => $b->creditNote === null ? null : ['id' => $b->creditNote->id, 'number' => $b->creditNote->number, 'reason' => $b->creditNote->details['reason'], 'amount' => -$b->creditNote->total_cents, 'whole' => $b->creditNote->total_cents === -$b->total_cents],

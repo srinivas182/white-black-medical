@@ -21,6 +21,8 @@
     { "key": "oncall", "door": "pilot", "auto": true, "title": "Two people are on call, and it was tried", "note": "This week is planned, and a test alarm was taken in the last 30 days. See On call." },
     { "key": "watcher", "door": "pilot", "auto": false, "title": "Somebody outside watches us", "note": "A service that opens /pulse each minute and calls us, also when everything here stands still." },
     { "key": "contact", "door": "pilot", "auto": true, "title": "People can reach us", "note": "Email and phone, under Settings, Phone apps." },
+    { "key": "country", "door": "pilot", "auto": true, "title": "Every point of the country is checked", "note": "By people who know it, each with a source. See Countries." },
+    { "key": "places", "door": "pilot", "auto": true, "title": "It is known where each kind of data stands", "note": "Written down by two people, and nothing is against the rule of the country. See Countries, Its own cell." },
     { "key": "lawyer", "door": "pilot", "auto": false, "title": "Health lawyer checked the consent words", "note": "Also the privacy page, from what age a child decides, and how long we keep things." },
     { "key": "contract", "door": "pilot", "auto": false, "title": "The contract about data is signed", "note": "Between the centre and us (POPIA, section 21)." },
     { "key": "doctor", "door": "pilot", "auto": false, "title": "Practising doctor has read what gives care", "note": "Danger levels, medicine rules, results, and the list of threats." },

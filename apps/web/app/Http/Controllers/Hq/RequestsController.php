@@ -8,6 +8,7 @@ use App\Access\HqAbility;
 use App\Joining\Joining;
 use App\Joining\JoinReport;
 use App\Joining\JoinRequest;
+use App\OwnStart\OwnStartRules;
 use App\Watch\NextPlace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ final class RequestsController extends HqController
     {
         $this->allow($request, HqAbility::HandleRequests);
 
-        return Inertia::render('hq/Requests', [...$this->frame($request), ...$report->overview($request->boolean('all'))]);
+        return Inertia::render('hq/Requests', [...$this->frame($request), 'ownStarts' => app(OwnStartRules::class)->isThere(), ...$report->overview($request->boolean('all'))]);
     }
 
     public function show(Request $request, string $join, JoinReport $report): Response
@@ -35,8 +36,9 @@ final class RequestsController extends HqController
     public function check(Request $request, string $join, Joining $joining): RedirectResponse
     {
         $this->allow($request, HqAbility::HandleRequests);
-        $checks = $request->validate(['checks' => ['present', 'array'], 'checks.*' => [Rule::in(JoinRequest::CHECKS), 'distinct']])['checks'];
-        $joining->check(JoinRequest::query()->findOrFail($join), array_values($checks), $this->me($request));
+        $asked = JoinRequest::query()->findOrFail($join);
+        $checks = $request->validate(['checks' => ['present', 'array'], 'checks.*' => [Rule::in($asked->needed()), 'distinct']])['checks'];
+        $joining->check($asked, array_values($checks), $this->me($request));
 
         return to_route('hq.request', $join);
     }

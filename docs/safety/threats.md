@@ -1507,3 +1507,73 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1437 | A name of a patient stands in a talk | The page asks for none, and the words are locked. **Open: they are not read by the program** | Built. **Open** |
 | 1438 | Harm is written only here, and not in the report of incidents | The form says it. **Open: it does not write the report by itself** | Built. **Open** |
 | 1439 | HQ reads what a team has said | Only how many points are open | Built, tested |
+| 1440 | A patient writes about an illness when a text is not clear | No free words. Only our own texts are taken, everything else is refused | Built, tested |
+| 1441 | Somebody finds out which patient told us | No account, no address and no time is kept, only the day | Built, tested |
+| 1442 | A wrong holiday closes a day or moves a date | A source and a second person before it counts, and it can be taken out | Built, tested |
+| 1443 | One person checks the own entry | Refused by the program and by the database | Built, tested |
+| 1444 | A new language is offered with half of the pages in English | The first pages have to be read by a native speaker completely, as before | Built, tested |
+| 1445 | A language of one country is offered in another | Only the languages of this country and those that HQ added | Built, tested |
+| 1446 | A person who tries our words reads something wrong about health | On the live system only texts that native speakers have read | Built, tested |
+| 1447 | A name or an illness is typed into the answer of a person who tries a text | The page asks for none. **Open: words are not read by the program** | Built. **Open** |
+| 1448 | A text is right and still not understood, and somebody acts on it | Tries with people, and patients can say it. **Open: nobody has done it** | Built. **Open** |
+| 1449 | The made-up language comes to the live system | Its country cannot be used there, and drafts are never shown there | Built, tested |
+| 1450 | A paper of a country is wrong, and doctors sign it | A second person of HQ types who from that country has read it. No centre sees it before | Built, tested. Whether the reader is right is not known to the program |
+| 1451 | Somebody changes a paper after it was signed | The signed words are kept with the paper. A change is a new version | Built, tested |
+| 1452 | Somebody signs who may not | The paper says doctor or nurse, and the rule is checked on the server | Built, tested |
+| 1453 | Somebody works without being in the register | A colleague looks and writes it down. Old looks and ends are shown | Built, tested. The program stops nobody |
+| 1454 | Somebody writes down a good look for the own number | Refused as long as a colleague can look. Who works alone is marked as typed by the person | Built, tested |
+| 1455 | A look is taken for a proof | The page says that there is no line to the register | Built |
+| 1456 | A paper shows the file of another centre | Papers are closed to other centres in the database | Built, tested |
+| 1457 | Choosing a first practice opens a country | It opens nothing. The country gate stays as it is | Built, tested |
+| 1458 | A made-up paper is given to an office | Its title says made-up example, and the text under it too | Built |
+| 1459 | The same paper is signed twice by a second tap | One tap has one key. The second gives the same paper | Built, tested |
+| 1460 | A wrong tax stands on all bills of a country | Two people of HQ, with the source. Only from a day to come, and it can be taken out until the day before | Built, tested. An accountant has not looked |
+| 1461 | A tax is checked too late, and begins in the middle of a day | It cannot be checked any more when its day has come | Built, tested |
+| 1462 | Somebody changes the number, and patients pay a thief | Second person, 24 hours, and a message to everybody who may stop it | Built, tested |
+| 1463 | The number is taken off, and a new one typed as if it were the first | A second number is never a first one, also after the end of the old one | Built, tested |
+| 1464 | A patient shows an old or made-up message | The desk has to say that it sees the money on the own phone or list. The program cannot see if that is true | Built, tested |
+| 1465 | The same code pays two bills | A code that counts already is refused, with the number of the other bill | Built, tested |
+| 1466 | Money of the service is taken by somebody of the desk | Each day is compared with the list of the service, and a difference needs words | Built, tested. Only if somebody compares |
+| 1467 | The patient pays to a wrong number | The page shows the name that has to appear, and says when to stop | Built |
+| 1468 | Somebody of HQ chooses the own company as first vendor | Refused, as with every decision about an own company | Built, tested |
+| 1469 | A made-up way to pay comes to the live system | The demo runs only on test systems, and its name says made up | Built |
+| 1470 | A new cell works with the rules of another country | It is not set up without its country, and at the end the program says itself where it works | Built, tested |
+| 1471 | Health data stands in another country and nobody knows | 16 kinds of data with country, company and contract. The first door stays closed until all are known | Built, tested. The program believes what people write |
+| 1472 | Somebody writes a wrong place to get the door open | Another person has to read the contract, and both names stay | Built, tested |
+| 1473 | A service is said to be unused, and sends data | It is red as soon as it is switched on at HQ | Built, tested. Not for services of a single centre |
+| 1474 | A cell that was broken into sends wrong rules to all others | A signed letter, a check of each part, a person who brings it and another one who compares. Nothing here is changed | Built, tested |
+| 1475 | Names of people go from one cell to another with the rules | Only words, days and numbers travel. The other cell is named, not the person | Built, tested |
+| 1476 | A phone number, or its mark, goes over a border | Cells of another country are not asked, and get no answer | Built, tested |
+| 1477 | An update breaks the rules of a country in all its cells at once | One cell of each country alone, with a day of rest | Built, tested with a made-up hosting |
+| 1478 | An update goes round in the middle of a working day | Each cell waits for its own night, if the person who starts it says so | Built, tested with a made-up hosting |
+| 1479 | A cell is called ready, and nobody has heard it | A silent cell is named, and the step stays open | Built, tested |
+| 1480 | A test has two names, and the wrong one is ordered | One name means only one test in a country. A second person and somebody from a laboratory look at it | Built, tested |
+| 1481 | Two tests are taken for the same one | Never by itself. Somebody compares the handbooks, and two tests of one laboratory can never be the same | Built, tested |
+| 1482 | Numbers of two laboratories are read as one line | They stand side by side with their own unit and range, and a warning when units differ | Built, tested |
+| 1483 | A file puts a result into the wrong file | Matched by the number on the tube, and only when it went to this laboratory with this test. A second person compares with the paper | Built, tested |
+| 1484 | A unit is wrong by a factor | No unit, no result. Another way of writing is asked once. Nothing is converted | Built, tested |
+| 1485 | A file writes over a value that a doctor has read | It never does. A correction is typed, with a reason | Built, tested |
+| 1486 | A dangerous value waits in a file | Whoever reads the file is told at once, and sent to the list | Built, tested |
+| 1487 | A file carries names of patients | They are not read and the file is not kept. What we keep is locked | Built, tested |
+| 1488 | The month on paper shows who had a careful test | Sums only, and such a test has no name there | Built, tested |
+| 1489 | Another cell brings a second test with the same name | It is shown as different, and not taken over | Built, tested |
+| 1490 | A false doctor signs up alone and sees patients | Only set-up and made-up patients are open. A person looks up four things first | Built, tested. The check is only as good as the person |
+| 1491 | Somebody uses the numbers of a real doctor | We call a number that we found ourselves. After the check, numbers cannot be changed here | Built. The call is work of people |
+| 1492 | A new page is open before the check by mistake | A list says what is open. Everything else goes back to the first page | Built, tested |
+| 1493 | A practice before the check sends messages or invites strangers | No messages and no team. The jobs of the program see only active centres | Built, tested |
+| 1494 | Real patients are typed before the check | No page for patients is open. The practice says on each page that nobody is real | Built, tested |
+| 1495 | Thousands of false starts fill the system | A code on the phone, one start for each request, a limit per day, and a limit of the cell | Built, tested |
+| 1496 | A doctor gets an invoice that nobody wanted | Without a yes of the owner, beside the price, there is no invoice | Built, tested |
+| 1497 | The price changes between reading and yes | The yes is refused, and the page has to be read again | Built, tested |
+| 1498 | Files are closed because the free days are over | Nothing closes. HQ calls | Built, tested |
+| 1499 | Self sign-up opens on the live system too early | Off at first, only the super admin opens it, and the launch door has to be open | Built, tested |
+| 1500 | The name of a patient or colleague leaves a centre with a template | Every word is shown first, the program looks for names, and a person of HQ reads it | Built, tested. An unknown first name is not found by the program |
+| 1501 | Something else goes out than what was read | The mark of what was read has to fit | Built, tested |
+| 1502 | Bad advice about care spreads to many centres | A registered doctor and a second person of HQ. Own words for care cannot be waved through | Built, tested. No real doctor yet |
+| 1503 | A copy changes how a centre works without anybody noticing | It comes as a draft or switched off | Built, tested |
+| 1504 | A list that somebody sells or owns is copied | The sender says that it is own work, and HQ looks | Built. Work of people |
+| 1505 | Centres are compared or exposed | No name of a centre on the shelf, and nothing under five answers | Built, tested |
+| 1506 | One centre rates its own thing up | One answer for each centre with a copy, and nobody can take the own thing | Built, tested |
+| 1507 | Something wrong stays in use after we took it out | Whoever has a copy reads why | Built, tested. Only when somebody opens the page |
+| 1508 | The shelf is filled with rubbish | At most five of a centre wait, and nothing appears by itself | Built, tested |
+| 1509 | Somebody changes a template after it was read | The database refuses it | Built, tested |

@@ -128,7 +128,7 @@ final class Languages
         return is_string($lang) && $this->mayChoose($lang) ? $lang : 'en';
     }
 
-    /** @return ?array{lang: string, version: string, page: string, choices: list<array{key: string, title: string}>, test: bool} */
+    /** @return ?array{lang: string, version: string, page: string, choices: list<array{key: string, title: string}>, test: bool, tell: bool} */
     public function forPage(Request $request): ?array
     {
         // Only the pages for patients. The pages of the staff stay English.
@@ -138,7 +138,7 @@ final class Languages
 
         $lang = $this->now($request);
 
-        return ['lang' => $lang, 'version' => $lang === 'en' ? '' : $this->version($lang), 'page' => $this->isNearlyWhole($lang) ? $lang : 'en', 'choices' => $this->choices(), 'test' => self::isTest()];
+        return ['lang' => $lang, 'version' => $lang === 'en' ? '' : $this->version($lang), 'page' => $this->isNearlyWhole($lang) ? $lang : 'en', 'choices' => $this->choices(), 'test' => self::isTest(), 'tell' => $this->updates->out()->has(WordTrials::UPDATE) || $this->updates->rows()->get(WordTrials::UPDATE)?->state === 'done'];
     }
 
     /** A page may say that it is in a language only when nearly all of it is: a voice reads English words wrong otherwise. */

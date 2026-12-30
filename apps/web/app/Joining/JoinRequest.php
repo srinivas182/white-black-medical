@@ -35,15 +35,24 @@ final class JoinRequest extends Model
     /** What HQ checks before a yes. The key is stored, the words are on the screen. */
     public const array CHECKS = ['practice', 'person', 'agreement'];
 
+    /** For a doctor who began alone. */
+    public const array OWN_CHECKS = ['practice', 'council', 'person', 'agreement'];
+
     public const array OPEN = ['new', 'checking'];
 
-    protected $fillable = ['centre_name', 'town', 'package', 'practice_number', 'contact_name', 'phone', 'phone_index', 'stage', 'checks', 'reason', 'handled_by', 'opened_centre_id', 'decided_at'];
+    protected $fillable = ['centre_name', 'town', 'package', 'practice_number', 'council_number', 'trying_centre_id', 'contact_name', 'phone', 'phone_index', 'stage', 'checks', 'reason', 'handled_by', 'opened_centre_id', 'decided_at'];
 
     protected $attributes = ['stage' => 'new', 'checks' => '[]', 'reason' => null, 'handled_by' => null, 'opened_centre_id' => null, 'decided_at' => null];
 
     protected function casts(): array
     {
-        return ['contact_name' => 'encrypted', 'phone' => 'encrypted', 'reason' => 'encrypted', 'checks' => 'array', 'decided_at' => 'datetime'];
+        return ['council_number' => 'encrypted', 'contact_name' => 'encrypted', 'phone' => 'encrypted', 'reason' => 'encrypted', 'checks' => 'array', 'decided_at' => 'datetime'];
+    }
+
+    /** @return list<string> */
+    public function needed(): array
+    {
+        return $this->trying_centre_id === null ? self::CHECKS : self::OWN_CHECKS;
     }
 
     public function isOpen(): bool

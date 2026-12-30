@@ -16,7 +16,7 @@ test('a practice asks to join, HQ checks and says yes to one and no to the other
         await visitor.goto('/join');
         await visitor.getByRole('button', { name: 'Send my request' }).click();
         await expect(visitor.getByRole('alert').filter({ hasText: 'Choose what you are' })).toBeVisible();
-        await visitor.getByRole('button', { name: 'Solo GP' }).click();
+        await visitor.getByRole('button', { name: 'Medical centre' }).click();
         await visitor.getByLabel('Name of the practice or centre').fill(name);
         await visitor.getByLabel('Town or suburb').fill('Soweto');
         await visitor.getByLabel('Practice number').fill('014 1234');

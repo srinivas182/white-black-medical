@@ -89,7 +89,7 @@ final readonly class LaunchGate
 
         DB::select("select pg_advisory_xact_lock(hashtext('launch'))");
         $this->isOpen('pilot') || throw new Refusal('We are not live yet. Two people have to say yes first: open Launch.');
-        ! $this->isOpen('web') && Centre::query()->whereNull('practice_of')->count() >= $this->rules->pilotCentres && throw new Refusal('Only the first centre is open now. For more, two people have to say yes to the website: open Launch.');
+        ! $this->isOpen('web') && Centre::query()->whereNull('practice_of')->whereNotIn('status', ['trying', 'retired'])->count() >= $this->rules->pilotCentres && throw new Refusal('Only the first centre is open now. For more, two people have to say yes to the website: open Launch.');
     }
 
     /** @return array<string, array{list<stdClass>, ?stdClass}> Each door: who said yes since the last stop, and that stop */

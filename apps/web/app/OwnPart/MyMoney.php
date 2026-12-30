@@ -16,6 +16,7 @@ use App\Centres\Centre;
 use App\Claims\Claim;
 use App\Country\Country;
 use App\Identity\Account;
+use App\LocalMoney\WayDesk;
 use App\Look\Looks;
 use App\Matching\PayPlan;
 use App\Matching\PlanDesk;
@@ -71,6 +72,8 @@ final readonly class MyMoney
 
             return ['bill' => [
                 ...$this->rows($link, $centre, collect([$bill]))[0], 'phone' => $phone === '' ? null : $phone,
+                // Added in 2027.13: other ways to pay, with the own number of the centre.
+                'ways' => app(WayDesk::class)->ready($centre),
                 'lines' => array_values($bill->lines->map(fn (BillLine $l): array => ['name' => $l->name, 'quantity' => $l->quantity, 'amount' => $l->amount_cents, 'price' => $l->price_cents, 'unit' => $stay['units'][$l->service_id] ?? null])->all()),
                 // Null: not the bill of a stay in hospital.
                 'stay' => $stay === null ? null : Arr::except($stay, 'units'),

@@ -36,7 +36,7 @@ final readonly class HospitalCarePages
         return [
             'today' => $today, 'rows' => $rows, 'calls' => $calls, 'people' => $this->people(), 'plan' => $this->plan($country), 'mayPlan' => $me->may(HqAbility::HandleUpdates),
             // Hospitals that can be put on the list by hand.
-            'others' => array_values(Centre::query()->where(['status' => 'active', 'package' => 'hospital'])->whereNull('practice_of')->whereNotIn('id', array_column($rows, 'id'))->orderBy('name')->limit(300)->get(['id', 'name'])->map(fn (Centre $c): array => ['id' => $c->id, 'name' => $c->name])->all()),
+            'others' => array_values(Centre::query()->where('status', 'active')->where(fn ($q) => $q->where('package', 'hospital')->orWhereIn('id', DB::table('country_pilots')->whereNull('off_at')->select('for_centre_id')))->whereNull('practice_of')->whereNotIn('id', array_column($rows, 'id'))->orderBy('name')->limit(300)->get(['id', 'name'])->map(fn (Centre $c): array => ['id' => $c->id, 'name' => $c->name])->all()),
         ];
     }
 

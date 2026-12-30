@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Hq;
 use App\Access\HqAbility;
 use App\Country\Country;
 use App\Country\CountryKit;
+use App\Country\FreeDays;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ final class CountriesController extends HqController
 
     public function show(Request $request, string $land): Response
     {
-        return Inertia::render('hq/Country', [...$this->frame($request), 'page' => $this->kit($request)->page($land)]);
+        return Inertia::render('hq/Country', [...$this->frame($request), 'page' => $this->kit($request)->page($land, $this->me($request))]);
     }
 
     public function paper(Request $request, string $land, string $who): Response
@@ -60,6 +61,23 @@ final class CountriesController extends HqController
             'checked' => $this->done('Checked', 'It counts until the answer changes.'),
             default => $this->done('Written down as wrong', 'It stays open until there is a better answer.'),
         });
+    }
+
+    public function freeDay(Request $request, string $land, FreeDays $days): RedirectResponse
+    {
+        $this->kit($request);
+        $said = $request->validate(['day' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Country::here()->today()->toDateString()], 'title' => ['required', 'string', 'min:3', 'max:80'], 'source' => ['required', 'string', 'min:3', 'max:300']], ['day.*' => 'Choose today or a day to come.', 'title.*' => 'Write the name of the day.', 'source.*' => 'Write where it stands: a law, a page or a letter.']);
+        $days->add($land, $said['day'], trim($said['title']), trim($said['source']), $this->me($request));
+
+        return to_route('hq.country', $land)->with('message', $this->done('Written down', 'It counts when a second person has looked at the source.'));
+    }
+
+    public function freeDayStep(Request $request, string $land, string $freeday, string $step, FreeDays $days): RedirectResponse
+    {
+        $this->kit($request);
+        $step === 'check' ? $days->check($land, $freeday, $this->me($request)) : $days->off($land, $freeday, $this->me($request));
+
+        return to_route('hq.country', $land)->with('message', $step === 'check' ? $this->done('The day is free now', 'Patients see it when they book. It is not counted as a working day.') : $this->done('Taken out', 'It is an ordinary day again.'));
     }
 
     private function kit(Request $request): CountryKit

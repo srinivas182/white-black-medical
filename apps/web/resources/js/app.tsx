@@ -1,5 +1,5 @@
 import { setLand } from '@bwm/domain/place';
-import { hush, speak, spoken } from '@bwm/domain/words';
+import { forgetHeard, hush, speak, spoken } from '@bwm/domain/words';
 import { createInertiaApp, router } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -31,6 +31,7 @@ let version = '';
 async function learn(props: Record<string, unknown> | undefined): Promise<void> {
     const words = props?.words as { lang: string; version: string; page: string } | null | undefined;
     hush(!words);
+    if (words) forgetHeard();
     if (words && words.lang !== 'en' && (words.version !== version || spoken() !== words.lang)) {
         try {
             const answer = await fetch(`/words/${words.lang}?v=${words.version}`);

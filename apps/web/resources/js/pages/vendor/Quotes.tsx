@@ -1,3 +1,4 @@
+import { land } from '@bwm/domain/place';
 import { plain } from '@bwm/domain/place';
 import { quoteWords, type VendorQuotes } from '@bwm/domain/quotes';
 import { router, useForm } from '@inertiajs/react';
@@ -27,7 +28,7 @@ export default function Quotes({ numbers: n, quotes, months, head, discount, may
                 { title: '', right: true, cell: (q) => <Button quiet icon={Eye} className="!min-h-11" aria-label={`Open price ${q.number}`} onClick={() => router.visit(`/vendor/quotes/${q.id}`)}>Open</Button> },
             ]} /></Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-                {months.values.every((v) => v === 0) ? <Card title="Sold with a price of yours"><p>The chart starts with the first yes.</p></Card> : <ChartCard title="Sold with a price of yours" note="Last 6 months" first="Month" labels={months.labels} series={[{ name: 'Sold', values: months.values }]} format={money}><ColumnChart labels={months.labels} series={[{ name: 'Sold', values: months.values }]} label="Sold per month" format={money} axis={(v) => `R${plain(Math.round(v / 100))}`} /></ChartCard>}
+                {months.values.every((v) => v === 0) ? <Card title="Sold with a price of yours"><p>The chart starts with the first yes.</p></Card> : <ChartCard title="Sold with a price of yours" note="Last 6 months" first="Month" labels={months.labels} series={[{ name: 'Sold', values: months.values }]} format={money}><ColumnChart labels={months.labels} series={[{ name: 'Sold', values: months.values }]} label="Sold per month" format={money} axis={(v) => `${land().sign}${plain(Math.round(v / 100))}`} /></ChartCard>}
                 {maySetDiscount && <Card area="setup" title="What a sales agent can give alone" note="More off than this needs a yes of head office. One product counts, not the sum"><form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); form.put('/vendor/quotes/discount', { preserveScroll: true }); }}><div className="min-w-40 flex-1"><Field label="Percent off" unit="0 to 90" htmlFor="percent" error={form.errors.percent}><input id="percent" inputMode="numeric" value={form.data.percent} onChange={(e) => form.setData('percent', e.target.value.replace(/\D/g, ''))} /></Field></div><Button type="submit" quiet icon={BadgePercent} disabled={form.processing}>Save</Button></form></Card>}
             </div>
         </VendorShell>

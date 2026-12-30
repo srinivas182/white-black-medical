@@ -161,7 +161,11 @@ final readonly class Country
     /** @return list<array{from: string, basisPoints: int}> */
     public function rates(): array
     {
-        return $this->vatRates;
+        // With what two people of HQ have written down since. Their change of a day wins over the one in the file.
+        $rates = [...array_column($this->vatRates, null, 'from'), ...array_column(app(TaxRates::class)->of($this->code), null, 'from')];
+        ksort($rates);
+
+        return array_values($rates);
     }
 
     /** An amount in the way of this country, also when it is not the one of this installation. */
@@ -175,7 +179,7 @@ final readonly class Country
     {
         $rate = 0;
 
-        foreach ($this->vatRates as $row) {
+        foreach ($this->rates() as $row) {
             if ($row['from'] <= $day) {
                 $rate = $row['basisPoints'];
             }
@@ -192,7 +196,8 @@ final readonly class Country
             }
         }
 
-        return null;
+        // Days that are not each year, typed in at HQ by two people.
+        return app(FreeDays::class)->on($this->code, $day->format('Y-m-d'));
     }
 
     /** Easter Sunday of the western churches, after Gauss in the form of Meeus. */

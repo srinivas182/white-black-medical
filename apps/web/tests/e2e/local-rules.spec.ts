@@ -1,0 +1,60 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { done, looksRight, number, setUpSecondStep, signIn } from './people';
+
+test.beforeAll(() => { execFileSync('php', ['artisan', 'demo:countries']); });
+
+test('a practice looks up a number and signs a paper of its country, and HQ writes one that waits for a reader', async ({ page }) => {
+    test.setTimeout(240_000);
+    const owner = number();
+    const centre = `Hillside ${owner.slice(5)}`;
+    execFileSync('php', ['artisan', 'demo:centre', owner, centre, '--country-rules']);
+    execFileSync('php', ['artisan', 'hq:add', owner, 'Naledi Mokoena', 'hq-super-admin']);
+    await signIn(page, owner);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await setUpSecondStep(page);
+    await page.getByRole('button', { name: new RegExp(centre) }).click();
+    await page.goto('/centre/team');
+    await page.getByRole('button', { name: 'Numbers at the council, and rules of your country' }).click();
+    await expect(page.getByRole('heading', { name: /^Look up/ })).toBeVisible();
+    await looksRight(page, 'local-centre');
+    await page.getByRole('button', { name: /^Look up: / }).first().click();
+    await page.getByRole('button', { name: 'Write it down' }).click();
+    await expect(page.getByText('Say what stood there.')).toBeVisible();
+    await page.getByRole('button', { name: /In the register, may work/ }).click();
+    await page.getByLabel(/^Number/).fill('MP 0744444');
+    await page.getByLabel(/^How did you look/).fill('Made-up example: page of the council');
+    await page.getByRole('button', { name: 'Write it down' }).click();
+    await expect(done(page)).toContainText('Your name and the day stand beside it.');
+
+    await page.goto('/centre/patients');
+    await page.getByRole('button', { name: /^Open the file of/ }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Papers of the country' }).click();
+    await page.getByRole('button', { name: 'Write: Made-up example: fit to travel' }).click();
+    await page.getByRole('button', { name: 'Sign it' }).click();
+    await expect(page.getByText('This paper needs an answer here.').first()).toBeVisible();
+    await page.getByLabel('Day of the trip').fill(new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10));
+    await page.getByRole('button', { name: /Train$/ }).click();
+    await page.getByLabel('I have seen the person today').check();
+    await looksRight(page, 'local-fill');
+    await page.getByRole('button', { name: 'Sign it' }).click();
+    await expect(done(page)).toContainText('Print it, or save it as a file.');
+    await expect(page.getByRole('heading', { name: 'Made-up example: fit to travel' })).toBeVisible();
+    await looksRight(page, 'local-paper');
+
+    await page.goto('/hq/countries/ZA');
+    await page.getByRole('button', { name: 'Open the papers' }).click();
+    await page.getByRole('button', { name: 'A new paper' }).click();
+    await page.getByRole('button', { name: 'Write the paper' }).click();
+    await expect(page.getByText('Write the name of the paper.')).toBeVisible();
+    await page.getByLabel('Name of the paper').fill(`Made-up paper ${owner.slice(5)}`);
+    await page.getByLabel(/^Where does it stand/).fill('Made up for this test');
+    await page.getByLabel('Question 1').fill('What has the person to know?');
+    await looksRight(page, 'local-write');
+    await page.getByRole('button', { name: 'Write the paper' }).click();
+    await expect(done(page)).toContainText('No centre sees it yet.');
+    await expect(page.getByTestId('paper').filter({ hasText: owner.slice(5) })).toContainText('Another person of HQ types who has read it.');
+    await looksRight(page, 'local-hq');
+    await page.getByRole('button', { name: `Do not use it any more: Made-up paper ${owner.slice(5)}` }).click();
+    await expect(done(page)).toContainText('Signed papers stay as they are.');
+});

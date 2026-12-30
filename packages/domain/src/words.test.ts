@@ -1,7 +1,7 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import places from '../words/places.json';
 import list from '../words/catalogue.json';
-import { blanksOf, cutBlanks, fill, hush, said, sameBlanks, say, sayFilled, share, speak, spoken, t } from './words';
+import { blanksOf, cutBlanks, dotted, doubtWords, fill, forgetHeard, heardTexts, hush, said, sameBlanks, say, sayFilled, share, speak, spoken, t, trialHead } from './words';
 
 afterEach(() => { speak('en', {}); hush(false); });
 
@@ -47,4 +47,22 @@ it('wants two people for every text about health, money, consent and sharing', (
     expect(careful).toEqual(['money', 'emergency', 'privacy', 'share', 'passport', 'online', 'treatment', 'tests']);
     for (const w of list as { place: string; careful?: boolean }[]) expect(!!w.careful).toBe(careful.includes(w.place));
     expect(new Set(list.map((w) => w.id)).size).toBe(list.length);
+});
+
+describe('texts that are not clear', () => {
+    it('remembers what a page has shown, the longest first, and forgets it on the next page', () => {
+        hush(false); speak('en', {}); forgetHeard();
+        say('Home'); say('We send you a code each time'); t`You have ${3} visits today`;
+        expect(heardTexts(['We send you a code each time']).map((x) => dotted(x.text))).toEqual(['You have … visits today']);
+        expect(heardTexts()).toHaveLength(2);
+        forgetHeard();
+        expect(heardTexts()).toEqual([]);
+        hush(true); say('A page of the staff is not kept'); expect(heardTexts()).toEqual([]); hush(false);
+    });
+    it('says what to do with the answers', () => {
+        const numbers = { texts: 9, tried: 0, people: 0, doubts: 0, yes: 0, answers: 0 };
+        expect(trialHead({ bad: [], numbers }).title).toBe('Nobody has tried these words yet');
+        expect(trialHead({ bad: [], numbers: { ...numbers, answers: 4 } }).title).toBe('Everybody understood what they read');
+        expect(doubtWords({ word: 2, long: 1 })).toBe('I do not know a word: 2, It is too long: 1');
+    });
 });

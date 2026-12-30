@@ -76,7 +76,7 @@ it('stops when the keys of the safe are missing, and never makes them up', funct
     $path = sys_get_temp_dir().'/cell-'.bin2hex(random_bytes(4));
     touch($path);
     $file = new SetupFile($path);
-    $ask = ['cell' => 'za-9', 'title' => '', 'address' => 'https://za9.example', 'phone' => '', 'person' => '', 'other' => '', 'secret' => '', 'admin' => '', 'adminPassword' => '', 'test' => false];
+    $ask = ['cell' => 'za-9', 'country' => 'ZA', 'place' => 'A town', 'title' => '', 'address' => 'https://za9.example', 'phone' => '', 'person' => '', 'other' => '', 'secret' => '', 'admin' => '', 'adminPassword' => '', 'test' => false];
     $rows = array_column(app(CellSetup::class)->run($ask, $file), null, 'key');
     expect([$rows['machine']['state'], $rows['keys']['state'], $rows['database']['state'], $rows['look']['state']])->toBe(['done', 'stopped', 'waits', 'waits'])->and($rows['keys']['words'])->toContain('PHONE_INDEX_KEY and BACKUP_PUBLIC_KEY')->and(file_get_contents($path))->toBe('');
     // A server that belongs to another cell is left alone.

@@ -20,7 +20,7 @@ test('ward by ward: a day moves with a reason, champions say yes, a question is 
     // Nobody is a champion without saying yes.
     await page.getByRole('button', { name: 'Yes: Mothers, Day' }).click();
     await expect(done(page)).toContainText('Thank you');
-    await expect(page.getByRole('region', { name: 'You are asked' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'You are asked' })).toHaveCount(0);
 
     // One question, answered for every ward.
     await page.getByRole('button', { name: /^Answer: .*first week/ }).click();

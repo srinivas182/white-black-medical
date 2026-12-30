@@ -1,0 +1,7 @@
+{
+  "about": "Papers that a country asks for, and numbers in the register of its council. No paper and no rule of a real country is invented here. Everything is typed at HQ with its source and looked at by somebody who works there.",
+  "rules": { "mostFields": 30, "answer": 1000, "warnDays": 60, "mostPapers": 200 },
+  "kinds": { "text": "One line", "long": "Several lines", "date": "A day", "number": "A number", "tick": "A tick", "choice": "One of a list" },
+  "who": { "doctor": "A doctor", "care": "Anybody who gives care" },
+  "register": ["doctor-and-solo-gp", "clinical-associate", "nurse", "midwife", "paramedic", "dentist-and-oral-hygienist", "optometrist", "allied-health-therapist", "counsellor-psychologist-or-social-worker", "pathologist", "lab-technologist", "radiographer-or-sonographer", "radiologist", "ward-nurse", "ward-manager", "ward-doctor", "emergency-nurse-and-doctor", "surgeon", "theatre-nurse", "anaesthetist", "hospital-pharmacist"]
+}

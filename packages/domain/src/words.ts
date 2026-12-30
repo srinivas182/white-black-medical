@@ -16,7 +16,14 @@ export function speak(code: string, found: Record<string, string>): void { lang 
 export function hush(on: boolean): void { quiet = on; }
 export const spoken = (): string => (quiet ? 'en' : lang);
 
-const find = (key: string): string => (quiet ? key : (words[key] ?? key));
+/** Every text of ours that this page has shown, so that somebody can say which one is not clear. */
+const heard = new Set<string>();
+/** A new page begins. */
+export function forgetHeard(): void { heard.clear(); }
+/** The English and what stood there, the longest first: those are the ones that nobody understands. Names and days are blanks. */
+export const heardTexts = (not: string[] = []): { en: string; text: string }[] => [...heard].filter((en) => en.length > 12 && !not.includes(en)).map((en) => ({ en, text: words[en] ?? en })).sort((a, b) => b.text.length - a.text.length || a.text.localeCompare(b.text));
+
+const find = (key: string): string => { if (!quiet) heard.add(key); return quiet ? key : (words[key] ?? key); };
 /** "{1} on {0}": another language can need another order. */
 export const fill = (text: string, blanks: Blank[]): string => text.replace(/\{(\d+)\}/g, (all, n: string) => { const v = blanks[Number(n)]; return v === undefined && Number(n) >= blanks.length ? all : v === null || v === undefined || v === false ? '' : String(v); });
 
@@ -57,7 +64,7 @@ export const wordStates: Record<WordState, string> = { missing: 'Missing', draft
 export interface WordRow { id: string; en: string; place: string; /** Health, consent and privacy: two people have to read it. */ careful: boolean; state: WordState; text: string; by: string; second: string; at: string | null; version: number; /** Our own first try, from the program. */ ours: boolean }
 export interface WordPlace { key: string; title: string; /** Has to be complete before patients can choose the language. */ core: boolean; careful: boolean; all: number; checked: number; draft: number }
 export interface WordBoard {
-    lang: string; langs: { key: string; title: string }[]; places: WordPlace[]; rows: WordRow[]; found: number;
+    lang: string; /** Added by HQ, and still empty. */ own: boolean; langs: { key: string; title: string }[]; places: WordPlace[]; rows: WordRow[]; found: number;
     numbers: { all: number; checked: number; draft: number; missing: number; /** Texts that are missing before patients can choose it. */ core: number };
     offered: boolean; on: boolean; test: boolean; people: { name: string; value: number }[]; weeks: { labels: string[]; checked: number[]; written: number[] };
     older: { en: string; text: string }[]; pick: { place: string; state: WordState | ''; find: string };
@@ -66,3 +73,19 @@ export interface WordBoard {
 export const share = (part: number, all: number): number => (all === 0 ? 0 : part >= all ? 100 : Math.min(99, Math.floor((100 * part) / all)));
 /** Cuts a text at its blanks, so the page can show them in a colour. */
 export const cutBlanks = (text: string): { text: string; blank: boolean }[] => text.split(/(\{\w+\})/).filter(Boolean).map((part) => ({ text: part, blank: /^\{\w+\}$/.test(part) }));
+
+/** Why a text is not clear. No free words: a patient could write about an illness there. */
+export const unclearWhys = { word: 'I do not know a word', long: 'It is too long', wrong: 'It sounds wrong in my language' } as const;
+export type UnclearWhy = keyof typeof unclearWhys;
+export interface TrialRow { id: string; en: string; text: string; mark: string; place: string; careful: boolean; yes: number; partly: number; no: number; said: string[]; doubts: Partial<Record<UnclearWhy, number>> }
+export interface TrialBoard { lang: string; langs: { key: string; title: string }[]; place: string; places: { key: string; title: string }[]; bad: TrialRow[]; next: TrialRow[]; test: boolean; on: boolean; numbers: { texts: number; tried: number; people: number; doubts: number; yes: number; answers: number } }
+export const tryResults = { yes: 'Understood', partly: 'Partly', no: 'Not understood' } as const;
+export type TryResult = keyof typeof tryResults;
+export function trialHead(b: Pick<TrialBoard, 'bad' | 'numbers'>): { title: string; text: string } {
+    if (b.numbers.answers === 0 && b.numbers.doubts === 0) return { title: 'Nobody has tried these words yet', text: 'A native speaker says if a text is right. Only somebody who reads it for the first time shows if it is clear.' };
+    if (b.bad.length === 0) return { title: 'Everybody understood what they read', text: 'Try more texts, and with people who read little.' };
+    return { title: b.bad.length === 1 ? 'One text is not clear' : `${b.bad.length} texts are not clear`, text: 'Write them in simpler words. Then a native speaker reads them again, and new people try them.' };
+}
+export const doubtWords = (d: TrialRow['doubts']): string => (Object.entries(d) as [UnclearWhy, number][]).map(([k, n]) => `${unclearWhys[k]}: ${n}`).join(', ');
+/** A name, a day or a number comes there. For somebody who reads it, three dots are enough. */
+export const dotted = (text: string): string => text.replace(/\{\w+\}/g, '…');

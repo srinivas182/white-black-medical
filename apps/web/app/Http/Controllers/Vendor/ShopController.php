@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Country\Country;
 use App\Http\Requests\VendorRequest;
 use App\Identity\Phone;
+use App\LocalMoney\FirstVendor;
 use App\Service\ServiceDesk;
 use App\Shop\Branch;
 use App\Shop\Licences;
@@ -29,7 +30,7 @@ final class ShopController extends VendorController
 {
     public function home(Request $request): Response
     {
-        return Inertia::render('vendor/Home', [...$this->frame($request), ...$this->report->home($this->vendor($request))]);
+        return Inertia::render('vendor/Home', [...$this->frame($request), ...$this->report->home($this->vendor($request)), 'first' => app(FirstVendor::class)->own($this->vendor($request))]);
     }
 
     public function company(Request $request): Response

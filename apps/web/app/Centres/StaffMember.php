@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Centres;
 
 use App\Access\Ability;
+use App\OwnStart\TryingGate;
 use App\Packages\Modules;
 use App\Security\LockedByCentre;
 use App\Start\PracticeGate;
@@ -42,7 +43,7 @@ final class StaffMember extends Model
     {
         $module = $ability->module();
 
-        return $ability->allowed($this->roles) && ! app(PracticeGate::class)->closes($ability) && ($module === null || app(Modules::class)->open($module));
+        return $ability->allowed($this->roles) && ! app(PracticeGate::class)->closes($ability) && ! app(TryingGate::class)->closes($ability) && ($module === null || app(Modules::class)->open($module));
     }
 
     /** An invitation works for seven days. Null: this person is not waiting. */

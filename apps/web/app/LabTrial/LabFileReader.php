@@ -118,7 +118,7 @@ final readonly class LabFileReader
      * @param  Closure(list<string>): ?array<string, int>  $known
      * @return non-empty-list<array{code: string, test: string, part: string, value: string, unit: string, day: ?string}>
      */
-    private function lines(array $cells, Closure $known): array
+    public function lines(array $cells, Closure $known): array
     {
         [$at, $columns] = $this->head($cells, $known) ?? throw UnknownColumns::in($cells);
         $rows = [];
@@ -172,7 +172,7 @@ final readonly class LabFileReader
      *
      * @param  array<array-key, LabTest>  $tests
      */
-    private function guess(string $said, array $tests): ?string
+    public function guess(string $said, array $tests): ?string
     {
         $fits = [];
 

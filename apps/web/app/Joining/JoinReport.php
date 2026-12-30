@@ -10,6 +10,8 @@ use App\Country\Country;
 use App\Identity\HqMember;
 use App\Messages\HqMessage;
 use App\Messages\MessageReport;
+use App\OwnStart\OwnStartPages;
+use App\OwnStart\TryingGate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +47,7 @@ final readonly class JoinReport
     {
         return [
             'id' => $r->id, 'number' => $r->number, 'centre' => $r->centre_name, 'town' => $r->town, 'package' => $this->roles->packageTitle($r->package), 'stage' => $r->stage,
-            'checks' => count($r->checks), 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y'), 'waiting' => (int) $r->created_at->diffInDays($r->decided_at ?? now()),
+            'checks' => count($r->checks), 'of' => count($r->needed()), 'alone' => $r->trying_centre_id !== null, 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y'), 'waiting' => (int) $r->created_at->diffInDays($r->decided_at ?? now()),
         ];
     }
 
@@ -54,9 +56,9 @@ final readonly class JoinReport
     {
         return [
             ...$this->line($r),
-            'done' => $r->checks, 'practiceNumber' => $r->practice_number, 'contact' => $r->contact_name, 'phone' => $r->phone, 'reason' => $r->reason,
+            'done' => $r->checks, 'needed' => $r->needed(), 'own' => app(OwnStartPages::class)->beside($r), 'practiceNumber' => $r->practice_number, 'contact' => $r->contact_name, 'phone' => $r->phone, 'reason' => $r->reason,
             'handledBy' => $r->handled_by === null ? null : HqMember::query()->withoutGlobalScope('working')->find($r->handled_by)?->name,
-            'sameName' => $r->isOpen() && Centre::query()->whereRaw('lower(name) = lower(?)', [$r->centre_name])->exists(),
+            'sameName' => $r->isOpen() && Centre::query()->whereRaw('lower(name) = lower(?)', [$r->centre_name])->whereNotIn('status', [TryingGate::STATUS, 'retired'])->exists(),
             'before' => JoinRequest::query()->where('phone_index', $r->phone_index)->whereKeyNot($r->id)->count(),
             'message' => ($last = HqMessage::query()->where('about', $r->opened_centre_id === null ? "join:{$r->id}" : "centre:{$r->opened_centre_id}")->latest()->first()) === null ? null : $this->messages->line($last),
             'log' => DB::table('hq_activities')->whereRaw("details->>'request' = ?", [$r->id])->orderByDesc('id')->limit(50)->get()->map(fn (object $a): array => [

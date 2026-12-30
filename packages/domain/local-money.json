@@ -1,0 +1,60 @@
+{
+  "about": "Money of a country: a tax that changes, ways to pay that people use there, and the first vendor. The questions are ours. No rate, no way to pay and no vendor of a real country stands here.",
+  "rules": {
+    "mostRate": 5000,
+    "chartDays": 14,
+    "compareDays": 7
+  },
+  "asks": [
+    {
+      "key": "import",
+      "title": "Goods over the border",
+      "ask": "Who brings the goods into the country, who pays the duty, and how long does it take?"
+    },
+    {
+      "key": "repair",
+      "title": "Repair",
+      "ask": "Who repairs a machine there, and how far does this person travel?"
+    },
+    {
+      "key": "parts",
+      "title": "Spare parts",
+      "ask": "Which parts lie in the country, and how long does a missing one take?"
+    },
+    {
+      "key": "teach",
+      "title": "Showing how it works",
+      "ask": "Who shows the staff how a machine is used, and in which language?"
+    }
+  ],
+  "facts": {
+    "rules": {
+      "title": "Rules of the store are written",
+      "todo": "Somebody has to write who may sell what in this country."
+    },
+    "open": {
+      "title": "The shop is open",
+      "todo": "HQ checks the company first, under Store."
+    },
+    "licence": {
+      "title": "No licence has ended",
+      "todo": "The vendor sends the new licence."
+    },
+    "place": {
+      "title": "A place in the country that sends",
+      "todo": "The vendor adds a branch and opens it."
+    },
+    "product": {
+      "title": "A product in the store",
+      "todo": "The vendor adds one, and HQ says yes."
+    },
+    "pay": {
+      "title": "Centres can pay the vendor",
+      "todo": "The vendor chooses how, under Getting paid."
+    },
+    "trial": {
+      "title": "The trial order is finished",
+      "todo": "Do it together, under First orders."
+    }
+  }
+}

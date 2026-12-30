@@ -6,6 +6,7 @@ import { CalendarDays, HeartPulse, House, ShieldCheck, UserPlus } from 'lucide-r
 import type { ReactNode } from 'react';
 import { useMessage } from './page';
 import { Shell, type MenuItem } from './Shell';
+import { Unclear } from './Unclear';
 import { Notice } from './ui';
 
 export type MyKey = 'home' | 'visits' | 'passport' | 'add' | 'privacy';
@@ -27,7 +28,7 @@ export const shortDay = (iso: string): string => new Date(`${iso}T12:00:00Z`).to
 
 /** The frame for the pages of a patient. */
 export function MyShell({ at, title, under, person = t`You`, children }: { at: MyKey | 'help'; title: string; under: string; person?: string; children: ReactNode }) {
-    return <Shell menu={myMenu} at={at as MyKey} go={(k) => router.visit(myPaths[k])} person={person} help={myHelp} askAt={myHelpAt} title={title} under={under}><Notice message={useMessage()} />{children}</Shell>;
+    return <Shell menu={myMenu} at={at as MyKey} go={(k) => router.visit(myPaths[k])} person={person} help={myHelp} askAt={myHelpAt} title={title} under={under}><Notice message={useMessage()} />{children}<Unclear /></Shell>;
 }
 
 /** Help that cannot wait never starts with a form. */

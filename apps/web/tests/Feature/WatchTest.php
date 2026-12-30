@@ -312,7 +312,7 @@ describe('other cells', function (): void {
     it('gives the update tool a list with the test cell, and leaves out who is silent', function (): void {
         ($this->send)([...$this->said, 'test' => true, 'version' => '2027.2']);
         Artisan::call('cells:list');
-        expect(json_decode(Artisan::output(), true))->toBe([['name' => 'za-1', 'version' => 'development'], ['name' => 'za-2', 'version' => '2027.2', 'test' => true]]);
+        expect(json_decode(Artisan::output(), true))->toBe([['name' => 'za-1', 'version' => 'development', 'country' => 'ZA', 'zone' => 'Africa/Johannesburg'], ['name' => 'za-2', 'version' => '2027.2', 'test' => true, 'country' => 'ZA', 'zone' => 'Africa/Johannesburg']]);
         $this->travel(10)->minutes();
         Artisan::call('cells:list');
         expect(json_decode(Artisan::output(), true))->toHaveCount(1);

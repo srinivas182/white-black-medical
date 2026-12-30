@@ -7,13 +7,16 @@ namespace App\Http\Controllers\Hq;
 use App\Access\HqAbility;
 use App\Files\Table;
 use App\Refusal;
+use App\Words\AddedLanguages;
 use App\Words\WordDesk;
 use App\Words\WordReport;
 use App\Words\WordRules;
+use App\Words\WordTrials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as Download;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -52,6 +55,43 @@ final class WordsController extends HqController
         $desk->back($lang, $word, (int) $request->validate(['version' => ['required', 'integer', 'min:0']])['version'], $this->me($request)->name);
 
         return back()->with('message', $this->done('Taken back', 'Patients read it in English until it is checked again.'));
+    }
+
+    public function language(Request $request, AddedLanguages $added): RedirectResponse
+    {
+        $this->allow($request, HqAbility::CheckWords);
+        $request->merge(['key' => mb_strtolower($request->string('key')->trim()->toString())]);
+        $said = $request->validate(['key' => ['required', 'regex:/^[a-z]{2,3}$/'], 'title' => ['required', 'string', 'min:2', 'max:60']], ['key.*' => 'Two or three letters, as in the official list of languages. For Kiswahili it is sw.', 'title.*' => 'Write the name in the language itself.']);
+        $added->add($said['key'], str($said['title'])->squish()->toString(), $this->me($request));
+
+        return to_route('hq.words', $said['key'])->with('message', $this->done('The language is there', 'All texts are empty. Take the table for a translator.'));
+    }
+
+    public function languageOff(Request $request, string $lang, AddedLanguages $added): RedirectResponse
+    {
+        $this->allow($request, HqAbility::CheckWords);
+        $added->drop($lang, $this->me($request));
+
+        return to_route('hq.words')->with('message', $this->done('Taken out', 'Nobody had written a text in it.'));
+    }
+
+    public function trials(Request $request, string $lang, WordTrials $trials, WordRules $rules): Response
+    {
+        $this->allow($request, HqAbility::CheckWords);
+        $place = $request->string('place')->toString();
+
+        return Inertia::render('hq/WordTrials', [...$this->frame($request), 'board' => $trials->page($lang, isset($rules->places()[$place]) ? $place : '')]);
+    }
+
+    public function try(Request $request, string $lang, string $word, WordTrials $trials): RedirectResponse
+    {
+        $this->allow($request, HqAbility::CheckWords);
+        $said = $request->validate(['mark' => ['required', 'string', 'size:16'], 'person' => ['required', 'uuid'], 'result' => ['required', Rule::in(WordTrials::RESULTS)], 'said' => ['nullable', 'string', 'max:300']], ['result.*' => 'Say if the person understood it.', 'said.*' => 'At most 300 letters.']);
+        /** @var 'yes'|'partly'|'no' $result */
+        $result = $said['result'];
+        $trials->try($lang, $word, $said['mark'], $said['person'], $result, str($said['said'] ?? '')->squish()->toString() ?: null, $this->me($request)->name);
+
+        return back();
     }
 
     public function table(Request $request, string $lang, WordDesk $desk): Download

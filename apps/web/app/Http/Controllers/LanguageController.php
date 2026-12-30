@@ -7,9 +7,11 @@ namespace App\Http\Controllers;
 use App\Identity\Account;
 use App\Refusal;
 use App\Words\Languages;
+use App\Words\WordTrials;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 /** The language of the pages for patients. The texts hold nothing about a person, so everybody may read them. */
@@ -43,6 +45,16 @@ final class LanguageController extends Controller
     public function chooseInApp(Request $request, Languages $languages): JsonResponse
     {
         return response()->json(['language' => $this->keep($request, $languages)]);
+    }
+
+    /** A patient did not understand one of our texts. Kept without the person. */
+    public function unclear(Request $request, Languages $languages, WordTrials $trials): RedirectResponse
+    {
+        abort_unless($trials->on(), 404);
+        $said = $request->validate(['text' => ['required', 'string', 'max:2000'], 'why' => ['required', Rule::in(WordTrials::WHYS)]], ['text.*' => 'Choose the text.', 'why.*' => 'Tell us why.']);
+        $trials->doubt($languages->now($request), $said['text'], $said['why']);
+
+        return back()->with('message', ['kind' => 'done', 'title' => 'Thank you', 'text' => 'We look at this text. We do not know who told us.']);
     }
 
     private function keep(Request $request, Languages $languages): string

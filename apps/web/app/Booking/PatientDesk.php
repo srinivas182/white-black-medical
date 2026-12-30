@@ -97,7 +97,7 @@ final readonly class PatientDesk
                 'family' => array_values($account->people()->oldest()->orderBy('id')->get()->map(fn (Person $p): array => ['id' => $p->id, 'name' => "{$p->first_name} {$p->last_name}", 'first' => ! in_array($p->id, $known, true)])->all()),
                 'services' => array_values($services->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name, 'minutes' => $s->minutes])->all()),
                 'people' => $people->map(fn (StaffMember $m): array => ['id' => $m->id, 'name' => $m->name])->all(),
-                'service' => $service?->id, 'staff' => $staff?->id, 'days' => $days, 'times' => $times, 'last' => $last,
+                'service' => $service?->id, 'staff' => $staff?->id, 'days' => $days, 'holidays' => (object) array_filter(array_combine(array_column($days, 'day'), array_map(Country::of($centre->country)->holiday(...), array_column($days, 'day')))), 'times' => $times, 'last' => $last,
                 'now' => $visitId === null ? array_values(array_filter($this->now->who($centre), fn (array $w): bool => in_array($w['id'], $settings->people, true))) : [],
                 'costs' => $service === null || ! $this->money->on($centre) ? null : $this->costs($links, $people, $service, array_column($days, 'day'), $country),
                 'medicalAids' => $country->medicalAids, 'emergency' => $country->emergency, 'changeHours' => $settings->change_hours,

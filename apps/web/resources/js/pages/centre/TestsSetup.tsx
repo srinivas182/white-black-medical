@@ -1,6 +1,6 @@
 import { keeps, tubes, type Keep, type LabPlace, type LabTest, type Tube } from '@bwm/domain/lab';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, BookOpenCheck, Plus } from 'lucide-react';
+import { ArrowLeft, BookOpenCheck, Plus, Tags } from 'lucide-react';
 import { useState } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { Cap, NothingYet } from '@/kit/lab';
@@ -49,14 +49,14 @@ function TestForm({ old, labs, onDone }: { old: LabTest | null; labs: LabPlace[]
     );
 }
 
-export default function TestsSetup({ labs, tests, results, outside, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[]; results: boolean; /** Results of other laboratories are typed here too. */ outside: boolean }) {
+export default function TestsSetup({ labs, tests, results, outside, local, ...frame }: CentreFrame & { labs: LabPlace[]; tests: LabTest[]; results: boolean; /** Results of other laboratories are typed here too. */ outside: boolean; /** Common names of tests. */ local: boolean }) {
     const [place, setPlace] = useState<LabPlace | 'new' | null>(null);
     const [test, setTest] = useState<LabTest | 'new' | null>(null);
     const working = labs.filter((l) => l.active);
     const labOf = (id: string) => labs.find((l) => l.id === id)?.name ?? '';
     return (
         <CentreShell at="tests" title="Laboratories and tests" frame={frame}>
-            <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/tests')}>Tests</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/tests')}>Tests</Button>{local && <Button quiet icon={Tags} onClick={() => router.visit('/centre/tests/local')}>Names and other laboratories</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{labs.length ? `${tests.filter((t) => t.active).length} tests can be ordered` : 'First, which laboratory?'}</h2><p className="mt-1 text-lg">Copied by you from the handbook of the laboratory. Look at it again when a new handbook comes.</p></section>
             <Card area="setup" title="Laboratories" className="mt-4" action={place === null ? <Button icon={Plus} className={small} onClick={() => setPlace('new')}>Add a laboratory</Button> : undefined}>
                 {place !== null && <div className="mb-3"><PlaceForm key={place === 'new' ? 'new' : place.id} old={place === 'new' ? null : place} onDone={() => setPlace(null)} /></div>}

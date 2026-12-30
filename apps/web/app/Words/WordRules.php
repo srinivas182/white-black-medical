@@ -15,6 +15,9 @@ use Closure;
  */
 final class WordRules
 {
+    /** Of Testland. Never on the live system, because that country is not there. */
+    public const string MADE_UP = 'xt';
+
     /** @var ?array<string, Word> */
     private ?array $words = null;
 
@@ -31,8 +34,10 @@ final class WordRules
      * Read when somebody asks: most pages never need the long list.
      *
      * @param  ?Closure(): list<Word>  $more  Texts that do not stand in a file, because a doctor can change them
+     * @param  ?Closure(): list<string>  $only  The languages of this country, of those in the file
+     * @param  ?Closure(): list<Language>  $added  Languages that HQ has added
      */
-    public function __construct(private readonly string $folder, private readonly ?Closure $more = null) {}
+    public function __construct(private readonly string $folder, private readonly ?Closure $more = null, private readonly ?Closure $only = null, private readonly ?Closure $added = null) {}
 
     /** @return array<string, Word> By id, in the order of the places */
     public function words(): array
@@ -64,16 +69,19 @@ final class WordRules
         if ($this->languages === null) {
             /** @var list<Language> $list */
             $list = $this->file('languages');
-            $this->languages = array_column($list, null, 'key');
+            $only = $this->only === null ? null : ($this->only)();
+            $here = array_filter($list, fn (array $l): bool => $only === null || in_array($l['key'], $only, true));
+            $this->languages = array_column([...$here, ...($this->added === null ? [] : ($this->added)())], null, 'key');
         }
 
         return $this->languages;
     }
 
-    /** A doctor changed one of the texts that stand in no file. */
+    /** A doctor changed one of the texts that stand in no file, or HQ added a language. */
     public function forget(): void
     {
         $this->words = null;
+        $this->languages = null;
     }
 
     /** Another version of the program has other texts. */
@@ -85,10 +93,26 @@ final class WordRules
     /** @return array<string, string> English to our own first try. Written by us, checked by nobody. */
     public function drafts(string $lang): array
     {
+        if ($lang === self::MADE_UP) {
+            return $this->drafts[$lang] ??= isset($this->languages()[$lang]) ? array_map(self::pretend(...), array_column($this->words(), 'en', 'en')) : [];
+        }
+
         /** @var array<string, string> $found */
         $found = $this->drafts[$lang] ??= isset($this->languages()[$lang]) && is_file("{$this->folder}/{$lang}.json") ? $this->file($lang) : [];
 
         return $found;
+    }
+
+    /**
+     * The language of the made-up country. It is English with other letters and a third longer.
+     * What stands in plain English on a page there never goes through our list, and what is cut off would be cut off in a real language too.
+     */
+    private static function pretend(string $en): string
+    {
+        $parts = preg_split('/(\{\w+\})/', $en, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$en];
+        $text = implode('', array_map(fn (string $p): string => str_starts_with($p, '{') ? $p : strtr($p, ['a' => 'à', 'e' => 'ë', 'i' => 'î', 'o' => 'ö', 'u' => 'ü', 'n' => 'ñ', 'A' => 'Â', 'E' => 'Ê', 'O' => 'Ö']), $parts));
+
+        return $text.str_repeat('~', max(1, intdiv(mb_strlen($en), 6)));
     }
 
     /** @return list<string> */

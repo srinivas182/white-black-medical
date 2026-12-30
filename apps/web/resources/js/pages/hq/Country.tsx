@@ -1,6 +1,6 @@
 import { pointSays, type CountryFile, type CountryPoint } from '@bwm/domain/country-kit';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Pencil, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, CircleCheck, CircleHelp, CircleSlash, FileText, History, Landmark, Pencil, Server, TriangleAlert, TestTubes } from 'lucide-react';
 import { useState } from 'react';
 import { BarList } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -46,6 +46,25 @@ function Point({ p, file }: { p: CountryPoint; file: CountryFile }) {
     );
 }
 
+/** An election, a day of mourning, or a feast that follows the moon. */
+function ExtraDays({ p }: { p: CountryFile }) {
+    const [adds, setAdds] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const form = useForm({ day: '', title: '', source: '' });
+    const step = (id: string, what: 'check' | 'off') => router.post(`/hq/countries/${p.code}/free-days/${id}/${what}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    return (
+        <Card area="day" title="Free days that are not each year" note="An election, or a feast that follows the moon. A day counts when a second person has looked at the source">
+            {(p.extra ?? []).length ? <ul className="grid gap-3">{p.extra!.map((d) => <li key={d.id} className="border-b border-line pb-3 last:border-0"><div className="flex flex-wrap items-center gap-2"><b className="min-w-0 flex-1 break-words">{day(d.day)}: {d.title}</b><Pill area={d.checked ? 'money' : 'day'}>{d.checked ? 'Counts' : 'Waits'}</Pill></div><p className="text-mute break-words">{d.source}. Typed by {d.by}{d.checked && `, checked by ${d.checked}`}</p>
+                <div className="mt-2 flex flex-wrap gap-2">{!d.checked && !d.mine && <Button icon={Check} className={small} disabled={busy} aria-label={`The source says so: ${d.title}`} onClick={() => step(d.id, 'check')}>The source says so</Button>}<Button quiet className={small} disabled={busy} aria-label={`Take out ${d.title}`} onClick={() => step(d.id, 'off')}>Take out</Button></div></li>)}</ul> : <p>None.</p>}
+            {adds ? <form noValidate className="mt-3 grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post(`/hq/countries/${p.code}/free-days`, { preserveScroll: true, onSuccess: (r) => { if (taken(r)) { form.reset(); setAdds(false); } } }); }}>
+                <Field label="Day" htmlFor="f-day" error={form.errors.day}><input id="f-day" type="date" min={p.today} value={form.data.day} onChange={(e) => { form.setData('day', e.target.value); form.clearErrors('day'); }} /></Field>
+                <Field label="Name of the day" htmlFor="f-title" error={form.errors.title}><input id="f-title" maxLength={80} autoComplete="off" value={form.data.title} onChange={(e) => { form.setData('title', e.target.value); form.clearErrors('title'); }} /></Field>
+                <Field label="Where does the day stand?" unit="law, page or letter" htmlFor="f-source" error={form.errors.source}><input id="f-source" maxLength={300} autoComplete="off" value={form.data.source} onChange={(e) => { form.setData('source', e.target.value); form.clearErrors('source'); }} /></Field>
+                <div className="flex flex-wrap gap-2.5"><Button quiet onClick={() => setAdds(false)}>Back</Button><Button type="submit" disabled={form.processing}>Write the day down</Button></div></form> : <Button quiet className={`${small} mt-3`} onClick={() => setAdds(true)}>Add a day</Button>}
+        </Card>
+    );
+}
+
 /** One country: what is known, who has checked it, and what is missing. */
 export default function Country({ page: p, ...frame }: HqFrame & { page: CountryFile }) {
     const [only, setOnly] = useState('');
@@ -65,6 +84,11 @@ export default function Country({ page: p, ...frame }: HqFrame & { page: Country
                     {left.length > 0 && <Card area="day" title="Papers with questions" note="One for each person, to send or to print"><BarList rows={left} /><div className="mt-3 flex flex-wrap gap-2">{left.map((w) => <Button key={w.key} quiet icon={FileText} className={small} onClick={() => router.visit(`/hq/countries/${p.code}/questions/${w.key}`)}>{w.name}</Button>)}</div></Card>}
                     <Card area="control" title="Where the data stands">{p.cells.length ? <ul className="grid gap-2">{p.cells.map((c) => <li key={c.name} className="border-b border-line pb-2 break-words last:border-0"><b>{c.name}</b>{c.own && ' (you are here)'}<span className="block">{c.place || 'Nobody wrote down where. Set PLATFORM_DATA_PLACE on that server'}</span><span className="text-mute">{c.used} {c.used === 1 ? 'centre' : 'centres'}</span></li>)}</ul> : <p>There is no cell for this country yet. Each country gets its own cell, with its own database, papers and backups.</p>}</Card>
                     {p.shut.length > 0 && <Card area="store" title="Closed until somebody writes the rules" note="These functions hold rules of a country">{p.shut.join(', ')}</Card>}
+                    <Card area="support" title="Papers, and the first practice" note="What the country asks a clinic to write, and where we begin"><Button icon={FileText} onClick={() => router.visit(`/hq/countries/${p.code}/forms`)}>Open the papers</Button></Card>
+                    <Card area="control" title="Its own cell" note="What is ready, where data stands, and what other cells know"><Button icon={Server} onClick={() => router.visit(`/hq/countries/${p.code}/cell`)}>Open the way</Button></Card>
+                    <Card area="money" title="Money, and the first vendor" note="A tax that changes, how people pay there, and who sells first"><Button icon={Landmark} onClick={() => router.visit(`/hq/countries/${p.code}/money`)}>Open the money</Button></Card>
+                    <Card area="centres" title="Names of blood tests" note="What people there call a test, so doctors find it"><Button icon={TestTubes} onClick={() => router.visit(`/hq/countries/${p.code}/tests`)}>Open the names</Button></Card>
+                    {p.extra !== null && <ExtraDays p={p} />}
                     {p.free.length > 0 && <Card title="Free days in the next 12 months" note="Not counted as working days"><ul className="grid gap-1.5">{p.free.map((f) => <li key={f.day} className="flex flex-wrap justify-between gap-x-3 border-b border-line pb-1.5 last:border-0"><span>{f.name}</span><b>{day(f.day)}</b></li>)}</ul></Card>}
                 </div>
             </div>

@@ -12,6 +12,9 @@ use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Identity\Phone;
 use App\Messages\Messenger;
+use App\OwnStart\Beginning;
+use App\OwnStart\OwnStart;
+use App\OwnStart\TryingGate;
 use App\Refusal;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +46,7 @@ final readonly class Joining
         $this->locked($request, function (JoinRequest $r) use ($checks, $by): void {
             $added = array_diff($checks, $r->checks);
             $removed = array_diff($r->checks, $checks);
-            $r->update(['checks' => array_values(array_intersect(JoinRequest::CHECKS, $checks)), 'stage' => 'checking', 'handled_by' => $by->id]);
+            $r->update(['checks' => array_values(array_intersect($r->needed(), $checks)), 'stage' => 'checking', 'handled_by' => $by->id]);
 
             foreach ([['join.checked', $added], ['join.unchecked', $removed]] as [$action, $keys]) {
                 foreach ($keys as $key) {
@@ -56,15 +59,17 @@ final readonly class Joining
     public function approve(JoinRequest $request, string $name, HqMember $by): Centre
     {
         return $this->locked($request, function (JoinRequest $r) use ($name, $by): Centre {
-            if (array_diff(JoinRequest::CHECKS, $r->checks) !== []) {
+            $r->trying_centre_id !== null && OwnStart::query()->findOrFail($r->trying_centre_id)->sent_at === null && throw new Refusal('This doctor has not typed the numbers yet. There is nothing to look up.');
+
+            if (array_diff($r->needed(), $r->checks) !== []) {
                 throw new Refusal('Finish all checks first. Then you can say yes.');
             }
 
-            if (Centre::query()->whereRaw('lower(name) = lower(?)', [$name])->exists()) {
+            if (Centre::query()->whereRaw('lower(name) = lower(?)', [$name])->whereNotIn('status', [TryingGate::STATUS, 'retired'])->exists()) {
                 throw new Refusal('A centre with this name exists. Add the place, for example the suburb.');
             }
 
-            $centre = $this->opener->open($name, $r->package, Phone::from($r->phone, config()->string('platform.country')), $r->contact_name, $by);
+            $centre = $r->trying_centre_id !== null ? app(Beginning::class)->open($r, $name, $by) : $this->opener->open($name, $r->package, Phone::from($r->phone, config()->string('platform.country')), $r->contact_name, $by);
             $r->update(['stage' => 'approved', 'opened_centre_id' => $centre->id, 'handled_by' => $by->id, 'decided_at' => now()]);
             $this->log->hq($by, 'join.approved', ['request' => $r->id, 'centre' => $name]);
 
@@ -84,12 +89,12 @@ final readonly class Joining
     /**
      * What somebody sees after sign-in, with a phone number that is proven by a code.
      *
-     * @return list<array{number: int, centre: string, stage: string, reason: ?string, asked: string}>
+     * @return list<array{number: int, centre: string, stage: string, reason: ?string, begin: string, asked: string}>
      */
     public function of(Account $account): array
     {
         return array_values(JoinRequest::query()->where('phone_index', $account->phone_index)->where('stage', '<>', 'approved')->latest()->limit(3)->get()
-            ->map(fn (JoinRequest $r): array => ['number' => $r->number, 'centre' => $r->centre_name, 'stage' => $r->stage, 'reason' => $r->reason, 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y')])->all());
+            ->map(fn (JoinRequest $r): array => ['number' => $r->number, 'centre' => $r->centre_name, 'stage' => $r->stage, 'reason' => $r->reason, 'begin' => app(Beginning::class)->offer($r), 'asked' => $r->created_at->setTimezone(Country::zone())->format('j M Y')])->all());
     }
 
     /**

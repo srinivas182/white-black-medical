@@ -47,6 +47,7 @@ final readonly class WordReport
             'rows' => array_slice($lines, 0, self::MOST),
             'found' => count($lines),
             'numbers' => ['all' => $sum('all'), 'checked' => $sum('checked'), 'draft' => $sum('draft'), 'missing' => $sum('all') - $sum('checked') - $sum('draft'), 'core' => array_sum(array_column($core, 'all')) - array_sum(array_column($core, 'checked'))],
+            'own' => $rows->isEmpty() && in_array($lang, array_column(AddedLanguages::all(), 'key'), true),
             'offered' => $this->languages->mayChoose($lang),
             'on' => $this->languages->isOn(),
             'test' => Languages::isTest(),

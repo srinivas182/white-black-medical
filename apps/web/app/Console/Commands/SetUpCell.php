@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /** On the new server. It can be started again after each stop. See docs/cells.md */
-#[Signature('cell:setup {cell? : Short name, for example za-2} {--title= : Name for people} {--address= : With https} {--phone= : Of the first person of HQ} {--person= : Name of that person} {--other= : Another cell: name|title|address} {--alone : The very first cell} {--test-cell : Only made-up centres} {--file= : The file with the keys} {--try : Everything in a database that is thrown away}')]
+#[Signature('cell:setup {cell? : Short name, for example za-2} {--title= : Name for people} {--address= : With https} {--country= : Two letters, for example ZA} {--place= : Where the servers stand, in words} {--phone= : Of the first person of HQ} {--person= : Name of that person} {--other= : Another cell: name|title|address} {--alone : The very first cell} {--test-cell : Only made-up centres} {--file= : The file with the keys} {--try : Everything in a database that is thrown away}')]
 #[Description('Set up a new cell, step by step')]
 final class SetUpCell extends Command
 {
@@ -44,7 +44,7 @@ final class SetUpCell extends Command
 
         $file = new SetupFile((string) ($this->option('file') ?: base_path('.env')));
         $from = microtime(true);
-        $rows = $setup->run(['cell' => $cell, 'title' => (string) $this->option('title'), 'address' => $address, 'phone' => (string) $this->option('phone'), 'person' => (string) $this->option('person'), 'other' => $this->option('alone') ? '-' : (string) $this->option('other'), 'secret' => (string) getenv('CELL_SECRET'), 'admin' => (string) getenv('CELL_ADMIN_USER'), 'adminPassword' => (string) getenv('CELL_ADMIN_PASSWORD'), 'test' => (bool) $this->option('test-cell')], $file, $tell);
+        $rows = $setup->run(['cell' => $cell, 'country' => trim((string) $this->option('country')), 'place' => trim((string) $this->option('place')), 'title' => (string) $this->option('title'), 'address' => $address, 'phone' => (string) $this->option('phone'), 'person' => (string) $this->option('person'), 'other' => $this->option('alone') ? '-' : (string) $this->option('other'), 'secret' => (string) getenv('CELL_SECRET'), 'admin' => (string) getenv('CELL_ADMIN_USER'), 'adminPassword' => (string) getenv('CELL_ADMIN_PASSWORD'), 'test' => (bool) $this->option('test-cell')], $file, $tell);
         $ok = ! in_array(false, array_map(fn (array $r): bool => in_array($r['state'], ['done', 'already'], true), $rows), true);
 
         if (array_column($rows, 'state', 'key')['tables'] !== 'waits') {

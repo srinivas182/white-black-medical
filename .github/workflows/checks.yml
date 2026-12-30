@@ -12,7 +12,8 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 2 400 tests one after the other: 25 minutes on a quick computer there, more than 40 on a slow one.
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:18
@@ -55,7 +56,7 @@ jobs:
   # On a computer of its own: together with the tests above it came to 30 minutes.
   before:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:18
@@ -100,7 +101,7 @@ jobs:
   browser:
     name: browser (${{ matrix.part.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -1,3 +1,4 @@
+import { percent } from '@bwm/domain/local-money';
 import { land } from '@bwm/domain/place';
 import type { Area } from '@bwm/design';
 import { router, useForm } from '@inertiajs/react';
@@ -17,7 +18,7 @@ type VatKind = 'standard' | 'zero' | 'exempt';
 interface Price { now: number | null; vat: number | null; next: { cents: number | null; from: string } | null }
 interface Service { id: string; name: string; kind: Kind; minutes: number; vatKind: VatKind; offered: boolean; prices: Record<Payer, Price>; history: { payer: Payer; cents: number | null; from: string; person: string | null }[] }
 interface Plan { name: string; payer: Payer; now: number; then: number }
-interface Props extends CentreFrame { today: string; mayChange: boolean; vat: { registered: boolean; number: string | null; rate: number; hint: string }; people: { id: string; name: string }[]; services: Service[]; plan?: Plan[] }
+interface Props extends CentreFrame { /** The next change of the tax. Null: none, or not registered. */ nextTax: { rate: number; from: string } | null; today: string; mayChange: boolean; vat: { registered: boolean; number: string | null; rate: number; hint: string }; people: { id: string; name: string }[]; services: Service[]; plan?: Plan[] }
 type View = { is: 'list' } | { is: 'edit'; service: Service | null } | { is: 'price'; id: string } | { is: 'raise' } | { is: 'vat' };
 
 const kinds: Record<Kind, { title: string; icon: LucideIcon; area: Area }> = {
@@ -94,7 +95,7 @@ function SetPrice({ service, today, people, onDone }: { service: Service; today:
                 </form>
             </Panel>
             <div className="grid gap-4">
-                {cash.length > 1 && <ChartCard title="Cash price" note="From each day on" first="From" labels={cash.map((h) => day(h.from).replace(/ \d{4}$/, ''))} series={[{ name: 'Price', values: cash.map((h) => (h.cents ?? 0) / 100) }]} format={(n) => `R${n}`}><ColumnChart label="Cash price from each day on" labels={cash.map((h) => day(h.from).replace(/ \d{4}$/, ''))} series={[{ name: 'Price', values: cash.map((h) => (h.cents ?? 0) / 100) }]} format={(n) => `R${n}`} /></ChartCard>}
+                {cash.length > 1 && <ChartCard title="Cash price" note="From each day on" first="From" labels={cash.map((h) => day(h.from).replace(/ \d{4}$/, ''))} series={[{ name: 'Price', values: cash.map((h) => (h.cents ?? 0) / 100) }]} format={(n) => `${land().sign}${n}`}><ColumnChart label="Cash price from each day on" labels={cash.map((h) => day(h.from).replace(/ \d{4}$/, ''))} series={[{ name: 'Price', values: cash.map((h) => (h.cents ?? 0) / 100) }]} format={(n) => `${land().sign}${n}`} /></ChartCard>}
                 <Card title="History" note="Old prices stay, so old bills stay right">
                     {service.history.length === 0 ? <p>No price yet.</p> : <ul className="grid gap-3">{[...service.history].reverse().map((h, i) => <li key={i} className="flex items-center justify-between gap-3 border-b border-line pb-2.5 last:border-0 last:pb-0"><span><b>{payers[h.payer]}</b>{h.person && `, ${h.person}`}<span className="block text-mute">{h.from > today ? 'Starts' : 'Since'} {day(h.from)}</span></span><b className="num text-lg">{h.cents === null ? 'As the centre' : money(h.cents)}</b></li>)}</ul>}
                 </Card>
@@ -153,7 +154,7 @@ function Vat({ vat, onDone }: { vat: Props['vat']; onDone: () => void }) {
     );
 }
 
-export default function Prices({ today, mayChange, vat, people, services, plan, ...frame }: Props) {
+export default function Prices({ nextTax, today, mayChange, vat, people, services, plan, ...frame }: Props) {
     const [view, setView] = useState<View>(() => { const id = new URLSearchParams(window.location.search).get('open'); return id && mayChange ? { is: 'price', id } : { is: 'list' }; });
     const back = () => { setView({ is: 'list' }); window.scrollTo(0, 0); };
     const show = (v: View) => { setView(v); window.scrollTo(0, 0); };
@@ -187,6 +188,7 @@ export default function Prices({ today, mayChange, vat, people, services, plan, 
                             </div>
                         )}
                     </section>
+                    {nextTax && <Card area="setup" title={`The VAT changes on ${day(nextTax.from)}`} note={`From ${vat.rate}% to ${percent(nextTax.rate)}`} className="mt-4"><p>Your prices have it inside, and stay as they are. So you keep {nextTax.rate / 100 > vat.rate ? 'less' : 'more'} of each. You can write new prices from that day now.</p></Card>}
                     {services.length > 0 && (
                         <>
                             {frame.new.includes('stay-prices') && mayChange && <div className="mb-4"><Button quiet icon={Banknote} onClick={() => router.visit('/centre/beds/prices')}>Prices of a stay</Button></div>}

@@ -7,6 +7,7 @@ namespace App\Centres;
 use App\Activity\ActivityLog;
 use App\Diary\AvailableNow;
 use App\Http\Middleware\StepFailed;
+use App\OwnStart\TryingGate;
 use App\Tenancy\CentreContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ final readonly class CentreDoor
      */
     public function enter(Request $request, ?string $centreId, bool $arriving, Closure $next): ?Response
     {
-        $centre = $centreId === null ? null : Centre::query()->where('cell', config()->string('platform.cell'))->whereIn('status', self::practises($request) ? ['active', 'practice'] : ['active'])->find($centreId);
+        $centre = $centreId === null ? null : Centre::query()->where('cell', config()->string('platform.cell'))->whereIn('status', self::practises($request) ? ['active', 'practice'] : ($request->hasSession() ? ['active', TryingGate::STATUS] : ['active']))->find($centreId);
 
         if ($centre === null) {
             return null;

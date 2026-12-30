@@ -9,12 +9,14 @@ import { OwnGroup, WhereItGoes } from '@/kit/WhereItGoes';
 import { RequestPill, type RequestLine } from './Requests';
 
 interface Request extends RequestLine {
+    needed: string[]; /** Began alone: how far it is. */ own: { council: string | null; sent: boolean; steps: number; of: number } | null;
     done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; before: number; message: OutLine | null;
     log: { id: number; actor: string; action: string; check: string | null; at: string }[];
 }
 
 const checks: Record<string, [string, string]> = {
     practice: ['Practice number is right', 'Look it up in the official register. The name must fit.'],
+    council: ['Registered at the council', 'Look it up in the register of the council. Name, field and "active" must fit.'],
     person: ['It is really this person', 'Call a number you found yourself, not the one in the request.'],
     agreement: ['Agreement is signed', 'Package, price and data protection.'],
 };
@@ -27,9 +29,9 @@ export default function JoinRequest({ request: r, place: usual, groups, ...frame
     const place = groups.find((g) => g.name === yes.data.group)?.place ?? usual;
     const no = useForm({ reason: '' });
     const open = r.stage === 'new' || r.stage === 'checking';
-    const missing = Object.keys(checks).filter((k) => !r.done.includes(k)).length;
+    const missing = r.needed.filter((k) => !r.done.includes(k)).length;
     const tick = (key: string) => router.put(`/hq/requests/${r.id}/checks`, { checks: r.done.includes(key) ? r.done.filter((k) => k !== key) : [...r.done, key] }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
-    const rows: [string, string][] = [['Package', r.package], ['Town', r.town], ['Practice number', r.practiceNumber ?? 'Not given. Ask for it.'], ['Person', r.contact], ['Phone', r.phone], ['Asked', r.asked], ...(r.handledBy ? [['Handled by', r.handledBy] as [string, string]] : [])];
+    const rows: [string, string][] = [['Package', r.package], ['Town', r.town], ['Practice number', r.practiceNumber ?? 'Not given. Ask for it.'], ...(r.own ? [['Number at the council', r.own.council ?? 'Not typed yet'], ['Set up alone', `${r.own.steps} of ${r.own.of} steps`]] as [string, string][] : []), ['Person', r.contact], ['Phone', r.phone], ['Asked', r.asked], ...(r.handledBy ? [['Handled by', r.handledBy] as [string, string]] : [])];
 
     return (
         <HqShell at="requests" title={`Request ${r.number}`} frame={frame}>
@@ -39,9 +41,10 @@ export default function JoinRequest({ request: r, place: usual, groups, ...frame
             </section>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid gap-4">
-                    <Card title="Three checks" note={open ? 'Tick each one when you have done it' : undefined}>
+                    <Card title={r.needed.length === 4 ? 'Four checks' : 'Three checks'} note={open ? 'Tick each one when you have done it' : undefined}>
                         <ul className="grid gap-2.5">
-                            {Object.entries(checks).map(([key, [title, how]]) => {
+                            {r.needed.map((key) => {
+                                const [title, how] = checks[key]!;
                                 const on = r.done.includes(key);
                                 return (
                                     <li key={key}>
@@ -60,7 +63,7 @@ export default function JoinRequest({ request: r, place: usual, groups, ...frame
                                 <Field label="Name of the centre" htmlFor="name" error={yes.errors.name}><input id="name" value={yes.data.name} onChange={(e) => yes.setData('name', e.target.value)} />{r.sameName && <p className="mt-1.5">A centre with this name exists. Add the suburb.</p>}</Field>
                                 <OwnGroup groups={groups} value={yes.data.group} onPick={(v) => { yes.setData((d) => ({ ...d, group: v, here: false })); yes.clearErrors('here'); }} />
                                 {place && <WhereItGoes place={place} here={yes.data.here} onHere={(v) => yes.setData('here', v)} error={yes.errors.here} />}
-                                <div className="flex flex-wrap gap-2.5"><Button quiet icon={X} onClick={() => setRefusing(true)}>Say no</Button><Button type="submit" icon={DoorOpen} className="flex-1" disabled={yes.processing || missing > 0}>{missing > 0 ? `${missing} ${missing === 1 ? 'check' : 'checks'} to do` : 'Yes, open the centre'}</Button></div>
+                                <div className="flex flex-wrap gap-2.5"><Button quiet icon={X} onClick={() => setRefusing(true)}>Say no</Button><Button type="submit" icon={DoorOpen} className="flex-1" disabled={yes.processing || missing > 0 || r.own?.sent === false}>{r.own?.sent === false ? 'The numbers are missing' : missing > 0 ? `${missing} ${missing === 1 ? 'check' : 'checks'} to do` : 'Yes, open the centre'}</Button></div>
                             </form>
                         </Card>
                     )}

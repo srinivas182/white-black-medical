@@ -9,6 +9,7 @@
     { "key": "safe", "who": "person", "title": "The two keys from the safe", "todo": "PHONE_INDEX_KEY is the same in all cells. BACKUP_PUBLIC_KEY locks the backups. Type both into the file on the new server, never into a message." },
     { "key": "machine", "who": "program", "title": "This server has what it needs", "todo": "Install what is missing, then start the command again." },
     { "key": "keys", "who": "program", "title": "Own keys and passwords", "todo": "They are made on this server and stay in one file. Nobody sees them, also not here." },
+    { "key": "country", "who": "program", "title": "Its country, and where it stands", "todo": "Start the command with --country, two letters, and --place in words. The country has to be in the program first." },
     { "key": "database", "who": "program", "title": "Database with its users", "todo": "Give the name and password of the administrator of the database for this one command. They are not kept." },
     { "key": "tables", "who": "program", "title": "All tables", "todo": "Read the message, repair it, and start the command again. Nothing is lost." },
     { "key": "first", "who": "program", "title": "The first person of HQ", "todo": "Start the command with --phone and --person." },

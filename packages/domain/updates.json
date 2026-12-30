@@ -557,6 +557,58 @@
     { "key": "first-days", "title": "First days of theatre and emergency", "since": "2027.12", "care": true, "where": "/centre/first-days", "for": "firstDays", "package": "hospital",
       "words": "For hospitals. Theatre and the emergency department each get a day on which they begin with real work. Your hospital writes what has to be ready. The lead of the doctors and the lead of the nurses sign, and then a person says that it begins. In the first days the page shows who stands beside the team and helps, and in which hours nobody does. Each day there is a short talk: is anything not safe? A point stays on top until somebody writes what was done. It switches nothing on or off, and an emergency never waits for this page.",
       "back": "The pages are gone. Every day, tick, name, talk and point stays written down. Theatre and emergency work as they do now.",
-      "law": "The hospital has decided in writing who may say that theatre or emergency begins, and who may take it back, also at night. The team has paper for the case that the network is gone." }
+      "law": "The hospital has decided in writing who may say that theatre or emergency begins, and who may take it back, also at night. The team has paper for the case that the network is gone." },
+    { "key": "word-trials", "title": "Say when a text is not clear", "since": "2027.13", "care": false, "where": "/hq/words", "for": "all",
+      "words": "On each page a patient can say which text of the app is not clear, and why. Nobody learns who it was, and nothing about the person is kept. At HQ, Languages shows these texts, and texts that people did not understand when we sat down with them.",
+      "back": "The button is gone. What patients have told stays.",
+      "law": "Nothing about a person is kept. When we sit down with people to try our words, they say yes first, and they can stop at any time." },
+    { "key": "country-rules", "title": "Rules of your country", "since": "2027.13", "care": true, "where": "/centre/local-rules", "for": "councils",
+      "words": "Papers that your country asks for stand in the file of a patient. HQ writes them with their source, and somebody who works in your country has read them. For each colleague you look up the number at the council, and write down what stood there, until when it counts, and who has looked. The page also says which functions stay closed, because nobody has written the rules of your country for them.",
+      "back": "The pages are gone. Signed papers and everything about the numbers stay written down.",
+      "law": "Somebody in your country has said which papers are needed, and how long they are kept. The centre knows what it does when a colleague is not in the register." },
+    {
+      "key": "local-money",
+      "title": "Money of your country",
+      "since": "2027.13",
+      "care": false,
+      "where": "/centre/local-money",
+      "for": "bills",
+      "words": "Ways to pay that people use in your country, for example with the phone, can stand on your bills with your own number. The money goes straight to you. When you write down such a payment, you type the code of the message, and the same code cannot be used twice. The page also tells you early when a tax changes, and what that does to your prices.",
+      "back": "The pages are gone and nobody is shown your number. Payments that are written down stay on the bills.",
+      "law": "An accountant in your country has looked at the tax. The centre has its own account for each way to pay."
+    },
+    {
+      "key": "local-lab",
+      "title": "Test names and files of other laboratories",
+      "since": "2027.13",
+      "care": true,
+      "where": "/centre/tests/local",
+      "for": "tests",
+      "words": "A test has many names. Say once which tests of your laboratories are the same. Then you find it under each name, and you see it when somebody ordered it elsewhere a short time ago. Results of another laboratory can come as a file. We match them by the number on the tube, never by a name. A second person still compares each one with the paper before a doctor sees it. A month on paper shows how many tests there were and how long they took.",
+      "back": "The page is gone. Results that came in stay, and are typed by hand again.",
+      "law": "The other laboratory may send its results as a file, and both sides have written down how it comes safely."
+    },
+    {
+      "key": "own-start",
+      "title": "A doctor begins alone",
+      "since": "2027.13",
+      "care": false,
+      "where": "/hq/own-starts",
+      "for": "all",
+      "words": "For HQ: a doctor who works alone can begin at once after signing in with a code: prices, address, hours, and a whole visit with made-up patients. Real patients and messages open after a person of our team has looked up the numbers. Then some free days begin. Nothing is paid without a yes of the owner, who sees the price first.",
+      "back": "Nobody can begin alone any more. Whoever has begun can finish, and practices that are open stay open.",
+      "law": "A lawyer has read the agreement for free days, and somebody of HQ looks up doctors every working day."
+    },
+    {
+      "key": "library",
+      "title": "Library for centres",
+      "since": "2027.13",
+      "care": false,
+      "where": "/centre/library",
+      "for": "library",
+      "words": "Centres lend each other what works: the steps of a visit, lists for looking around, and reports. You see every word before something of yours goes out, and other centres never see that it comes from you. A person of our team reads each one, and a registered doctor when it is about care. You take a copy, change it, and switch it on yourself. Then you say if it helps.",
+      "back": "The page is gone. Copies that you have made stay with you.",
+      "law": "Somebody of HQ reads what comes in. A registered doctor is there for what is about care. A lawyer has read what a centre allows when it lends something."
+    }
   ]
 }

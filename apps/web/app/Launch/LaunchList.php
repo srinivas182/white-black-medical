@@ -9,6 +9,8 @@ use App\Apps\AppRules;
 use App\Booking\BookingWatch;
 use App\Connections\HqConnection;
 use App\Country\Country;
+use App\Country\CountryKit;
+use App\CountryCell\DataPlaces;
 use App\Identity\HqMember;
 use App\Protection\Drill;
 use App\Protection\ProtectionReport;
@@ -66,6 +68,8 @@ final readonly class LaunchList
             'sms', 'whatsapp' => $works($key),
             // The key service is connected together with the hosting. Until then the platform refuses to run in production.
             'vault' => false,
+            'country' => app(CountryKit::class)->isChecked(Country::here()->code),
+            'places' => app(DataPlaces::class)->known(Country::here()->code),
             'backup' => NoticeReport::backupIsFresh() && NoticeReport::restoreIsProven(),
             'server' => ! in_array(false, array_column($this->server->rows($request), 'ok'), true),
             'outside' => Drill::query()->where('kind', 'outside')->where('day', '>', now()->subYear()->toDateString())->orderByDesc('day')->orderByDesc('created_at')->first()?->ok === true,

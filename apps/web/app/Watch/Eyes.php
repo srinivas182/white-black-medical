@@ -145,7 +145,7 @@ final readonly class Eyes
     /** Real centres in this cell. Practice rooms take no place. */
     public static function used(): int
     {
-        return Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->count();
+        return Centre::query()->where('cell', config()->string('platform.cell'))->whereNull('practice_of')->where('status', '<>', 'retired')->count();
     }
 
     /** @return array{bad: list<string>, losing: list<string>} */

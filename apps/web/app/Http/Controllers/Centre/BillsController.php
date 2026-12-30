@@ -22,6 +22,7 @@ use App\Finance\MoneyCheck;
 use App\Http\Requests\BillRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Http\Requests\RefundRequest;
+use App\LocalMoney\WayDesk;
 use App\Look\Looks;
 use App\Online\OnlinePayment;
 use App\Online\PayLinks;
@@ -50,7 +51,7 @@ final class BillsController extends CentreController
             'changes' => $changes->report($me, $this->country($request)),
             // Null: not here.
             'own' => app(OwnMoney::class)->on($this->centre($request)) ? app(OwnPartReport::class)->waiting($this->centre($request)) : null,
-            'onlyOpen' => $open, 'mayApprove' => $me->may(Ability::ApproveDiscounts),
+            'localMoney' => app(WayDesk::class)->on($this->centre($request)), 'onlyOpen' => $open, 'mayApprove' => $me->may(Ability::ApproveDiscounts),
             'settings' => $me->may(Ability::SetBills) ? ['address' => $settings->address ?? '', 'bank' => $settings->bank_details ?? '', 'percent' => (string) ($settings->free_discount / 100)] : null,
         ]);
     }
@@ -88,6 +89,7 @@ final class BillsController extends CentreController
             // Null: no claim, or not for this person.
             'claim' => $this->me($request)->may(Ability::WorkClaims) && app(ClaimDesk::class)->on($this->centre($request)) ? Claim::query()->where('bill_id', $bill)->value('id') : null,
             'own' => app(OwnMoney::class)->on($this->centre($request)) ? app(OwnPartReport::class)->side(Bill::query()->findOrFail($bill), $this->centre($request)) : null,
+            'ways' => app(WayDesk::class)->ready($this->centre($request)),
             'payLink' => $request->session()->get('payLink'), 'mayGiveBack' => $this->me($request)->may(Ability::GiveMoneyBack),
             'mayReceive' => $this->me($request)->may(Ability::MakeBills), 'mayCorrect' => $this->me($request)->may(Ability::CorrectBills),
         ]);
@@ -98,7 +100,7 @@ final class BillsController extends CentreController
     {
         $this->allow($request, Ability::SeeBills);
 
-        return Inertia::render('centre/BillPaper', ['look' => $looks->of($this->centre($request))->front(), 'bill' => $report->full(Bill::query()->findOrFail($bill))]);
+        return Inertia::render('centre/BillPaper', ['look' => $looks->of($this->centre($request))->front(), 'bill' => $report->full(Bill::query()->findOrFail($bill)), 'ways' => app(WayDesk::class)->ready($this->centre($request))]);
     }
 
     public function pay(PaymentRequest $request, string $bill, CashDesk $desk): RedirectResponse
