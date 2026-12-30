@@ -1268,3 +1268,19 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1198 | Minutes are charged that nobody has agreed on | Only with a rule of the hospital and a price that two people have agreed on | Built, tested |
 | 1199 | Somebody looks through who carries what out of curiosity | Only some roles, and each search is written down | Built, tested |
 | 1200 | A controlled medicine leaves without a second name | Refused here | Built, tested |
+| 1201 | Somebody looks at our page and not at the monitor | The page says on top that it has no alarm. Old numbers are a dash | Built, tested. **Open: watch people use it** |
+| 1202 | Numbers of one patient go into the file of another | Nothing is kept without a connection by a person. Both screens are compared. It ends by itself, and a monitor has one patient at a time | Built, tested. **Open: a person taps yes without looking** |
+| 1203 | The monitor moves to the next patient while the old operation is still open | Connecting it there ends the old one, after a question. After a pause of 10 minutes the page asks again | Built, tested. **Open: a change within less than 10 minutes, when nobody connects** |
+| 1204 | Nothing comes, and nobody sees it | Large words after 3 minutes, a list of gaps, grey in the picture | Built, tested. **Only while the page is open** |
+| 1205 | A gap looks like a quiet time | No line from dot to dot, and gaps are never filled | Built, tested |
+| 1206 | One clip has fallen off while other numbers come | The page names the sign | Built, tested |
+| 1207 | The browser has no internet, and the page looks alive | A red line says that the page is old | Built |
+| 1208 | A wrong clock puts numbers at the wrong time | The clock of the device comes with each message, and the difference is taken out | Built, tested. **Open: a device that lies about its clock** |
+| 1209 | The same message comes twice | Kept once | Built, tested |
+| 1210 | A code or a unit is guessed | Only what a person has explained. Nothing is converted | Built, tested. **Open: that person is wrong** |
+| 1211 | Somebody sends false numbers with a stolen key | One key for each monitor, only its print is kept, ended with one tap. It can only write, for its own hospital | Built, tested. **Open: nobody sees that a key was stolen** |
+| 1212 | Our program steers a device | There is no way out to a device | Built |
+| 1213 | Numbers are changed afterwards | Refused in the database too. Only crossed out, with name and reason | Built, tested |
+| 1214 | A typed number hides what the monitor wrote | Both stand there, with another shape | Built, tested |
+| 1215 | We sell a medical device without knowing it | Off until SAHPRA has answered in writing. HQ has to tick it | **Open: ask SAHPRA** |
+| 1216 | Made-up numbers get into the live system | The program that plays a monitor refuses there | Built |

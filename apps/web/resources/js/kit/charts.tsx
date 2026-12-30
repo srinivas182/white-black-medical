@@ -11,7 +11,7 @@ const H = 220;
 const pad = { top: 14, right: 14, bottom: 28, left: 46 };
 
 /** Draws at the real width, so chart text keeps its size on a phone. */
-function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+export function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
     const ref = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(320);
     useEffect(() => {

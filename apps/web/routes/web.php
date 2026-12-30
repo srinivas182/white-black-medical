@@ -55,6 +55,7 @@ use App\Http\Controllers\Centre\MachinesController;
 use App\Http\Controllers\Centre\MatchingController;
 use App\Http\Controllers\Centre\MedicineRoundController;
 use App\Http\Controllers\Centre\MoneyCheckController;
+use App\Http\Controllers\Centre\MonitorController;
 use App\Http\Controllers\Centre\NoteHelpController;
 use App\Http\Controllers\Centre\NotesController;
 use App\Http\Controllers\Centre\OnlineBookingController;
@@ -1338,7 +1339,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
             });
-            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse'])->prefix('/theatre')->name('theatre')->group(function (): void {
+            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark'])->prefix('/theatre')->name('theatre')->group(function (): void {
                 Route::get('/', [TheatreController::class, 'index']);
                 Route::post('/', [TheatreController::class, 'begin']);
                 Route::get('/forms', [TheatreController::class, 'forms'])->name('.forms');
@@ -1349,6 +1350,19 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/things/rule', [TheatreStockController::class, 'rule']);
                 Route::post('/things/{theatreuse}/settle', [TheatreStockController::class, 'settle']);
                 Route::post('/things/look', [TheatreStockController::class, 'look']);
+                Route::get('/monitors', [MonitorController::class, 'index'])->name('.monitors');
+                Route::post('/monitors', [MonitorController::class, 'add']);
+                Route::post('/monitors/{monitor}', [MonitorController::class, 'change']);
+                Route::post('/monitors/{monitor}/codes', [MonitorController::class, 'codes']);
+                Route::post('/monitors/{monitor}/key', [MonitorController::class, 'key']);
+                Route::post('/monitors/{monitor}/stop', [MonitorController::class, 'stop']);
+                Route::get('/{theatrecase}/numbers', [MonitorController::class, 'show'])->name('.numbers');
+                Route::post('/{theatrecase}/numbers', [MonitorController::class, 'type']);
+                Route::post('/{theatrecase}/numbers/connect', [MonitorController::class, 'connect']);
+                Route::post('/{theatrecase}/numbers/wrong', [MonitorController::class, 'wrong']);
+                Route::post('/{theatrecase}/numbers/wrong/{monitormark}/undo', [MonitorController::class, 'right']);
+                Route::post('/{theatrecase}/numbers/{monitorlink}/same', [MonitorController::class, 'same']);
+                Route::post('/{theatrecase}/numbers/{monitorlink}/end', [MonitorController::class, 'end']);
                 Route::get('/{theatrecase}/used', [TheatreStockController::class, 'show'])->name('.used');
                 Route::post('/{theatrecase}/used', [TheatreStockController::class, 'write']);
                 Route::post('/{theatrecase}/used/{theatreuse}/undo', [TheatreStockController::class, 'undo']);

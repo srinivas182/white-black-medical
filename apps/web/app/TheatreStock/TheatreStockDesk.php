@@ -12,6 +12,7 @@ use App\Country\Country;
 use App\Delivery\Barcode;
 use App\FirstHour\Arrival;
 use App\Look\Looks;
+use App\Monitors\MonitorLink;
 use App\Refusal;
 use App\Scans\Codes;
 use App\Shelf\Pulls;
@@ -189,6 +190,7 @@ final readonly class TheatreStockDesk
             }
 
             TheatreTime::create(['key' => $key, 'case_id' => $case->id, 'moment' => $moment, 'at' => $when, 'made_by' => $me->id]);
+            $moment === 'out' && MonitorLink::endAll($case->id, 'out', $me, $when);
         });
     }
 

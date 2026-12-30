@@ -140,6 +140,10 @@ enum Ability
     case FindImplants;
     /** Says that something brought by a vendor was ordered or paid. */
     case SettleTheatreThings;
+    /** Says which monitor is with which patient, and types numbers by hand. */
+    case ConnectMonitors;
+    /** Keeps the list of monitors, what their codes mean, and their keys. */
+    case SetUpMonitors;
     /** Writes the words of a consent and the check of the hospital. */
     case WriteTheatreForms;
     /** Signs them. A doctor who did not write it. */
@@ -404,6 +408,8 @@ enum Ability
             self::CheckTheatre => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::WriteOperationNote => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'theatre-nurse'],
             self::UseTheatreThings => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
+            self::ConnectMonitors => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
+            self::SetUpMonitors => ['theatre-manager'],
             self::FindImplants => ['doctor-and-solo-gp', 'surgeon', 'theatre-nurse', 'theatre-manager', 'hospital-pharmacist', 'stock-and-dispensary', 'quality-lead'],
             self::SettleTheatreThings => ['theatre-manager', 'stock-and-dispensary'],
             self::WriteTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],

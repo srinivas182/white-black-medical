@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a full op
 | 1 | Before the operation: questions at home, no-food reminder, consent in the own language (role 51) | **Done on our side. No patient has used it** |
 | 2 | Surgeon: consent and marking, safety check, operation note (role 44) | **Done on our side. No surgeon has used it** |
 | 3 | Theatre charges and implants (role 54) | **Done on our side. No theatre and no vendor has used it** |
-| 4 | Numbers from monitors: read only, gap warning | |
+| 4 | Numbers from monitors: read only, gap warning, list of monitors | **Done on our side. No real monitor was connected** |
 | 5 | Theatre plan and count (roles 43, 45) | |
 
 **Finished when** the case cannot close when the count is wrong. **From others:** the safety checklist of the hospital.
@@ -178,3 +178,65 @@ Goal: whoever carries a batch is found in seconds, and what an operation used do
 | NHS Scan4Safety | Scans patient, thing, place and staff. Warns also for left and right | A national programme with money of the state | The same idea in one page. **Behind: no warning for left and right** |
 | Epic with bars | Implants in the record, traced in seconds | Costly, for large hospitals | Also what a vendor brings, and a list for the patient |
 | Paper stickers in the file | Everybody knows it, works without power | To find one batch, somebody opens each file | The number is found at once, also for people without a name |
+
+# Part 4 (24D): numbers from monitors
+
+Goal: what the monitor shows during an operation stands in the record by itself, and where nothing came, everybody sees that.
+
+## Plan and decisions, part 4
+
+1. **We only listen.** There is one door, and it takes numbers. No command goes to a device, and the answer of the door says only "got it".
+2. **No alarm, and none pretended.** Each open page says so on top. No number is called good or bad, and we have no limits. The monitor beside the patient counts.
+3. **A person says whose numbers they are.** Before that, numbers are thrown away, not kept for later.
+4. **Then a person compares both screens.** "No, not the same" ends it, and nothing of it is shown. After a pause of 10 minutes the page asks again: somebody else can lie there now.
+5. **It ends by itself** when the patient leaves the room, when the note is signed, when the operation does not happen, or when the monitor goes to another operation. For that, somebody has to say that the other one is over.
+6. **A gap is a gap.** More than 3 minutes without a number: grey in the picture, on a list, and in large words while it happens. No line goes from dot to dot. Three minutes is a technical choice of ours, it says nothing about health.
+7. **One sign can stop while others come.** The page names it: "Not coming now: Oxygen in the blood".
+8. **An old number is never shown as if it was now.** After 3 minutes there is a dash. Blood pressure and temperature: 15 minutes, because they are measured now and then.
+9. **By hand.** Typed numbers have another shape and a name. They never hide what the monitor wrote in the same minute.
+10. **Wrong numbers are crossed out,** with a reason, for one sign and for some minutes. Nothing is deleted, and it can be taken back.
+11. **Nothing is smoothed, worked out or converted.** A code that nobody has explained, or another unit, is not kept. The list of monitors says so.
+12. **Wrong clocks.** The device tells its own clock with each message. We put the times right and say how wrong it is. What waited while the network was gone comes in at its real time, up to 24 hours.
+13. **Each monitor has a key of its own,** shown once, kept only as a print.
+
+## For the technician
+
+`POST /api/monitors/{number of the hospital}/say` with the key as bearer token, once a minute:
+
+```json
+{ "now": "2027-09-09T10:00:05Z", "said": [{ "at": "2027-09-09T10:00:00Z", "rows": [{ "code": "HR", "value": "72", "unit": "/min" }] }] }
+```
+
+`now` is the clock of the device at the moment of sending. An empty `said` means "I am still here". To try it without a device: `php artisan monitor:try {hospital} {key}`. It refuses on the live system.
+
+## Limits, part 4
+
+- **There is no program beside the monitor yet.** Monitors speak other languages (HL7 and those of their makers). Somebody has to turn them into our list: the maker, a company for this, or we in a later step, with a real device on the table.
+- One minute behind, and only single numbers. No heart lines.
+- Only in the theatre. Not for wards, recovery or intensive care.
+- No signature of an anaesthetist under the numbers, no medicines and no events beside them. That comes in part 25E.
+- No message on a phone when a gap begins. The page has to be open.
+- Which number is an error of measuring, only a person can say.
+
+## Not proven
+
+- No real monitor, no real network of a hospital, no anaesthetist. All numbers in the pictures are made up.
+- Whether people compare both screens in a hurry, or only tap yes.
+
+## The law, for a lawyer and SAHPRA
+
+- The guideline of SAHPRA for classes of devices (SAHPGL-MD-04, version 5) puts devices that watch signs of life into class B, and into class C where a change could mean danger at once, for example in intensive care. Software can be a device by itself. We read it on 30 December 2026.
+- **To ask in writing: does a page that shows a copy of these numbers, without an alarm, count as a device, and in which class?** Until there is an answer it stays off for real patients. HQ has to tick this before it can be switched on.
+
+## Studies, part 4
+
+- In one American hospital, 14,860 operations had 22,046 gaps of more than 5 minutes in the blood pressure. The authors found the number of gaps, and changing numbers by hand, more important than small differences around a gap. So we count gaps, and nobody can change a number.
+- A Dutch study kept the middle value of each minute. Pulse and oxygen were reliable then, blood pressure less so. We keep the newest value and let a person cross out. **Which one is better for the record, an anaesthetist has to say.**
+
+## Leaders, part 4
+
+| Who | Good at | Gap | We |
+|---|---|---|---|
+| Philips Capsule, for example in Cambridge | Connects monitors, breathing machines and devices for anaesthesia of many makers with the record, for years | A product of its own that is bought and installed beside the record | One page in the record. **Far behind: no real device connected** |
+| Epic with Capsule, for example Memorial in Florida | Numbers go into the record of the theatre by themselves, on hundreds of devices | A project for large hospitals. On the pages that we read we found nothing about how gaps are shown | Gaps, wrong clocks and crossed out numbers on one page, with their reason |
+| Paper of the anaesthetist | Works without a network, everybody can read it | Written from memory when it is busy | Typed numbers have another shape, and the time of typing stands there |

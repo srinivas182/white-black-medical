@@ -56,6 +56,7 @@ use App\Matching\MatchRules;
 use App\Messages\Messenger;
 use App\Messages\PrivateWords;
 use App\Messages\Templates;
+use App\Monitors\MonitorRules;
 use App\NoteHelp\HelpRules;
 use App\Notes\NoteRules;
 use App\OwnPart\OwnPartRules;
@@ -190,6 +191,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->scoped(CountryKit::class, fn ($app): CountryKit => new CountryKit(base_path('../../packages/domain/country-kit.json'), $app->make(Updates::class), $app->make(UpdateRules::class), $app->make(ActivityLog::class)));
         $this->app->singleton(TheatreStockRules::class, fn (): TheatreStockRules => new TheatreStockRules(base_path('../../packages/domain/theatre-stock.json')));
+        $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));
@@ -257,6 +259,8 @@ final class AppServiceProvider extends ServiceProvider
         // A key is random and long, so guessing is hopeless. This only keeps the noise down.
         RateLimiter::for('exchange-key', fn (Request $request): Limit => Limit::perMinute(30)->by('exchange-key:'.$request->ip()));
         // After a night without internet a whole queue comes at once.
+        // One monitor sends once a minute. What waited comes in one go.
+        RateLimiter::for('monitor', fn (Request $request): Limit => Limit::perMinute(120)->by('monitor:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('lab-machine', fn (Request $request): Limit => Limit::perMinute(600)->by('lab-machine:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('exchange', fn (Request $request): Limit => Limit::perMinute(600)->by('exchange:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('over', fn (Request $request): Limit => Limit::perMinute(120)->by('over:'.$request->ip()));
