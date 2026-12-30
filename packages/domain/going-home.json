@@ -1,0 +1,18 @@
+{
+  "about": "Names of the parts and technical limits of the paper for going home. No sign, no dose, no diet, no hour and no advice stands here: the hospital writes every word, and a doctor signs it. longSentence only colours a hint for the writer.",
+  "rules": { "mostSheets": 60, "mostLines": 40, "letters": 500, "mostQuestions": 20, "mostSaid": 30, "boardDays": 14, "mostPapers": 10, "longSentence": 15 },
+  "kinds": {
+    "why": "Why you were here",
+    "done": "What was done",
+    "home": "What you do at home",
+    "now": "Call an ambulance at once if",
+    "call": "Call us the same day if",
+    "next": "What comes next",
+    "contact": "Whom you call"
+  },
+  "topics": {
+    "home": { "title": "What to do at home", "ask": "What will you do at home?" },
+    "medicines": { "title": "The medicines", "ask": "Which medicines do you take, how and when?" },
+    "signs": { "title": "The warning signs", "ask": "Which signs mean that you need help, and whom do you call?" }
+  }
+}

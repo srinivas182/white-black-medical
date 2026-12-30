@@ -36,6 +36,8 @@ use App\FirstHour\ArrivalBook;
 use App\FirstHour\ArrivalPages;
 use App\FollowUps\FollowDesk;
 use App\FollowUps\FollowReport;
+use App\GoingHome\HomeDesk;
+use App\GoingHome\HomePages;
 use App\Imaging\ImageBook;
 use App\Imaging\ImageReport;
 use App\Imaging\ReadReport;
@@ -195,6 +197,8 @@ final readonly class CentreHome
             // Emergencies whose money waits for somebody at the desk. Null: not here.
             'afterCare' => $me->may(Ability::MakeBills) && app(CareFirst::class)->on($centre) ? app(AfterCarePages::class)->waiting() : null,
             'operations' => $me->may(Ability::PrepareOperations) && app(BeforeDesk::class)->on($centre) ? app(BeforePages::class)->waiting($centre) : null,
+            // Questions from people who went home. Null: not here.
+            'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() : null,
             'theatre' => $me->may(Ability::SeeTheatre) && app(TheatreDesk::class)->on($centre) ? app(TheatrePages::class)->waiting($me) : null,
             'firstHour' => $me->may(Ability::RunFirstHour) && app(ArrivalBook::class)->on($centre) ? app(ArrivalPages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,

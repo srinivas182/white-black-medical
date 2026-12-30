@@ -24,6 +24,7 @@ export interface CentreFrame {
     /** Quality of the own laboratory: late, or waits for a look. Null: not here. */ labQuality?: number | null; /** Two systems side by side in the laboratory. Null: not here. */ labTrial?: number | null;
     /** Emergencies whose money waits for the desk. Null: not here. */ afterCare?: number | null;
     /** Notes of mine after an operation that are not signed. Null: not here. */ theatre?: number | null;
+    /** Questions of people who went home. Null: not here. */ goingHome?: number | null;
     /** People before an operation of whom somebody has to read something. Null: not here. */ operations?: number | null;
     /** Patients in the emergency department now. Null: not here. */ firstHour?: number | null;
     /** Requests to an ambulance service that nobody has answered. Null: not here. */ ambulances?: number | null;

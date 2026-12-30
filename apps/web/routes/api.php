@@ -68,6 +68,7 @@ use App\Http\Controllers\Centre\WaysController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\FamilyNewsController;
+use App\Http\Controllers\Patient\GoingHomeController;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
 use App\Http\Controllers\Patient\ImplantsController;
@@ -226,6 +227,12 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::get('/medicines', [StayMedicinesController::class, 'index']);
                 Route::get('/day', [HospitalDayController::class, 'index']);
                 Route::get('/implants', [ImplantsController::class, 'index']);
+                Route::get('/home', [GoingHomeController::class, 'index']);
+                Route::whereUuid('homepaper')->prefix('/{link}/home/{homepaper}')->group(function (): void {
+                    Route::post('/said', [GoingHomeController::class, 'said']);
+                    Route::post('/read', [GoingHomeController::class, 'read']);
+                    Route::post('/ask', [GoingHomeController::class, 'ask']);
+                });
                 Route::get('/operation', [OperationController::class, 'index']);
                 Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
                     Route::post('/answers', [OperationController::class, 'answers']);

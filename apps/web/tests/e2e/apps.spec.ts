@@ -2053,6 +2053,30 @@ test('patient app: before an operation', async ({ page }) => {
     await expect(page.getByText('Before the operation of Nomvula')).toBeVisible();
 });
 
+test('patient app: going home', async ({ page }) => {
+    test.setTimeout(120_000);
+    const patient = number();
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${patient.slice(5)}`, '--beds=', '--round=', '--nurse=', `--day=${patient}`, '--home']);
+    const born = execFileSync('php', ['artisan', 'tinker', '--execute', `echo App\\Identity\\Account::forPhone(App\\Identity\\Phone::from('${patient}'))->people()->sole()->birth_date;`]).toString().trim().slice(0, 10).split('-');
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill(String(Number(born[2])));
+    await page.getByLabel('Month').fill(String(Number(born[1])));
+    await page.getByLabel('Year').fill(born[0]!);
+    await press(page, 'Open');
+    await press(page, 'My page for home');
+    await expect(page.getByText('Call an ambulance at once if')).toBeVisible();
+    await expect(page.getByText('Ambulance: 10177')).toBeVisible();
+    await expect(page.getByText('Exampillin (made up)')).toBeVisible();
+    await shot(page, 'patient-going-home');
+    await page.getByLabel('Your question').fill('May I drive?');
+    await press(page, 'Ask the hospital');
+    await expect(page.getByText('Do you feel worse? Then do not wait, call.', { exact: false })).toBeVisible();
+    await press(page, 'I have read it');
+    await expect(page.getByText('You have read it. Language: English')).toBeVisible();
+});
+
 test('patient app: what I carry in my body', async ({ page }) => {
     test.setTimeout(120_000);
     const [desk, patient] = [number(), number()];

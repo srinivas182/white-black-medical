@@ -39,6 +39,7 @@ use App\Http\Controllers\Centre\FirstWeeksController;
 use App\Http\Controllers\Centre\FollowController;
 use App\Http\Controllers\Centre\HelpController as CentreHelp;
 use App\Http\Controllers\Centre\HomeController;
+use App\Http\Controllers\Centre\HomePagesController;
 use App\Http\Controllers\Centre\HospitalDayController as CentreHospitalDay;
 use App\Http\Controllers\Centre\HoursController;
 use App\Http\Controllers\Centre\ImagingController;
@@ -166,6 +167,7 @@ use App\Http\Controllers\OverController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
 use App\Http\Controllers\Patient\FamilyNewsController;
+use App\Http\Controllers\Patient\GoingHomeController;
 use App\Http\Controllers\Patient\HelpController as PatientHelp;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
@@ -412,6 +414,12 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/medicines', [StayMedicinesController::class, 'index'])->name('me.staymedicines');
             Route::get('/day', [HospitalDayController::class, 'index'])->name('me.day');
             Route::get('/implants', [ImplantsController::class, 'index'])->name('me.implants');
+            Route::get('/home', [GoingHomeController::class, 'index'])->name('me.gohome');
+            Route::whereUuid('homepaper')->prefix('/{link}/home/{homepaper}')->group(function (): void {
+                Route::post('/said', [GoingHomeController::class, 'said']);
+                Route::post('/read', [GoingHomeController::class, 'read']);
+                Route::post('/ask', [GoingHomeController::class, 'ask']);
+            });
             Route::get('/operation', [OperationController::class, 'index'])->name('me.operation');
             Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
                 Route::post('/answers', [OperationController::class, 'answers']);
@@ -1403,6 +1411,24 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{theatrecase}/on/{moment}', [TheatreController::class, 'goOn'])->whereIn('moment', ['sleep', 'cut', 'leave']);
                 Route::post('/{theatrecase}/note', [TheatreController::class, 'note']);
                 Route::post('/{theatrecase}/added', [TheatreController::class, 'add']);
+            });
+            Route::whereUuid(['stay', 'homesheet', 'homepaper', 'homewords'])->whereNumber('line')->prefix('/going-home')->name('gohome')->group(function (): void {
+                Route::get('/', [HomePagesController::class, 'index']);
+                Route::get('/sheets', [HomePagesController::class, 'sheets'])->name('.sheets');
+                Route::post('/sheets', [HomePagesController::class, 'save']);
+                Route::post('/sheets/{homesheet}/sign', [HomePagesController::class, 'signSheet']);
+                Route::post('/sheets/{homesheet}/off', [HomePagesController::class, 'sheetOff']);
+                Route::post('/sheets/{homesheet}/words', [HomePagesController::class, 'translateSheet']);
+                Route::post('/words/{homewords}/check', [HomePagesController::class, 'check']);
+                Route::post('/words/{homewords}/off', [HomePagesController::class, 'wordsOff']);
+                Route::post('/pages/{homepaper}/sign', [HomePagesController::class, 'sign']);
+                Route::post('/pages/{homepaper}/heard', [HomePagesController::class, 'heard']);
+                Route::post('/pages/{homepaper}/given', [HomePagesController::class, 'given']);
+                Route::post('/pages/{homepaper}/words', [HomePagesController::class, 'translate']);
+                Route::get('/{stay}', [HomePagesController::class, 'show'])->name('.one');
+                Route::post('/{stay}', [HomePagesController::class, 'write']);
+                Route::get('/{stay}/paper', [HomePagesController::class, 'paper']);
+                Route::post('/{stay}/reply/{line}', [HomePagesController::class, 'reply']);
             });
             Route::whereUuid(['operation', 'operationsheet', 'operationwords'])->prefix('/operations')->name('operations')->group(function (): void {
                 Route::get('/', [OperationsController::class, 'index']);

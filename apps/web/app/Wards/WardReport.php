@@ -10,6 +10,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\DaysAway;
 use App\Diary\Visit;
+use App\GoingHome\HomeDesk;
 use App\HospitalDay\DayPages;
 use App\MedicineRound\GivingPages;
 use App\Specialists\SpecialistBook;
@@ -105,7 +106,7 @@ final readonly class WardReport
             'since' => $s->in_at === null ? null : $this->time($s->in_at, $country), 'days' => $s->in_at === null ? null : (int) $s->in_at->diffInDays($s->ended_at ?? now()), 'ready' => $s->ready_at !== null, 'lines' => array_map(fn (array $l): array => array_diff_key($l, ['sort' => 0]), $lines),
             // Null: taking people in is not turned on here.
             'admission' => app(AdmissionDesk::class)->on($centre) ? app(AdmissionReport::class)->short($s->id) : null,
-            'free' => in_array($s->state, ['asked', 'in'], true) && $me->may(Ability::GiveBeds) ? $this->free($wards) : [], 'can' => $this->can($me), 'files' => $me->may(Ability::SeePatients),
+            'free' => in_array($s->state, ['asked', 'in'], true) && $me->may(Ability::GiveBeds) ? $this->free($wards) : [], 'can' => $this->can($me), 'files' => $me->may(Ability::SeePatients), 'goes' => HomeDesk::goes($s),
             'family' => app(NewsDesk::class)->on($centre),
             // From paper. Stays readable when the switch is off again. Not for the desk.
             'paper' => $me->may(Ability::UseWardPaper) ? $this->papers->ofStay($s->id, $country) : [],
