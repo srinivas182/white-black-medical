@@ -5,7 +5,7 @@ import { visitStates } from '@bwm/domain/visit';
 import { BarList, Button, Card, Chips, Choice, Field, Flower, Panel, Screen, shortDay, T, Tiles, useLoad, useSession, visitLooks } from '@bwm/mobile';
 import { Building2, CalendarCheck, CalendarPlus, ClipboardList, KeyRound, Package, Users } from '@bwm/mobile/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 function Row({ visit: v }: { visit: MyVisit }) {
@@ -31,6 +31,10 @@ export default function Visits() {
 function All({ told, code }: { told?: string; code?: string }) {
     const { data, message, busy, again } = useLoad(async (api) => { const [visits, family] = await Promise.all([api.myVisits(), api.people()]); return { ...visits, family: family.people }; });
     const { api, signOut } = useSession();
+    // The desk writes down that somebody has arrived. The phone shows it without a tap.
+    const look = useRef(again);
+    useEffect(() => { look.current = again; });
+    useEffect(() => { const timer = setInterval(() => void look.current(), 20_000); return () => clearInterval(timer); }, []);
     const router = useRouter();
     const [typing, setTyping] = useState(!!code);
     const [form, setForm] = useState({ who: '', code: '' });
