@@ -557,6 +557,10 @@
     { "key": "first-days", "title": "First days of theatre and emergency", "since": "2027.12", "care": true, "where": "/centre/first-days", "for": "firstDays", "package": "hospital",
       "words": "For hospitals. Theatre and the emergency department each get a day on which they begin with real work. Your hospital writes what has to be ready. The lead of the doctors and the lead of the nurses sign, and then a person says that it begins. In the first days the page shows who stands beside the team and helps, and in which hours nobody does. Each day there is a short talk: is anything not safe? A point stays on top until somebody writes what was done. It switches nothing on or off, and an emergency never waits for this page.",
       "back": "The pages are gone. Every day, tick, name, talk and point stays written down. Theatre and emergency work as they do now.",
-      "law": "The hospital has decided in writing who may say that theatre or emergency begins, and who may take it back, also at night. The team has paper for the case that the network is gone." }
+      "law": "The hospital has decided in writing who may say that theatre or emergency begins, and who may take it back, also at night. The team has paper for the case that the network is gone." },
+    { "key": "word-trials", "title": "Say when a text is not clear", "since": "2027.13", "care": false, "where": "/hq/words", "for": "all",
+      "words": "On each page a patient can say which text of the app is not clear, and why. Nobody learns who it was, and nothing about the person is kept. At HQ, Languages shows these texts, and texts that people did not understand when we sat down with them.",
+      "back": "The button is gone. What patients have told stays.",
+      "law": "Nothing about a person is kept. When we sit down with people to try our words, they say yes first, and they can stop at any time." }
   ]
 }

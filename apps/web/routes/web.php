@@ -501,6 +501,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/me/share/{share}/stop', [PatientShare::class, 'stop'])->whereUuid('share');
         Route::get('/me/says', [SaysController::class, 'index'])->name('me.says');
         Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
+        Route::post('/me/unclear', [LanguageController::class, 'unclear'])->middleware('throttle:20,60');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -2225,12 +2226,16 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/test-words/{text}', [TestWordsController::class, 'write'])->where('text', '[a-z0-9-]{2,40}');
             Route::post('/test-words/{text}/back', [TestWordsController::class, 'back'])->where('text', '[a-z0-9-]{2,40}');
             Route::get('/words/{lang?}', [WordsController::class, 'index'])->whereAlpha('lang')->name('words');
+            Route::post('/words', [WordsController::class, 'language'])->middleware('throttle:10,1');
             Route::whereAlpha('lang')->prefix('/words/{lang}')->group(function (): void {
+                Route::get('/trials', [WordsController::class, 'trials'])->name('words.trials');
+                Route::post('/off', [WordsController::class, 'languageOff']);
                 Route::get('/table', [WordsController::class, 'table']);
                 Route::post('/table', [WordsController::class, 'import'])->middleware('throttle:20,1');
                 Route::where(['word' => 'w[0-9a-f]{15}'])->group(function (): void {
                     Route::put('/{word}', [WordsController::class, 'write']);
                     Route::post('/{word}/check', [WordsController::class, 'check']);
+                    Route::post('/{word}/try', [WordsController::class, 'try'])->middleware('throttle:120,1');
                     Route::post('/{word}/back', [WordsController::class, 'back']);
                 });
             });
@@ -2280,6 +2285,8 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/countries', [CountriesController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/countries/{land}', [CountriesController::class, 'show'])->where('land', '[A-Z]{2}')->name('country');
             Route::get('/countries/{land}/questions/{who}', [CountriesController::class, 'paper'])->where('land', '[A-Z]{2}')->whereAlpha('who');
+            Route::post('/countries/{land}/free-days', [CountriesController::class, 'freeDay'])->where('land', '[A-Z]{2}')->middleware('throttle:30,1');
+            Route::post('/countries/{land}/free-days/{freeday}/{step}', [CountriesController::class, 'freeDayStep'])->where(['land' => '[A-Z]{2}', 'step' => 'check|off'])->whereUuid('freeday');
             Route::post('/countries/{land}/{point}', [CountriesController::class, 'say'])->where('land', '[A-Z]{2}')->whereAlpha('point')->middleware('throttle:60,1');
             Route::get('/room', [HqRoomController::class, 'index'])->name('room');
             Route::post('/room', [HqRoomController::class, 'store'])->middleware('throttle:60,1');

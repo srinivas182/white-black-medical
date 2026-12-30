@@ -1,6 +1,6 @@
 import { cutBlanks, sameBlanks, share, wordStates, type WordBoard, type WordRow, type WordState } from '@bwm/domain/words';
 import { router, useForm } from '@inertiajs/react';
-import { BadgeCheck, CircleAlert, CircleDashed, Download, HeartPulse, PenLine, Search, Upload, UserRoundCheck } from 'lucide-react';
+import { BadgeCheck, CircleAlert, CircleDashed, Download, HeartPulse, PenLine, Plus, Search, Upload, UserRoundCheck, UsersRound } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BarList, ChartCard, ColumnChart } from '@/kit/charts';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
@@ -37,21 +37,37 @@ function Check({ r, at, who, onDone }: { r: WordRow; at: string; who: string; on
     );
 }
 
+/** A language of another country. It begins empty. */
+function AddLanguage({ onDone }: { onDone: () => void }) {
+    const form = useForm({ key: '', title: '' });
+    return (
+        <form noValidate className="mb-4 grid gap-3 rounded-2xl bg-k-tint p-4" onSubmit={(e) => { e.preventDefault(); form.post('/hq/words', { onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
+            <div className="grid gap-3 sm:grid-cols-2"><Field label="Name in the language itself" htmlFor="l-title" error={form.errors.title}><input id="l-title" maxLength={60} autoComplete="off" value={form.data.title} onChange={(e) => { form.setData('title', e.target.value); form.clearErrors('title'); }} /></Field>
+                <Field label="Short sign" unit="sw for Kiswahili" htmlFor="l-key" error={form.errors.key}><input id="l-key" maxLength={3} autoComplete="off" value={form.data.key} onChange={(e) => { form.setData('key', e.target.value); form.clearErrors('key'); }} /></Field></div>
+            <p>Patients can choose it only when native speakers have read all texts of the first pages.</p>
+            <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" disabled={form.processing}>Add the language</Button></div>
+        </form>
+    );
+}
+
 export default function Words({ board: b, ...frame }: HqFrame & { board: WordBoard }) {
     const [open, setOpen] = useState<{ id: string; how: 'write' | 'check' } | null>(null);
     const [who, setWho] = useState('');
     const [find, setFind] = useState(b.pick.find);
     const pick = useRef<HTMLInputElement>(null);
+    const [adds, setAdds] = useState(false);
     const at = `/hq/words/${b.lang}`;
     const title = b.langs.find((l) => l.key === b.lang)?.title ?? b.lang;
     const go = (change: Partial<WordBoard['pick']>) => { setOpen(null); router.get(at, Object.fromEntries(Object.entries({ ...b.pick, find, ...change }).filter(([, v]) => v !== '')), { preserveScroll: true, preserveState: true }); };
     const series = [{ name: 'Written', values: b.weeks.written }, { name: 'Checked', values: b.weeks.checked }];
     return (
         <HqShell at="words" title="Languages" frame={frame}>
-            <div role="group" aria-label="Language" className="mb-4 flex flex-wrap gap-2">{b.langs.map((l) => <button key={l.key} type="button" aria-pressed={l.key === b.lang} onClick={() => router.visit(`/hq/words/${l.key}`)} className={chip(l.key === b.lang)}>{l.title}</button>)}</div>
+            <div role="group" aria-label="Language" className="mb-4 flex flex-wrap gap-2">{b.langs.map((l) => <button key={l.key} type="button" aria-pressed={l.key === b.lang} onClick={() => router.visit(`/hq/words/${l.key}`)} className={chip(l.key === b.lang)}>{l.title}</button>)}{!adds && <Button quiet icon={Plus} className={small} onClick={() => setAdds(true)}>Add a language</Button>}</div>
+            {adds && <AddLanguage onDone={() => setAdds(false)} />}
             <section className="hero rounded-3xl p-5 lg:p-7">
                 <h2 className="text-3xl">{b.test ? `${title}: a first try, only for tests` : b.offered ? `Patients can choose ${title}` : `${title} is not ready`}</h2>
                 <p className="mt-1 max-w-[62ch] text-lg">{b.numbers.core > 0 ? `${b.numbers.core} texts of the first pages wait for a native speaker. Before that, nobody on the live system can choose it.` : 'The first pages are complete. What is not checked stays English.'}{!b.on && ' The function is turned off under Updates.'}</p>
+                <div className="mt-4 flex flex-wrap gap-2.5"><Button quiet icon={UsersRound} onClick={() => router.visit(`${at}/trials`)}>Try the words with people</Button>{b.own && <Button quiet onClick={() => router.post(`${at}/off`)}>Take this language out</Button>}</div>
             </section>
             <Tiles tiles={[
                 { area: 'money', icon: BadgeCheck, value: `${share(b.numbers.checked, b.numbers.all)}%`, label: 'Checked', note: `${b.numbers.checked} of ${b.numbers.all} texts` }, { area: 'day', icon: PenLine, value: String(b.numbers.draft), label: 'Not checked', note: b.test ? 'Shown on test systems only' : 'No patient sees them' },

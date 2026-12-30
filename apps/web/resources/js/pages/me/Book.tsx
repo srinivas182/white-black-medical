@@ -1,5 +1,5 @@
 import { firstIdKind, land } from '@bwm/domain/place';
-import { said, t } from '@bwm/domain/words';
+import { said, say, t } from '@bwm/domain/words';
 import { newKey } from '@bwm/domain/bill';
 import { readIdNumber } from '@bwm/domain/id-number';
 import { waitMinutes, type FreeNow } from '@bwm/domain/package';
@@ -20,11 +20,11 @@ interface Named { id: string; name: string }
 interface Props {
     centre: Named & { town: string; phone: string; look: OwnLook }; family: (Named & { /** Never been here. */ first: boolean })[]; services: (Named & { minutes: number })[]; people: Named[];
     service: string | null; staff: string | null; days: { day: string; name: string; number: string; free: number }[]; times: Record<string, { time: string; people: string[] }[]>; last: string;
-    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; visit: (MyVisit & { serviceId: string }) | null; /** Doctors who take a patient this minute. */ now?: FreeNow[]; /** Null: this centre shows no costs. */ costs?: Costs | null;
+    medicalAids: string[]; emergency: { title: string; number: string }[]; changeHours: number; visit: (MyVisit & { serviceId: string }) | null; /** Public holidays among these days. */ holidays: Record<string, string>; /** Doctors who take a patient this minute. */ now?: FreeNow[]; /** Null: this centre shows no costs. */ costs?: Costs | null;
 }
 const chip = (on: boolean) => `inline-flex min-h-12 items-center rounded-full border-2 px-4 text-left font-semibold ${on ? 'border-k bg-k text-white' : 'border-line hover:border-k-light'}`;
 
-export default function Book({ centre, family, services, people, service, staff, days, times, last, medicalAids, emergency, changeHours, visit, now = [], costs }: Props) {
+export default function Book({ centre, family, services, people, service, staff, days, times, last, medicalAids, emergency, changeHours, visit, holidays, now = [], costs }: Props) {
     const here = visit ? `/me/visits/${visit.link}/${visit.id}/move` : `/me/book/${centre.id}`;
     const [who, setWho] = useState(visit?.whoId ?? (family.length === 1 ? family[0]!.id : ''));
     const [picked, setPicked] = useState('');
@@ -75,6 +75,7 @@ export default function Book({ centre, family, services, people, service, staff,
                                 <fieldset>
                                     <legend className="mb-2 font-semibold">{t`When?`}</legend>
                                     <DayStrip wide days={days.map((d) => ({ ...d, off: d.free === 0, label: t`${shortDay(d.day)}, ${d.free} free` }))} on={day} before={t`Earlier days`} after={t`Later days`} onDay={(d) => { setPicked(d); setSlot(null); }} onWeek={(by) => { const to = addDays(days[0]!.day, by); load({ day: to > last ? days[0]!.day : to }); }} />
+                                    {days.filter((d) => holidays[d.day]).map((d) => <p key={d.day} className="mt-2 rounded-2xl bg-k-tint px-3.5 py-2.5"><b>{shortDay(d.day)}: {say(holidays[d.day]!)}.</b> {t`It is a public holiday. Free times that you see here count all the same.`}</p>)}
                                     {open.length === 0 ? <p className="mt-3 rounded-2xl bg-k-tint p-4">{t`No free time in these days. Look at later days, or call ${centre.phone}.`}</p> : (
                                         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" role="group" aria-label={t`Free times`}>
                                             {open.map((t) => <button key={t.time} type="button" aria-pressed={slot?.time === t.time} onClick={() => setSlot({ time: t.time, staff: t.people[0]! })} className={`num min-h-12 rounded-2xl border-2 text-lg ${slot?.time === t.time ? 'border-k bg-k text-white' : 'border-line hover:border-k-light'}`}>{t.time}</button>)}

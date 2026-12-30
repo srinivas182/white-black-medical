@@ -88,7 +88,7 @@ it('shows the own look on the menu, payment page, papers, television and when bo
 
     at($this, '0845550000')->get('/me/book?find=family')->assertInertia(fn (AssertableInertia $p) => $p->where('places.0.name', 'Sunrise Family Care')->where('places.0.logo', $logo));
     at($this, '0845550000')->get('/me/book?find=medical')->assertInertia(fn (AssertableInertia $p) => $p->where('places.0.name', 'Sunrise Family Care'));
-    at($this, '0845550000')->get("/me/book/{$this->centre->id}")->assertInertia(fn (AssertableInertia $p) => $p->where('centre.look', $front));
+    at($this, '0845550000')->get("/me/book/{$this->centre->id}")->assertInertia(fn (AssertableInertia $p) => $p->where('centre.look', $front)->has('holidays'));
 
     $picture = $this->get($logo)->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeaderMissing('Set-Cookie');
     expect($picture->headers->get('Cache-Control'))->toContain('immutable')->and(getimagesizefromstring($picture->getContent()))->toMatchArray([640, 240, IMAGETYPE_PNG]);

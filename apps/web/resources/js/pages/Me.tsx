@@ -10,6 +10,7 @@ import { AskedBar } from '@/kit/asked';
 import { myHelp, myHelpAt, myMenu, myPaths, shortDay, type MyKey, type MyVisit } from '@/kit/MyShell';
 import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
+import { Unclear } from '@/kit/Unclear';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, Choice, Field, IconBox, Notice } from '@/kit/ui';
 
@@ -88,6 +89,7 @@ export default function Me({ people, visits, records, asked, results, money = nu
                     <p className="mt-5 flex items-start gap-2 text-mute"><ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0" />{t`Names and birth dates are stored locked.`}</p>
                 </>
             )}
+            <Unclear />
         </Shell>
     );
 }

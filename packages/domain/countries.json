@@ -156,7 +156,7 @@
     "title": "Testland",
     "test": true,
     "speech": "en-GB",
-    "languages": [],
+    "languages": ["xt"],
     "currency": "XTS",
     "sign": "T$",
     "moneyName": "test money",

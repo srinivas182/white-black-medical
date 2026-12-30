@@ -77,7 +77,7 @@ final readonly class CountryKit
     }
 
     /** @return array<string, mixed> */
-    public function page(string $code): array
+    public function page(string $code, ?HqMember $me = null): array
     {
         $title = $this->title($code);
         $points = $this->points($code, $this->lines([$code])->get($code, collect()));
@@ -89,6 +89,7 @@ final readonly class CountryKit
             'groups' => $this->rules['groups'], 'points' => $points, 'works' => $this->rules['works'],
             'free' => $country === null ? [] : array_values(array_filter(array_map(fn (int $i): ?array => ($name = $country->holiday($day = $year->copy()->addDays($i))) === null ? null : ['day' => $day->toDateString(), 'name' => $name], range(0, 364)))),
             'shut' => $country === null ? [] : $this->shut($country),
+            'extra' => $country === null || $me === null ? null : app(FreeDays::class)->list($code, $me),
         ];
     }
 

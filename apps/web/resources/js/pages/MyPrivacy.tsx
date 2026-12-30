@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Flower } from '@/kit/Flower';
 import { useMessage } from '@/kit/page';
 import { Shell, Welcome } from '@/kit/Shell';
+import { Unclear } from '@/kit/Unclear';
 import { Tiles } from '@/kit/Tiles';
 import { Button, Card, IconBox, Notice, Pill } from '@/kit/ui';
 import { myHelp, myHelpAt, myMenu, myPaths, type MyKey } from '@/kit/MyShell';
@@ -89,6 +90,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
                     {history.length === 0 && <p>{t`Nothing yet.`}</p>}
                 </Card>
             </div>
+            <Unclear />
         </Shell>
     );
 }

@@ -192,7 +192,8 @@ final readonly class Country
             }
         }
 
-        return null;
+        // Days that are not each year, typed in at HQ by two people.
+        return app(FreeDays::class)->on($this->code, $day->format('Y-m-d'));
     }
 
     /** Easter Sunday of the western churches, after Gauss in the form of Meeus. */
