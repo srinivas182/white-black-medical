@@ -92,7 +92,8 @@ it('opens each page of a centre in a country where everything is different, with
             $path = strtr($route->uri(), $ids);
 
             // These pages of HQ hold our questions to people in South Africa, by name of the law. Each country gets its own under Countries.
-            if (! in_array('GET', $route->methods(), true) || preg_match("~^{$part}(/|$)~", $path) !== 1 || str_contains($path, '{') || in_array($path, ['hq/countries', 'hq/settings/levels', 'hq/launch', 'hq/updates'], true)) {
+            // And a new cell can be made for each country, so that page lists all of them.
+            if (! in_array('GET', $route->methods(), true) || preg_match("~^{$part}(/|$)~", $path) !== 1 || str_contains($path, '{') || in_array($path, ['hq/countries', 'hq/settings/levels', 'hq/launch', 'hq/updates', 'hq/cell-plans'], true)) {
                 continue;
             }
 
