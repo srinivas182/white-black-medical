@@ -9,6 +9,7 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -102,6 +103,21 @@ final readonly class SecondStep
         }
 
         return $right;
+    }
+
+    /**
+     * Only looks, for a site that cannot write. A code counts once here too, but no recovery code: using one up has to be written.
+     *
+     * @return ?int The time step of the code
+     */
+    public function read(Account $account, string $code): ?int
+    {
+        $limit = "second-step:{$account->id}";
+        RateLimiter::tooManyAttempts($limit, 5) && throw new Refusal('Too many wrong codes. Try again in '.(int) ceil(RateLimiter::availableIn($limit) / 60).' minutes.');
+        RateLimiter::hit($limit, 900);
+        $step = $this->isReady($account) && preg_match('/^[0-9]{6}$/', trim($code)) === 1 ? $this->codes->verifyKeyNewer((string) $account->authenticator_secret, trim($code), $account->authenticator_last_step ?? 0) : false;
+
+        return is_int($step) && Cache::add("second-step:used:{$account->id}:{$step}", true, 900) ? $step : null;
     }
 
     /** A plain hash is enough here: the codes are random and long, not chosen by a person. */

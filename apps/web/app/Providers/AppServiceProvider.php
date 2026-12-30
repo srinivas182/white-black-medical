@@ -72,6 +72,8 @@ use App\Repeats\RepeatRules;
 use App\Reports\ReportRules;
 use App\ResultWatch\ResultWatchRules;
 use App\Safety\SafetyRules;
+use App\SecondSite\SiteGate;
+use App\SecondSite\SiteRules;
 use App\Security\AppKeyVault;
 use App\Security\CentreKeys;
 use App\Security\KeyVault;
@@ -106,6 +108,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -183,6 +186,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->scoped(CountryKit::class, fn ($app): CountryKit => new CountryKit(base_path('../../packages/domain/country-kit.json'), $app->make(Updates::class), $app->make(UpdateRules::class), $app->make(ActivityLog::class)));
+        $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));
         $this->app->singleton(LaunchRules::class, fn (): LaunchRules => new LaunchRules(base_path('../../packages/domain/launch.json')));
@@ -221,6 +225,8 @@ final class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($this->app->isProduction());
         // Behind a load balancer. Without this every visitor has one and the same address, and limits hit everybody at once.
         TrustProxies::at(config()->array('platform.trusted_proxies'));
+        // The workers of a site that waits take nothing out of the queue.
+        Event::listen(Looping::class, fn (): ?bool => app(SiteGate::class)->open() ? null : false);
         Event::listen(ScheduledTaskFinished::class, fn (ScheduledTaskFinished $e) => app(JobTimes::class)->ran($e->task, $e->runtime, $e->task->exitCode !== 0));
         Sanctum::usePersonalAccessTokenModel(AppToken::class);
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));

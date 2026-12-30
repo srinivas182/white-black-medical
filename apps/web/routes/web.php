@@ -135,6 +135,7 @@ use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\ResultWatchController;
 use App\Http\Controllers\Hq\RoomController as HqRoomController;
 use App\Http\Controllers\Hq\SafetyController as HqSafety;
+use App\Http\Controllers\Hq\SecondSiteController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
 use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
@@ -199,6 +200,7 @@ use App\Http\Controllers\Vendor\ReturnsController;
 use App\Http\Controllers\Vendor\SellController;
 use App\Http\Controllers\Vendor\ServiceController;
 use App\Http\Controllers\Vendor\ShopController;
+use App\Http\Controllers\WritesController;
 use App\Http\Middleware\CallPage;
 use App\Http\Middleware\ClosedInPractice;
 use App\Http\Middleware\CountForUpdates;
@@ -226,6 +228,8 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 
 Route::redirect('/', '/start');
 // A service outside asks this each minute, and calls a person when the answer is no.
+// The hosting asks both sites, and sends people to the one that says yes.
+Route::get('/writes', WritesController::class)->withoutMiddleware('web')->middleware('throttle:120,1')->name('writes');
 Route::get('/pulse', PulseController::class)->withoutMiddleware('web')->middleware('throttle:120,1')->name('pulse');
 
 // Everybody can read these. The stores link to them.
@@ -1895,6 +1899,8 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/room/charges/{charge}/back', [CostController::class, 'takeBack'])->whereNumber('charge')->middleware('throttle:60,1');
             Route::get('/cells/{cell}/setup', [CellSetupController::class, 'show'])->where('cell', '[a-z0-9-]{2,30}')->name('cells.setup');
             Route::post('/cells/{cell}/setup', [CellSetupController::class, 'mark'])->where('cell', '[a-z0-9-]{2,30}')->middleware('throttle:60,1');
+            Route::get('/second-site', [SecondSiteController::class, 'index'])->name('second-site');
+            Route::post('/second-site/practice', [SecondSiteController::class, 'practised'])->middleware('throttle:20,1');
             Route::get('/cells', [CellsController::class, 'index'])->name('cells');
             Route::post('/cells', [CellsController::class, 'store'])->middleware('throttle:10,1');
             Route::post('/cells/group', [CellsController::class, 'group'])->middleware('throttle:10,1');

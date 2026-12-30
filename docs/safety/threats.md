@@ -1204,3 +1204,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1134 | Money is let go for a friend | A second person, checked in the database, and both names stay | Built, tested |
 | 1135 | A last day of a fund is missed | The hospital types a day, and it comes on top. We deliver no list and say so | Built, tested. **Open: the hospital writes its last days** |
 | 1136 | A message reaches a family after a death | The program sends none | Built, tested |
+| 1137 | Two sites write at once, and two truths grow | A number for each switch, the first site stops in its database, a site that was away asks first | Built, practised with two database servers. **Open: a person can say wrongly that the first one is off** |
+| 1138 | One person switches alone, by mistake or on purpose | A command on the server, no button. Two people of HQ with their codes, one of them a super admin | Built, tested. **Who owns the server can do anything: the hosting has to keep a log** |
+| 1139 | Somebody plays the other site and stops us | Words between the sites are signed both ways, two minutes old at most, and only the next step counts | Built, tested |
+| 1140 | The second site has another key, and nobody can read a file there | It opens a locked word each minute, and refuses to switch when it cannot | Built, tested |
+| 1141 | The second site is dead for weeks, and nobody knows | An alarm in the daytime, and its own /pulse | Built, tested. **Open: a watch from outside** |
+| 1142 | The first site is dead and can call nobody | The second one calls out of its copy, one person after the other, day and night | Built, tested with a made-up service |
+| 1143 | The emergency page is broken, and hides between a thousand good pages | Counted alone. Two bad ones in 5 minutes wake somebody | Built, tested. **It is seen only when somebody opens the page** |
+| 1144 | Nobody is planned, or the phone is silent at night | An alarm when two people are missing for the week, or no test alarm was answered for 31 days | Built, tested |
+| 1145 | What was written in the last seconds is missing after a switch | The program says the time of the last line. Hospitals compare with their paper | Built. **Open: practise it with a hospital** |

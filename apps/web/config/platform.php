@@ -33,6 +33,14 @@ return [
     'cell_test' => (bool) env('PLATFORM_CELL_TEST', false),
 
     /*
+     | Two sites of one cell: one writes, the other one follows. The name of this one, its own address, and the address of the other one.
+     | Without the address of another one there is no second site, and nothing changes. See docs/second-site.md
+     */
+    'site' => env('PLATFORM_SITE', 'a'),
+    'own_site' => rtrim((string) env('PLATFORM_OWN_SITE', ''), '/'),
+    'other_site' => rtrim((string) env('PLATFORM_OTHER_SITE', ''), '/'),
+
+    /*
      | The version of the program that runs here. The release sets it.
      */
     'version' => env('PLATFORM_VERSION', 'development'),

@@ -12,6 +12,7 @@ use App\Country\Country;
 use App\Hosting\CostDesk;
 use App\Hosting\HostingRules;
 use App\Safety\NoticeReport;
+use App\SecondSite\SiteReport;
 use App\Tenancy\CentreSeparation;
 use Closure;
 use Illuminate\Support\Carbon;
@@ -36,6 +37,24 @@ final readonly class Eyes
             $this->ask('errors', fn (): array => $this->share('errors', 'errors', 'pages', 'pages broke')),
             $this->ask('slow', fn (): array => $this->share('slow', 'slow', 'pages', 'pages were slow')),
             $this->ask('messages', fn (): array => $this->share('messages', 'unsent', null, 'messages did not go out')),
+            $this->ask('board', function (): array {
+                $sum = $this->book->sum($this->rules->board['minutes']);
+
+                return [$sum['board_bad'] < $this->rules->board['least'], $sum['board'] === 0 ? 'Nobody has opened them' : "{$sum['board_bad']} of {$sum['board']} broke or were slow"];
+            }),
+            $this->ask('second', fn (): array => app(SiteReport::class)->ready()),
+            $this->ask('duty', function (): array {
+                // Only when somebody could need help.
+                $days = self::used() === 0 ? [] : [DutyWeek::current(), ...(now(Country::zone())->isoWeekday() >= 4 ? [DutyWeek::current()->addWeek()] : [])];
+                $free = array_filter($days, fn (Carbon $d): bool => ! DutyWeek::query()->whereKey($d->toDateString())->whereNotNull('second_id')->exists());
+
+                return [$free === [], $free === [] ? 'Two people are planned' : 'Two people are missing for the week of '.reset($free)->format('j M')];
+            }),
+            $this->ask('reach', function (): array {
+                $yes = self::used() === 0 || Alarm::query()->where('kind', 'test')->where('taken_at', '>', now()->subDays($this->rules->reachDays))->exists();
+
+                return [$yes, $yes ? 'Somebody has answered' : "Nobody has answered one in {$this->rules->reachDays} days"];
+            }),
             $this->ask('workers', function (): array {
                 $silent = self::silent('beat:workers');
 

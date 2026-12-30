@@ -209,3 +209,43 @@ From public pages, 30 December 2026. We have not used these products ourselves.
 | [A hospital in the USA](https://reliasmedia.com/articles/137676-ed-registration-time-cut-from-30-minutes-to-15), with an own page | The desk gets a sign when the first examination has ended, and comes then | **Proven in one house.** It is a sign for the desk, not a stop |
 
 **Better in our design:** the server refuses, not only the page; the desk reads no illness; an emergency has one bill at most; no last day is invented; not to charge needs two people. **Not better:** services are tapped by hand, no form of a fund, no money from outside in the books, no real use.
+
+---
+
+# Part 4 (23D): always on
+
+Goal: the emergency board is back within 5 minutes when a site fails. All of it stands in [second-site.md](../second-site.md).
+
+## Plan and decisions, part 4
+| Question | Decision | Why not the other way |
+|---|---|---|
+| Who switches? | Two people with their codes, by a command on the second site | By itself: with two sites nobody can tell a dead site from a broken line. Then both would write |
+| Is the first site off? | A person says it with a name. If it still answers, the program stops it itself | Take silence for off |
+| An old site comes back | It asks first. No answer: it stands still, until two people decide | Go on: this is how two truths begin |
+| How is "stop" kept? | In the database, which then refuses every line, also after a new start | Only in the program: a worker or a table change would go past it |
+| Where does the second site look? | Mostly into its own copy: program, keys, time of the last line | Believe what the first one says about itself |
+| Who calls when the first site is dead? | The second one, from the copy of the duty weeks. It writes nothing | Only a service outside. We have none yet |
+| Emergency pages | Counted alone. Two bad ones in 5 minutes wake somebody at any hour | Two percent of all pages: a hospital at night would never reach it |
+| Nobody planned, no test alarm | Alarms of their own, in the daytime | |
+| Reading during the failure | **Nothing. Paper** | A copy to read is what the leaders have. It is our largest gap here |
+| Switch | None for centres. Without a second address nothing is on | |
+
+**Only for HQ:** no centre and no patient sees anything of it, except the page "We are not here at the moment".
+
+**Database, only added:** `site_terms`, `site_beats`, `site_practices`, two columns in `watch_minutes`.
+
+**Found while looking at the pictures:** the button "Try again" was white on white, because this page has no React and the colours come with it. Repaired, and it can be read without colours too.
+
+**Limits:** no page to read during a failure. After a switch everybody signs in again. Work that waited in the memory is lost, except messages. The numbers of minutes and days are our own choice.
+
+**Not proven:** no hosting, no real line between two sites, no person woken at night, no full cell. The numbers in the pictures are invented, those in second-site.md are measured.
+
+## Leaders and rules, part 4
+Read on 30 December 2026, public pages only. We have not used these products ourselves.
+
+| Who | What they do | What it means for us |
+|---|---|---|
+| Epic, as hospitals describe it ([one](https://www.rwjbh.org/documents/epic/epic-downtime-tip-sheet.pdf), [two](https://public.powerdms.com/CCOR/documents/3432254)) | A copy to read, a small website with the basics, and marked computers for when the network is gone | **Far ahead.** We have paper only |
+| [Amazon, pair of databases](https://docs.aws.amazon.com/en_en/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html) | Switches by itself, usually in one to two minutes | Use it for a broken machine. Ours is for the whole place |
+| [PostgreSQL](https://www.postgresql.org/docs/17/warm-standby-failover.html) | Says that the old one has to be told, and that it does not bring a tool for it | That is what we built |
+| [Law on personal information, section 19](https://www.medicalbrief.co.za/?p=155243), and the [rules on health information of 6 March 2026](https://justice.gov.za/legislation/notices/2026/20260306-gg54268gon7198-Paia-Regulations-Amended.pdf) | Protect against loss, and check regularly that it works | Practices are written down with a day. **A lawyer has to check our reading** |

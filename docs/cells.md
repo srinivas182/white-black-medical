@@ -33,6 +33,8 @@ Six steps belong to people: servers, address, the two keys, **`APP_KEY` into the
 
 It uses the database users of that computer, because users belong to the whole database machine. Three cells that run and get updates: `deploy/practice/cells.sh`.
 
+**A cell with hospitals needs a second site:** `docs/second-site.md`.
+
 ## Where does a new centre go?
 Cells, and the page "Open a centre", say it with the reason. This cell, as long as it is less than 80 percent full. Then the emptiest other one that works, has a fresh backup, the same country and the same key for phone numbers. When another one is better, a person has to say yes to still open it here. It is opened in the program of the other cell, nothing is moved by itself.
 

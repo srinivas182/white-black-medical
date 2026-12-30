@@ -24,6 +24,9 @@ The six checks: the file is the one that was made, it opens and restores, every 
 5. Two people look at three centres. Then open the website.
 6. If data of patients was lost or stolen it is a breach: HQ, Safety, Tell centres.
 
+## A second site is no backup
+It copies a mistake within a second. See `docs/second-site.md`.
+
 ## Not there yet
 - Up to 24 hours of work can be lost. The hosting must keep the log of the database, so we can go back to any minute. Aim: 5 minutes. Comes with the hosting account.
 - Papers of patients are not in this file. The backup checks that each of them is on the disk. The copies have to be made by the storage of the hosting.
