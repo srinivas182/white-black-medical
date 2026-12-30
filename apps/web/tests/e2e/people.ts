@@ -62,16 +62,20 @@ export async function someone(browser: Browser): Promise<Page> {
     page.on('pageerror', (e) => say(`the page broke: ${e.message.slice(0, 200)}`));
     return page;
 }
-export const done = (page: Page) => page.getByRole('status').filter({ hasText: /\S/ });
+/** The message after a step. A counter in a form (an output) is a status too, but no message. */
+export const done = (page: Page) => page.locator('[role="status"]').filter({ hasText: /\S/ }).filter({ visible: true });
 /** On a phone the last menus are behind More. */
 export async function menu(page: Page, name: string) {
-    const item = page.getByRole('navigation').getByRole('button', { name }).filter({ visible: true });
+    const loose = page.getByRole('navigation').getByRole('button', { name }).filter({ visible: true });
+    // "Safety" is not "Safety review". A number in front of it says how much waits.
+    const exact = page.getByRole('navigation').getByRole('button', { name: new RegExp(`^(\\d+\\+?\\s*)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).filter({ visible: true });
+    const item = exact.or(loose).first();
     const more = page.getByRole('button', { name: 'More', exact: true });
     await expect(item.or(more).first()).toBeVisible();
     // A page that is still on its way closes the sheet again. Then a person taps More once more, and so do we.
     await expect(async () => {
-        if (!(await item.count()) && (await more.isVisible())) await more.click();
-        await item.click({ timeout: 3000 });
+        if (!(await loose.count()) && (await more.isVisible())) await more.click();
+        await ((await exact.count()) > 0 ? exact : loose).click({ timeout: 3000 });
     }).toPass({ timeout: 20_000 });
 }
 
