@@ -21,6 +21,8 @@ final readonly class BillDraft
         public ?string $visit = null,
         /** Filled when nobody of the team made it: a patient bought online. */
         public ?string $madeBy = null,
+        /** The emergency that this bill is for. */
+        public ?string $after = null,
     ) {}
 
     /** @return array<string, mixed> */

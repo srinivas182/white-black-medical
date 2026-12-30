@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Centre;
 
 use App\Access\Ability;
+use App\AfterCare\CareFirst;
 use App\Country\Country;
 use App\Look\Looks;
 use App\Matching\MatchReport;
@@ -42,6 +43,7 @@ final class PlansController extends CentreController
         $this->open($request, Ability::MakeBills);
         $patient = Patient::query()->findOrFail($this->named($request, 'patient'));
         app(PlanDesk::class)->owed($patient)->isNotEmpty() || abort(404);
+        app(CareFirst::class)->stop($patient->id);
         app(Messenger::class)->toPatient('statement_ready', ['centre' => app(Looks::class)->of($this->centre($request))->messageName(), 'link' => route('me.money')], $patient);
 
         return back()->with('message', $this->done('The message is on its way', 'It has no amount in it. The patient sees all in the account.'));

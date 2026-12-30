@@ -1193,3 +1193,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1123 | A patient lands in a wrong file | Number and birth date both have to fit, and a file is never changed for another one | Built, tested |
 | 1124 | The page is used instead of the call of the resuscitation team | It says so on top of the list | Built. **Open: training** |
 | 1125 | The network is gone in the first hour | Nothing is built for it | **Open: paper, and practise it** |
+| 1126 | Somebody is asked for money before care has ended | The server refuses bills, payments, deposits, messages and questions to a medical aid for this file | Built, tested |
+| 1127 | The stop ends too early, in theatre or on a ward | After a handover inside the house a nurse or a doctor has to write that it is over | Built, tested. **Open: a lawyer says when that is** |
+| 1128 | The stop never ends | 30 days after the handover it lets go. The refusal says what to do | Built |
+| 1129 | Somebody without a file is billed under a new one | The page for a new bill says that somebody without a file is here. The program cannot do more | Built. **Open: training** |
+| 1130 | The desk learns why somebody came | Only services, times and name. Words of the team, the reason and the place after it are never sent to the desk | Built, tested |
+| 1131 | The paper tells an employer about an illness | No illness on it. The page asks whom it is for before printing | Built. **Open: a lawyer reads the paper** |
+| 1132 | Two sides are asked for the same money | One bill for one emergency, checked again when it is written. No bill while a fund is asked | Built, tested |
+| 1133 | An emergency lands in the file of somebody else | Number and birth date have to fit, and it never moves to a second file | Built, tested |
+| 1134 | Money is let go for a friend | A second person, checked in the database, and both names stay | Built, tested |
+| 1135 | A last day of a fund is missed | The hospital types a day, and it comes on top. We deliver no list and say so | Built, tested. **Open: the hospital writes its last days** |
+| 1136 | A message reaches a family after a death | The program sends none | Built, tested |

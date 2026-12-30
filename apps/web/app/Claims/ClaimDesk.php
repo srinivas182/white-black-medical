@@ -6,6 +6,7 @@ namespace App\Claims;
 
 use App\Access\Ability;
 use App\Activity\ActivityLog;
+use App\AfterCare\CareFirst;
 use App\Bills\Bill;
 use App\Bills\PayWay;
 use App\Centres\Centre;
@@ -26,7 +27,7 @@ final readonly class ClaimDesk
 {
     public const string UPDATE = 'claims';
 
-    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimPacket $packet, private Updates $updates, private ActivityLog $log, private Tries $tries) {}
+    public function __construct(private ClaimRules $rules, private ClaimCheck $check, private ClaimPacket $packet, private Updates $updates, private ActivityLog $log, private Tries $tries, private CareFirst $first) {}
 
     public function on(Centre $centre): bool
     {
@@ -228,6 +229,7 @@ final readonly class ClaimDesk
             return;
         }
 
+        $this->first->stop($patient->id);
         BenefitCheck::create(['patient_id' => $patient->id, 'day' => Country::of($centre->country)->today()->toDateString(), 'way' => $said['way'], 'active' => $said['active'], 'left_over' => $said['left'], 'cents' => $said['cents'], 'words' => ['reference' => $said['reference'], 'words' => $said['words']], 'member' => ClaimCheck::membership($aid), 'asked_by' => $me->id, 'key' => $said['key']]);
         $this->log->centre($me, 'claim.asked', ['person' => $patient->name()], patientId: $patient->id);
     }

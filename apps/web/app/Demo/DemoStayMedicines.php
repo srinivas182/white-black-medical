@@ -82,6 +82,8 @@ final readonly class DemoStayMedicines
             $sign(1, $zulu, $ago, [['Testacillin', '500 mg', 'capsule', '1 capsule', 'mouth', '4', $h(-90, 270)], ['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', $h(-300)], ['Trialin', '40 mg', 'injection', '1 injection', 'skin', '4', $h(-10)]]);
             $sign(2, $doctor, $ago, [['Samplofen', '200 mg', 'tablet', '1 tablet', 'mouth', '2', 'for pain']]);
             $sign(3, $zulu, $ago, [['Demozol', '20 mg', 'tablet', '1 tablet', 'mouth', '2', $h(-95)], ['Mockamide', '40 mg', 'tablet', '1 tablet', 'mouth', '3', $h(-300, 65)], ['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', $h(-95)]]);
+            // This one is signed now. In the first ten hours of a day "ten hours ago" was yesterday.
+            $today = $country->today()->toDateString();
             $sign(5, $doctor, 0, [['Placebix', '1%', 'cream', 'a thin layer', 'on', '1', $h(60, 540)]]);
         } else {
             $sign(0, $doctor, 50, [['Exampril', '10 mg', 'tablet', '1 tablet', 'mouth', '3', ['08:00']], ['Invental', '5 mg', 'tablet', '1 tablet', 'mouth', '5', ['21:00']]]);

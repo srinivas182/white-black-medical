@@ -7,6 +7,8 @@ namespace App\Centres;
 use App\Access\Ability;
 use App\Access\RoleBook;
 use App\Activity\ActivityReport;
+use App\AfterCare\AfterCarePages;
+use App\AfterCare\CareFirst;
 use App\Ambulances\AmbulanceDesk;
 use App\Ambulances\AmbulancePages;
 use App\Bills\BillSettings;
@@ -186,6 +188,8 @@ final readonly class CentreHome
             // Requests to an ambulance service that nobody has answered. Null: not here.
             'ambulances' => $me->may(Ability::AskAmbulances) && app(AmbulanceDesk::class)->on($centre) ? app(AmbulancePages::class)->waiting() : null,
             // Patients in the emergency department now. Null: not here.
+            // Emergencies whose money waits for somebody at the desk. Null: not here.
+            'afterCare' => $me->may(Ability::MakeBills) && app(CareFirst::class)->on($centre) ? app(AfterCarePages::class)->waiting() : null,
             'firstHour' => $me->may(Ability::RunFirstHour) && app(ArrivalBook::class)->on($centre) ? app(ArrivalPages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,
             'bench' => ($me->may(Ability::TypeResults) || $me->may(Ability::ReleaseResults)) && $this->updates->has(LabBench::UPDATE, $centre) && app(BenchReport::class)->isUsed() ? app(BenchReport::class)->waiting() : null,

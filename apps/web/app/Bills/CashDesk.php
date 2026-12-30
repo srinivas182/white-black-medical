@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bills;
 
 use App\Activity\ActivityLog;
+use App\AfterCare\CareFirst;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Finance\BankMatch;
@@ -16,7 +17,7 @@ use App\Wards\StayMoney;
 /** Writes down money that the centre received or gave back. It never moves money itself. */
 final readonly class CashDesk
 {
-    public function __construct(private ActivityLog $log, private Drawers $drawers) {}
+    public function __construct(private ActivityLog $log, private Drawers $drawers, private CareFirst $first) {}
 
     public function receive(Bill $bill, PayWay $way, int $cents, string $key, Country $country, StaffMember $by): Payment
     {
@@ -27,6 +28,7 @@ final readonly class CashDesk
             return $known;
         }
 
+        $this->first->stop($bill->patient_id);
         $open = $bill->refresh()->open();
 
         if ($bill->corrects_id !== null || $open <= 0) {

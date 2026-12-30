@@ -6,6 +6,8 @@ namespace App\Bills;
 
 use App\Access\Ability;
 use App\Activity\ActivityLog;
+use App\AfterCare\AfterCareDesk;
+use App\AfterCare\CareFirst;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Claims\ClaimDesk;
@@ -27,7 +29,7 @@ use InvalidArgumentException;
 /** Makes bills and credit notes of the current centre. */
 final readonly class BillMaker
 {
-    public function __construct(private ActivityLog $log, private CentreContext $context, private ClaimDesk $claims) {}
+    public function __construct(private ActivityLog $log, private CentreContext $context, private ClaimDesk $claims, private CareFirst $first, private AfterCareDesk $after) {}
 
     /** Makes the bill, or asks for a yes when the discount is above the limit. */
     public function make(BillDraft $draft, Centre $centre, StaffMember $by): Bill|DiscountRequest
@@ -173,6 +175,9 @@ final readonly class BillMaker
             throw new Refusal('First check who this is: open the file of the patient. A bill stays with its file for ever.');
         }
 
+        // Whoever bought something online has decided this alone, and has paid already.
+        $draft->madeBy === null && $this->first->stop($patient->id);
+        $draft->after === null || $this->after->mayBill($draft->after, $patient->id);
         $doctor = $draft->doctor === null ? null : StaffMember::query()->findOrFail($draft->doctor);
         $prices = PriceList::load();
         $vat = VatSettings::current();
@@ -252,6 +257,7 @@ final readonly class BillMaker
 
             // The visit has to be of this patient. A second bill for the same visit does not replace the first.
             $draft->visit === null || Visit::query()->where(['id' => $draft->visit, 'patient_id' => $draft->patient])->whereNull('bill_id')->update(['bill_id' => $bill->id]);
+            $draft->after === null || $this->after->billed($this->after->mayBill($draft->after, $draft->patient), $bill, $by);
             $this->claims->fromBill($bill, $centre);
 
             return $bill;

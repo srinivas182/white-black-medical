@@ -19,7 +19,7 @@ export interface OpenArrival extends ArrivalRow {
     what: string; tasks: { all: number; done: number; late: number }; next: { words: string; /** Null: the hospital has signed no minutes. */ minutes: number | null } | null; /** The crew still has the patient. */ crew: boolean; hand: { by: string; mine: boolean; goes: string | null } | null;
 }
 export interface Coming { kind: 'trip' | 'ask'; id: string; number: number; name: string; age: string; /** The patient is in the car or at the door. */ here: boolean; over: boolean; due: { at: string; minutes: number } | null }
-export interface HourBoard { at: string; forms: boolean; sets: number; handover: boolean; open: OpenArrival[]; coming: Coming[]; old: ArrivalRow[]; parts: { name: string; value: number }[]; weeks: { labels: string[]; values: number[] }; done: number }
+export interface HourBoard { at: string; forms: boolean; sets: number; handover: boolean; open: OpenArrival[]; coming: Coming[]; /** Wait for what was done, for the bill. Null: not here. */ after: number | null; old: ArrivalRow[]; parts: { name: string; value: number }[]; weeks: { labels: string[]; values: number[] }; done: number }
 
 export interface HourTask { id: string; kind: HourKind; words: string; state: 'open' | 'done' | 'not'; late: boolean; due: { at: string; minutes: number } | null; /** Minutes after the door. */ after: number | null; /** Done after its time. */ over: boolean; by: string | null; ended: string | null; end: string | null }
 export type HourLineKind = 'came' | 'who' | 'file' | 'trip' | 'ambulance' | 'values' | 'words' | 'set' | 'task' | 'done' | 'not' | 'asks' | 'back' | 'took' | 'end' | 'card' | 'mustnot' | 'notso';
@@ -31,7 +31,7 @@ export interface ArrivalPage extends ArrivalRow {
     patient: { id: string; file: number; born: string; allergies: AllergyNote[]; opens: boolean } | null;
     crew: { number: number; state: 'on' | 'handed' | 'off'; crew: string; taken: Taken | null; lines: TripLine[]; read: number; mayTake: boolean } | null;
     ambulance: { number: number; words: string; call: { name: string; phone: string }; from: string } | null; /** "until" is the time of the centre. */ card: CardOpen | null; /** Written here, for everybody. */ mustNot: { key: string; words: string; from: 'card' | 'told'; by: string; at: string }[];
-    tasks: HourTask[]; sets: { id: string; name: string; many: number; open: boolean; signed: string }[]; form: HandoverForm | null; hands: HandoverRow[]; lines: HourLine[]; trips: Coming[];
+    tasks: HourTask[]; sets: { id: string; name: string; many: number; open: boolean; signed: string }[]; form: HandoverForm | null; hands: HandoverRow[]; lines: HourLine[]; /** There is a page about the money. */ after: boolean; trips: Coming[];
 }
 export interface HourForm { id: string; kind: 'set' | 'handover'; name: string; lines: { key: string; kind: string; words: string; minutes: number | null; help: string; must: boolean }[]; by: string; byId: string; at: string; replaces: boolean; used: number; signed: { by: string; at: string } | null }
 export interface HourForms { me: string; can: { write: boolean; sign: boolean }; most: { set: number; handover: number; minutes: number }; forms: HourForm[] }

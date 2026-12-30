@@ -2,7 +2,7 @@ import { newKey } from '@bwm/domain/bill';
 import { boardHead, rowState, spell, ways, type Coming, type HourBoard, type Way } from '@bwm/domain/first-hour';
 import { sexWords, type Sex } from '@bwm/domain/trips';
 import { router, useForm } from '@inertiajs/react';
-import { Ambulance, BedDouble, ClipboardList, Plus, Siren, Timer, TriangleAlert } from 'lucide-react';
+import { Ambulance, BedDouble, ClipboardList, Plus, ReceiptText, Siren, Timer, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { FreshLine } from '@/kit/beds';
 import { NotTheAlarm } from '@/kit/calls';
@@ -68,6 +68,7 @@ export default function FirstHour({ board: b, ...frame }: CentreFrame & { board:
                 { title: 'Patient', cell: (r) => <span><b className="font-head text-lg break-words">{r.name}</b><span className="block text-mute">Number {r.number}, {day(r.came.slice(0, 10))}, {r.came.slice(11)}</span></span> },
                 { title: 'Here for', cell: (r) => spell(r.minutes) }, { title: 'How it ended', cell: (r) => <span className="break-words"><Pill area={r.state === 'over' ? 'money' : 'setup'}>{r.ended?.why}</Pill>{r.ended?.words && <span className="block">{r.ended.words}</span>}</span> },
                 { title: '', right: true, cell: (r) => <Button quiet className={small} aria-label={`Open number ${r.number}`} onClick={() => router.visit(`/centre/first-hour/${r.id}`)}>Open</Button> }]} /></Card>
+            {b.after !== null && b.after > 0 && <Card area="money" title="What was done, for the bill" note="Only after the emergency. The desk sees services, and no illness" className="mt-4"><div className="flex flex-wrap items-center gap-3"><p className="min-w-48 flex-1">{b.after === 1 ? 'One patient waits' : `${b.after} patients wait`} for your words.</p><Button quiet icon={ReceiptText} className="max-sm:w-full" onClick={() => router.visit('/centre/after-care')}>Write what was done</Button></div></Card>}
             {b.forms && <Card area="setup" title="Sets and handover" note="Your hospital writes them, a doctor signs" className="mt-4"><div className="flex flex-wrap items-center gap-3"><p className="min-w-48 flex-1">{b.sets === 0 ? 'No set is signed yet.' : `${b.sets} ${b.sets === 1 ? 'set' : 'sets'} can be used.`} {b.handover ? 'The order of the handover is signed.' : 'No order of the handover is signed yet.'}</p><Button quiet icon={ClipboardList} className="max-sm:w-full" onClick={() => router.visit('/centre/first-hour/forms')}>Sets and handover</Button></div></Card>}
             <p className="mt-4 text-mute">The program does not say who is most ill. Your own sorting counts, on paper or on the wall.</p>
         </CentreShell>

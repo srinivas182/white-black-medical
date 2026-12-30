@@ -11,15 +11,17 @@ import { Button, Card, Choice, Field } from '@/kit/ui';
 type Payer = 'cash' | 'medical_aid';
 interface Props extends CentreFrame {
     visit: { id: string; service: string; person: string; /** Written down by the care team in this visit. */ done: Record<string, number>; /** From a plan the patient said yes to, one price for each time. */ agreed: Record<string, number[]> } | null;
+    /** People in the emergency department now whom nobody has put into a file. */ unnamed: number;
+    /** After an emergency: what the care team wrote. */ after: { id: string; number: number; done: Record<string, number>; payer: Payer } | null;
     patient: { id: string; name: string; number: number; payer: Payer; medicalAid: string | null };
     doctors: { id: string; name: string }[];
     services: { id: string; name: string; prices: Record<Payer, Record<string, number | null>> }[];
     freeDiscount: number; addressAbove: number | null;
 }
 
-export default function NewBill({ visit, patient, doctors, services, freeDiscount, addressAbove, ...frame }: Props) {
-    const [count, setCount] = useState<Record<string, number>>(visit ? { [visit.service]: 1, ...visit.done } : {});
-    const form = useForm({ key: newKey(), payer: patient.payer, doctor: visit?.person ?? doctors.find((d) => d.id === frame.me.id)?.id ?? (doctors.length === 1 ? doctors[0]!.id : ''), discount: '', reason: '', bill_to: '' });
+export default function NewBill({ visit, after, unnamed, patient, doctors, services, freeDiscount, addressAbove, ...frame }: Props) {
+    const [count, setCount] = useState<Record<string, number>>(visit ? { [visit.service]: 1, ...visit.done } : after?.done ?? {});
+    const form = useForm({ key: newKey(), payer: after ? (after.payer === 'medical_aid' && patient.medicalAid ? 'medical_aid' : 'cash') : patient.payer, doctor: visit?.person ?? doctors.find((d) => d.id === frame.me.id)?.id ?? (doctors.length === 1 ? doctors[0]!.id : ''), discount: '', reason: '', bill_to: '' });
     const { data, errors } = form;
     const price = (s: Props['services'][number]) => s.prices[data.payer][data.doctor] ?? s.prices[data.payer][''] ?? null;
     const chosen = services.filter((s) => (count[s.id] ?? 0) > 0);
@@ -33,15 +35,16 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
     const change = (id: string, by: number) => { setCount((c) => ({ ...c, [id]: Math.min(99, Math.max(0, (c[id] ?? 0) + by)) })); form.clearErrors(); };
     const save = (e: FormEvent) => {
         e.preventDefault();
-        form.transform((d) => ({ ...d, visit: visit?.id, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id] })), expected: total }));
+        form.transform((d) => ({ ...d, visit: visit?.id, after: after?.id, lines: chosen.map((s) => ({ service: s.id, quantity: count[s.id] })), expected: total }));
         form.post(`/centre/patients/${patient.id}/bill`, { preserveState: true });
     };
     const noLines = (errors as Record<string, string>).lines;
 
     return (
         <CentreShell at="bills" title="Bills" frame={frame}>
+            {unnamed > 0 && !after && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-3.5"><b>{unnamed === 1 ? 'Somebody without a file is' : `${unnamed} people without a file are`} in the emergency department now.</b> Could it be {patient.name}? Then care comes first: make no bill.</p>}
             <form onSubmit={save} noValidate className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
-                <Card title={`Bill for ${patient.name}`} note={`File ${patient.number}. ${visit && Object.keys(visit.done).length ? 'What the care team wrote down is filled in. Check it.' : 'Tap what was done today.'}`} className="lg:p-7">
+                <Card title={`Bill for ${patient.name}`} note={`File ${patient.number}. ${after ? `Emergency number ${after.number}. What the care team wrote down is filled in. Check it.` : visit && Object.keys(visit.done).length ? 'What the care team wrote down is filled in. Check it.' : 'Tap what was done today.'}`} className="lg:p-7">
                     <ul className="grid gap-2.5" aria-label="Services">
                         {services.map((s) => {
                             const p = price(s);
@@ -77,7 +80,7 @@ export default function NewBill({ visit, patient, doctors, services, freeDiscoun
                         <p className="flex items-baseline justify-between"><span className="text-lg">To pay</span><b className="num text-4xl">{money(total)}</b></p>
                         {must && !frame.can.team && <p className="mt-2">The owner or practice manager must agree to this discount first.</p>}
                         <Button type="submit" icon={ReceiptText} className="mt-3 w-full" disabled={form.processing || chosen.length === 0 || discount === null}>{must && !frame.can.team ? 'Ask for the discount' : 'Make the bill'}</Button>
-                        <Button quiet className="mt-2.5 w-full" onClick={() => router.visit(`/centre/patients/${patient.id}`)}>Back</Button>
+                        <Button quiet className="mt-2.5 w-full" onClick={() => router.visit(after ? `/centre/after-care/${after.id}` : `/centre/patients/${patient.id}`)}>Back</Button>
                     </section>
                 </div>
             </form>

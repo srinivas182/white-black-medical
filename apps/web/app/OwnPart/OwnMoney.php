@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\OwnPart;
 
 use App\Activity\ActivityLog;
+use App\AfterCare\CareFirst;
 use App\Bills\Bill;
 use App\Bills\Payment;
 use App\Bills\PayWay;
@@ -32,7 +33,7 @@ final readonly class OwnMoney
 {
     public const string UPDATE = 'patient-money';
 
-    public function __construct(private OwnPartRules $rules, private ClaimDesk $claims, private Updates $updates, private CentreContext $context, private ActivityLog $log) {}
+    public function __construct(private OwnPartRules $rules, private ClaimDesk $claims, private Updates $updates, private CentreContext $context, private ActivityLog $log, private CareFirst $first) {}
 
     public function on(Centre $centre): bool
     {
@@ -101,6 +102,7 @@ final readonly class OwnMoney
         DB::transaction(function () use ($billId, $cents, $why, $words, $looked, $me): void {
             $this->oneAtATime($billId);
             $bill = Bill::query()->with(['payments', 'creditNote'])->findOrFail($billId);
+            $this->first->stop($bill->patient_id);
             $share = $this->shares(collect([$bill]))[$bill->id];
             ($share['claim'] === null || $share['claim']->state === 'closed') && throw new Refusal('There is no claim for this bill, so the patient pays all of it.');
             $bill->open() <= 0 && throw new Refusal('Nothing is open on this bill.');
