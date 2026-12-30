@@ -7,8 +7,8 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: report of
 | 1 | Patient and family fixes: what families report, words and languages, calls | **Done on our side. No family has reported anything yet** |
 | 2 | Doctor and nurse fixes: fewer taps, faster round, night shift test | **Done on our side. No nurse and no doctor has tried it** |
 | 3 | Bill check: compare every bill, fix price rules, test with a medical aid | **Done on our side. No real bill was compared, and no real medical aid was asked** |
-| 4 | Failure practice: power, network and server, paper, support at night (role 5) | Next |
-| 5 | Ward pilot: two weeks side by side, daily safety talk, compare charts (roles 39, 40, 41) | |
+| 4 | Failure practice: power, network and server, paper, support at night (role 5) | **Done on our side. No hospital has practised, and nobody was woken at night** |
+| 5 | Ward pilot: two weeks side by side, daily safety talk, compare charts (roles 39, 40, 41) | Next |
 
 **Finished when** clinical and nursing leads sign that it is safe. **From others:** hospital staff released for training, and a hospital that wants to try.
 
@@ -146,3 +146,50 @@ Switch: `bill-check`. Abilities: `CheckBills` (owner, practice manager, finance,
 - [A glossary about changing billing systems](https://flexprice.io/glossary/billing-system-migration): whoever compares only totals does not see mistakes that take each other away.
 - [Craneware Trisus](https://www.thecranewaregroup.com/media/r53f35q0/ig_trisus-chargemaster_20260204.pdf): a program that looks after price lists of hospitals. **Far ahead for the price list itself:** benchmarks, codes, many hospitals. On the pages that we read we found nothing about a second person who types the price without seeing it.
 - [South Africa, 2023](https://www.dailymaverick.co.za/article/2023-08-28-mediclinic-whistle-blower-claims-spark-flurry-of-industry-investigations/): a hospital group was accused of wrong bills, and medical aids began to look. We do not judge it. It shows why every change of a price needs two names.
+
+# Part 4 (27D): practising a failure
+
+Most pieces were there already: a list for paper, the practice of each ward, a second site, people on call. They stood on different pages. Now one page joins them for the whole hospital.
+
+## Plan and decisions, part 4
+
+1. **Three plans:** the power is gone, the network is gone, the program does not answer.
+2. **We ask, the hospital answers.** Who looks at the generator? Where are the lamps? The page has questions, but no steps and no minutes of ours.
+3. **Two people for each plan.** Until the yes, the plan before it counts. The database keeps this too.
+4. **The plan hangs on the wall.** When the program is gone, so is this page. The paper has boxes, room for the time, and the phone numbers.
+5. **One practice at a time, with a clock.** Everybody who stands beside a step taps "It worked" or "It did not work", on the own phone. The first tap gives the minute.
+6. **Nothing is switched off by us.** Before the clock starts, somebody ticks that no machine of a patient is switched off.
+7. **"Stop, something real has happened"** is always there. Such a practice does not count as practised.
+8. **What nobody got to counts as not done.** Each point gets a person and a day, as a task under Quality. Somebody else looks if it is better.
+9. **A button calls the support, day and night,** for real or as a practice. It uses the way of our own alarms: first person, after 10 minutes the second, after 20 everybody. The hospital sees who has it, and after how many minutes.
+10. **The support sees** the number to call back, what is gone, and the steps. A chart shows how long hospitals waited, at night and in the daytime.
+11. **No names in the charts.** The page says what did not work, not who.
+
+Switch: `failures`. Abilities: `SeeFailures` (wards, reception, bed manager, leaders) and `LeadFailures` (owner, practice manager, ward manager, quality lead). Tables: `fail_plans`, `fail_practices`, `fail_marks`, `night_calls`, and one column in `quality_tasks`.
+
+**Found on the way:** an urgent question to HQ under Help woke nobody at night. It still does not. The new button is the way for the night, and it is only there for hospitals with this switch.
+
+## Limits, part 4
+
+- **The button needs our program and a line.** When both are gone, only the phone number on the wall helps. There is no such number yet, so the paper has an empty line for it.
+- Only three kinds of failure. No water, no oxygen, no fire: the hospital has its own plans for these.
+- A practice runs on the website, and not in the care app.
+- The leader needs a device with network during the practice. The others use paper.
+- Tasks need Quality to be turned on.
+- The practice of each ward is still written down on its own page.
+- Nobody is reminded by message when a practice is due. The page shows it.
+
+## Not proven, part 4
+
+- No hospital has practised. The questions were not read by a nurse, a technical service or a safety officer.
+- Nobody was woken at night by this call. No real SMS was sent.
+- Whether three, ten or twenty steps fit on a night shift.
+
+## What we read, part 4
+
+- [Medical journal of South Africa, 2019](https://doi.org/10.7196%2FSAMJ.2019.v109i12.14322): an editorial about power cuts in health care, and what is lost without a plan.
+- [Gauteng, for parliament, 2023](https://www.parliament.gov.za/storage/app/media/Pages/2023/14-02-2023_NCOP_Ministerial_Briefing_Session_on_the_Impact_of_Loadshedding/session2/Gauteng.pdf): cable theft and generators that fail stand on the list beside planned power cuts.
+- [Children's Hospital Los Angeles, 2025](https://calhospital.org/wp-content/uploads/2025/09/Ready-When-the-Lights-Go-Out-Presentation.pdf): practises with wards and with its leaders, and changed its plan after real failures.
+- [Boston Children's Hospital](https://nenic.memberclicks.net/assets/documents/2019_Symposium/2019%20Nenic%20BCH%20Lessons%20Learned.pdf): every point after a failure gets a person, and somebody follows it to the end.
+- [SAFER guide of the United States](https://www.healthit.gov/wp-content/uploads/2025/06/SAFER-Guide-2.-Contingency-Planning-Final.pdf): a list for hospitals to check themselves. We copied nothing from it.
+- **Still far ahead of us:** Epic has a copy to read during a failure (part 4 of sprint 21). We have paper.

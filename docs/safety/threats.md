@@ -1437,3 +1437,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1367 | Names of patients stand in what is pasted | Only lines with an amount are taken, and they are locked. **Open: a name in a line would be kept** | Built. **Open** |
 | 1368 | The test with made-up medical aids is taken for a promise | The page says that it says nothing about a real one. It is not there on a live system | Built, tested |
 | 1369 | The hospital switches the old system off too early | The page says that the old bill counts until finance says something else | Built. **Open: people decide it** |
+| 1370 | A practice harms a real patient | Nothing is switched off by the program. Somebody ticks it first, and "Stop" is always there | Built, tested. **Open: the hospital decides what is practised** |
+| 1371 | People rely on the button, and it is gone with the program | The page and the paper say so, with a line for the phone number | Built. **Open: there is no support number yet** |
+| 1372 | A practice blocks a real call | Two kinds of calls, counted apart | Built, tested |
+| 1373 | The support takes a real call for a practice | The message and the page say which one it is | Built, tested |
+| 1374 | Names of patients are sent to the support | The page asks for none, ID numbers are stopped, words and number are locked, the SMS holds neither. **Open: a name in words is not found** | Built, tested. **Open** |
+| 1375 | A plan of one person counts | Refused by the program and by the database | Built, tested |
+| 1376 | An old plan hangs on the wall | The day stands on it, and the page of an old one says that a newer one counts | Built, tested. **Open: somebody has to take it down** |
+| 1377 | People are blamed for being slow | Charts without names, and the field asks what, not who. The name beside a step says who tapped | Built |
+| 1378 | Somebody wakes the support for fun | At most 10 calls a day from one hospital, one at a time, each with a name | Built, tested in part |
+| 1379 | A call stays open for ever | The hospital and the support can both end it, with words | Built, tested |

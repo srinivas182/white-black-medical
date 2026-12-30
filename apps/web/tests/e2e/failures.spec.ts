@@ -30,7 +30,8 @@ test('a hospital plans a failure, practises it with a clock, calls the support, 
     await page.getByRole('button', { name: 'Change the plan: The program does not answer' }).click();
     await page.getByRole('button', { name: 'How is somebody taken in who comes now?' }).click();
     await page.getByRole('button', { name: 'Send it to a second person' }).click();
-    await expect(page.getByText('Write who does it: a role, not a name.')).toBeVisible();
+    await expect(page.getByText('Write what has to be done, 3 to 200 letters.')).toBeVisible();
+    await page.getByLabel('Step 5: How is somebody taken in who comes now?').fill('Write name, birth date and time on the admission paper');
     await page.getByLabel(/^Who\?/).last().fill('Admissions clerk');
     await page.getByLabel('Who decided it?').fill('Nursing lead');
     await looksRight(page, 'fail-plan');

@@ -17,8 +17,8 @@ import { Button, Card, Field, IconBox, Pill } from '@/kit/ui';
 import { useLive } from '@/kit/useLive';
 
 const icons: Record<FailKind, LucideIcon> = { power: Zap, network: Network, server: ServerOff };
-interface Row { id: string; key: string | null; words: string; who: string; minutes: string }
-const empty = (words = ''): Row => ({ id: newKey(), key: null, words, who: '', minutes: '' });
+interface Row { id: string; key: string | null; words: string; who: string; minutes: string; /** The question that this step answers. It never goes into the plan. */ ask?: string }
+const empty = (ask?: string): Row => ({ id: newKey(), key: null, words: '', who: '', minutes: '', ask });
 
 /** The hospital writes the plan. We only ask. */
 function PlanForm({ kind, old, onDone }: { kind: FailKind; old: FailPlan | null; onDone: () => void }) {
@@ -28,14 +28,14 @@ function PlanForm({ kind, old, onDone }: { kind: FailKind; old: FailPlan | null;
     const put = (next: Row[]) => { form.setData('steps', next); form.clearErrors(); };
     const set = (i: number, more: Partial<Row>) => put(steps.map((s, n) => (n === i ? { ...s, ...more } : s)));
     const swap = (i: number, to: number) => put(steps.map((s, n) => (n === i ? steps[to]! : n === to ? steps[i]! : s)));
-    const open = failKinds[kind].questions.filter((q) => !steps.some((s) => s.words === q.words));
+    const open = failKinds[kind].questions.filter((q) => !steps.some((s) => s.ask === q.words));
     return (
         <Card area="day" title={failKinds[kind].title} note="Write it with the people who work at night" className="mt-4">
             <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.transform((d) => ({ ...d, steps: d.steps.map((s) => ({ key: s.key, words: s.words, who: s.who, minutes: s.minutes || null })) })); form.post('/centre/failures/plans', { preserveScroll: true, onSuccess: (p) => { if (taken(p)) onDone(); } }); }}>
-                {open.length > 0 && <div><p className="mb-1.5 font-semibold">Did you think of this? Tap it, then write your answer.</p><div className="flex flex-wrap gap-2">{open.map((q) => <Button key={q.key} quiet icon={Plus} className={`${small} max-w-full text-left`} onClick={() => put([...steps.filter((s) => s.words || s.who), empty(q.words)])}>{q.words}</Button>)}</div></div>}
+                {open.length > 0 && <div><p className="mb-1.5 font-semibold">Did you think of this? Tap a question, then write your answer as a step.</p><div className="flex flex-wrap gap-2">{open.map((q) => <Button key={q.key} quiet icon={Plus} className={`${small} max-w-full text-left`} onClick={() => put([...steps.filter((s) => s.words || s.who || s.ask), empty(q.words)])}>{q.words}</Button>)}</div></div>}
                 <ol className="grid gap-3">{steps.map((s, i) => (
-                    <li key={s.id} className="grid gap-3 rounded-2xl border-[1.5px] border-line p-3.5 sm:grid-cols-[1fr_14rem_8rem]">
-                        <Field label={`Step ${i + 1}: what is done?`} htmlFor={`w-${i}`} error={errors[`steps.${i}.words`]}><input id={`w-${i}`} maxLength={200} autoComplete="off" value={s.words} onChange={(e) => set(i, { words: e.target.value })} /></Field>
+                    <li key={s.id} className="grid gap-3 rounded-2xl border-[1.5px] border-line p-3.5 items-end sm:grid-cols-[1fr_14rem_11rem]">
+                        <Field label={`Step ${i + 1}: ${s.ask ?? 'what is done?'}`} htmlFor={`w-${i}`} error={errors[`steps.${i}.words`]}><input id={`w-${i}`} maxLength={200} autoComplete="off" value={s.words} onChange={(e) => set(i, { words: e.target.value })} /></Field>
                         <Field label="Who?" unit="a role" htmlFor={`o-${i}`} error={errors[`steps.${i}.who`]}><input id={`o-${i}`} maxLength={80} autoComplete="off" value={s.who} onChange={(e) => set(i, { who: e.target.value })} /></Field>
                         <Field label="Minutes" unit="can be empty" htmlFor={`m-${i}`} error={errors[`steps.${i}.minutes`]}><input id={`m-${i}`} inputMode="numeric" maxLength={3} value={s.minutes} onChange={(e) => set(i, { minutes: e.target.value.replace(/\D/g, '') })} /></Field>
                         <div className="flex flex-wrap gap-2 sm:col-span-3"><Button quiet icon={ArrowUp} className={small} disabled={i === 0} aria-label={`Up: step ${i + 1}`} onClick={() => swap(i, i - 1)}>Up</Button><Button quiet icon={ArrowDown} className={small} disabled={i === steps.length - 1} aria-label={`Down: step ${i + 1}`} onClick={() => swap(i, i + 1)}>Down</Button><Button quiet icon={Trash2} className={small} disabled={steps.length === 1} aria-label={`Take out: step ${i + 1}`} onClick={() => put(steps.filter((_, n) => n !== i))}>Take out</Button></div>
