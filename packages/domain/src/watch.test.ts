@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import book from '../watch.json' with { type: 'json' };
 import { ago, badMinutesAllowed, goodShare, watchHead, type AlarmLine, type DutyWeek } from './watch';
 
-const alarm = (title: string, takenBy: string | null): AlarmLine => ({ id: title, kind: 'errors', title, words: '', level: 'now', todo: [], began: '', minutes: 3, takenBy, mine: false, takenAfter: null, ended: null, lesson: null, calls: [], notes: [] });
+const alarm = (title: string, takenBy: string | null): AlarmLine => ({ id: title, kind: 'errors', title, words: '', level: 'now', todo: [], began: '', minutes: 3, takenBy, mine: false, takenAfter: null, ended: null, lesson: null, calls: [], hospital: null, notes: [] });
 const week = (first: string | null): DutyWeek => ({ start: '2027-01-04', first, second: null, firstId: null, secondId: null, now: true });
 
 describe('watch', () => {
