@@ -43,7 +43,7 @@ export function Card({ title, note, action, children, className = '', area }: { 
 
 export function Pill({ area, icon: Icon, children }: { area: Area; icon?: LucideIcon; children: ReactNode }) {
     return (
-        <span data-area={area} className="inline-flex items-center gap-1.5 whitespace-nowrap max-[359px]:whitespace-normal rounded-full bg-k-tint px-3 py-1 text-[0.95rem] font-semibold text-k-ink">
+        <span data-area={area} className="inline-flex items-center gap-1.5 sm:whitespace-nowrap rounded-full bg-k-tint px-3 py-1 text-[0.95rem] font-semibold text-k-ink">
             {Icon && <Icon size={15} aria-hidden className="shrink-0" />}
             {children}
         </span>
