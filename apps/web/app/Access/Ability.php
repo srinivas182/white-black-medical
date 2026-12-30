@@ -134,6 +134,12 @@ enum Ability
     case CheckTheatre;
     /** Writes a note of an operation, for whoever operated to sign. */
     case WriteOperationNote;
+    /** Writes down what an operation used, and when it began and ended. */
+    case UseTheatreThings;
+    /** Finds who carries which batch, and sees what stands open with vendors. */
+    case FindImplants;
+    /** Says that something brought by a vendor was ordered or paid. */
+    case SettleTheatreThings;
     /** Writes the words of a consent and the check of the hospital. */
     case WriteTheatreForms;
     /** Signs them. A doctor who did not write it. */
@@ -397,6 +403,9 @@ enum Ability
             self::Operate => ['surgeon', 'doctor-and-solo-gp'],
             self::CheckTheatre => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
             self::WriteOperationNote => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'theatre-nurse'],
+            self::UseTheatreThings => ['doctor-and-solo-gp', 'surgeon', 'anaesthetist', 'theatre-nurse', 'theatre-manager'],
+            self::FindImplants => ['doctor-and-solo-gp', 'surgeon', 'theatre-nurse', 'theatre-manager', 'hospital-pharmacist', 'stock-and-dispensary', 'quality-lead'],
+            self::SettleTheatreThings => ['theatre-manager', 'stock-and-dispensary'],
             self::WriteTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],
             self::SeeAfterCare => [...self::DESK, 'billing-and-claims', 'centre-finance', 'doctor-and-solo-gp', 'clinical-associate', 'nurse', 'midwife', 'ward-nurse', 'ward-doctor', 'emergency-nurse-and-doctor'],
             self::KeepEmployers => ['centre-owner', 'practice-manager'],

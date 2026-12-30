@@ -1,3 +1,4 @@
+import type { MyImplantPage } from '@bwm/domain/theatre-stock';
 import type { MyOperationPage } from '@bwm/domain/before-operation';
 import { setLand } from '@bwm/domain/place';
 import type { AskRow, AskStart } from '@bwm/domain/repeat';
@@ -282,7 +283,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         /** Only on the system for looking around. It makes a small centre first, so it takes a moment. */
         lookAround: (which: 'patient' | 'care' | 'delivery') => call<{ token: string }>('POST', '/look-around', { app: which }, 60_000),
         signOut: () => call<void>('DELETE', '/session'),
-        people: () => call<{ /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Medicine lists of a stay that can be read. */ medicineLists?: number; /** Before an operation: how many have something open. Null: none planned. */ operation?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
+        people: () => call<{ /** Somebody is in hospital, and can read what it costs. */ stayNow?: boolean; /** People who may be told while somebody is in hospital. Null: nobody is. */ inside?: number | null; /** Open wishes while somebody is in hospital. Null: nobody is. */ hospitalDay?: number | null; /** Medicine lists of a stay that can be read. */ medicineLists?: number; /** Before an operation: how many have something open. Null: none planned. */ operation?: number | null; /** Things in the body. Null: none. */ implants?: number | null; /** Stays that are not prepared. Null: none planned. */ stay?: number | null; /** Emergency cards that were made. Null: not here yet. */ cards?: number | null; /** Bills that wait. Null: this person has none. */ money?: number | null; /** New results, or answers. Null: this person has none. */ results?: number | null; people: Person[]; asked?: number; /** Own lines and papers in the passport. */ records?: number }>('GET', '/me/people'),
         addPerson: (person: NewPerson) => call<{ people: Person[] }>('POST', '/me/people', person),
         correctPerson: (id: string, person: NewPerson) => call<{ people: Person[] }>('PUT', `/me/people/${id}`, person),
         /** Pages of ours that open without a sign-in. */
@@ -399,6 +400,7 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         stayAnswer: (link: string, stay: string, paper: string, yes: boolean) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/papers/${paper}`, { yes }),
         stayPacked: (link: string, stay: string, things: string[]) => call<MyStayPage>('POST', `/me/stay/${link}/${stay}/packed`, { things }),
         myStayMedicines: () => call<MyMedicinePage>('GET', '/me/stay/medicines'),
+        implants: () => call<MyImplantPage>('GET', '/me/stay/implants'),
         myOperation: () => call<MyOperationPage>('GET', '/me/stay/operation'),
         operationSay: (link: string, operation: string, step: 'answers' | 'times' | 'read' | 'ask' | 'no' | 'again', said: Record<string, unknown> & { sheet: string; key: string }) => call<MyOperationPage>('POST', `/me/stay/${link}/operation/${operation}/${step}`, said),
         hospitalDay: () => call<MyDayPage>('GET', '/me/stay/day'),

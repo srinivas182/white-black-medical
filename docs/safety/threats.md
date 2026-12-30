@@ -1253,3 +1253,18 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1183 | An empty field is read as "no problem" | "None" and "nothing" have to be written | Built, tested |
 | 1184 | The note is written days later | It stands on the menu of the surgeon until it is signed | Built, tested. **Open: who asks** |
 | 1185 | Notes and consents are read by people who do not need them | Only roles of care, each opening is written down, locked in the database | Built, tested |
+| 1186 | A batch is called back, and nobody knows who carries it | Every implant stands in the book with batch and person. Search by batch, number, name or label | Built, tested. **Open: operations from before** |
+| 1187 | Somebody was operated without a name and is not called | The operation finds the file that came later | Built, tested. **Open: nobody ever puts the file there** |
+| 1188 | A batch that was called back is put into a body | Loud stop, with sound. Used all the same: only with a reason | Built, tested. **It helps only when scanned before** |
+| 1189 | The program refuses to write what is already in the body | It is written with a reason | Built, tested |
+| 1190 | A wrong batch is typed | The page shows what was typed and what was scanned | Built, tested. **Open: stickers stay in the file too** |
+| 1191 | The same implant stands on the list under two names | The same words are the same thing, and a label finds the thing by its number | Built, tested. **Open: two ways to write a name** |
+| 1192 | A vendor learns who was operated | Only goods, day and hospital. No case, no patient, no surgeon | Built, tested. **Open: a health lawyer about serial numbers** |
+| 1193 | Another vendor reads it | Each vendor sees only its own goods | Built, tested |
+| 1194 | A patient reads first in the app that the own implant was called back | Shown only after a person of the hospital has told it | Built, tested |
+| 1195 | The patient believes to be safe for a magnet because of this page | It says: show it, do not decide yourself | Built. **Open: a doctor reads the words** |
+| 1196 | An implant that was taken out still stands on the list | The next operation shows what is carried, and takes it off the list | Built, tested. **Open: taken out in another hospital** |
+| 1197 | A patient pays for something that was opened by mistake | It is counted by itself and is not in the costs | Built, tested |
+| 1198 | Minutes are charged that nobody has agreed on | Only with a rule of the hospital and a price that two people have agreed on | Built, tested |
+| 1199 | Somebody looks through who carries what out of curiosity | Only some roles, and each search is written down | Built, tested |
+| 1200 | A controlled medicine leaves without a second name | Refused here | Built, tested |

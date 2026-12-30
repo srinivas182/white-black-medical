@@ -129,3 +129,4 @@ export { default as CircleHelp } from 'lucide-react-native/icons/circle-help';
 export { default as FlaskConical } from 'lucide-react-native/icons/flask-conical';
 export { default as Luggage } from 'lucide-react-native/icons/luggage';
 export { default as UtensilsCrossed } from 'lucide-react-native/icons/utensils-crossed';
+export { default as Bone } from 'lucide-react-native/icons/bone';

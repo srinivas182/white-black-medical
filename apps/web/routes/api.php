@@ -69,6 +69,7 @@ use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\FamilyNewsController;
 use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
+use App\Http\Controllers\Patient\ImplantsController;
 use App\Http\Controllers\Patient\MoneyController;
 use App\Http\Controllers\Patient\OperationController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
@@ -220,6 +221,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                 Route::get('/family', [FamilyNewsController::class, 'index']);
                 Route::get('/medicines', [StayMedicinesController::class, 'index']);
                 Route::get('/day', [HospitalDayController::class, 'index']);
+                Route::get('/implants', [ImplantsController::class, 'index']);
                 Route::get('/operation', [OperationController::class, 'index']);
                 Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {
                     Route::post('/answers', [OperationController::class, 'answers']);

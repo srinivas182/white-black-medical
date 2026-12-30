@@ -6,7 +6,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a full op
 |---|---|---|
 | 1 | Before the operation: questions at home, no-food reminder, consent in the own language (role 51) | **Done on our side. No patient has used it** |
 | 2 | Surgeon: consent and marking, safety check, operation note (role 44) | **Done on our side. No surgeon has used it** |
-| 3 | Theatre charges and implants (role 54) | |
+| 3 | Theatre charges and implants (role 54) | **Done on our side. No theatre and no vendor has used it** |
 | 4 | Numbers from monitors: read only, gap warning | |
 | 5 | Theatre plan and count (roles 43, 45) | |
 
@@ -124,3 +124,57 @@ Goal: nobody is operated on without a yes that counts, on the wrong side, or wit
 | Epic OpTime, Oracle Health | The whole theatre in one large system | Costly, long to set up. A check can be ticked in one go | One line at a time, late ones counted by themselves |
 | Concentric Health | Used across more than 35 NHS trusts, with 3,000 texts written by clinicians, and consent from home | A product for consent. Mark, check and note are somewhere else | One yes that is gone when the side changes. **Behind: we have no ready texts, each hospital writes its own** |
 | Paper on the wall | Works without power, everybody knows it | Ticked afterwards, and nobody sees it | The same words, printed from here, and typed in later with the real time |
+
+# Part 3 (24C): implants, things and time
+
+Goal: whoever carries a batch is found in seconds, and what an operation used does not get lost for the costs.
+
+## Plan and decisions, part 3
+
+1. **One book.** Whatever an operation uses is a line in the book of the shelf, as everything else. So the page that calls a batch back finds implants without a second list.
+2. **Scan before it is opened.** Name, batch, end date and serial number come from the label. Typing is possible, and the page shows how much was typed.
+3. **An implant without batch and serial number is refused.** Nobody could be found later.
+4. **Called back or ended: a loud stop.** If it was used all the same, a reason is written. What is in a body has to be findable, so the record is never refused.
+5. **What a company brings for one operation** never lay on our shelf. It goes in and out in the same moment, with the name of the company. It stays on a list until somebody writes the number of the order or the bill.
+6. **Operated without a name.** When the person gets a file later, the batch finds this person too.
+7. **Opened, not used** is counted by itself. It is not in the costs of the patient, and nobody is called for it.
+8. **The patient has a list** with name, batch, serial number and place, as soon as the note is signed. It stays when the hospital goes back to paper. That a batch was called back is said there only after a person of the hospital has told the patient.
+9. **Taken out again:** the page shows what this person carries from before. One tap, and it leaves the list of the patient. The hospital still finds it.
+10. **The vendor hears** which goods were used: what, batch, how many, the day, which hospital. Never the patient, the operation or the surgeon. It answers with an order or a bill number. Money goes directly between both.
+11. **Four times,** one tap each. The hospital writes from when until when time counts, how it is rounded, and which of its own prices is used. Without that no minute is offered.
+12. **Nothing is billed by itself.** Pieces and minutes are offered when somebody counts the costs of the stay.
+
+## Limits, part 3
+
+- Operations from before this page are only on paper. The search says so.
+- Only things that a vendor sells in our store reach the page of a vendor. Others hear it by phone, as today.
+- No message goes to the vendor. The page has no number on the menu yet.
+- Something that was put in elsewhere, or before this page, cannot be written as taken out here. It goes into the note.
+- No sets of tools, no cleaning of tools, no warning for left and right of an implant.
+- Costs need the price lists of a stay. A day without a stay has none.
+- Controlled medicines stay on the page of the cupboards, with two names.
+- Our program does not send anything to a register of implants.
+
+## Not proven
+
+- No real label of an implant was scanned, and no scanner was used in a theatre. Codes in the demo are made up.
+- No vendor has used the page.
+- Whether an accountant agrees with how things are charged that were opened and not used.
+
+## The law, for a lawyer to check
+
+- The Regulations Relating to Medical Devices of 9 December 2016 have a part "Record of implantable medical devices". We have not read our duties out of it: what has to be written, by whom, how long it is kept, and what the patient gets.
+- If a hospital may tell a vendor batch and serial number of something that is in a body. We send no name. A serial number can still lead to a person for whoever has a second list.
+
+## Studies, part 3
+
+- Six English hospital groups that scanned goods, places and patients say that calling back a product went from days or weeks to hours. One of them has written that before, people looked through papers for many hours.
+- These are reports of the programme itself, not a trial.
+
+## Leaders, part 3
+
+| Who | Good at | Gap | We |
+|---|---|---|---|
+| NHS Scan4Safety | Scans patient, thing, place and staff. Warns also for left and right | A national programme with money of the state | The same idea in one page. **Behind: no warning for left and right** |
+| Epic with bars | Implants in the record, traced in seconds | Costly, for large hospitals | Also what a vendor brings, and a list for the patient |
+| Paper stickers in the file | Everybody knows it, works without power | To find one batch, somebody opens each file | The number is found at once, also for people without a name |
