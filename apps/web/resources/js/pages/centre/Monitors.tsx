@@ -64,7 +64,7 @@ function One({ m, p, fresh, place }: { m: MonitorRow; p: MonitorList; fresh: str
     const post = (what: string) => router.post(`/centre/theatre/monitors/${m.id}/${what}`, {}, { preserveScroll: true, onSuccess: close });
     const used = m.codes.filter((c) => c.sign !== '');
     return (
-        <li className="min-w-0 rounded-3xl border-[1.5px] border-line p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-head text-xl font-bold break-words">{m.name}</h3><p className="break-words">{m.place}{m.serial && `, ${m.serial}`}</p></div><Pill area={s.area}>{s.words}</Pill></div>
+        <li className={`min-w-0 rounded-3xl border-[1.5px] border-line p-4 sm:p-5 ${open === 'codes' ? 'lg:col-span-2' : ''}`}><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-head text-xl font-bold break-words">{m.name}</h3><p className="break-words">{m.place}{m.serial && `, ${m.serial}`}</p></div><Pill area={s.area}>{s.words}</Pill></div>
             {s.next && <p className="mt-1">{s.next}</p>}
             {m.state === 'clock' && <p className="font-semibold">Its clock is {driftWords(m.drift)}.</p>}
             {m.with && <p className="mt-1"><b>With {m.with.name}</b> since {clock(m.with.since)}. <button type="button" className="min-h-11 font-semibold underline" onClick={() => router.visit(`/centre/theatre/${m.with!.id}/numbers`)}>See the numbers</button></p>}
