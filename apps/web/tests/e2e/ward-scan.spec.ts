@@ -59,7 +59,8 @@ test('a wrong band and a wrong box stop loudly, a pair of names needs two people
     await expect(page.getByRole('button', { name: 'One less: Wound bandage 10 cm, W310' }).locator('xpath=following-sibling::b')).toHaveText('2');
     await looksRight(page, 'scan-take');
     await page.getByRole('button', { name: 'Write down for Yusuf Ismail' }).click();
-    await expect(done(page)).toContainText('The cupboard has counted down');
+    // On a slow computer the answer of the scan still stands there for a moment, and it is a status too.
+    await expect(done(page).filter({ hasText: 'The cupboard has counted down' })).toBeVisible({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Print labels for Syringe 5 ml, SY88' }).click();
     await page.getByLabel(/^How many labels/).fill('4');
     await page.getByRole('button', { name: 'Show the labels' }).click();
