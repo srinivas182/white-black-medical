@@ -12,6 +12,7 @@ use App\Identity\Phone;
 use App\Patients\Patient;
 use App\Updates\Update;
 use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use App\Wards\ScoreDesk;
 use App\Wards\ShiftDesk;
 use App\Wards\Stay;
@@ -29,8 +30,12 @@ final readonly class DemoWardNurse
     public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone): void
     {
         DB::select("select pg_advisory_xact_lock(hashtext('demo:updates'))");
-        $row = Update::query()->firstOrNew(['key' => ShiftDesk::UPDATE], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
-        $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
+
+        foreach ([ShiftDesk::UPDATE, NextPerson::UPDATE] as $key) {
+            $row = Update::query()->firstOrNew(['key' => $key], ['percent' => 0, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+            $row->state === 'done' || $row->fill(['state' => 'running', 'first' => [...$row->first, $centre->id]])->save();
+        }
+
         $this->updates->forget();
         $nurse = $this->team->invite($phone === '' ? Phone::madeUp() : Phone::from($phone), 'Sister Zanele Mokoena', ['ward-nurse'], $owner);
         $nurse->update(['status' => 'active']);

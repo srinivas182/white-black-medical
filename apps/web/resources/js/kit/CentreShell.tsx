@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { MessageCircleHeart, DoorOpen, ListChecks, House, BedDouble, Slice, ClipboardPenLine, Timer, Inbox, Ambulance, Building2, FileCheck2, Baby, FlaskConical, GraduationCap, LogOut, BadgeCheck, Palmtree, Phone, LockKeyhole, MapPinned, Boxes, CalendarDays, CalendarHeart, ChartColumn, Eye, Dumbbell, Footprints, Glasses, HandCoins, HeartPulse, History, Landmark, ListOrdered, MessageSquareText, MessagesSquare, Package, Pill as PillIcon, ReceiptText, ScanLine, Settings, ShieldCheck, Smile, Sparkles, Store, Sun, TestTubes, TrendingUp, Users, Video, Wallet, WifiOff, Wrench, ClipboardCheck, Siren, Microscope, Repeat, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DeskBar } from './offline';
+import { useNightPage } from './night';
 import { useMessage, type CentreFrame } from './page';
 import { Shell, type MenuItem } from './Shell';
 import { Button, Notice } from './ui';
@@ -34,7 +35,7 @@ function PracticeBar() {
 }
 
 /** The frame for everyone who works in a centre. The menu shows only what the role may do. */
-export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; title: string; frame: CentreFrame; children: ReactNode }) {
+export function CentreShell({ at, title, frame, children, night = false }: { /** A page of the ward behind another menu. */ night?: boolean;  at: Key | 'help'; title: string; frame: CentreFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [
         { key: 'home', label: 'My day', icon: Sun, area: 'centres' },
         ...(frame.can.queue ? [{ key: 'queue', label: 'Queue', icon: ListOrdered, area: 'support' } as const] : []),
@@ -96,6 +97,7 @@ export function CentreShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.can.package && !frame.can.connect ? [{ key: 'package', label: 'Package', icon: Package, area: 'setup' } as const] : []),
         ...(frame.can.connect ? [{ key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
+    useNightPage((at === 'beds' || night) && frame.new.includes('ward-ease'));
     return (
         <Shell brand={frame.centre.name} look={frame.look} menu={menu} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
             {frame.support && !(at === 'help' && frame.support.state === 'asked') && <LookBar look={frame.support} />}

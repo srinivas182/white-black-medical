@@ -17,6 +17,7 @@ use App\Lab\LabWork;
 use App\Notes\Note;
 use App\Specialists\SpecialistBook;
 use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -67,8 +68,7 @@ final readonly class RoundPages
         $rounds = $me->may(Ability::RoundWards);
         $all = $this->rows($centre, $me, $country, $names)['here'];
         $row = collect($all)->firstWhere('id', $s->id);
-        // Who comes next: nobody has seen this person today.
-        $next = collect($all)->first(fn (array $r): bool => $r['id'] !== $s->id && $r['seen'] === null);
+        $next = self::after($s->id, $all);
 
         return [
             'id' => $s->id, 'number' => $s->number, 'open' => in_array($s->state, ['asked', 'in'], true), 'patient' => $this->people->who($s->patient), 'place' => $row['place'] ?? null, 'days' => $row['days'] ?? null, 'why' => $me->may(Ability::ReadStays) ? $s->why : null,
@@ -82,8 +82,29 @@ final readonly class RoundPages
             // Stays readable when the switch is off again.
             'paper' => $this->papers->ofStay($s->id, $country),
             'calls' => $this->shown($calls, $country, $names, $me), 'doctors' => $this->doctors(NewsReport::ward($s)), 'sets' => $rounds ? $this->sets(true)['sets'] : [], 'tests' => $rounds && $me->may(Ability::OrderTests) && $this->updates->has(LabBook::UPDATE, $centre),
-            'next' => $next === null ? null : ['id' => $next['id'], 'name' => $next['name'], 'place' => $next['place']], 'can' => ['round' => $rounds, 'story' => $me->may(Ability::ReadNotes), 'write' => $me->may(Ability::WriteNotes), 'ready' => $me->may(Ability::AskStay)],
+            'next' => $next, 'can' => ['round' => $rounds, 'story' => $me->may(Ability::ReadNotes), 'write' => $me->may(Ability::WriteNotes), 'ready' => $me->may(Ability::AskStay)],
         ];
+    }
+
+    /** @return ?array{id: string, name: string, place: ?string, left: int} Who comes next after this one. Null: everybody was seen, or this one not yet */
+    public function next(string $stay, Centre $centre, StaffMember $me): ?array
+    {
+        $all = $this->rows($centre, $me, Country::of($centre->country), $this->names())['here'];
+
+        return (collect($all)->firstWhere('id', $stay)['seen'] ?? null) === null ? null : self::after($stay, $all);
+    }
+
+    /**
+     * Nobody has seen this person today.
+     *
+     * @param  list<array<string, mixed>>  $all
+     * @return ?array{id: string, name: string, place: ?string, left: int}
+     */
+    private static function after(string $stay, array $all): ?array
+    {
+        $walk = array_map(fn (array $r): array => ['id' => (string) $r['id'], 'name' => (string) $r['name'], 'place' => $r['place'] === null ? null : (string) $r['place']], $all);
+
+        return NextPerson::after($stay, $walk, array_combine(array_column($walk, 'id'), array_map(fn (array $r): bool => $r['seen'] === null, $all)));
     }
 
     /**

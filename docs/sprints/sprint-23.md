@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a chest-p
 | 1 | Ambulance page: request and place, nearest able team, the trip closes the data (role 67) | **Done on our side. No ambulance service has used it, no real car has driven for it, and no lawyer has read what a crew may see** |
 | 2 | First hour: order sets, emergency summary with a reason, handover (roles 24, 42) | **Done on our side. No emergency department has used it, and no doctor has read the examples** |
 | 3 | Pay after care: never before, unknown person, later claim (role 15) | **Done on our side. No desk has used it, and no lawyer has read when an emergency is over** |
-| 4 | Always on: a second site takes over, practise the switch, alarm rules (role 1) | Next |
+| 4 | Always on: a second site takes over, practise the switch, alarm rules (role 1) | **Done on our side. Practised on one computer only: there is no hosting and no second place yet** |
 | 5 | Emergency board: colours and timers, unknown patient, bays (role 42) | **Done on our side. No emergency department has used it, and no real sorting system is in it** |
 
 **Finished when** the board is back within 5 minutes when a site fails. **From others:** the sorting system of the hospital.

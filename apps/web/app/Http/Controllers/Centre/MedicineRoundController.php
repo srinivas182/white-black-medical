@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Centre;
 use App\Access\Ability;
 use App\MedicineRound\GiveDesk;
 use App\MedicineRound\GivingPages;
+use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -111,6 +113,7 @@ final class MedicineRoundController extends CentreController
     {
         $this->open($request, Ability::SeeMedicineRound);
         $page = app(GivingPages::class)->stay($this->named($request, 'stay'), $this->centre($request), $this->me($request));
+        $page['next'] = $component === 'GiveMedicines' && app(Updates::class)->has(NextPerson::UPDATE, $this->centre($request)) ? app(GivingPages::class)->next($page['id'], $this->centre($request), $this->me($request)) : null;
 
         return $this->app($request) ? response()->json(['page' => $page]) : Inertia::render("centre/{$component}", [...$this->frame($request), 'sheet' => $page]);
     }

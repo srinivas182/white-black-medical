@@ -29,7 +29,7 @@ test('a patient gets worse, and the doctor is there in time', async ({ page, bro
     await page.getByRole('button', { name: /^Not now: Walk to the window/ }).click();
     await page.getByRole('button', { name: 'Move it' }).click();
     await expect(page.getByText('Write why it is not possible now.')).toBeVisible();
-    await page.getByLabel(/^Why not now\?/).fill('Is at the X-ray');
+    await page.getByLabel(/^In your own words/).fill('Is at the X-ray');
     await page.getByRole('button', { name: 'In 2 hours' }).click();
     await page.getByRole('button', { name: 'Move it' }).click();
     await expect(done(page)).toContainText('Moved');

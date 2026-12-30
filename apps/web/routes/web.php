@@ -1196,6 +1196,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/menu/meals', [CentreHospitalDay::class, 'saveMeal']);
                 Route::post('/menu/dishes', [CentreHospitalDay::class, 'saveDish']);
                 Route::get('/shift', [WardShiftController::class, 'index'])->name('wardshift');
+                Route::post('/shift/hand-over', [WardShiftController::class, 'handOver'])->middleware('throttle:60,1');
                 Route::get('/hours', [HourChartController::class, 'index'])->name('hours_board');
                 Route::get('/hours/sheets', [HourChartController::class, 'sheets'])->name('hour_sheets');
                 Route::post('/hours/sheets', [HourChartController::class, 'saveSheet']);

@@ -1,5 +1,6 @@
 import type { SpecialPatient } from './specialists';
 import { awakeWords, measures, shownValues, type VitalSet } from './vitals';
+import type { NextToMeasure } from './ward-ease';
 import { urgencies, type Doctor, type Due, type Urgency } from './ward-round';
 import book from '../wards.json' with { type: 'json' };
 
@@ -24,6 +25,7 @@ export interface ShiftBoard {
 export interface ChartSet extends VitalSet { total: number | null; rule: string | null }
 export type Silent = 'off' | 'nobody' | 'ask';
 export interface StayChartPage extends Care {
+    /** Whom to measure next. Null: nobody, or not here. */ next?: NextToMeasure | null;
     id: string; open: boolean; patient: SpecialPatient; place: string | null; me: string; now: string; asksPregnancy: boolean;
     rule: { id: string; name: string; source: string; needs: string[]; signed: string; as: string; day: string } | null; silent: Silent | null; missing: string[]; score: Score | null; sets: ChartSet[]; tasks: ChartTask[];
     handed: { kind: 'take' | 'give' | 'leave'; by: string; to: string | null; words: string | null; at: string }[]; doctors: Doctor[]; team: { id: string; name: string }[]; can: { round: boolean; story: boolean };

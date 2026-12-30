@@ -9,6 +9,7 @@ import { at } from '@/kit/calls';
 import { CentreShell } from '@/kit/CentreShell';
 import { GiveForm, GivenRow, ReadyCard, SlotPill, type Scanned } from '@/kit/giving';
 import { day } from '@/kit/money';
+import { NextGive } from '@/kit/nextperson';
 import type { CentreFrame } from '@/kit/page';
 import { ScanCard, ScanField, useScan } from '@/kit/scan';
 import { small } from '@/kit/special';
@@ -35,6 +36,8 @@ export default function GiveMedicines({ sheet: s, ...frame }: CentreFrame & { sh
     const done = () => { setDoes(null); setScan((o) => ({ ...o, box: null, thing: null })); clear(); };
     const now = s.lines.flatMap((l) => l.slots.filter(openSlot));
     const lines = lineOrder(s.lines);
+    // What somebody can still do at this bed now. What a question holds back does not keep anybody here.
+    const here = s.lines.filter((l) => !l.closed && l.slots.some(openSlot)).length + s.ready.filter((g) => !g.mine || g.second).length;
     const shown = all ? s.gives : s.gives.slice(0, 10);
     const card = (l: GiveLine) => {
         const waits = s.ready.some((g) => g.title === `${l.name} ${l.strength}`.trim());
@@ -52,6 +55,7 @@ export default function GiveMedicines({ sheet: s, ...frame }: CentreFrame & { sh
     };
     return (
         <CentreShell at="beds" title="Give medicines" frame={frame}>
+            {s.next && !line && here === 0 && <NextGive n={s.next} main />}
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/medicine-round')}>Medicine round</Button>{frame.can.wardShift && frame.new.includes('ward-round') && s.open && <Button quiet icon={PhoneCall} onClick={() => router.visit(`/centre/stays/${s.id}/chart?call=1`)}>Call a doctor</Button>}{s.open && <Button quiet icon={Printer} onClick={() => router.visit(`/centre/stays/${s.id}/give/paper`)}>Paper without network</Button>}</div>
             <section className="hero rounded-3xl p-5 lg:p-7"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="text-3xl break-words">{s.patient.name}</h2><p className="mt-1">Born {day(s.patient.birthDate)}, {s.patient.age} years old, file {s.patient.number}</p><p className="mt-1 font-head text-xl font-bold">{s.place ?? (s.open ? 'No bed' : 'This stay is over')}</p></div>{scan.band && <Pill area="money" icon={CircleCheck}>Band scanned</Pill>}</div>
                 <p className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Allergies:</b> {allergyText(s.allergies)}{s.allergies.length === 0 && '. Ask the patient.'}</p>
@@ -66,6 +70,7 @@ export default function GiveMedicines({ sheet: s, ...frame }: CentreFrame & { sh
                     {s.loose.length > 0 && <div className="mt-4 rounded-2xl bg-[#fff1cf] p-3.5"><p className="font-semibold">Stopped or changed since, and nobody wrote if it was given:</p><ul className="mt-1 list-disc pl-5">{s.loose.map((x) => <li key={`${x.medicine}${x.due}`} className="break-words">{x.title}, {dueTime(x.due, s.at)}</li>)}</ul></div>}</Card>
                 <Card area="money" title="What stands written" note="A mistake is taken back, never wiped out">{s.gives.length === 0 ? <p>Nothing yet.</p> : <ul className="grid gap-3">{shown.map((g) => <GivenRow key={g.id} g={g} stay={s.id} may={s.can.give} />)}</ul>}{s.gives.length > 10 && !all && <Button quiet className="mt-3" onClick={() => setAll(true)}>Show all {s.gives.length}</Button>}</Card>
             </div>
+            {s.next && !line && here > 0 && <NextGive n={s.next} main={false} />}
             <p className="mt-4 text-mute">The page compares with what a doctor signed. It does not know how the patient is. This is not the register for Schedule 5 and 6.</p>
         </CentreShell>
     );

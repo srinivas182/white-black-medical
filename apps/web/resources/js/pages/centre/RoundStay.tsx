@@ -10,6 +10,7 @@ import { CloseButtons, DecisionNote } from '@/kit/closecare';
 import { newKey } from '@bwm/domain/bill';
 import { day } from '@/kit/money';
 import { QuestionCard } from '@/kit/needs';
+import { NextRound } from '@/kit/nextperson';
 import type { CentreFrame } from '@/kit/page';
 import { FromPaper } from '@/kit/paperline';
 import { Chips, small, taken, WordsForm, wrong } from '@/kit/special';
@@ -66,12 +67,14 @@ function Task({ s, t }: { s: StayRound; t: WardTaskRow }) {
 export default function RoundStay({ round: s, decision, ...frame }: CentreFrame & { decision?: ShortDecision | null; round: StayRound }) {
     const [does, setDoes] = useState<'' | 'order' | 'call'>('');
     const back = () => setDoes('');
+    const ease = frame.new.includes('ward-ease');
     const open = s.tasks.filter((t) => !t.end);
     const done = s.tasks.filter((t) => t.end);
     // The browser opens the microphone only on a page that was loaded for it.
     const story = (listen: boolean) => (listen ? window.location.assign(`/centre/patients/${s.patient.id}/story?listen=1`) : router.visit(`/centre/patients/${s.patient.id}/story`));
     return (
         <CentreShell at="beds" title="Round" frame={frame}>
+            {ease && s.can.round && s.seen && s.next && does === '' && <NextRound n={s.next} main />}
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/round')}>All patients</Button><CloseButtons id={s.id} here={s.open} fresh={frame.new} />{frame.can.stayMedicines && frame.new.includes('stay-medicines') && <Button quiet icon={PillIcon} onClick={() => router.visit(`/centre/stays/${s.id}/medicines`)}>Medicines</Button>}<Button quiet onClick={() => router.visit(`/centre/stays/${s.id}`)}>Bed and stay</Button>{s.open && frame.can.wardShift && frame.new.includes('ward-nurse') && <Button quiet onClick={() => router.visit(`/centre/stays/${s.id}/chart`)}>Chart and tasks</Button>}</div>
             {s.open && <DecisionNote d={decision ?? null} id={s.id} />}
             <section className="hero rounded-3xl p-5 lg:p-7">
@@ -80,7 +83,7 @@ export default function RoundStay({ round: s, decision, ...frame }: CentreFrame 
                 <p className="mt-1 font-head text-xl font-bold">{[s.place, s.days !== null && dayWords(s.days)].filter(Boolean).join(', ')}</p>
                 {s.why && <p className="mt-1 break-words">{s.why}</p>}
                 <div className="mt-4 flex flex-wrap gap-2.5">
-                    {s.can.write && <Button icon={NotebookPen} className="min-h-14 max-sm:w-full" onClick={() => story(true)}>Speak or write the note</Button>}
+                    {s.can.write && <Button quiet={ease && !!s.seen && !!s.next} icon={NotebookPen} className="min-h-14 max-sm:w-full" onClick={() => story(true)}>Speak or write the note</Button>}
                     {s.can.story && <Button quiet className="min-h-14 max-sm:w-full" onClick={() => story(false)}>Story and results</Button>}
                     {s.can.round && s.open && does !== 'order' && <Button quiet icon={ClipboardList} className="min-h-14 max-sm:w-full" onClick={() => setDoes('order')}>Order</Button>}
                     {s.open && does !== 'call' && <Button quiet icon={PhoneCall} className="min-h-14 max-sm:w-full" onClick={() => setDoes('call')}>Call a doctor</Button>}
@@ -94,7 +97,7 @@ export default function RoundStay({ round: s, decision, ...frame }: CentreFrame 
                 <Card area="store" title="Calls" note="From the first word to the bed">{s.calls.length === 0 ? <p>Nobody has called for this patient.</p> : <ul className="grid gap-3">{s.calls.map((c) => <CallCard key={c.id} c={c} doctors={s.doctors} doctor={s.can.round} alone />)}</ul>}</Card>
             </div>
             <FromPaper lines={s.paper} />
-            {s.can.round && s.next && <Button quiet={!s.seen} icon={ArrowRight} className="mt-4 min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${s.next!.id}/round`)}>Next: {s.next.name}{s.next.place && `, ${s.next.place}`}</Button>}
+            {s.can.round && s.next && !(ease && s.seen) && <Button quiet={!s.seen} icon={ArrowRight} className="mt-4 min-h-14 max-sm:w-full" onClick={() => router.visit(`/centre/stays/${s.next!.id}/round`)}>Next: {s.next.name}{s.next.place && `, ${s.next.place}`}</Button>}
         </CentreShell>
     );
 }

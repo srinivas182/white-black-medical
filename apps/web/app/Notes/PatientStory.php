@@ -23,7 +23,10 @@ use App\Queue\Place;
 use App\Scripts\ScriptReport;
 use App\Talks\TalkReport;
 use App\Trips\TripReport;
+use App\Updates\Updates;
+use App\WardEase\NextPerson;
 use App\Wards\RoundDesk;
+use App\Wards\RoundPages;
 use App\Wards\Stay;
 use Illuminate\Support\Carbon;
 
@@ -62,8 +65,21 @@ final readonly class PatientStory
             ...$this->orders->onStory($patient, $centre, $me),
             // This person lies here now: the way back to the round. Null: no round here.
             'round' => $me->may(Ability::SeeRound) && app(RoundDesk::class)->on($centre) ? Stay::query()->where('patient_id', $patient->id)->whereIn('state', ['asked', 'in'])->value('id') : null,
+            'nextRound' => $this->nextRound($patient, $centre, $me),
             'entries' => $this->entries($patient, $centre, $name, $me),
         ];
+    }
+
+    /** @return ?array{id: string, name: string, place: ?string, left: int} The note of today is signed: whom the doctor sees next on the round */
+    private function nextRound(Patient $patient, Centre $centre, StaffMember $me): ?array
+    {
+        if (! $me->may(Ability::RoundWards) || ! app(RoundDesk::class)->on($centre) || ! app(Updates::class)->has(NextPerson::UPDATE, $centre)) {
+            return null;
+        }
+
+        $stay = Stay::query()->where(['patient_id' => $patient->id, 'state' => 'in'])->value('id');
+
+        return is_string($stay) ? app(RoundPages::class)->next($stay, $centre, $me) : null;
     }
 
     /** @return list<Entry> */

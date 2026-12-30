@@ -1,3 +1,4 @@
+import type { NextToGive } from './ward-ease';
 import type { AllergyNote } from './hospital-day';
 import type { MedicineWords } from './stay-medicines';
 import type { CupboardStock } from './ward-stock';
@@ -29,6 +30,7 @@ export interface GiveRow {
     reasons: Partial<Record<GiveNeed | 'alone', string>>; undone: { by: string; at: string; words: string } | null;
 }
 export interface GiveSheet {
+    /** Who waits for a medicine next. Null: nobody, or not here. */ next?: NextToGive | null;
     id: string; open: boolean; patient: { id: string; name: string; birthDate: string; age: number; number: number }; place: string | null; at: string; me: string; allergies: AllergyNote[]; nothing: { words: string | null } | null; scans: boolean; rule: RoundRule | null;
     lines: GiveLine[]; loose: RoundSlot[]; /** Older than a day, and nobody wrote anything. */ old: number; ready: GiveRow[]; gives: GiveRow[]; cupboards: { id: string; name: string; locked: boolean; stock: CupboardStock[] }[]; can: RoundCan;
 }

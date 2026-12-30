@@ -11,6 +11,7 @@ import { FollowItem } from '@/kit/follow';
 import { HealthLines } from '@/kit/Health';
 import { day } from '@/kit/money';
 import { NoteForm } from '@/kit/NoteForm';
+import { NextRound } from '@/kit/nextperson';
 import type { CentreFrame } from '@/kit/page';
 import { Parts, Story as Lines, Trends } from '@/kit/passport';
 import { Tiles } from '@/kit/Tiles';
@@ -90,7 +91,7 @@ function Waiting({ o, results, today, patient }: { o: StoryOrders; results: Entr
 }
 
 /** Everything about the care of one patient, and the note next to it. */
-export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round, ...frame }: CentreFrame & StoryPage) {
+export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round, nextRound, ...frame }: CentreFrame & StoryPage) {
     const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round };
     const base = `/centre/patients/${patient.id}`;
     const [form, setForm] = useState<'none' | 'new' | Entry>(draft || help?.mine || new URLSearchParams(window.location.search).has('listen') || visit?.state === 'inside' ? 'new' : 'none');
@@ -101,10 +102,11 @@ export default function Story({ patient, today, visit, next, told, urgent, level
     const now = shared?.medicines.filter((m) => !m.ended) ?? [];
     const write = (f: 'new' | Entry) => { setForm(f); window.scrollTo(0, 0); };
     return (
-        <CentreShell at="patients" title="Story and notes" frame={frame}>
+        <CentreShell at="patients" title="Story and notes" frame={frame} night={!!round}>
+            {nextRound && form === 'none' && <NextRound n={nextRound} main />}
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl break-words">{patient.name}</h2><p className="mt-1 text-lg">{patient.age} years old, born {day(patient.birthDate)}, file {patient.number}</p></div>
-                <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">{round && <Button quiet icon={ArrowLeft} className="min-h-14" onClick={() => router.visit(`/centre/stays/${round}/round`)}>The round</Button>}{frame.can.care && <Button quiet icon={HeartPulse} className="min-h-14" onClick={() => router.visit(`${base}/care`)}>Vitals and treatment</Button>}{frame.can.prescribe && <Button quiet icon={ScrollText} className="min-h-14" onClick={() => router.visit(`${base}/scripts/new`)}>Prescription</Button>}{frame.talks !== null && !patient.unchecked && <Button quiet icon={MessagesSquare} className="min-h-14" onClick={() => router.visit(`${base}/ask`)}>Ask a doctor</Button>}{form === 'none' && <Button icon={NotebookPen} className="min-h-14" onClick={() => write('new')}>Write a note</Button>}</div>
+                <div className="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">{round && <Button quiet icon={ArrowLeft} className="min-h-14" onClick={() => router.visit(`/centre/stays/${round}/round`)}>The round</Button>}{frame.can.care && <Button quiet icon={HeartPulse} className="min-h-14" onClick={() => router.visit(`${base}/care`)}>Vitals and treatment</Button>}{frame.can.prescribe && <Button quiet icon={ScrollText} className="min-h-14" onClick={() => router.visit(`${base}/scripts/new`)}>Prescription</Button>}{frame.talks !== null && !patient.unchecked && <Button quiet icon={MessagesSquare} className="min-h-14" onClick={() => router.visit(`${base}/ask`)}>Ask a doctor</Button>}{form === 'none' && <Button quiet={!!nextRound} icon={NotebookPen} className="min-h-14" onClick={() => write('new')}>Write a note</Button>}</div>
             </section>
             {patient.unchecked && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>Check who this is.</b> Ask for the name and birth date before you go on.</p>}
             {urgent && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><Siren size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'}</b> {urgent.because}</span></p>}

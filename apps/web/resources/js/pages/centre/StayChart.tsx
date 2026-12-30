@@ -1,5 +1,5 @@
 import type { ShortDecision } from '@bwm/domain/close-care';
-import { callWords, clockWords, inOrder, olderScore, partTitle, silentWords, wantsDoctor, type ChartSet, type StayChartPage } from '@bwm/domain/ward-nurse';
+import { callWords, clockWords, inOrder, nurseRules, olderScore, partTitle, silentWords, wantsDoctor, whenOf, type ChartSet, type ChartTask, type StayChartPage } from '@bwm/domain/ward-nurse';
 import { newest, numberText, trendFrom, trendOf, trends } from '@bwm/domain/vitals';
 import { router } from '@inertiajs/react';
 import { Syringe, Activity, Archive, ArrowLeft, Clock4, HandHeart, HeartPulse, ListChecks, Pencil, PhoneCall, Plus, Stethoscope, X, Pill as PillIcon } from 'lucide-react';
@@ -9,6 +9,7 @@ import { CentreShell } from '@/kit/CentreShell';
 import { CloseButtons, DecisionNote } from '@/kit/closecare';
 import { ChartCard, LineChart } from '@/kit/charts';
 import { day } from '@/kit/money';
+import { NextMeasure } from '@/kit/nextperson';
 import type { CentreFrame } from '@/kit/page';
 import { CareBox, PlanForm, ScorePill, TaskCard } from '@/kit/shift';
 import { Chips, small, WordsForm } from '@/kit/special';
@@ -50,17 +51,25 @@ export default function StayChart({ chart: c, decision, ...frame }: CentreFrame 
     const ended = c.tasks.filter((t) => t.end !== null);
     const next = todo.find((t) => t.kind === 'measure');
     const drawable = Object.entries(trends).filter(([, t]) => trendOf(c.sets, t.keys).labels.length > 1);
+    const row = (t: ChartTask) => <TaskCard key={t.id} t={t} stay={c.id} name={c.patient.name} now={c.now} today={c.now.slice(0, 10)} alone>
+        {(t.mine || c.can.round) && (off === t.id ? <WordsForm path={`/centre/stays/${c.id}/tasks/${t.id}/off`} name="words" label={`Why is "${t.words}" not needed?`} button="Take it back" more={{ to: 'chart' }} onDone={() => setOff('')} /> : <button type="button" className="inline-flex min-h-11 min-w-11 items-center gap-1.5 justify-self-start px-1 font-semibold underline" aria-label={`Take back: ${t.words}`} onClick={() => setOff(t.id)}><X size={18} aria-hidden />Take it back</button>)}</TaskCard>;
     const score = scoreLine(c.sets);
     const [pick, setPick] = useState('');
     const shown = pick === 'all' ? drawable : drawable.filter(([k]) => k === (pick || drawable[0]?.[0]));
     const needs = c.rule ? inOrder(c.rule.needs).map((k) => partTitle(k)).join(', ') : '';
     const quiet = c.silent && silentWords[c.silent];
+    // First the doctor, then this person, and only then the next bed.
+    const first = c.next && does === '' ? todo.filter((t) => t.kind === 'task' && whenOf(t) === 'late') : [];
+    const rest = todo.filter((t) => !first.includes(t));
+    const goOn = !!c.next && first.length === 0 && !(wantsDoctor(s) && calls) && !(next && next.left !== null && next.left <= nurseRules.soonMinutes);
     return (
         <CentreShell at="beds" title="Chart of the ward" frame={frame}>
+            {first.length > 0 && <Card area="store" title="Late at this bed" note={c.next ? `Before you go on to ${c.next.name}` : undefined} className="mb-4"><ul className="grid gap-3">{first.map(row)}</ul></Card>}
+            {c.next && does === '' && goOn && <NextMeasure n={c.next} main />}
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/beds/shift')}>Tasks by the hour</Button><CloseButtons id={c.id} here={c.open} fresh={frame.new} />{frame.can.medicineRound && frame.new.includes('medicine-round') && <Button quiet icon={Syringe} onClick={() => router.visit(`/centre/stays/${c.id}/give`)}>Medicines to give</Button>}{frame.can.cupboards && frame.new.includes('ward-stock') && <Button quiet icon={Archive} onClick={() => router.visit(`/centre/stays/${c.id}/items`)}>Take from a cupboard</Button>}{c.can.round && calls && <Button quiet icon={Stethoscope} onClick={() => router.visit(`/centre/stays/${c.id}/round`)}>The round</Button>}{frame.can.stayMedicines && frame.new.includes('stay-medicines') && <Button quiet icon={PillIcon} onClick={() => router.visit(`/centre/stays/${c.id}/medicines`)}>Medicines</Button>}{frame.can.patientDay && frame.new.includes('hospital-day') && <Button quiet icon={HandHeart} onClick={() => router.visit(`/centre/stays/${c.id}/day`)}>Wishes, food and day</Button>}</div>
             {c.open && <DecisionNote d={decision ?? null} id={c.id} />}
-            {typeof does === 'object' ? <VitalsForm patient={c.patient} old={does} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
-                : does === 'measure' ? <VitalsForm patient={c.patient} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs }} onDone={back} />
+            {typeof does === 'object' ? <VitalsForm patient={c.patient} old={does} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs, who: `Born ${day(c.patient.birthDate)}. ${c.place ?? 'No bed'}` }} onDone={back} />
+                : does === 'measure' ? <VitalsForm patient={c.patient} asksPregnancy={c.asksPregnancy} levels={noLevels} ward={{ path: `/centre/stays/${c.id}/vitals`, needs, who: `Born ${day(c.patient.birthDate)}. ${c.place ?? 'No bed'}` }} onDone={back} />
                 : does === 'call' ? <CallForm stay={c.id} doctors={c.doctors} onDone={back} to="chart" start={s ? callWords(s, live.find((x) => x.total !== null)) : undefined} /> : (
                 <section className="hero rounded-3xl p-5 lg:p-7">
                     {s ? <ScorePill score={s} /> : <Pill area="setup">No warning score</Pill>}
@@ -70,10 +79,11 @@ export default function StayChart({ chart: c, decision, ...frame }: CentreFrame 
                         : quiet ? <p className="mt-3 rounded-2xl bg-white p-3.5"><b>{quiet.title}.</b> {quiet.text}</p>
                         : <p className="mt-3 rounded-2xl bg-white p-3.5">{live.length === 0 ? <b>Nothing was measured yet.</b> : <><b>Not everything was measured, so there is no score.</b> Missing: {inOrder(c.missing).map(partTitle).join(', ')}.</>}</p>}
                     {c.open && <div className="mt-4 flex flex-wrap gap-2.5">
-                        <Button quiet={wantsDoctor(s) && calls} icon={HeartPulse} className="min-h-14 max-sm:w-full" onClick={() => begin('measure')}>Measure</Button>
+                        <Button quiet={(wantsDoctor(s) && calls) || goOn} icon={HeartPulse} className="min-h-14 max-sm:w-full" onClick={() => begin('measure')}>Measure</Button>
                         {calls && <Button quiet={!wantsDoctor(s)} icon={PhoneCall} className="min-h-14 max-sm:w-full" onClick={() => begin('call')}>Call a doctor</Button>}
                     </div>}
                 </section>)}
+            {c.next && does === '' && !goOn && <NextMeasure n={c.next} main={false} />}
             {does !== 'call' && <div className="mt-4"><NotTheAlarm /></div>}
             <Tiles tiles={[
                 { area: 'centres', icon: Activity, value: s ? String(s.total) : '–', label: 'Warning score', note: s?.before != null ? `before: ${s.before}` : undefined }, { area: 'support', icon: HeartPulse, value: live[0] ? live[0].at.slice(11) : '–', label: 'Last measured', note: live[0] ? day(live[0].at.slice(0, 10)) : 'Never in this stay' },
@@ -82,8 +92,7 @@ export default function StayChart({ chart: c, decision, ...frame }: CentreFrame 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <Card area="day" title="What is to do" note="In the order of the hour" action={c.open && does !== 'plan' ? <Button quiet icon={Plus} className={small} onClick={() => setDoes('plan')}>Plan</Button> : undefined}>
                     {does === 'plan' && <div className="mb-3"><PlanForm stay={c.id} now={c.now} onDone={back} /></div>}
-                    {todo.length === 0 ? <p>Nothing is planned.</p> : <ul className="grid gap-3">{todo.map((t) => <TaskCard key={t.id} t={t} stay={c.id} name={c.patient.name} now={c.now} today={c.now.slice(0, 10)} alone>
-                        {(t.mine || c.can.round) && (off === t.id ? <WordsForm path={`/centre/stays/${c.id}/tasks/${t.id}/off`} name="words" label={`Why is "${t.words}" not needed?`} button="Take it back" more={{ to: 'chart' }} onDone={() => setOff('')} /> : <button type="button" className="inline-flex min-h-11 min-w-11 items-center gap-1.5 justify-self-start px-1 font-semibold underline" aria-label={`Take back: ${t.words}`} onClick={() => setOff(t.id)}><X size={18} aria-hidden />Take it back</button>)}</TaskCard>)}</ul>}
+                    {rest.length === 0 ? <p>{first.length > 0 ? 'What is late stands on top.' : 'Nothing is planned.'}</p> : <ul className="grid gap-3">{rest.map(row)}</ul>}
                     {ended.length > 0 && <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Finished ({ended.length})</summary><ul className="grid gap-2">{ended.map((t) => <li key={t.id} className="border-b border-line pb-2 break-words last:border-0"><b>{t.words}</b><span className="block text-mute">{t.end!.done ? 'Done' : 'Taken back'} by {t.end!.by}, {at(t.end!.at)}{t.at && t.end!.done && `, planned for ${t.at.slice(11)}`}{t.end!.words && `. ${t.end!.words}`}</span></li>)}</ul></details>}
                 </Card>
                 <Card area="support" title="Who looks after this person" note="A hand over ends only when the other one takes it">

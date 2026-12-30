@@ -1420,3 +1420,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1350 | A formal complaint is taken for a message, and its terms pass | It stands under the limits: this is not the register of complaints | **Open: the centre keeps its own register** |
 | 1351 | A blind person hears other words than the ones on the button | Buttons repaired, and an automatic check on every patient page | Built, tested. **Open: nobody with a screen reader has tried it** |
 | 1352 | With large letters a button lies outside the phone | Eight walks on the smallest phone with large letters, with every change | Built, tested |
+| 1353 | The button opens the page of the next patient, and values of this one are written there | Name on top, birth date and bed in front of the fields, and "ask for the name" | Built, tested. **Open: a person has to look. Measuring has no scan of the band** |
+| 1354 | The scan of the last band counts at the next bed | Each patient begins without a scan | Built, tested |
+| 1355 | A tired nurse follows the button, and somebody very ill waits | A high score keeps the call to the doctor as the main button. The button never says who is more ill | Built. **Open: the order of the beds is not the order of need** |
+| 1356 | Somebody is passed again and again, because another one is older on the list | The way goes on from this bed, and begins again at the end | Built, tested |
+| 1357 | At the end of a shift people belong to nobody | They stay with the old nurse until each one is taken, one by one | Built, tested |
+| 1358 | Everybody is handed over with empty or the same words | Words are needed for each person, all or nothing | Built, tested. **Open: the program does not judge the words** |
+| 1359 | A warning is not seen on the dark page | Each sign has words, and contrast is checked on 34 pages | Built, tested. **Open: nobody has read it in a dark room** |
+| 1360 | The way leads from an infection to somebody who is weak | Stands under the limits | **Open: the ward plans this itself** |

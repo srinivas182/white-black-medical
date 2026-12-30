@@ -12,6 +12,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Specialists\SpecialistBook;
+use App\WardEase\NextPerson;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -56,6 +57,30 @@ final readonly class ShiftPages
             'done' => $ended->count(), 'chart' => $this->hours($ended, $country), 'team' => $this->team($me), 'rules' => ScoreDesk::signed()->isNotEmpty(),
             'can' => ['round' => $me->may(Ability::RoundWards), 'scores' => $me->may(Ability::WriteScores) || $me->may(Ability::RoundWards)],
         ];
+    }
+
+    /**
+     * Whom to measure next, on the walk from this bed.
+     *
+     * @return ?array{id: string, name: string, place: ?string, left: int, at: string, minutes: int}
+     */
+    public function next(string $here, Centre $centre, StaffMember $me): ?array
+    {
+        $walk = $this->walk($centre, $me);
+        $due = WardTask::query()->whereIn('stay_id', array_column($walk, 'id'))->where('kind', 'measure')->whereNull('done_at')->whereNull('off_at')->where('due_at', '<=', now()->addMinutes($this->rules->nurse['soonMinutes']))->orderBy('due_at')->get(['id', 'stay_id', 'due_at'])->unique('stay_id')->keyBy('stay_id');
+        $next = NextPerson::after($here, $walk, $due->map(fn (): bool => true)->all());
+        $at = $next === null ? null : $due[$next['id']]->due_at;
+
+        return $next === null || $at === null ? null : [...$next, 'at' => $this->time($at, Country::of($centre->country)), 'minutes' => (int) floor(now()->diffInMinutes($at))];
+    }
+
+    /** @return list<array{id: string, name: string, place: ?string}> My people in the order of the beds */
+    public function walk(Centre $centre, StaffMember $me): array
+    {
+        $walk = array_values($this->here($centre, $me)['stays']->map(fn (array $s): array => ['id' => $s['stay']->id, 'name' => $s['stay']->patient->name(), 'place' => $s['place']])->all());
+        $cares = $this->cares(array_column($walk, 'id'));
+
+        return NextPerson::mine($walk, $cares->map(fn (Collection $c): ?string => ShiftDesk::keeper(array_values($c->all())))->all(), $me->id);
     }
 
     /** @return array<string, mixed> Everything that was measured in this stay, the score, and what is to do */
