@@ -1,4 +1,5 @@
 import data from '../going-home.json' with { type: 'json' };
+import type { MyAfter } from './after-home';
 import { sheetLanguages } from './before-operation';
 import { t } from './words';
 
@@ -30,7 +31,7 @@ export interface HomeFile {
     stay: string; patient: { id: string; name: string; number: number; age: number; birthDate: string; phone: string | null }; place: string; inside: boolean; may: boolean; gone: string | null; inApp: boolean; me: string; today: string; can: { write: boolean; sign: boolean; compare: boolean };
     sheets: { id: string; name: string; lines: HomeLine[] }[]; paper: HomePaper | null; draft: HomePaper | null; medicines: HomeMedicines | null; state: HomeState; said: Partial<Record<HomeTopic, HomeSaid>>; asks: HomeAsk[]; steps: { id: number; kind: string; topic: HomeTopic | null; words: string; right: boolean | null; lang: string | null; by: string; at: string; old: boolean }[];
 }
-export interface MyHomeRow { id: string; link: string; who: string; self: boolean; centre: string; inside: boolean; /** The day this person went home. */ gone: string | null; signed: { by: string; at: string }; lines: HomeLine[]; langs: { key: string; title: string }[]; texts: Record<string, HomeText>; medicines: HomeMedicines | null; emergency: { title: string; number: string }[]; read: string | null; said: Partial<Record<HomeTopic, HomeSaid>>; mayAsk: boolean; asksUntil: string | null; asks: HomeAsk[] }
+export interface MyHomeRow { id: string; link: string; who: string; self: boolean; centre: string; inside: boolean; /** The day this person went home. */ gone: string | null; signed: { by: string; at: string }; lines: HomeLine[]; langs: { key: string; title: string }[]; texts: Record<string, HomeText>; medicines: HomeMedicines | null; emergency: { title: string; number: string }[]; read: string | null; said: Partial<Record<HomeTopic, HomeSaid>>; mayAsk: boolean; asksUntil: string | null; asks: HomeAsk[]; /** Some days after going home. Missing or null: the hospital does not use it. */ after?: MyAfter | null }
 export interface MyHomePage { rows: MyHomeRow[] }
 
 export const topicKeys = Object.keys(data.topics) as HomeTopic[];

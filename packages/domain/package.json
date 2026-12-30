@@ -52,6 +52,7 @@
     "./stay-final": "./src/stay-final.ts",
     "./hospital-reports": "./src/hospital-reports.ts",
     "./sleep": "./src/sleep.ts",
+    "./after-home": "./src/after-home.ts",
     "./ward-lead": "./src/ward-lead.ts",
     "./going-home": "./src/going-home.ts",
     "./before-operation": "./src/before-operation.ts",

@@ -1360,3 +1360,14 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1290 | A medicine is given that the person cannot have | Allergies stand at the top, also when nobody wrote one | Built. **Open: not compared** |
 | 1291 | The stay ends while somebody still sleeps | Refused, but not when the person has died | Built, tested |
 | 1292 | A score is used that belongs to somebody | The page asks where it is from. We bring none | Built. **Open: the hospital asks the owner** |
+| 1293 | An answer from home worries, and nobody looks | The patient is told to call at once. It stays on top until a doctor has looked | Built, tested. **Open: no alarm at night** |
+| 1294 | The page says that somebody is well, and it is not so | It says only who was asked, never how somebody is | Built |
+| 1295 | Questions are asked that no doctor has read | Another doctor than the writer signs | Built, tested |
+| 1296 | A report goes to a doctor without a yes | No link without a yes, the database refuses it too | Built, tested. **Open: a health lawyer reads the words** |
+| 1297 | The link of a report falls into wrong hands | It opens only with a code that goes another way. Five wrong codes close it, 30 days end it | Built, tested |
+| 1298 | The next doctor reads an old report | A new report closes the doors of the old one | Built, tested |
+| 1299 | Something very private goes out unseen | The patient is told before the answer. A list of words can miss something, so the doctor reads too | Built, tested |
+| 1300 | A report is sent and nobody reads it | The hospital sees it, and calls after its own number of days | Built |
+| 1301 | A message goes to somebody who has died | Every message is refused in one place, also those that waited | Built, tested |
+| 1302 | Somebody living is written down as dead | Name and birth date are ticked, a mistake is taken back with a reason, and all of it stays in the list | Built, tested |
+| 1303 | A borrowed thing never goes back, or never comes | Both days stand on the list and turn red | Built, tested |

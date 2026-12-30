@@ -10,10 +10,11 @@ import { PatientPackages } from '@/kit/packages';
 import type { CentreFrame } from '@/kit/page';
 import { AppCode, WhoIsThis, type Check } from '@/kit/WhoIsThis';
 import { day, idKinds, PatientForm, sexes, type PatientFile } from '@/kit/PatientForm';
+import { HasDied, type DiedCard } from '@/kit/died';
 import { cardLooks } from '@/kit/special';
 import { Button, Card, IconBox, Pill } from '@/kit/ui';
 
-export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, apart, ...frame }: CentreFrame & { /** Null: does not look after infections here. */ apart: string[] | null; specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab' | 'counsel' | 'births' | 'rounds'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
+export default function Patient({ patient: p, medicalAids, bills, visits, check, code, packages, specialists, apart, died, mayTell, ...frame }: CentreFrame & { died: DiedCard | null; mayTell: boolean; /** Null: does not look after infections here. */ apart: string[] | null; specialists: { key: 'teeth' | 'eyes' | 'therapy' | 'lab' | 'counsel' | 'births' | 'rounds'; title: string; words: string; path: string }[]; packages: { mine: PackageLine[]; offers: PackageOffer[] } | null; check: Check | null; code: string | null; bills: BillLine[] | null; visits: VisitLine[] | null; patient: PatientFile & { looks: Line[]; unchecked: boolean }; medicalAids: string[] }) {
     const [changing, setChanging] = useState(false);
     const aid = p.medicalAid;
     const rows: [string, string][] = [
@@ -49,10 +50,11 @@ export default function Patient({ patient: p, medicalAids, bills, visits, check,
                             {frame.can.register && frame.new.includes('exchange') && !p.unchecked && <Button quiet icon={Waypoints} onClick={() => router.visit(`/centre/exchange/patients/${p.id}`)}>Other systems</Button>}
                             {frame.can.care && frame.new.includes('programmes') && <Button quiet icon={CalendarHeart} onClick={() => router.visit(`/centre/programmes/new/${p.id}`)}>Care programmes</Button>}
                             {apart && <Button quiet icon={Bug} onClick={() => router.visit(`/centre/infections?patient=${p.id}`)}>Infection</Button>}
-                            {frame.can.queue && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}
-                            {frame.can.book && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
+                            {frame.can.queue && !died && <Button quiet icon={ListPlus} onClick={() => router.visit(`/centre/patients/${p.id}/walk-in`)}>Is here now</Button>}
+                            {frame.can.book && !died && <Button icon={CalendarPlus} onClick={() => router.visit(`/centre/patients/${p.id}/visit`)}>Book a visit</Button>}
                         </div>
                     </section>
+                    {(died || mayTell) && <HasDied id={p.id} name={p.name} birthDate={p.birthDate} died={died} may={mayTell} />}
                     {!!apart?.length && <p role="note" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-warn bg-[#fffaf0] p-4"><ShieldAlert size={24} aria-hidden className="shrink-0" /><span className="min-w-52 flex-1 break-words"><b className="block font-head text-lg">Keep apart from other patients</b>{apart.join(', ')}. Wear what your centre wears for it, and do not say it aloud at the desk.</span></p>}
                     {check && <WhoIsThis patient={p} check={check} />}
                     {code && <AppCode code={code} name={p.name} />}

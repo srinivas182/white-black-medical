@@ -50,7 +50,7 @@ export function Pill({ area, icon: Icon, children }: { area: Area; icon?: Lucide
     );
 }
 
-export type Message = { kind: 'done' | 'stopped' | 'failed'; title: string; text: string };
+export type Message = { kind: 'done' | 'stopped' | 'failed'; title: string; text: string; /** Without the flower: for news that nobody cheers about. */ quiet?: boolean };
 
 /** The three message types. Each has its own picture, so nobody depends on the colour. */
 export function Notice({ message, action }: { message: Message | null; action?: ReactNode }) {
@@ -61,8 +61,8 @@ export function Notice({ message, action }: { message: Message | null; action?: 
     return (
         <div ref={box} className="scroll-mt-4" role={message?.kind === 'done' ? 'status' : 'alert'}>
             {message && (
-                <div className={`mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-4 ${look[message.kind]}`}>
-                    {message.kind === 'done' && <MiniFlower />}
+                <div className={`mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-4 ${message.quiet ? 'border-2 border-line bg-white' : look[message.kind]}`}>
+                    {message.kind === 'done' && !message.quiet && <MiniFlower />}
                     {message.kind === 'stopped' && <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn text-ink"><Hand size={24} aria-hidden /></span>}
                     {message.kind === 'failed' && <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bad text-white"><CircleAlert size={24} aria-hidden /></span>}
                     <div className="min-w-48 flex-1">

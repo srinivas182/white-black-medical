@@ -232,6 +232,8 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
                     Route::post('/said', [GoingHomeController::class, 'said']);
                     Route::post('/read', [GoingHomeController::class, 'read']);
                     Route::post('/ask', [GoingHomeController::class, 'ask']);
+                    Route::post('/after', [GoingHomeController::class, 'after']);
+                    Route::post('/doctors/{nextdoor}/{answer}', [GoingHomeController::class, 'doctor'])->whereUuid('nextdoor')->whereIn('answer', ['yes', 'no', 'stop']);
                 });
                 Route::get('/operation', [OperationController::class, 'index']);
                 Route::whereUuid('operation')->prefix('/{link}/operation/{operation}')->group(function (): void {

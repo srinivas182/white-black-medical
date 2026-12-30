@@ -11,6 +11,7 @@ use App\Care\WhoSaidYes;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\Diary\Visit;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Shelf\ShelfStock;
@@ -224,6 +225,8 @@ final readonly class ProgrammeBook
         }
 
         $this->log->centre($me, 'plan.ended', ['person' => $plan->patient->name()], patientId: $plan->patient_id);
+        // One place knows it, so no other list calls this phone.
+        $why === 'died' && app(Deaths::class)->tell($plan->patient, null, $words === '' ? 'Told in a care programme' : $words, $me);
         $ahead = Visit::query()->whereIn('patient_id', CareBook::files($plan->patient))->where('state', 'booked')->where('starts_at', '>', now())->orderBy('starts_at')->get();
         // A message about a visit for a pregnancy that ended would hurt. A person calls instead.
         $quiet && Visit::query()->whereKey($ahead->modelKeys())->whereNull('reminded_at')->update(['reminded_at' => now()]);

@@ -9,6 +9,8 @@ use App\Access\RoleBook;
 use App\Activity\ActivityReport;
 use App\AfterCare\AfterCarePages;
 use App\AfterCare\CareFirst;
+use App\AfterHome\AfterDesk;
+use App\AfterHome\AfterPages;
 use App\Ambulances\AmbulanceDesk;
 use App\Ambulances\AmbulancePages;
 use App\BeforeOperation\BeforeDesk;
@@ -202,7 +204,7 @@ final readonly class CentreHome
             // Stays that are over and have no bill. Null: not here.
             'stayBills' => $me->may(Ability::WriteStayBills) && app(FinalDesk::class)->on($centre) ? app(FinalPages::class)->waiting() : null,
             // Questions from people who went home. Null: not here.
-            'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() : null,
+            'goingHome' => $me->may(Ability::SeeHomePages) && app(HomeDesk::class)->on($centre) ? app(HomePages::class)->waiting() + (app(AfterDesk::class)->on($centre) ? app(AfterPages::class)->waiting() : 0) : null,
             'theatre' => $me->may(Ability::SeeTheatre) && app(TheatreDesk::class)->on($centre) ? app(TheatrePages::class)->waiting($me) : null,
             'firstHour' => $me->may(Ability::RunFirstHour) && app(ArrivalBook::class)->on($centre) ? app(ArrivalPages::class)->waiting() : null,
             'employers' => ($me->may(Ability::KeepEmployers) || (($me->may(Ability::RegisterPatients) || $me->may(Ability::SignFitness) || $me->may(Ability::BillEmployers)) && app(EmployerReport::class)->isUsed())) && app(EmployerDesk::class)->on($centre) ? app(EmployerReport::class)->waiting($centre, $me) : null,

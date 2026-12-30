@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Access\RoleBook;
 use App\Activity\ActivityLog;
 use App\AfterCare\AfterCareRules;
+use App\AfterHome\AfterRules;
 use App\Ambulances\AmbulanceRules;
 use App\Backup\Postgres;
 use App\BeforeOperation\BeforeRules;
@@ -204,6 +205,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(HospitalLimits::class, fn (): HospitalLimits => new HospitalLimits(base_path('../../packages/domain/hospital-reports.json')));
         $this->app->singleton(FinalLimits::class, fn (): FinalLimits => new FinalLimits(base_path('../../packages/domain/stay-final.json')));
         $this->app->singleton(LeadLimits::class, fn (): LeadLimits => new LeadLimits(base_path('../../packages/domain/ward-lead.json')));
+        $this->app->singleton(AfterRules::class, fn (): AfterRules => new AfterRules(base_path('../../packages/domain/after-home.json')));
         $this->app->singleton(HomeRules::class, fn (): HomeRules => new HomeRules(base_path('../../packages/domain/going-home.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));

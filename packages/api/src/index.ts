@@ -403,6 +403,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         myStayMedicines: () => call<MyMedicinePage>('GET', '/me/stay/medicines'),
         implants: () => call<MyImplantPage>('GET', '/me/stay/implants'),
         myGoingHome: () => call<MyHomePage>('GET', '/me/stay/home'),
+        homeAfter: (link: string, paper: string, said: { rule: string; answers: Record<string, string>; words: string; key: string }) => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/after`, said),
+        homeDoctor: (link: string, paper: string, door: string, answer: 'yes' | 'no' | 'stop') => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/doctors/${door}/${answer}`),
         homeSay: (link: string, paper: string, step: 'said' | 'read' | 'ask', said: Record<string, unknown> & { key: string }) => call<MyHomePage>('POST', `/me/stay/${link}/home/${paper}/${step}`, said),
         myOperation: () => call<MyOperationPage>('GET', '/me/stay/operation'),
         operationSay: (link: string, operation: string, step: 'answers' | 'times' | 'read' | 'ask' | 'no' | 'again', said: Record<string, unknown> & { sheet: string; key: string }) => call<MyOperationPage>('POST', `/me/stay/${link}/operation/${operation}/${step}`, said),

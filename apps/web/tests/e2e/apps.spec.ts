@@ -2095,6 +2095,34 @@ test('patient app: going home', async ({ page }) => {
     await expect(page.getByText('You have read it. Language: English')).toBeVisible();
 });
 
+test('patient app: some days after going home', async ({ page }) => {
+    test.setTimeout(120_000);
+    const patient = number();
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${patient.slice(5)}`, '--beds=', '--round=', '--nurse=', `--day=${patient}`, '--home', '--after']);
+    const born = execFileSync('php', ['artisan', 'tinker', '--execute', `echo App\\Identity\\Account::forPhone(App\\Identity\\Phone::from('${patient}'))->people()->sole()->birth_date;`]).toString().trim().slice(0, 10).split('-');
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill(String(Number(born[2])));
+    await page.getByLabel('Month').fill(String(Number(born[1])));
+    await page.getByLabel('Year').fill(born[0]!);
+    await press(page, 'Open');
+    await press(page, 'My page for home');
+    await expect(page.getByText('How are you at home?')).toBeVisible();
+    await press(page, 'Send it');
+    await expect(page.getByText('Please answer every question.').first()).toBeVisible();
+    for (const [answer, about] of [['I do not know', 'do you feel worse'], ['Yes', 'all your medicines'], ['Yes', 'somebody help']]) await page.getByRole('button', { name: new RegExp(`${answer}.*${about}`) }).click();
+    await press(page, 'Send it');
+    await expect(page.getByText('Please call now')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Ambulance: 10177/ }).first()).toBeVisible();
+    await shot(page, 'patient-after-home');
+    await expect(page.getByText('Example: walking frame')).toBeVisible();
+    await press(page, 'Read the report');
+    await expect(page.getByText('Example: listen to the lung', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: /^No.*Dr Example Naidoo/ }).click();
+    await expect(page.getByText('You said no. Nothing goes out.')).toBeVisible();
+});
+
 test('patient app: what I carry in my body', async ({ page }) => {
     test.setTimeout(120_000);
     const [desk, patient] = [number(), number()];

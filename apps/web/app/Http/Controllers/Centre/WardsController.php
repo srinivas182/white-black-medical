@@ -86,7 +86,7 @@ final class WardsController extends CentreController
         $stay = app(StayDesk::class)->end($this->named($request, 'stay'), $said['way'], $this->plain($said['words'] ?? ''), $this->me($request));
 
         // No cheer when somebody has died.
-        return to_route('centre.stay', $stay->id)->with('message', $this->done('It is written down', $said['way'] === 'died' ? 'The bed is off the board until somebody says that it can be used.' : 'The bed has to be cleaned now.'));
+        return to_route('centre.stay', $stay->id)->with('message', $said['way'] === 'died' ? $this->calmly('It is written down', 'The bed is off the board until somebody says that it can be used. Nothing is sent to this phone any more.') : $this->done('It is written down', 'The bed has to be cleaned now.'));
     }
 
     public function state(Request $request, WardRules $rules): RedirectResponse

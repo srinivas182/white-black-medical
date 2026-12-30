@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\GoingHome;
 
+use App\AfterHome\MyAfterHome;
 use App\Booking\CareLink;
 use App\Booking\LinkedFiles;
 use App\Centres\Centre;
@@ -33,12 +34,12 @@ final readonly class MyGoingHome
         return ['rows' => array_slice($rows, 0, $this->rules->number('mostPapers'))];
     }
 
-    /** @return ?int How many nobody has read yet. Null: there is none */
+    /** @return ?int How many have something open. Null: there is none */
     public function fresh(Account $account): ?int
     {
         $rows = $this->page($account)['rows'];
 
-        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => $r['read'] === null));
+        return $rows === [] ? null : count(array_filter($rows, fn (array $r): bool => $r['read'] === null || ($r['after']['questions'] ?? null) !== null || in_array('asked', array_column($r['after']['report']['doors'] ?? [], 'state'), true)));
     }
 
     /**
@@ -65,7 +66,7 @@ final readonly class MyGoingHome
     /** @return list<array<string, mixed>> For "download my data" */
     public function export(Account $account): array
     {
-        return array_map(fn (array $r): array => ['person' => $r['who'], 'centre' => $r['centre'], 'signed' => $r['signed'], 'page' => array_map(fn (array $l): array => ['part' => $r['texts']['en']["title.{$l['kind']}"], ...array_diff_key($l, ['key' => 0, 'kind' => 0])], $r['lines']), 'said_back' => (array) $r['said'], 'read' => $r['read'], 'questions' => array_map(fn (array $a): array => array_diff_key($a, ['id' => 0]), $r['asks'])], $this->page($account)['rows']);
+        return array_map(fn (array $r): array => ['person' => $r['who'], 'centre' => $r['centre'], 'signed' => $r['signed'], 'page' => array_map(fn (array $l): array => ['part' => $r['texts']['en']["title.{$l['kind']}"], ...array_diff_key($l, ['key' => 0, 'kind' => 0])], $r['lines']), 'said_back' => (array) $r['said'], 'read' => $r['read'], 'questions' => array_map(fn (array $a): array => array_diff_key($a, ['id' => 0]), $r['asks']), 'after' => $r['after']], $this->page($account)['rows']);
     }
 
     /** @return array<string, mixed> */
@@ -81,7 +82,7 @@ final readonly class MyGoingHome
         return [
             'id' => $p->id, 'link' => $link->id, 'who' => $link->person->first_name, 'self' => $link->person->relation === 'self', 'centre' => $this->looks->of($centre)->name(), 'inside' => $stay->state === 'in', 'gone' => $stay->ended_at?->copy()->setTimezone($country->timezone)->toDateString(),
             'signed' => ['by' => (string) StaffMember::query()->find($p->signed_by)?->name, 'at' => $this->pages->time($p->signed_at ?? $p->created_at, $country)], 'lines' => $p->lines, 'texts' => $texts, 'langs' => array_map(fn (string $l): array => ['key' => $l, 'title' => $this->pages->language($l)], array_keys($texts)),
-            'medicines' => $this->pages->list($stay, $centre, $country), 'emergency' => $country->emergency, 'read' => $read === null ? null : $this->pages->language((string) $read->body['lang']), 'said' => (object) $this->pages->said($lines, $country), 'mayAsk' => HomeDesk::mayAsk($p, $stay, $centre), 'asksUntil' => $p->asks_until, 'asks' => $this->pages->asks($all, $country),
+            'medicines' => $this->pages->list($stay, $centre, $country), 'emergency' => $country->emergency, 'read' => $read === null ? null : $this->pages->language((string) $read->body['lang']), 'said' => (object) $this->pages->said($lines, $country), 'mayAsk' => HomeDesk::mayAsk($p, $stay, $centre), 'asksUntil' => $p->asks_until, 'asks' => $this->pages->asks($all, $country), 'after' => app(MyAfterHome::class)->part($stay, $centre),
         ];
     }
 

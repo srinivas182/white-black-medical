@@ -18,6 +18,8 @@
   {"key": "stay_changed", "own": true, "title": "The day has changed", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: your day with us has changed. Please look here: {link}"},
   {"key": "home_paper", "title": "Something to read for home", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is something to read for you: {link}"},
   {"key": "home_answer", "title": "Your question is answered", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: your question is answered. Read it here: {link}"},
+  { "key": "after_home", "title": "Questions after some days at home", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: we have a few short questions for you. Please answer here: {link}" },
+  { "key": "next_doctor", "title": "May another doctor read something?", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we ask for your yes or no. Read it first: {link}" },
   {"key": "family_news", "title": "News for the family", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: there is news for you. Read it here with your code: {link}"},
   {"key": "visit_reminder", "own": true, "title": "Reminder", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: we see you on {day} at {time}. If you cannot come, please call us today."},
   {"key": "time_free", "own": true, "title": "Earlier time free", "kind": "reminder", "ways": ["whatsapp", "sms"], "text": "{centre}: a time is free on {day} at {time}. Call us if you want it. The first to call gets it."},

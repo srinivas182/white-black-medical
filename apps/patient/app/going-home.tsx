@@ -1,6 +1,6 @@
-import { ApiError, type Api, type Message } from '@bwm/api';
+import { ApiError, type Message } from '@bwm/api';
 import { newKey } from '@bwm/domain/bill';
-import { dial, homeAloud, myTopics, topicKeys, type HomeKind, type HomeLine, type HomeText, type HomeTopic, type MyHomePage, type MyHomeRow } from '@bwm/domain/going-home';
+import { dial, homeAloud, myTopics, topicKeys, type HomeKind, type HomeLine, type HomeText, type HomeTopic, type MyHomeRow } from '@bwm/domain/going-home';
 import type { TalkLang } from '@bwm/domain/plain';
 import { lineWords } from '@bwm/domain/stay-medicines';
 import { spoken, t } from '@bwm/domain/words';
@@ -9,9 +9,9 @@ import { CalendarDays, Check, Phone, Pill } from '@bwm/mobile/icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
+import { HowAreYou, Report, Things, type Step } from '../afterhome';
 import { ReadAloud } from '../voice';
 
-type Step = (work: (a: Api) => Promise<MyHomePage>, done: Message) => Promise<boolean>;
 const box = { gap: 6, borderWidth: 1.5, borderColor: '#dbe1ec', borderRadius: 18, padding: 14 } as const;
 const note = { backgroundColor: '#fff1cf', borderRadius: 18, padding: 14, gap: 4 } as const;
 const sign = { gap: 10, borderWidth: 3, borderRadius: 22, padding: 16 } as const;
@@ -46,6 +46,7 @@ function One({ r, busy, step }: { r: MyHomeRow; busy: boolean; step: Step }) {
     const ask = async () => { if (await step((a) => a.homeSay(r.link, r.id, 'ask', q), { kind: 'done', title: t`Your question is there`, text: t`The hospital answers here. Do you feel worse? Then do not wait, call.` })) setQ({ words: '', key: newKey() }); };
     return (
         <>
+            {r.after && <HowAreYou a={r.after} link={r.link} paper={r.id} busy={busy} step={step} numbers={[...r.emergency, ...of(r, 'contact').map((c) => ({ title: x[c.key]!, number: c.phone! }))]} />}
             <Panel><T look="title">{r.inside ? t`${r.who} goes home soon` : t`${r.who} is at home`}</T><T>{t`Written by ${r.centre} for you. Signed by ${r.signed.by}, ${shortDay(r.signed.at.slice(0, 10))}.`}</T><ReadAloud text={homeAloud(r.lines, x)} lang={lang as TalkLang} /><Button quiet label={big ? t`Smaller letters` : t`Bigger letters`} onPress={() => setBig(!big)} /></Panel>
             {r.langs.length > 1 && <Card title={t`In which language do you want to read it?`}>{r.langs.map((l) => <Button key={l.key} quiet={l.key !== lang} icon={l.key === lang ? Check : undefined} label={l.title} onPress={() => setLang(l.key)} />)}</Card>}
             {of(r, 'now').length > 0 && <View style={[sign, { borderColor: '#c81c37', backgroundColor: '#fff5f6' }]}><T look="head">{x['title.now']}</T><Lines lines={of(r, 'now')} x={x} big={big} />{r.emergency.map((e) => call(e.title, e.number, false))}</View>}
@@ -56,6 +57,7 @@ function One({ r, busy, step }: { r: MyHomeRow; busy: boolean; step: Step }) {
             <Card title={t`Your medicines`}>{!m ? <><T look="strong">{t`There is no list yet.`}</T><T>{r.inside ? t`Ask before you go which medicines you take at home.` : t`Call the hospital and ask which medicines you take.`}</T></> : <>{m.old && <View style={note}><T look="strong">{t`The ward has changed something since.`}</T><T>{t`Ask your nurse which list counts now.`}</T></View>}{m.lines.map((l, i) => <View key={i} style={box}><T look="head">{l.name}</T><T>{l.state === 'stopped' ? lineWords('stopped') : l.how}</T><T look="mute">{l.for}</T></View>)}</>}</Card>
             {part('next')}
             {r.read ? <T look="strong">{t`You have read it. Language: ${r.read}`}</T> : <Button icon={Check} label={t`I have read it`} busy={busy} onPress={() => void step((a) => a.homeSay(r.link, r.id, 'read', { lang, key: newKey() }), { kind: 'done', title: t`Written down that you have read it`, text: t`The page stays here. Look at it as often as you like.` })} />}
+            {r.after && <Report a={r.after} link={r.link} paper={r.id} busy={busy} step={step} />}{r.after && <Things a={r.after} />}
             <SayBack r={r} busy={busy} step={step} />
             <Card title={t`Your questions`} note={r.mayAsk && r.asksUntil ? t`The hospital answers here until ${shortDay(r.asksUntil)}` : undefined}>{r.mayAsk ? <><View style={note}><T look="strong">{t`Do you feel worse, or do you see a warning sign?`}</T><T>{t`Do not write here. Call.`}</T></View><Field multiline label={t`Your question`} value={q.words} onChangeText={(words) => setQ({ ...q, words })} maxLength={400} /><Button quiet label={t`Ask the hospital`} busy={busy} onPress={() => void ask()} /></> : <T>{t`Please call. The number stands on this page.`}</T>}
                 {r.asks.map((a) => <View key={a.id} style={box}><T look="head">{a.words}</T>{a.reply ? <><T>{a.reply.words ?? t`You talked about it.`}</T><T look="mute">{a.reply.by}, {clock(a.reply.at)}</T></> : <T look="mute">{t`The hospital has not answered yet.`}</T>}</View>)}</Card>

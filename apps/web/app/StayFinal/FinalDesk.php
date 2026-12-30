@@ -12,6 +12,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\OwnPart\OwnMoney;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Prices\Money;
 use App\Prices\VatSettings;
@@ -191,9 +192,7 @@ final readonly class FinalDesk
     /** Somebody who has died: nothing goes out by itself, and nothing by one tap. A person talks with the family first. */
     public static function died(string $patientId): bool
     {
-        $files = Patient::query()->withoutGlobalScope('real')->where('merged_into', $patientId)->pluck('id')->push($patientId);
-
-        return Stay::query()->whereIn('patient_id', $files)->where('way', 'died')->exists();
+        return Deaths::has($patientId);
     }
 
     /** A bill that was taken back as a whole makes room for a new one. */

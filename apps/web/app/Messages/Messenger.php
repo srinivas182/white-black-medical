@@ -9,6 +9,7 @@ use App\Connections\Connections;
 use App\Connections\SendFailed;
 use App\Country\Country;
 use App\Identity\Phone;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Push\PushDesk;
 use App\Push\PushRules;
@@ -35,6 +36,9 @@ final readonly class Messenger
     /** @param  array<string, string>  $values */
     public function toPatient(string $template, array $values, Patient $patient): Message
     {
+        // Before anything else: also a bill, also when somebody pressed a button.
+        Deaths::has($patient->id) && throw new Refusal(Deaths::STOPS);
+
         if ($patient->phone === null) {
             throw new Refusal("{$patient->first_name} has no phone number in the file.");
         }
@@ -138,6 +142,13 @@ final readonly class Messenger
     /** Called by the queue. Tries each way until one takes the message. */
     public function deliver(Message $message): void
     {
+        // It was written before we knew.
+        if ($message instanceof CentreMessage && $message->patient_id !== null && Deaths::has($message->patient_id)) {
+            $message->update(['state' => 'failed', 'reason' => 'This person has died. It was not sent.']);
+
+            return;
+        }
+
         // WhatsApp takes only the blanks from it: the words stand at Meta.
         $letter = $this->templates->letter($message->template, $message->values ?? [], $message->phone, own: $message->ownText());
         $ways = $message->ways;

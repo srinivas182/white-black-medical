@@ -10,6 +10,7 @@ use App\Booking\IdentityCheck;
 use App\Country\Country;
 use App\Diary\DiaryReport;
 use App\Http\Requests\PatientRequest;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
 use App\Patients\PatientReport;
@@ -63,6 +64,8 @@ final class PatientsController extends CentreController
             // Null: this person does not look after infections, or the centre has no list.
             'apart' => $infections ? app(QualityReport::class)->apart($file) : null,
             ...$this->frame($request),
+            // Null: nobody told us that this person has died.
+            'died' => app(Deaths::class)->card($file, Country::of($centre->country)->timezone), 'mayTell' => $this->me($request)->may(Ability::RegisterPatients) && app(Updates::class)->has(DeathController::UPDATE, $centre),
             'visits' => $this->me($request)->may(Ability::SeeDiary) ? $diary->ofPatient($patient, $centre) : null,
             'bills' => $this->me($request)->may(Ability::SeeBills) ? $bills->ofPatient($patient) : null,
             'patient' => $report->full($file),
