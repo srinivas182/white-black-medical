@@ -73,6 +73,20 @@ function Read({ r, x, lang }: { r: MyOperationRow; x: SheetText; lang: string })
     );
 }
 
+/** The own copy of the yes. Taking it back is as easy as before. */
+function Said({ r }: { r: MyOperationRow }) {
+    const y = r.yes;
+    if (!y) return null;
+    return (
+        <Card area={y.counts ? 'money' : 'store'} title={y.counts ? t`You said yes` : t`This yes does not count any more`} note={t`To ${y.doctor}, ${clock(y.at)}`}>
+            <p className="font-head text-xl font-bold break-words">{y.what}</p><p className="font-bold">{y.side}</p>
+            <p className="mt-2">{y.name}. {y.words === null ? t`The signed paper is at the hospital.` : ''}</p>
+            {y.words && <details><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">{t`What was signed`}</summary><p lang={y.lang} className="break-words whitespace-pre-line">{y.words}</p></details>}
+            <p className="mt-3">{y.counts ? t`Is something wrong here, the operation or the side? Call the hospital today. You may take your yes back at any time.` : t`A doctor talks with you again before anything is done.`}</p>
+        </Card>
+    );
+}
+
 function Ask({ r }: { r: MyOperationRow }) {
     const form = useForm({ sheet: r.sheet, key: newKey(), words: '' });
     return (
@@ -97,7 +111,7 @@ function One({ r }: { r: MyOperationRow }) {
             {r.no && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff1cf] p-4 text-lg"><p className="min-w-56 flex-1"><b>{t`The hospital sees it.`}</b> {t`Somebody talks with you. Is the day near? Then call.`}</p>{r.open && <Button quiet disabled={busy} onClick={() => router.post(path(r, 'again'), { sheet: r.sheet, key: newKey() }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>{t`I want to prepare for it again`}</Button>}</div>}
             <Tiles tiles={[{ area: 'centres', icon: Check, value: t`${done} of ${all}`, label: t`Steps done` }, { area: 'store', icon: UtensilsCrossed, value: next ? leftWords(next.stamp! - now) : r.stops.length === 0 ? t`Ask` : r.at ? t`Nothing more` : t`Not known`, label: t`Until something ends`, note: next ? x.stops[next.key] : undefined }, { area: 'control', icon: MessageCircleQuestion, value: String(r.asks.filter((a) => a.reply).length), label: t`Answers for you`, note: t`${r.asks.length} asked` }, { area: 'support', icon: Languages, value: String(r.langs.length), label: t`Languages` }]} />
             {r.langs.length > 1 && <div className="mt-4"><Chips label={t`In which language do you want to read it?`} options={r.langs.map((l) => [l.key, l.title])} value={lang} onPick={setLang} /></div>}
-            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2"><div className="grid min-w-0 gap-4"><Times r={r} x={x} now={now} /><Questions key={r.sheet} r={r} x={x} /></div><div className="grid min-w-0 gap-4"><Read r={r} x={x} lang={lang} /><Ask r={r} /></div></div>
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2"><div className="grid min-w-0 gap-4"><Times r={r} x={x} now={now} /><Questions key={r.sheet} r={r} x={x} /></div><div className="grid min-w-0 gap-4"><Said r={r} /><Read r={r} x={x} lang={lang} /><Ask r={r} /></div></div>
             {!r.open && <p className="mt-4 text-mute">{t`You are in the hospital now. Say everything to the people there.`}</p>}
         </>
     );

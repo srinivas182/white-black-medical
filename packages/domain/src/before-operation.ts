@@ -12,7 +12,7 @@ export interface MyStop { key: string; minutes: number; until: string | null; st
 export interface MyOperationRow {
     id: string; link: string; who: string; self: boolean; centre: string; sheet: string; day: string; /** When it begins. Null: the hospital has not said it. */ at: string | null; stamp: number | null; /** The clock of the server. */ now: number; open: boolean;
     langs: { key: string; title: string }[]; texts: Record<string, SheetText>; parts: string[]; questions: { key: string; kind: 'yesno' | 'words' }[]; stops: MyStop[];
-    said: { answers: Record<string, string>; at: string } | null; /** From an older version, not sent yet. */ before: Record<string, string>; timesRead: boolean; /** In which language. */ read: string | null; no: boolean; ready: boolean;
+    said: { answers: Record<string, string>; at: string } | null; /** From an older version, not sent yet. */ before: Record<string, string>; timesRead: boolean; /** In which language. */ read: string | null; no: boolean; ready: boolean; /** Said to a doctor after the talk. */ yes?: { what: string; side: string; name: string; doctor: string; at: string; words: string | null; lang: string; paper: string; counts: boolean } | null;
     asks: { id: number; words: string; at: string; reply: { words: string | null; by: string; at: string } | null }[];
 }
 export interface MyOperationPage { rows: MyOperationRow[] }
