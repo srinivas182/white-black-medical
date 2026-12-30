@@ -21,6 +21,8 @@ final readonly class CellGrowth
     public function page(int $to): array
     {
         $m = $this->room->model();
+        // Also when a machine could take more: when a cell breaks, not more centres than this stand still.
+        $m['fits'] = min($m['fits'], $this->rules->cellMost);
         $at = fn (int $centres): array => self::at($centres, $m['fits'], $m['fixed'], $m['use']);
         $cells = $this->cells();
 

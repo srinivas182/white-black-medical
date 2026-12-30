@@ -59,7 +59,7 @@ export default function CellPlans({ page: g, plans, countries, country, here, co
     return (
         <HqShell at="updates" title="The next cells" frame={frame}>
             <div className="mb-3 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} className="!min-h-11" onClick={() => router.visit('/hq/cells')}>Cells</Button><Button quiet icon={Coins} className="!min-h-11" onClick={() => router.visit('/hq/room')}>Room and cost</Button></div>
-            <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">{growthHead(g)}</h2><p className="mt-1 max-w-[62ch] text-lg">{spaced(g.fits)} centres fit into one. When one cell breaks, all others go on.</p></div>{!open && <Button icon={Rocket} className="min-h-14 max-sm:w-full" onClick={() => setOpen(true)}>Prepare the next cell</Button>}</section>
+            <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7"><div className="min-w-60 flex-1"><h2 className="text-3xl">{growthHead(g)}</h2><p className="mt-1 max-w-[62ch] text-lg">We put at most {spaced(g.fits)} centres into one. When it breaks, all others go on.</p></div>{!open && <Button icon={Rocket} className="min-h-14 max-sm:w-full" onClick={() => setOpen(true)}>Prepare the next cell</Button>}</section>
             {code && <Code code={code} here={here} />}
             {open && <Prepare countries={countries} country={country} onDone={() => setOpen(false)} />}
             {plans.length > 0 && <Card area="control" title="On their way" className="mt-4"><ul className="grid gap-3 lg:grid-cols-2">{plans.map((p) => <One key={`${p.id}${p.state}`} p={p} />)}</ul></Card>}
