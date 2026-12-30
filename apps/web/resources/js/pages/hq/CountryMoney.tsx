@@ -72,6 +72,7 @@ function Vendor({ p }: { p: P }) {
 export default function CountryMoney({ page: p, ...frame }: HqFrame & { page: P }) {
     const [adds, setAdds] = useState(false);
     const waits = p.ways.filter((w) => w.state === 'waits').length + p.changes.filter((c) => c.state === 'waits').length;
+    const [now, old] = [p.ways.filter((w) => w.state !== 'off'), p.ways.filter((w) => w.state === 'off')];
     const next = p.rates.find((r) => r.from > p.today);
     return (
         <HqShell at="countries" title={`Money in ${p.title}`} frame={frame}>
@@ -83,7 +84,8 @@ export default function CountryMoney({ page: p, ...frame }: HqFrame & { page: P 
             ]} />
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <div className="grid min-w-0 gap-4"><Tax p={p} />
-                    <Card area="day" title="How people pay there" note="We never guess. Somebody who pays like this reads it first">{p.ways.length ? <ul className="grid gap-3">{p.ways.map((w) => <WayRow key={w.id} w={w} p={p} />)}</ul> : <p>None is written yet.</p>}
+                    <Card area="day" title="How people pay there" note="We never guess. Somebody who pays like this reads it first">{now.length ? <ul className="grid gap-3">{now.map((w) => <WayRow key={w.id} w={w} p={p} />)}</ul> : <p>None is written yet.</p>}
+                        {old.length > 0 && <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center font-semibold">{old.length} not used any more</summary><ul className="grid gap-3">{old.map((w) => <WayRow key={w.id} w={w} p={p} />)}</ul></details>}
                         {adds ? <Few path={`/hq/countries/${p.code}/money/ways`} button="Write it down" onDone={() => setAdds(false)} boxes={[{ key: 'title', label: 'Name', unit: 'as people say it', most: 60 }, { key: 'number_name', label: 'What is the number of a shop called?', most: 60 }, { key: 'number_hint', label: 'An example of such a number', most: 60 }, { key: 'code_name', label: 'What is the code of a payment called?', most: 60 }, { key: 'source', label: 'Where does it stand?', unit: 'page or letter of the service', most: 300 }]} /> : <Button quiet icon={Plus} className={`${small} mt-3`} onClick={() => setAdds(true)}>One more way</Button>}</Card></div>
                 <Vendor p={p} />
             </div>
