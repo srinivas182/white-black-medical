@@ -1,7 +1,7 @@
 import type { Area } from '@bwm/design';
 import { reportPath, type ReadyReport, type ReportAnswer, type SavedReport } from '@bwm/domain/reports';
 import { router } from '@inertiajs/react';
-import { Bell, Blocks, CalendarX, ChartColumn, Clock, FileChartColumn, HeartPulse, Stethoscope, Users, UsersRound } from 'lucide-react';
+import { BedDouble, Bell, Blocks, CalendarX, ChartColumn, Clock, FileChartColumn, HeartPulse, Stethoscope, Users, UsersRound } from 'lucide-react';
 import { CentreShell } from '@/kit/CentreShell';
 import { day } from '@/kit/money';
 import type { CentreFrame } from '@/kit/page';
@@ -26,6 +26,7 @@ export default function Reports({ ready, saved, month, numbers: n, weekdays, saf
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">How is your centre doing?</h2><p className="mt-1 text-lg">Tap a question, or build your own. No names, and no group under {safe} patients.</p></div>
                 <Button icon={Blocks} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/centre/reports/show?build=1')}>Build your own</Button>
             </section>
+            {frame.new.includes('hospital-reports') && <button type="button" onClick={() => router.visit('/centre/hospital-report')} className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] border-line p-3 text-left hover:border-k-light"><IconBox icon={BedDouble} area="centres" /><span><b className="block font-head text-lg">Beds, waits and infections</b><span className="block text-mute">Ward by ward, without names</span></span></button>}
             <Tiles tiles={[
                 { area: 'support', icon: Users, value: say(n.people.now, 'count'), label: 'Patients seen', note: before(n.people, 'count') },
                 { area: 'centres', icon: Stethoscope, value: say(n.visits.now, 'count'), label: 'Visits', note: before(n.visits, 'count') },

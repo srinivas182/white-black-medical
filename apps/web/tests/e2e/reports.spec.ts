@@ -77,4 +77,8 @@ test('HQ sees trends over many centres, and no centre', async ({ page }) => {
     await expect(page.getByRole('heading', { name: /centres together/ })).toBeVisible();
     await expect(page.getByText(/Too few centres to show: Sat, Sun/)).toBeVisible();
     await looksRight(page, 'trends');
+    await page.getByRole('button', { name: /^Hospitals together/ }).click();
+    await expect(page.getByRole('heading', { name: /hospitals together$/ })).toBeVisible();
+    await expect(page.getByText('2 months are closed', { exact: false })).toBeVisible();
+    await looksRight(page, 'trends-hospitals');
 });

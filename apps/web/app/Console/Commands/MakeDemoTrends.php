@@ -37,6 +37,14 @@ final class MakeDemoTrends extends Command
             }
 
             DB::table('hq_trends')->insertOrIgnore($rows);
+            // Two months with too few hospitals.
+            $many = 14 - $ago;
+            $nights = $many * 5200;
+            $people = $many * 760;
+            DB::table('hospital_trends')->insertOrIgnore(['month' => $month, 'made_at' => now(), ...($ago > 10 ? ['hospitals' => 0] : [
+                'hospitals' => $many + 3, 'nights' => $nights, 'taken' => intdiv($nights * (70 + $ago % 4 * 3), 100), 'people' => $people, 'stays' => $people, 'stayed' => intdiv($people * (45 + $ago % 3), 10), 'waited' => $people, 'minutes' => $people * (64 + $ago * 3), 'unplanned' => intdiv($people * 58, 100), 'older' => intdiv($people * 31, 100),
+                'few' => $ago === 1 ? 6 : null, 'writes' => $ago === 1 ? 11 : null,
+            ])]);
         }
 
         $this->components->info('The trends are ready.');

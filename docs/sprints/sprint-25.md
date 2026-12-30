@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: from slee
 | 1 | Going home, simply: summary in plain words, say it back, warning signs (role 51) | **Done on our side. No patient has used it** |
 | 2 | Ward manager: staff against need, risks by bed, supplies (role 40) | **Done on our side. No ward has used it** |
 | 3 | Final bill: one bill for the stay, own part, payment plan (roles 16, 48) | **Done on our side. No hospital has made a bill with it** |
-| 4 | Hospital reports: beds, waits, infections, fair comparison, no names (role 10) | |
+| 4 | Hospital reports: beds, waits, infections, fair comparison, no names (role 10) | **Done on our side. No hospital has read it** |
 | 5 | Anaesthetist and recovery: assessment, automatic record, recovery score (role 46) | |
 
 **Finished when** nobody leaves recovery without the score. **From others:** the recovery score of the hospital.
@@ -178,3 +178,56 @@ Public pages, 30 December 2026. We have not used these products.
 3. Medical aids: one bill for the stay, or one for each part?
 4. Who may close a bill, and must it be somebody else than the writer? Now the same person can do both when the role allows it.
 5. Health lawyer: who gets the bill of somebody who has died?
+
+# Part 4 (25D): beds, waits and infections
+
+Goal: whoever runs a hospital sees where to look, without a name and without an unfair list. And HQ learns from many hospitals, and never about one.
+
+## Plan and decisions, part 4
+
+- **One page:** beds in use, wait for a bed, from "may go" to gone, infections that began here, time in the emergency department. Last month, 3 or 12 months, next to the same length before.
+- **Fair:** wards stand by name, never from best to worst. What is different stands before the numbers: people without a plan, people over 65, nights of a stay.
+- **Luck has a name.** For infections the page says if the difference can be luck (Poisson, 1 in 200 on each side, next to the whole hospital). It says where to look, never who is good.
+- **The middle and nine of ten,** not the average: one long night says nothing about the others.
+- **A gap is said, never shown as zero.** A month without a number is left out of the chart and named.
+- **Beds are written down each night from now on.** Nobody can say later how many beds were closed. A night that was missed stays missing.
+- **Small groups are hidden** as in sprint 9: under 10 patients, and one more when it could be worked out. The number of infections is rounded to 5, one to nine is "a few".
+- **An infection belongs to the ward where the person lay on that day.** On a day with two wards: the first.
+- **Goals only from the hospital.** We propose none.
+- **HQ, "Hospitals together":** a new yes of the owner, separate from the one for visits. Five hospitals or more, none more than half. The numbers of a single hospital are deleted when the month is added up. A hospital that takes part sees all of them together, with whom they look after.
+- Switch: `hospital-reports`. Ability: `SeeReports`; goals `SetUpWards`; the yes is of the owner. Tables: `ward_nights`, `hospital_goals`, `hospital_sums`, `hospital_trends`. Every hour: `wards:nights`.
+
+## Limits, part 4
+
+- Only age and "without a plan" are compared, not how ill people are. A real comparison needs codes of illnesses and somebody who knows statistics.
+- One ward with many infections also lifts the number for the whole hospital, so other wards look a little better.
+- An infection can begin in one ward and show in the next.
+- Infections are only those that somebody wrote down.
+- How full the beds were before this page was on is not known.
+- No waits for an operation, and no split by kind of hospital at HQ.
+- The care app does not have it. The website fits a phone.
+
+## Not proven, part 4
+
+- No hospital manager, quality lead or statistician has used or checked it. All numbers in the pictures are invented.
+- If anybody waits less because of it. We do not promise it.
+- How fast it is with a very large hospital. The counted numbers are kept for 10 minutes.
+
+## Leaders, part 4
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Who | What they do | Compared with us |
+|---|---|---|
+| [HSE, Ireland](https://www.hse.ie/services/activity-performance-data/safety-quality-data-dashboard/) | Length of stay, surgery and infections, each hospital next to the national average, with monthly trends | **Far ahead: a whole country, real numbers, open to everybody** |
+| [SA Health, South Australia](https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/about+us/our+performance/our+hospital+dashboards/about+the+ip+dashboard) | Beds taken, beds there and people who wait for one, for each large hospital | Ahead: many hospitals, live |
+| [Study with funnel plots](https://pmc.ncbi.nlm.nih.gov/articles/PMC2600135) | Shows differences between teams without a league table | Same idea. Ours is one sentence instead of a picture |
+
+**South Africa:** [managers need few and practical numbers](https://uwcscholar.uwc.ac.za/items/d2a4b26d-120a-4de4-a746-10ce9d96ac03), and [bed use and length of stay are what is measured](https://etd.uwc.ac.za/handle/11394/6889).
+
+## To ask, part 4
+
+1. A statistician, two hours: is "1 in 200" right, and is our comparison fair enough?
+2. Which hospital reads the page for a month and says what is missing?
+3. Quality lead: who may see infections by ward?
+4. Privacy lawyer: is the new yes for HQ clear, and are five hospitals enough?

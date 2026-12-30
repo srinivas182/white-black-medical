@@ -36,6 +36,8 @@ Schedule::command('care:remind')->dailyAt('10:20')->timezone(Country::zone())->w
 Schedule::command('repeats:remind')->dailyAt('10:40')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('plans:remind')->dailyAt('10:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('reports:watch')->dailyAt('06:40')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+// Each hour: a hospital in another country has its midnight at another time.
+Schedule::command('wards:nights')->hourlyAt(7)->withoutOverlapping()->onOneServer();
 Schedule::command('finance:watch')->dailyAt('05:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('claims:measure')->dailyAt('05:12')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('teach:count')->dailyAt('05:05')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
