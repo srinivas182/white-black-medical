@@ -129,7 +129,7 @@ export function LineChart(props: ChartProps & { target?: { value: number; name: 
                                 {series.length === 1 && <path d={`${line}L${x(last)} ${y(from)}L${x(0)} ${y(from)}Z`} fill={chart[k]} opacity={0.1} />}
                                 <path d={line} fill="none" stroke={chart[k]} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
                                 {[...new Set([last, at ?? last])].map((i) => <circle key={i} cx={x(i)} cy={y(s.values[i] ?? 0)} r={5.5} fill={chart[k]} stroke="#fff" strokeWidth={2} />)}
-                                {at === null && <text x={x(last)} y={y(lastValue) + (target || under ? 23 : -12)} textAnchor="middle" className="fill-ink font-head text-[15px] font-bold">{(props.format ?? String)(lastValue)}</text>}
+                                {at === null && <text x={x(last)} y={y(lastValue) + ((target || under) && y(lastValue) < H - pad.bottom - 26 ? 23 : -12)} textAnchor="middle" className="fill-ink font-head text-[15px] font-bold">{(props.format ?? String)(lastValue)}</text>}
                             </g>
                         );
                     })}

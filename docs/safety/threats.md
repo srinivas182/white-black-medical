@@ -1577,3 +1577,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1507 | Something wrong stays in use after we took it out | Whoever has a copy reads why | Built, tested. Only when somebody opens the page |
 | 1508 | The shelf is filled with rubbish | At most five of a centre wait, and nothing appears by itself | Built, tested |
 | 1509 | Somebody changes a template after it was read | The database refuses it | Built, tested |
+| 1510 | A partner learns something about patients | It has no way into a centre. It reads names, steps and its own fee | Built, tested |
+| 1511 | A doctor is paid for sending patients, hidden as a fee for the program | The fee is counted only from packages, and the partner confirms it | Built, tested. **A lawyer has not read it** |
+| 1512 | A practice does not know that somebody earns with it | It reads it before it sends the request, and on the page Package | Built, tested |
+| 1513 | One person of HQ gives a friend a high fee | Two people agree, and the database holds it | Built, tested. Two people together could still do it |
+| 1514 | A fee is paid twice | A paper takes only what is on no earlier paper. One lock for papers and invoices | Built, tested |
+| 1515 | A fee for an invoice that was taken back | It comes off the next paper by itself | Built, tested. When no paper follows, a person has to ask for the money |
+| 1516 | Somebody earns with the own practice | Phones of the team of the partner bring no fee | Built, tested. **A phone of the family is not found** |
+| 1517 | One partner reads another one | Every question begins with the partner of the person | Built, tested |
+| 1518 | Somebody who has left still reads fees | The person is read at each click | Built, tested |
+| 1519 | A vendor changes the earnings of a branch afterwards | A month that is over does not change, and lines are only added | Built, tested. The running month can change, and the branch sees who did it |

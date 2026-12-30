@@ -37,7 +37,7 @@ export function AimLine({ a }: { a: Aim }) {
 export function CentreList({ centres, end }: { centres: PartnerCentre[]; end?: (c: PartnerCentre) => ReactNode }) {
     return <List rows={centres} id={(c) => c.id} caption="Centres" empty="No centre yet." columns={[
         { title: 'Centre', cell: (c) => <span><b className="font-head text-lg break-words">{c.name}</b><span className="block text-mute">Since {day(c.since)}{c.far && `, ${c.far.package}`}</span></span> },
-        { title: 'Set-up', cell: (c) => <span>{farSays(c.far)}{c.far && !c.far.ready && <Bar percent={share(c.far.done, c.far.of)} />}{c.far && !c.far.ready && c.far.quiet >= 7 && <span className="block font-semibold">Nothing new for {c.far.quiet} days</span>}</span> },
+        { title: 'Steps', cell: (c) => <span>{farSays(c.far)}{c.far && !c.far.ready && <Bar percent={share(c.far.done, c.far.of)} />}{c.far && !c.far.ready && c.far.quiet >= 7 && <span className="block font-semibold">Nothing new for {c.far.quiet} days</span>}</span> },
         { title: 'State', cell: (c) => c.ended ? <Pill area="setup" icon={X}>Does not count</Pill> : c.open ? <Pill area="money" icon={Check}>Open</Pill> : <Pill area="store" icon={Clock}>Closed</Pill> },
         ...(end ? [{ title: '', right: true, cell: end }] : []),
     ]} />;

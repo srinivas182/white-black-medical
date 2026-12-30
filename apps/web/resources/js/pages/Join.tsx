@@ -60,7 +60,7 @@ export default function Join({ packages, sent, alone, own, partner = null }: { /
                     <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder={land().phone.example} /></Field>
                 </div>
                 {partner && <div className="rounded-3xl bg-[#e8ecfe] p-4"><p className="font-head text-lg font-bold break-words">{partner.name} told you about us</p>
-                    <p className="mt-1 break-words">This company gets a fee from us when your centre has paid for its package. You do not pay more. It sees the name and place of your practice, and if it is open. It never sees patients or bills.</p>
+                    <p className="mt-1 break-words">This company gets a fee from us when your centre has paid for its package. You do not pay more. It sees the name and place of your practice, if it is open, and its own fee. It never sees patients or bills of patients.</p>
                     <label className="mt-2 flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={data.by === ''} onChange={(e) => change('by', e.target.checked ? '' : partner.code)} className="!size-6 !min-h-0 shrink-0" />Nobody sent me. Leave this company out</label></div>}
                 <Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>Send my request</Button>
                 <p>Do you sell equipment or supplies? <a href="/sell" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open a shop</a></p>

@@ -76,7 +76,7 @@ export default function Package({ package: p, modules, next: n, account, invoice
                     {editing ? <Account account={account} centre={frame.centre.name} onDone={() => setEditing(false)} /> : <><b>{account.name || frame.centre.name}</b><p className="whitespace-pre-line">{account.address || 'No address yet'}</p>{account.vat && <p>VAT number {account.vat}</p>}</>}
                 </Card>
             </div>
-            {partner && <Card area="store" title={`${partner.name} told you about us`} className="mt-4"><p className="max-w-[70ch] break-words">This company gets a fee from us out of what you pay for your package. You do not pay more. It sees the name of your centre, and if it is open. It never sees patients, bills or people.</p>
+            {partner && <Card area="store" title={`${partner.name} told you about us`} className="mt-4"><p className="max-w-[70ch] break-words">This company gets a fee from us out of what you pay for your package. You do not pay more. It sees the name of your centre, if it is open, and its own fee. It never sees patients, bills of patients or people.</p>
                 <p className="mt-2 font-semibold">{partner.shares ? 'It also sees your package and the steps of your set-up.' : 'It does not see how far your set-up is.'}</p>
                 {mayBuy && <Button quiet className="mt-3 max-sm:w-full" onClick={() => router.post('/centre/package/partner', { yes: !partner.shares }, { preserveScroll: true })}>{partner.shares ? 'Close it again' : 'Let it see, so it can help'}</Button>}</Card>}
             <Card title="Invoices from us" className="mt-4">

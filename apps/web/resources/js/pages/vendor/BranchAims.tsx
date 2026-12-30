@@ -17,7 +17,7 @@ export default function BranchAims({ page: p, mayWrite, ...frame }: VendorFrame 
     const [open, setOpen] = useState(false);
     const now = p.months.at(-1)!;
     const target = now.target ?? 0;
-    const labels = p.months.map((m) => month(m.month));
+    const labels = p.months.map((m) => month(m.month).split(' ')[0]!);
     const series = [{ name: 'Orders that arrived', values: p.months.map((m) => m.orders) }];
     return (
         <VendorShell at="branches" title="Target and earnings" frame={frame}>
@@ -28,7 +28,7 @@ export default function BranchAims({ page: p, mayWrite, ...frame }: VendorFrame 
             <Tiles tiles={[{ area: 'centres', icon: Truck, value: String(now.orders), label: 'Arrived this month', note: `${p.waiting} on the way or waiting` }, { area: 'store', icon: Target, value: target > 0 ? String(target) : 'None', label: 'Target' }, { area: 'money', icon: Banknote, value: now.earned === null ? 'None' : money(now.earned), label: 'Earned this month' }, { area: 'day', icon: CalendarDays, value: String(p.left), label: 'Days left' }]} />
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
                 <ChartCard title="Orders that arrived" note="Last 6 months" first="Month" labels={labels} series={series}><LineChart labels={labels} series={series} target={target > 0 ? { value: target, name: 'Target' } : undefined} label={`Orders that arrived: ${p.months.map((m, i) => `${labels[i]} ${m.orders}`).join(', ')}.`} /></ChartCard>
-                <Card area="money" title="By month" note="By the day the centre got it"><List rows={[...p.months].reverse()} id={(m) => m.month} caption="By month" empty="Nothing yet." columns={[{ title: 'Month', cell: (m) => <b>{month(m.month)}</b> }, { title: 'Orders', right: true, cell: (m) => (m.target ? `${m.orders} of ${m.target}` : m.orders) }, { title: 'Worth', right: true, cell: (m) => money(m.worth) }, { title: 'Earned', right: true, cell: (m) => (m.earned === null ? 'Not agreed' : <b>{money(m.earned)}</b>) }]} /></Card>
+                <Card area="money" title="By month" note="By the day the centre got it"><List rows={p.months.filter((m, i) => i === p.months.length - 1 || m.orders > 0 || m.target !== null).reverse()} id={(m) => m.month} caption="By month" empty="Nothing yet." columns={[{ title: 'Month', cell: (m) => <b>{month(m.month)}</b> }, { title: 'Orders', right: true, cell: (m) => (m.target ? `${m.orders} of ${m.target}` : m.orders) }, { title: 'Worth', right: true, cell: (m) => money(m.worth) }, { title: 'Earned', right: true, cell: (m) => (m.earned === null ? 'Not agreed' : <b>{money(m.earned)}</b>) }]} /></Card>
             </div>
             <Card area="setup" title="What was agreed" className="mt-4">{p.aims.length === 0 ? <p>Nothing yet. The shop writes it here.</p> : <ul className="grid gap-2">{p.aims.map((a) => <li key={a.id} className="border-b border-line pb-2 last:border-0"><b>From {month(a.from)}</b><span className="block">{a.target > 0 ? `${a.target} orders in a month` : 'No target'}, {money(a.fee)} for each order</span><span className="block text-mute">{a.by}</span></li>)}</ul>}</Card>
         </VendorShell>

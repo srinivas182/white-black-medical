@@ -6,7 +6,7 @@ Started 30 December 2026. Five parts, each its own pull request. From hundreds o
 |---|---|---|
 | 1 | Self sign-up: a GP signs up alone, free days, a guided first day (role 20) | **Done on our side. No doctor has tried it, and it is switched off** |
 | 2 | Library for centres: shared workflows and templates, checked by HQ, rating (role 12) | **Done on our side. No centre has lent anything yet** |
-| 3 | Partner page: resellers and branches, fees, targets (roles 3, 55) | To build |
+| 3 | Partner page: resellers and branches, fees, targets (roles 3, 55) | **Done on our side. It is off: the owner decides if HQ pays partners** |
 | 4 | 10,000 centres test: 10 cells, cost per centre, one-button new cell (role 1) | To build |
 | 5 | Lessons of hospitals: best settings, starter set for clinics, report (roles 36, 40) | To build |
 
@@ -97,3 +97,55 @@ Switch: `library`. Ability: `UseLibrary` (owner, practice manager, quality lead)
 - [Practice Fusion](https://practicefusion.com/electronic-health-record-templates/sharing-custom-templates): thousands of templates of doctors, with ratings. **Far ahead: real content.**
 - [Jane](https://jane.app/guide/chart-template-library): a large library, by field of work.
 - [Study in the USA](https://www.healthcaredive.com/news/Are-Templates-Good-for-EHR-Clinical-Notes-Clinician-Burden/880872/): most of 100,000 templates were used by one person only.
+
+# Part 3 (30C): partners and branches
+
+![Partner](../previews/sprint-30c-1-my-centres.png)
+
+Two kinds of people sell for others. A **partner** brings centres to HQ (role 3 looks after it). A **branch** sends goods for a vendor (role 55). Branches, their shelves and their orders were there (sprint 6). Target and earnings were missing.
+
+## Does this break decision 0002?
+
+Decision 0002 says: no split payments and no commission, HQ only sells packages. It is about money of patients and of the store, and it stays. The plan of 24 December also names a "commission for selling software". So:
+
+- A fee comes **only out of what a centre has paid to HQ for its package.** Money of patients, claims, orders and vendors is never read for it.
+- The program sends no money. It writes a paper. HQ pays at its own bank.
+- **It is off, and stays off until the owner says that HQ pays partners at all.** Every number is typed by HQ. The numbers in the pictures are made up.
+
+## Plan and decisions, part 3
+
+1. **The practice asks by itself, with the link of the partner.** It reads who gets a fee before it sends, and can leave the company out.
+2. **Two people of HQ write and agree, then the partner says yes.** The database holds this. What is agreed never changes, a new agreement takes its place from a month on.
+3. **The partner confirms that nothing is given or taken for sending patients.** Without that there is no yes.
+4. **A partner sees names, not insides.** Name, open or not. How far the set-up is only when the owner of the centre says yes, and the owner can close it at any time. Never patients, bills of patients or people.
+5. **Fees are counted anew each time.** Only fully paid invoices, without VAT, to the cent. A paper takes what is not on an earlier paper. An invoice that is taken back comes off the next one by itself.
+6. **One person writes the paper, another one pays it.**
+7. **No fee for the own practice** of somebody who works for the partner.
+8. **The list of talks belongs to the partner:** practice and place, no person. HQ sees how many.
+9. **Nobody is ranked.** HQ sees partners by name.
+10. **Branches:** the vendor types a target and an amount for each order that has arrived. A month that is over does not change. The branch reads the same page. HQ has no part in it.
+
+Switches: `partners`, `branch-aims`. HQ ability: `KeepPartners` (super admin, country manager, sales). Papers: who handles invoices. Tables: `partners`, `partner_people`, `partner_terms`, `partner_centres`, `partner_talks`, `partner_papers`, `branch_aims`, and one column in `join_requests`. Test system: `demo:partner <phone>`.
+
+## Limits, part 3
+
+- The link is only for new practices. HQ cannot connect a centre that was there before.
+- When a partner is ended, fees for its centres go on until HQ ends each one. What is right stands in the contract.
+- The partner writes its own invoice. We do not read it, and its VAT is not in our sums.
+- From its fee a partner can work out what a centre pays for its package. The practice reads that it sees its own fee.
+- Goods that came back after they arrived still count for the branch.
+- No message when an agreement waits. It stands as a number in the menu.
+- One cell. A partner with centres in two cells has two pages.
+- A partner sells and helps. It cannot open a centre or look inside one.
+
+## Not proven, part 3
+
+- No partner and no branch has used it.
+- **No lawyer has read it.** Most of all: what may a doctor get who tells other doctors about us?
+- Whether a fee brings centres at all, and which one.
+
+## What we read, part 3
+
+- [Pabau](https://pabau.com/?p=79622): up to 20% for up to three years. [OmniMD](https://omnimd.com/partner-program/): 10 to 20%, with a page that shows leads and commissions. **Ahead: real partners.** These are their numbers, not our proposal.
+- [Cubiko Multisite](https://kb.cubiko.com.au/en/multisite): a group sees numbers over all its practices, without patients.
+- On the pages that we read we found nothing about telling the practice that somebody gets a fee.
