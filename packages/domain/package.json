@@ -49,6 +49,7 @@
     "./theatre-count": "./src/theatre-count.ts",
     "./theatre-stock": "./src/theatre-stock.ts",
     "./theatre": "./src/theatre.ts",
+    "./going-home": "./src/going-home.ts",
     "./before-operation": "./src/before-operation.ts",
     "./second-site": "./src/second-site.ts",
     "./imaging": "./src/imaging.ts",

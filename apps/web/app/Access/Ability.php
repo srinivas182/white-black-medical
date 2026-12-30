@@ -122,6 +122,12 @@ enum Ability
     case WriteOperationSheets;
     /** Signs it. A doctor who did not write it. */
     case SignOperationSheets;
+    /** Sees who goes home, listens when somebody says it back, gives the page, answers questions from home, and compares a language. */
+    case SeeHomePages;
+    /** Writes the page of a patient, and the sheets of the hospital. */
+    case WriteHomePages;
+    /** Signs them. A doctor. */
+    case SignHomePages;
     /** Sees the list of operations, and what the ward has to do afterwards. */
     case SeeTheatre;
     /** Puts an operation on the list, and changes it. */
@@ -407,6 +413,8 @@ enum Ability
             self::PrepareOperations, self::AnswerBeforeOperation => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'ward-nurse', 'ward-manager'],
             self::WriteOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'quality-lead'],
             self::SignOperationSheets => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],
+            self::SeeHomePages, self::WriteHomePages => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'ward-nurse', 'ward-manager', 'discharge-coordinator'],
+            self::SignHomePages => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon'],
             self::SeeTheatre => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse', 'ward-nurse', 'ward-manager'],
             self::KeepTheatre => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist', 'theatre-manager', 'theatre-nurse'],
             self::TakeConsent, self::SignTheatreForms => ['doctor-and-solo-gp', 'ward-doctor', 'surgeon', 'anaesthetist'],

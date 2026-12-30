@@ -36,6 +36,7 @@ use App\Finance\Shares;
 use App\FirstHour\HourRules;
 use App\FirstWeeks\TrainingRules;
 use App\FollowUps\FollowRules;
+use App\GoingHome\HomeRules;
 use App\HomeCare\HomeCare;
 use App\Hosting\HostingRules;
 use App\Hosting\JobTimes;
@@ -195,6 +196,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
         $this->app->singleton(CountRules::class, fn (): CountRules => new CountRules(base_path('../../packages/domain/theatre-count.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
+        $this->app->singleton(HomeRules::class, fn (): HomeRules => new HomeRules(base_path('../../packages/domain/going-home.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));

@@ -1301,3 +1301,17 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1231 | The plan is changed, and the patient at home fasts for the wrong time | The new time goes to the page and the message of the patient | Built, tested |
 | 1232 | Somebody reads in the plan who is operated on another ward | "Another patient", only room and time | Built |
 | 1233 | An implant for the right side goes into the left one | It stops when the thing is marked for one side | Built, tested. **Open: somebody has to mark it** |
+| 1234 | A patient reads a page that no doctor has signed | Nobody at home sees it, and it cannot be printed | Built, tested |
+| 1235 | A warning sign, a dose or a diet comes from the program | There is none in it. The hospital writes every line, and a new hospital begins with an empty list | Built |
+| 1236 | Somebody writes into a box in an emergency and waits | Signs and numbers stand on top, the box says "Do not write here. Call" | Built. **Open: somebody can still do it** |
+| 1237 | Questions from home that nobody reads | The box closes on the day that the hospital has written, open ones stand on top and in the menu, also after a new version | Built, tested. **Open: who looks on a weekend** |
+| 1238 | A sign is wrong in another language | Written by one, compared by another who speaks it, shown only as a whole | Built, tested. **Open: the hospital has to have these two people** |
+| 1239 | The English is changed, and the other language still says the old thing | Words count only while the English beside them is the same to the letter | Built, tested |
+| 1240 | "Said back" becomes an exam, or keeps somebody in hospital | No points, no block. "I explain it once more" is about our words | Built, tested |
+| 1241 | Two lists of medicines that say different things | The page writes none. It takes the list for home, and warns when something changed after it | Built, tested |
+| 1242 | The family of somebody who has died reads "goes home soon" | The page is gone at once, and none can be written | Built, tested |
+| 1243 | Somebody else reads the page | Own account and young children only, a page of another patient is not found | Built, tested |
+| 1244 | A nurse signs for a ward where she does not work now | The rule for wards counts for reading and for writing | Built, tested |
+| 1245 | A phone on the table shows that somebody is in hospital | The message says only "something to read" | Built, tested. The name of the hospital stands in it |
+| 1246 | A signed page is changed afterwards | The database refuses it. Only a new version, signed again | Built, tested |
+| 1247 | The phone number on the page is wrong, or nobody answers | It has to be a number. A person has to call it once | **Open: only the hospital can check it** |
