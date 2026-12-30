@@ -611,6 +611,17 @@
       "law": "Somebody of HQ reads what comes in. A registered doctor is there for what is about care. A lawyer has read what a centre allows when it lends something."
     },
     {
+      "key": "lessons",
+      "title": "Lessons and starter sets",
+      "since": "2027.13",
+      "care": false,
+      "where": "/centre/library",
+      "for": "library",
+      "words": "Centres tell each other what went wrong, what they changed, and what was different after. A new centre takes a starter set at once: copies that you read and switch on yourself. And you see how other centres have set the program. For this we count once a night how your centre is set, for example how long a visit is. Never a patient, and never fewer than five centres together. Ward managers and the quality lead of the laboratory see the library too.",
+      "back": "The lessons, the sets and the page about settings are gone, and your settings are not counted any more. Copies that you have made stay with you.",
+      "law": "The library is in use. Somebody of HQ reads what comes in, and a registered doctor is there for what is about care."
+    },
+    {
       "key": "partners",
       "title": "Partners that bring centres",
       "since": "2027.13",

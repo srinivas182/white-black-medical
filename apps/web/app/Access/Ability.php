@@ -215,6 +215,8 @@ enum Ability
     case SeeReports;
     /** Takes ways of working from other centres, and lends the own ones. No patient stands in them. */
     case UseLibrary;
+    /** Reads what others have learned, and tells own lessons. No patient stands in them. */
+    case UseLessons;
     /** Costs, the file of the bank and the months: see Months for the update switch. */
     case SeeFinance;
     /** Say yes to a cost that somebody else wrote. A practice manager up to the limit for buying: see Costs. */
@@ -524,6 +526,7 @@ enum Ability
             self::SeeMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead', ...self::CARE],
             self::KeepMachines => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'quality-lead'],
             self::UseLibrary => ['centre-owner', 'practice-manager', 'quality-lead'],
+            self::UseLessons => ['centre-owner', 'practice-manager', 'quality-lead', 'ward-manager', 'laboratory-quality-lead'],
             self::SeeReports => ['centre-owner', 'practice-manager', 'centre-finance', 'quality-lead'],
             self::LookAfterPeople => ['centre-owner', 'practice-manager', 'human-resources'],
             self::AnswerCalls => [...self::DESK, 'call-centre-agent'],

@@ -79,6 +79,12 @@ final class RoleBook
         return $this->packages[$package]['title'] ?? $package;
     }
 
+    /** @return array<string, string> */
+    public function packageTitles(): array
+    {
+        return array_map(fn (array $p): string => (string) $p['title'], $this->packages);
+    }
+
     /** @return list<Role> */
     public function rolesOf(string $package): array
     {

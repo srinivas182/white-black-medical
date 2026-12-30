@@ -24,18 +24,23 @@ use App\Ways\WayRules;
 use Illuminate\Support\Str;
 use Throwable;
 
-/** The three things that can be lent, how each one leaves a centre, and how it comes into another one. */
+/** The things that can be lent, how each one leaves a centre, and how it comes into another one. */
 final readonly class LibraryKinds
 {
     public const array ALL = ['way', 'list', 'report'];
 
-    public function __construct(private Updates $updates, private WayRules $ways, private WayDesk $wayDesk, private QualityRules $quality, private RoundDesk $rounds, private ReportRules $reports, private ReportBook $book) {}
+    /** Told in own words, and not a copy of something. */
+    public const string LESSON = 'lesson';
+
+    public function __construct(private Updates $updates, private WayRules $ways, private WayDesk $wayDesk, private QualityRules $quality, private RoundDesk $rounds, private ReportRules $reports, private ReportBook $book, private Lessons $lessons, private LessonRules $words) {}
 
     /** @return list<string> What this person may send and take here */
     public function of(Centre $centre, StaffMember $me): array
     {
-        return array_values(array_filter(self::ALL, fn (string $k): bool => $this->updates->has(['way' => WayBook::UPDATE, 'list' => TaskDesk::UPDATE, 'report' => ReportDesk::UPDATE][$k], $centre)
-            && $me->may(['way' => Ability::PlanDiary, 'list' => Ability::HandleSafety, 'report' => Ability::SeeReports][$k])));
+        $copies = array_filter(self::ALL, fn (string $k): bool => $me->may(Ability::UseLibrary) && $this->updates->has(['way' => WayBook::UPDATE, 'list' => TaskDesk::UPDATE, 'report' => ReportDesk::UPDATE][$k], $centre)
+            && $me->may(['way' => Ability::PlanDiary, 'list' => Ability::HandleSafety, 'report' => Ability::SeeReports][$k]));
+
+        return [...array_values($copies), ...($me->may(Ability::UseLessons) && $this->lessons->on($centre) ? [self::LESSON] : [])];
     }
 
     /**
@@ -104,6 +109,11 @@ final readonly class LibraryKinds
      */
     public function put(string $kind, string $name, array $body, StaffMember $me): string
     {
+        if ($kind === self::LESSON) {
+            // Nothing to switch on. It is a story, and the centre decides what it does with it.
+            return '/centre/library';
+        }
+
         if ($kind === 'way') {
             $steps = array_values(array_map(fn (array $s): array => [...$s, 'id' => $s['key'] ?? 'own-'.Str::lower(Str::random(10))], $body['steps']));
 
@@ -131,6 +141,7 @@ final readonly class LibraryKinds
         return match ($kind) {
             'way' => array_values(array_map(fn (array $s): array => ['text' => (string) $s['title'], 'note' => implode('. ', array_filter([(string) $s['note'], 'By: '.$this->ways->whoTitle((string) $s['who']), $s['must'] ? '' : 'Can be left out', ($s['minutes'] ?? null) === null ? '' : "Within {$s['minutes']} minutes", ($s['sign'] ?? false) ? 'The patient signs' : '']))], $body['steps'])),
             'list' => [...array_values(array_map(fn (string $l): array => ['text' => $l, 'note' => ''], $body['lines'])), ['text' => 'How often', 'note' => (string) ($this->quality->all['every'][(string) $body['every']] ?? '')]],
+            self::LESSON => [['text' => 'What we changed', 'note' => (string) $body['did']], ['text' => 'What was different after', 'note' => (string) $body['after']], ['text' => 'How do we know', 'note' => ($this->words->known[$body['known']] ?? '').". Tried for {$body['weeks']} weeks"], ['text' => 'About', 'note' => $this->words->topics[$body['topic']]['title'] ?? '']],
             default => $this->question($body),
         };
     }
@@ -142,6 +153,10 @@ final readonly class LibraryKinds
      */
     public function forCare(string $kind, array $body): bool
     {
+        if ($kind === self::LESSON) {
+            return $this->words->topics[$body['topic']]['care'] ?? true;
+        }
+
         return $kind === 'way' && array_any($body['steps'], fn (array $s): bool => $s['key'] === null && ! in_array($s['who'], ['desk', 'any'], true));
     }
 

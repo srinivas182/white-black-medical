@@ -64,6 +64,7 @@ use App\LabMachines\LinkRules;
 use App\LabQuality\LabQualityRules;
 use App\LabTrial\LabTrialRules;
 use App\Launch\LaunchRules;
+use App\Library\LessonRules;
 use App\LocalMoney\LocalMoney;
 use App\LocalRules\LocalRules;
 use App\Look\Looks;
@@ -183,6 +184,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->singleton(RoomRules::class);
         $this->app->scoped(HelpRules::class, fn (): HelpRules => new HelpRules(base_path('../../packages/domain')));
+        $this->app->scoped(LessonRules::class, fn (): LessonRules => new LessonRules(base_path('../../packages/domain/lessons.json')));
         $this->app->scoped(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
         $this->app->scoped(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
         $this->app->scoped(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));

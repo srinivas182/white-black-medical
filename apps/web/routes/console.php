@@ -40,6 +40,7 @@ Schedule::command('reports:watch')->dailyAt('06:40')->timezone(Country::zone())-
 // Each hour: a hospital in another country has its midnight at another time.
 Schedule::command('wards:nights')->hourlyAt(7)->withoutOverlapping()->onOneServer();
 Schedule::command('finance:watch')->dailyAt('05:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('choices:count')->dailyAt('04:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('claims:measure')->dailyAt('05:12')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('teach:count')->dailyAt('05:05')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('wards:count')->dailyAt('04:30')->timezone(Country::zone())->withoutOverlapping()->onOneServer();

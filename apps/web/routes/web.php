@@ -165,6 +165,7 @@ use App\Http\Controllers\Hq\HospitalCareController;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
+use App\Http\Controllers\Hq\LessonsController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\LibraryDeskController;
 use App\Http\Controllers\Hq\OnCallController;
@@ -1062,6 +1063,9 @@ Route::middleware('auth')->group(function (): void {
             Route::whereUuid(['libraryitem', 'thing'])->prefix('/library')->group(function (): void {
                 Route::get('/', [LibraryController::class, 'index'])->name('library');
                 Route::post('/', [LibraryController::class, 'send'])->middleware('throttle:20,1');
+                Route::post('/lesson', [LibraryController::class, 'lesson'])->middleware('throttle:20,1');
+                Route::get('/choices', [LibraryController::class, 'choices'])->name('library.choices');
+                Route::post('/sets/{starterset}', [LibraryController::class, 'starter'])->whereUuid('starterset')->middleware('throttle:20,1');
                 Route::get('/before/{kind}/{thing}', [LibraryController::class, 'before'])->whereIn('kind', ['way', 'list', 'report']);
 
                 foreach (['take', 'say', 'back'] as $what) {
@@ -2511,6 +2515,14 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/store/disputes/{return}', [DisputesController::class, 'show'])->whereUuid('return')->name('dispute');
             Route::post('/store/disputes/{return}', [DisputesController::class, 'judge'])->whereUuid('return');
+            Route::whereUuid('starterset')->prefix('/lessons')->group(function (): void {
+                Route::get('/', [LessonsController::class, 'index'])->name('lessons');
+                Route::post('/', [LessonsController::class, 'make'])->middleware('throttle:20,1');
+
+                foreach (['agree', 'off'] as $what) {
+                    Route::post("/{starterset}/{$what}", [LessonsController::class, $what])->middleware('throttle:60,1');
+                }
+            });
             Route::whereUuid('libraryitem')->prefix('/library')->group(function (): void {
                 Route::get('/', [LibraryDeskController::class, 'index'])->name('library');
 

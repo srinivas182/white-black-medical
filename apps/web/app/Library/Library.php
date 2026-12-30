@@ -47,6 +47,19 @@ final readonly class Library
         $this->may($kind, $centre, $me);
         $body = $this->kinds->pack($kind, $id, $me);
         hash_equals(self::mark($body), $seen) || throw new Refusal('It has changed since you looked at it. Read it again before it goes out.');
+        $this->lend($kind, $title, $about, $body, $centre, $me);
+    }
+
+    /** @param  array{topic: string, did: string, after: string, known: string, weeks: int}  $body */
+    public function tell(string $title, string $about, array $body, Centre $centre, StaffMember $me): void
+    {
+        $this->may(LibraryKinds::LESSON, $centre, $me);
+        $this->lend(LibraryKinds::LESSON, $title, $about, $body, $centre, $me);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function lend(string $kind, string $title, string $about, array $body, Centre $centre, StaffMember $me): void
+    {
         $found = $this->traces->in([$title, $about, ...self::words($body)], $centre);
         $found === [] || throw ValidationException::withMessages(['about' => 'This may not go out. We found '.implode(', and ', $found).'. Take it out first.']);
         DB::transaction(function () use ($kind, $title, $about, $body, $centre, $me): void {
@@ -77,7 +90,7 @@ final readonly class Library
             $i->from_centre_id !== $centre->id || throw new Refusal('This is yours already.');
             $path = $this->kinds->put($i->kind, $name, $i->body, $me);
             DB::table('library_uses')->upsert(['item_id' => $i->id, 'for_centre_id' => $centre->id, 'taken_at' => now()], ['item_id', 'for_centre_id'], ['taken_at']);
-            $this->log->centre($me, 'library.taken', ['title' => $i->title]);
+            $this->log->centre($me, $i->kind === LibraryKinds::LESSON ? 'library.tried' : 'library.taken', ['title' => $i->title]);
 
             return $path;
         });

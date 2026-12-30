@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Centre;
 
-use App\Access\Ability;
+use App\Library\Choices;
+use App\Library\LessonRules;
+use App\Library\Lessons;
 use App\Library\Library;
 use App\Library\LibraryKinds;
 use App\Library\LibraryPages;
+use App\Library\StarterSets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -30,6 +33,35 @@ final class LibraryController extends CentreController
         $this->open($request);
 
         return Inertia::render('centre/Library', [...$this->frame($request), 'page' => $pages->centre($this->centre($request), $this->me($request)), 'before' => $pages->before($kind, $thing, $this->centre($request), $this->me($request))]);
+    }
+
+    /** An own lesson. Everything that goes out stands in the boxes. */
+    public function lesson(Request $request, Library $library, LessonRules $rules): RedirectResponse
+    {
+        $this->lessons($request);
+        $said = $request->validate(['title' => ['required', 'string', 'min:3', 'max:80'], 'topic' => ['required', Rule::in(array_keys($rules->topics))], 'about' => ['required', 'string', 'min:20', 'max:400'], 'did' => ['required', 'string', 'min:20', 'max:600'], 'after' => ['required', 'string', 'min:10', 'max:400'], 'known' => ['required', Rule::in(array_keys($rules->known))], 'weeks' => ['required', 'integer', Rule::in($rules->weeks)], 'ours' => ['accepted'], 'nobody' => ['accepted']],
+            ['title.*' => 'Give it a name that others understand.', 'topic.*' => 'Choose what it is about.', 'about.*' => 'Write in one or two sentences what went wrong before.', 'did.*' => 'Write what you changed, so that others can do the same.', 'after.*' => 'Write what was different after it. Also when it was not much.', 'known.*' => 'Say if you counted it.', 'weeks.*' => 'Choose for how long you have tried it.', 'ours.*' => 'Tell only what you did yourselves.', 'nobody.*' => 'Read it again first. No patient, no colleague, no phone and no price.']);
+        $library->tell($this->plain($said['title']), $this->plain($said['about']), ['topic' => $said['topic'], 'did' => $this->plain($said['did']), 'after' => $this->plain($said['after']), 'known' => $said['known'], 'weeks' => (int) $said['weeks']], $this->centre($request), $this->me($request));
+
+        return to_route('centre.library')->with('message', $this->done('Thank you, we read it now', 'Other centres see it when people of our team have read it. They never see that it comes from you.'));
+    }
+
+    /** All things of a starter set at once, as copies that are not in use. */
+    public function starter(Request $request, StarterSets $sets): RedirectResponse
+    {
+        $this->lessons($request);
+        $ticked = $request->validate(['items' => ['required', 'array', 'min:1', 'max:'.StarterSets::MOST], 'items.*' => ['uuid']], ['items*' => 'Tick at least one.'])['items'];
+        $n = $sets->take($this->named($request, 'starterset'), array_values($ticked), $this->centre($request), $this->me($request));
+
+        return to_route('centre.library')->with('message', $this->done($n === 1 ? 'You have 1 copy more' : "You have {$n} copies more", 'Nothing is in use yet. Open each one, change what is different with you, and switch it on yourself.'));
+    }
+
+    /** What other centres with the same package have chosen. */
+    public function choices(Request $request, Choices $choices): Response
+    {
+        $this->lessons($request);
+
+        return Inertia::render('centre/Choices', [...$this->frame($request), 'choices' => $choices->centre($this->centre($request))]);
     }
 
     public function send(Request $request, Library $library): RedirectResponse
@@ -71,7 +103,13 @@ final class LibraryController extends CentreController
     private function open(Request $request): void
     {
         abort_unless(app(Library::class)->on($this->centre($request)), 404);
-        $this->allow($request, Ability::UseLibrary);
+        abort_unless(app(Lessons::class)->opens($this->centre($request), $this->me($request)), 403);
+    }
+
+    private function lessons(Request $request): void
+    {
+        $this->open($request);
+        abort_unless(app(Lessons::class)->on($this->centre($request)), 404);
     }
 
     private function plain(string $words): string
