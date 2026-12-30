@@ -9,6 +9,7 @@ use App\Activity\ActivityLog;
 use App\AfterCare\AfterCareRules;
 use App\Ambulances\AmbulanceRules;
 use App\Backup\Postgres;
+use App\BeforeOperation\BeforeRules;
 use App\Buying\OrderRules;
 use App\Calls\RoomRules;
 use App\Care\Measures;
@@ -186,6 +187,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OwnPartRules::class, fn (): OwnPartRules => new OwnPartRules(base_path('../../packages/domain/patient-money.json')));
         $this->app->singleton(ImageRules::class, fn (): ImageRules => new ImageRules(base_path('../../packages/domain/imaging.json')));
         $this->app->scoped(CountryKit::class, fn ($app): CountryKit => new CountryKit(base_path('../../packages/domain/country-kit.json'), $app->make(Updates::class), $app->make(UpdateRules::class), $app->make(ActivityLog::class)));
+        $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));
         $this->app->singleton(SiteRules::class, fn (): SiteRules => new SiteRules(base_path('../../packages/domain/second-site.json')));
         $this->app->singleton(WatchRules::class, fn (): WatchRules => new WatchRules(base_path('../../packages/domain/watch.json')));
         $this->app->singleton(VendorPlan::class, fn (): VendorPlan => new VendorPlan(base_path('../../packages/domain/vendor-plan.json')));

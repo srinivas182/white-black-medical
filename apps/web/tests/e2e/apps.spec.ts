@@ -2025,6 +2025,34 @@ test('patient app: prepare at home for a stay', async ({ page }) => {
     await expect(page.getByText('Nobody is told anything')).toBeVisible();
 });
 
+test('patient app: before an operation', async ({ page }) => {
+    test.setTimeout(120_000);
+    const [desk, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', number(), `Hillside ${desk.slice(5)}`, `--beds=${desk}`, `--coming=${patient}`, '--operations=']);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill('25');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('1983');
+    await press(page, 'Open');
+    await press(page, 'Read and answer before the operation, and see until when to eat');
+    await expect(page.getByText('Before the operation of Nomvula')).toBeVisible();
+    await expect(page.getByText('01:30')).toBeVisible();
+    await shot(page, 'patient-operation');
+    await press(page, 'I know until when I may eat and drink');
+    await expect(page.getByText('Good, you know the times')).toBeVisible();
+    await press(page, 'isiZulu');
+    await expect(page.getByText('[isiZulu, made up] What will be done')).toBeVisible();
+    await press(page, 'I have read it');
+    await expect(page.getByText('This is not a yes to the operation.', { exact: false })).toBeVisible();
+    await press(page, 'I do not want this operation');
+    await press(page, 'Tell the hospital');
+    await expect(page.getByText('You said that you do not want it')).toBeVisible();
+    await press(page, 'I want to prepare for it again');
+    await expect(page.getByText('Before the operation of Nomvula')).toBeVisible();
+});
+
 test('patient app: what a stay costs until now', async ({ page }) => {
     test.setTimeout(120_000);
     const [desk, patient] = [number(), number()];
