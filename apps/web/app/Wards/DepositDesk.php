@@ -75,10 +75,10 @@ final readonly class DepositDesk
         });
     }
 
-    /** The deposit pays a bill of the same person. Out of the deposits and into the bill, in the same drawer, so no money moves. */
-    public function toBill(string $id, string $bill, string $key, Country $country, StaffMember $me): int
+    /** The deposit pays a bill of the same person, at most so much as this person has to pay. Out of the deposits and into the bill, in the same drawer, so no money moves. */
+    public function toBill(string $id, string $bill, string $key, Country $country, StaffMember $me, ?int $most = null): int
     {
-        return DB::transaction(function () use ($id, $bill, $key, $country, $me): int {
+        return DB::transaction(function () use ($id, $bill, $key, $country, $me, $most): int {
             $this->drawers->oneAtATime();
             $of = Admission::query()->findOrFail($id);
             $to = Bill::query()->where('patient_id', $this->desk->patient($of)->id)->findOrFail($bill);
@@ -86,7 +86,7 @@ final readonly class DepositDesk
 
             foreach (self::held($of->id) as $way => $held) {
                 $step = Uuid::uuid5($key, $way)->toString();
-                $cents = min($held, max(0, $to->refresh()->open()));
+                $cents = min($held, max(0, $to->refresh()->open()), $most === null ? PHP_INT_MAX : max(0, $most - $done));
 
                 if ($cents === 0 || StayMoney::query()->where('key', $step)->exists()) {
                     continue;

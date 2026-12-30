@@ -184,7 +184,7 @@ final readonly class BillMaker
         $services = Service::query()->whereIn('id', array_column($draft->lines, 'service'))->where('offered', true)->get()->keyBy('id');
         $visit = $draft->visit === null ? null : Visit::query()->where('patient_id', $patient->id)->find($draft->visit);
         $agreed = AgreedPrices::of($visit, $patient, $payer);
-        $lines = [];
+        $lines = $draft->stay ?? [];
 
         foreach ($draft->lines as ['service' => $id, 'quantity' => $quantity]) {
             $service = $services->get($id) ?? throw new Refusal('A service on this bill is no longer offered. Start again.');
@@ -204,7 +204,8 @@ final readonly class BillMaker
             throw new Refusal($e->getMessage());
         }
 
-        if ($before > 100_000_000) {
+        // A stay can cost more than a visit.
+        if ($before > ($draft->stay === null ? 100_000_000 : 1_000_000_000)) {
             throw new Refusal('This bill is too high. Make two bills.');
         }
 

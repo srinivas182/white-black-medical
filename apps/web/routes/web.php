@@ -88,6 +88,7 @@ use App\Http\Controllers\Centre\SharesController;
 use App\Http\Controllers\Centre\ShelfController;
 use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
+use App\Http\Controllers\Centre\StayBillsController;
 use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
 use App\Http\Controllers\Centre\StayPricesController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
@@ -1722,6 +1723,16 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{remit}/{one}', [MatchingController::class, 'settle']);
                 Route::post('/{remit}/{one}/aside', [MatchingController::class, 'aside']);
                 Route::post('/{remit}/{one}/undo', [MatchingController::class, 'undo']);
+            });
+            // Not {stay}: whoever works with money belongs to no ward.
+            Route::whereUuid(['billstay', 'stayitem'])->prefix('/stay-bills')->group(function (): void {
+                Route::get('/', [StayBillsController::class, 'index'])->name('staybills');
+                Route::post('/vat/{stayitem}', [StayBillsController::class, 'vat']);
+                Route::get('/{billstay}', [StayBillsController::class, 'show'])->name('staybill');
+                Route::post('/{billstay}', [StayBillsController::class, 'write']);
+                Route::post('/{billstay}/none', [StayBillsController::class, 'none']);
+                Route::post('/{billstay}/close', [StayBillsController::class, 'close']);
+                Route::post('/{billstay}/deposit', [StayBillsController::class, 'deposit']);
             });
             Route::whereUuid(['patient', 'payplan'])->prefix('/plans')->group(function (): void {
                 Route::get('/', [PlansController::class, 'index'])->name('plans');

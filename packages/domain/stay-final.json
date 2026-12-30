@@ -1,0 +1,4 @@
+{
+  "about": "Technical limits of the final bill of a stay. No price, no rule of a medical aid and no code stands here.",
+  "rules": { "boardDays": 90, "chartDays": 14, "mostLines": 80, "mostOf": 9999 }
+}

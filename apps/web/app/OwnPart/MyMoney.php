@@ -27,6 +27,8 @@ use App\Proof\ClaimAsk;
 use App\Proof\ProofDesk;
 use App\Proof\ProofReport;
 use App\Refusal;
+use App\StayFinal\FinalPages;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /** Bills in the account of a patient, from all centres. Never the code of an illness. Of a child from 12 years on nothing: a bill says where somebody has been. */
@@ -65,10 +67,13 @@ final readonly class MyMoney
         return $this->inside($account, $link, $bill, function (Centre $centre, CareLink $link, Bill $bill): array {
             $zone = Country::of($centre->country)->timezone;
             $phone = BookingSettings::current()->phone;
+            $stay = app(FinalPages::class)->forPatient($bill, Country::of($centre->country));
 
             return ['bill' => [
                 ...$this->rows($link, $centre, collect([$bill]))[0], 'phone' => $phone === '' ? null : $phone,
-                'lines' => array_values($bill->lines->map(fn (BillLine $l): array => ['name' => $l->name, 'quantity' => $l->quantity, 'amount' => $l->amount_cents])->all()),
+                'lines' => array_values($bill->lines->map(fn (BillLine $l): array => ['name' => $l->name, 'quantity' => $l->quantity, 'amount' => $l->amount_cents, 'price' => $l->price_cents, 'unit' => $stay['units'][$l->service_id] ?? null])->all()),
+                // Null: not the bill of a stay in hospital.
+                'stay' => $stay === null ? null : Arr::except($stay, 'units'),
                 'payments' => array_values($bill->payments->map(fn (Payment $p): array => ['id' => $p->id, 'aid' => $p->way === PayWay::MedicalAid, 'way' => $p->way->value, 'amount' => $p->amount_cents, 'day' => $p->day])->all()),
                 'talk' => array_values(BillTalk::query()->where('bill_id', $bill->id)->orderBy('id')->get()->map(fn (BillTalk $t): array => ['id' => $t->id, 'mine' => $t->side === 'patient', 'words' => $t->words, 'name' => $t->name, 'at' => $t->created_at->copy()->setTimezone($zone)->format('Y-m-d H:i')])->all()),
                 // Null: no papers were asked for.
@@ -155,7 +160,7 @@ final readonly class MyMoney
     {
         $patient = Patient::query()->find($link->patient_id);
 
-        return $patient === null ? collect() : Bill::query()->whereIn('patient_id', CareBook::files($patient))->whereNull('corrects_id')->with(['payments', 'creditNote'])->orderByDesc('number')->limit(self::MOST)->get()->toBase();
+        return $patient === null ? collect() : Bill::query()->whereIn('patient_id', CareBook::files($patient))->whereNull('corrects_id')->whereNotIn('id', FinalPages::quiet())->with(['payments', 'creditNote'])->orderByDesc('number')->limit(self::MOST)->get()->toBase();
     }
 
     /**
@@ -172,7 +177,7 @@ final readonly class MyMoney
             abort_unless($this->money->on($centre), 404);
             $files = CareBook::files(Patient::query()->findOrFail($link->patient_id));
 
-            return [$work($centre, $link, Bill::query()->whereIn('patient_id', $files)->whereNull('corrects_id')->with(['payments', 'creditNote', 'lines'])->findOrFail($billId))];
+            return [$work($centre, $link, Bill::query()->whereIn('patient_id', $files)->whereNull('corrects_id')->whereNotIn('id', FinalPages::quiet())->with(['payments', 'creditNote', 'lines'])->findOrFail($billId))];
         });
 
         return $done === null ? throw new Refusal('This centre is closed now.') : $done[0];

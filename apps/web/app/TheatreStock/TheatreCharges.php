@@ -61,6 +61,31 @@ final readonly class TheatreCharges
     }
 
     /**
+     * What an operation used, and nobody has said what it costs. Also a time that is missing.
+     *
+     * @return list<array{key: string, name: string, count: int, unit: string}>
+     */
+    public function holes(string $stayId): array
+    {
+        $links = ChargeDesk::links();
+        $out = [];
+
+        foreach ($this->cases($stayId) as $case) {
+            $uses = $this->counted($case->id)->reject(fn (TheatreUse $u): bool => $links->has($u->item_id))->groupBy('item_id');
+            $items = ShelfItem::query()->whereIn('id', $uses->keys())->get()->keyBy('id');
+
+            foreach ($uses as $id => $of) {
+                $item = $items->firstOrFail('id', $id);
+                $out[] = ['key' => "theatre:{$case->id}:{$id}", 'name' => "{$item->title()}, in the theatre", 'count' => (int) $of->sum('amount'), 'unit' => $item->unit];
+            }
+
+            TheatreTimeRule::now()?->stay_item_id !== null && $this->minutes($case->id) === null && $out[] = ['key' => "time:{$case->id}", 'name' => "Time in the theatre on {$case->day}. A time is missing", 'count' => 1, 'unit' => 'operation'];
+        }
+
+        return $out;
+    }
+
+    /**
      * One operation, line by line, with the prices of one list.
      *
      * @param  Collection<array-key, int>  $prices  Cents by item of the price list

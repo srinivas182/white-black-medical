@@ -1654,6 +1654,24 @@ test('both apps: a report that cannot wait, and an X-ray in plain words', async 
     await shot(home, 'patient-picture');
 });
 
+test('patient app: one bill for a stay in hospital', async ({ page }) => {
+    test.setTimeout(180_000);
+    const [owner, patient] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `App stay ${owner.slice(4)}`, '--beds=', '--coming=', `--stay-bill=${patient}`]);
+    await page.goto('http://localhost:8091');
+    await signIn(page, patient);
+    await page.getByLabel('Day').fill('17');
+    await page.getByLabel('Month').fill('5');
+    await page.getByLabel('Year').fill('1986');
+    await press(page, 'Open');
+    await press(page, '1 bill waits for you');
+    await page.getByRole('button', { name: /Nomvula\. / }).click();
+    await expect(page.getByText(/^Your stay from /)).toBeVisible();
+    await expect(page.getByText(/^We told you before: /)).toBeVisible();
+    await expect(page.getByText(/nights?, R3.000 each/)).toBeVisible();
+    await shot(page, 'patient-stay-bill');
+});
+
 test('patient app: my bills, a question about one, and the likely cost before booking', async ({ page }) => {
     test.setTimeout(180_000);
     const [owner, patient] = [number(), number()];

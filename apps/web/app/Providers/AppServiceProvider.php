@@ -88,6 +88,7 @@ use App\Specialists\SpecialistRules;
 use App\Staff\PeopleWorkRules;
 use App\Start\PracticeGate;
 use App\Start\StartRules;
+use App\StayFinal\FinalLimits;
 use App\Support\Films;
 use App\Support\HelpReport;
 use App\Talks\TalkRules;
@@ -197,6 +198,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MonitorRules::class, fn (): MonitorRules => new MonitorRules(base_path('../../packages/domain/monitors.json')));
         $this->app->singleton(CountRules::class, fn (): CountRules => new CountRules(base_path('../../packages/domain/theatre-count.json')));
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
+        $this->app->singleton(FinalLimits::class, fn (): FinalLimits => new FinalLimits(base_path('../../packages/domain/stay-final.json')));
         $this->app->singleton(LeadLimits::class, fn (): LeadLimits => new LeadLimits(base_path('../../packages/domain/ward-lead.json')));
         $this->app->singleton(HomeRules::class, fn (): HomeRules => new HomeRules(base_path('../../packages/domain/going-home.json')));
         $this->app->singleton(BeforeRules::class, fn (): BeforeRules => new BeforeRules(base_path('../../packages/domain/before-operation.json')));

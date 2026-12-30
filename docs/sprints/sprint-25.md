@@ -6,7 +6,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: from slee
 |---|---|---|
 | 1 | Going home, simply: summary in plain words, say it back, warning signs (role 51) | **Done on our side. No patient has used it** |
 | 2 | Ward manager: staff against need, risks by bed, supplies (role 40) | **Done on our side. No ward has used it** |
-| 3 | Final bill: one bill for the stay, own part, payment plan (roles 16, 48) | |
+| 3 | Final bill: one bill for the stay, own part, payment plan (roles 16, 48) | **Done on our side. No hospital has made a bill with it** |
 | 4 | Hospital reports: beds, waits, infections, fair comparison, no names (role 10) | |
 | 5 | Anaesthetist and recovery: assessment, automatic record, recovery score (role 46) | |
 
@@ -120,3 +120,61 @@ Public pages, 30 December 2026. We have not used these products.
 2. Has the hospital the right to use a known scale?
 3. Who decides at night when nurses are missing, and may a ward close for new people?
 4. Labour lawyer: may a manager call people on days off, and should the program stop too little rest?
+
+# Part 3 (25C): one bill for the stay
+
+Goal: whoever goes home gets one bill of the hospital, can read it, and knows what to pay and how. And the hospital forgets nothing, and charges nothing twice.
+
+## Plan and decisions, part 3
+
+- **The program finds, a person compares, somebody who makes bills closes.** It finds nights by ward, things from the ward cupboards, things and minutes of the theatre, and what somebody counted during the stay.
+- **Every other number needs a reason.** The hospital reads it, the patient does not.
+- **What has no price is said.** It stands apart, and the bill cannot be closed before somebody wrote what happens with it.
+- **Nothing twice.** Other bills of the same days stand beside it, and somebody ticks that he looked. The program does not decide it.
+- **One bill for one stay, held by the database.** After closing it cannot be changed. Take the whole bill back, then write a new one.
+- **A draft gets old by itself.** When something is written down after it, it has to be looked at again.
+- **Closing sends nothing.** First the deposit, the own part and how to pay.
+- **The deposit pays only what the patient has to pay,** never the part of a medical aid. The rest goes back on the page of the admission.
+- **With a medical aid the patient pays nothing** until it has answered and somebody wrote down the own part.
+- **Paying in parts** is the plan of before: no interest, both agree. It is about everything that the patient pays now.
+- **The patient reads** nights and prices in simple words, and what was told before. When it is more than that, the page says so and sends to the desk.
+- **Somebody who has died:** no message, no plan in the account, and the bill does not come up in an account. A person talks with the family and gives the paper.
+- **VAT:** asked once for each thing on the price list. A hospital with a VAT number cannot close before.
+- Old stays can be taken off the list with a reason.
+- Switch: `stay-final`. Abilities: `WriteStayBills`, and `MakeBills` for closing. Table: `stay_finals`.
+
+## Limits, part 3
+
+- Doctors with their own practice send their own bills. They are not on it.
+- No codes of medical aids and no tariffs. A claim for a stay shows "code is missing" until there is a licence.
+- Laboratory and pictures are on it only when the hospital has a thing for them on its price list.
+- Medicines from the round are not counted by themselves, only what was taken out of a cupboard.
+- A bill in the middle of a long stay is not possible yet.
+- A whole bill of a stay is at most 10 million in the money of the country.
+- Not in the care app. It is the website, which fits a phone.
+
+## Not proven, part 3
+
+- No billing clerk, no case manager and no accountant has used it. All prices are invented.
+- If a medical aid takes one bill for the whole stay in this form.
+- If patients understand it better, or pay sooner. We do not promise it.
+
+## Leaders, part 3
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Epic](https://www.epic.com/software/patient-financial-experience/) | Balances together, payment plans, one contact for questions | **Far ahead: used by large hospitals, also hospital and doctor on one bill** |
+| [Froedtert, by the American Hospital Association](https://www.aha.org/system/files/media/file/2021/10/tvi-mia-froedtert-Final_Oct-2021.pdf) | One bill for hospital and doctors | Ahead: the doctors are on it. Ours is the hospital only |
+| [Stanford](https://hstalks.com/article/156/aligning-single-billing-office-technology-with-exe/) | One billing office. It writes about 65% fewer complaints | Shows that it is worth it. We have no such number |
+
+**The need here:** [members are surprised by payments of their own](https://businesstech.co.za/news/finance/857068/huge-problem-for-medical-aid-members-in-south-africa/), and [co-payments are a main reason for complaints](https://iol.co.za/mercury/2025-12-09-trust-and-affordability-in-crisis-the-troubling-state-of-south-africas-private-healthcare/).
+
+## To ask, part 3
+
+1. Which hospital gives us a real price list, and one old bill without names to compare?
+2. Accountant: which things on the list have VAT in them, and is the text of the bill right?
+3. Medical aids: one bill for the stay, or one for each part?
+4. Who may close a bill, and must it be somebody else than the writer? Now the same person can do both when the role allows it.
+5. Health lawyer: who gets the bill of somebody who has died?
