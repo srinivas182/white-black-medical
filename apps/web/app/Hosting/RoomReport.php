@@ -51,6 +51,21 @@ final readonly class RoomReport
         return ['used' => $used = Eyes::used(), 'fits' => $fits, 'weeksLeft' => self::weeksLeft($used, $fits, $this->perWeek())];
     }
 
+    /** @return array{fits: int, centres: int, fixed: float, use: ?float, income: ?int, missing: list<string>, perWeek: float} What growth is counted from. Use is null as long as nothing was measured */
+    public function model(): array
+    {
+        $size = CellSize::query()->orderByDesc('day')->first();
+        $numbers = $this->numbers();
+        $soon = $this->soon();
+        $money = array_filter($this->rules->numbers, fn (array $n): bool => $n['kind'] === 'money');
+        $sum = $size === null || $size->centres < 1 ? null : new CellCost(array_map(fn (array $n): ?int => $numbers[$n['key']]->value ?? null, $money), $size->packages, $size->database_bytes, (int) $size->file_bytes, $size->messages);
+        $income = $this->income();
+
+        return ['fits' => max(1, $soon['fits']), 'centres' => $size->centres ?? 0, 'fixed' => $sum?->month()['fixed'] ?? 0.0, 'use' => $sum?->use(), 'perWeek' => $this->perWeek(),
+            'income' => $income === [] ? null : (int) round(array_sum(array_map(fn (array $i): float => $i['cents'] * $i['n'], $income)) / array_sum(array_column($income, 'n'))),
+            'missing' => array_values(array_map(fn (array $n): string => $n['title'], array_filter($money, fn (array $n): bool => ! isset($numbers[$n['key']]))))];
+    }
+
     /** @return array{month: ?int, complete: bool, losing: list<string>} What this cell costs as counted, and packages that cost more than they bring */
     public function counted(): array
     {

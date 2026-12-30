@@ -33,7 +33,7 @@ final readonly class SetupReport
             'others' => array_map(fn (array $c): array => ['name' => $c['name'], 'title' => $c['title']], $cells),
             'run' => $run === null ? null : ['at' => $this->time($run->created_at), 'ok' => (bool) $run->ok], 'try' => $try === null ? null : ['at' => $this->time($try->created_at), 'ok' => (bool) $try->ok, 'seconds' => (int) $try->seconds, 'version' => $try->version],
             // Said where the new cell is started. The secret and the passwords never stand in a command.
-            'command' => $it['own'] ? null : "php artisan cell:setup {$cell} --address={$it['address']} --country=".($it['country'] ?? '…')." --place=\"…\" --other=\"{$me['name']}|{$me['title']}|".rtrim(config()->string('app.url'), '/').'" --phone=… --person="…"',
+            'command' => $it['own'] ? null : (CellPlan::query()->whereNull('off_at')->whereNotNull('secret')->where('name', $cell)->exists() ? 'php artisan cell:setup --plan='.rtrim(config()->string('app.url'), '/') : "php artisan cell:setup {$cell} --address={$it['address']} --country=".($it['country'] ?? '…')." --place=\"…\" --other=\"{$me['name']}|{$me['title']}|".rtrim(config()->string('app.url'), '/').'" --phone=… --person="…"'),
         ];
     }
 

@@ -101,6 +101,7 @@
     "./stay-ahead": "./src/stay-ahead.ts",
     "./wards": "./src/wards.ts",
     "./hosting": "./src/hosting.ts",
+    "./cell-plans": "./src/cell-plans.ts",
     "./cell-setup": "./src/cell-setup.ts",
     "./inbox": "./src/inbox.ts",
     "./films": "./src/films.ts",

@@ -143,6 +143,7 @@ use App\Http\Controllers\DropController;
 use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\Hq\AppsController;
+use App\Http\Controllers\Hq\CellPlanController;
 use App\Http\Controllers\Hq\CellsController;
 use App\Http\Controllers\Hq\CellSetupController;
 use App\Http\Controllers\Hq\CentresController;
@@ -1453,10 +1454,10 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/wishes', [BedBoardController::class, 'wishStay']);
                 Route::post('/end', [WardsController::class, 'end']);
             });
-            Route::whereUuid('arrival')->prefix('/after-care')->name('after-care')->group(function (): void {
-                Route::get('/', [AfterCareController::class, 'index']);
-                Route::get('/{arrival}', [AfterCareController::class, 'show'])->name('.one');
-                Route::get('/{arrival}/paper', [AfterCareController::class, 'paper'])->name('.paper');
+            Route::whereUuid('arrival')->prefix('/after-care')->group(function (): void {
+                Route::get('/', [AfterCareController::class, 'index'])->name('after-care');
+                Route::get('/{arrival}', [AfterCareController::class, 'show'])->name('after-care.one');
+                Route::get('/{arrival}/paper', [AfterCareController::class, 'paper'])->name('after-care.paper');
                 Route::post('/{arrival}/calm', [AfterCareController::class, 'calm']);
                 Route::post('/{arrival}/done', [AfterCareController::class, 'services']);
                 Route::post('/{arrival}/file', [AfterCareController::class, 'file'])->middleware('throttle:20,1');
@@ -1468,42 +1469,42 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/let-go/answer', [AfterCareController::class, 'sayOff']);
                 Route::post('/{arrival}/tell', [AfterCareController::class, 'tell']);
             });
-            Route::whereUuid(['theatrecase', 'sleeprule'])->prefix('/sleep')->name('sleep')->group(function (): void {
-                Route::get('/', [SleepController::class, 'index']);
-                Route::get('/rules', [SleepController::class, 'rules'])->name('.rules');
+            Route::whereUuid(['theatrecase', 'sleeprule'])->prefix('/sleep')->group(function (): void {
+                Route::get('/', [SleepController::class, 'index'])->name('sleep');
+                Route::get('/rules', [SleepController::class, 'rules'])->name('sleep.rules');
                 Route::post('/rules', [SleepController::class, 'saveRule']);
                 Route::post('/rules/{sleeprule}/sign', [SleepController::class, 'signRule']);
-                Route::get('/{theatrecase}', [SleepController::class, 'show'])->name('.one');
+                Route::get('/{theatrecase}', [SleepController::class, 'show'])->name('sleep.one');
 
                 foreach (['look', 'unseen', 'begin', 'given', 'note', 'undo', 'end', 'came', 'score', 'left', 'without', 'seen', 'sign', 'add'] as $what) {
                     Route::post("/{theatrecase}/{$what}", [SleepController::class, $what]);
                 }
             });
-            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark', 'countlist', 'theatresample', 'theatreplace'])->prefix('/theatre')->name('theatre')->group(function (): void {
-                Route::get('/', [TheatreController::class, 'index']);
+            Route::whereUuid(['theatrecase', 'theatreform', 'theatreuse', 'monitor', 'monitorlink', 'monitormark', 'countlist', 'theatresample', 'theatreplace'])->prefix('/theatre')->group(function (): void {
+                Route::get('/', [TheatreController::class, 'index'])->name('theatre');
                 Route::post('/', [TheatreController::class, 'begin']);
-                Route::get('/forms', [TheatreController::class, 'forms'])->name('.forms');
+                Route::get('/forms', [TheatreController::class, 'forms'])->name('theatre.forms');
                 Route::post('/forms', [TheatreController::class, 'saveForm']);
                 Route::post('/forms/{theatreform}/sign', [TheatreController::class, 'signForm']);
                 Route::post('/forms/{theatreform}/off', [TheatreController::class, 'formOff']);
-                Route::get('/things', [TheatreStockController::class, 'index'])->name('.things');
+                Route::get('/things', [TheatreStockController::class, 'index'])->name('theatre.things');
                 Route::post('/things/rule', [TheatreStockController::class, 'rule']);
                 Route::post('/things/{theatreuse}/settle', [TheatreStockController::class, 'settle']);
                 Route::post('/things/look', [TheatreStockController::class, 'look']);
-                Route::get('/plan', [TheatrePlanController::class, 'index'])->name('.plan');
+                Route::get('/plan', [TheatrePlanController::class, 'index'])->name('theatre.plan');
                 Route::post('/plan', [TheatrePlanController::class, 'put']);
                 Route::post('/plan/places', [TheatrePlanController::class, 'place']);
                 Route::post('/plan/places/{theatreplace}/off', [TheatrePlanController::class, 'placeOff']);
                 Route::post('/plan/{theatrecase}/off', [TheatrePlanController::class, 'off']);
-                Route::get('/counts', [TheatreCountController::class, 'list'])->name('.counts');
+                Route::get('/counts', [TheatreCountController::class, 'list'])->name('theatre.counts');
                 Route::post('/counts', [TheatreCountController::class, 'saveList']);
                 Route::post('/counts/{countlist}/sign', [TheatreCountController::class, 'signList']);
-                Route::get('/samples', [TheatreCountController::class, 'samples'])->name('.samples');
-                Route::get('/samples/{theatresample}/label', [TheatreCountController::class, 'label'])->name('.label');
+                Route::get('/samples', [TheatreCountController::class, 'samples'])->name('theatre.samples');
+                Route::get('/samples/{theatresample}/label', [TheatreCountController::class, 'label'])->name('theatre.label');
                 Route::post('/samples/{theatresample}/gone', [TheatreCountController::class, 'gone']);
                 Route::post('/samples/{theatresample}/here', [TheatreCountController::class, 'arrived']);
                 Route::post('/samples/{theatresample}/off', [TheatreCountController::class, 'sampleOff']);
-                Route::get('/{theatrecase}/count', [TheatreCountController::class, 'show'])->name('.count');
+                Route::get('/{theatrecase}/count', [TheatreCountController::class, 'show'])->name('theatre.count');
                 Route::post('/{theatrecase}/count', [TheatreCountController::class, 'count']);
                 Route::post('/{theatrecase}/count/in', [TheatreCountController::class, 'in']);
                 Route::post('/{theatrecase}/count/undo', [TheatreCountController::class, 'undo']);
@@ -1512,25 +1513,25 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{theatrecase}/count/team', [TheatreCountController::class, 'team']);
                 Route::post('/{theatrecase}/samples', [TheatreCountController::class, 'sample']);
                 Route::post('/{theatrecase}/samples/none', [TheatreCountController::class, 'noSample']);
-                Route::get('/monitors', [MonitorController::class, 'index'])->name('.monitors');
+                Route::get('/monitors', [MonitorController::class, 'index'])->name('theatre.monitors');
                 Route::post('/monitors', [MonitorController::class, 'add']);
                 Route::post('/monitors/{monitor}', [MonitorController::class, 'change']);
                 Route::post('/monitors/{monitor}/codes', [MonitorController::class, 'codes']);
                 Route::post('/monitors/{monitor}/key', [MonitorController::class, 'key']);
                 Route::post('/monitors/{monitor}/stop', [MonitorController::class, 'stop']);
-                Route::get('/{theatrecase}/numbers', [MonitorController::class, 'show'])->name('.numbers');
+                Route::get('/{theatrecase}/numbers', [MonitorController::class, 'show'])->name('theatre.numbers');
                 Route::post('/{theatrecase}/numbers', [MonitorController::class, 'type']);
                 Route::post('/{theatrecase}/numbers/connect', [MonitorController::class, 'connect']);
                 Route::post('/{theatrecase}/numbers/wrong', [MonitorController::class, 'wrong']);
                 Route::post('/{theatrecase}/numbers/wrong/{monitormark}/undo', [MonitorController::class, 'right']);
                 Route::post('/{theatrecase}/numbers/{monitorlink}/same', [MonitorController::class, 'same']);
                 Route::post('/{theatrecase}/numbers/{monitorlink}/end', [MonitorController::class, 'end']);
-                Route::get('/{theatrecase}/used', [TheatreStockController::class, 'show'])->name('.used');
+                Route::get('/{theatrecase}/used', [TheatreStockController::class, 'show'])->name('theatre.used');
                 Route::post('/{theatrecase}/used', [TheatreStockController::class, 'write']);
                 Route::post('/{theatrecase}/used/{theatreuse}/undo', [TheatreStockController::class, 'undo']);
                 Route::post('/{theatrecase}/out/{theatreuse}', [TheatreStockController::class, 'out']);
                 Route::post('/{theatrecase}/time', [TheatreStockController::class, 'time']);
-                Route::get('/{theatrecase}', [TheatreController::class, 'show'])->name('.one');
+                Route::get('/{theatrecase}', [TheatreController::class, 'show'])->name('theatre.one');
                 Route::post('/{theatrecase}', [TheatreController::class, 'change']);
                 Route::post('/{theatrecase}/off', [TheatreController::class, 'off']);
                 Route::post('/{theatrecase}/yes', [TheatreController::class, 'yes']);
@@ -1542,9 +1543,9 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{theatrecase}/note', [TheatreController::class, 'note']);
                 Route::post('/{theatrecase}/added', [TheatreController::class, 'add']);
             });
-            Route::whereUuid(['stay', 'afterrule', 'nextreport', 'nextdoor'])->whereNumber('line')->prefix('/after-home')->name('after')->group(function (): void {
-                Route::get('/', [AfterHomeController::class, 'index']);
-                Route::get('/rules', [AfterHomeController::class, 'rules'])->name('.rules');
+            Route::whereUuid(['stay', 'afterrule', 'nextreport', 'nextdoor'])->whereNumber('line')->prefix('/after-home')->group(function (): void {
+                Route::get('/', [AfterHomeController::class, 'index'])->name('after');
+                Route::get('/rules', [AfterHomeController::class, 'rules'])->name('after.rules');
                 Route::post('/rules', [AfterHomeController::class, 'saveRule']);
                 Route::post('/rules/{afterrule}/sign', [AfterHomeController::class, 'signRule']);
                 Route::post('/reports/{nextreport}/sign', [AfterHomeController::class, 'signReport']);
@@ -1553,7 +1554,7 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/doors/{nextdoor}/open', [AfterHomeController::class, 'openDoor']);
                 Route::post('/doors/{nextdoor}/stop', [AfterHomeController::class, 'stopDoor']);
                 Route::post('/doors/{nextdoor}/reply/{line}', [AfterHomeController::class, 'reply']);
-                Route::get('/{stay}', [AfterHomeController::class, 'show'])->name('.one');
+                Route::get('/{stay}', [AfterHomeController::class, 'show'])->name('after.one');
                 Route::get('/{stay}/paper', [AfterHomeController::class, 'paper']);
                 Route::post('/{stay}/called', [AfterHomeController::class, 'called']);
                 Route::post('/{stay}/missed', [AfterHomeController::class, 'missed']);
@@ -1563,28 +1564,28 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{stay}/things/{line}', [AfterHomeController::class, 'step']);
                 Route::post('/{stay}/report', [AfterHomeController::class, 'report']);
             });
-            Route::whereUuid('familysay')->prefix('/family-says')->name('says')->group(function (): void {
-                Route::get('/', [FamilySaysController::class, 'index']);
+            Route::whereUuid('familysay')->prefix('/family-says')->group(function (): void {
+                Route::get('/', [FamilySaysController::class, 'index'])->name('says');
                 Route::post('/', [FamilySaysController::class, 'store']);
                 Route::post('/{familysay}/{step}', [FamilySaysController::class, 'step'])->where('step', 'look|answer|hq');
             });
-            Route::whereUuid(['hospitaljob', 'leavehold', 'stay'])->prefix('/jobs')->name('jobs')->group(function (): void {
-                Route::get('/', [HospitalJobsController::class, 'index']);
+            Route::whereUuid(['hospitaljob', 'leavehold', 'stay'])->prefix('/jobs')->group(function (): void {
+                Route::get('/', [HospitalJobsController::class, 'index'])->name('jobs');
                 Route::post('/', [HospitalJobsController::class, 'ask']);
-                Route::get('/setup', [HospitalJobsController::class, 'setup'])->name('.setup');
+                Route::get('/setup', [HospitalJobsController::class, 'setup'])->name('jobs.setup');
                 Route::post('/setup/kinds', [HospitalJobsController::class, 'kind']);
                 Route::post('/setup/reasons', [HospitalJobsController::class, 'reason']);
-                Route::get('/trays', [HospitalJobsController::class, 'trays'])->name('.trays');
+                Route::get('/trays', [HospitalJobsController::class, 'trays'])->name('jobs.trays');
                 Route::post('/trays/{stay}', [HospitalJobsController::class, 'tray']);
-                Route::get('/leaving', [HospitalJobsController::class, 'leaving'])->name('.leaving');
+                Route::get('/leaving', [HospitalJobsController::class, 'leaving'])->name('jobs.leaving');
                 Route::post('/leaving/{stay}/hold', [HospitalJobsController::class, 'hold']);
                 Route::post('/leaving/{stay}/ride', [HospitalJobsController::class, 'ride']);
                 Route::post('/holds/{leavehold}/solved', [HospitalJobsController::class, 'solved']);
                 Route::post('/{hospitaljob}/{step}', [HospitalJobsController::class, 'step'])->where('step', 'take|begin|back|done|off');
             });
-            Route::whereUuid(['stay', 'homesheet', 'homepaper', 'homewords'])->whereNumber('line')->prefix('/going-home')->name('gohome')->group(function (): void {
-                Route::get('/', [HomePagesController::class, 'index']);
-                Route::get('/sheets', [HomePagesController::class, 'sheets'])->name('.sheets');
+            Route::whereUuid(['stay', 'homesheet', 'homepaper', 'homewords'])->whereNumber('line')->prefix('/going-home')->group(function (): void {
+                Route::get('/', [HomePagesController::class, 'index'])->name('gohome');
+                Route::get('/sheets', [HomePagesController::class, 'sheets'])->name('gohome.sheets');
                 Route::post('/sheets', [HomePagesController::class, 'save']);
                 Route::post('/sheets/{homesheet}/sign', [HomePagesController::class, 'signSheet']);
                 Route::post('/sheets/{homesheet}/off', [HomePagesController::class, 'sheetOff']);
@@ -1595,22 +1596,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/pages/{homepaper}/heard', [HomePagesController::class, 'heard']);
                 Route::post('/pages/{homepaper}/given', [HomePagesController::class, 'given']);
                 Route::post('/pages/{homepaper}/words', [HomePagesController::class, 'translate']);
-                Route::get('/{stay}', [HomePagesController::class, 'show'])->name('.one');
+                Route::get('/{stay}', [HomePagesController::class, 'show'])->name('gohome.one');
                 Route::post('/{stay}', [HomePagesController::class, 'write']);
                 Route::get('/{stay}/paper', [HomePagesController::class, 'paper']);
                 Route::post('/{stay}/reply/{line}', [HomePagesController::class, 'reply']);
             });
-            Route::whereUuid(['operation', 'operationsheet', 'operationwords'])->prefix('/operations')->name('operations')->group(function (): void {
-                Route::get('/', [OperationsController::class, 'index']);
+            Route::whereUuid(['operation', 'operationsheet', 'operationwords'])->prefix('/operations')->group(function (): void {
+                Route::get('/', [OperationsController::class, 'index'])->name('operations');
                 Route::post('/', [OperationsController::class, 'begin']);
-                Route::get('/sheets', [OperationsController::class, 'sheets'])->name('.sheets');
+                Route::get('/sheets', [OperationsController::class, 'sheets'])->name('operations.sheets');
                 Route::post('/sheets', [OperationsController::class, 'save']);
                 Route::post('/sheets/{operationsheet}/sign', [OperationsController::class, 'sign']);
                 Route::post('/sheets/{operationsheet}/off', [OperationsController::class, 'sheetOff']);
                 Route::post('/sheets/{operationsheet}/words', [OperationsController::class, 'translate']);
                 Route::post('/words/{operationwords}/check', [OperationsController::class, 'check']);
                 Route::post('/words/{operationwords}/off', [OperationsController::class, 'wordsOff']);
-                Route::get('/{operation}', [OperationsController::class, 'show'])->name('.one');
+                Route::get('/{operation}', [OperationsController::class, 'show'])->name('operations.one');
                 Route::post('/{operation}/time', [OperationsController::class, 'time']);
                 Route::post('/{operation}/off', [OperationsController::class, 'off']);
                 Route::post('/{operation}/answers', [OperationsController::class, 'answers']);
@@ -1618,30 +1619,30 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{operation}/seen/{line}', [OperationsController::class, 'seen'])->whereNumber('line');
                 Route::post('/{operation}/reply/{line}', [OperationsController::class, 'reply'])->whereNumber('line');
             });
-            Route::whereUuid(['arrival', 'arrivalbay', 'hourform'])->prefix('/emergency-board')->name('emergency-board')->group(function (): void {
-                Route::get('/', [EmergencyBoardController::class, 'index']);
-                Route::get('/wall', [EmergencyBoardController::class, 'wall'])->name('.wall');
-                Route::get('/setup', [EmergencyBoardController::class, 'setup'])->name('.setup');
+            Route::whereUuid(['arrival', 'arrivalbay', 'hourform'])->prefix('/emergency-board')->group(function (): void {
+                Route::get('/', [EmergencyBoardController::class, 'index'])->name('emergency-board');
+                Route::get('/wall', [EmergencyBoardController::class, 'wall'])->name('emergency-board.wall');
+                Route::get('/setup', [EmergencyBoardController::class, 'setup'])->name('emergency-board.setup');
                 Route::post('/setup', [EmergencyBoardController::class, 'write']);
                 Route::post('/setup/{hourform}/sign', [EmergencyBoardController::class, 'sign']);
                 Route::post('/setup/{hourform}/off', [EmergencyBoardController::class, 'drop']);
                 Route::post('/bays', [EmergencyBoardController::class, 'addBay']);
                 Route::post('/bays/{arrivalbay}/off', [EmergencyBoardController::class, 'dropBay']);
                 Route::post('/bays/{arrivalbay}/ready', [EmergencyBoardController::class, 'ready']);
-                Route::get('/{arrival}/band', [EmergencyBoardController::class, 'band'])->name('.band');
+                Route::get('/{arrival}/band', [EmergencyBoardController::class, 'band'])->name('emergency-board.band');
                 Route::post('/{arrival}/sort', [EmergencyBoardController::class, 'sort']);
                 Route::post('/{arrival}/doctor', [EmergencyBoardController::class, 'doctor']);
                 Route::post('/{arrival}/place', [EmergencyBoardController::class, 'place']);
             });
-            Route::whereUuid(['arrival', 'arrivaltask', 'hourform'])->prefix('/first-hour')->name('first-hour')->group(function (): void {
-                Route::get('/', [FirstHourController::class, 'index']);
+            Route::whereUuid(['arrival', 'arrivaltask', 'hourform'])->prefix('/first-hour')->group(function (): void {
+                Route::get('/', [FirstHourController::class, 'index'])->name('first-hour');
                 Route::post('/', [FirstHourController::class, 'come'])->middleware('throttle:60,1');
                 Route::post('/here', [FirstHourController::class, 'here'])->middleware('throttle:60,1');
-                Route::get('/forms', [FirstHourController::class, 'forms'])->name('.forms');
+                Route::get('/forms', [FirstHourController::class, 'forms'])->name('first-hour.forms');
                 Route::post('/forms', [FirstHourController::class, 'write']);
                 Route::post('/forms/{hourform}/sign', [FirstHourController::class, 'sign']);
                 Route::post('/forms/{hourform}/off', [FirstHourController::class, 'formOff']);
-                Route::get('/{arrival}', [FirstHourController::class, 'show'])->name('.one');
+                Route::get('/{arrival}', [FirstHourController::class, 'show'])->name('first-hour.one');
                 Route::post('/{arrival}/join', [FirstHourController::class, 'join']);
                 Route::post('/{arrival}/crew', [FirstHourController::class, 'crew']);
                 Route::post('/{arrival}/who', [FirstHourController::class, 'whoIs']);
@@ -1659,17 +1660,17 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{arrival}/handover/take', [FirstHourController::class, 'take']);
                 Route::post('/{arrival}/off', [FirstHourController::class, 'off']);
             });
-            Route::whereUuid(['ambulance', 'carrier', 'gate'])->prefix('/ambulances')->name('ambulances')->group(function (): void {
-                Route::get('/', [AmbulancesController::class, 'index']);
-                Route::get('/new', [AmbulancesController::class, 'form'])->name('.new');
+            Route::whereUuid(['ambulance', 'carrier', 'gate'])->prefix('/ambulances')->group(function (): void {
+                Route::get('/', [AmbulancesController::class, 'index'])->name('ambulances');
+                Route::get('/new', [AmbulancesController::class, 'form'])->name('ambulances.new');
                 Route::post('/', [AmbulancesController::class, 'ask'])->middleware('throttle:30,1');
-                Route::get('/services', [AmbulancesController::class, 'keep'])->name('.services');
+                Route::get('/services', [AmbulancesController::class, 'keep'])->name('ambulances.services');
                 Route::post('/services', [AmbulancesController::class, 'invite'])->middleware('throttle:20,1');
                 Route::post('/services/{carrier}/licence', [AmbulancesController::class, 'licence']);
                 Route::post('/services/{carrier}/stop', [AmbulancesController::class, 'stop']);
                 Route::post('/places', [AmbulancesController::class, 'place']);
                 Route::post('/places/{gate}/off', [AmbulancesController::class, 'placeOff']);
-                Route::get('/{ambulance}', [AmbulancesController::class, 'show'])->name('.one');
+                Route::get('/{ambulance}', [AmbulancesController::class, 'show'])->name('ambulances.one');
                 Route::post('/{ambulance}/say', [AmbulancesController::class, 'say'])->middleware('throttle:60,1');
                 Route::post('/{ambulance}/off', [AmbulancesController::class, 'off']);
             });
@@ -2404,6 +2405,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/room/limit', [CostController::class, 'limit'])->middleware('throttle:60,1');
             Route::post('/room/charges', [CostController::class, 'charge'])->middleware('throttle:60,1');
             Route::post('/room/charges/{charge}/back', [CostController::class, 'takeBack'])->whereNumber('charge')->middleware('throttle:60,1');
+            Route::whereUuid('cellplan')->prefix('/cell-plans')->group(function (): void {
+                Route::get('/', [CellPlanController::class, 'index'])->name('cell-plans');
+                Route::post('/', [CellPlanController::class, 'store'])->middleware('throttle:20,1');
+                Route::post('/{cellplan}/allow', [CellPlanController::class, 'allowed'])->middleware('throttle:20,1');
+                Route::post('/{cellplan}/code', [CellPlanController::class, 'again'])->middleware('throttle:20,1');
+                Route::post('/{cellplan}/drop', [CellPlanController::class, 'drop']);
+            });
             Route::get('/cells/{cell}/setup', [CellSetupController::class, 'show'])->where('cell', '[a-z0-9-]{2,30}')->name('cells.setup');
             Route::post('/cells/{cell}/setup', [CellSetupController::class, 'mark'])->where('cell', '[a-z0-9-]{2,30}')->middleware('throttle:60,1');
             Route::get('/second-site', [SecondSiteController::class, 'index'])->name('second-site');

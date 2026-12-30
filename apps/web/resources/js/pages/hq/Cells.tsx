@@ -69,7 +69,7 @@ export default function Cells({ cells, place, secret, ...frame }: HqFrame & { ce
             <div className="mb-3 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} className="!min-h-11" onClick={() => router.visit('/hq/updates')}>Updates</Button>{frame.maySeeInvoices && <Button quiet icon={Gauge} className="!min-h-11" onClick={() => router.visit('/hq/room')}>How full is this cell?</Button>}</div>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{bad.length ? `${bad[0]!.title} ${bad[0]!.state === 'silent' ? 'is silent' : 'has an alarm'}` : cells.length === 1 ? 'One cell, and it works' : `${cells.length} cells`}</h2><p className="mt-1 text-lg">Each cell has its own centres, database and address. When one breaks, the others go on.</p></div>
-                {!adding && <Button icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => setAdding(true)}>Add a cell</Button>}
+                <Button icon={Rocket} className="min-h-14 max-sm:w-full" onClick={() => router.visit('/hq/cell-plans')}>Prepare the next cell</Button>{!adding && <Button quiet icon={Plus} className="min-h-14 max-sm:w-full" onClick={() => setAdding(true)}>Add a cell</Button>}
             </section>
             <Tiles tiles={[
                 { area: 'centres', icon: Boxes, value: String(cells.length), label: 'Cells' }, { area: 'support', icon: Building2, value: spaced(used), label: 'Centres', note: `Room for ${spaced(room)}` },

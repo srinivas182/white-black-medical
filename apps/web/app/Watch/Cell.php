@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string $address
  * @property string $secret
- * @property ?array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, kit?: string, places?: bool, open?: bool, only?: ?string, print: string} $report
+ * @property ?array{version: string, test: bool, country?: string, place?: string, ok: bool, alarms: int, used: int, room: int, setup?: ?bool, kit?: string, places?: bool, open?: bool, only?: ?string, print: string} $report
  * @property ?Carbon $said_at
  * @property ?Carbon $seen_at
  */
