@@ -22,10 +22,14 @@ use App\Lab\LabResult;
 use App\Lab\LabWork;
 use App\Look\Looks;
 use App\Messages\Messenger;
+use App\Patients\Deaths;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Scripts\Prescription;
 use App\Start\PracticeGate;
+use App\StayClaims\StayClaimBook;
+use App\StayClaims\StayClaimDesk;
+use App\StayClaims\StayClaimPapers;
 use App\Updates\Updates;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -56,13 +60,15 @@ final readonly class ProofDesk
             $answer = ClaimAnswer::query()->find($claim->answer_id);
             $ask = ClaimAsk::create(['claim_id' => $claim->id, 'answer_id' => $answer?->kind === 'needs' && $answer->confirmed_at === null ? $answer->id : null, 'day' => $said['day'], 'until' => $said['until'], 'words' => $said['words'], 'state' => 'open', 'made_by' => $me->id]);
 
+            array_diff($said['kinds'], $this->rules->kinds($this->ofStay($claim, $centre))) === [] || throw new Refusal('This claim has no such paper.');
+
             foreach (array_keys($this->rules->papers) as $kind) {
                 if (! in_array($kind, $said['kinds'], true)) {
                     continue;
                 }
 
                 // Nothing about health stands on these more than the medical aid has already.
-                $body = $this->rules->isHealth($kind) ? null : ['packet' => $claim->packet ?? $this->packet->make($claim, $centre)];
+                $body = $this->rules->isHealth($kind) ? null : ($kind === 'stay' ? app(StayClaimPapers::class)->days($claim, $centre) : ['packet' => $claim->packet ?? $this->packet->make($claim, $centre)]);
                 ClaimProof::create(['ask_id' => $ask->id, 'kind' => $kind, 'state' => $body === null ? 'wanted' : 'ready', 'body' => $body, 'done_by' => $body === null ? null : $me->id, 'done_at' => $body === null ? null : now()]);
             }
 
@@ -86,14 +92,16 @@ final readonly class ProofDesk
     /**
      * The person who treated releases one paper.
      *
-     * @param  array{words: string, minimum: bool, needed: bool, source: ?string}  $said
+     * @param  array{words: string, minimum: bool, needed: bool, source: ?string, seen: string}  $said
      */
     public function release(string $proofId, array $said, Centre $centre, StaffMember $me): string
     {
         return $this->paper($proofId, $me, function (ClaimProof $paper, ClaimAsk $ask, Claim $claim) use ($said, $centre, $me): string {
             $body = match ($paper->kind) {
-                'report' => $this->report($said, $me), 'result' => $this->result($claim, (string) $said['source'], $said['needed'], $centre), 'script' => $this->script($claim, (string) $said['source']), default => throw new Refusal('This paper is ready already.'),
+                'report' => $this->report($said, $me), 'result' => $this->result($claim, (string) $said['source'], $said['needed'], $centre), 'script' => $this->script($claim, (string) $said['source']), default => app(StayClaimPapers::class)->make($paper->kind, $claim, (string) $said['source'], $centre),
             };
+            // Made by the program: only what this person has read may be released.
+            $this->rules->isOfStay($paper->kind) && ! hash_equals(StayClaimPapers::mark($body), $said['seen']) && throw new Refusal('This paper has changed, or you have not read it yet. Read it again, then release it.');
             $said['needed'] || ! $this->private->staysHere((string) json_encode($body, JSON_UNESCAPED_UNICODE)) || throw new Refusal('These words tell something very private. Take them out. If the question cannot be answered without them, tick that they are needed.');
             $paper->update(['state' => 'ready', 'body' => $body, 'why' => null, 'done_by' => $me->id, 'done_at' => now()]);
             // Another paper than the one that the patient has read needs a new yes.
@@ -124,6 +132,8 @@ final readonly class ProofDesk
             $papers = $this->papers($ask);
             $ask->state === 'gone' && throw new Refusal('Nothing is asked for any more.');
             $yes && $ask->state === 'given' && $ask->agreed !== 'no' && throw new Refusal('It is given already.');
+            // Nobody at the desk can say yes for somebody who has died. Who may, a health lawyer has to say.
+            $yes && Deaths::has($claim->patient_id) && throw new Refusal('This person has died. Papers about health stay here until a health lawyer has said who may agree.');
             $yes && (! $this->hasHealth($papers) || $papers->contains('state', 'wanted')) && throw new Refusal('The papers are not all ready to read yet.');
             $ask->update(['agreed' => $yes ? 'yes' : 'no', 'agreed_way' => $way, 'agreed_at' => now(), 'agreed_by' => $me?->id]);
             // Only the doors that show one of these papers.
@@ -194,6 +204,12 @@ final readonly class ProofDesk
         return false;
     }
 
+    /** The claim of a whole stay, where this hospital works with them. */
+    public function ofStay(Claim $claim, Centre $centre): bool
+    {
+        return app(StayClaimDesk::class)->on($centre) && app(StayClaimBook::class)->final($claim) !== null;
+    }
+
     public function mayRelease(Claim $claim, StaffMember $me): bool
     {
         return $this->desk->mayConfirm($claim, $me);
@@ -217,7 +233,7 @@ final readonly class ProofDesk
     /**
      * Results and prescriptions that the person who treated can choose from. Results only when the patient has seen them.
      *
-     * @return array{results: list<array{id: string, name: string, day: string}>, scripts: list<array{id: string, name: string, day: string}>}
+     * @return array{results: list<array{id: string, name: string, day: string}>, scripts: list<array{id: string, name: string, day: string}>, notes: list<array{id: string, name: string, day: string}>}
      */
     public function sources(Claim $claim, Centre $centre): array
     {
@@ -225,6 +241,7 @@ final readonly class ProofDesk
         $zone = Country::of($centre->country)->timezone;
 
         return [
+            'notes' => $this->ofStay($claim, $centre) ? app(StayClaimPapers::class)->notes($claim) : [],
             'results' => array_values(LabWork::query()->whereIn('patient_id', $files)->whereNotNull('shown_id')->latest('shown_at')->latest('id')->limit(20)->get()->map(fn (LabWork $w): array => ['id' => $w->id, 'name' => $w->test, 'day' => $w->came_at->copy()->setTimezone($zone)->toDateString()])->all()),
             'scripts' => array_values(Prescription::query()->whereIn('patient_id', $files)->whereNull('stopped_at')->where('signed', '<>', 'practice')->latest('day')->latest('id')->limit(20)->get()->map(fn (Prescription $s): array => ['id' => $s->id, 'name' => implode(', ', array_column($s->read()['items'], 'name')), 'day' => $s->day])->all()),
         ];

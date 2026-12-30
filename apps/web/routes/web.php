@@ -95,6 +95,7 @@ use App\Http\Controllers\Centre\SignController;
 use App\Http\Controllers\Centre\SleepController;
 use App\Http\Controllers\Centre\StartController as CentreStartController;
 use App\Http\Controllers\Centre\StayBillsController;
+use App\Http\Controllers\Centre\StayClaimsController;
 use App\Http\Controllers\Centre\StayMedicinesController as CentreStayMedicines;
 use App\Http\Controllers\Centre\StayPricesController;
 use App\Http\Controllers\Centre\StoreController as CentreStore;
@@ -1809,6 +1810,14 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{billstay}/none', [StayBillsController::class, 'none']);
                 Route::post('/{billstay}/close', [StayBillsController::class, 'close']);
                 Route::post('/{billstay}/deposit', [StayBillsController::class, 'deposit']);
+            });
+            Route::whereUuid(['claim', 'stayitem'])->prefix('/stay-claims')->group(function (): void {
+                Route::get('/', [StayClaimsController::class, 'index'])->name('stayclaims');
+                Route::get('/codes', [StayClaimsController::class, 'codes'])->name('stayclaims.codes');
+                Route::put('/codes/{stayitem}', [StayClaimsController::class, 'code']);
+                Route::get('/{claim}', [StayClaimsController::class, 'show'])->name('stayclaim');
+                Route::post('/{claim}/doctor', [StayClaimsController::class, 'doctor']);
+                Route::post('/{claim}/number', [StayClaimsController::class, 'number']);
             });
             Route::whereUuid(['patient', 'payplan'])->prefix('/plans')->group(function (): void {
                 Route::get('/', [PlansController::class, 'index'])->name('plans');

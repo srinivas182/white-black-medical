@@ -7,7 +7,7 @@ import { when } from '@/kit/lab';
 import { day, money } from '@/kit/money';
 import { chip } from '@/kit/passport';
 import type { CentreFrame } from '@/kit/page';
-import { Looks } from '@/kit/proof';
+import { Body, Looks } from '@/kit/proof';
 import { Chips, small, taken, todayHere, WordsForm, wrong } from '@/kit/special';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 
@@ -22,7 +22,7 @@ function AskForm({ p, onDone }: { p: ClaimProofPage; onDone: () => void }) {
     return (
         <form noValidate className="grid gap-4" onSubmit={(ev) => { ev.preventDefault(); form.post(`/centre/claims/${p.claim.id}/proof`, { preserveScroll: true, onSuccess: (r) => { if (taken(r)) onDone(); } }); }}>
             <Field label="What do they ask?" unit="in their words" htmlFor="a-words" error={e.words}><textarea id="a-words" rows={2} maxLength={500} value={form.data.words} onChange={(ev) => { form.setData('words', ev.target.value); form.clearErrors('words'); }} /></Field>
-            <fieldset><legend className="mb-1.5 font-semibold">What do they need for that? <span className="font-normal text-mute">Never more than they ask</span></legend><div className="flex flex-wrap gap-2">{(Object.keys(paperKinds) as PaperKind[]).map((k) => <button key={k} type="button" aria-pressed={form.data.kinds.includes(k)} className={chip(form.data.kinds.includes(k))} onClick={() => flip(k)}>{paperKinds[k].title}</button>)}</div>{wrong(e.kinds ?? e['kinds.0'])}</fieldset>
+            <fieldset><legend className="mb-1.5 font-semibold">What do they need for that? <span className="font-normal text-mute">Never more than they ask</span></legend><div className="flex flex-wrap gap-2">{p.kinds.map((k) => <button key={k} type="button" aria-pressed={form.data.kinds.includes(k)} className={chip(form.data.kinds.includes(k))} onClick={() => flip(k)}>{paperKinds[k].title}</button>)}</div>{wrong(e.kinds ?? e['kinds.0'])}</fieldset>
             <div className="grid gap-3 sm:grid-cols-2"><Field label="Asked on" htmlFor="a-day" error={e.day}><input id="a-day" type="date" max={p.today} value={form.data.day} onChange={(ev) => { form.setData('day', ev.target.value); form.clearErrors('day'); }} /></Field><Field label="They want it until" htmlFor="a-until" error={e.until}><input id="a-until" type="date" value={form.data.until} onChange={(ev) => { form.setData('until', ev.target.value); form.clearErrors('until'); }} /></Field></div>
             <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" className="min-h-14 max-sm:flex-1" disabled={form.processing}>Write it down</Button></div>
         </form>
@@ -34,19 +34,24 @@ function Release({ p, paper }: { p: ClaimProofPage; paper: ProofPaperRow }) {
     const [no, setNo] = useState(false);
     const form = useForm({ words: '', minimum: false, needed: false, source: '', looked: false });
     const e = form.errors as Record<string, string | undefined>;
-    const list = paper.kind === 'result' ? p.sources?.results : p.sources?.scripts;
+    // Made from what is signed already, so there is nothing to choose.
+    const ready = ['theatre', 'implants', 'home'].includes(paper.kind);
+    const list = paper.kind === 'result' ? p.sources?.results : paper.kind === 'opnote' ? p.sources?.notes : p.sources?.scripts;
+    const draft = p.drafts[ready ? paper.kind : form.data.source];
+    const words = paper.kind === 'result' ? ['Which result?', 'There is no result that the patient has seen.'] : paper.kind === 'opnote' ? ['Which operation?', 'No note of an operation is signed.'] : ['Which prescription?', 'There is no prescription.'];
     const tick = (k: 'minimum' | 'needed' | 'looked', words: string) => <div><label className="flex min-h-11 items-start gap-3"><input type="checkbox" className={box} checked={form.data[k]} onChange={(ev) => { form.setData(k, ev.target.checked); form.clearErrors(k); }} /><span>{words}</span></label>{wrong(e[k])}</div>;
     if (no) return <div className="mt-3"><Chips<NoWhy> label="Why not?" options={Object.entries(noWhys) as [NoWhy, string][]} value="" onPick={(why) => router.post(`/centre/claims/papers/${paper.id}/refuse`, { why }, { preserveScroll: true })} /><Button quiet className={`mt-2 ${small}`} onClick={() => setNo(false)}>Back</Button></div>;
     return (
-        <form noValidate className="mt-3 grid gap-3" onSubmit={(ev) => { ev.preventDefault(); form.transform((d) => ({ ...d, source: d.source || null } as never)); form.post(`/centre/claims/papers/${paper.id}/release`, { preserveScroll: true }); }}>
+        <form noValidate className="mt-3 grid gap-3" onSubmit={(ev) => { ev.preventDefault(); form.transform((d) => ({ ...d, source: d.source || null, seen: draft?.seen || null } as never)); form.post(`/centre/claims/papers/${paper.id}/release`, { preserveScroll: true }); }}>
             {paper.kind === 'report' ? <>
                 {p.note && <p className="rounded-2xl bg-[#fff1cf] p-3.5 break-words"><b>Your note of that day:</b> {p.note}</p>}
                 <Field label="Your answer" unit="only what the question needs" htmlFor={`w-${paper.id}`} error={e.words}><textarea id={`w-${paper.id}`} rows={5} maxLength={1500} value={form.data.words} onChange={(ev) => { form.setData('words', ev.target.value); form.clearErrors('words'); }} /></Field>
                 {p.country === 'ZA' && tick('minimum', 'This belongs to the prescribed minimum benefits. I say so as the person who treated')}
-            </> : list?.length ? <Chips label={paper.kind === 'result' ? 'Which result?' : 'Which prescription?'} options={list.map((s) => [s.id, `${s.name}, ${day(s.day)}`])} value={form.data.source} onPick={(source) => { form.setData('source', source); form.clearErrors('source'); }} error={e.source} /> : <p>{paper.kind === 'result' ? 'There is no result that the patient has seen.' : 'There is no prescription.'}</p>}
+            </> : ready ? <p>The program makes this paper from what is written down and signed. Read it here. It leaves only after the yes of the patient.</p> : list?.length ? <Chips label={words[0]!} options={list.map((s) => [s.id, `${s.name}, ${day(s.day)}`])} value={form.data.source} onPick={(source) => { form.setData('source', source); form.clearErrors('source'); }} error={e.source} /> : <p>{words[1]}</p>}
+            {draft && (draft.body ? <section aria-label="The paper as it would leave" tabIndex={0} className="max-h-[32rem] overflow-y-auto rounded-2xl border-[1.5px] border-line bg-k-tint p-3.5"><Body kind={paper.kind} body={draft.body} /></section> : <p className="rounded-2xl bg-[#fff1cf] p-3.5"><b>We cannot make it.</b> {draft.why}</p>)}
             {tick('needed', 'Something very private stands in it, and the question cannot be answered without it')}
             {tick('looked', 'I have looked. It is right, and not more than they ask')}
-            <div className="flex flex-wrap gap-2.5"><Button quiet icon={X} onClick={() => setNo(true)}>We do not give it</Button><Button type="submit" icon={Check} className="max-sm:flex-1" disabled={form.processing || (paper.kind !== 'report' && !list?.length)}>Release it</Button></div>
+            <div className="flex flex-wrap gap-2.5"><Button quiet icon={X} onClick={() => setNo(true)}>We do not give it</Button><Button type="submit" icon={Check} className="max-sm:flex-1" disabled={form.processing || (paper.kind !== 'report' && (ready ? !draft?.body : !list?.length))}>Release it</Button></div>
         </form>
     );
 }
@@ -105,7 +110,7 @@ function AskCard({ p, a, onDoor }: { p: ClaimProofPage; a: ProofAsk; onDoor: () 
                 {open && x.state === 'wanted' && (p.may.release ? <Release p={p} paper={x} /> : <p className="mt-2 text-mute">Only the person who treated releases it.</p>)}</li>)}</ul>
             {a.agreed && <p className="mt-3 font-semibold">The patient said {a.agreed}{a.agreedAt && `, ${when(a.agreedAt)}`}{a.agreedWay === 'app' && ', in the app'}.</p>}
             {open && p.may.work && <>
-                {a.health && a.agreed === null && !a.papers.some((x) => x.state === 'wanted') && <Agree a={a} />}
+                {a.health && a.agreed === null && !a.papers.some((x) => x.state === 'wanted') && (p.died ? <p className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>This person has died.</b> Papers about health stay here until a health lawyer has said who may agree.</p> : <Agree a={a} />)}
                 {a.missing.length > 0 ? <p className="mt-3 rounded-2xl bg-[#fff1cf] p-3.5"><b>Nothing leaves yet.</b> {a.missing.join(' ')}</p> : hand ? <ByHand path={`/centre/claims/asks/${a.id}/give`} onDone={() => setHand(false)} /> : <div className="mt-3 flex flex-wrap gap-2.5"><Button icon={DoorOpen} className="min-h-14 max-sm:w-full" onClick={onDoor}>Let them look here</Button><Button quiet icon={Send} onClick={() => setHand(true)}>I sent it by hand</Button></div>}
                 <Button quiet className={`mt-3 ${small}`} onClick={() => router.post(`/centre/claims/asks/${a.id}/drop`, {}, { preserveScroll: true })}>They do not need it any more</Button></>}
         </Card>

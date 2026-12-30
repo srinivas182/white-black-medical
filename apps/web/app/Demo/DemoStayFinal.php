@@ -99,7 +99,7 @@ final readonly class DemoStayFinal
     }
 
     /** @param  list<array{string, int, int}>  $beds  Ward, and from and until so many hours ago */
-    private function stay(string $first, string $last, string $born, string $sex, array $beds, string $phone, StaffMember $owner): Stay
+    public function stay(string $first, string $last, string $born, string $sex, array $beds, string $phone, StaffMember $owner): Stay
     {
         $patient = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, $phone === '' ? null : (string) Phone::from($phone), 'cash', null), [], 40, $owner);
         [$in, $out] = [now()->subHours($beds[0][1]), now()->subHours($beds[count($beds) - 1][2])];

@@ -77,7 +77,7 @@ function Problems({ c }: { c: ClaimFile }) {
     const [seen, setSeen] = useState<ProblemKey[]>([]);
     const form = useForm({ looked: [] as ProblemKey[] });
     const [red, odd] = [stops(c.problems), looks(c.problems)];
-    const go = (k: ProblemKey) => { const w = problemOf(k).who; return w === 'desk' && c.may.check ? ['Medical aid', `/centre/claims/patients/${c.patientId}`] : w === 'setup' && c.may.work ? ['Settings', '/centre/claims/setup'] : k === 'paid' || k === 'no_person' ? ['Bill', `/centre/bills/${c.billId}`] : null; };
+    const go = (k: ProblemKey) => { const w = problemOf(k).who; return w === 'desk' && c.may.check ? ['Medical aid', `/centre/claims/patients/${c.patientId}`] : k.startsWith('stay_') && c.stay ? k === 'stay_code' && c.may.work ? ['Codes', '/centre/stay-claims/codes'] : ['The stay', `/centre/stay-claims/${c.id}`] : w === 'setup' && c.may.work ? ['Settings', '/centre/claims/setup'] : k === 'paid' || k === 'no_person' ? ['Bill', `/centre/bills/${c.billId}`] : null; };
     const keys = [...new Set(odd.map((p) => p.key))];
     const all = keys.every((k) => seen.includes(k));
     return (
@@ -154,7 +154,7 @@ export default function Claim({ claim: c, ...frame }: CentreFrame & { claim: Cla
     const linked = c.given?.way === 'Through the link';
     return (
         <CentreShell at="claims" title="Claim" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button>{c.may.work && <Button quiet onClick={() => router.visit(`/centre/bills/${c.billId}`)}>Bill {c.bill}</Button>}</div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/claims')}>All claims</Button>{c.may.work && <Button quiet onClick={() => router.visit(`/centre/bills/${c.billId}`)}>Bill {c.bill}</Button>}{c.stay && <Button quiet onClick={() => router.visit(`/centre/stay-claims/${c.id}`)}>The stay</Button>}</div>
             <section className="hero flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-0"><h2 className="text-3xl break-words">{c.patient}</h2><p className="mt-1 text-lg break-words">{c.scheme || 'No medical aid'}, {day(c.day)}. Treated by {c.person || 'nobody'}</p><p className="mt-2 flex flex-wrap gap-2"><Pill area={says.area}>{says.words}</Pill>{(open || c.state === 'ready') && <Pill area={c.days <= 30 ? 'support' : 'centres'}>{leftWords(c.days)}</Pill>}</p></div>
                 <p className="num text-4xl">{money(c.cents)}</p>

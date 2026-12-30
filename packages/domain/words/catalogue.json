@@ -583,6 +583,8 @@
   {"id":"w888f308e79e032c","place":"money","en":"Closed after wrong codes","careful":true},
   {"id":"wf8900e80dd17603","place":"money","en":"Stopped by the centre","careful":true},
   {"id":"w1d1b7cebe74f9b0","place":"money","en":"The time is over","careful":true},
+  {"id":"wfd51e6840762bb0","place":"money","en":"batch {0}","careful":true},
+  {"id":"wb844f8b1b1f35ce","place":"money","en":"serial number {0}","careful":true},
   {"id":"w95b7f9398063636","place":"money","en":"bill {0}","careful":true},
   {"id":"w68ab07215832e19","place":"money","en":"Read and decide","careful":true},
   {"id":"waf1ab9abc91ad39","place":"money","en":"of {0}","careful":true},

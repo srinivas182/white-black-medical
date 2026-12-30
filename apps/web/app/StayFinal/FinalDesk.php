@@ -17,6 +17,7 @@ use App\Patients\Patient;
 use App\Prices\Money;
 use App\Prices\VatSettings;
 use App\Refusal;
+use App\StayClaims\StayClaimDesk;
 use App\Updates\Updates;
 use App\Wards\Admission;
 use App\Wards\CaseDesk;
@@ -133,6 +134,7 @@ final readonly class FinalDesk
             $bill = $this->bills->make(new BillDraft($file, Patient::query()->findOrFail($file)->payer, null, [], '', '', $billTo, $of->total_cents, $of->id, stay: $lines), $centre, $me);
             $bill instanceof Bill || throw new Refusal('This bill needs a yes of somebody else.');
             $of->update(['closed_by' => $me->id, 'closed_at' => now(), 'bill_id' => $bill->id]);
+            app(StayClaimDesk::class)->begins($bill, $stay, $centre);
             // So the page of the prices can compare it with what was told before the stay.
             $plan = StayPlan::query()->where('stay_id', $stay->id)->value('id');
             $plan === null || StayBill::query()->firstOrCreate(['bill_id' => $bill->id], ['plan_id' => $plan, 'made_by' => $me->id]);

@@ -256,6 +256,9 @@ enum Ability
     /** Writes what a stay will cost most likely. */
     case CountStays;
     case WriteStayBills;
+
+    /** Works on the claim of a whole stay. Sees no code and no note, only what is there and what is missing. */
+    case SeeStayClaims;
     /** Gives a bed, and moves somebody to another one. */
     /** Look who somebody is, print the band, and keep things. */
     case AdmitPeople;
@@ -466,7 +469,9 @@ enum Ability
             self::SetUpImages => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::SeeImageRegister => ['centre-owner', 'practice-manager', 'lab-or-imaging-manager', ...self::IMAGES],
             self::ReadNotes, self::FollowUp, self::WriteNotes => [...array_values(array_diff(self::CARE, ['community-health-worker'])), ...self::WARD_STAFF],
-            self::ConfirmCodes, self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            self::HoldOnline, self::SeeScripts => array_values(array_diff(self::CARE, ['community-health-worker'])),
+            // Who treats in a hospital answers for the codes of a stay.
+            self::ConfirmCodes => [...array_values(array_diff(self::CARE, ['community-health-worker'])), 'surgeon', 'ward-doctor', 'anaesthetist'],
             self::OpenPassports => [...self::CARE, ...self::WARD_STAFF],
             // Finance pays the orders.
             self::SeeStore => ['centre-owner', 'practice-manager', 'stock-and-dispensary', 'centre-finance', ...self::CARE],
@@ -491,6 +496,7 @@ enum Ability
             self::AskStay => ['doctor-and-solo-gp', 'ward-doctor', 'emergency-nurse-and-doctor', 'midwife'],
             self::PlanStays => ['doctor-and-solo-gp', 'ward-doctor', 'practice-manager', 'admissions-clerk', 'bed-manager'],
             self::CountStays => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager'],
+            self::SeeStayClaims => ['centre-owner', 'practice-manager', 'case-manager', 'billing-and-claims'],
             self::WriteStayBills => ['centre-owner', 'practice-manager', 'admissions-clerk', 'case-manager', 'billing-and-claims'],
             self::AdmitPeople => ['practice-manager', 'admissions-clerk', 'bed-manager', 'ward-manager', 'ward-nurse', 'emergency-nurse-and-doctor'],
             self::AskPermissions => ['practice-manager', 'admissions-clerk', 'case-manager'],

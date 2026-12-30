@@ -125,7 +125,7 @@ final readonly class TheatreCharges
     }
 
     /** @return list<TheatreCase> */
-    private function cases(string $stayId): array
+    public function cases(string $stayId): array
     {
         $patient = Stay::query()->findOrFail($stayId)->patient_id;
 

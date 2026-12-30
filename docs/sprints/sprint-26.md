@@ -6,7 +6,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a patient
 |---|---|---|
 | 1 | After two days: call or message, home equipment, the next doctor gets the report (role 51) | **Done on our side. No patient and no doctor outside has used it** |
 | 2 | Intensive care and end of life: hourly chart, respectful process, required papers (roles 39, 41) | **Done on our side. No ward has used it** |
-| 3 | Hospital claims: stay, theatre and implants, proof pack, answers (roles 15, 48) | |
+| 3 | Hospital claims: stay, theatre and implants, proof pack, answers (roles 15, 48) | **Done on our side. No hospital and no medical aid has used it** |
 | 4 | Safety review fixes: outside review, fix list, second security test (role 9) | |
 | 5 | Discharge and support staff: what holds people back, porters, meals and cleaning (roles 49, 50) | |
 
@@ -138,3 +138,68 @@ Public pages, 30 December 2026. We have not used these products.
 3. Should wishes go over to the next stay, and who looks at them again?
 4. Which official papers does a hospital in each province need after a death?
 5. Which monitors does the pilot ward have? A link needs an answer from SAHPRA first.
+
+# Part 3 (26C): the claim of a stay
+
+Goal: the hospital sends a claim for a whole stay that fits, knows which papers are there before anybody asks, and sees which part was not paid.
+
+## What was wrong before
+
+A bill of a stay became a claim, but nobody could finish it: no doctor stands on such a bill, and things on the price list of a stay had no place for a code. The days to send it were counted from the bill, and not from the end of the stay. All three are repaired.
+
+## Plan and decisions, part 3
+
+1. **Same way as every other claim.** Codes, checks, sending, answers and letters stay where they are. This part adds only what a stay needs more.
+2. **The case manager names the doctor who answers for the codes.** Only a doctor of the wards or somebody who operates. Another doctor confirms again.
+3. **Surgeons, ward doctors and anaesthetists can confirm codes now,** only on claims that carry their name.
+4. **The hospital types its codes for stays once.** We deliver none.
+5. **The page compares, and knows no rule.** Days against the yes, the number of the yes, open questions, notes without a signature, things in the body without a line on the bill, goods of a vendor that are not settled, and what was written down after the bill. All of these warn. Only a missing doctor and a missing code stop.
+6. **Papers are ready before anybody asks:** days of the stay, times in the theatre, what stays in the body with batch and serial number, the signed note of one operation, the signed report after the stay.
+7. **The doctor reads the paper before the release.** If it has changed since then, it is shown again. Then the patient says yes, as before.
+8. **Whoever has died cannot say yes, and the desk cannot say it for them.**
+9. **The answer by part:** nights, time in the theatre, what stays in the body, the rest. The reason stands there in their words.
+10. **The case manager sees no code, no kind of operation and no words of a note.**
+
+Switch: `stay-claims`, needs `claims` and `stay-final`. Ability: `SeeStayClaims`. Table: `stay_codes`. Demo: `--stay-claims`.
+
+## Limits, part 3
+
+- **No medical aid is connected.** Sending goes by hand, or through our own test service.
+- One claim for one stay. A claim in the middle of a long stay is not possible.
+- The codes of the illness count for the whole claim, not for one line.
+- The invoice of a vendor cannot be added as a file yet. The page only says if it is settled.
+- Doctors with their own practice send their own claims.
+- Claims that were made before this part keep their old last day.
+- A paper of the laboratory or a picture is not made by itself. One test result can be released as before.
+- The staff pages are on the website, not in the care app.
+
+## Not proven, part 3
+
+- No case manager, no doctor and no medical aid has used it. All names, codes and answers in the pictures are invented.
+- Whether a medical aid takes these papers in this form.
+- Whether fewer claims come back. We do not promise it.
+
+## Why this matters here
+
+- [Supreme Court of Appeal, 2015](https://lawlibrary.org.za/akn/za/judgment/zasca/2015/161): a medical aid saw only from the hospital's account that something was fitted, and the code on it was for another kind.
+- [Rules for injuries at work](https://www.acts.co.za/compensation/n4571_private_hospitals_per_d_): the invoice of the supplier with the name of the maker belongs to the bill.
+- [News24](https://www.news24.com/business/money/medical-schemes-what-you-need-to-know-about-pre-authorisation-20240922): a yes before the stay is no promise to pay. The page says the same.
+
+## Leaders, part 3
+
+Public pages, 30 December 2026. We have not used these products.
+
+| Leader | What they do | Compared with us |
+|---|---|---|
+| [Waystar](https://waystar.com/clients-partners/health-systems-hospitals), USA | Works beside large hospital systems, sends claims, and looks before the bill for what does not fit in the notes | **Far ahead: connected to payers, and used by large hospitals** |
+| [Experian ClaimSource](https://experian.com/blogs/healthcare/2019/02/reduce-claim-denial-rates), USA | Own checks inside Epic. Writes that one hospital reached 99% accepted claims | Ahead: a real number. We have none |
+
+**Their gap, as far as we read:** these pages do not say that a patient agrees before a paper about health leaves.
+
+## To ask, part 3
+
+1. Which case manager looks at the checks for two hours: what is missing, what is wrong?
+2. Does a medical aid want the invoice of the vendor with each claim?
+3. Health lawyer: who may agree when somebody has died?
+4. Do long stays need a claim in the middle, and how often?
+5. May the bill name a ward such as "Ward for the mind"? Or should the price list use neutral names?

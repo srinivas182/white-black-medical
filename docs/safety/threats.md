@@ -1383,3 +1383,12 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1313 | The wrong person is handed over after a death | Two people read name and band before it | Built, tested. The second person does not sign in |
 | 1314 | A family learns of a death from a phone | Nothing goes to a family by itself | Built, tested |
 | 1315 | An official paper is missing | The hospital writes its own steps, a second doctor signs. "Not needed" wants a reason | Built, tested. **Open: a health lawyer reads the list of a real hospital** |
+| 1316 | A nurse or the desk confirms the codes of a stay | Only a doctor of the wards or somebody who operates can be named. Another doctor has to confirm again | Built, tested |
+| 1317 | The claim is sent too late, because the days are counted from the bill | They run from the last day of the stay | Built, tested |
+| 1318 | A stay is claimed that was longer than the yes, and nobody sees it | Both days stand beside each other. It warns and never stops the claim | Built, tested |
+| 1319 | Something in the body is not on the bill, or stands there with the wrong code | The page says what has no line. We do not know if a code is right | Built, tested. **Open: somebody who works with hospital claims** |
+| 1320 | A paper about health leaves that the doctor has not read | The paper is shown first. If it changes after that, it cannot be released | Built, tested |
+| 1321 | The name of a ward tells what illness it was | The paper with the days has no ward. The bill still names the nights as the hospital calls them | Partly. **Open: the names on the price list** |
+| 1322 | The desk says yes for somebody who has died | Refused. A health lawyer has to say who may agree | Built, tested. **Open: a health lawyer** |
+| 1323 | A case manager reads illnesses | No code, no kind of operation and no words of a note on this page. What stays in the body is named, as on the bill | Built, tested |
+| 1324 | The note of another patient goes out | Only signed operations of this stay can be chosen | Built, tested |
