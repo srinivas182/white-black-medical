@@ -15,7 +15,7 @@ export default function LocalLab({ page: p, columns, ask, ...frame }: CentreFram
     const [open, setOpen] = useState('');
     const g = groups(p);
     const look = p.files.reduce((n, f) => n + f.look, 0);
-    const series = [{ name: 'Doctor can read it', values: p.weeks.out }, { name: 'Still missing', values: p.weeks.open }];
+    const series = [{ name: 'Doctor can read it', values: p.weeks.out }, { name: 'Not out yet', values: p.weeks.open }];
     return (
         <CentreShell at="tests" title="Names and other laboratories" frame={frame}>
             <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/tests')}>Tests</Button>{p.may.month && <Button quiet icon={CalendarDays} onClick={() => router.visit(`/centre/tests/local/month?month=${p.month}`)}>One month on paper</Button>}</div>

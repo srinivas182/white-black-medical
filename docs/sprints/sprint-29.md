@@ -10,7 +10,7 @@ Started 30 December 2026. Five parts, each its own pull request. The same platfo
 | 2 | Local clinic rules: local forms, registration check, pilot practice (role 20) | **Done on our side. No paper of a real country is in it, and there is no line to any council** |
 | 3 | Local money and store: currency and tax, local payment, first distributor (roles 2, 55) | **Done on our side. No tax, way to pay or vendor of a real second country is in it, and we are connected to no payment service** |
 | 4 | New country cell: data stays in the country, country kit filled, update path (roles 1, 2) | **Done on our side. No server is rented in any country, and no lawyer has said where data may stand** |
-| 5 | Local laboratories: local test names, outside laboratories, reports (role 35) | To build |
+| 5 | Local laboratories: local test names, outside laboratories, reports (role 35) | **Done on our side. No laboratory is connected, and nobody from a laboratory has read a name** |
 
 **Finished when** (sprint plan): a practice in the second country has its first visit. **From others:** the country, and people who live and work there.
 
@@ -169,3 +169,48 @@ This is reading, not legal advice.
 - [HIT Consultant](https://hitconsultant.net/?p=93599): most buyers outside America ask first where the data stands.
 - [KLAS, in Healthcare IT News](https://www.healthcareitnews.com/news/epic-cerner-and-others-moving-expanding-global-ehr-market-says-klas): customers of the large vendors tell of late starts and trouble with editions for one country.
 - **Still far ahead of us:** the large vendors really run in many countries.
+
+# Part 5 (29E): local laboratories
+
+![Names](../previews/sprint-29e-1-names-and-files.png)
+
+## Plan and decisions, part 5
+
+Labels, bags, results typed from paper, limits and the quality of the laboratory were there already (sprints 10, 11, 14 and 16). This part adds what a second country, and a second laboratory, need.
+
+1. **HQ writes how people call a test in a country.** Only names: no code list, no unit, no range. Somebody who works in a laboratory there reads them, typed by a second person of HQ. One name may mean only one test.
+2. **A centre says which of its tests is which one.** The program proposes only when the name is exactly known. A person compares the handbook and says yes.
+3. **A doctor finds a test under each name,** also while writing a note.
+4. **The same test at another laboratory a short time ago asks for a second look,** also when it is called something else there.
+5. **Results of the same test stand side by side, never in one line of numbers.** Each keeps its own unit and range. Two units: the page says do not compare.
+6. **Results of another laboratory can come as a file (CSV).** Matched by our number on the tube and the test, never by a name. The file is not kept.
+7. **A file is only a faster way to type.** A second person still compares each result with the paper and releases it.
+8. **What does not fit exactly is not taken over,** and it stands on a list with what to do: an unknown tube, two values, no unit, another unit. We never convert.
+9. **A file never writes over a value that stands here.** A correction is typed, with the reason.
+10. **A value that cannot wait is said at once** to whoever reads the file.
+11. **One month on paper:** how many of each test, how long from taking the blood until a doctor could read it, and why tubes came back. Sums only. A test with rules of its own has no name there.
+12. **Names travel to other cells of the same country** (part 4), and never as a second test with the same name.
+
+## Limits, part 5
+
+- No laboratory is connected. Somebody downloads the file and reads it in. PDF and HL7 are not read.
+- One report number for each file. A file with several reports has to be read one by one.
+- The laboratory has to know our number on the tube. With a sticker of its own it works when the sticker was scanned.
+- The month is no official form of a country. We made up no form and no list of infections that have to be told.
+- The care app finds tests by their own name only. Files are read on the website.
+- A repeated unit is asked for each value once.
+
+## Not proven, part 5
+
+- **No real laboratory has sent a file.** Names, values and ranges in the pictures are made up.
+- **No person from a laboratory has read a name.**
+- Whether reading a file is really faster and safer than typing here. Nobody has measured it.
+
+## What we read, part 5
+
+- [AHRQ on a study of test names](https://psnet.ahrq.gov/node/41954/psn-pdf): wrong orders stay common, also with orders by computer.
+- [A study of handwritten orders](https://journals.sagepub.com/doi/10.1177/183335831504400302): about one in ten had an error, most of them typed wrong.
+- [A comment on test codes](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7613542/), with a project in Kenya: names are easily mixed up, and code lists have weak points too.
+- [ASLM on sending results back electronically](https://aslm.org/wp-content/uploads/2024/08/LabCoP-Recipe-9-Electronic-Return-of-Results-EN.pdf): what has worked in Africa.
+- [ICAP on Eswatini](https://icap.columbia.edu/news-events/by-improving-connectivity-between-patient-health-databases-and-national-laboratories-icap-helps-accelerate-diagnostic-services-in-eswatini/): a real connection to 22 laboratories.
+- **Still far ahead of us:** systems with a real connection, where nobody carries a file.

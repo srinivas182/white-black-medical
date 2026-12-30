@@ -1547,3 +1547,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1477 | An update breaks the rules of a country in all its cells at once | One cell of each country alone, with a day of rest | Built, tested with a made-up hosting |
 | 1478 | An update goes round in the middle of a working day | Each cell waits for its own night, if the person who starts it says so | Built, tested with a made-up hosting |
 | 1479 | A cell is called ready, and nobody has heard it | A silent cell is named, and the step stays open | Built, tested |
+| 1480 | A test has two names, and the wrong one is ordered | One name means only one test in a country. A second person and somebody from a laboratory look at it | Built, tested |
+| 1481 | Two tests are taken for the same one | Never by itself. Somebody compares the handbooks, and two tests of one laboratory can never be the same | Built, tested |
+| 1482 | Numbers of two laboratories are read as one line | They stand side by side with their own unit and range, and a warning when units differ | Built, tested |
+| 1483 | A file puts a result into the wrong file | Matched by the number on the tube, and only when it went to this laboratory with this test. A second person compares with the paper | Built, tested |
+| 1484 | A unit is wrong by a factor | No unit, no result. Another way of writing is asked once. Nothing is converted | Built, tested |
+| 1485 | A file writes over a value that a doctor has read | It never does. A correction is typed, with a reason | Built, tested |
+| 1486 | A dangerous value waits in a file | Whoever reads the file is told at once, and sent to the list | Built, tested |
+| 1487 | A file carries names of patients | They are not read and the file is not kept. What we keep is locked | Built, tested |
+| 1488 | The month on paper shows who had a careful test | Sums only, and such a test has no name there | Built, tested |
+| 1489 | Another cell brings a second test with the same name | It is shown as different, and not taken over | Built, tested |
