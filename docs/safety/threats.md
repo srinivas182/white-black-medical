@@ -1587,3 +1587,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1517 | One partner reads another one | Every question begins with the partner of the person | Built, tested |
 | 1518 | Somebody who has left still reads fees | The person is read at each click | Built, tested |
 | 1519 | A vendor changes the earnings of a branch afterwards | A month that is over does not change, and lines are only added | Built, tested. The running month can change, and the branch sees who did it |
+| 1520 | Somebody at HQ opens a false cell alone | One prepares, another super admin allows, the database holds it | Built, tested |
+| 1521 | The code for a new cell is stolen | Seen once, 24 hours, only the first server, kept as a mark. "New code" and "Take it back" end it | Built, tested. **Who is faster than the right server gets the plan.** Then the right one is refused, and people have to take the plan back |
+| 1522 | Somebody guesses codes | 160 bits, ten tries a minute, one answer for wrong, old and used | Built, tested |
+| 1523 | The plan is read on its way | Only https on a live system, no redirect | Built, tested |
+| 1524 | Keys of the safe travel with the plan | They are never in it. A person types them | Built, tested |
+| 1525 | A name or a patient stands in two cells | Own database, users and keys for each. `tools/ten-check.sh` compares | Tested with ten cells and made-up data |
+| 1526 | HQ believes a cost that is wrong | Only typed prices, how it is counted stands beside it, "Not known" when none is typed | Built, tested. **No real price is known** |
+| 1527 | One cell grows too large and too many centres stop together | Counted with at most 1,000 | Built, tested. It is a count, HQ can still decide otherwise in the settings of the cell |
+| 1528 | A tool for programmers writes pages with patients into files | Off everywhere, also on test systems | Built, tested. It was never on by itself on a live system |
+| 1529 | A live server does not start after an update because its lists cannot be made | A test makes the lists of addresses, settings and events | Built, tested |

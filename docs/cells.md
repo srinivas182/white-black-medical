@@ -5,7 +5,16 @@ A cell is one whole program with its own database, keys, address and about 1 000
 ## Is it time for the next one?
 HQ, Room and cost: weeks until this cell is full. The person on call gets a message **12 weeks before**, or at 80 percent, whatever comes first.
 
-## A new cell
+## A new cell, the short way
+HQ, Cells, "The next cells". One super admin prepares it, another one allows it and sees a code once. On the new server:
+
+```
+export CELL_ADMIN_USER=…  CELL_ADMIN_PASSWORD=…  CELL_CODE=…
+php artisan cell:setup --plan=https://address-of-the-first-cell
+```
+The code works for 24 hours and for the first server that uses it. That server can start the command again. When the code is too old or another server took it: "New code". The two keys from the safe are still typed in by a person.
+
+## A new cell, word by word
 HQ, Cells, "Add a cell", then "Setup". The page has 15 steps. Nine are done by one command on the new server:
 
 ```

@@ -7,7 +7,7 @@ Started 30 December 2026. Five parts, each its own pull request. From hundreds o
 | 1 | Self sign-up: a GP signs up alone, free days, a guided first day (role 20) | **Done on our side. No doctor has tried it, and it is switched off** |
 | 2 | Library for centres: shared workflows and templates, checked by HQ, rating (role 12) | **Done on our side. No centre has lent anything yet** |
 | 3 | Partner page: resellers and branches, fees, targets (roles 3, 55) | **Done on our side. It is off: the owner decides if HQ pays partners** |
-| 4 | 10,000 centres test: 10 cells, cost per centre, one-button new cell (role 1) | To build |
+| 4 | 10,000 centres test: 10 cells, cost per centre, one-button new cell (role 1) | **Done on our side. Ten cells ran on one small computer. No real server, no real price** |
 | 5 | Lessons of hospitals: best settings, starter set for clinics, report (roles 36, 40) | To build |
 
 **Finished when** (sprint plan): 10,000 test centres stay fast and separate. **From others:** a sales and support plan.
@@ -149,3 +149,56 @@ Switches: `partners`, `branch-aims`. HQ ability: `KeepPartners` (super admin, co
 - [Pabau](https://pabau.com/?p=79622): up to 20% for up to three years. [OmniMD](https://omnimd.com/partner-program/): 10 to 20%, with a page that shows leads and commissions. **Ahead: real partners.** These are their numbers, not our proposal.
 - [Cubiko Multisite](https://kb.cubiko.com.au/en/multisite): a group sees numbers over all its practices, without patients.
 - On the pages that we read we found nothing about telling the practice that somebody gets a fee.
+
+# Part 4 (30D): 10,000 centres in ten cells
+
+![The next cells](../previews/sprint-30d-1-the-next-cells.png)
+
+A new cell was one command with ten words to type (28). The room of one cell and its cost were there (27). Nobody had run ten cells, nobody could see what 10,000 centres cost, and a word typed wrong went into the new server.
+
+## Plan and decisions, part 4
+
+1. **One super admin prepares the next cell on a page, another one allows it.** Name, address, country, place, first person. The page checks all of it.
+2. **The new server gets one command and a code.** The code is seen once, works 24 hours, and only for the first server that uses it. We keep only a mark of it. The rest comes from the first cell over a closed line.
+3. **The page starts nothing and pays nothing.** Servers, the address, the two keys from the safe and the first restore stay with people.
+4. **How many cells for how many centres, and what one centre costs,** from 1,000 to 100,000. Counted from last night and the prices that HQ typed. No price is ours. When none is typed, the page says so.
+5. **Never more than 1,000 centres in one cell in this count,** also when a server could hold more. When one breaks, only its centres stop.
+6. **What it brings stands beside what it costs.**
+
+HQ only, no switch: a centre sees nothing of it. Table: `cell_plans`. Test system: `demo:growth`, with made-up prices.
+
+## What the test found
+
+Ten cells with 1,000 made-up centres each on this computer (2 cores, 8 GB): 631,670 patients. One cell with a full mix of 5.6 GB, nine lighter ones. How and all numbers: `docs/testing/load.md`.
+
+- **Separate:** each table closed in all ten. No centre, patient or key stands in two cells. A sign-in of one cell is nothing in another one.
+- **Together:** 350 people in ten cells at once, half of all pages under 53 ms, no error.
+- **New tables** in all ten: 2 seconds.
+
+It also found three things that no small test had seen:
+
+| Found | What it did | Now |
+|---|---|---|
+| Eleven groups of addresses shared one name | **The first real server would have stopped at `route:cache`,** since sprint 23 | Repaired. A test makes the list with each change |
+| A tool for programmers wrote each opened page into files | On test systems pages took six times as long, and the disk got full. Never on a live one | Off everywhere, with a test |
+| A list of connections was read from its file about 30 times for each menu | Half of the time of a menu that is counted anew | Read once: 149 ms became 75 ms |
+
+## Limits, part 4
+
+- The count says: twice as many centres need twice as much. Real centres can be different.
+- The program orders no server, sets no address and moves no centre between cells.
+- **No real people in a second cell** before there is one central list of people. That stays as it was. So 10,000 centres need that list first.
+- The command shows `CELL_ADMIN_PASSWORD` as three dots. A person types it on the server and closes the window.
+
+## Not proven, part 4
+
+- **No server is rented.** Ten cells on one computer say nothing about ten servers, a real line or a disk that breaks.
+- **1,000 people in the same minute are too much for these two cores:** half of the pages took 2.7 seconds. What a real server holds has to be measured there.
+- The test opened pages. Writing at the same time was only the work of the program itself.
+- What a real cell costs. HQ has to type the first real bill.
+
+## What we read, part 4
+
+- Amazon Web Services on cells: [how centres are placed](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-placement.html) and [why a fixed size](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/why-to-use-a-cell-based-architecture.html). Our limit of 1,000 follows this idea.
+- [Neon](https://neon.com/faqs/best-postgres-services-isolated-database-tenants) and [ClickHouse](https://clickhouse.com/resources/engineering/multi-tenant-saas-postgres-architecture) on many customers in one database or in many.
+- **Still far ahead of us:** the large clouds order servers and move customers by themselves.
