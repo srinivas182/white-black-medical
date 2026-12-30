@@ -39,11 +39,11 @@ final class FamilySaysController extends CentreController
         $this->open($request);
         $said = $request->validate(['key' => ['required', 'uuid'], 'words' => [Rule::requiredIf($step !== 'look'), 'nullable', 'string', 'min:5', 'max:1000']], ['words.*' => $step === 'hq' ? 'Write what does not work, in your own words and without a name.' : 'Write a short answer in simple words.']);
         $words = trim($said['words'] ?? '');
-        match ($step) {
-            'look' => $desk->look($familysay, $said['key'], $this->me($request)), 'answer' => $desk->answer($familysay, $words, $said['key'], $this->me($request)), default => $desk->toHq($familysay, $words, $said['key'], $this->centre($request), $this->account($request), $this->me($request)),
-        };
+        $sent = $step === 'answer' && $desk->answer($familysay, $words, $said['key'], $this->me($request), $this->centre($request));
+        $step === 'look' && $desk->look($familysay, $said['key'], $this->me($request));
+        $step === 'hq' && $desk->toHq($familysay, $words, $said['key'], $this->centre($request), $this->account($request), $this->me($request));
         [$title, $text] = match ($step) {
-            'look' => ['You look at it', 'The person sees that somebody has read it.'], 'answer' => ['Answered', 'Who wrote it in the app can read it now. To anybody else, say it.'], default => ['HQ has it', 'You find the answer under Help. Then tell this person.'],
+            'look' => ['You look at it', 'The person sees that somebody has read it.'], 'answer' => ['Answered', $sent ? 'This person gets a message, and reads it in the app.' : 'Who wrote it in the app can read it now. No message goes out without a name. To anybody else, say it.'], default => ['HQ has it', 'You find the answer under Help. Then tell this person.'],
         };
 
         return back()->with('message', $this->done($title, $text));

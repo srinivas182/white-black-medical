@@ -2224,6 +2224,25 @@ test('patient and care app: a wish goes to the ward, and a question to the round
     await expect(page.getByText('The patient knows that you come')).toBeVisible();
 });
 
+test('patient app: my hospital shows the way, the one thing to do, and all questions', async ({ page }) => {
+    const [owner, comes] = [number(), number()];
+    execFileSync('php', ['artisan', 'demo:centre', owner, `Hillside ${owner.slice(5)}`, '--scripts', '--beds=', `--coming=${comes}`, '--round=', '--nurse=', '--day=', `--says=${comes}`, '--hospital-app']);
+    await page.goto('http://localhost:8091');
+    await signIn(page, comes);
+    await expect(page.getByText('Is it really you?')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Day', exact: true }).fill('25');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('1983');
+    await press(page, 'Open');
+    await expect(page.getByRole('button', { name: 'Prepare at home for your stay' })).toHaveCount(0);
+    await press(page, 'My hospital: one thing is open');
+    await expect(page.getByText('You are here now')).toBeVisible();
+    await expect(page.getByText('Everything that you asked, with the answers')).toBeVisible();
+    await shot(page, 'patient-hospital');
+    await page.getByRole('button', { name: 'Prepare at home', exact: true }).click();
+    await expect(page.getByText('Night clothes and slippers')).toBeVisible();
+});
+
 test('medicines of a stay: the pharmacist asks in the care app, the patient reads the list', async ({ page }) => {
     const [owner, patient, pharmacist] = [number(), number(), number()];
     const centre = `Hillside ${owner.slice(5)}`;

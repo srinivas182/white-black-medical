@@ -88,7 +88,7 @@ final readonly class DemoOperations
 
             if ($name === 'Nomvula') {
                 $say('ask', ['words' => 'Example: may my daughter wait with me?']);
-                $this->desk->reply($o->id, OperationLine::query()->where('operation_id', $o->id)->sole()->id, 'Example: yes, until you go to sleep.', (string) str()->uuid(), $nurse);
+                $this->desk->reply($o->id, OperationLine::query()->where('operation_id', $o->id)->sole()->id, 'Example: yes, until you go to sleep.', (string) str()->uuid(), $nurse, $centre);
             }
         }
     }

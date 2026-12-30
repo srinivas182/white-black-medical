@@ -1,9 +1,10 @@
+import { hospitalButton } from '@bwm/domain/hospital-app';
 import { say, t } from '@bwm/domain/words';
 import type { Relation } from '@bwm/api';
 import { areas } from '@bwm/design';
 import { AskedBar, Button, Flower, IconBox, Panel, Screen, T, Tiles, shortDay, useLoad , LanguageChoice } from '@bwm/mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pill, HeartPulse, Luggage, Bone, UtensilsCrossed, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
+import { Hospital, Pill, HeartPulse, Luggage, Bone, UtensilsCrossed, Baby, CalendarHeart, HandHeart, CalendarCheck, CalendarDays, CalendarPlus, ReceiptText, Siren, FileText, ListChecks, Pencil, Plus, TestTubes, Users, UserPlus } from '@bwm/mobile/icons';
 import { Pressable, View } from 'react-native';
 import { relations } from '../relations';
 
@@ -19,14 +20,15 @@ export default function Home() {
             {data && (
                 <>
                     {!!data.asked && <AskedBar n={data.asked} />}
-                    {!!data.medicineLists && <Button icon={Pill} label={t`My medicines from the hospital`} onPress={() => router.navigate('/stay-medicines')} />}
-                    {data.goingHome != null && <Button quiet={data.goingHome === 0} icon={HeartPulse} label={t`My page for home`} onPress={() => router.navigate('/going-home')} />}
-                    {data.hospitalDay != null && <Button icon={HeartPulse} label={t`My day in hospital`} onPress={() => router.navigate('/hospital-day')} />}
-                    {data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
-                    {data.says != null && <Button quiet={data.says === 0} icon={HeartPulse} label={data.says > 0 ? t`The centre has answered you` : t`Tell us how it was`} onPress={() => router.navigate('/says')} />}
-                    {data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
-                    {data.operation != null && <Button quiet={data.operation === 0} icon={UtensilsCrossed} label={data.operation > 0 ? t`Read and answer before the operation, and see until when to eat` : t`You are ready for the operation. See until when to eat`} onPress={() => router.navigate('/operation')} />}
-                    {data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}
+                    {data.hospital && <Button quiet={data.hospital.now !== 'inside' && data.hospital.open === 0 && data.hospital.answers === 0} icon={Hospital} label={hospitalButton(data.hospital)} onPress={() => router.navigate('/my-hospital')} />}
+                    {!data.hospital && !!data.medicineLists && <Button icon={Pill} label={t`My medicines from the hospital`} onPress={() => router.navigate('/stay-medicines')} />}
+                    {!data.hospital && data.goingHome != null && <Button quiet={data.goingHome === 0} icon={HeartPulse} label={t`My page for home`} onPress={() => router.navigate('/going-home')} />}
+                    {!data.hospital && data.hospitalDay != null && <Button icon={HeartPulse} label={t`My day in hospital`} onPress={() => router.navigate('/hospital-day')} />}
+                    {!data.hospital && data.inside != null && <Button quiet={data.inside > 0} icon={UserPlus} label={data.inside === 0 ? t`Who may be told that you are in hospital?` : t`Your family gets news from the hospital`} onPress={() => router.navigate('/family-news')} />}
+                    {!data.hospital && data.says != null && <Button quiet={data.says === 0} icon={HeartPulse} label={data.says > 0 ? t`The centre has answered you` : t`Tell us how it was`} onPress={() => router.navigate('/says')} />}
+                    {!data.hospital && data.stayNow && <Button quiet icon={ReceiptText} label={t`What the stay in hospital costs until now`} onPress={() => router.navigate('/stay')} />}
+                    {!data.hospital && data.operation != null && <Button quiet={data.operation === 0} icon={UtensilsCrossed} label={data.operation > 0 ? t`Read and answer before the operation, and see until when to eat` : t`You are ready for the operation. See until when to eat`} onPress={() => router.navigate('/operation')} />}
+                    {!data.hospital && data.stay != null && <Button quiet={data.stay === 0} icon={Luggage} label={data.stay > 0 ? t`Prepare at home for your stay` : t`You are ready for your stay`} onPress={() => router.navigate('/stay')} />}
                     {!!data.money && <Button icon={ReceiptText} label={data.money === 1 ? t`1 bill waits for you` : t`${data.money} bills wait for you`} onPress={() => router.navigate('/money')} />}
                     {!!data.results && <Button icon={TestTubes} label={data.results === 1 ? t`1 new result` : t`${data.results} new results`} onPress={() => router.navigate('/results')} />}
                     <Panel>

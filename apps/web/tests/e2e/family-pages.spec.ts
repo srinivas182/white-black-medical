@@ -50,6 +50,7 @@ const first = (page: Page, second: string) => page.evaluate((k) => {
 const walks: [string, (p: string) => string[], string[]][] = [
     ['somebody in hospital', (p) => ['--beds=', '--round=', '--nurse=', `--day=${p}`, '--home', '--medicines=', `--says=${p}`], ['/me', '/me?add', '/me/visits', '/me/book', '/me/passport', '/me/privacy', '/me/help', '/me/says', '/me/share', '/me/leave', '/me/care', '/me/systems', '/me/work', '/me/stay', '/me/stay/day', '/me/stay/home', '/me/stay/family', '/me/stay/medicines']],
     ['somebody who comes for an operation', (p) => ['--beds=', `--coming=${p}`, '--operations=', '--theatre', '--theatre-stock='], ['/me/stay', '/me/stay/operation', '/me/stay/implants']],
+    ['the whole way through a hospital', (p) => ['--scripts', '--beds=', '--coming=', '--round=', '--nurse=', `--day=${p}`, '--hospital-app'], ['/me', '/me/stay/all']],
     ['somebody who went home', (p) => ['--beds=', '--round=', '--nurse=', `--day=${p}`, '--home', '--after'], ['/me/stay/home']],
     ['results', (p) => [`--letters=${p}`], ['/me/results', '/me/results/id']],
     ['bills', (p) => [`--money=${p}`, '--claims=', '--online'], ['/me/money', '/me/money/id', '/me/packages']],

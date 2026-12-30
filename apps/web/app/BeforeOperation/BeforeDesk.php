@@ -8,6 +8,7 @@ use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
+use App\HospitalApp\AppRules;
 use App\Look\Looks;
 use App\Messages\Messenger;
 use App\Patients\Patient;
@@ -134,9 +135,9 @@ final readonly class BeforeDesk
     }
 
     /** @param  ?string  $words  Null: they have talked about it */
-    public function reply(string $id, int $line, ?string $words, string $key, StaffMember $me): void
+    public function reply(string $id, int $line, ?string $words, string $key, StaffMember $me, Centre $centre): bool
     {
-        $this->book->alone(function () use ($id, $line, $words, $key, $me): void {
+        $plan = $this->book->alone(function () use ($id, $line, $words, $key, $me): ?StayPlan {
             [$o, $plan] = $this->open($id);
             $of = OperationLine::query()->where(['operation_id' => $o->id, 'kind' => 'ask'])->findOrFail($line);
             self::lines($o)->contains(fn (OperationLine $l): bool => $l->kind === 'reply' && $l->body['of'] === $of->id && $l->key !== $key) && throw new Refusal('Somebody has answered this already.');
@@ -144,8 +145,15 @@ final readonly class BeforeDesk
             if (! OperationLine::query()->where('key', $key)->exists()) {
                 $this->write($o, 'reply', ['of' => $of->id, 'words' => $words], $me->name, $key, $me);
                 $this->log->centre($me, 'operation.replied', [], patientId: $plan->patient_id);
+
+                return $plan;
             }
+
+            return null;
         });
+
+        // Without this nobody at home knows that there is an answer.
+        return $plan !== null && $words !== null && $this->updates->has(AppRules::UPDATE, $centre) && $this->message($plan, 'operation_answer', $centre);
     }
 
     /**
@@ -200,7 +208,8 @@ final readonly class BeforeDesk
     private function message(StayPlan $plan, string $template, Centre $centre): bool
     {
         try {
-            $this->messenger->toPatient($template, ['centre' => $this->looks->of($centre)->messageName(), 'day' => Carbon::parse($plan->day)->format('D j M'), 'link' => route('me.operation')], Patient::query()->findOrFail($plan->patient_id));
+            $values = ['centre' => $this->looks->of($centre)->messageName(), 'link' => route('me.operation')];
+            $this->messenger->toPatient($template, $template === 'operation_answer' ? $values : [...$values, 'day' => Carbon::parse($plan->day)->format('D j M')], Patient::query()->findOrFail($plan->patient_id));
 
             return true;
         } catch (Refusal) {

@@ -1457,3 +1457,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1387 | People do not speak openly in the talk | Nobody is written down with what was said. **Open: the names of those who were there stand beside it** | Built. **Open: the hospital decides** |
 | 1388 | Names of patients stand in the talk or in the report | The page asks for none, the report has none. **Open: words are not read by the program** | Built, tested in part. **Open** |
 | 1389 | Writing twice tires people, and mistakes happen | At most eight weeks, a pause with one tap, and a question about it each day | Built, tested |
+| 1390 | Something on My hospital says another thing than the page behind it | The page keeps nothing of its own. Every part asks the service that owns it | Built, tested |
+| 1391 | Somebody reads the hospital page of another adult | The same rule as on every page: only the person, and a parent of a young child | Built, tested |
+| 1392 | A message about an answer shows the staff who wrote without a name | Without a name no message goes out, because messages stand in the file. The staff read why. The answer waits in the app | Built, tested |
+| 1393 | A message on a locked phone tells about a hospital | The messages say only that there is an answer, or something to read. No question, no answer, no illness | Built, tested |
+| 1394 | Somebody in hospital writes instead of pressing the bell | The bell stands on top of My hospital and of the page of the day | Built. **Open: no patient has tried it** |
+| 1395 | Sums tell HQ something about one patient or one hospital | No name and no centre is stored. Fewer than 5 hospitals or 10 patients: hidden. A hospital without the function is not counted | Built, tested |
+| 1396 | A hospital uses the sums to judge patients or a ward | No names, no wards. The page says what it is for. **Open: a small hospital can guess who it was** | Built. **Open** |
+| 1397 | HQ believes that a change helped, and it did not | Before and since stand side by side, with the words that this proves nothing alone. Too few people: no comparison | Built, tested |
+| 1398 | Somebody changes what was written about an improvement | The database refuses to change or delete it | Built, tested |
+| 1399 | The count of the night is missing, and old numbers look new | After 48 hours the page says loudly that they are old. **Open: no alarm wakes anybody for this** | Built, tested. **Open: alarm** |

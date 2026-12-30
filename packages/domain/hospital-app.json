@@ -1,0 +1,26 @@
+{
+  "about": "The way of a patient through the hospital, in the app. Which parts there are, and how we count them. HQ gets sums only: no name, no centre, no illness, no words of a question. None of the numbers is a medical rule, and nothing here says that a patient or a hospital is good or bad.",
+  "rules": { "weeks": 8, "keepWeeks": 60, "leastCentres": 5, "leastCases": 10, "staleHours": 48, "mostAsks": 30, "freshHours": 48, "letters": 300, "shiftWeeks": 4 },
+  "waits": [4, 24, 72],
+  "steps": {
+    "form": { "title": "Tell us about medicines, allergies and whom to call", "when": "before" },
+    "papers": { "title": "Read and answer the papers", "when": "before" },
+    "pack": { "title": "Tick what is in the bag", "when": "before" },
+    "questions": { "title": "Answer the questions before the operation", "when": "before" },
+    "times": { "title": "Read until when to eat and drink", "when": "before" },
+    "read": { "title": "Read about the operation", "when": "before" },
+    "page": { "title": "Read the page for home", "when": "after" },
+    "after": { "title": "Answer the questions after some days", "when": "after" }
+  },
+  "asks": {
+    "operation": { "title": "Questions before the operation", "when": "before" },
+    "round": { "title": "Questions for the round", "when": "inside" },
+    "worse": { "title": "I feel worse", "when": "inside" },
+    "pain": { "title": "I have pain", "when": "inside" },
+    "toilet": { "title": "Help to the toilet", "when": "inside" },
+    "water": { "title": "Water", "when": "inside" },
+    "warm": { "title": "A blanket", "when": "inside" },
+    "talk": { "title": "I want to talk to somebody", "when": "inside" },
+    "home": { "title": "Questions at home", "when": "after" }
+  }
+}

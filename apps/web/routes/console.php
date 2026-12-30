@@ -42,6 +42,7 @@ Schedule::command('wards:nights')->hourlyAt(7)->withoutOverlapping()->onOneServe
 Schedule::command('finance:watch')->dailyAt('05:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('claims:measure')->dailyAt('05:12')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('teach:count')->dailyAt('05:05')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
+Schedule::command('hospital-app:measure')->dailyAt('04:40')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('results:measure')->dailyAt('04:50')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('cell:measure')->dailyAt('04:20')->timezone(Country::zone())->withoutOverlapping()->onOneServer();
 Schedule::command('deliveries:forget')->dailyAt('03:40')->onOneServer();

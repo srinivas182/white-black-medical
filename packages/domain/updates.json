@@ -541,6 +541,10 @@
     { "key": "ward-paper", "title": "A ward without network", "since": "2027.10", "care": true, "where": "/centre/beds/paper", "for": "beds", "package": "hospital",
       "words": "For hospitals. Print the list of a ward: who lies where, allergies that somebody wrote down, what is still to do, and room to write. A computer of the ward keeps a fresh list, locked with your own code, so you can print it when the network is gone. Later you type in what stood on paper, with the real time and both names, and a second person compares. You write down when a ward has practised it. It needs wards and beds.",
       "back": "The lists and the pages for typing in are gone, also on the computers of the wards at their next visit. What was typed in stays with the patient. Print a list for every ward before you go back.",
-      "law": "A health lawyer has said if a list may lie on a computer of the ward, how the papers are kept or destroyed, and how long. Clinical lead and nursing lead have read the list, and know that medicines are not on it: your hospital needs its own paper for them." }
+      "law": "A health lawyer has said if a list may lie on a computer of the ward, how the papers are kept or destroyed, and how long. Clinical lead and nursing lead have read the list, and know that medicines are not on it: your hospital needs its own paper for them." },
+    { "key": "hospital-app", "title": "My hospital, in one place", "since": "2027.10", "care": true, "where": "/centre/beds/patients", "for": "beds", "package": "hospital",
+      "words": "For hospitals. Patients find everything about their stay on one page of the app and the website: before, in, and after the hospital, with the one thing to do now on top, and all their questions with the answers. An answer to a question before the operation, and an answer to what somebody told you with the own name, sends a message. A page for you shows where patients stop and what they ask, only as sums. Each part of it needs its own function.",
+      "back": "Patients see the single buttons again, as before. Nothing that they wrote is lost. The page with the sums is gone.",
+      "law": "Clinical lead and nursing lead have read the page of the patient, and agree that sums about how patients use it are counted. The notice about privacy says so." }
   ]
 }

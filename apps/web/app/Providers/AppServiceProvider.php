@@ -42,6 +42,7 @@ use App\FirstWeeks\TrainingRules;
 use App\FollowUps\FollowRules;
 use App\GoingHome\HomeRules;
 use App\HomeCare\HomeCare;
+use App\HospitalApp\AppRules;
 use App\HospitalJobs\JobLimits;
 use App\HospitalReports\HospitalLimits;
 use App\Hosting\HostingRules;
@@ -213,6 +214,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TheatreRules::class, fn (): TheatreRules => new TheatreRules(base_path('../../packages/domain/theatre.json')));
         $this->app->singleton(SleepRules::class, fn (): SleepRules => new SleepRules(base_path('../../packages/domain/sleep.json')));
         $this->app->singleton(HospitalLimits::class, fn (): HospitalLimits => new HospitalLimits(base_path('../../packages/domain/hospital-reports.json')));
+        $this->app->singleton(AppRules::class, fn (): AppRules => new AppRules(base_path('../../packages/domain/hospital-app.json')));
         $this->app->singleton(PilotRules::class, fn (): PilotRules => new PilotRules(base_path('../../packages/domain/ward-pilot.json')));
         $this->app->singleton(FailRules::class, fn (): FailRules => new FailRules(base_path('../../packages/domain/failures.json')));
         $this->app->singleton(CheckRules::class, fn (): CheckRules => new CheckRules(base_path('../../packages/domain/bill-check.json')));

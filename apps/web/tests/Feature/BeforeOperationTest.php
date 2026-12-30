@@ -234,6 +234,22 @@ describe('at home', function (): void {
         expect(($this->mine)()[0]['asks'][0]['reply'])->toMatchArray(['words' => 'Yes, she may.', 'by' => 'Zodwa']);
     });
 
+    it('sends a message about the answer when the hospital has My hospital, without its words', function (): void {
+        Update::query()->create(['key' => 'hospital-app', 'state' => 'done', 'percent' => 100, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+        [, , $id] = ($this->ahead)();
+        $this->row = ($this->mine)()[0];
+
+        foreach (['May my daughter come?' => ['words' => 'Yes, she may.'], 'May I walk?' => ['talked' => true]] as $question => $answer) {
+            ($this->say)('ask', ['words' => $question]);
+            $ask = collect(($this->look)($id)['asks'])->firstWhere('words', $question)['id'];
+            ($this->do)("/{$id}/reply/{$ask}", [...$answer, 'key' => ($this->key)()], BO_NURSE)->assertSessionHas('message.kind', 'done');
+        }
+
+        // Whoever talked about it knows the answer already.
+        expect(array_count_values(($this->sent)())['operation_answer'])->toBe(1)
+            ->and((string) json_encode(($this->in)(fn () => CentreMessage::query()->where('template', 'operation_answer')->pluck('values'))))->not->toContain('daughter')->not->toContain('she may');
+    });
+
     it('is only for the patient and a parent of a young child', function (): void {
         ($this->ahead)();
         $this->row = ($this->mine)()[0];

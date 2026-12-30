@@ -309,6 +309,8 @@ enum Ability
     case SeeFailures;
     /** Writes and agrees plans for a failure, and leads a practice. */
     case LeadFailures;
+    /** Where patients stop in the app, and what they ask. Sums only. */
+    case SeePatientApp;
     /** Tasks by the hour, measuring on the ward, who looks after whom. */
     case NurseWards;
     /** Writes the warning score of the hospital. Another person signs, who goes on rounds. */
@@ -573,7 +575,7 @@ enum Ability
             self::ComparePilot => self::BED_CARE,
             self::LeadPilotAsDoctor => ['doctor-and-solo-gp', 'ward-doctor'],
             self::LeadPilotAsNurse => ['ward-manager', 'ward-nurse', 'nurse', 'midwife'],
-            self::SetWardPaper, self::LeadFailures, self::RunPilot => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
+            self::SetWardPaper, self::LeadFailures, self::RunPilot, self::SeePatientApp => ['centre-owner', 'practice-manager', 'ward-manager', 'quality-lead'],
             self::SeeFailures => [...self::BED_CARE, 'centre-owner', 'practice-manager', 'quality-lead', 'bed-manager', 'receptionist'],
             self::RegisterPatients, self::ConnectScreens => self::DESK,
             self::SeePatients => [...self::DESK, ...self::CARE, 'billing-and-claims'],

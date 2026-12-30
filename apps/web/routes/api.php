@@ -73,6 +73,7 @@ use App\Http\Controllers\Patient\HomeCareController;
 use App\Http\Controllers\Patient\HospitalDayController;
 use App\Http\Controllers\Patient\ImplantsController;
 use App\Http\Controllers\Patient\MoneyController;
+use App\Http\Controllers\Patient\MyHospitalController;
 use App\Http\Controllers\Patient\OperationController;
 use App\Http\Controllers\Patient\PackagesController as MyPackagesController;
 use App\Http\Controllers\Patient\ResultsController;
@@ -224,6 +225,7 @@ Route::prefix('v1')->name('api.')->middleware(KnowTheApp::class)->group(function
             Route::post('/me/privacy/sign-out-everywhere', [PrivacyController::class, 'endAll']);
             Route::whereUuid(['link', 'coming', 'sheet'])->prefix('/me/stay')->middleware('throttle:treatment')->group(function (): void {
                 Route::get('/', [StayController::class, 'index']);
+                Route::get('/all', [MyHospitalController::class, 'index']);
                 Route::get('/family', [FamilyNewsController::class, 'index']);
                 Route::get('/medicines', [StayMedicinesController::class, 'index']);
                 Route::get('/day', [HospitalDayController::class, 'index']);

@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\FamilySays;
 
 use App\Activity\ActivityLog;
+use App\Booking\CareLink;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
+use App\HospitalApp\AppRules;
 use App\Identity\Account;
+use App\Look\Looks;
+use App\Messages\Messenger;
+use App\Patients\Patient;
 use App\Refusal;
 use App\Support\Asker;
 use App\Support\HelpDesk;
@@ -24,7 +29,7 @@ final readonly class SayDesk
 {
     public const string UPDATE = 'family-says';
 
-    public function __construct(private Updates $updates, private SayRules $rules, private ActivityLog $log, private HelpDesk $help, private CentreContext $context) {}
+    public function __construct(private Updates $updates, private SayRules $rules, private ActivityLog $log, private HelpDesk $help, private CentreContext $context, private Messenger $messenger, private Looks $looks) {}
 
     public function on(Centre $centre): bool
     {
@@ -62,9 +67,25 @@ final readonly class SayDesk
         $this->line($id, ['kind' => 'look', 'key' => $key], $me, 'says.look');
     }
 
-    public function answer(string $id, string $words, string $key, StaffMember $me): void
+    /** @return bool A message has gone out */
+    public function answer(string $id, string $words, string $key, StaffMember $me, Centre $centre): bool
     {
-        $this->line($id, ['kind' => 'answer', 'words' => $words, 'key' => $key], $me, 'says.answered');
+        $say = $this->line($id, ['kind' => 'answer', 'words' => $words, 'key' => $key], $me, 'says.answered');
+
+        // A message stands in the file of the patient. Without a name it would tell everybody here who wrote it.
+        if ($say?->link_id === null || $say->name === null || ! $this->updates->has(AppRules::UPDATE, $centre)) {
+            return false;
+        }
+
+        $patient = Patient::query()->find(CareLink::query()->find($say->link_id)?->patient_id);
+
+        try {
+            $patient !== null && $this->messenger->toPatient('says_answer', ['centre' => $this->looks->of($centre)->messageName(), 'link' => route('me.says')], $patient);
+
+            return $patient !== null;
+        } catch (Refusal) {
+            return false;
+        }
     }
 
     public function toHq(string $id, string $words, string $key, Centre $centre, Account $account, StaffMember $me): void
@@ -92,10 +113,14 @@ final readonly class SayDesk
         return array_intersect($parts, preg_split('/[^\p{L}]+/u', mb_strtolower($words)) ?: []) !== [];
     }
 
-    /** @param  array<string, mixed>  $line */
-    private function line(string $id, array $line, StaffMember $me, string $action): void
+    /**
+     * @param  array<string, mixed>  $line
+     * @return ?FamilySay Null: it stands there already
+     */
+    private function line(string $id, array $line, StaffMember $me, string $action): ?FamilySay
     {
-        $this->alone(function () use ($id, $line, $me, $action): void {
+        $done = null;
+        $this->alone(function () use ($id, $line, $me, $action, &$done): void {
             $say = FamilySay::query()->with('lines')->findOrFail($id);
 
             if (FamilySayLine::query()->where('key', $line['key'])->exists() || ($line['kind'] === 'look' && $say->lines->isNotEmpty())) {
@@ -105,7 +130,10 @@ final readonly class SayDesk
             $say->answer() === null || throw new Refusal('Somebody has answered this already. Load the page again.');
             FamilySayLine::create([...$line, 'say_id' => $say->id, 'made_by' => $me->id]);
             $this->log->centre($me, $action, []);
+            $done = $say;
         });
+
+        return $done;
     }
 
     /** @param  Closure(): void  $work */
