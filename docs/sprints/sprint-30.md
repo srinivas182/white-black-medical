@@ -5,7 +5,7 @@ Started 30 December 2026. Five parts, each its own pull request. From hundreds o
 | Part | What | State |
 |---|---|---|
 | 1 | Self sign-up: a GP signs up alone, free days, a guided first day (role 20) | **Done on our side. No doctor has tried it, and it is switched off** |
-| 2 | Library for centres: shared workflows and templates, checked by HQ, rating (role 12) | To build |
+| 2 | Library for centres: shared workflows and templates, checked by HQ, rating (role 12) | **Done on our side. No centre has lent anything yet** |
 | 3 | Partner page: resellers and branches, fees, targets (roles 3, 55) | To build |
 | 4 | 10,000 centres test: 10 cells, cost per centre, one-button new cell (role 1) | To build |
 | 5 | Lessons of hospitals: best settings, starter set for clinics, report (roles 36, 40) | To build |
@@ -56,3 +56,44 @@ Switch: `own-start`. Tables: `own_start_rules` (nobody can change a line), `own_
 - [Cliniko](https://cliniko.com/pricing/): 30 free days, no payment details.
 - [Daily Maverick](https://www.dailymaverick.co.za/article/2023-10-23-unethical-people-taking-advantage-of-vulnerable-patients-health-professionals-warn-against-fake-doctors) and [eNCA](https://www.enca.com/news-top-stories-videos/concerns-over-rise-fraudulent-doctors-sa): false doctors use names and numbers of real ones.
 - [Health-e News](https://health-e.org.za/2023/10/30/dont-fall-for-fakes-heres-how-to-spot-a-bogus-doctor/): an old certificate proves nothing, the register shows if somebody is active.
+
+# Part 2 (30B): library for centres
+
+![Library](../previews/sprint-30b-1-the-shelf.png)
+
+Steps of a visit, lists for looking around and own reports were there (sprints 7, 9 and 12). Each centre had to begin with an empty page.
+
+## Plan and decisions, part 2
+
+1. **Three kinds:** steps of a visit, lists for looking around, reports. No order sets, no medicine, no text for patients: these are medical, or belong to the laboratory of one centre.
+2. **A centre sees every word before it goes out.** Services, numbers of its own and names of people are not in it. When something changes in between, it has to be read again.
+3. **The program looks for a phone number, an e-mail, a page, money, the name of the centre, names of the team, and names of patients.** It stops the sending and says what it found. It does not find everything, so two people look too.
+4. **Other centres never see where it comes from.** HQ does, to ask.
+5. **A person of HQ reads every line.** What is about care needs a registered doctor, typed by a second person who looks up the number. When there are own words for nurses or doctors in it, HQ cannot say "only about work". The database holds the rule too.
+6. **What was sent never changes.** A better one is sent anew.
+7. **A copy is never in use by itself.** Steps come as a draft, lists are switched off, reports are only a question. The centre switches on.
+8. **"Does it help?"** One answer for each centre that has a copy. Under five answers nobody sees a number, HQ neither. Things are rated, never centres.
+9. **Taken out later:** whoever has a copy reads why. The copy stays theirs.
+
+Switch: `library`. Ability: `UseLibrary` (owner, practice manager, quality lead). Tables: `library_items`, `library_uses`. Test system: `demo:centre … --library`.
+
+## Limits, part 2
+
+- The shelf belongs to one cell. Things do not travel to other cells yet.
+- No message to a centre when a copy was taken out. It stands on the page.
+- No comments between centres.
+- A first name that nobody in the team has is not found by the program.
+- The answers come from centres that chose the thing themselves. They prove nothing about care.
+- Not in the care app.
+
+## Not proven, part 2
+
+- **No centre has lent anything.** The shelf in the pictures is made up. We have no real content to begin with.
+- No doctor has read one. No lawyer has read what a centre allows when it lends something.
+- Whether centres want to lend at all.
+
+## What we read, part 2
+
+- [Practice Fusion](https://practicefusion.com/electronic-health-record-templates/sharing-custom-templates): thousands of templates of doctors, with ratings. **Far ahead: real content.**
+- [Jane](https://jane.app/guide/chart-template-library): a large library, by field of work.
+- [Study in the USA](https://www.healthcaredive.com/news/Are-Templates-Good-for-EHR-Clinical-Notes-Clinician-Burden/880872/): most of 100,000 templates were used by one person only.

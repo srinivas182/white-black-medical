@@ -50,7 +50,7 @@ export default function Library({ page: p, ...frame }: HqFrame & { page: Library
                     {out && <div className="mb-3 rounded-2xl bg-k-tint p-3.5"><p className="font-semibold break-words">Take out "{out.title}"</p><DoctorLine i={out} /><WordsForm path={`/hq/library/${out.id}/off`} name="why" label="Why? Everybody with a copy reads it" button="Take it out" onDone={() => setOff('')} /></div>}
                     <List rows={p.out} id={(i) => i.id} caption="On the shelf" empty="Nothing yet." columns={[
                         { title: 'Name', cell: (i) => <span><b className="font-head text-lg break-words">{i.title}</b><span className="block text-mute break-words">{kinds[i.kind].one}. From {i.centre}</span></span> },
-                        { title: 'Answers', cell: (i) => <span>{answersSay(i.says, 1)}{goodShare(i.says) !== null && <span className="block text-mute">{goodShare(i.says)}%</span>}</span> },
+                        { title: 'Answers', cell: (i) => <span>{answersSay(i.says, p.least)}{goodShare(i.says) !== null && <span className="block text-mute">{goodShare(i.says)}%</span>}</span> },
                         { title: '', right: true, cell: (i) => (i.state === 'out' ? <Button quiet className={small} aria-label={`Take out: ${i.title}`} onClick={() => setOff(i.id)}>Take out</Button> : <Pill area="setup">Not offered</Pill>) },
                     ]} /></Card>
                 <ChartCard title="By week" note="Last 8 weeks" first="Week of" labels={p.weeks.labels} series={series}><ColumnChart side labels={p.weeks.labels} series={series} label={`${p.weeks.sent.reduce((a, b) => a + b, 0)} were sent to us in 8 weeks, ${p.weeks.taken.reduce((a, b) => a + b, 0)} copies were taken.`} /></ChartCard>

@@ -14,7 +14,7 @@ export interface LibraryPage {
 export interface BeforePage { kind: Kind; id: string; title: string; lines: Line[]; /** Mark of what was read. */ seen: string; care: boolean }
 export interface DeskItem extends Item { state: SentState; centre: string; sent: string; days: number; /** Own words for people who give care: a doctor has to read it. */ care: boolean; readBy: string | null; mine: boolean; why: string | null }
 export interface LibraryDesk {
-    today: string; waits: DeskItem[]; out: (DeskItem & { says: Answers })[]; numbers: { out: number; centres: number; taken: number };
+    least: number; today: string; waits: DeskItem[]; out: (DeskItem & { says: Answers })[]; numbers: { out: number; centres: number; taken: number };
     weeks: { labels: string[]; sent: number[]; taken: number[] };
 }
 

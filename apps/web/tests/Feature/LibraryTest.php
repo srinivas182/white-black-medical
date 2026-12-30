@@ -146,6 +146,7 @@ it('takes one answer from each centre that has a copy, and hides small numbers',
     $id = ($this->out)();
     $say = fn (string $says) => ($this->as)(LIB_TWO, $this->two)->post("/centre/library/{$id}/say", ['says' => $says]);
     $say('yes')->assertSessionHas('message.kind', 'stopped');
+    ($this->as)()->post("/centre/library/{$id}/take", ['name' => 'Ours again'])->assertSessionHas('message.kind', 'stopped');
     ($this->as)(LIB_TWO, $this->two)->post("/centre/library/{$id}/take", ['name' => 'Our desk']);
     $say('no')->assertSessionHas('message.kind', 'done');
     $say('yes')->assertSessionHas('message.kind', 'done');

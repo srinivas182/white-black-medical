@@ -25,7 +25,7 @@ final readonly class DemoLibrary
 {
     /** Kind, title, what for, body, days ago, answers yes, partly, no */
     private const array SHELF = [
-        ['way', 'Quick visit for a paper (demo)', 'For somebody who only needs a sick note or a form. Fewer people wait in the room at noon.', [['identity', 'before'], ['allergies', 'before'], ['explain', 'with'], ['Ask which form it is', 'before', 'desk'], ['note', 'with'], ['bill', 'after']], 30, 6, 1, 1],
+        ['way', 'Quick visit for a paper (demo)', 'For somebody who only needs a sick note or a form. Fewer people wait in the room at noon.', [['identity', 'before'], ['Ask which form it is', 'before', 'desk'], ['allergies', 'before'], ['explain', 'with'], ['note', 'with'], ['bill', 'after']], 30, 6, 1, 1],
         ['list', 'Front desk in the morning (demo)', 'For who opens the desk. We forgot the printer less often.', ['The printer has paper', 'The queue screen is on', 'The first drawer is counted', 'Yesterday\'s calls are answered'], 21, 5, 2, 0],
         ['list', 'Waiting room (demo)', 'A short walk at noon. People complain less about it.', ['There are free chairs', 'Drinking water is there', 'The toilets are clean', 'The sign to the exit can be seen'], 12, 2, 1, 0],
         ['report', 'Who came without a time (demo)', 'Shows on which weekdays you need one more person at the desk.', ['measure' => 'visits', 'split' => 'weekday', 'period' => 'month', 'filters' => []], 6, 0, 0, 0],

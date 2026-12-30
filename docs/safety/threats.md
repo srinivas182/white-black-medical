@@ -1567,3 +1567,13 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1497 | The price changes between reading and yes | The yes is refused, and the page has to be read again | Built, tested |
 | 1498 | Files are closed because the free days are over | Nothing closes. HQ calls | Built, tested |
 | 1499 | Self sign-up opens on the live system too early | Off at first, only the super admin opens it, and the launch door has to be open | Built, tested |
+| 1500 | The name of a patient or colleague leaves a centre with a template | Every word is shown first, the program looks for names, and a person of HQ reads it | Built, tested. An unknown first name is not found by the program |
+| 1501 | Something else goes out than what was read | The mark of what was read has to fit | Built, tested |
+| 1502 | Bad advice about care spreads to many centres | A registered doctor and a second person of HQ. Own words for care cannot be waved through | Built, tested. No real doctor yet |
+| 1503 | A copy changes how a centre works without anybody noticing | It comes as a draft or switched off | Built, tested |
+| 1504 | A list that somebody sells or owns is copied | The sender says that it is own work, and HQ looks | Built. Work of people |
+| 1505 | Centres are compared or exposed | No name of a centre on the shelf, and nothing under five answers | Built, tested |
+| 1506 | One centre rates its own thing up | One answer for each centre with a copy, and nobody can take the own thing | Built, tested |
+| 1507 | Something wrong stays in use after we took it out | Whoever has a copy reads why | Built, tested. Only when somebody opens the page |
+| 1508 | The shelf is filled with rubbish | At most five of a centre wait, and nothing appears by itself | Built, tested |
+| 1509 | Somebody changes a template after it was read | The database refuses it | Built, tested |

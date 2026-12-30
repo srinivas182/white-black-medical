@@ -57,7 +57,7 @@ final readonly class LibraryPages
         $zone = Country::zone();
         $waits = LibraryItem::query()->whereNull('out_at')->whereNull('off_at')->oldest()->oldest('id')->limit(100)->get();
         $out = LibraryItem::query()->whereNotNull('out_at')->latest('out_at')->latest('id')->limit(self::MOST)->get();
-        $says = $this->says($out->modelKeys(), 1);
+        $says = $this->says($out->modelKeys());
         $centres = Centre::query()->whereKey([...$waits->pluck('from_centre_id'), ...$out->pluck('from_centre_id')])->pluck('name', 'id');
         $weeks = array_map(fn (int $i): Carbon => now($zone)->startOfWeek()->subWeeks($i), range(self::WEEKS - 1, 0));
         $per = function (Collection $days) use ($weeks, $zone): array {
@@ -69,7 +69,7 @@ final readonly class LibraryPages
         $since = $weeks[0]->copy()->utc();
 
         return [
-            'today' => now($zone)->toDateString(), 'waits' => array_values($waits->map($row)->all()), 'out' => array_values($out->map(fn (LibraryItem $i): array => [...$row($i), 'says' => $says[$i->id] ?? self::few()])->all()),
+            'least' => Library::LEAST, 'today' => now($zone)->toDateString(), 'waits' => array_values($waits->map($row)->all()), 'out' => array_values($out->map(fn (LibraryItem $i): array => [...$row($i), 'says' => $says[$i->id] ?? self::few()])->all()),
             'numbers' => ['out' => LibraryItem::query()->whereNotNull('out_at')->whereNull('off_at')->count(), 'centres' => DB::table('library_uses')->distinct()->count('for_centre_id'), 'taken' => DB::table('library_uses')->count()],
             'weeks' => ['labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks), 'sent' => $per(LibraryItem::query()->toBase()->where('created_at', '>=', $since)->pluck('created_at')), 'taken' => $per(DB::table('library_uses')->where('taken_at', '>=', $since)->pluck('taken_at'))],
         ];
@@ -87,10 +87,10 @@ final readonly class LibraryPages
      * @param  array<array-key, string>  $ids
      * @return array<string, array{taken: ?int, answers: ?int, yes: int, partly: int, no: int}>
      */
-    private function says(array $ids, int $least = Library::LEAST): array
+    private function says(array $ids): array
     {
         return DB::table('library_uses')->whereIn('item_id', $ids)->groupBy('item_id')->selectRaw("item_id, count(*) as taken, count(says) as answers, count(*) filter (where says = 'yes') as yes, count(*) filter (where says = 'partly') as partly, count(*) filter (where says = 'no') as no")->get()
-            ->mapWithKeys(fn (stdClass $r): array => [(string) $r->item_id => ['taken' => $r->taken >= $least ? (int) $r->taken : null, ...($r->answers >= $least ? ['answers' => (int) $r->answers, 'yes' => (int) $r->yes, 'partly' => (int) $r->partly, 'no' => (int) $r->no] : ['answers' => null, 'yes' => 0, 'partly' => 0, 'no' => 0])]])->all();
+            ->mapWithKeys(fn (stdClass $r): array => [(string) $r->item_id => ['taken' => $r->taken >= Library::LEAST ? (int) $r->taken : null, ...($r->answers >= Library::LEAST ? ['answers' => (int) $r->answers, 'yes' => (int) $r->yes, 'partly' => (int) $r->partly, 'no' => (int) $r->no] : ['answers' => null, 'yes' => 0, 'partly' => 0, 'no' => 0])]])->all();
     }
 
     /** @return array{taken: null, answers: null, yes: int, partly: int, no: int} */

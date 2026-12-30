@@ -73,6 +73,8 @@ final readonly class Library
         return DB::transaction(function () use ($id, $name, $centre, $me): string {
             $i = $this->offered($centre)->findOrFail($id);
             $this->may($i->kind, $centre, $me);
+            // Nobody rates the own thing.
+            $i->from_centre_id !== $centre->id || throw new Refusal('This is yours already.');
             $path = $this->kinds->put($i->kind, $name, $i->body, $me);
             DB::table('library_uses')->upsert(['item_id' => $i->id, 'for_centre_id' => $centre->id, 'taken_at' => now()], ['item_id', 'for_centre_id'], ['taken_at']);
             $this->log->centre($me, 'library.taken', ['title' => $i->title]);

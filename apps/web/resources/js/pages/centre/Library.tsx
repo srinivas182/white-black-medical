@@ -34,7 +34,7 @@ function One({ i, least }: { i: ShelfItem; least: number }) {
     const [open, setOpen] = useState(false);
     const [take, setTake] = useState(false);
     return (
-        <li data-testid="item" className="grid content-start gap-2.5 rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex items-start gap-3"><IconBox icon={kindIcons[i.kind]} area={kinds[i.kind].area} /><div className="min-w-0 flex-1"><b className="font-head text-lg break-words">{i.title}</b><p className="text-mute">{kinds[i.kind].one}, {i.lines.length} lines</p></div>{i.taken && <Pill area="money" icon={Check}>You have a copy</Pill>}</div>
+        <li data-testid="item" className="grid content-start gap-2.5 rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-start gap-3"><IconBox icon={kindIcons[i.kind]} area={kinds[i.kind].area} /><div className="min-w-0 flex-1 basis-44"><b className="font-head text-lg break-words">{i.title}</b><p className="text-mute">{kinds[i.kind].one}, {i.lines.length} lines</p></div>{i.taken && <Pill area="money" icon={Check}>You have a copy</Pill>}</div>
             <p className="break-words">{i.about}</p><DoctorLine i={i} /><Helps a={i.says} least={least} />
             {open && <Lines lines={i.lines} title={i.title} />}
             {take ? <Few path={`/centre/library/${i.id}/take`} button="Make my copy" onDone={() => setTake(false)} words="It is a copy and not in use. You read it, change it and switch it on yourself." boxes={[{ key: 'name', label: 'Name with you', first: i.title, most: 80 }]} />

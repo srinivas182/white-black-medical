@@ -40,7 +40,7 @@ function everythingOpen(object $test): array
 
     // All of it was written a second ago in one go, so the database has not counted it yet, and would choose slow ways.
     DB::statement('set local enable_nestloop = off');
-    $centre = Centre::query()->sole();
+    $centre = Centre::query()->where('name', 'Theirs')->sole();
     $in = fn (Closure $work): mixed => app(CentreContext::class)->run($centre->id, $work);
     $roles = array_column(array_filter(json_decode((string) file_get_contents(base_path('../../packages/domain/roles.json')), true), fn (array $r): bool => in_array($r['group'], ['centre', 'care-team', 'laboratory', 'hospital'], true)), 'key');
     $in(fn () => DB::table('staff_members')->where('id', StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->isOwner())->id)->update(['roles' => json_encode($roles)]));
