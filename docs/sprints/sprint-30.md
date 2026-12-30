@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. From hundreds o
 | 2 | Library for centres: shared workflows and templates, checked by HQ, rating (role 12) | **Done on our side. No centre has lent anything yet** |
 | 3 | Partner page: resellers and branches, fees, targets (roles 3, 55) | **Done on our side. It is off: the owner decides if HQ pays partners** |
 | 4 | 10,000 centres test: 10 cells, cost per centre, one-button new cell (role 1) | **Done on our side. Ten cells ran on one small computer. No real server, no real price** |
-| 5 | Lessons of hospitals: best settings, starter set for clinics, report (roles 36, 40) | To build |
+| 5 | Lessons of hospitals: best settings, starter set for clinics, report (roles 36, 40) | **Done on our side. No hospital has told a lesson yet** |
 
 **Finished when** (sprint plan): 10,000 test centres stay fast and separate. **From others:** a sales and support plan.
 
@@ -202,3 +202,47 @@ It also found three things that no small test had seen:
 - Amazon Web Services on cells: [how centres are placed](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-placement.html) and [why a fixed size](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/why-to-use-a-cell-based-architecture.html). Our limit of 1,000 follows this idea.
 - [Neon](https://neon.com/faqs/best-postgres-services-isolated-database-tenants) and [ClickHouse](https://clickhouse.com/resources/engineering/multi-tenant-saas-postgres-architecture) on many customers in one database or in many.
 - **Still far ahead of us:** the large clouds order servers and move customers by themselves.
+
+# Part 5 (30E): lessons, starter sets, and how others set it
+
+![Library](../previews/sprint-30e-1-starter-set.png)
+
+The library of part 2 lends steps, lists and reports. What was missing: the story behind it, a start with one tap for a new clinic, and an answer to "how do others do it?". Roles 36 and 40, the quality lead of a laboratory and the ward manager, had no way into the library.
+
+## Plan and decisions, part 5
+
+1. **A lesson has three boxes:** what went wrong, what we changed, what was different after. Also when it did not work. It says if somebody counted it or if it is an impression, and for how many weeks it was tried.
+2. **It goes the way of the library:** the program looks for names, phones and money, and a person of HQ reads it. **Medicine, ward, handing over, going home and laboratory always need a registered doctor.** HQ cannot leave that out.
+3. **"We try it" changes nothing in the program.** The centre says later if it helps.
+4. **A starter set:** HQ puts 2 to 12 things from the shelf together, for one or more packages. **A second person agrees,** and the database holds this. The clinic takes all with one tap, as copies that are not in use.
+5. **How others set it:** five settings, counted once a night. The length of a usual visit, and four about booking online. **Nothing about care.**
+6. **We call it "how others set it", not "best".** What many choose is not proven to be better. When most centres have what the program begins with, the page says that many may never have changed it.
+7. **Never fewer than five centres in a number.** The database refuses a smaller one. That there are others is said, how many is not.
+8. **Nothing changes by itself.** The page leads to the setting, a person decides.
+9. **Report of HQ:** lessons by topic, answers, sets and settings, on one page to print. Never the name of a centre. Hospitals are not compared.
+
+Switch: `lessons`, needs `library`. Ability: `UseLessons` (owner, practice manager, quality lead, ward manager, quality lead of the laboratory). Tables: `starter_sets`, `starter_set_uses`, `choice_sums`. Once a night: `choices:count`. Test system: `demo:centre … --lessons`.
+
+## Limits, part 5
+
+- Only five settings. Others are about care, or too special to compare.
+- "The same package" is a rough group: a clinic with two doctors stands beside one with ten.
+- Sums and lessons belong to one cell.
+- Who has fewer than four others with the same setting sees nothing.
+- Between two nights somebody could work out one centre when a number changes by one. The page does not show older numbers.
+- **After a step back to the program before this one, the library page of HQ cannot show lessons that are there already.** Take them out first.
+- On the website, not in the care app.
+
+## Not proven, part 5
+
+- **No hospital and no clinic has told a lesson.** All in the pictures is made up, also the numbers of centres.
+- **We have no starter set to begin with.** It needs good things on the shelf, from real centres.
+- That a lesson from one centre helps another one.
+- No lawyer has read if centres have to be asked before their settings are counted. The words of the update tell them.
+
+## What we read, part 5
+
+- [Patient Safety Learning, the hub](https://pslhub.org/learn/patient-safety-learning/1-year-anniversary-a-celebration-of-the-hubs-achievements-r3162): hospitals tell there what they changed, and others try it. **Far ahead: real stories.**
+- [Learning hub of the World Health Organization](https://hlh.who.int/about-us/overview): lessons of whole countries.
+- [American Medical Association on a study in four hospitals](https://www.ama-assn.org/practice-management/digital/62-clicks-order-tylenol-what-happens-when-ehr-tweaks-go-bad): the same product needed very different numbers of clicks, because each hospital had set it differently. That is why we show settings.
+- On the public pages that we read, we found no program for clinics that shows a centre how others have set it. That does not mean that there is none.

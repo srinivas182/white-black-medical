@@ -73,4 +73,8 @@ test('a clinic takes the starter set, tells a lesson, and two people of HQ make 
     await two.getByRole('button', { name: `Agree: Desk ${letters}` }).click();
     await expect(done(two)).toContainText('Centres see it now');
     await expect(two.getByTestId('set').filter({ hasText: `Desk ${letters}` })).toContainText('Centres see it');
+    await two.getByRole('button', { name: `Do not offer: Desk ${letters}` }).click();
+    await two.getByLabel('Why?').fill('Only a test');
+    await two.getByRole('button', { name: 'Do not offer it', exact: true }).first().click();
+    await expect(done(two)).toContainText('The set is not offered any more');
 });

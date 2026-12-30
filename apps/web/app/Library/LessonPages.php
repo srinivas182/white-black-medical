@@ -32,7 +32,7 @@ final readonly class LessonPages
         $have = DB::table('library_uses')->where('for_centre_id', $centre->id)->pluck('item_id')->flip();
         $row = fn (LibraryItem $i): array => ['id' => $i->id, 'kind' => $i->kind, 'title' => $i->title, 'have' => $have->has($i->id), 'may' => in_array($i->kind, $kinds, true) && $i->from_centre_id !== $centre->id];
 
-        return [...$this->words(), 'sets' => array_values($sets->map(fn (StarterSet $s): array => ['id' => $s->id, 'title' => $s->title, 'about' => $s->about, 'items' => array_values(array_map($row, array_filter(array_map(fn (string $id): ?LibraryItem => $items->get($id), $s->items))))])->filter(fn (array $s): bool => array_any($s['items'], fn (array $i): bool => $i['may']))->all())];
+        return [...$this->words(), 'sets' => array_values($sets->map(fn (StarterSet $s): array => ['id' => $s->id, 'title' => $s->title, 'about' => $s->about, 'items' => array_values(array_map($row, array_filter(array_map(fn (string $id): ?LibraryItem => $items->get($id), $s->items))))])->filter(fn (array $s): bool => array_any($s['items'], fn (array $i): bool => $i['may'] && ! $i['have']))->all())];
     }
 
     /** @return array{topics: array<string, array{title: string, care: bool}>, known: array<string, string>, weeks: list<int>} */

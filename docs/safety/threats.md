@@ -1597,3 +1597,11 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1527 | One cell grows too large and too many centres stop together | Counted with at most 1,000 | Built, tested. It is a count, HQ can still decide otherwise in the settings of the cell |
 | 1528 | A tool for programmers writes pages with patients into files | Off everywhere, also on test systems | Built, tested. It was never on by itself on a live system |
 | 1529 | A live server does not start after an update because its lists cannot be made | A test makes the lists of addresses, settings and events | Built, tested |
+| 1530 | A lesson names a patient or a colleague | The same search as for the library, two ticks, and a person of HQ reads it | Built, tested. **A first name that nobody in the team has is not found** |
+| 1531 | A lesson about medicine harms somebody in another centre | Topics about care always need a registered doctor, and nothing is switched on by a lesson | Built, tested |
+| 1532 | A lesson is taken as proof | It says if it was counted, for how long, and that it proves nothing about care | Built, tested |
+| 1533 | A small number shows how one centre is set | Never fewer than five, the database refuses it, and "others" has no number | Built, tested. Two days compared can show a change of one |
+| 1534 | Most have a setting only because we set it so | The page says it | Built, tested |
+| 1535 | One person of HQ puts something into all new clinics | A second person agrees, held by the database, and copies are not in use | Built, tested |
+| 1536 | A thing is taken off the shelf but stays in a set | It is left out when a clinic takes the set, and HQ sees that it is gone | Built, tested |
+| 1537 | A nurse or an outside person opens the library | Abilities, tested for each role that may | Built, tested |
