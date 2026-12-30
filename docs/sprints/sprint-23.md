@@ -8,7 +8,7 @@ Started 30 December 2026. Five parts, each its own pull request. Demo: a chest-p
 | 2 | First hour: order sets, emergency summary with a reason, handover (roles 24, 42) | **Done on our side. No emergency department has used it, and no doctor has read the examples** |
 | 3 | Pay after care: never before, unknown person, later claim (role 15) | **Done on our side. No desk has used it, and no lawyer has read when an emergency is over** |
 | 4 | Always on: a second site takes over, practise the switch, alarm rules (role 1) | Next |
-| 5 | Emergency board: colours and timers, unknown patient, bays (role 42) | |
+| 5 | Emergency board: colours and timers, unknown patient, bays (role 42) | **Done on our side. No emergency department has used it, and no real sorting system is in it** |
 
 **Finished when** the board is back within 5 minutes when a site fails. **From others:** the sorting system of the hospital.
 
@@ -249,3 +249,50 @@ Read on 30 December 2026, public pages only. We have not used these products our
 | [Amazon, pair of databases](https://docs.aws.amazon.com/en_en/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html) | Switches by itself, usually in one to two minutes | Use it for a broken machine. Ours is for the whole place |
 | [PostgreSQL](https://www.postgresql.org/docs/17/warm-standby-failover.html) | Says that the old one has to be told, and that it does not bring a tool for it | That is what we built |
 | [Law on personal information, section 19](https://www.medicalbrief.co.za/?p=155243), and the [rules on health information of 6 March 2026](https://justice.gov.za/legislation/notices/2026/20260306-gg54268gon7198-Paia-Regulations-Amended.pdf) | Protect against loss, and check regularly that it works | Practices are written down with a day. **A lawyer has to check our reading** |
+
+---
+
+# Part 5 (23E): the emergency board
+
+Goal: everybody in the emergency department sees who is here, how urgent the team says it is, where each patient lies, and whose time is over.
+
+## Plan and decisions, part 5
+| Question | Decision | Why not the other way |
+|---|---|---|
+| Which sorting system? | **None from us.** The hospital writes names, order, meaning and minutes, and a second doctor signs. We offer only six colours to choose from | Build in a known one: it belongs to somebody else, or needs a permission, and a mistake of ours would hurt somebody |
+| Who gives a colour? | A person with a name. **The program never proposes one**, also not from numbers | A score from us: that can be a medical device |
+| No colour yet | Stands on top, before every colour | At the end: then nobody looks |
+| From when do the minutes count? | The first colour from the door. A new colour from the moment it was given. The same colour again starts only "look again" anew | Always from now: then looking again would hide a long wait |
+| Somebody has to wait longer now | Words are needed | |
+| A new version of the colours | Old ones stay readable, and somebody has to look again | Turn them into new ones by themselves |
+| When does the wait end? | When somebody writes which doctor is there | |
+| Bays | Written by the hospital. One patient each, kept by the database. A room for several people is possible | |
+| Not cleaned | It says so, and stops nobody | Lock the bay: an emergency does not wait |
+| Somebody without a name | The number counts. It never changes, also when the name is found. A band to print. A warning when two are here | An invented name: it can sound like a real one |
+| Screen on the wall | Its own page. Names, reasons and words **are not sent** to it | Hide them in the page: then they are still there |
+| Sound or a call | **None.** It says so | An alarm that rings all day is an alarm that nobody hears |
+| Switch | `emergency-board`, for every centre, only together with `first-hour` | |
+
+**Database, only added:** `arrival_bays`, `arrival_sorts`, three columns in `arrivals`. The colours use `hour_forms`, with the same rule of two people as the sets.
+
+**Found while looking at the pictures:** in the room where people wait, somebody without a colour stood at the end of the list. And the top line said only that a colour is missing, while the time of three others was over. Both repaired, with a test.
+
+**Limits**
+- The band has no code to scan. It is not joined with the bands of the wards (part 22D).
+- No orders from the board. They are made on the page of the patient.
+- The care app does not have it. The website works on a phone.
+- The screen on the wall needs a person who has signed in.
+
+**Not proven:** no emergency department has used it. All people, colours, names and minutes in the pictures are invented.
+
+## Studies and leaders, part 5
+Read on 30 December 2026, public pages only. We have not used these products ourselves.
+
+| Who | What we read | What it means for us |
+|---|---|---|
+| [Three private hospitals in South Africa](https://pmc.ncbi.nlm.nih.gov/articles/PMC8956917) | Nurses gave almost a quarter of the patients a colour that was not urgent enough | Looking again matters as much as the first colour. We only remind, and do not check |
+| [A district hospital in South Africa](https://pmc.ncbi.nlm.nih.gov/articles/PMC6277536) | Many were seen later than the system wants | The page shows "in time" for each colour, for the hospital itself |
+| [One hospital in Germany](https://www.jmir.org/2024/1/e45593/XML) | The minutes were taken off the screen. The most urgent waited less after that, all together waited longer | **Minutes on a screen can also do harm.** So the order of the colours counts first, and a hospital can leave the minutes empty |
+| [A review of 11 studies](https://eprints.whiterose.ac.uk/id/eprint/86585/1/SHTI210-0389.pdf) | Boards change how people work. Nothing shows that patients do better | We do not promise it |
+| [Epic](https://epicsupport.sites.uiowa.edu/epic-resources/asap-emergency-department) | Numbers are written on the board itself, expected patients stand there, doubles are joined | **Far ahead:** orders, results and years of use |
+

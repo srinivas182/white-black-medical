@@ -30,6 +30,9 @@ use Illuminate\Support\Carbon;
  * @property ?string $ended_by
  * @property ?string $ended_why
  * @property ?string $ended_words
+ * @property ?string $bay_id
+ * @property bool $bay_alone
+ * @property bool $unnamed Came without a name
  * @property Carbon $created_at
  */
 final class Arrival extends Model
@@ -40,13 +43,13 @@ final class Arrival extends Model
 
     public const ?string UPDATED_AT = null;
 
-    protected $fillable = ['key', 'number', 'who', 'what', 'way', 'came_at', 'patient_id', 'trip_id', 'ambulance_ask_id', 'made_by', 'with_id', 'state', 'ended_at', 'ended_by', 'ended_why', 'ended_words'];
+    protected $fillable = ['key', 'number', 'who', 'what', 'way', 'came_at', 'patient_id', 'trip_id', 'ambulance_ask_id', 'made_by', 'with_id', 'state', 'ended_at', 'ended_by', 'ended_why', 'ended_words', 'bay_id', 'bay_alone', 'unnamed'];
 
-    protected $attributes = ['patient_id' => null, 'trip_id' => null, 'ambulance_ask_id' => null, 'state' => 'on', 'ended_at' => null, 'ended_by' => null, 'ended_why' => null, 'ended_words' => null];
+    protected $attributes = ['patient_id' => null, 'trip_id' => null, 'ambulance_ask_id' => null, 'state' => 'on', 'ended_at' => null, 'ended_by' => null, 'ended_why' => null, 'ended_words' => null, 'bay_id' => null, 'bay_alone' => false, 'unnamed' => false];
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'who' => LockedByCentre::class, 'what' => LockedByCentre::class, 'ended_words' => LockedByCentre::class, 'came_at' => 'datetime', 'ended_at' => 'datetime', 'created_at' => 'datetime'];
+        return ['number' => 'integer', 'bay_alone' => 'boolean', 'unnamed' => 'boolean', 'who' => LockedByCentre::class, 'what' => LockedByCentre::class, 'ended_words' => LockedByCentre::class, 'came_at' => 'datetime', 'ended_at' => 'datetime', 'created_at' => 'datetime'];
     }
 
     /** Somebody without a name is called by what is known. */

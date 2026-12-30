@@ -1213,3 +1213,15 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1143 | The emergency page is broken, and hides between a thousand good pages | Counted alone. Two bad ones in 5 minutes wake somebody | Built, tested. **It is seen only when somebody opens the page** |
 | 1144 | Nobody is planned, or the phone is silent at night | An alarm when two people are missing for the week, or no test alarm was answered for 31 days | Built, tested |
 | 1145 | What was written in the last seconds is missing after a switch | The program says the time of the last line. Hospitals compare with their paper | Built. **Open: practise it with a hospital** |
+| 1146 | The program says who is most ill, and is wrong | It never proposes a colour. A person gives it, with name and time | Built, tested |
+| 1147 | Colours or minutes that nobody has checked | The hospital writes them, a doctor who did not write them signs, and the database keeps them. Without a signature the board has no colours | Built, tested |
+| 1148 | Somebody without a colour is overlooked | Stands on top, in words and not only in red. The page never says that all is well | Built, tested |
+| 1149 | Somebody gets worse while waiting | The hospital writes after how many minutes somebody looks again, and the board says when it is over | Built, tested. **It makes no sound and calls nobody. Eyes are needed** |
+| 1150 | A patient is put back to save a time | A colour that lets somebody wait longer needs words, and each one stays with a name | Built, tested. **Open: somebody has to read them** |
+| 1151 | Two people without a name are mixed up | A number that never changes, a band to print, a warning when two are here or two have the same name | Built, tested. **The band has no code to scan** |
+| 1152 | The name is found, and half of the team uses the old words | The board says since when the name is known. The number stays the same | Built, tested |
+| 1153 | Two patients in one bay | The database takes one | Built, tested |
+| 1154 | A bay is used that nobody has cleaned | It says not ready until a person says so. It stops nobody in an emergency | Built, tested |
+| 1155 | Visitors read the screen on the wall | No name, no reason and no words are sent to it | Built, tested. **The hospital chooses the place** |
+| 1156 | The screen shows old news | It says so in words, and from when it is | Built. **Open: somebody has to look at it** |
+| 1157 | People work for the minutes and not for the patient | The page says that a short time alone does not say that care was good | Built. **Open: how the hospital uses the numbers** |
