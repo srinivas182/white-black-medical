@@ -64,12 +64,13 @@ final readonly class DemoWardPilot
 
             foreach (range(0, $ago) as $d) {
                 // One day was forgotten. Today of the ward in the middle is still to come.
-                if ($d === 4 || ($d === $ago && ! $ends) || $at($d, 6, 45)->isFuture()) {
+                if ($d === 4 || ($d === $ago && ! $ends)) {
                     continue;
                 }
 
                 $talk = new PilotTalk(['pilot_id' => $pilot->id, 'day' => $from->copy()->addDays($d)->toDateString(), 'people' => [$grace->id, $owner->id], 'points' => $this->points($d), 'go' => 'on', 'seconds' => 210 + 17 * $d, 'key' => (string) str()->uuid(), 'made_by' => $grace->id]);
-                $talk->created_at = $at($d, 6, 45);
+                // The ward at its end has talked today, also when somebody looks at it at night.
+                $talk->created_at = $at($d, 6, 45)->min(now());
                 $talk->save();
             }
 

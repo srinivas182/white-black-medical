@@ -2,6 +2,31 @@
 
 Only against our own program on our own machine, with made-up centres. `tools/load.mjs` refuses every other address, and `load:fill` refuses every database whose name does not end in `_load`.
 
+## Ten cells with 1 000 centres each (30 and 31 December 2026)
+
+```
+tools/ten-cells.sh make 10          ten databases bwm_c01_load to bwm_c10_load, each with its own keys
+tools/ten-check.sh                  is every cell closed, and does nothing stand in two of them?
+tools/ten-cells.sh serve 1          the website of cell 1 on 127.0.0.1:8501
+tools/ten-cells.sh as 1 php artisan ...
+tools/ten-cells.sh drop             throws all of it away
+```
+Everything on one computer with 2 cores and 8 GB, database, websites and visitors together. Cell 1 has the full mix (5.6 GB, filled in 15 minutes), the others a lighter one (186 MB each). 631 670 patients in all.
+
+| Test | 28 December, one cell | Now |
+|---|---|---|
+| Every page of a centre alone, half under / 95% under / slowest | 114 / 195 / 320 ms | **49 / 118 / 260 ms** (156 pages) |
+| Every page of HQ alone | not kept | 50 / 206 / 408 ms (43 pages) |
+| 350 people, five pages in a row | 0.4 s / 1.2 s | **0.08 / 0.21 s**, slowest 0.4 s |
+| 1 000 people, one page each two minutes | | 0.2 / 0.6 s |
+| 1 000 people, one page each minute | | **2.7 / 11 s: too much for two cores** |
+| 60 people without a pause | | 26 pages a second |
+| 350 people in ten cells at once, 35 in each | | 0.05 / 0.09 to 0.28 s, no error |
+
+Work of the program itself in the full cell: each minute under 0.3 s each, every five minutes at most 5.4 s, each hour at most 9 s, at night at most 12 s. The first warning of late invoices to all centres at once took 59 s, a normal morning 7 s.
+
+**What it does not say:** one computer is not ten servers. The visitors read, they did not write. There was no real line. Nine of the ten cells were light.
+
 ## 1 000 centres in one cell (28 December 2026)
 
 ### How to run it again

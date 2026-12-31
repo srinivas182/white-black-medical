@@ -445,6 +445,11 @@
       {"question": "There is no free time", "answer": "Choose another day, or another doctor, or \"Anybody\". If nothing is free for weeks, call the centre: some times are kept for people who call.", "words": "full slot appointment book none", "web": "/me/book", "app": "/places"},
       {"question": "Do I need the app?", "answer": "No. The website shows the same on every phone. The app is for people who like it, and it comes only from the App Store and Google Play.", "words": "download install store website", "web": "/get-the-app"}
     ],
+    "partner": [
+      {"question": "How does a practice come through me?", "answer": "Send your own link from My centres. The practice asks by itself, and reads your name and that you get a fee. We call it and check it. When it opens, it stands on your list.", "words": "link lead refer bring new", "web": "/partner"},
+      {"question": "Why do I see only the name of a centre?", "answer": "The owner decides. On the page Package the owner can let you see how far the set-up is. You never see patients, bills or people.", "words": "far steps closed hidden", "web": "/partner"},
+      {"question": "When do I get my fee?", "answer": "After the centre has paid its invoice to us. We write a paper with each line, you send us your invoice for it, and we pay by bank.", "words": "money pay commission invoice", "web": "/partner/money"}
+    ],
     "hq": [
       {
         "question": "What do I check before a yes?",

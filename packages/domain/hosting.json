@@ -1,6 +1,7 @@
 {
   "about": "What a cell costs each month, and what makes it full. Every price is typed in by HQ from an offer or an invoice of the hosting. We deliver none.",
   "full": 80,
+  "cellMost": 1000,
   "keepDays": 400,
   "busyDays": 14,
   "monthDays": 30,

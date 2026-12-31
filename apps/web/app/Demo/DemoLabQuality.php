@@ -54,6 +54,11 @@ final readonly class DemoLabQuality
         for ($d = 55; $d >= 1; $d--) {
             $day = Carbon::now($zone)->subDays($d)->startOfDay();
 
+            // Refused tubes belong to the story too, also when one falls on a Sunday.
+            if (in_array($d, [24, 11, 5], true)) {
+                LabSample::create(['order_id' => $order->id, 'patient_id' => $patient->id, 'lab_id' => $tests['Blood count']->lab_id, 'tests' => ['Blood count'], 'test_ids' => [$tests['Blood count']->id], 'tube' => 'purple', 'keep' => 'room', 'state' => 'refused', 'refusal' => $d === 11 ? 'label' : 'clot', 'settled' => true, 'code' => "DQR{$d}", 'taken_by' => $owner->id, 'taken_at' => $day->copy()->setTime(9, 0)->utc(), 'ended_at' => $day->copy()->setTime(9, 40)->utc()]);
+            }
+
             // The days with a story are always there, also when one falls on a weekend.
             $story = in_array($d, [22, 16, 9, 3], true);
 
@@ -78,10 +83,6 @@ final readonly class DemoLabQuality
                     $wrong[] = $new = $this->result($work, $test, 2, [22 => 'Typed 41 for 4.1', 16 => 'The tube of the neighbour was read', 9 => 'Typed in the wrong line', 3 => 'Comma in the wrong place'][$d], $tech, $out->copy()->addHours(2));
                     $work->update(['version' => 2, 'result_id' => $new->id, 'released_id' => $new->id, 'released_at' => $out->copy()->addHours(2), 'seen_at' => $d === 3 ? null : $out->copy()->addHours(3), 'seen_by' => $d === 3 ? null : $owner->id]);
                 }
-            }
-
-            if (in_array($d, [24, 11, 5], true)) {
-                LabSample::create(['order_id' => $order->id, 'patient_id' => $patient->id, 'lab_id' => $tests['Blood count']->lab_id, 'tests' => ['Blood count'], 'test_ids' => [$tests['Blood count']->id], 'tube' => 'purple', 'keep' => 'room', 'state' => 'refused', 'refusal' => $d === 11 ? 'label' : 'clot', 'settled' => true, 'code' => "DQR{$d}", 'taken_by' => $owner->id, 'taken_at' => $day->copy()->setTime(9, 0)->utc(), 'ended_at' => $day->copy()->setTime(9, 40)->utc()]);
             }
         }
 

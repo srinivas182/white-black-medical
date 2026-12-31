@@ -97,7 +97,7 @@ beforeEach(function (): void {
         $kinds = array_map(fn (array $k): array => $k['kind'] === 'claims' ? [...$k, 'services' => [['key' => 'acme', 'title' => 'Acme Switch', 'fields' => []]]] : $k, $kinds);
         $file = (string) tempnam(sys_get_temp_dir(), 'conn');
         file_put_contents($file, json_encode($kinds));
-        app()->instance(Catalogue::class, new Catalogue($file, true));
+        app()->scoped(Catalogue::class, fn (): Catalogue => new Catalogue($file, true));
     };
     $this->passed = fn (int $good = 18): SwitchTrialRun => SwitchTrialRun::create(['service' => 'acme', 'version' => 'x', 'cases' => 18, 'good' => $good, 'body' => [], 'by' => 'Zanele']);
     $this->hq = fn (string $phone = '0820000001') => at($this, $phone)->from('/hq/claims-live');

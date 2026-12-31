@@ -18,12 +18,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
+use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
 use App\Identity\Account;
 use App\Joining\Joining;
 use App\Look\Looks;
 use App\OwnStart\Beginning;
 use App\OwnStart\OwnStartPages;
+use App\Partners\PartnerPerson;
+use App\Partners\Partners;
 use App\Shop\VendorMember;
 use App\Tenancy\CentreContext;
 use App\Watch\CellTalk;
@@ -51,16 +54,18 @@ final class StartController extends Controller
         $employers = $this->employers($account);
         $ambulances = AmbulancePerson::query()->where('account_id', $account->id)->oldest()->orderBy('id')->get()->filter(fn (AmbulancePerson $p): bool => $p->mayEnter(app(AmbulanceRules::class)->number('invitationDays')))
             ->map(fn (AmbulancePerson $p): array => ['id' => $p->service_id, 'name' => AmbulanceService::query()->findOrFail($p->service_id)->name])->values()->all();
+        $partners = app(Partners::class)->isThere() ? PartnerPerson::query()->with('partner')->where('account_id', $account->id)->oldest('invited_at')->orderBy('id')->get()->filter(fn (PartnerPerson $p): bool => $p->mayEnter())
+            ->map(fn (PartnerPerson $p): array => ['id' => $p->partner_id, 'name' => $p->partner->name])->values()->all() : [];
         $rides = $this->rides($account);
         $elsewhere = $cells->elsewhere($account);
 
-        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $rides === []) {
+        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $partners === [] && $rides === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'rides' => $rides, 'elsewhere' => $elsewhere]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere]);
     }
 
     public function chooseEmployer(Request $request, string $employer): RedirectResponse
@@ -109,6 +114,13 @@ final class StartController extends Controller
         EnterAmbulance::choose($request, $service);
 
         return Inertia::location(route('ambulance.home'));
+    }
+
+    public function choosePartner(Request $request, string $partner): RedirectResponse
+    {
+        EnterPartner::choose($request, $partner);
+
+        return to_route('partner.home');
     }
 
     public function chooseVendor(Request $request, string $vendor): RedirectResponse

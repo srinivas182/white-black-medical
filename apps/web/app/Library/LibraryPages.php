@@ -20,7 +20,7 @@ final readonly class LibraryPages
 
     private const int WEEKS = 8;
 
-    public function __construct(private Library $library, private LibraryKinds $kinds) {}
+    public function __construct(private Library $library, private LibraryKinds $kinds, private LessonPages $lessons) {}
 
     /** @return array<string, mixed> Never says which centre something comes from */
     public function centre(Centre $centre, StaffMember $me): array
@@ -34,7 +34,7 @@ final readonly class LibraryPages
         $sentSays = $this->says($sent->modelKeys());
 
         return [
-            'least' => Library::LEAST, 'kinds' => $kinds, 'mine' => $this->kinds->mine($kinds, $me),
+            'least' => Library::LEAST, 'kinds' => $kinds, 'mine' => $this->kinds->mine($kinds, $me), 'more' => $this->lessons->shelf($centre, $me),
             'items' => array_values($items->map(fn (LibraryItem $i): array => [...$this->item($i), 'says' => $says[$i->id] ?? self::few(), 'own' => $i->from_centre_id === $centre->id, 'taken' => $this->day($mine->get($i->id)?->taken_at, $centre), 'said' => $mine->get($i->id)?->says])->all()),
             'gone' => array_values($gone->map(fn (LibraryItem $i): array => ['id' => $i->id, 'title' => $i->title, 'why' => (string) $i->off_why, 'on' => $this->day($i->off_at, $centre)])->all()),
             'sent' => array_values($sent->map(fn (LibraryItem $i): array => ['id' => $i->id, 'kind' => $i->kind, 'title' => $i->title, 'state' => $i->state(), 'why' => $i->off_why, 'on' => $this->day($i->created_at, $centre), 'says' => $sentSays[$i->id] ?? self::few()])->all()),
@@ -69,7 +69,7 @@ final readonly class LibraryPages
         $since = $weeks[0]->copy()->utc();
 
         return [
-            'least' => Library::LEAST, 'today' => now($zone)->toDateString(), 'waits' => array_values($waits->map($row)->all()), 'out' => array_values($out->map(fn (LibraryItem $i): array => [...$row($i), 'says' => $says[$i->id] ?? self::few()])->all()),
+            'lessons' => app(Lessons::class)->isThere(), 'least' => Library::LEAST, 'today' => now($zone)->toDateString(), 'waits' => array_values($waits->map($row)->all()), 'out' => array_values($out->map(fn (LibraryItem $i): array => [...$row($i), 'says' => $says[$i->id] ?? self::few()])->all()),
             'numbers' => ['out' => LibraryItem::query()->whereNotNull('out_at')->whereNull('off_at')->count(), 'centres' => DB::table('library_uses')->distinct()->count('for_centre_id'), 'taken' => DB::table('library_uses')->count()],
             'weeks' => ['labels' => array_map(fn (Carbon $w): string => $w->format('j M'), $weeks), 'sent' => $per(LibraryItem::query()->toBase()->where('created_at', '>=', $since)->pluck('created_at')), 'taken' => $per(DB::table('library_uses')->where('taken_at', '>=', $since)->pluck('taken_at'))],
         ];

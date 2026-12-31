@@ -10,7 +10,7 @@ import { RequestPill, type RequestLine } from './Requests';
 
 interface Request extends RequestLine {
     needed: string[]; /** Began alone: how far it is. */ own: { council: string | null; sent: boolean; steps: number; of: number } | null;
-    done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; before: number; message: OutLine | null;
+    done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; partner?: { name: string; own: boolean } | null; before: number; message: OutLine | null;
     log: { id: number; actor: string; action: string; check: string | null; at: string }[];
 }
 
@@ -81,6 +81,7 @@ export default function JoinRequest({ request: r, place: usual, groups, ...frame
                 <div className="grid gap-4">
                     <Card title="What they told us">
                         <dl className="grid gap-2.5">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 border-b border-line pb-2.5 last:border-0 last:pb-0"><dt className="text-mute">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
+                        {r.partner && <p className="mt-3 rounded-2xl bg-k-tint p-3.5 break-words">Came through <b>{r.partner.name}</b>. {r.partner.own ? 'This phone number belongs to the partner itself, so there is no fee for it.' : 'The practice has read that this partner gets a fee.'}</p>}
                         {r.before > 0 && <p className="mt-3 rounded-2xl bg-k-tint p-3.5">This phone number asked {r.before} {r.before === 1 ? 'time' : 'times'} before.</p>}
                     </Card>
                     <Card title="What happened">

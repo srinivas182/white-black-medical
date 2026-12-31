@@ -32,7 +32,7 @@ beforeEach(function (): void {
 /** Somebody with every role in a centre with everything in it, and all new functions on. */
 function everythingOpen(object $test): array
 {
-    $test->artisan('demo:centre', ['phone' => TWO_ALL, 'name' => 'Theirs', '--finance' => '', '--scripts' => true, '--talks' => true, '--steps' => true, '--specialists' => true, '--trips' => '', '--beds' => '', '--coming' => '', '--operations' => '', '--theatre' => true, '--first-days' => true, '--country-rules' => true, '--local-money' => true, '--library' => true, '--own-free' => true, '--local-lab' => true, '--theatre-stock' => '', '--monitors' => true, '--count' => true, '--sleep' => true, '--access' => '', '--cleans' => '', '--news' => '', '--round' => '', '--nurse' => '', '--day' => '', '--home' => true, '--after' => true, '--close' => true, '--lead' => '', '--stay-bill' => '', '--bill-check' => true, '--failures' => true, '--ward-pilot' => true, '--ward-plan' => true, '--money-day' => true, '--hospital-app' => true, '--claims' => '', '--stay-claims' => true, '--jobs' => '', '--says' => '', '--hospital-report' => true, '--medicines' => '', '--cases' => '', '--paper' => true, '--shelf' => true, '--cupboards' => '', '--scans' => true, '--giving' => true, '--ambulances' => '', '--first-hour' => '', '--emergency-board' => true, '--after-care' => ''])->assertSuccessful();
+    $test->artisan('demo:centre', ['phone' => TWO_ALL, 'name' => 'Theirs', '--finance' => '', '--scripts' => true, '--talks' => true, '--steps' => true, '--specialists' => true, '--trips' => '', '--beds' => '', '--coming' => '', '--operations' => '', '--theatre' => true, '--first-days' => true, '--country-rules' => true, '--local-money' => true, '--library' => true, '--lessons' => true, '--own-free' => true, '--local-lab' => true, '--theatre-stock' => '', '--monitors' => true, '--count' => true, '--sleep' => true, '--access' => '', '--cleans' => '', '--news' => '', '--round' => '', '--nurse' => '', '--day' => '', '--home' => true, '--after' => true, '--close' => true, '--lead' => '', '--stay-bill' => '', '--bill-check' => true, '--failures' => true, '--ward-pilot' => true, '--ward-plan' => true, '--money-day' => true, '--hospital-app' => true, '--claims' => '', '--stay-claims' => true, '--jobs' => '', '--says' => '', '--hospital-report' => true, '--medicines' => '', '--cases' => '', '--paper' => true, '--shelf' => true, '--cupboards' => '', '--scans' => true, '--giving' => true, '--ambulances' => '', '--first-hour' => '', '--emergency-board' => true, '--after-care' => ''])->assertSuccessful();
 
     foreach (array_keys(app(UpdateRules::class)->all) as $key) {
         Update::query()->updateOrCreate(['key' => $key], ['state' => 'done', 'percent' => 100, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
@@ -125,6 +125,19 @@ it('does the same for patients, vendors, HQ and people without an account', func
         expect(broken($this, $start, $who, [], $sent))->toBe([]);
     }
 })->with([['me', '0834000001'], ['vendor', TWO_VENDOR], ['hq', TWO_HQ], ['reviewer', ''], ['api/v1', '0834000001']]);
+
+it('does the same for partners, on both sides', function (): void {
+    hqMember('hq-super-admin', TWO_HQ);
+    $this->artisan('demo:partner', ['phone' => TWO_VENDOR])->assertSuccessful();
+    $ids = array_filter(array_map(fn (string $t): string => (string) DB::table($t)->value('id'), array_filter(addressTables(), fn (string $t): bool => str_starts_with($t, 'partner'))));
+    expect($ids)->toHaveCount(5);
+    $partner = fn () => at($this, TWO_VENDOR)->withSession(['partner_id' => $ids['partner']]);
+    $partner()->get('/partner/money')->assertOk();
+
+    foreach ([['a' => ['b' => ['c']]], "x\0y'\"<b>", '99999999999999999999', '0000-00-00'] as $sent) {
+        expect(broken($this, 'partner', $partner, $ids, $sent))->toBe([])->and(broken($this, 'hq/partners', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([]);
+    }
+});
 
 it('takes out a hidden sign, and refuses words that no database can keep', function (): void {
     $me = Account::forPhone(Phone::from(TWO_ALL));

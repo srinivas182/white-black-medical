@@ -64,6 +64,7 @@ use App\LabMachines\LinkRules;
 use App\LabQuality\LabQualityRules;
 use App\LabTrial\LabTrialRules;
 use App\Launch\LaunchRules;
+use App\Library\LessonRules;
 use App\LocalMoney\LocalMoney;
 use App\LocalRules\LocalRules;
 use App\Look\Looks;
@@ -152,6 +153,9 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // This helper of the page library writes every opened page into files, with the patients on it. By itself it runs on each test system. Here nobody can switch it on.
+        config(['inertia.devtools.enabled' => false]);
+
         Connection::resolverFor('pgsql', fn (...$with): ZonedPostgres => new ZonedPostgres(...$with));
         // Scoped, not singleton: a long-running worker starts each request without a centre.
         $this->app->scoped(CentreContext::class);
@@ -175,15 +179,17 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TaxRates::class);
         $this->app->singleton(PrivateWords::class, fn (): PrivateWords => new PrivateWords(base_path('../../packages/domain/private-words.json')));
         $this->app->singleton(Measures::class, fn (): Measures => new Measures(base_path('../../packages/domain/vitals.json')));
-        $this->app->bind(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
-        $this->app->bind(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
+        $this->app->scoped(WarningLevels::class, fn (Application $app): WarningLevels => new WarningLevels(base_path('../../packages/domain/warning-levels.json'), $app->make(ActivityLog::class)));
+        // Once for each page. It was read and taken apart about 30 times for each menu (test with ten cells, sprint 30).
+        $this->app->scoped(Catalogue::class, fn (Application $app): Catalogue => new Catalogue(base_path('../../packages/domain/connections.json'), config()->boolean('platform.demo') && ! $app->isProduction()));
         $this->app->singleton(RoomRules::class);
-        $this->app->bind(HelpRules::class, fn (): HelpRules => new HelpRules(base_path('../../packages/domain')));
-        $this->app->bind(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
-        $this->app->bind(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
-        $this->app->bind(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
+        $this->app->scoped(HelpRules::class, fn (): HelpRules => new HelpRules(base_path('../../packages/domain')));
+        $this->app->scoped(LessonRules::class, fn (): LessonRules => new LessonRules(base_path('../../packages/domain/lessons.json')));
+        $this->app->scoped(NoteRules::class, fn (): NoteRules => new NoteRules(base_path('../../packages/domain/note.json')));
+        $this->app->scoped(ShareRules::class, fn (): ShareRules => new ShareRules(base_path('../../packages/domain/share.json')));
+        $this->app->scoped(HelpReport::class, fn (): HelpReport => new HelpReport(base_path('../../packages/domain/help.json')));
         $this->app->bind(Postgres::class, fn (): Postgres => new Postgres(config()->string('platform.backup.programs')));
-        $this->app->bind(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
+        $this->app->scoped(SafetyRules::class, fn (): SafetyRules => new SafetyRules(base_path('../../packages/domain/safety.json'), config()->string('platform.country')));
         $this->app->singleton(TrainingRules::class, fn (): TrainingRules => new TrainingRules(base_path('../../packages/domain/training.json')));
         $this->app->singleton(LabTrialRules::class, fn (): LabTrialRules => new LabTrialRules(base_path('../../packages/domain/lab-trial.json')));
         $this->app->singleton(LabQualityRules::class, fn (): LabQualityRules => new LabQualityRules(base_path('../../packages/domain/lab-quality.json')));
@@ -258,7 +264,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(LabRules::class, fn (): LabRules => new LabRules(base_path('../../packages/domain/lab.json')));
         $this->app->singleton(MachineRules::class, fn (): MachineRules => new MachineRules(base_path('../../packages/domain/machines.json')));
         $this->app->singleton(ProgrammeRules::class, fn (): ProgrammeRules => new ProgrammeRules(base_path('../../packages/domain/programmes.json')));
-        $this->app->bind(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));
+        $this->app->scoped(HomeCare::class, fn (Application $app): HomeCare => new HomeCare(base_path('../../packages/domain/home-care.json'), $app->make(Messenger::class), $app->make(AccountEvents::class), $app->make(Updates::class)));
         $this->app->singleton(StartRules::class, fn (): StartRules => new StartRules(base_path('../../packages/domain/start.json')));
         $this->app->scoped(PracticeGate::class);
         $this->app->scoped(TryingGate::class);
@@ -270,7 +276,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(WayRules::class, fn (): WayRules => new WayRules(base_path('../../packages/domain/way.json')));
         $this->app->singleton(DeliveryRules::class, fn (): DeliveryRules => new DeliveryRules(base_path('../../packages/domain/delivery.json')));
         $this->app->singleton(OrderRules::class, fn (): OrderRules => new OrderRules(base_path('../../packages/domain/order.json')));
-        $this->app->bind(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
+        $this->app->scoped(StoreRules::class, fn (): StoreRules => new StoreRules(base_path('../../packages/domain/store.json'), config()->string('platform.country')));
         $this->app->bind(KeyVault::class, function (Application $app): KeyVault {
             // Real centres need their keys locked outside this server. AWS KMS is connected with hosting.
             if ($app->isProduction()) {

@@ -1,0 +1,23 @@
+{
+  "topics": {
+    "waiting": { "title": "Waiting and times", "care": false },
+    "desk": { "title": "Front desk and phone", "care": false },
+    "team": { "title": "Team and shifts", "care": false },
+    "supplies": { "title": "Supplies and machines", "care": false },
+    "money": { "title": "Bills and claims", "care": false },
+    "handover": { "title": "Handing over from shift to shift", "care": true },
+    "medicine": { "title": "Medicine", "care": true },
+    "ward": { "title": "Care on the ward", "care": true },
+    "home": { "title": "Going home", "care": true },
+    "lab": { "title": "Work in the laboratory", "care": true }
+  },
+  "known": { "counted": "We counted it", "felt": "It is our impression" },
+  "weeks": [2, 4, 8, 12, 26, 52],
+  "choices": {
+    "visit": { "title": "Length of a usual visit", "unit": "minutes", "first": null, "path": "/centre/prices" },
+    "online": { "title": "Patients book online", "unit": "yes", "first": 0, "path": "/centre/diary/online" },
+    "lead": { "title": "How long before a visit somebody can still book online", "unit": "hours", "first": 2, "path": "/centre/diary/online" },
+    "ahead": { "title": "How far ahead somebody can book online", "unit": "days", "first": 30, "path": "/centre/diary/online" },
+    "change": { "title": "Until when a patient can change a visit online", "unit": "hours", "first": 24, "path": "/centre/diary/online" }
+  }
+}

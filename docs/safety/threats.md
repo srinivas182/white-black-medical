@@ -1577,3 +1577,31 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1507 | Something wrong stays in use after we took it out | Whoever has a copy reads why | Built, tested. Only when somebody opens the page |
 | 1508 | The shelf is filled with rubbish | At most five of a centre wait, and nothing appears by itself | Built, tested |
 | 1509 | Somebody changes a template after it was read | The database refuses it | Built, tested |
+| 1510 | A partner learns something about patients | It has no way into a centre. It reads names, steps and its own fee | Built, tested |
+| 1511 | A doctor is paid for sending patients, hidden as a fee for the program | The fee is counted only from packages, and the partner confirms it | Built, tested. **A lawyer has not read it** |
+| 1512 | A practice does not know that somebody earns with it | It reads it before it sends the request, and on the page Package | Built, tested |
+| 1513 | One person of HQ gives a friend a high fee | Two people agree, and the database holds it | Built, tested. Two people together could still do it |
+| 1514 | A fee is paid twice | A paper takes only what is on no earlier paper. One lock for papers and invoices | Built, tested |
+| 1515 | A fee for an invoice that was taken back | It comes off the next paper by itself | Built, tested. When no paper follows, a person has to ask for the money |
+| 1516 | Somebody earns with the own practice | Phones of the team of the partner bring no fee | Built, tested. **A phone of the family is not found** |
+| 1517 | One partner reads another one | Every question begins with the partner of the person | Built, tested |
+| 1518 | Somebody who has left still reads fees | The person is read at each click | Built, tested |
+| 1519 | A vendor changes the earnings of a branch afterwards | A month that is over does not change, and lines are only added | Built, tested. The running month can change, and the branch sees who did it |
+| 1520 | Somebody at HQ opens a false cell alone | One prepares, another super admin allows, the database holds it | Built, tested |
+| 1521 | The code for a new cell is stolen | Seen once, 24 hours, only the first server, kept as a mark. "New code" and "Take it back" end it | Built, tested. **Who is faster than the right server gets the plan.** Then the right one is refused, and people have to take the plan back |
+| 1522 | Somebody guesses codes | 160 bits, ten tries a minute, one answer for wrong, old and used | Built, tested |
+| 1523 | The plan is read on its way | Only https on a live system, no redirect | Built, tested |
+| 1524 | Keys of the safe travel with the plan | They are never in it. A person types them | Built, tested |
+| 1525 | A name or a patient stands in two cells | Own database, users and keys for each. `tools/ten-check.sh` compares | Tested with ten cells and made-up data |
+| 1526 | HQ believes a cost that is wrong | Only typed prices, how it is counted stands beside it, "Not known" when none is typed | Built, tested. **No real price is known** |
+| 1527 | One cell grows too large and too many centres stop together | Counted with at most 1,000 | Built, tested. It is a count, HQ can still decide otherwise in the settings of the cell |
+| 1528 | A tool for programmers writes pages with patients into files | Off everywhere, also on test systems | Built, tested. It was never on by itself on a live system |
+| 1529 | A live server does not start after an update because its lists cannot be made | A test makes the lists of addresses, settings and events | Built, tested |
+| 1530 | A lesson names a patient or a colleague | The same search as for the library, two ticks, and a person of HQ reads it | Built, tested. **A first name that nobody in the team has is not found** |
+| 1531 | A lesson about medicine harms somebody in another centre | Topics about care always need a registered doctor, and nothing is switched on by a lesson | Built, tested |
+| 1532 | A lesson is taken as proof | It says if it was counted, for how long, and that it proves nothing about care | Built, tested |
+| 1533 | A small number shows how one centre is set | Never fewer than five, the database refuses it, and "others" has no number | Built, tested. Two days compared can show a change of one |
+| 1534 | Most have a setting only because we set it so | The page says it | Built, tested |
+| 1535 | One person of HQ puts something into all new clinics | A second person agrees, held by the database, and copies are not in use | Built, tested |
+| 1536 | A thing is taken off the shelf but stays in a set | It is left out when a clinic takes the set, and HQ sees that it is gone | Built, tested |
+| 1537 | A nurse or an outside person opens the library | Abilities, tested for each role that may | Built, tested |

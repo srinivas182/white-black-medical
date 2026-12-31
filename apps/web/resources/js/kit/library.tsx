@@ -1,9 +1,9 @@
 import { answersSay, goodShare, kinds, type Answers, type Item, type Kind, type Line } from '@bwm/domain/library';
-import { ChartColumn, Footprints, ListChecks, Stethoscope, type LucideIcon } from 'lucide-react';
+import { ChartColumn, Footprints, Lightbulb, ListChecks, Stethoscope, type LucideIcon } from 'lucide-react';
 import { day } from './money';
 import { Pill } from './ui';
 
-export const kindIcons: Record<Kind, LucideIcon> = { way: Footprints, list: ListChecks, report: ChartColumn };
+export const kindIcons: Record<Kind, LucideIcon> = { way: Footprints, list: ListChecks, report: ChartColumn, lesson: Lightbulb };
 
 /** Every word of it. Whoever sends, allows or takes it reads the same. */
 export function Lines({ lines, title }: { lines: Line[]; title: string }) {

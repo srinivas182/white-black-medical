@@ -10,6 +10,8 @@ use App\Country\Country;
 use App\Packages\Invoice;
 use App\Packages\PackageReport;
 use App\Packages\Subscription;
+use App\Partners\PartnerPages;
+use App\Partners\Partners;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +26,17 @@ final class PackageController extends CentreController
         $this->allow($request, Ability::AskForPackage);
         $me = $this->me($request);
 
-        return Inertia::render('centre/Package', [...$this->frame($request), ...$report->ofCentre($this->centre($request), $me), 'mayBuy' => $me->may(Ability::BuyPackage)]);
+        return Inertia::render('centre/Package', [...$this->frame($request), ...$report->ofCentre($this->centre($request), $me), 'mayBuy' => $me->may(Ability::BuyPackage), 'partner' => app(PartnerPages::class)->ofCentre($this->centre($request))]);
+    }
+
+    /** The company that told this centre about us: may it see how far the set-up is? */
+    public function share(Request $request, Partners $partners): RedirectResponse
+    {
+        $this->allow($request, Ability::BuyPackage);
+        $yes = (bool) $request->validate(['yes' => ['required', 'boolean']], ['yes.*' => 'Say yes or no.'])['yes'];
+        $partners->share($this->centre($request), $yes, $this->me($request));
+
+        return to_route('centre.package')->with('message', $yes ? $this->done('They see how far you are', 'Only the steps of your set-up. You can close it at any time.') : $this->done('It is closed', 'They see only your name.'));
     }
 
     public function buy(Request $request, string $module, Subscription $subscription): RedirectResponse

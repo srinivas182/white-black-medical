@@ -92,7 +92,8 @@ it('opens each page of a centre in a country where everything is different, with
             $path = strtr($route->uri(), $ids);
 
             // These pages of HQ hold our questions to people in South Africa, by name of the law. Each country gets its own under Countries.
-            if (! in_array('GET', $route->methods(), true) || preg_match("~^{$part}(/|$)~", $path) !== 1 || str_contains($path, '{') || in_array($path, ['hq/countries', 'hq/settings/levels', 'hq/launch', 'hq/updates'], true)) {
+            // And a new cell can be made for each country, so that page lists all of them.
+            if (! in_array('GET', $route->methods(), true) || preg_match("~^{$part}(/|$)~", $path) !== 1 || str_contains($path, '{') || in_array($path, ['hq/countries', 'hq/settings/levels', 'hq/launch', 'hq/updates', 'hq/cell-plans'], true)) {
                 continue;
             }
 
@@ -106,6 +107,9 @@ it('opens each page of a centre in a country where everything is different, with
             $seen[$part]++;
             $view = $answer->baseResponse instanceof Response ? $answer->baseResponse->getOriginalContent() : null;
             $text = $view instanceof View ? (string) json_encode($view->getData()['page']['props'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : (string) $answer->getContent();
+
+            // The number of a row can hold the five digits of an emergency number by chance. Nobody reads it.
+            $text = (string) preg_replace('/\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/', 'id', $text);
 
             foreach (['South Afric', 'Johannesburg', 'HPCSA', 'SAHPRA', 'CIPC', '10177', '+27', '"za"', 'ZAR', 'POPIA'] as $word) {
                 str_contains($text, $word) && $found[] = "{$path}: {$word}, ".mb_substr($text, max(0, (int) mb_strpos($text, $word) - 60), 130);

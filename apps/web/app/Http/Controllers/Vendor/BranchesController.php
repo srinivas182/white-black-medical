@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Buying\OrderRules;
 use App\Country\Country;
+use App\Prices\Money;
 use App\Shop\Branch;
+use App\Shop\BranchAims;
 use App\Shop\Branches;
 use App\Shop\BranchReport;
 use App\Shop\BranchStock;
@@ -17,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 /** Branches and their shelves. Somebody of a branch opens only the own one. */
 final class BranchesController extends VendorController
@@ -31,6 +34,31 @@ final class BranchesController extends VendorController
     public function show(Request $request, string $branch, BranchReport $branches): Response
     {
         return Inertia::render('vendor/Branch', [...$this->frame($request), ...$branches->page($this->branch($request, $branch), $this->me($request))]);
+    }
+
+    /** Target and earnings. A branch reads its own, an admin writes. */
+    public function aims(Request $request, string $branch, BranchAims $aims): Response
+    {
+        abort_unless($aims->on($this->vendor($request)), 404);
+
+        return Inertia::render('vendor/BranchAims', [...$this->frame($request), 'mayWrite' => $this->me($request)->isAdmin(), 'page' => $aims->page($this->branch($request, $branch))]);
+    }
+
+    public function setAims(Request $request, string $branch, BranchAims $aims): RedirectResponse
+    {
+        $this->admin($request);
+        abort_unless($aims->on($this->vendor($request)), 404);
+        $said = $request->validate(['from' => ['required', 'date_format:Y-m'], 'target' => ['required', 'integer', 'between:0,100000'], 'fee' => ['required', 'string', 'max:20']], ['from.*' => 'Choose the month.', 'target.*' => 'Type how many orders in a month. 0 is fine.', 'fee.*' => 'Type an amount for each order. 0 is fine.']);
+
+        try {
+            $fee = Money::parse($said['fee']);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['fee' => $e->getMessage()]);
+        }
+
+        DB::transaction(fn () => $aims->set($this->branch($request, $branch), "{$said['from']}-01", $fee, (int) $said['target'], $this->me($request)));
+
+        return to_route('vendor.branch.aims', $branch)->with('message', $this->done('Saved', 'The branch sees it now.'));
     }
 
     public function store(Request $request, Branches $branches): RedirectResponse

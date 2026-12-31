@@ -1,5 +1,6 @@
 type Area = 'day' | 'centres' | 'store' | 'money' | 'support' | 'control' | 'setup';
-export type Kind = 'way' | 'list' | 'report';
+import type { Shelf } from './lessons';
+export type Kind = 'way' | 'list' | 'report' | 'lesson';
 export type Says = 'yes' | 'partly' | 'no';
 export interface Line { text: string; note: string }
 /** Null: fewer centres than we show, so nobody can guess who it was. */
@@ -9,17 +10,19 @@ export interface ShelfItem extends Item { says: Answers; /** We have sent it. */
 export type SentState = 'waits' | 'doctor' | 'out' | 'no' | 'off';
 export interface LibraryPage {
     least: number; kinds: Kind[]; mine: { kind: Kind; id: string; title: string }[]; items: ShelfItem[]; /** Taken out after we had made a copy. */ gone: { id: string; title: string; why: string; on: string | null }[];
+    /** Lessons and starter sets. Null: not switched on here. */ more: Shelf | null;
     sent: { id: string; kind: Kind; title: string; state: SentState; why: string | null; on: string | null; says: Answers }[];
 }
 export interface BeforePage { kind: Kind; id: string; title: string; lines: Line[]; /** Mark of what was read. */ seen: string; care: boolean }
 export interface DeskItem extends Item { state: SentState; centre: string; sent: string; days: number; /** Own words for people who give care: a doctor has to read it. */ care: boolean; readBy: string | null; mine: boolean; why: string | null }
 export interface LibraryDesk {
-    least: number; today: string; waits: DeskItem[]; out: (DeskItem & { says: Answers })[]; numbers: { out: number; centres: number; taken: number };
+    /** The page with the report and the starter sets. */ lessons: boolean; least: number; today: string; waits: DeskItem[]; out: (DeskItem & { says: Answers })[]; numbers: { out: number; centres: number; taken: number };
     weeks: { labels: string[]; sent: number[]; taken: number[] };
 }
 
 export const kinds: Record<Kind, { one: string; many: string; words: string; area: Area }> = {
     way: { one: 'Steps of a visit', many: 'Steps of a visit', words: 'Who does what, from the arrival to going home', area: 'day' }, list: { one: 'List for looking around', many: 'Lists for looking around', words: 'What to check in a room, and how often', area: 'control' }, report: { one: 'Report', many: 'Reports', words: 'A question to your own numbers', area: 'centres' },
+    lesson: { one: 'Lesson', many: 'Lessons', words: 'What somebody changed, and what was different after', area: 'support' },
 };
 export const saysWords: Record<Says, string> = { yes: 'It helps', partly: 'It helps a little', no: 'It does not help' };
 export const sentSays: Record<SentState, [string, Area]> = { waits: ['We read it', 'day'], doctor: ['A doctor reads it', 'day'], out: ['Others can take it', 'money'], no: ['Not this one', 'support'], off: ['Not offered now', 'setup'] };

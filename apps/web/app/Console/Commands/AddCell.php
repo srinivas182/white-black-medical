@@ -21,7 +21,10 @@ final class AddCell extends Command
         [$name, $title, $address, $secret] = [(string) $this->argument('name'), trim((string) $this->argument('title')), (string) $this->argument('address'), (string) getenv('CELL_SECRET')];
         $by = HqMember::query()->orderBy('created_at')->orderBy('id')->first();
 
-        if ($by === null || $title === '' || preg_match('/^[a-z0-9-]{2,30}$/', $name) !== 1 || preg_match('~^https://[a-z0-9.-]+(:\d{2,5})?$~', $address) !== 1 || preg_match('/^[0-9a-f]{64}$/', $secret) !== 1) {
+        // As on the page Cells: without a lock only on a computer for trying out.
+        $https = app()->isProduction() ? 'https' : 'https?';
+
+        if ($by === null || $title === '' || preg_match('/^[a-z0-9-]{2,30}$/', $name) !== 1 || preg_match("~^{$https}://[a-z0-9.-]+(:\\d{2,5})?$~", $address) !== 1 || preg_match('/^[0-9a-f]{64}$/', $secret) !== 1) {
             $this->components->error('It needs a short name, a title, an address with https, the secret in CELL_SECRET, and somebody of HQ.');
 
             return self::FAILURE;

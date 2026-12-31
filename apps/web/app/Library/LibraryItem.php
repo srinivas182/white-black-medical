@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $country
- * @property string $kind way, list or report
+ * @property string $kind way, list, report or lesson
  * @property string $title
  * @property string $about
  * @property array<string, mixed> $body

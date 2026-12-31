@@ -1,6 +1,6 @@
 import { answersSay, goodShare, kinds, type DeskItem, type LibraryDesk } from '@bwm/domain/library';
-import { useForm } from '@inertiajs/react';
-import { BookOpenCheck, Building2, Check, Copy, Library as Books, Stethoscope } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { BookOpenCheck, Lightbulb, Building2, Check, Copy, Library as Books, Stethoscope } from 'lucide-react';
 import { useState } from 'react';
 import { ChartCard, ColumnChart } from '@/kit/charts';
 import { Few } from '@/kit/few';
@@ -42,7 +42,7 @@ export default function Library({ page: p, ...frame }: HqFrame & { page: Library
     const out = p.out.find((i) => i.id === off);
     return (
         <HqShell at="library" title="Library" frame={frame}>
-            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{p.waits.length ? `${p.waits.length} ${p.waits.length === 1 ? 'thing waits' : 'things wait'} for somebody to read` : 'Everything is read'}</h2><p className="mt-1 max-w-[62ch] text-lg">Centres lend their ways of working to each other. Nobody sees one before a person here has read every line.</p></section>
+            <section className="hero rounded-3xl p-5 lg:p-7"><h2 className="text-3xl">{p.waits.length ? `${p.waits.length} ${p.waits.length === 1 ? 'thing waits' : 'things wait'} for somebody to read` : 'Everything is read'}</h2><p className="mt-1 max-w-[62ch] text-lg">Centres lend their ways of working to each other. Nobody sees one before a person here has read every line.</p>{p.lessons && <Button quiet icon={Lightbulb} className="mt-4" onClick={() => router.visit('/hq/lessons')}>Lessons and starter sets</Button>}</section>
             <Tiles tiles={[{ area: 'day', icon: BookOpenCheck, value: String(p.waits.length), label: 'To read' }, { area: 'centres', icon: Books, value: String(p.numbers.out), label: 'On the shelf' }, { area: 'money', icon: Copy, value: String(p.numbers.taken), label: 'Copies taken' }, { area: 'support', icon: Building2, value: String(p.numbers.centres), label: 'Centres that took one' }]} />
             <Card area="day" title="To read" note="The one that waits longest is first" className="mt-4">{p.waits.length ? <ul className="grid items-start gap-3 lg:grid-cols-2">{p.waits.map((i) => <Waits key={`${i.id}${i.state}`} i={i} today={p.today} />)}</ul> : <p>Nothing waits.</p>}</Card>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">

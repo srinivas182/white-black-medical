@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
 use App\Library\Library;
+use App\Partners\Partners;
 use App\Protection\Protection;
 use App\Protection\ProtectionReport;
 use App\Safety\NoticeReport;
@@ -44,7 +45,7 @@ abstract class HqController extends Controller
         abort_unless($this->me($request)->may($ability), 403);
     }
 
-    /** @return array{me: array{name: string, role: string}, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, mayWatch: bool, openAlarms: int, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, openReview: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayCountries: bool, mayTrends: bool, mayWords: bool, library: ?int} */
+    /** @return array{me: array{name: string, role: string}, partners: bool, openLaunch: int, openTraining: int, openFixes: int, mayOpen: bool, mayWatch: bool, openAlarms: int, maySeeRequests: bool, maySet: bool, maySeeInvoices: bool, mayStore: bool, mayHelp: bool, openHelp: int, openStarts: int, openRequests: int, openStore: int, maySafety: bool, openSafety: int, openReview: int, mayProtect: bool, openProtect: int, mayUpdate: bool, openUpdates: int, mayCountries: bool, mayTrends: bool, mayWords: bool, library: ?int} */
     protected function frame(Request $request): array
     {
         $me = $this->me($request);
@@ -65,6 +66,7 @@ abstract class HqController extends Controller
             'mayUpdate' => $updates = $me->may(HqAbility::HandleUpdates), 'openUpdates' => $updates ? app(UpdateReport::class)->waiting() : 0,
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
             'library' => $help && app(Library::class)->isThere() ? app(Library::class)->waitingForUs() : null,
+            'partners' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Partners::class)->isThere(),
             'mayWatch' => $watches = $me->may(HqAbility::KeepRunning), 'openAlarms' => $watches ? app(WatchReport::class)->waiting() : 0,
             'mayCountries' => $me->may(HqAbility::KeepCountries) && app(CountryKit::class)->on(), 'mayTrends' => $me->may(HqAbility::SeeTrends), 'mayWords' => $me->may(HqAbility::CheckWords),
             'openRequests' => $sees ? JoinRequest::query()->whereIn('stage', JoinRequest::OPEN)->count() : 0,

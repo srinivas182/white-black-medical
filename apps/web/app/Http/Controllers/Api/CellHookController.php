@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\CellSetup\CellPlans;
 use App\CountryCell\CountryPack;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\KnowTheCell;
@@ -41,5 +42,14 @@ final class CellHookController extends Controller
         $data = $request->validate(['country' => ['required', 'string', 'regex:/^[A-Z]{2}$/']]);
 
         return response()->json(['pack' => $pack->collect($data['country'])]);
+    }
+
+    /** Nobody learns if a code is wrong, old or used by another server. */
+    public function plan(Request $request, CellPlans $plans): JsonResponse
+    {
+        $said = $request->validate(['code' => ['required', 'string', 'regex:/^[0-9a-f]{40}$/'], 'mark' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/']]);
+        $plan = $plans->take($said['code'], $said['mark']);
+
+        return $plan === null ? response()->json(['message' => 'This code does not work here.'], 404) : response()->json(['plan' => $plan])->header('Cache-Control', 'no-store');
     }
 }

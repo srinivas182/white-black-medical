@@ -573,6 +573,8 @@ Route::middleware([KnowTheSite::class, 'throttle:600,1'])->prefix('site')->name(
     Route::post('/hear', [SiteHookController::class, 'hear']);
     Route::post('/stop', [SiteHookController::class, 'stop']);
 });
+// A new server that has no secret yet asks with the code of its plan.
+Route::post('/cells/plan', [CellHookController::class, 'plan'])->middleware('throttle:10,1')->name('cells.plan');
 Route::middleware([KnowTheCell::class, 'throttle:600,1'])->prefix('cells')->name('cells.')->group(function (): void {
     Route::post('/beat', [CellHookController::class, 'beat'])->name('beat');
     Route::post('/works', [CellHookController::class, 'works'])->name('works');

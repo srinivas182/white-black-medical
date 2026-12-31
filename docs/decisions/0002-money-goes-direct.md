@@ -33,3 +33,7 @@ Choose at least two, so a centre is not tied to one. Ask each for a written quot
 Score each on: tenant opens an account alone, time to open, fees for a R520 visit, card machine, instant EFT, refunds through the API, test system, other African countries. **No fees are written here, because we have no quotes yet.**
 
 Bank transfer needs no service: the invoice shows the tenant's bank details and a reference, and staff mark it as paid. Automatic matching comes in sprint 17.
+
+## Partners (30 December 2026, waits for the owner)
+
+Part 30C can count a fee for a company that brings centres. It comes only out of what a centre has paid to HQ for its package, never out of money of patients or of the store. The switch `partners` stays off until the owner has said yes and a lawyer has read the agreement.

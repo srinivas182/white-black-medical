@@ -9,6 +9,7 @@ use App\Country\Country;
 use App\Identity\Phone;
 use App\Joining\Joining;
 use App\OwnStart\OwnStartRules;
+use App\Partners\Partners;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,10 @@ final class JoinController extends Controller
 
     public function show(Request $request): Response
     {
+        $partner = app(Partners::class)->byCode($request->string('by')->toString());
+
         return Inertia::render('Join', [
+            'partner' => $partner === null ? null : ['name' => $partner->name, 'code' => $partner->code],
             'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title']], $this->roles->packages()),
             'alone' => app(OwnStartRules::class)->closed() === null ? ['package' => OwnStartRules::PACKAGE, 'freeDays' => app(OwnStartRules::class)->now()['freeDays']] : null,
             'own' => $request->session()->get('join_own') === true, 'sent' => $request->session()->get('join_sent') === true,
@@ -40,7 +44,7 @@ final class JoinController extends Controller
             'town' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'],
             'practice_number' => ['nullable', "regex:/{$country->practiceNumber}/"],
             'contact_name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:30'], 'by' => ['nullable', 'string', 'max:12'],
         ], [
             'package.*' => 'Choose what you are.', 'centre_name.*' => 'Type the name of your practice or centre.', 'town.*' => 'Type the town or suburb.',
             'practice_number.*' => $country->practiceNumberHint, 'contact_name.*' => 'Type your name.', 'phone.*' => 'Type your phone number.',
@@ -55,6 +59,8 @@ final class JoinController extends Controller
         $joining->ask([
             'package' => $data['package'], 'centre_name' => trim($data['centre_name']), 'town' => trim($data['town']),
             'practice_number' => ($data['practice_number'] ?? '') === '' ? null : $data['practice_number'], 'contact_name' => trim($data['contact_name']),
+            // Only when the person has read who it is, and did not take it out.
+            'partner_id' => app(Partners::class)->byCode($data['by'] ?? '')?->id,
         ], $phone);
 
         return to_route('join')->with('join_sent', true)->with('join_own', $data['package'] === OwnStartRules::PACKAGE && app(OwnStartRules::class)->closed() === null);
