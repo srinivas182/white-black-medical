@@ -114,10 +114,10 @@ test('12. head office', async ({ browser }) => {
         await reader.goto('/join');
         await expect(reader.getByText(/told you about us/)).toBeVisible();
     });
-    const sales = await g.as('04', /HQ/);
-    await g.step(sales, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['The percentages here are made up. HQ types the real ones.'] }, async () => {
-        await menu(sales, 'Agents');
-        await expect(sales.getByText('Commission plan')).toBeVisible();
+    const seller = await g.as('04', /HQ/);
+    await g.step(seller, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['The percentages here are made up. HQ types the real ones.'] }, async () => {
+        await menu(seller, 'Agents');
+        await expect(seller.getByText('Commission plan')).toBeVisible();
     });
     const country = await g.as('03', /HQ/);
     await g.step(country, { who: 'Country manager', title: 'Is a country ready?', do: ['Open **Countries** and **South Africa**.'], see: 'Every rule of the country with who checked it. What nobody has checked stays open, in red letters.' }, async () => {
