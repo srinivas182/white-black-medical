@@ -96,7 +96,7 @@ test('a new account for the money waits, and can be stopped', async ({ page }) =
     await page.getByRole('button', { name: /Sunrise/ }).click();
     await setUpSecondStep(page);
     await page.getByRole('button', { name: /Sunrise/ }).click();
-    await menu(page, 'Settings');
+    await menu(page, 'Integrations');
     await page.getByRole('button', { name: 'Change Online payment' }).click();
     await page.getByLabel(/^Type anything/).fill('new account');
     await page.getByRole('button', { name: 'Save', exact: true }).click();

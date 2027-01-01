@@ -211,7 +211,7 @@
       },
       {
         "question": "Is an electronic prescription legal?",
-        "answer": "Only with an advanced electronic signature of an accredited service. The owner connects one in Settings. Without it, print the prescription and sign with your pen.",
+        "answer": "Only with an advanced electronic signature of an accredited service. The owner connects one under Integrations. Without it, print the prescription and sign with your pen.",
         "words": "aes signature law pharmacy",
         "web": "/centre/settings"
       },

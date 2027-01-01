@@ -19,7 +19,7 @@
     { "key": "disk", "title": "Has room", "todo": "Ask the hosting for more space." },
     { "key": "clock", "title": "Has the right time", "todo": "Turn on the clock service of the server." },
     { "key": "people", "title": "Two people can start it", "todo": "Two people of HQ who take alarms need their code app. One of them is a super admin." },
-    { "key": "calls", "title": "Can call people", "todo": "Connect an SMS service in Settings. Without it nobody hears of it from here." },
+    { "key": "calls", "title": "Can call people", "todo": "Connect an SMS service under Integrations. Without it nobody hears of it from here." },
     { "key": "takes", "title": "May take over by itself", "todo": "The hosting has to turn its copy of the database first. Then start the command with --promoted." }
   ],
   "steps": [

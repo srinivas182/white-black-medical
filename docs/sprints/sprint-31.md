@@ -40,3 +40,7 @@
 
 ## Score
 Website 9.2. Demo people 9.3. Packages 9.1. Email 9.0. Live tests 9.0 once the secret is there. Our own scores.
+
+## Menu, after the first look of the owner (1 January 2027)
+17. **Long menus are read in groups.** More than nine items: one line for each group, with the sum of what waits. The group of the open page is open, and each browser keeps what was opened. A phone keeps its four items and shows the groups under More.
+18. **Integrations is a page of its own,** for HQ and for owners. Settings keeps our own things: company, look, texts, apps, packages.

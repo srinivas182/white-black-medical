@@ -2,7 +2,7 @@ import { say, t } from '@bwm/domain/words';
 import { ownColours, type Area } from '@bwm/design';
 import type { HelpAnswer } from '@bwm/domain/help';
 import { Head, Link, router } from '@inertiajs/react';
-import { ALargeSmall, ArrowLeftRight, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { ALargeSmall, ArrowLeftRight, ChevronDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
 import { AskMe } from './AskMe';
@@ -10,6 +10,7 @@ import { cleanDesk } from './offline';
 import { OwnLogo, type OwnLook } from './look';
 import { Button } from './ui';
 
+export interface MenuGroup<K extends string> { title: string; keys: K[] }
 export interface MenuItem<K extends string> { key: K; label: string; icon: LucideIcon; area: Area; count?: number }
 
 function remembered(key: string): boolean {
@@ -30,10 +31,15 @@ export function Logo({ size = 40 }: { size?: number }) {
 /** The list of the day leaves this computer too. What still waits to be sent stays, locked. */
 export const signOut = (): void => { void cleanDesk().finally(() => router.post('/sign-out')); };
 
-interface ShellProps<K extends string> { menu: MenuItem<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
+/** A short menu needs no groups. */
+const LONG = 9;
+const OPEN = 'bwm-menu-groups';
+function openGroups(): string[] { try { return (localStorage.getItem(OPEN) ?? '').split('|').filter(Boolean); } catch { return []; } }
+
+interface ShellProps<K extends string> { menu: MenuItem<K>[]; groups?: MenuGroup<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, at, go, title, under, place, person, help, askAt, brand = t`Black and White Medicals`, look, demo = false, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, groups, at, go, title, under, place, person, help, askAt, brand = t`Black and White Medicals`, look, demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
@@ -47,6 +53,13 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
     // A thumb needs room: with more than five menus the last ones go behind More.
     const shown = menu.length > 5 ? menu.slice(0, 4) : menu;
     const hidden = menu.slice(shown.length);
+    // The phone keeps the order of the day. A computer and the page More show the groups.
+    const loose = menu.filter((m) => !groups?.some((g) => g.keys.includes(m.key))).map((m) => m.key);
+    const parts = (of: MenuItem<K>[]) => (groups && menu.length > LONG ? [...groups, { title: '', keys: loose }].map((g) => ({ title: g.title, items: g.keys.flatMap((k) => of.filter((m) => m.key === k)) })).filter((g) => g.items.length > 0) : [{ title: '', items: of }]);
+    const wide = parts(menu);
+    const here = wide.find((g) => g.items.some((m) => m.key === at))?.title ?? '';
+    const [opened, setOpened] = useState<string[]>(() => [...new Set([...openGroups(), here, wide[0]?.title ?? ''])]);
+    const turn = (title: string) => { const next = opened.includes(title) ? opened.filter((o) => o !== title) : [...opened, title]; setOpened(next); try { localStorage.setItem(OPEN, next.join('|')); } catch { /* storage is blocked: the choice lasts for this page */ } };
     const inMore = hidden.some((m) => m.key === at);
     const over = look?.colour ? 'hover:bg-white/15' : 'hover:bg-[#26324f]';
     const small = `flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold ${look?.colour ? 'text-white' : 'text-[#c9d1e6]'} ${over}`;
@@ -55,16 +68,25 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
         <div data-area={area} className="min-h-dvh lg:flex">
             <Head title={title} />
             <a href="#page" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:!rounded-2xl focus:bg-white focus:px-5 focus:py-3 focus:font-head focus:text-lg focus:font-bold focus:shadow-xl">{t`Skip the menu`}</a>
-            <nav aria-label={t`Main menu`} style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1.5 overflow-y-auto bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
-                <div className={`mb-4 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
-                {menu.map((m) => (
-                    <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={say(m.label)} title={closed ? say(m.label) : undefined} onClick={() => open(m.key)} className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
-                        <span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>
-                        {!closed && say(m.label)}
-                        {!!m.count && <span className={`grid h-6 min-w-6 place-items-center rounded-full bg-bad px-1.5 text-sm text-white ${closed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'}`}>{m.count}</span>}
-                    </button>
-                ))}
-                <div className="mt-auto grid gap-1">
+            <nav aria-label={t`Main menu`} style={look?.colour ? { backgroundColor: ownColours(look.colour).deep } : undefined} className={`sticky top-0 z-10 hidden print:!hidden h-dvh shrink-0 flex-col gap-1 overflow-y-auto slim-scroll bg-ink p-3 text-white lg:flex ${closed ? 'w-[4.75rem]' : 'w-60'}`}>
+                <div className={`mb-2 flex gap-3 p-1.5 ${look?.logo && !closed ? 'flex-col' : 'items-center'}`}>{look?.logo ? <OwnLogo logo={look.logo} className={closed ? 'size-10' : 'h-14 max-w-full self-start'} /> : <Logo />}{!closed && <span className="font-head text-lg leading-tight font-bold">{brand}</span>}</div>
+                {wide.map((g) => {
+                    const count = g.items.reduce((n, m) => n + (m.count ?? 0), 0);
+                    const on = closed || g.title === '' || opened.includes(g.title);
+                    return (
+                        <div key={g.title} className="grid shrink-0 gap-0.5">
+                            {g.title !== '' && !closed && <button type="button" aria-expanded={on} onClick={() => turn(g.title)} className={`flex min-h-11 items-center gap-2 rounded-2xl px-2.5 text-left font-semibold ${look?.colour ? 'text-white' : 'text-[#c9d1e6]'} ${over}`}>{g.title}{!on && count > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-bad px-1.5 text-sm text-white">{count}</span>}<ChevronDown size={18} aria-hidden className={`ml-auto shrink-0 ${on ? '' : '-rotate-90'}`} /></button>}
+                            {on && g.items.map((m) => (
+                                <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} aria-label={say(m.label)} title={closed ? say(m.label) : undefined} onClick={() => open(m.key)} className={`relative flex min-h-11 w-full items-center text-left gap-3 rounded-2xl px-2 font-head text-lg font-semibold ${m.key === at ? 'bg-white text-ink' : `text-white ${over}`}`}>
+                                    <span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>
+                                    {!closed && <span className="min-w-0 leading-tight">{say(m.label)}</span>}
+                                    {!!m.count && <span className={`grid h-6 min-w-6 place-items-center rounded-full bg-bad px-1.5 text-sm text-white ${closed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'}`}>{m.count}</span>}
+                                </button>
+                            ))}
+                        </div>
+                    );
+                })}
+                <div className="mt-auto grid shrink-0 gap-0.5 pt-2">
                     <Link href={elsewhere} className={small} aria-label={change}><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && change}</Link>
                     {demo ? <button type="button" className={small} onClick={startAgain} aria-label={t`Start the test day again`}><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && t`Start day again`}</button>
                         : <button type="button" className={small} onClick={signOut} aria-label={t`Sign out`}><LogOut size={20} aria-hidden className="shrink-0" />{!closed && t`Sign out`}</button>}
@@ -86,7 +108,7 @@ export function Shell<K extends string>({ menu, at, go, title, under, place, per
             <dialog ref={more} aria-label={t`More menus`} className="mx-auto mt-auto w-full max-w-lg rounded-t-3xl p-5 backdrop:bg-[#16203a80]">
                 <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">{t`More`}</h2><button type="button" aria-label={t`Close`} onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
                 <nav aria-label={t`More menus`} className="grid gap-2">
-                    {hidden.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{say(m.label)}</button>)}
+                    {parts(hidden).map((g) => <div key={g.title} className="grid gap-2">{g.title !== '' && <h3 className="mt-2 text-lg">{g.title}</h3>}{g.items.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{say(m.label)}</button>)}</div>)}
                 </nav>
             </dialog>
             <nav aria-label={t`Main menu`} className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">

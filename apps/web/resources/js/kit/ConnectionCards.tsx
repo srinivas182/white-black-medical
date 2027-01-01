@@ -53,7 +53,7 @@ export function ConnectionCards({ connections, base, canShare = false }: { conne
                 const on = c.connected;
                 return (
                     <Card key={c.kind} area="setup">
-                        <div className="flex items-start gap-3"><IconBox icon={icon} area={area} /><div className="min-w-0 flex-1"><h3 className="text-xl">{c.title}</h3>{on && <p>{on.title}</p>}</div><State c={c} /></div>
+                        <div className="flex items-start gap-3"><IconBox icon={icon} area={area} /><div className="min-w-0 flex-1"><h3 className="text-xl">{c.title}</h3>{on && <p>{on.title}</p>}<div className="mt-1.5"><State c={c} /></div></div></div>
                         <p className="mt-3">{c.what}</p>
                         {!on && c.shared && <p className="mt-2 text-mute">HQ sends for you. Connect your own to use your own name and number.</p>}
                         {on?.practice && <p className="mt-2 rounded-2xl bg-[#fff1cf] p-3">Practice keys: no real money moves.</p>}

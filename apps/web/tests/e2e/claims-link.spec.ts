@@ -63,7 +63,7 @@ test('the link asks and sends, a refused claim comes back, and nothing goes out 
     // The owner sees the card with its test.
     const boss = await someone(browser);
     await enter(boss, owner, centre);
-    await menu(boss, 'Settings');
+    await menu(boss, 'Integrations');
     await expect(boss.getByRole('heading', { name: 'Link to the medical aids' })).toBeVisible();
     await press(boss, 'Test Link to the medical aids');
     await expect(done(boss)).toBeVisible();

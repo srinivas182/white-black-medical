@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { openMenu } from './tests/open-menu';
 
 export default defineConfig({
     testDir: 'tests/e2e',
@@ -8,6 +9,7 @@ export default defineConfig({
     reporter: process.env.CI ? 'github' : 'list',
     use: {
         baseURL: 'http://localhost:8000',
+        storageState: openMenu('http://localhost:8000', 'http://localhost:8001'),
         trace: 'retain-on-failure',
         // A button that does not come is a mistake. Say so soon.
         actionTimeout: 20_000,

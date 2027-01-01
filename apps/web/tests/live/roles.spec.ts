@@ -46,10 +46,11 @@ for (const p of book.people) {
             if (new URL(page.url()).pathname === '/start') { await door.click(); await page.waitForURL((u) => u.pathname !== '/start'); }
         }
 
-        // Each page of the menu, one after another.
+        // Each page of the menu, one after another. The heads of the groups are no pages.
+        const groups = (await page.locator('nav button[aria-expanded]').allInnerTexts()).map((n) => n.trim());
         const menu = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true }).getByRole('button');
         await expect(menu.first()).toBeVisible();
-        const names = (await menu.allInnerTexts()).map((n) => n.replace(/^\d+\+?\s*|\s*\d+\+?$/g, '').trim()).filter((n) => n !== '' && !/^(Change place|Sign out|Close menu|Open menu)$/.test(n));
+        const names = (await menu.allInnerTexts()).map((n) => n.replace(/^\d+\+?\s*|\s*\d+\+?$/g, '').trim()).filter((n) => n !== '' && !groups.includes(n) && !/^(Change place|Sign out|Close menu|Open menu)$/.test(n));
         const seen: string[] = [];
         for (const name of [...new Set(names)]) {
             await menu.filter({ hasText: name }).first().click();

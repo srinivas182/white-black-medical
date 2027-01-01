@@ -2106,6 +2106,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/money-changes/{change}/stop', [CentreSettings::class, 'stopChange'])->whereUuid('change');
             Route::get('/messages', [CentreSettings::class, 'messages'])->name('messages');
             Route::get('/settings', [CentreSettings::class, 'index'])->name('settings');
+            Route::get('/integrations', [CentreSettings::class, 'integrations'])->name('integrations');
             Route::put('/settings/connections/{kind}', [CentreSettings::class, 'save'])->whereAlpha('kind');
             Route::post('/settings/connections/{kind}/test', [CentreSettings::class, 'test'])->whereAlpha('kind')->middleware('throttle:10,60');
             Route::post('/settings/connections/{kind}/turn', [CentreSettings::class, 'turn'])->whereAlpha('kind');
@@ -2493,6 +2494,7 @@ Route::middleware('auth')->group(function (): void {
             });
             Route::get('/exchange', HqExchange::class)->name('exchange');
             Route::get('/settings', [HqSettings::class, 'index'])->name('settings');
+            Route::get('/integrations', [HqSettings::class, 'integrations'])->name('integrations');
             Route::get('/apps', [AppsController::class, 'index'])->name('apps');
             Route::post('/apps/contact', [AppsController::class, 'contact']);
             Route::post('/apps/{app}', [AppsController::class, 'save'])->whereIn('app', ['patient', 'care', 'delivery']);

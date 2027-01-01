@@ -11,7 +11,7 @@ test('an owner connects a service, tests it, and sends a bill', async ({ page })
     await page.getByRole('button', { name: /Sunrise/ }).click();
     await setUpSecondStep(page);
     await page.getByRole('button', { name: /Sunrise/ }).click();
-    await menu(page, 'Settings');
+    await menu(page, 'Integrations');
     await expect(page.getByRole('heading', { name: '0 of 11 connections work' })).toBeVisible();
     await page.getByRole('button', { name: 'Connect SMS' }).click();
     await page.getByRole('button', { name: 'BulkSMS' }).click();
@@ -42,7 +42,7 @@ test('an owner connects a service, tests it, and sends a bill', async ({ page })
     await looksRight(page, 'messages');
     await page.getByRole('button', { name: 'Larger text' }).click();
     await fits(page);
-    await menu(page, 'Settings');
+    await menu(page, 'Integrations');
     await fits(page);
 });
 
@@ -57,6 +57,9 @@ test('HQ sees what is missing before going live', async ({ page }) => {
     await menu(page, 'Settings');
     await expect(page.getByRole('button', { name: 'Open Launch' })).toBeVisible();
     await looksRight(page, 'hq-settings');
+    await menu(page, 'Integrations');
+    await expect(page.getByRole('heading', { name: 'Services of HQ' })).toBeVisible();
+    await looksRight(page, 'hq-integrations');
     await menu(page, 'Messages');
     await expect(page.getByRole('heading', { name: 'Newest messages' })).toBeVisible();
     await looksRight(page, 'hq-messages');

@@ -41,7 +41,7 @@ export default function Apps({ apps, contact, push, leaving, erased, ...frame }:
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <IconBox icon={push === 'off' ? BellOff : Bell} />
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{push === 'off' ? 'Notifications are not connected' : push === 'test' ? 'Notifications run on the test service' : 'Notifications work'}</h2><p className="mt-1 text-lg">{push === 'off' ? 'Until then every message goes by WhatsApp or SMS.' : 'They never say a word about health. What does not arrive goes out by WhatsApp or SMS.'}</p></div>
-                <Button quiet className="max-sm:w-full" onClick={() => router.visit('/hq/settings')}>Open the connections</Button>
+                <Button quiet className="max-sm:w-full" onClick={() => router.visit('/hq/integrations')}>Open the connections</Button>
             </section>
             <Tiles tiles={[
                 { area: 'centres', icon: Smartphone, value: String(phones), label: 'Phones in use', note: 'Last 30 days' },

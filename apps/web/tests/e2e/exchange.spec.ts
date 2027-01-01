@@ -14,7 +14,7 @@ test('another system reads only after the patient said yes, and stops at once', 
     await page.getByRole('button', { name: new RegExp(centre) }).click();
     await setUpSecondStep(page);
     await page.getByRole('button', { name: new RegExp(centre) }).click();
-    await menu(page, 'Settings');
+    await menu(page, 'Integrations');
     await press(page, /^Systems that read here/);
     await expect(page.getByRole('heading', { name: '2 systems can read here' })).toBeVisible();
     await looksRight(page, 'exchange-board');

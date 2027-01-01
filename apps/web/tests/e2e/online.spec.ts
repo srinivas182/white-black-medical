@@ -11,7 +11,7 @@ test('a patient scans, pays online, and gets a part back', async ({ page, browse
     await page.getByRole('button', { name: /Sunrise/ }).click();
     await setUpSecondStep(page);
     await page.getByRole('button', { name: /Sunrise/ }).click();
-    await menu(page, 'Settings');
+    await menu(page, 'Integrations');
     await page.getByRole('main').getByRole('button', { name: 'Connect Online payment' }).click();
     await looksRight(page, 'online-connect');
     await page.getByRole('button', { name: 'Test service' }).click();
