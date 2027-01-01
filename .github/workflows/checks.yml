@@ -142,3 +142,59 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: 'browser-results-${{ matrix.part.name }}', path: apps/web/test-results }
+
+  # The test system is set up from nothing, as on a real server, and somebody without the password sees nothing.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BWM_SITE: bwm.example
+      BWM_TLS: tls internal
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set it up
+        run: sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
+      - name: Open for people, closed for robots, and no code is told
+        run: bash deploy/test/look.sh bwm.example --here
+      - name: First person and a made-up centre
+        run: sudo bash deploy/test/fill.sh 0825550001 "Test Person" 0825550002 "Sunrise Clinic"
+      - name: The code of the team and the one of the tests open only their own accounts
+        run: |
+          value() { sudo sed -n "s/^$1=//p" /etc/bwm/app.env; }
+          enter() {
+            curl -sSk --resolve bwm.example:443:127.0.0.1 -H 'Content-Type: application/json' -H 'Accept: application/json' -o /dev/null -d "{\"phone\":\"$1\"}" https://bwm.example/api/v1/sign-in
+            curl -sSk --resolve bwm.example:443:127.0.0.1 -H 'Content-Type: application/json' -H 'Accept: application/json' -o /dev/null -w '%{http_code}' -d "{\"phone\":\"$1\",\"code\":\"$2\",\"device\":\"check\"}" https://bwm.example/api/v1/sign-in/code
+          }
+          team=$(value PLATFORM_TEST_CODE); robot=$(value PLATFORM_ROBOT_CODE)
+          [ "$(enter 0825550001 "$team")" = 200 ]
+          [ "$(enter 0825559001 "$robot")" = 200 ]
+          [ "$(enter 0825559001 "$team")" != 200 ]
+          [ "$(enter 0825550001 "$robot")" != 200 ]
+      - name: Without a test code it does not start
+        run: |
+          if sudo docker run --rm -e PLATFORM_DEMO=true -e PLATFORM_TEST_CODE= bwm:latest true; then echo "It should have refused"; exit 1; fi
+      - name: Again, and an update, change nothing that is there
+        run: |
+          count() { sudo docker exec bwm-postgres-1 psql -U postgres -d bwm -Atc "select count(*) from centres"; }
+          before=$(count); [ "$before" -gt 0 ]
+          sudo sha256sum /etc/bwm/app.env > /tmp/keys
+          sudo bash deploy/test/install.sh
+          sudo env BWM_STAY=1 bash deploy/test/update.sh
+          sudo sha256sum -c /tmp/keys
+          [ "$(count)" = "$before" ]
+          bash deploy/test/look.sh bwm.example --here
+      - name: A new program that does not come up is taken back by itself
+        run: |
+          runs() { curl -sSk --resolve bwm.example:443:127.0.0.1 https://bwm.example/version.txt; }
+          was=$(runs)
+          printf '#!/bin/sh\nexit 1\n' > deploy/test/start.sh
+          git -c user.name=ci -c user.email=ci@example.com commit -qam "Only here: a broken one"
+          if sudo env BWM_STAY=1 bash deploy/test/update.sh; then echo "It should have stopped"; exit 1; fi
+          [ "$(runs)" = "$was" ]
+          bash deploy/test/look.sh bwm.example --here
+      - name: What each part needs
+        if: always()
+        run: |
+          sudo docker stats --no-stream; sudo docker images; sudo docker system df
+          sudo docker compose -f deploy/test/compose.yaml logs --tail 40 || true
+

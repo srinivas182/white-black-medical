@@ -16,6 +16,13 @@ return [
     'look_around' => (bool) env('PLATFORM_LOOK_AROUND', false),
 
     /*
+     | One fixed code for all made-up people on a test system that everybody can open, and another one for the accounts of our robot.
+     | Six numbers. Then no code stands on the screen. It never works in production. See App\Identity\TestCode
+     */
+    'test_code' => (string) env('PLATFORM_TEST_CODE', ''),
+    'robot_code' => (string) env('PLATFORM_ROBOT_CODE', ''),
+
+    /*
      | Going live needs the yes of two people of HQ, page Launch. Only the live system asks for it.
      */
     'launch_gate' => (bool) env('PLATFORM_LAUNCH_GATE', env('APP_ENV') === 'production'),

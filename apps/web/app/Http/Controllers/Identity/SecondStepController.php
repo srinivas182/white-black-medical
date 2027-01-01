@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Identity;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireSecondStep;
 use App\Identity\SecondStep;
+use App\Identity\TestCode;
 use App\Refusal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ final class SecondStepController extends Controller
 
         return Inertia::render('SecondStep', [
             'setup' => $step->isReady($account) ? null : Arr::only($step->prepare($account), ['secret', 'picture']),
+            'team' => app(TestCode::class)->isOn(),
             'recoveryCodes' => $request->session()->get('recovery_codes'),
         ]);
     }

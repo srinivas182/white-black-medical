@@ -19,7 +19,8 @@ final readonly class Phone implements Stringable
         $digits = preg_replace('/[\s().-]/', '', trim($typed)) ?? '';
         ['code' => $code, 'length' => $length, 'trunk' => $trunk] = self::rules($country);
 
-        if (preg_match("/^(?:\\+{$code}|00{$code}|{$code}|{$trunk})([1-9][0-9]{".($length - 1).'})$/', $digits, $found) !== 1) {
+        // With the country in front, with the zero, with both, or with neither of them: people type all four.
+        if (preg_match("/^(?:(?:\\+|00)?{$code}(?:{$trunk})?|{$trunk})?([1-9][0-9]{".($length - 1).'})$/', $digits, $found) !== 1) {
             throw new InvalidArgumentException('This is not a phone number we can use.');
         }
 

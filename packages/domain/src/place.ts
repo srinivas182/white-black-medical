@@ -49,7 +49,7 @@ export const firstIdKind = (): string => now.idNumber?.kind ?? 'passport';
 /** Numbers to call, in one line: 10177, or 112 from a cell phone. */
 export const callNow = (): string => now.emergency.map((e) => e.number).join(', ');
 /** The server reads it again (app/Identity/Phone.php). A number of another country may stand there with a plus. */
-export const isPhone = (typed: string): boolean => new RegExp(`^(\\+\\d{10,14}|${now.phone.trunk}\\d{${now.phone.length}})$`).test(typed.replace(/[\s().-]/g, ''));
+export const isPhone = (typed: string): boolean => new RegExp(`^(\\+\\d{10,14}|((00)?${now.phone.code}(${now.phone.trunk})?|${now.phone.trunk})?[1-9]\\d{${now.phone.length - 1}})$`).test(typed.replace(/[\s().-]/g, ''));
 export const phoneHint = (): string => `It has ${now.phone.length + now.phone.trunk.length} digits, for example ${now.phone.example}.`;
 /** +27821234567 becomes 082 123 4567. A number of another country stays as it is. */
 export function localPhone(full: string): string {

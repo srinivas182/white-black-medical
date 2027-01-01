@@ -7,7 +7,7 @@ import { Door, OpenLinks } from '@/kit/Door';
 import { LanguageChoice } from '@/kit/LanguageChoice';
 import { Button, Field } from '@/kit/ui';
 
-export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string | null; minutes: number; testCode: string | null }) {
+export default function SignIn({ sentTo, minutes, testCode, team }: { sentTo: string | null; minutes: number; testCode: string | null; /** A test system where the team has one fixed code. */ team: boolean }) {
     const phone = useForm({ phone: '' });
     const code = useForm({ code: '' });
     const send = (e: FormEvent) => { e.preventDefault(); phone.post('/sign-in'); };
@@ -19,7 +19,8 @@ export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string |
                 <LanguageChoice />
                 <form onSubmit={send} noValidate className="grid gap-4">
                     <Field label={t`Phone number`} htmlFor="phone" error={phone.errors.phone}>
-                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder={land().phone.example} className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} />
+                        <span className="flex items-stretch gap-2"><span className="num grid shrink-0 place-items-center rounded-2xl bg-k-tint px-3.5 text-2xl text-k-ink" data-testid="country">+{land().phone.code}</span>
+                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" autoFocus placeholder={land().phone.example} className="num !text-2xl" value={phone.data.phone} onChange={(e) => phone.setData('phone', e.target.value)} /></span>
                     </Field>
                     <Button type="submit" className="min-h-14" disabled={phone.processing}>{t`Send me a code`}</Button>
                 </form>
@@ -31,7 +32,7 @@ export default function SignIn({ sentTo, minutes, testCode }: { sentTo: string |
     }
 
     return (
-        <Door icon={MessageSquareText} title={t`Type the code`} text={t`We sent 6 numbers to ${sentTo}. They work for ${minutes} minutes.`}>
+        <Door icon={MessageSquareText} title={t`Type the code`} text={team ? 'This is a test system, so no message is sent. Type the test code of your team.' : t`We sent 6 numbers to ${sentTo}. They work for ${minutes} minutes.`}>
             {testCode && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-4">{t`Test system, no message is sent. Your code is`}{' '}<b className="num text-xl" data-testid="code">{testCode}</b></p>}
             <form onSubmit={check} noValidate className="grid gap-4">
                 <Field label={t`Code`} htmlFor="code" error={code.errors.code}>

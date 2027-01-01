@@ -6,7 +6,7 @@ use App\Identity\Phone;
 
 it('reads one number in every way people type it', function (string $typed): void {
     expect((string) Phone::from($typed))->toBe('+27821234567');
-})->with(['0821234567', '082 123 4567', '(082) 123-4567', '+27 82 123 4567', '0027821234567', '27821234567']);
+})->with(['0821234567', '082 123 4567', '(082) 123-4567', '+27 82 123 4567', '0027821234567', '27821234567', '821234567', '82 123 4567', '+270821234567', '+27 (0)82 123 4567', '27 082 123 4567']);
 
 it('refuses what is not a number of the country', function (string $typed): void {
     Phone::from($typed);

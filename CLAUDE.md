@@ -10,6 +10,7 @@ SaaS for GPs, medical centres, laboratories, hospitals and equipment vendors. So
    - what the leaders do, their gaps, our recommendation, what we did better, a score out of 10. Minimum 9. Say plainly what is not proven.
    - preview PNGs, desktop and phone.
 4. Keep the documents in step with the code.
+5. After each update of the test system: test on the real address, repair, update again until nothing is found, and only then make the PDF for testers. See `deploy/test/README.md` (owner, 1 January 2027).
 
 ## Fixed decisions
 - Website: Laravel, Inertia, React, TypeScript, Tailwind. Phone apps: React Native with Expo. No Flutter.

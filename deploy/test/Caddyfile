@@ -1,0 +1,49 @@
+# The test system. Everybody can open it, and nobody gets in without the test code of the team (App\Identity\TestCode).
+# Robots of search engines and of AI services get nothing until we go live.
+{
+	frankenphp
+	admin localhost:2019
+}
+
+(quiet) {
+	# For robots that hide their name: not in a list, not in an answer.
+	header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+}
+
+{$SITE_NAME} {
+	{$SITE_TLS}
+	import quiet
+	root * /app/apps/web/public
+	encode zstd br gzip
+	request_body {
+		max_size 21MB
+	}
+	handle /robots.txt {
+		root * /app/deploy/test
+		file_server
+	}
+	# Which program runs here. It says nothing else.
+	handle /version.txt {
+		respond "{$PLATFORM_VERSION}"
+	}
+	# Robots that say who they are get no page at all.
+	@robots header_regexp User-Agent (?i)(googlebot|google-extended|googleother|google-inspection|adsbot|mediapartners|storebot|bingbot|bingpreview|slurp|duckduck|duckassist|baiduspider|yandex|sogou|exabot|seznam|applebot|petalbot|facebookexternalhit|facebot|meta-external|gptbot|oai-searchbot|chatgpt|openai|claudebot|claude-|anthropic|perplexity|ccbot|bytespider|amazonbot|cohere|diffbot|youbot|mistral|ahrefs|semrush|mj12bot|dotbot|dataforseo|ia_archiver|archive\.org|bot/|crawler|spider)
+	handle @robots {
+		respond "This site is not open yet." 403
+	}
+	handle {
+		php_server
+	}
+}
+
+www.{$SITE_NAME} {
+	{$SITE_TLS}
+	import quiet
+	redir https://{$SITE_NAME}{uri}
+}
+
+# Only inside of the container: is the program awake?
+:8080 {
+	root * /app/apps/web/public
+	php_server
+}
