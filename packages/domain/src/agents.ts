@@ -15,7 +15,7 @@ export interface AgentCentre { id: string; name: string; since: string; open: bo
 export interface WayRow { key: string; views: number; people: number }
 export interface AgentHome {
     link: string | null; invite: string | null; numbers: { views: number; people: number; asked: number; centres: number };
-    days: { labels: string[]; views: number[]; people: number[] }; ways: WayRow[]; posts: WayRow[]; centres: AgentCentre[]; asked: { number: number; name: string; town: string; on: string }[];
+    days: { labels: string[]; views: number[]; people: number[] }; ways: WayRow[]; posts: (WayRow & { title: string })[]; centres: AgentCentre[]; asked: { number: number; name: string; town: string; on: string }[];
 }
 export interface AgentTeam { levels: { level: number; agents: number; centres: number; percent: number | null }[]; people: { name: string; town: string; on: string; centres: number }[]; from: string | null }
 export interface AgentMoney { today: string; open: { ready: AgentLine[]; total: number; waits: number }; papers: AgentPaper[]; paid: number; months: Months; plan: AgentPlan | null; bank: { words: string; on: string; waits: string | null } | null }

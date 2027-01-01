@@ -47,7 +47,7 @@ final readonly class AgentPages
             'link' => $a->off_at === null ? route('agent.link', $a->code) : null, 'invite' => $a->off_at === null ? route('site.agents', ['by' => $a->code]) : null,
             'numbers' => ['views' => array_sum($views), 'people' => array_sum($people), 'asked' => $this->days($a)->where('day', '>=', $days[0])->sum('asked'), 'centres' => $links->whereNull('ended_at')->count()],
             'days' => ['labels' => array_map(fn (string $d): string => Carbon::parse($d)->format('j M'), $days), 'views' => $views, 'people' => $people],
-            'ways' => $this->best($this->days($a), 'way', $days[0]), 'posts' => $this->best($this->days($a)->where('post', '<>', ''), 'post', $days[0]),
+            'ways' => $this->best($this->days($a), 'way', $days[0]), 'posts' => app(ShareLibrary::class)->forAgent($a, 'everybody')['best'],
             'centres' => array_values($links->map(fn (AgentCentre $l): array => ['id' => $l->for_centre_id, 'name' => $l->centre->name, 'since' => $this->date($l->since), 'open' => $l->centre->status === 'active', 'ended' => $l->ended_at !== null])->all()),
             'asked' => array_values($asked->map(fn (JoinRequest $r): array => ['number' => $r->number, 'name' => $r->centre_name, 'town' => $r->town, 'on' => $this->date($r->created_at)])->all()),
         ];
@@ -147,7 +147,7 @@ final readonly class AgentPages
     }
 
     /**
-     * @param  'way'|'post'  $by
+     * @param  'way'  $by
      * @return list<array{key: string, views: int, people: int}>
      */
     private function best(Builder $q, string $by, string $since): array

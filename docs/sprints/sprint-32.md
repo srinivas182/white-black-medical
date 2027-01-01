@@ -34,5 +34,15 @@ Approved by the owner on 1 January 2027, in this order.
 
 **Not here yet.** No message to the agent when a centre opens or money is sent. No tax papers. The percentages: HQ types them. No own pages in the phone app, the website works on the phone.
 
-## 32C: Share and Earn library (after that)
-10 kinds of readers with 20 templates each, and 20 for everybody.
+## 32C: Share and Earn library (built, 2 January 2027)
+**What the leaders do.** They give agents ready posts and short links. Their gaps: the posts praise the product, nobody sees which post works, and a picture without a link brings nothing.
+
+**What we built**
+- 220 posts in `packages/domain/share-library.json`: 20 for each of 10 kinds of readers and 20 for everybody. Each begins with a pain of the day and ends with a question. No prices, no numbers of success, no words of customers, nothing for patients. A test keeps watch.
+- WhatsApp with one tap. Facebook, LinkedIn, X, email and SMS too. Facebook and LinkedIn take only the link, so the words are copied first and the page says so.
+- A picture of each post, as a post or for a status, with the address of the agent on it. It is drawn on the phone of the agent. Nothing is uploaded.
+- Each link carries the post and the place, so agents and HQ see which post works best in 30 days.
+- A chat that draws a small picture under a link gets a headline and a picture (`public/site/share`, made by `scripts/share-pictures.mjs`).
+- HQ changes, adds and takes off posts under Agents. Another person always agrees.
+
+**Not here yet.** Posting by itself at a set time: each network needs an own agreement and a check of our app. Posts are in English only. The number of likes and comments stays with the networks.

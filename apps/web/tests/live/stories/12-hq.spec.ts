@@ -108,6 +108,14 @@ test('12. head office', async ({ browser }) => {
         own = await agent.getByText(/\/a\/[A-Z0-9]+\?w=link/).first().innerText();
         await expect(agent.getByText('Where they found it')).toBeVisible();
     });
+    await g.step(agent, { who: 'Agent', title: 'Send a post', do: ['Open **Posts** and choose **Nurses**.', 'Tap **More ways** at a post. Look at the picture, then choose **Status or story**.'], see: '20 posts for nurses, each with a question at the end. The picture carries your own link.', also: ['Tap **WhatsApp**: the words and the link stand ready, you only choose who gets them.'] }, async () => {
+        await menu(agent, 'Posts');
+        await press(agent, 'Nurses');
+        await expect(agent.getByTestId('post').first()).toBeVisible();
+        await agent.getByTestId('post').first().getByRole('button', { name: /^More ways/ }).click();
+        await press(agent, 'Status or story');
+        await expect(agent.getByRole('img', { name: /^Picture with the words/ })).toBeVisible();
+    });
     const reader = await g.page(true);
     await g.step(reader, { who: 'New centre', title: 'Come through an agent', do: ['Open the link of the agent on a phone. You see the website.', 'Tap **Join**.'], see: 'It says who **told you about us**, and that this person gets a commission. With one tap the centre leaves this person out.' }, async () => {
         await reader.goto(own.slice(own.indexOf('/a/')));

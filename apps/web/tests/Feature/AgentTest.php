@@ -7,6 +7,8 @@ use App\Agents\AgentCentre;
 use App\Agents\AgentFees;
 use App\Agents\AgentPaper;
 use App\Agents\AgentPlan;
+use App\Agents\ShareLibrary;
+use App\Agents\SharePost;
 use App\Centres\Centre;
 use App\Joining\JoinRequest;
 use App\Packages\Invoice;
@@ -92,7 +94,7 @@ it('counts people who open the link, and no machines and no own clicks', functio
     $this->get("/a/{$this->one->code}?w=whatsapp", ['User-Agent' => AG_PHONE]);
     $this->get("/a/{$this->one->code}?w=evil&to=laboratories", ['User-Agent' => AG_PHONE])->assertRedirect('/for/laboratories');
     foreach (['WhatsApp/2.23', 'facebookexternalhit/1.1', 'Googlebot/2.1', 'curl/8.0', ''] as $machine) {
-        $this->get("/a/{$this->one->code}", ['User-Agent' => $machine])->assertRedirect('/')->assertCookieMissing('told_by');
+        $this->get("/a/{$this->one->code}", ['User-Agent' => $machine])->assertStatus($machine === '' ? 302 : 200)->assertCookieMissing('told_by');
     }
     $this->get('/a/NOBODY22?to=//evil.example', ['User-Agent' => AG_PHONE])->assertRedirect('/')->assertCookieMissing('told_by');
     ($this->in)()->get("/a/{$this->one->code}", ['User-Agent' => AG_PHONE]);
@@ -228,4 +230,43 @@ it('shows HQ all agents, finds one by phone, and keeps the bank account from sal
     ($this->hq)(AG_MONEY)->post('/hq/agents/papers');
     expect($page('', AG_MONEY)['unpaid'])->not->toBe([])->and($page('', AG_MONEY)['unpaid'][0]['bank']['account'])->toBe('0000001234')->and(json_encode($page('')))->not->toContain('0000001234');
     ($this->hq)()->get("/hq/agents/{$demo->id}")->assertOk();
+});
+
+it('has a library for agents, and counts each post by itself', function (): void {
+    auth()->forgetGuards();
+    $this->get("/a/{$this->one->code}?w=facebook&p=nurses-01&to=hospitals", ['User-Agent' => AG_PHONE])->assertRedirect('/for/hospitals');
+    $this->get("/a/{$this->one->code}?w=facebook&p=nobody-wrote-this", ['User-Agent' => AG_PHONE]);
+    // A chat that draws a picture of the link reads the words of this post, and is no visitor.
+    $this->get("/a/{$this->one->code}?p=nurses-01", ['User-Agent' => 'facebookexternalhit/1.1'])->assertOk()->assertSee('Same numbers on your glove')->assertSee('site/share/nurses.jpg')->assertSee('noindex');
+    $this->get("/a/{$this->one->code}", ['User-Agent' => 'WhatsApp/2.23'])->assertOk()->assertSee('site/share/everybody.jpg');
+    $page = ($this->props)(($this->in)()->get('/agent/library?for=nurses'))['page'];
+    expect($page['posts'])->toHaveCount(20)->and($page['posts'][0])->toMatchArray(['key' => 'nurses-01', 'people' => 1])->and(array_column($page['best'], 'key'))->toBe(['nurses-01']);
+    foreach (ShareLibrary::book()['kinds'] as $k) {
+        expect(is_file(public_path("site/share/{$k['key']}.jpg")))->toBeTrue();
+    }
+});
+
+it('lets HQ change, add and take off a post, always with a second person', function (): void {
+    $said = ['for' => 'nurses', 'title' => 'A new headline', 'text' => 'Something that the program does.', 'ask' => 'And you?', 'tag' => 'NurseLife'];
+    $write = fn (array $more = [], string $who = AG_SALES) => ($this->hq)($who)->post('/hq/share-library', [...$said, ...$more]);
+    $posts = fn (): array => ($this->props)(($this->in)()->get('/agent/library?for=nurses'))['page']['posts'];
+    $waiting = fn (): string => SharePost::query()->where('state', 'asked')->sole()->id;
+    $write(['tag' => '#two words'])->assertSessionHasErrors('tag');
+    $write([], AG_MONEY)->assertForbidden();
+    $write(['key' => 'nurses-01'])->assertSessionHas('message.kind', 'done');
+    $write(['key' => 'nurses-01'])->assertSessionHas('message.kind', 'stopped');
+    $write(['key' => 'doctors-01'])->assertNotFound();
+    expect($posts()[0]['title'])->not->toBe('A new headline');
+    ($this->hq)()->post("/hq/share-library/waiting/{$waiting()}", ['yes' => true])->assertSessionHas('message.kind', 'stopped');
+    ($this->hq)(AG_BOSS)->post("/hq/share-library/waiting/{$waiting()}", ['yes' => true])->assertSessionHas('message.kind', 'done');
+    expect($posts()[0])->toMatchArray(['key' => 'nurses-01', 'title' => 'A new headline', 'tag' => '#NurseLife']);
+    $write(['title' => 'One more'])->assertSessionHas('message.kind', 'done');
+    ($this->hq)(AG_BOSS)->post("/hq/share-library/waiting/{$waiting()}", ['yes' => true]);
+    expect($posts())->toHaveCount(21);
+    ($this->hq)()->post('/hq/share-library/nurses-01/turn', ['hidden' => true])->assertSessionHas('message.kind', 'done');
+    ($this->hq)(AG_BOSS)->post("/hq/share-library/waiting/{$waiting()}", ['yes' => true]);
+    expect($posts())->toHaveCount(20)->and(($this->props)(($this->hq)()->get('/hq/share-library?for=nurses'))['page']['hidden'])->toHaveCount(1);
+    ($this->hq)()->post('/hq/share-library/nurses-01/turn', ['hidden' => false]);
+    ($this->hq)()->post("/hq/share-library/waiting/{$waiting()}", ['yes' => false])->assertSessionHas('message.kind', 'done');
+    expect($posts())->toHaveCount(20);
 });

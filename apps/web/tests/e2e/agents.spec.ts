@@ -96,3 +96,59 @@ test('HQ writes a plan, a second person agrees, and the papers are paid', async 
     await other.getByRole('button', { name: /is paid$/ }).click();
     await expect(done(other)).toContainText('One paper is written down as paid');
 });
+
+test('an agent sends a post, and HQ changes one', async ({ page, browser }) => {
+    test.setTimeout(300_000);
+    const [agent, sales, boss] = [number(), number(), number()];
+    artisan('demo:agent', agent, agent.slice(5));
+    artisan('hq:add', sales, 'Naledi Mokoena', 'hq-sales');
+    artisan('hq:add', boss, 'Zola Khumalo', 'hq-super-admin');
+    await enter(page, agent, /^Agents/);
+    await page.goto('/agent/library');
+    await page.getByRole('button', { name: 'Front desk' }).click();
+    await expect(page.getByTestId('post')).toHaveCount(20);
+    await looksRight(page, 'posts');
+    const first = page.getByTestId('post').nth(1);
+    await expect(first.getByRole('link', { name: /^Send with WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*w%3Dwhatsapp%26p%3Dreception-02%26to%3Dcentres/);
+    await first.getByRole('button', { name: /^More ways/ }).click();
+    const picture = first.getByRole('img', { name: /^Picture with the words/ });
+    await expect(picture).toBeVisible();
+    await first.getByRole('button', { name: 'Status or story' }).click();
+    await expect.poll(() => picture.evaluate((c) => (c as HTMLCanvasElement).height)).toBe(1920);
+    await expect(first.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin/);
+    const saved = page.waitForEvent('download');
+    await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); });
+    await first.getByRole('button', { name: 'Send the picture to a status' }).click();
+    expect((await saved).suggestedFilename()).toBe('reception-02-status.png');
+    await looksRight(page, 'post-open');
+
+    const hq = await someone(browser);
+    await enter(hq, sales, /^HQ/);
+    await hq.goto('/hq/share-library?for=imaging');
+    await hq.getByRole('button', { name: 'Write a post' }).click();
+    await hq.getByRole('button', { name: 'Ask for a second look' }).click();
+    await expect(hq.getByText(/^Type a headline/)).toBeVisible();
+    const title = `Made for a test ${agent.slice(5)}`;
+    await hq.getByRole('textbox', { name: 'Headline' }).fill(title);
+    await hq.getByRole('textbox', { name: 'Text', exact: true }).fill('Only to see how it works.');
+    await hq.getByRole('textbox', { name: 'Question at the end' }).fill('Does it work?');
+    await hq.getByRole('textbox', { name: 'Hashtag' }).fill('#OnlyATest');
+    await looksRight(hq, 'posts-hq-new');
+    await hq.getByRole('button', { name: 'Ask for a second look' }).click();
+    await expect(done(hq)).toContainText('It waits for a second person');
+    await looksRight(hq, 'posts-hq');
+
+    const other = await someone(browser);
+    await enter(other, boss, /^HQ/);
+    await other.goto('/hq/share-library?for=imaging');
+    await other.getByTestId('waiting').filter({ hasText: title }).getByRole('button', { name: 'I agree' }).click();
+    await expect(done(other)).toContainText('It counts now');
+    await page.goto('/agent/library?for=imaging');
+    await expect(page.getByText(title)).toBeVisible();
+    // So the next run finds the library as it was.
+    await other.getByRole('button', { name: `Take off: ${title}` }).click();
+    await expect(done(other)).toContainText('It waits for a second person');
+    await hq.goto('/hq/share-library?for=imaging');
+    await hq.getByTestId('waiting').filter({ hasText: title }).getByRole('button', { name: 'I agree' }).click();
+    await expect(done(hq)).toContainText('It counts now');
+});

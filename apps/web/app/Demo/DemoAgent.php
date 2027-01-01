@@ -80,6 +80,10 @@ final readonly class DemoAgent
             }
         }
 
+        foreach (['doctors-01' => 21, 'centres-06' => 17, 'reception-02' => 12, 'nurses-03' => 9, 'laboratories-01' => 6, 'everybody-12' => 4] as $post => $people) {
+            $days[] = ['agent_id' => $agents[0]->id, 'day' => $country->today()->subDays(3)->toDateString(), 'way' => 'whatsapp', 'post' => $post, 'views' => $people + 3, 'people' => $people, 'asked' => 0];
+        }
+
         DB::table('agent_days')->insert($days);
 
         // One paper for what is older, so the page shows both.

@@ -183,6 +183,7 @@ use App\Http\Controllers\Hq\SafetyController as HqSafety;
 use App\Http\Controllers\Hq\SafetyReviewController;
 use App\Http\Controllers\Hq\SecondSiteController;
 use App\Http\Controllers\Hq\SettingsController as HqSettings;
+use App\Http\Controllers\Hq\ShareLibraryController;
 use App\Http\Controllers\Hq\StartsController;
 use App\Http\Controllers\Hq\StoreController as HqStore;
 use App\Http\Controllers\Hq\SwitchTrialController;
@@ -2200,6 +2201,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::middleware(EnterAgent::class)->prefix('agent')->name('agent.')->group(function (): void {
             Route::get('/', [AgentController::class, 'home'])->name('home');
+            Route::get('/library', [AgentController::class, 'library'])->name('library');
             Route::get('/team', [AgentController::class, 'team'])->name('team');
             Route::get('/money', [AgentController::class, 'money'])->name('money');
             Route::post('/money/bank', [AgentController::class, 'bank'])->middleware('throttle:10,1');
@@ -2348,6 +2350,12 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
             });
             Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
+            Route::prefix('/share-library')->group(function (): void {
+                Route::get('/', [ShareLibraryController::class, 'index'])->name('share');
+                Route::post('/', [ShareLibraryController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/waiting/{sharepost}', [ShareLibraryController::class, 'decide'])->whereUuid('sharepost');
+                Route::post('/{post}/turn', [ShareLibraryController::class, 'turn'])->where('post', '[a-z0-9-]{3,40}');
+            });
             Route::whereUuid(['agent', 'agentplan', 'centre'])->prefix('/agents')->group(function (): void {
                 Route::get('/', [AgentsController::class, 'index'])->name('agents');
                 Route::post('/plans', [AgentsController::class, 'propose']);

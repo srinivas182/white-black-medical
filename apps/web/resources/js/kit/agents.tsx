@@ -1,7 +1,7 @@
 import { levelSays, type AgentCentre, type AgentLine, type WayRow } from '@bwm/domain/agents';
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Check, Clock, Copy, Link2, Share2, Users, Wallet, X } from 'lucide-react';
+import { Check, Clock, Copy, Link2, Megaphone, Share2, Users, Wallet, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BarList } from './charts';
 import { List } from './List';
@@ -11,11 +11,11 @@ import { Shell, type MenuItem } from './Shell';
 import { Button, Notice, Pill } from './ui';
 
 export interface AgentFrame { me: { id: string; name: string; town: string; ended: boolean } }
-type Key = 'home' | 'team' | 'money';
-const paths: Record<Key, string> = { home: '/agent', team: '/agent/team', money: '/agent/money' };
+type Key = 'home' | 'library' | 'team' | 'money';
+const paths: Record<Key, string> = { home: '/agent', library: '/agent/library', team: '/agent/team', money: '/agent/money' };
 
 export function AgentShell({ at, title, frame, children }: { at: Key; title: string; frame: AgentFrame; children: ReactNode }) {
-    const menu: MenuItem<Key>[] = [{ key: 'home', label: 'My link', icon: Link2, area: 'store' }, { key: 'team', label: 'My team', icon: Users, area: 'support' }, { key: 'money', label: 'Money', icon: Wallet, area: 'money' }];
+    const menu: MenuItem<Key>[] = [{ key: 'home', label: 'My link', icon: Link2, area: 'store' }, { key: 'library', label: 'Posts', icon: Megaphone, area: 'day' }, { key: 'team', label: 'My team', icon: Users, area: 'support' }, { key: 'money', label: 'Money', icon: Wallet, area: 'money' }];
     return (
         <Shell brand="Agents" menu={menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.agent} title={title} under="Agent">
             <Notice message={useMessage()} />

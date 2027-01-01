@@ -20,6 +20,11 @@ final readonly class AgentVisits
 
     public function __construct(private AgentRules $rules, private Agents $agents) {}
 
+    public static function isMachine(Request $request): bool
+    {
+        return preg_match(self::MACHINES, (string) $request->userAgent()) === 1;
+    }
+
     /** Keeps in the browser who told this person, for the day on which it asks to join. */
     public function came(Request $request, Agent $agent): ?Cookie
     {
@@ -30,7 +35,7 @@ final readonly class AgentVisits
         $me = $request->user();
         $browser = (string) $request->userAgent();
 
-        if (! $request->isMethod('GET') || $browser === '' || preg_match(self::MACHINES, $browser) === 1 || str_contains((string) $request->header('Sec-Purpose'), 'prefetch')) {
+        if (! $request->isMethod('GET') || $browser === '' || self::isMachine($request) || str_contains((string) $request->header('Sec-Purpose'), 'prefetch')) {
             return null;
         }
 

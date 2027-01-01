@@ -8,10 +8,12 @@ use App\Agents\Agent;
 use App\Agents\AgentPages;
 use App\Agents\Agents;
 use App\Agents\AgentVisits;
+use App\Agents\ShareLibrary;
 use App\Online\PayLinks;
 use App\Website\Website;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as FileResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
@@ -25,10 +27,19 @@ final class AgentController extends Controller
     public function __construct(private readonly Agents $agents, private readonly AgentPages $pages) {}
 
     /** Counts the visit and goes on to the website. A link that does not work any more still leads there. */
-    public function link(Request $request, string $code, AgentVisits $visits): RedirectResponse
+    public function link(Request $request, string $code, AgentVisits $visits, ShareLibrary $library): RedirectResponse|FileResponse
     {
         $agent = $this->agents->byCode($code);
         $page = collect(Website::book()['pages'])->firstWhere('key', $request->query('to'));
+
+        // A chat or a social network asks for a headline and a picture, and shows them under the message.
+        if ($agent !== null && AgentVisits::isMachine($request)) {
+            $key = $request->query('p');
+            $post = is_string($key) ? $library->post($key) : null;
+
+            return response()->view('agent-link', ['title' => $post['title'] ?? 'One system for your practice', 'text' => $post['text'] ?? 'Diary, files, queue and bills in one place.', 'picture' => asset('site/share/'.($post['for'] ?? 'everybody').'.jpg'), 'to' => url($page['path'] ?? '/')]);
+        }
+
         $answer = redirect($page['path'] ?? '/');
         $cookie = $agent === null ? null : $visits->came($request, $agent);
 
@@ -65,6 +76,15 @@ final class AgentController extends Controller
         $page = $this->pages->home($me);
 
         return Inertia::render('agent/Home', [...$this->pages->frame($me), 'page' => $page, 'picture' => $page['link'] === null ? null : PayLinks::picture("{$page['link']}?w=qr")]);
+    }
+
+    public function library(Request $request, ShareLibrary $library): Response
+    {
+        $me = $this->me($request);
+        $kind = $request->query('for');
+        $kind = is_string($kind) && in_array($kind, array_column($library->kinds(), 'key'), true) ? $kind : 'everybody';
+
+        return Inertia::render('agent/Library', [...$this->pages->frame($me), 'link' => $me->off_at === null ? route('agent.link', $me->code) : null, 'page' => $library->forAgent($me, $kind)]);
     }
 
     public function team(Request $request): Response
