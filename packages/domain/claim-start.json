@@ -8,7 +8,7 @@
     "late": { "title": "Sent, and nothing said in the time that is allowed", "about": "Longer than the days that a medical aid has for its answer" }
   },
   "needs": {
-    "no_link": { "title": "No link to a switch", "todo": "The owner connects it under Settings, and tests it.", "who": "centre", "hard": true },
+    "no_link": { "title": "No link to a switch", "todo": "The owner connects it under Integrations, and tests it.", "who": "centre", "hard": true },
     "test_only": { "title": "Only the test switch is connected", "todo": "The owner types the keys of the real switch. It needs a contract first.", "who": "centre", "hard": true },
     "no_certificate": { "title": "The switch has not certified our program", "todo": "HQ goes through the trial with the switch, and writes down its certificate.", "who": "hq", "hard": true },
     "no_aid": { "title": "No medical aid is open at this switch", "todo": "HQ opens them one by one.", "who": "hq", "hard": true },

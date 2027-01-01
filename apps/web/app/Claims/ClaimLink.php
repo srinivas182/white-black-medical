@@ -387,6 +387,6 @@ final readonly class ClaimLink
 
     private function mustWork(Centre $centre): void
     {
-        $this->works($centre) || throw new Refusal('The link to the medical aids is not connected. The owner does it under Settings.');
+        $this->works($centre) || throw new Refusal('The link to the medical aids is not connected. The owner does it under Integrations.');
     }
 }

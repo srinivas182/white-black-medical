@@ -27,7 +27,7 @@ export default function Online({ today, next, calls, numbers, ways, weeks, ends,
                 {frame.new.includes('my-hours') && mayHold && <Button quiet icon={Clock} className="max-sm:w-full" onClick={() => router.visit('/centre/hours')}>My hours</Button>}
                 {first && mayHold && <Button icon={Video} className="min-h-14 max-sm:w-full lg:text-xl" onClick={() => router.visit(`/centre/visits/${first.id}/online`)}>Open the room</Button>}
             </section>
-            {!calls && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><PlugZap aria-hidden className="shrink-0" /><p className="min-w-60 flex-1"><b>No call service yet.</b> Waiting room, chat and photos work. For the voice, call the patient by phone.</p>{mayConnect && <Button quiet className="max-sm:w-full" onClick={() => router.visit('/centre/settings')}>Connect one</Button>}</section>}
+            {!calls && <section data-area="day" className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 sm:p-5"><PlugZap aria-hidden className="shrink-0" /><p className="min-w-60 flex-1"><b>No call service yet.</b> Waiting room, chat and photos work. For the voice, call the patient by phone.</p>{mayConnect && <Button quiet className="max-sm:w-full" onClick={() => router.visit('/centre/integrations')}>Connect one</Button>}</section>}
             {frame.new.includes('my-hours') && mayHold && <NowCard key={String(now?.until)} now={now} services={services} />}
             <div className="mt-4"><Notice message={message} /></div>
             <Tiles tiles={[

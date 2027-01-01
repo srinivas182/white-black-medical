@@ -44,7 +44,7 @@ export default function Exchange({ board: b, ...frame }: CentreFrame & { board: 
     const series = [{ name: 'Read', values: b.days.read }, { name: 'Refused', values: b.days.refused }];
     return (
         <CentreShell at="settings" title="Other systems" frame={frame}>
-            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/settings')}>Settings</Button><Button quiet icon={BookOpen} onClick={() => router.visit('/centre/exchange/example')}>See what goes out</Button></div>
+            <div className="mb-4 flex flex-wrap gap-2.5"><Button quiet icon={ArrowLeft} onClick={() => router.visit('/centre/integrations')}>Integrations</Button><Button quiet icon={BookOpen} onClick={() => router.visit('/centre/exchange/example')}>See what goes out</Button></div>
             <section className="hero flex flex-wrap items-center gap-4 rounded-3xl p-5 lg:p-7">
                 <div className="min-w-60 flex-1"><h2 className="text-3xl">{open === 0 ? 'No other system reads here' : `${open} ${open === 1 ? 'system' : 'systems'} can read here`}</h2><p className="mt-1 text-lg">Only patients who said yes, only what they ticked, only until the last day. They can read, never write.</p></div>
                 {!add && <Button icon={Plus} className="max-sm:w-full" onClick={() => setAdd(true)}>Let a system in</Button>}
