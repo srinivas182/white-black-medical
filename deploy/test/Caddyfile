@@ -10,26 +10,38 @@
 	header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
 }
 
-{$SITE_NAME} {
-	{$SITE_TLS}
+# The site behind a door: name and locked password.
+(inside) {
 	import quiet
 	root * /app/apps/web/public
 	encode zstd br gzip
 	request_body {
 		max_size 21MB
 	}
-	# The one file without the password.
+	# The two files without the password.
 	handle /robots.txt {
 		root * /app/deploy/test
 		file_server
 	}
+	# Which program runs here. It says nothing else.
+	handle /version.txt {
+		respond "{$PLATFORM_VERSION}"
+	}
 	handle {
 		basic_auth {
-			{$DOOR_USER} {$DOOR_HASH}
+			{args[0]} {args[1]}
 		}
 		php_server
 	}
 }
+
+{$SITE_NAME} {
+	{$SITE_TLS}
+	import inside {$DOOR_USER} {$DOOR_HASH}
+}
+
+# The address for our own tests, when deploy/test/robot.sh has made one. It has a password of its own.
+import /etc/caddy/sites/*.caddy
 
 www.{$SITE_NAME} {
 	{$SITE_TLS}

@@ -170,6 +170,20 @@ jobs:
           sudo sha256sum -c /tmp/keys
           [ "$(count)" = "$before" ]
           bash deploy/test/look.sh bwm.example tester only-for-this-check --here
+      - name: A second address for our own tests, with its own password
+        run: |
+          word=$(sudo bash deploy/test/robot.sh | tee /dev/stderr | sed -n 's/^Password: //p')
+          bash deploy/test/look.sh test.bwm.example robot "$word" --here
+          bash deploy/test/look.sh bwm.example tester only-for-this-check --here
+      - name: A new program that does not come up is taken back by itself
+        run: |
+          runs() { curl -sSk --resolve bwm.example:443:127.0.0.1 https://bwm.example/version.txt; }
+          was=$(runs); cp deploy/test/start.sh /tmp/start.sh
+          printf '#!/bin/sh\nexit 1\n' > deploy/test/start.sh
+          git -c user.name=ci -c user.email=ci@example.com commit -qam "Only here: a broken one"
+          if sudo env BWM_STAY=1 bash deploy/test/update.sh; then echo "It should have stopped"; exit 1; fi
+          [ "$(runs)" = "$was" ]
+          bash deploy/test/look.sh bwm.example tester only-for-this-check --here
       - name: What each part needs
         if: always()
         run: |

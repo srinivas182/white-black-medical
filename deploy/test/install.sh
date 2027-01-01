@@ -40,7 +40,8 @@ if [ ! -f "$keep/app.env" ]; then
 fi
 
 step "Building the program. The first time takes some minutes"
-docker build --progress plain -f deploy/test/Dockerfile -t bwm:latest . > /var/log/bwm-build.log 2>&1 || { tail -40 /var/log/bwm-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
+mkdir -p "$keep/sites"; chmod 700 "$keep"; chmod 755 "$keep/sites"
+docker build --progress plain --build-arg "VERSION=$(git rev-parse --short HEAD 2> /dev/null || echo unknown)" -f deploy/test/Dockerfile -t bwm:latest . > /var/log/bwm-build.log 2>&1 || { tail -40 /var/log/bwm-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
 
 if [ ! -f "$keep/app.env" ]; then
     step "Making the keys on this server"

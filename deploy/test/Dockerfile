@@ -27,6 +27,9 @@ RUN mkdir -p storage/app/private storage/app/public storage/logs storage/framewo
     && chmod +x /usr/local/bin/bwm-start \
     && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
     && mkdir -p /data/caddy /config/caddy && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy
+# Last, so that a new number does not build everything again.
+ARG VERSION=unknown
+ENV PLATFORM_VERSION=$VERSION
 # The program can write only where it has to.
 USER www-data
 ENTRYPOINT ["bwm-start"]

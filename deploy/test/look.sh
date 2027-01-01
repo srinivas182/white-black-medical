@@ -14,9 +14,10 @@ for page in / /sign-in /demo /up /api/v1/me /build/manifest.json /favicon.svg; d
 done
 must "a wrong password is refused" "$(has "$(get -u "$who:wrong" "https://$site/")" '^HTTP/[0-9.]+ 401')"
 must "noindex also where the door is closed" "$(has "$(get "https://$site/")" '^x-robots-tag: noindex, nofollow')"
-must "noindex on the www address" "$(has "$(get "https://www.$site/")" '^x-robots-tag: noindex')"
+[[ "$site" == test.* ]] || must "noindex on the www address" "$(has "$(get "https://www.$site/")" '^x-robots-tag: noindex')"
 must "robots.txt can be read" "$(has "$(get "https://$site/robots.txt")" '^HTTP/[0-9.]+ 200')"
 must "robots of AI services are told to stay away" "$(has "$(curl -sS "${more[@]}" "https://$site/robots.txt")" '^User-agent: GPTBot')"
+must "the version can be read" "$(has "$(curl -sS "${more[@]}" "https://$site/version.txt")" '^[0-9a-f]{7,12}$|^unknown$')"
 must "http goes to https" "$(has "$(get "http://$site/")" '^location: https://')"
 open=$(get -u "$who:$word" "https://$site/sign-in")
 must "opens with the password" "$(has "$open" '^HTTP/[0-9.]+ 200')"
