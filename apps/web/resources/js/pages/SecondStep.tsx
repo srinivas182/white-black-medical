@@ -5,7 +5,7 @@ import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
 import { Button, Field } from '@/kit/ui';
 
-export default function SecondStep({ setup, recoveryCodes }: { setup: { secret: string; picture: string } | null; recoveryCodes: string[] | null }) {
+export default function SecondStep({ setup, team, recoveryCodes }: { team: boolean; setup: { secret: string; picture: string } | null; recoveryCodes: string[] | null }) {
     const form = useForm({ code: '' });
     const [copied, setCopied] = useState(false);
     const go = (e: FormEvent) => { e.preventDefault(); form.post(setup ? '/second-step/set-up' : '/second-step', { onFinish: () => form.reset() }); };
@@ -31,6 +31,7 @@ export default function SecondStep({ setup, recoveryCodes }: { setup: { secret: 
                     <div className="min-w-44 flex-1"><p className="font-semibold">Cannot scan? Type this key:</p><p className="mt-1 break-all" data-testid="secret">{setup.secret.match(/.{1,4}/g)?.join(' ')}</p></div>
                 </div>
             )}
+            {team && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-4">Test system: you can type the test code of your team here too.</p>}
             <form onSubmit={go} noValidate className="grid gap-4">
                 <Field label="Code from the app" htmlFor="code" error={form.errors.code}>
                     <input id="code" autoComplete="one-time-code" inputMode={setup ? 'numeric' : 'text'} autoFocus className="num !text-2xl tracking-widest" value={form.data.code} onChange={(e) => form.setData('code', e.target.value)} />

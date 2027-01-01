@@ -25,6 +25,7 @@ update() {
         docker compose -f deploy/test/compose.yaml up -d --wait --wait-timeout 240 && echo "BACK: the old program runs."
         exit 1
     }
+    bash deploy/test/codes.sh --missing > /dev/null
     docker tag bwm:latest bwm:before
     docker build --progress plain --build-arg "VERSION=$now" -f deploy/test/Dockerfile -t bwm:latest . > /var/log/bwm-build.log 2>&1 || { tail -40 /var/log/bwm-build.log; back; }
     # New tables only add, so the old program works with them too.

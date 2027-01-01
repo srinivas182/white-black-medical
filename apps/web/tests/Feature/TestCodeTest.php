@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Identity\Account;
+use App\Identity\Phone;
+use App\Identity\SecondStep;
+use App\Identity\TestCode;
+use App\Refusal;
+use Illuminate\Support\Facades\RateLimiter;
+
+beforeEach(function (): void {
+    config(['platform.demo' => true, 'platform.test_code' => '482915', 'platform.robot_code' => '739164']);
+    $this->ask = function (string $phone, string $code) {
+        $this->post('/sign-in', ['phone' => $phone])->assertRedirect('/sign-in');
+
+        return $this->post('/sign-in/code', ['code' => $code]);
+    };
+});
+
+it('shows no code, and lets the team in with its own one', function (): void {
+    $this->post('/sign-in', ['phone' => '0821234567']);
+    expect(session('test_code'))->toBeNull();
+    $this->postJson('/api/v1/sign-in', ['phone' => '0821234567'])->assertJsonPath('testCode', null)->assertDontSee('482915');
+    $this->get('/sign-in')->assertDontSee('482915')->assertSee('"team":true', false);
+    ($this->ask)('0821234567', '111111')->assertSessionHas('message.kind', 'stopped');
+    ($this->ask)('0821234567', '482915')->assertRedirect('/start');
+});
+
+it('keeps the accounts of the robot and those of the team apart', function (): void {
+    ($this->ask)('0825559001', '482915')->assertSessionHas('message.kind', 'stopped');
+    ($this->ask)('0821234567', '739164')->assertSessionHas('message.kind', 'stopped');
+    ($this->ask)('0825559001', '739164')->assertRedirect('/start');
+});
+
+it('opens the second step with the same code, and an app still works', function (): void {
+    $account = Account::forPhone(Phone::from('0821234567'));
+    $step = app(SecondStep::class);
+    $step->prepare($account);
+    expect($step->confirm($account, '482915'))->toHaveCount(8)->and($step->check($account->refresh(), '482915'))->toBeTrue()->and($step->check($account, '482915'))->toBeTrue()->and($step->check($account, '739164'))->toBeFalse();
+});
+
+it('never works on the live system', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+    expect(app(TestCode::class)->for(Phone::from('0821234567')))->toBeNull()->and(app(TestCode::class)->isOn())->toBeFalse();
+    app()->detectEnvironment(fn (): string => 'testing');
+    config(['platform.demo' => false]);
+    expect(app(TestCode::class)->for(Phone::from('0821234567')))->toBeNull();
+});
+
+it('takes only six numbers as a code', function (string $code): void {
+    config(['platform.test_code' => $code]);
+    expect(app(TestCode::class)->isOn())->toBeFalse()->and(app(TestCode::class)->for(Phone::from('0821234567')))->toBeNull();
+})->with(['', '12345', 'abcdef', '1234567']);
+
+it('stops somebody who tries many numbers', function (): void {
+    foreach (range(1, 15) as $i) {
+        ($this->ask)('08212300'.str_pad((string) $i, 2, '0', STR_PAD_LEFT), '000000');
+    }
+
+    ($this->ask)('0821234567', '482915')->assertSessionHas('message.kind', 'stopped');
+    expect(fn () => app(TestCode::class)->guard())->toThrow(Refusal::class);
+    RateLimiter::clear('test-code:127.0.0.1');
+    ($this->ask)('0821234567', '482915')->assertRedirect('/start');
+});

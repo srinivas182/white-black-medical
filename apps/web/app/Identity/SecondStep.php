@@ -18,7 +18,7 @@ use PragmaRX\Google2FA\Google2FA;
 /** The second step for staff and HQ: a code from an authenticator app, or a recovery code. */
 final readonly class SecondStep
 {
-    public function __construct(private Google2FA $codes) {}
+    public function __construct(private Google2FA $codes, private TestCode $test) {}
 
     public function isReady(Account $account): bool
     {
@@ -68,6 +68,16 @@ final readonly class SecondStep
             throw new Refusal('Too many wrong codes. Try again in '.(int) ceil(RateLimiter::availableIn($limit) / 60).' minutes.');
         }
 
+        $this->test->guard();
+        $known = $this->test->for(Phone::from($account->phone));
+
+        // The phone of a made-up person has no authenticator app. Who has one can still use it.
+        if ($known !== null && hash_equals($known, trim($code))) {
+            RateLimiter::clear($limit);
+
+            return true;
+        }
+
         RateLimiter::hit($limit, 900);
 
         $right = DB::transaction(function () use ($account, $code): bool {
@@ -100,6 +110,8 @@ final readonly class SecondStep
         if ($right) {
             RateLimiter::clear($limit);
             $account->refresh();
+        } else {
+            $this->test->wrong();
         }
 
         return $right;

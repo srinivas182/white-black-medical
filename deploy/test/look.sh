@@ -1,27 +1,30 @@
 #!/usr/bin/env bash
-# Looks at the site from outside: is the door closed, are robots told to stay away, and does it open with the password?
-#   bash deploy/test/look.sh blackandwhitemedical.com tester 'the password'
+# Looks at the site from outside: does it open for people, is it closed for robots, and does it tell no code?
+#   bash deploy/test/look.sh blackandwhitemedical.com
 set -euo pipefail
-site=$1; who=$2; word=$3; more=()
+site=$1; more=()
 # On the server itself, before the address points to it.
-[ "${4:-}" != --here ] || more=(-k --resolve "$site:443:127.0.0.1" --resolve "www.$site:443:127.0.0.1" --resolve "$site:80:127.0.0.1")
-get() { curl -sS -m 30 -o /dev/null -D - "${more[@]}" "$@" | tr -d '\r'; }
+[ "${2:-}" != --here ] || more=(-k --resolve "$site:443:127.0.0.1" --resolve "www.$site:443:127.0.0.1" --resolve "$site:80:127.0.0.1")
+person='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36'
+head_of() { curl -sS -m 30 -o /dev/null -D - "${more[@]}" -A "$person" "$@" | tr -d '\r'; }
+body_of() { curl -sS -m 30 "${more[@]}" -A "$person" "$@"; }
 must() { if [ "$2" = yes ]; then echo "ok      $1"; else echo "WRONG   $1"; bad=1; fi; }
 has() { grep -qiE "$2" <<< "$1" && echo yes || echo no; }
 bad=0
-for page in / /sign-in /demo /up /api/v1/me /build/manifest.json /favicon.svg; do
-    must "closed without the password: $page" "$(has "$(get "https://$site$page")" '^HTTP/[0-9.]+ 401')"
+page=$(head_of "https://$site/sign-in")
+must "opens for people" "$(has "$page" '^HTTP/[0-9.]+ 200')"
+must "the built pages are there" "$(has "$(head_of "https://$site/build/manifest.json")" '^HTTP/[0-9.]+ 200')"
+must "each page says noindex" "$(has "$page" '^x-robots-tag: noindex, nofollow')"
+must "also in the page itself" "$(has "$(body_of "https://$site/sign-in")" 'name="robots" content="noindex')"
+must "the cookie travels only with https" "$(has "$page" '^set-cookie: .*secure')"
+for robot in 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' 'Mozilla/5.0 (compatible; bingbot/2.0)' 'GPTBot/1.2' 'ClaudeBot/1.0' 'PerplexityBot/1.0' 'Mozilla/5.0 (compatible; SomeNewbot/3.1)'; do
+    answer=$(curl -sS -m 30 -o /dev/null -D - "${more[@]}" -A "$robot" "https://$site/sign-in" | tr -d '\r')
+    must "no page for: $robot" "$(has "$answer" '^HTTP/[0-9.]+ 403')"
 done
-must "a wrong password is refused" "$(has "$(get -u "$who:wrong" "https://$site/")" '^HTTP/[0-9.]+ 401')"
-must "noindex also where the door is closed" "$(has "$(get "https://$site/")" '^x-robots-tag: noindex, nofollow')"
-[[ "$site" == test.* ]] || must "noindex on the www address" "$(has "$(get "https://www.$site/")" '^x-robots-tag: noindex')"
-must "robots.txt can be read" "$(has "$(get "https://$site/robots.txt")" '^HTTP/[0-9.]+ 200')"
-must "robots of AI services are told to stay away" "$(has "$(curl -sS "${more[@]}" "https://$site/robots.txt")" '^User-agent: GPTBot')"
-must "the version can be read" "$(has "$(curl -sS "${more[@]}" "https://$site/version.txt")" '^[0-9a-f]{7,12}$|^unknown$')"
-must "http goes to https" "$(has "$(get "http://$site/")" '^location: https://')"
-open=$(get -u "$who:$word" "https://$site/sign-in")
-must "opens with the password" "$(has "$open" '^HTTP/[0-9.]+ 200')"
-must "noindex inside too" "$(has "$open" '^x-robots-tag: noindex')"
-must "the cookie travels only with https" "$(has "$open" '^set-cookie: .*secure')"
-must "the built pages are there" "$(has "$(get -u "$who:$word" "https://$site/build/manifest.json")" '^HTTP/[0-9.]+ 200')"
+must "a phone called CUBOT is no robot" "$(has "$(head_of -A 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36' "https://$site/sign-in")" '^HTTP/[0-9.]+ 200')"
+must "robots.txt can be read" "$(has "$(body_of "https://$site/robots.txt")" '^User-agent: GPTBot')"
+must "the team has a test code, and no code is told" "$(has "$(body_of -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{"phone":"0825559099"}' "https://$site/api/v1/sign-in")" '"testCode":null')"
+must "the version can be read" "$(has "$(body_of "https://$site/version.txt")" '^[0-9a-f]{7,12}$|^unknown$')"
+must "http goes to https" "$(has "$(head_of "http://$site/")" '^location: https://')"
+must "www goes to the site" "$(has "$(head_of "https://www.$site/")" "^location: https://$site/")"
 [ "$bad" = 0 ] && echo "All is well." || { echo "Something is wrong."; exit 1; }

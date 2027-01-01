@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The first person of HQ, and a made-up centre to try. Only made-up people.
+# The first person of HQ, and a made-up centre to try. The same once more for our automatic tests. Only made-up people.
 #   sudo bash deploy/test/fill.sh 0825550001 "Your name" 0825550002 "Sunrise Clinic"
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -7,4 +7,7 @@ cd "$(dirname "$0")/../.."
 work="docker compose -f deploy/test/compose.yaml exec -T web php artisan"
 $work hq:add "$1" "$2"
 $work demo:centre "$3" "$4"
-echo "READY. Sign in with $1 (HQ) or $3 (centre). The code stands on the screen."
+$work hq:add 0825559001 "Test Robot"
+$work demo:centre 0825559002 "Robot Clinic"
+echo "READY. Sign in with $1 (HQ) or $3 (centre)."
+bash deploy/test/codes.sh --show | head -1

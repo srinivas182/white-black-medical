@@ -24,24 +24,14 @@ memory=$(awk '/^MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
 echo "Free disk: $free GB. Memory: $memory MB."
 
 if [ ! -f "$keep/app.env" ]; then
-    step "Some questions"
-    site=${BWM_SITE:-}; door=${BWM_DOOR_USER:-}; word=${BWM_DOOR_WORD:-}
+    step "A question"
+    site=${BWM_SITE:-}
     [ -n "$site" ] || read -rp "Address of the site [blackandwhitemedical.com]: " site
     site=${site:-blackandwhitemedical.com}
     [[ "$site" =~ ^[a-z0-9.-]+$ ]] || stop "This is not an address: $site"
-    [ -n "$door" ] || read -rp "Name for the door of the site [tester]: " door
-    door=${door:-tester}
-    [[ "$door" =~ ^[a-zA-Z0-9_-]+$ ]] || stop "Only letters and numbers in the name."
-    if [ -z "$word" ]; then
-        read -rsp "Password for the door, at least 12 characters (you will not see it): " word; echo
-        read -rsp "The same password once more: " again; echo
-        [ "$word" = "$again" ] || stop "The two passwords are not the same."
-    fi
-    [ "${#word}" -ge 12 ] || stop "The password is too short."
 fi
 
 step "Building the program. The first time takes some minutes"
-mkdir -p "$keep/sites"; chmod 700 "$keep"; chmod 755 "$keep/sites"
 docker build --progress plain --build-arg "VERSION=$(git rev-parse --short HEAD 2> /dev/null || echo unknown)" -f deploy/test/Dockerfile -t bwm:latest . > /var/log/bwm-build.log 2>&1 || { tail -40 /var/log/bwm-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
 
 if [ ! -f "$keep/app.env" ]; then
@@ -49,8 +39,6 @@ if [ ! -f "$keep/app.env" ]; then
     mkdir -p "$keep"; chmod 700 "$keep"; umask 077
     secret() { openssl rand -hex 24; }
     run() { docker run --rm --entrypoint "" bwm:latest "$@"; }
-    hash=$(printf '%s' "$word" | docker run --rm -i --entrypoint "" bwm:latest sh -c 'read -r w || true; frankenphp hash-password --plaintext "$w"')
-    [[ "$hash" == \$2* ]] || stop "The password could not be locked."
     backup=$(docker run --rm --user 0 --entrypoint "" -v "$keep:/keep" bwm:latest php artisan backup:key /keep/backup-private.key | sed -n 's/^BACKUP_PUBLIC_KEY=//p')
     [ -n "$backup" ] || stop "The key for the backups could not be made."
     admin=$(secret); owner=$(secret); app=$(secret); copy=$(secret)
@@ -103,13 +91,12 @@ PLATFORM_HOSTS=$site
 PHONE_INDEX_KEY=$(openssl rand -hex 32)
 SITE_NAME=$site
 SITE_TLS=${BWM_TLS:-}
-DOOR_USER=$door
-DOOR_HASH=$hash
 X
     # Only now it counts as made. A stop before this line starts from the beginning.
     mv "$keep/app.env.new" "$keep/app.env"
 fi
 
+bash deploy/test/codes.sh --missing > /dev/null
 compose="docker compose -f deploy/test/compose.yaml"
 step "Database"
 $compose up -d --wait postgres redis
@@ -126,4 +113,5 @@ $compose up -d --wait --wait-timeout 240
 $compose ps --format 'table {{.Service}}\t{{.Status}}'
 site=$(sed -n 's/^SITE_NAME=//p' "$keep/app.env")
 echo; echo "READY: https://$site"
+bash deploy/test/codes.sh --show
 echo "The keys are in $keep, only for root. Show them to nobody and send them to nobody."

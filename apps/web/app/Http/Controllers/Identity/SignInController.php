@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\Account;
 use App\Identity\Phone;
 use App\Identity\SignInCodes;
+use App\Identity\TestCode;
 use App\Privacy\AccountEvents;
 use App\Refusal;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,7 @@ final class SignInController extends Controller
         return Inertia::render('SignIn', [
             'sentTo' => is_string($phone) ? Phone::from($phone)->masked() : null,
             'minutes' => SignInCodes::MINUTES,
-            'testCode' => $request->session()->get('test_code'),
+            'testCode' => $request->session()->get('test_code'), 'team' => app(TestCode::class)->isOn(),
         ]);
     }
 

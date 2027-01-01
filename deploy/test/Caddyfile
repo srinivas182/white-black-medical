@@ -1,24 +1,23 @@
-# The test system. The whole site is closed by a password, so no search engine and no AI reads a page.
-# A sign-in code stands on the screen of a test system. Never take the password away while that is so.
+# The test system. Everybody can open it, and nobody gets in without the test code of the team (App\Identity\TestCode).
+# Robots of search engines and of AI services get nothing until we go live.
 {
 	frankenphp
 	admin localhost:2019
 }
 
 (quiet) {
-	# For a robot that gets in with a link and a password by mistake, and for the address itself.
+	# For robots that hide their name: not in a list, not in an answer.
 	header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
 }
 
-# The site behind a door: name and locked password.
-(inside) {
+{$SITE_NAME} {
+	{$SITE_TLS}
 	import quiet
 	root * /app/apps/web/public
 	encode zstd br gzip
 	request_body {
 		max_size 21MB
 	}
-	# The two files without the password.
 	handle /robots.txt {
 		root * /app/deploy/test
 		file_server
@@ -27,21 +26,15 @@
 	handle /version.txt {
 		respond "{$PLATFORM_VERSION}"
 	}
+	# Robots that say who they are get no page at all.
+	@robots header_regexp User-Agent (?i)(googlebot|google-extended|googleother|google-inspection|adsbot|mediapartners|storebot|bingbot|bingpreview|slurp|duckduck|duckassist|baiduspider|yandex|sogou|exabot|seznam|applebot|petalbot|facebookexternalhit|facebot|meta-external|gptbot|oai-searchbot|chatgpt|openai|claudebot|claude-|anthropic|perplexity|ccbot|bytespider|amazonbot|cohere|diffbot|youbot|mistral|ahrefs|semrush|mj12bot|dotbot|dataforseo|ia_archiver|archive\.org|bot/|crawler|spider)
+	handle @robots {
+		respond "This site is not open yet." 403
+	}
 	handle {
-		basic_auth {
-			{args[0]} {args[1]}
-		}
 		php_server
 	}
 }
-
-{$SITE_NAME} {
-	{$SITE_TLS}
-	import inside {$DOOR_USER} {$DOOR_HASH}
-}
-
-# The address for our own tests, when deploy/test/robot.sh has made one. It has a password of its own.
-import /etc/caddy/sites/*.caddy
 
 www.{$SITE_NAME} {
 	{$SITE_TLS}
