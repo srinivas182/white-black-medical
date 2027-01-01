@@ -5,7 +5,7 @@
     { "key": "prices", "title": "Set your prices", "why": "Begin with our list of services and change it.", "button": "Set your prices", "path": "/centre/prices", "area": "store", "skip": false },
     { "key": "address", "title": "Address for your bills", "why": "It stands on each bill and receipt.", "button": "Add the address", "path": "/centre/bills?settings=1", "area": "control", "skip": false },
     { "key": "hours", "title": "Working hours", "why": "Only times inside these hours can be booked.", "button": "Set the hours", "path": "/centre/diary/plan", "area": "day", "skip": false },
-    { "key": "messages", "title": "SMS or WhatsApp", "why": "For reminders and codes. You can work without it at first.", "button": "Connect it", "path": "/centre/settings", "area": "setup", "skip": true },
+    { "key": "messages", "title": "SMS or WhatsApp", "why": "For reminders and codes. You can work without it at first.", "button": "Connect it", "path": "/centre/integrations", "area": "setup", "skip": true },
     { "key": "practice", "title": "Practise with made-up patients", "why": "Try a whole visit. Nothing is real, and nothing is sent.", "button": "Go and practise", "path": "/centre/practice", "area": "day", "skip": true },
     { "key": "patients", "title": "Bring in your patients", "why": "Take your old list along, or register the first one.", "button": "Bring in a list", "path": "/centre/import", "area": "centres", "skip": false },
     { "key": "visit", "title": "Book the first visit", "why": "From the file of a patient, or in the diary.", "button": "Open patients", "path": "/centre/patients", "area": "money", "skip": false },

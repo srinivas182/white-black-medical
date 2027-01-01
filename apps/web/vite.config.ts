@@ -12,7 +12,7 @@ export default defineConfig({
     ],
     resolve: { alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) } },
     // Every page stands with its file name in the first file that a phone loads. Short names keep that file small (tests/Feature/SpeedTest.php).
-    build: { rolldownOptions: { output: { chunkFileNames: 'assets/[hash].js' } } },
+    build: { rolldownOptions: { output: { chunkFileNames: 'assets/[hash:6].js' } } },
     server: { watch: { ignored: ['**/storage/framework/views/**'] } },
     test: { include: ['resources/js/**/*.test.ts'] },
 });
