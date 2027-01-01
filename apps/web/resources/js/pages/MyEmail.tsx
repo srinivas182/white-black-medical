@@ -24,7 +24,7 @@ export default function MyEmail({ now, sentTo, on, team, testCode }: { now: stri
                     {now && <Button quiet icon={Trash2} onClick={() => router.delete('/email')}>Take the email out</Button>}
                 </form>
             )}
-            <a href="/start" className="mt-5 inline-flex min-h-11 min-w-11 items-center font-semibold underline underline-offset-4">Back</a>
+            <a href="/my-sign-in" className="mt-5 inline-flex min-h-11 min-w-11 items-center font-semibold underline underline-offset-4">Back</a>
         </Door>
     );
 }

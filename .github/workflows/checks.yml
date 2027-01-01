@@ -153,7 +153,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Set it up
-        run: sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
+        # A machine of GitHub may use 443 at another address of its own for its network.
+        run: echo BWM_BIND=127.0.0.1 > deploy/test/.env && sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
       - name: Open for people, closed for robots, and no code is told
         run: bash deploy/test/look.sh bwm.example --here
       - name: One made-up person for each role, and a second time changes nothing
@@ -172,6 +173,14 @@ jobs:
           [ "$(enter 0825559001 "$robot")" = 200 ]
           [ "$(enter 0825559001 "$team")" != 200 ]
           [ "$(enter 0825550001 "$robot")" != 200 ]
+      - name: A code and a password that the team chooses, and the code alone is not enough
+        run: |
+          sudo bash deploy/test/codes.sh --set 246810 'Only$for#this run!'
+          try() {
+            curl -sSk --resolve bwm.example:443:127.0.0.1 -H 'Content-Type: application/json' -H 'Accept: application/json' -o /dev/null -d '{"phone":"0825550001"}' https://bwm.example/api/v1/sign-in
+            curl -sSk --resolve bwm.example:443:127.0.0.1 -H 'Content-Type: application/json' -H 'Accept: application/json' -o /dev/null -w '%{http_code}' -d "{\"phone\":\"0825550001\",\"code\":\"246810\",\"device\":\"check\",\"password\":\"$1\"}" https://bwm.example/api/v1/sign-in/code
+          }
+          [ "$(try '')" != 200 ]; [ "$(try 'Only$for#this run!')" = 200 ]
       - name: Without a test code it does not start
         run: |
           if sudo docker run --rm -e PLATFORM_DEMO=true -e PLATFORM_TEST_CODE= bwm:latest true; then echo "It should have refused"; exit 1; fi

@@ -33,7 +33,7 @@ export async function signIn(page: Page, phone: string, shots = false) {
     await page.goto('/sign-in');
     if (shots) await looksRight(page, 'sign-in');
     await page.getByLabel('Phone number').fill(phone);
-    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await page.getByRole('button', { name: 'Use a code' }).click();
     const code = await page.getByTestId('code').innerText();
     if (shots) await looksRight(page, 'sign-in-code');
     await page.getByLabel('Code', { exact: true }).fill(code);
@@ -41,13 +41,18 @@ export async function signIn(page: Page, phone: string, shots = false) {
 }
 
 export async function setUpSecondStep(page: Page, shots = false) {
+    // A password is offered first. The app is enough for everybody, also for HQ and owners.
+    const app = page.getByRole('button', { name: 'Authenticator app' });
+    await expect(app.or(page.getByTestId('secret'))).toBeVisible();
+    if (await app.isVisible()) await app.click();
     const secret = await page.getByTestId('secret').innerText();
     if (shots) await looksRight(page, 'second-step');
     await page.getByLabel('Code from the app').fill(appCode(secret));
-    await page.getByRole('button', { name: 'Turn on the second step' }).click();
+    await page.getByRole('button', { name: 'Connect the app' }).click();
     await expect(page.getByRole('heading', { name: 'Keep these codes safe' })).toBeVisible();
     if (shots) await looksRight(page, 'recovery-codes');
     await page.getByRole('button', { name: 'I have saved them' }).click();
+    return secret;
 }
 
 /**

@@ -63,3 +63,50 @@ it('stops somebody who tries many numbers', function (): void {
     RateLimiter::clear('test-code:127.0.0.1');
     ($this->ask)('0821234567', '482915')->assertRedirect('/start');
 });
+
+it('asks the team for its password after the code, on the website and in the apps', function (): void {
+    config(['platform.test_password' => hash('sha256', 'Made$up#1')]);
+    ($this->ask)('0821234567', '482915')->assertRedirect('/sign-in');
+    $this->assertGuest();
+    $this->get('/sign-in')->assertSee('"step":"password"', false);
+    $this->post('/sign-in/password', ['password' => 'made$up#1'])->assertSessionHas('message.kind', 'stopped');
+    $this->assertGuest();
+    $this->post('/sign-in/password', ['password' => 'Made$up#1'])->assertRedirect('/start');
+    $this->assertAuthenticated();
+
+    $this->postJson('/api/v1/sign-in', ['phone' => '0821234567'])->assertJsonPath('needsPassword', true);
+    $this->postJson('/api/v1/sign-in/code', ['phone' => '0821234567', 'code' => '482915', 'device' => 'x'])->assertUnprocessable()->assertJsonValidationErrors('password');
+    $this->postJson('/api/v1/sign-in/code', ['phone' => '0821234567', 'code' => '482915', 'device' => 'x', 'password' => 'Made$up#1'])->assertOk();
+});
+
+it('lets nobody in with the password alone, and not long after the code', function (): void {
+    config(['platform.test_password' => hash('sha256', 'Made$up#1')]);
+    $this->post('/sign-in/password', ['password' => 'Made$up#1'])->assertRedirect('/sign-in');
+    $this->assertGuest();
+    ($this->ask)('0821234567', '482915');
+    $this->travel(11)->minutes();
+    $this->post('/sign-in/password', ['password' => 'Made$up#1'])->assertRedirect('/sign-in');
+    $this->assertGuest();
+});
+
+it('asks the robot for no password', function (): void {
+    config(['platform.test_password' => hash('sha256', 'Made$up#1')]);
+    ($this->ask)('0825559001', '739164')->assertRedirect('/start');
+});
+
+it('asks nobody on a test system for an app, and always on the live one', function (): void {
+    hqMember(phone: '0821234567');
+    ($this->ask)('0821234567', '482915')->assertRedirect('/start');
+    $this->get('/hq')->assertOk();
+    // After a quiet time one field asks for the same code.
+    $this->travel(31)->minutes();
+    $this->get('/hq')->assertRedirect('/second-step');
+    $this->get('/second-step')->assertSee('"way":"test"', false);
+    $this->post('/second-step', ['code' => '482915'])->assertRedirect('/hq');
+    $this->get('/hq')->assertOk();
+
+    config(['platform.demo' => false]);
+    $this->flushSession();
+    $this->actingAs(Account::forPhone(Phone::from('0821234567')))->get('/hq')->assertRedirect('/second-step');
+    $this->post('/second-step', ['code' => '482915'])->assertSessionHas('message.kind', 'stopped');
+});

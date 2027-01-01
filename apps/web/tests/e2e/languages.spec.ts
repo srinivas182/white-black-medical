@@ -20,7 +20,7 @@ test('a patient reads the pages in isiZulu from the first screen on, and goes ba
     await expect(page.getByText('Nobody has checked them yet', { exact: false })).toBeVisible();
     await looksRight(page, 'language-sign-in');
     await page.getByLabel('Inombolo yocingo').fill(number());
-    await page.getByRole('button', { name: 'Ngithumelele ikhodi' }).click();
+    await page.getByRole('button', { name: 'Sebenzisa ikhodi' }).click();
     const code = await page.getByTestId('code').innerText();
     await page.getByLabel('Ikhodi', { exact: true }).fill('12');
     await page.getByRole('button', { name: 'Ngena' }).click();

@@ -156,7 +156,7 @@ final readonly class Leaving
     {
         $this->gone->note($account->id);
         app(Papers::class)->eraseAll($account);
-        DB::table('account_emails')->where('account_id', $account->id)->delete();
+        array_map(fn (string $table): int => DB::table($table)->where('account_id', $account->id)->delete(), ['account_emails', 'account_passwords', 'own_devices', 'passkeys']);
         DB::select('select erase_account(?, ?)', [$account->id, Crypt::encryptString('')]);
     }
 

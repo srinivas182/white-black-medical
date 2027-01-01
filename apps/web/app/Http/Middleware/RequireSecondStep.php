@@ -32,6 +32,14 @@ final class RequireSecondStep
         return $next($request);
     }
 
+    /** HQ and the owner of a centre can change money and who works there. They show the app or the fingerprint, a code to the phone is not enough. */
+    public static function strong(Request $request): Response
+    {
+        $request->session()->put('need_strong', true);
+
+        return redirect()->guest(route('second-step'));
+    }
+
     public static function passed(Request $request): void
     {
         $request->session()->put('second_step_at', now()->getTimestamp());

@@ -43,7 +43,7 @@ export default function Places({ centres, hqRole, ended, requests, vendors, empl
                 <Place icon={Smile} area="support" title="My own care" text="You and your family" go={() => router.visit('/me')} />
             </ul>
             <Button quiet icon={LogOut} className="mt-4 w-full" onClick={signOut}>Sign out</Button>
-            <a href="/email" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Sign in by email too</a>
+            <a href="/my-sign-in" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">My sign-in: password, fingerprint, email</a>
         </Door>
     );
 }

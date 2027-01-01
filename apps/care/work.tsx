@@ -27,6 +27,7 @@ function SecondStep({ onDone }: { onDone: () => void }) {
     const { api, signOut } = useSession();
     const { data, message: loading } = useLoad((a) => a.secondStep());
     const [code, setCode] = useState('');
+    const [password, setPassword] = useState('');
     const [codes, setCodes] = useState<string[] | null>(null);
     const [message, setMessage] = useState<Message | null>(null);
     const [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ function SecondStep({ onDone }: { onDone: () => void }) {
     const go = async () => {
         setBusy(true); setMessage(null);
         try {
-            if (setup) setCodes((await api.setUpSecondStep(code)).recoveryCodes);
+            if (setup) setCodes((await api.setUpSecondStep(code, data?.needsPassword ? password : undefined)).recoveryCodes);
             else { await api.checkSecondStep(code); onDone(); }
         } catch (e) { if (!(e instanceof ApiError)) throw e; setMessage(e.shown); } finally { setCode(''); setBusy(false); }
     };
@@ -52,6 +53,7 @@ function SecondStep({ onDone }: { onDone: () => void }) {
         <Door icon={ShieldCheck} title={setup ? 'Protect your patients' : 'Second step'} text={setup ? 'Staff sign in with two steps. You need an authenticator app, such as Google or Microsoft Authenticator.' : 'Open your authenticator app and type the 6 numbers. A recovery code works too.'} message={message ?? loading}>
             {setup && <><Button quiet label="Open my authenticator app" onPress={() => { Linking.openURL(setup.address).catch(() => setMessage({ kind: 'stopped', title: 'No authenticator app found', text: 'Install one first, or type the key below into it.' })); }} /><View style={{ gap: 3 }}><T look="strong">Or type this key:</T><T selectable testID="secret">{setup.secret.match(/.{1,4}/g)?.join(' ')}</T></View></>}
             <Field big label="Code from the app" value={code} onChangeText={setCode} autoCapitalize="none" autoCorrect={false} autoComplete="one-time-code" keyboardType={setup ? 'number-pad' : 'default'} />
+            {setup && data?.needsPassword && <Field big label="Your password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password" />}
             <Button label={setup ? 'Turn on the second step' : 'Continue'} onPress={go} busy={busy} />
             <Button quiet label="Sign out" onPress={() => void signOut()} />
         </Door>

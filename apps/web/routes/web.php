@@ -192,6 +192,7 @@ use App\Http\Controllers\Hq\WardByWardController;
 use App\Http\Controllers\Hq\WebsiteController;
 use App\Http\Controllers\Hq\WordsController;
 use App\Http\Controllers\Identity\EmailController;
+use App\Http\Controllers\Identity\MySignInController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
@@ -417,12 +418,26 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
     Route::post('/sign-in', [SignInController::class, 'send'])->middleware('throttle:sign-in');
     Route::post('/sign-in/code', [SignInController::class, 'check'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/password', [SignInController::class, 'password'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/app', [SignInController::class, 'app'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/send-code', [SignInController::class, 'code'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/key/options', [SignInController::class, 'keyOptions'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/key', [SignInController::class, 'key'])->middleware('throttle:sign-in');
     Route::post('/sign-in/other-number', [SignInController::class, 'otherNumber'])->middleware('throttle:60,1');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SignInController::class, 'signOut']);
     Route::get('/start', [StartController::class, 'show'])->name('start');
+    Route::get('/my-sign-in', [MySignInController::class, 'show'])->name('my-sign-in');
+    Route::middleware('throttle:sign-in')->prefix('/my-sign-in')->group(function (): void {
+        Route::post('/sure', [MySignInController::class, 'sure']);
+        Route::put('/password', [MySignInController::class, 'password']);
+        Route::post('/keys/options', [MySignInController::class, 'keyOptions']);
+        Route::post('/keys', [MySignInController::class, 'addKey']);
+        Route::delete('/keys/{key}', [MySignInController::class, 'removeKey'])->whereUuid('key');
+        Route::delete('/devices/{device}', [MySignInController::class, 'forgetDevice'])->whereUuid('device');
+    });
     Route::get('/email', [EmailController::class, 'show'])->name('email');
     Route::post('/email', [EmailController::class, 'ask'])->middleware('throttle:sign-in');
     Route::post('/email/code', [EmailController::class, 'confirm'])->middleware('throttle:sign-in');
@@ -598,7 +613,15 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
     Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');
-    Route::post('/second-step/set-up', [SecondStepController::class, 'confirm'])->middleware('throttle:sign-in');
+    Route::middleware('throttle:sign-in')->prefix('/second-step')->group(function (): void {
+        Route::post('/set-up', [SecondStepController::class, 'confirm']);
+        Route::post('/password', [SecondStepController::class, 'password']);
+        Route::post('/choose', [SecondStepController::class, 'choose']);
+        Route::post('/send-code', [SecondStepController::class, 'sendCode']);
+        Route::post('/code', [SecondStepController::class, 'code']);
+        Route::post('/key/options', [SignInController::class, 'keyOptions']);
+        Route::post('/key', [SecondStepController::class, 'key']);
+    });
 
     Route::middleware(RequireSecondStep::class)->group(function (): void {
         Route::post('/start/begin/{number}', [StartController::class, 'begin'])->whereNumber('number')->middleware('throttle:10,1');
@@ -2115,6 +2138,7 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/team', [TeamController::class, 'store']);
             Route::put('/team/{member}', [TeamController::class, 'update'])->whereUuid('member');
             Route::post('/team/{member}/invite-again', [TeamController::class, 'inviteAgain'])->whereUuid('member');
+            Route::post('/team/{member}/new-password', [TeamController::class, 'newPassword'])->whereUuid('member');
             Route::post('/team/{member}/stop', [TeamController::class, 'stop'])->whereUuid('member');
             Route::post('/team/{member}/let-back-in', [TeamController::class, 'letBackIn'])->whereUuid('member');
         });

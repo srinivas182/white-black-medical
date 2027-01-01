@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Centres\CentreDoor;
+use App\Centres\StaffMember;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,7 +26,7 @@ final readonly class EnterCentre
     public function handle(Request $request, Closure $next): Response
     {
         $id = $request->session()->get('centre_id');
-        $response = $this->door->enter($request, is_string($id) ? $id : null, $request->session()->pull('centre_is_new') === true, $next);
+        $response = $this->door->enter($request, is_string($id) ? $id : null, $request->session()->pull('centre_is_new') === true, fn (Request $r): Response => $this->needsMore($r) ? RequireSecondStep::strong($r) : $next($r));
 
         if ($response !== null) {
             return $response;
@@ -34,5 +35,12 @@ final readonly class EnterCentre
         $request->session()->forget('centre_id');
 
         return to_route('start')->with('message', ['kind' => 'stopped', 'title' => 'Choose where you work', 'text' => 'You have no open access there. Ask the owner if this is wrong.']);
+    }
+
+    private function needsMore(Request $request): bool
+    {
+        $me = $request->attributes->get(StaffMember::class);
+
+        return $me instanceof StaffMember && $me->isOwner() && $request->session()->get('strong') !== true;
     }
 }

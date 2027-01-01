@@ -276,8 +276,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
     return {
         /** Only paths of ours, so an answer can never make the phone load a picture from somewhere else. */
         picture: (path: string) => (path.startsWith('/looks/') || path.startsWith('/shop/photos/') ? `${address}${path}` : undefined),
-        sendCode: (phone: string, language?: string) => call<{ sentTo: string; minutes: number; testCode: string | null }>('POST', '/sign-in', { phone, ...(language && { language }) }),
-        checkCode: (phone: string, code: string, device: string, language?: string) => call<{ token: string; /** Added in 2027.6. */ language?: string }>('POST', '/sign-in/code', { phone, code, device, ...(language && { language }) }),
+        sendCode: (phone: string, language?: string) => call<{ sentTo: string; minutes: number; testCode: string | null; /** Only on a test system. Added in 2027.7. */ needsPassword?: boolean }>('POST', '/sign-in', { phone, ...(language && { language }) }),
+        checkCode: (phone: string, code: string, device: string, language?: string, password?: string) => call<{ token: string; /** Added in 2027.6. */ language?: string }>('POST', '/sign-in/code', { phone, code, device, ...(language && { language }), ...(password && { password }) }),
         /** The languages that are ready, English first. Empty: nothing to choose. */
         languages: () => call<LanguageList>('GET', '/words'),
         /** English to the other language. */
@@ -456,8 +456,8 @@ export function createApi({ address, token, patience = 15_000, send = fetch, app
         replyHelp: (centre: string | undefined, id: string, words: string) => call<HelpPage>('POST', `${helpAt(centre)}/${id}`, { words }),
         finishHelp: (centre: string | undefined, id: string) => call<HelpPage>('POST', `${helpAt(centre)}/${id}/done`, {}),
         places: () => call<{ places: Place[]; /** Centres where the invitation has ended. */ ended: string[] }>('GET', '/places'),
-        secondStep: () => call<{ setup: { secret: string; address: string } | null }>('GET', '/second-step'),
-        setUpSecondStep: (code: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code }),
+        secondStep: () => call<{ setup: { secret: string; address: string } | null; /** There is a password, so it is asked before an app is connected. Added in 2027.7. */ needsPassword?: boolean }>('GET', '/second-step'),
+        setUpSecondStep: (code: string, password?: string) => call<{ recoveryCodes: string[] }>('POST', '/second-step/set-up', { code, password }),
         checkSecondStep: (code: string) => call<{ ok: true }>('POST', '/second-step', { code }),
         arrive: (centre: string) => call<CentreHome>('POST', `/centres/${centre}/arrive`, {}),
         home: (centre: string) => call<CentreHome>('GET', `/centres/${centre}/home`),

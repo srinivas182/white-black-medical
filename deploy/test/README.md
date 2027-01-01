@@ -15,7 +15,7 @@ For made-up people only. It can stand beside other projects that use Docker. Its
 Needs: Docker with Compose, 12 GB free disk for the first time, 4 GB memory, ports 80 and 443 free, and A records for the address and for `www`.
 
 ## Open for people, closed for robots (owner, 1 January 2027)
-- **Everybody can open the site. Nobody gets in without the test code of the team,** six numbers, also as the second step. It works only on a test system, and never when a real service for messages is connected.
+- **Everybody can open the site. Nobody gets in without the test code of the team,** six numbers, **and its password.** `codes.sh --set 246810 'the password'` chooses both. The password never stands in this project, and on the server only its fingerprint. The way in is the same as on the live system: number or email, password, code. **Only here the code stands for the authenticator app too** (owner, 1 January 2027). It works only on a test system, and never when a real service for messages is connected.
 - **Our automatic tests have accounts of their own** (082 555 9000 to 9099) with a code of their own. It stands on the server and in GitHub, Secrets, `BWM_ROBOT_CODE`. Never in a file: this project is public.
 - Without a test code the program does not start: otherwise a stranger would be super admin with one tap.
 - 15 wrong codes from one address, or 300 in all, close the sign-in for one hour.

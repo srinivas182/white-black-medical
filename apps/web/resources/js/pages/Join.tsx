@@ -20,7 +20,7 @@ const begin: [LucideIcon, Area, string][] = [
 ];
 
 export default function Join({ packages, sent, alone, own, partner = null, chosen = '' }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; /** From the website: the package somebody tapped there. */ chosen?: string; packages: { key: string; title: string; for?: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
-    const form = useForm({ package: chosen, centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', by: partner?.code ?? '' });
+    const form = useForm({ package: chosen, centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', email: '', by: partner?.code ?? '' });
     const { data, errors } = form;
     type Key = keyof typeof data;
     const change = (key: Key, value: string) => { form.setData(key, value); form.clearErrors(key); };
@@ -44,7 +44,7 @@ export default function Join({ packages, sent, alone, own, partner = null, chose
         );
     }
     return (
-        <Door icon={Handshake} title="Join with your practice" text="Six short answers. No payment and no contract on this page.">
+        <Door icon={Handshake} title="Join with your practice" text="A few short answers. No payment and no contract on this page.">
             <form onSubmit={(e: FormEvent) => { e.preventDefault(); form.post('/join'); }} noValidate className="grid gap-5">
                 <fieldset>
                     <legend className="mb-2 font-semibold">What are you?</legend>
@@ -58,6 +58,7 @@ export default function Join({ packages, sent, alone, own, partner = null, chose
                     <Field label="Practice number" unit="if known" htmlFor="practice_number" error={errors.practice_number}><input {...text('practice_number')} inputMode="numeric" autoComplete="off" placeholder="7 numbers" /></Field>
                     <Field label="Your name" htmlFor="contact_name" error={errors.contact_name}><input {...text('contact_name')} autoComplete="name" /></Field>
                     <Field label="Your phone number" htmlFor="phone" error={errors.phone}><input {...text('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder={land().phone.example} /></Field>
+                    <Field label="Your email" unit="if you have one" htmlFor="email" error={errors.email}><input {...text('email')} type="email" autoComplete="email" autoCapitalize="none" placeholder="name@example.com" /></Field>
                 </div>
                 {partner && <div className="rounded-3xl bg-[#e8ecfe] p-4"><p className="font-head text-lg font-bold break-words">{partner.name} told you about us</p>
                     <p className="mt-1 break-words">This company gets a fee from us when your centre has paid for its package. You do not pay more. It sees the name and place of your practice, if it is open, and its own fee. It never sees patients or bills of patients.</p>

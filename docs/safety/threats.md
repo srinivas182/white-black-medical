@@ -1605,3 +1605,6 @@ Reviewed every sprint. "Built" means in the code with a test.
 | 1535 | One person of HQ puts something into all new clinics | A second person agrees, held by the database, and copies are not in use | Built, tested |
 | 1536 | A thing is taken off the shelf but stays in a set | It is left out when a clinic takes the set, and HQ sees that it is gone | Built, tested |
 | 1537 | A nurse or an outside person opens the library | Abilities, tested for each role that may | Built, tested |
+| 1538 | Somebody takes over the phone number of a person who works, and gets the codes | A code alone opens no work: a password, the app or the fingerprint is needed too. HQ and owners need the app or the fingerprint. With a code alone nobody can change a password or connect an app | Built, tested. The very first sign-in still rests on the phone number |
+| 1539 | Passwords are guessed, or taken from another service | Ten letters or more, easy ones refused, five tries, the same answer for an unknown number, and a second thing at each new device | Built, tested. We do not compare with lists of stolen passwords yet |
+| 1540 | A false page asks for password and code | The fingerprint works only at our address. Password and code can still be tricked out of somebody | Built for the fingerprint. Teach staff to use it |

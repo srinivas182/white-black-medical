@@ -96,6 +96,15 @@ final class TeamController extends CentreController
         return to_route('centre.team')->with('message', $this->done("{$found->name} has 7 more days", 'Tell them to sign in with their own phone number.'));
     }
 
+    public function newPassword(Request $request, string $member, Team $team): RedirectResponse
+    {
+        $this->allow($request, Ability::ManageTeam);
+        $found = $this->find($member);
+        $team->newPassword($found, $this->me($request));
+
+        return to_route('centre.team')->with('message', $this->done("{$found->name} may choose a new password", 'It works for 24 hours: sign in with a code, then choose the password.'));
+    }
+
     /** The database only finds people of this centre. */
     private function find(string $id): StaffMember
     {

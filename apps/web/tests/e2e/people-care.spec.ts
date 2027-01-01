@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { appCode, done, looksRight, menu, number, signIn } from './people';
+import { appCode, done, looksRight, menu, number, setUpSecondStep, signIn } from './people';
 
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
 
@@ -9,10 +9,7 @@ async function enter(page: Page, phone: string, centre: string) {
     execFileSync('php', ['artisan', 'demo:centre', phone, centre, '--people=']);
     await signIn(page, phone);
     await page.getByRole('button', { name: new RegExp(centre) }).click();
-    const secret = await page.getByTestId('secret').innerText();
-    await page.getByLabel('Code from the app').fill(appCode(secret));
-    await press(page, 'Turn on the second step');
-    await press(page, 'I have saved them');
+    const secret = await setUpSecondStep(page);
     await page.getByRole('button', { name: new RegExp(centre) }).click();
     return secret;
 }

@@ -6,24 +6,38 @@ namespace App\Counsel;
 
 use App\Centres\StaffMember;
 use App\Identity\Account;
+use App\Identity\Passwords;
 use App\Identity\SecondStep;
+use App\Identity\TestCode;
 use App\Refusal;
 use App\Specialists\PeopleCareRules;
 use Closure;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
 
-/** The extra lock of the notes of a counsellor: a code of the authenticator, again, and only for some quiet minutes. */
+/** The extra lock of the notes of a counsellor: a code of the authenticator or the password, again, and only for some quiet minutes. */
 final readonly class ExtraLock
 {
     private const string KEY = 'counsel_open';
 
-    public function __construct(private SecondStep $codes, private PeopleCareRules $rules) {}
+    public function __construct(private SecondStep $codes, private Passwords $passwords, private TestCode $test, private PeopleCareRules $rules) {}
 
     public function open(Account $account, StaffMember $me, string $code, Session $session): void
     {
-        $this->codes->check($account, $code) || throw new Refusal('The code is not right, or it was used a moment ago. Wait for the next one in the app and type it.');
+        if ($this->byApp($account)) {
+            $this->codes->check($account, $code) || throw new Refusal('The code is not right, or it was used a moment ago. Wait for the next one in the app and type it.');
+        } else {
+            $this->passwords->has($account) || throw new Refusal('Choose a password under My sign-in first. This lock asks for it.');
+            $this->passwords->fits($account, $code, $account->phone) || throw new Refusal('This password is wrong. Capital letters count.');
+        }
+
         $session->put(self::KEY, ['who' => $me->id, 'at' => now()->getTimestamp()]);
+    }
+
+    /** Who has no authenticator app types the password again. */
+    public function byApp(Account $account): bool
+    {
+        return $this->codes->isReady($account) || $this->test->isForApp($account);
     }
 
     public function close(Session $session): void
