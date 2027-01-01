@@ -1,6 +1,6 @@
 .git
 **/node_modules
-**/vendor
+apps/web/vendor
 **/.env
 **/.env.*
 **/*.key
