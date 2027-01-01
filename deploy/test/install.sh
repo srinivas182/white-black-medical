@@ -42,9 +42,8 @@ if [ ! -f "$keep/app.env" ]; then
     backup=$(docker run --rm --user 0 --entrypoint "" -v "$keep:/keep" bwm:latest php artisan backup:key /keep/backup-private.key | sed -n 's/^BACKUP_PUBLIC_KEY=//p')
     [ -n "$backup" ] || stop "The key for the backups could not be made."
     admin=$(secret); owner=$(secret); app=$(secret); copy=$(secret)
-    cat > "$keep/database.env" <<X
-POSTGRES_PASSWORD=$admin
-X
+    put() { echo "$2=$3" >> "$keep/$1"; }
+    : > "$keep/database.env"; put database.env POSTGRES_PASSWORD "$admin"
     cat > "$keep/roles.env" <<X
 OWNER=$owner
 APP=$app
@@ -54,7 +53,6 @@ X
     cat > "$keep/app.env.new" <<X
 APP_NAME=Black and White Medicals
 APP_ENV=staging
-APP_KEY=base64:$(openssl rand -base64 32)
 APP_DEBUG=false
 APP_URL=https://$site
 LOG_CHANNEL=stderr
@@ -64,10 +62,7 @@ DB_HOST=postgres
 DB_PORT=5432
 DB_DATABASE=bwm
 DB_USERNAME=bwm_app
-DB_PASSWORD=$app
 DB_OWNER_USERNAME=bwm_owner
-DB_OWNER_PASSWORD=$owner
-DB_BACKUP_PASSWORD=$copy
 BACKUP_DISK=local
 BACKUP_PUBLIC_KEY=$backup
 BACKUP_PG_BIN=/usr/lib/postgresql/18/bin
@@ -88,10 +83,11 @@ PLATFORM_CELL_TEST=true
 PLATFORM_COUNTRY=ZA
 PLATFORM_DATA_PLACE=Test server, made-up people only
 PLATFORM_HOSTS=$site
-PHONE_INDEX_KEY=$(openssl rand -hex 32)
 SITE_NAME=$site
 SITE_TLS=${BWM_TLS:-}
 X
+    put app.env.new APP_KEY "base64:$(openssl rand -base64 32)"; put app.env.new PHONE_INDEX_KEY "$(openssl rand -hex 32)"
+    put app.env.new DB_PASSWORD "$app"; put app.env.new DB_OWNER_PASSWORD "$owner"; put app.env.new DB_BACKUP_PASSWORD "$copy"
     # Only now it counts as made. A stop before this line starts from the beginning.
     mv "$keep/app.env.new" "$keep/app.env"
 fi
