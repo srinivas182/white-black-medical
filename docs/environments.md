@@ -1,6 +1,6 @@
 # Environments
 
-Plan only. Nothing is running yet: an AWS account in the name of the joint venture is needed.
+The table is the plan for AWS. Before that a first test system stands on one server of the owner, beside another project: `deploy/test/README.md` (1 January 2027, decided by the owner). Made-up people only.
 
 | | Test | Practice | Live |
 |---|---|---|---|
