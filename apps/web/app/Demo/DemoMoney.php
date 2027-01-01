@@ -88,7 +88,9 @@ final readonly class DemoMoney
     private function person(string $first, string $last, string $born, string $sex, string $phone, string $member, string $relation, Centre $centre, StaffMember $owner): Patient
     {
         $file = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, $phone, 'medical_aid', ['scheme' => 'Demo Scheme Gold', 'plan' => '', 'member' => $member, 'dependant' => $relation === 'self' ? '00' : '01'], 'yes'), [], 40, $owner);
-        $person = Account::forPhone(Phone::from($phone))->people()->firstOrCreate(['relation' => $relation, 'birth_date' => $born], ['first_name' => $first, 'last_name' => $last]);
+        // The birth date is locked in the database, so the computer compares names here.
+        $mine = Account::forPhone(Phone::from($phone));
+        $person = $mine->people()->get()->first(fn ($p): bool => $p->first_name === $first && $p->last_name === $last) ?? $mine->people()->create(['relation' => $relation, 'birth_date' => $born, 'first_name' => $first, 'last_name' => $last]);
         CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $file->id, 'checked_at' => now(), 'sees_all' => true]);
         $this->desk->member($file, 'Khoza N');
         $this->desk->agree($file, true, 'here', $centre, $owner);
