@@ -27,6 +27,13 @@ beforeEach(function (): void {
 
 it('has a page for each kind of reader, and every page opens', function (): void {
     foreach (Website::book()['pages'] as $page) {
+        if ($page['key'] === 'agents') {
+            // Closed while HQ has no agents. AgentTest opens it with the function on.
+            $this->get($page['path'])->assertNotFound();
+
+            continue;
+        }
+
         $this->get($page['path'])->assertOk()->assertSee('name="robots" content="noindex"', false)->assertInertia(fn (AssertableInertia $p) => $page['key'] === 'news' ? $p->component('News')->has('pieces', 0) : $p->component('Website')->where('page', $page['key']));
     }
 
