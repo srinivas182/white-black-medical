@@ -111,7 +111,7 @@ test('12. head office', async ({ browser }) => {
     await g.step(agent, { who: 'Agent', title: 'Send a post', do: ['Open **Posts** and choose **Nurses**.', 'Tap **More ways** at a post. Look at the picture, then choose **Status or story**.'], see: '20 posts for nurses, each with a question at the end. The picture carries your own link.', also: ['Tap **WhatsApp**: the words and the link stand ready, you only choose who gets them.'] }, async () => {
         await menu(agent, 'Posts');
         await press(agent, 'Nurses');
-        await expect(agent.getByTestId('post').first()).toBeVisible();
+        await expect(agent.getByRole('list', { name: 'Posts: Nurses' })).toBeVisible();
         await agent.getByTestId('post').first().getByRole('button', { name: /^More ways/ }).click();
         await press(agent, 'Status or story');
         await expect(agent.getByRole('img', { name: /^Picture with the words/ })).toBeVisible();
