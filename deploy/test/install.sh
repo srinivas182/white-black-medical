@@ -13,7 +13,8 @@ step "Is this server ready?"
 docker compose version > /dev/null 2>&1 || stop "Docker with Compose is missing."
 if ! docker ps --format '{{.Names}}' | grep -q '^bwm-web-1$'; then
     for port in 80 443; do
-        ss -ltnH "sport = :$port" | grep -q . && stop "Something else uses port $port already."
+        other=$(ss -ltnpH "sport = :$port" | head -1)
+        [ -z "$other" ] || stop "Something else uses port $port already: $other"
     done
 fi
 free=$(df --output=avail -BG "$(docker info -f '{{.DockerRootDir}}')" | tail -1 | tr -dc 0-9)
