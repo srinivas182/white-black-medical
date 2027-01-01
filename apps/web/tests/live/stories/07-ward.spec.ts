@@ -159,7 +159,7 @@ test('7. an emergency, and days on the ward', async ({ browser }) => {
     await patient.goto('/me');
     await birth(patient, '1955-10-08');
     await g.step(patient, { who: 'Patient', title: 'My day in hospital', do: ['Sign in as Maria van Zyl with the birth date **8 October 1955**.', 'At **My hospital** tap the button, then **My day in hospital**. Tap **I have pain**.'], see: '**Press the bell now.** The app says clearly that it is not the bell.' }, async () => {
-        await press(patient, 'My hospital: my day');
+        await press(patient, /^My hospital: /);
         await press(patient, 'My day in hospital');
         await expect(patient.getByText('This is not the bell.')).toBeVisible();
         await press(patient, 'I have pain');
