@@ -22,10 +22,13 @@ services:
   worker:
     <<: *app
     command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600", "--memory=200"]
+    # It answers no page, so the look of the website does not fit here.
+    healthcheck: { disable: true }
     mem_limit: 400m
   clock:
     <<: *app
     command: ["php", "artisan", "schedule:work"]
+    healthcheck: { disable: true }
     mem_limit: 700m
   postgres:
     image: postgres:18
