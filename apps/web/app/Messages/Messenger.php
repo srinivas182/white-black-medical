@@ -8,6 +8,7 @@ use App\Connections\Catalogue;
 use App\Connections\Connections;
 use App\Connections\SendFailed;
 use App\Country\Country;
+use App\Identity\Email;
 use App\Identity\Phone;
 use App\Patients\Deaths;
 use App\Patients\Patient;
@@ -111,6 +112,27 @@ final readonly class Messenger
         app(MinuteBook::class)->message(false);
 
         throw new Refusal('We could not send the code now. Try again in a few minutes.');
+    }
+
+    /** A sign-in code by email. Called after the answer went out, so a failure is written down and nobody waits for it. */
+    public function codeByEmail(Email $email, string $code, ?string $lang = null): bool
+    {
+        $connection = $this->connections->ready('email');
+
+        if ($connection === null) {
+            return false;
+        }
+
+        try {
+            $this->catalogue->service($connection->service)->send($connection->keys, $this->templates->letter('sign_in_code', ['code' => $code], '', (string) $email, own: $this->languages->letter($this->templates->get('sign_in_code')['text'], '', $lang ?? 'en')));
+            app(MinuteBook::class)->message(true);
+
+            return true;
+        } catch (SendFailed) {
+            app(MinuteBook::class)->message(false);
+
+            return false;
+        }
     }
 
     /**

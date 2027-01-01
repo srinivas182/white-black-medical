@@ -53,8 +53,10 @@ final readonly class DemoLetters
             PlainPhrase::create(['title' => $title, 'words' => $words, 'made_by' => $owner->id]);
         }
 
-        $zanele = $this->patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
-        $person = Account::forPhone(Phone::from($phone))->people()->firstOrCreate(['relation' => 'self'], ['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17']);
+        // Together with care programmes there is a Zanele Dube already.
+        [$first, $last, $born] = Patient::query()->get()->contains(fn (Patient $p): bool => $p->first_name === 'Zanele') ? ['Nomsa', 'Zwane', '1987-08-03'] : ['Zanele', 'Dube', '1991-04-17'];
+        $zanele = $this->patients->register(new PatientDetails($first, $last, $born, 'female', 'none', null, (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
+        $person = Account::forPhone(Phone::from($phone))->people()->firstOrCreate(['relation' => 'self'], ['first_name' => $first, 'last_name' => $last, 'birth_date' => $born]);
         CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $zanele->id, 'checked_at' => now(), 'sees_all' => true]);
 
         // The sugar of one year, better each time.

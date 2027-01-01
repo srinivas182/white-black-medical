@@ -37,6 +37,7 @@
     "./finance": "./src/finance.ts",
     "./specialists": "./src/specialists.ts",
     "./people-care": "./src/people-care.ts",
+    "./website": "./src/website.ts",
     "./words": "./src/words.ts",
     "./start": "./src/start.ts",
     "./people-work": "./src/people-work.ts",

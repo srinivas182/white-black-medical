@@ -156,8 +156,10 @@ jobs:
         run: sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
       - name: Open for people, closed for robots, and no code is told
         run: bash deploy/test/look.sh bwm.example --here
-      - name: First person and a made-up centre
-        run: sudo bash deploy/test/fill.sh 0825550001 "Test Person" 0825550002 "Sunrise Clinic"
+      - name: One made-up person for each role, and a second time changes nothing
+        run: |
+          sudo bash deploy/test/fill.sh
+          sudo bash deploy/test/fill.sh > /tmp/again; grep -q 'there already' /tmp/again
       - name: The code of the team and the one of the tests open only their own accounts
         run: |
           value() { sudo sed -n "s/^$1=//p" /etc/bwm/app.env; }

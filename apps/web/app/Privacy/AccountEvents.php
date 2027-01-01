@@ -82,6 +82,7 @@ final class AccountEvents
             'home_looked' => "{$d['helper']} looked at the list",
             'home_stopped' => "You closed the list of {$d['helper']}",
             'home_left' => "{$d['helper']} does not help at home any more",
+            'email_added' => 'An email address was added for the sign-in', 'email_removed' => 'The email address was taken out',
             'leave_asked' => 'You asked us to delete the account',
             'leave_stopped' => 'You kept the account',
             'new_owner_asked' => 'Somebody said that this number is theirs now',

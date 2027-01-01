@@ -8,8 +8,11 @@ import { day, money } from '@/kit/money';
 import { Button, Card, Field, IconBox, Pill } from '@/kit/ui';
 
 interface Price { cents: number; standard: boolean; next: { cents: number; from: string } | null; item: string; earliest: string }
+interface Words { for: string; gets: string[]; standard: boolean }
 interface Props extends HqFrame {
     maySell: boolean;
+    /** What customers read about each package. */
+    words: Record<string, Words>;
     packages: { key: string; title: string; per: string; price: Price; modules: string[]; centres: number }[];
     vendors: { key: string; title: string; what: string; per: string; price: Price }[]; shops: number;
     modules: { key: string; title: string; what: string; built: boolean; always: boolean; price: Price | null; centres: number }[];
@@ -30,7 +33,30 @@ function PriceForm({ price, onDone }: { price: Price; onDone: () => void }) {
     );
 }
 
-export default function Packages({ packages, modules, vendors, shops, maySell, ...frame }: Props) {
+/** What a customer reads on the website and when they join. */
+function WordsCard({ pack, title, words, may }: { pack: string; title: string; words: Words; may: boolean }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ for: words.for, gets: words.gets.join('\n') });
+    const url = `/hq/packages/${pack}/words`;
+    const done = { preserveScroll: true, onSuccess: () => setOpen(false) };
+    return (
+        <div className="mt-4 rounded-2xl border-[1.5px] border-line p-3.5">
+            <p className="flex flex-wrap items-center gap-2"><b className="flex-1 font-head text-lg">What customers read</b>{words.standard ? <Pill area="day">Standard list</Pill> : <Pill area="money">Your own list</Pill>}</p>
+            {open ? (
+                <form noValidate className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); form.put(url, done); }}>
+                    <Field label="For whom" htmlFor={`w-${pack}`} error={form.errors.for}><input id={`w-${pack}`} maxLength={120} value={form.data.for} onChange={(e) => form.setData('for', e.target.value)} /></Field>
+                    <Field label="What they get" unit="one on each line, up to 8" htmlFor={`g-${pack}`} error={form.errors.gets}><textarea id={`g-${pack}`} rows={6} maxLength={900} value={form.data.gets} onChange={(e) => form.setData('gets', e.target.value)} /></Field>
+                    <div className="flex flex-wrap gap-2.5 *:flex-auto"><Button quiet onClick={() => setOpen(false)}>Back</Button>{!words.standard && <Button quiet onClick={() => router.delete(url, done)}>Use the standard list</Button>}<Button type="submit" icon={Check} disabled={form.processing}>Save the list</Button></div>
+                </form>
+            ) : (
+                <><p className="mt-1 text-mute">{words.for}</p><ul className="mt-2 grid gap-1">{words.gets.map((g) => <li key={g} className="flex gap-2"><Check size={18} aria-hidden className="mt-1 shrink-0 text-k" />{g}</li>)}</ul>
+                    {may && <Button quiet icon={Pencil} className="mt-3 w-full" aria-label={`Change what customers read about ${title}`} onClick={() => { form.setData({ for: words.for, gets: words.gets.join('\n') }); setOpen(true); }}>Change the list</Button>}</>
+            )}
+        </div>
+    );
+}
+
+export default function Packages({ words, packages, modules, vendors, shops, maySell, ...frame }: Props) {
     const [editing, setEditing] = useState<string | null>(null);
     const examples = [...packages.map((p) => p.price), ...vendors.map((v) => v.price), ...modules.flatMap((m) => (m.price ? [m.price] : []))].filter((p) => p.standard).length;
     const show = (price: Price, unit: string, name: string) => (
@@ -60,6 +86,7 @@ export default function Packages({ packages, modules, vendors, shops, maySell, .
                                 return <button key={m.key} type="button" role="switch" aria-checked={on} disabled={m.always || !maySell} onClick={() => toggle(p, m.key)} aria-label={`${m.title} in ${p.title}`} className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border-[1.5px] border-line px-3.5 py-2 text-left"><span>{m.title}{m.always && <span className="block text-mute">In every package</span>}</span><span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${on ? 'justify-end bg-k' : 'bg-[#8b94a8]'}`}><span className="size-5 rounded-full bg-white" /></span></button>;
                             })}
                         </div>
+                        {words[p.key] && <WordsCard pack={p.key} title={p.title} words={words[p.key]!} may={maySell} />}
                     </Card>
                 ))}
             </div>

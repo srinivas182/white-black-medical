@@ -32,6 +32,8 @@ enum HqAbility
     case SeeCosts;
     /** Companies that bring centres, and what is agreed with them. */
     case KeepPartners;
+    /** The public website and the words of the packages. */
+    case WriteWebsite;
 
     public function allowed(string $role): bool
     {
@@ -47,7 +49,7 @@ enum HqAbility
             self::HandleStore => ['hq-super-admin', 'hq-vendor-manager'],
             self::MoveOrders => ['hq-super-admin', 'hq-order-and-delivery-manager'],
             self::KeepCountries => ['hq-super-admin', 'hq-country-manager'],
-            self::KeepPartners => ['hq-super-admin', 'hq-country-manager', 'hq-sales'],
+            self::KeepPartners, self::WriteWebsite => ['hq-super-admin', 'hq-country-manager', 'hq-sales'],
             self::HandleRequests => ['hq-super-admin', 'hq-onboarding-and-training', 'hq-country-manager', 'hq-sales'],
         }, true);
     }
@@ -60,7 +62,7 @@ enum HqAbility
             self::HandleInvoices => 'Handle invoices', self::HandleStore => 'Handle the store', self::MoveOrders => 'Move late orders', self::HandleHelp => 'Answer help', self::HandleSafety => 'Handle safety and breaches',
             self::HandleUpdates => 'Switch new functions on', self::SeeTrends => 'See numbers over many centres', self::CheckWords => 'Handle languages',
             self::KeepRunning => 'Take alarms', self::KeepCountries => 'Prepare countries', self::SeeCosts => 'See what the hosting costs',
-            self::KeepPartners => 'Look after partners',
+            self::KeepPartners => 'Look after partners', self::WriteWebsite => 'Write the website',
         };
     }
 }

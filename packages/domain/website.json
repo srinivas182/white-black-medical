@@ -1,0 +1,706 @@
+{
+  "tones": [
+    "sun",
+    "indigo",
+    "green",
+    "pink",
+    "purple",
+    "orange",
+    "teal",
+    "night",
+    "white",
+    "rose"
+  ],
+  "sections": [
+    {
+      "key": "start",
+      "name": "Start",
+      "tone": "sun",
+      "fixed": true,
+      "picture": "The screen in the phone. A picture that is higher than wide.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "The whole visit, from the door to the paid bill"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Diary, queue, patient files, online visits and bills in one system, for doctors, medical centres, laboratories and hospitals in South Africa."
+        },
+        {
+          "key": "button",
+          "label": "First button",
+          "most": 30,
+          "text": "See the packages"
+        },
+        {
+          "key": "second",
+          "label": "Second button",
+          "most": 30,
+          "text": "Switch to us"
+        },
+        {
+          "key": "small",
+          "label": "Small line",
+          "most": 120,
+          "text": "Works on the phones and computers you already have."
+        }
+      ]
+    },
+    {
+      "key": "changes",
+      "name": "What changes",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "You know these days. Here is what changes."
+        },
+        {
+          "key": "was1",
+          "label": "Problem 1",
+          "most": 90,
+          "text": "A full waiting room, and everybody asks \"how long?\""
+        },
+        {
+          "key": "title1",
+          "label": "Answer 1",
+          "most": 60,
+          "text": "People see their own number"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 180,
+          "text": "On the screen in your waiting room and on their phone. Urgent people go first."
+        },
+        {
+          "key": "was2",
+          "label": "Problem 2",
+          "most": 90,
+          "text": "Booked, and nobody came"
+        },
+        {
+          "key": "title2",
+          "label": "Answer 2",
+          "most": 60,
+          "text": "A reminder they can answer"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 180,
+          "text": "A place that comes free goes to the waiting list."
+        },
+        {
+          "key": "was3",
+          "label": "Problem 3",
+          "most": 90,
+          "text": "The file is in the other cupboard"
+        },
+        {
+          "key": "title3",
+          "label": "Answer 3",
+          "most": 60,
+          "text": "One file, open in seconds"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 180,
+          "text": "Allergies, medicines, results and letters together. You see who looked at it."
+        },
+        {
+          "key": "was4",
+          "label": "Problem 4",
+          "most": 90,
+          "text": "The power is out again"
+        },
+        {
+          "key": "title4",
+          "label": "Answer 4",
+          "most": 60,
+          "text": "The front desk works on"
+        },
+        {
+          "key": "text4",
+          "label": "Text 4",
+          "most": 180,
+          "text": "Register people, give out numbers and take cash without internet. It sends everything by itself when the line is back."
+        }
+      ]
+    },
+    {
+      "key": "follow",
+      "name": "Follow one patient",
+      "tone": "indigo",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Follow one patient"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 160,
+          "text": "These are real screens of the system, with made-up people."
+        },
+        {
+          "key": "title1",
+          "label": "Step 1",
+          "most": 40,
+          "text": "Book"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 90,
+          "text": "Day and night, from the phone."
+        },
+        {
+          "key": "title2",
+          "label": "Step 2",
+          "most": 40,
+          "text": "Arrive"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 90,
+          "text": "Check in, get a number, sit down."
+        },
+        {
+          "key": "title3",
+          "label": "Step 3",
+          "most": 40,
+          "text": "See the doctor"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 90,
+          "text": "In the room or by video."
+        },
+        {
+          "key": "title4",
+          "label": "Step 4",
+          "most": 40,
+          "text": "Take the file home"
+        },
+        {
+          "key": "text4",
+          "label": "Text 4",
+          "most": 90,
+          "text": "Results and medicine in their own health passport."
+        },
+        {
+          "key": "title5",
+          "label": "Step 5",
+          "most": 40,
+          "text": "Pay"
+        },
+        {
+          "key": "text5",
+          "label": "Text 5",
+          "most": 90,
+          "text": "By card, transfer or cash."
+        }
+      ]
+    },
+    {
+      "key": "places",
+      "name": "Your kind of place",
+      "tone": "white",
+      "picture": "The large screen beside medical centres. A picture that is wider than high.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Made for your kind of place"
+        },
+        {
+          "key": "title1",
+          "label": "Place 1",
+          "most": 50,
+          "text": "Medical centres"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 150,
+          "text": "The owner sees the day at a glance: waiting time, visits, money, and who did not come."
+        },
+        {
+          "key": "point11",
+          "label": "Point 1 of place 1",
+          "most": 70,
+          "text": "Every role gets only its own screens"
+        },
+        {
+          "key": "point12",
+          "label": "Point 2 of place 1",
+          "most": 70,
+          "text": "Branches side by side"
+        },
+        {
+          "key": "point13",
+          "label": "Point 3 of place 1",
+          "most": 70,
+          "text": "Your logo on bills, messages and pages"
+        },
+        {
+          "key": "title2",
+          "label": "Place 2",
+          "most": 50,
+          "text": "Doctors in their own practice"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 150,
+          "text": "Write, prescribe, bill and close the day without a second program."
+        },
+        {
+          "key": "point21",
+          "label": "Point 1 of place 2",
+          "most": 70,
+          "text": "Notes prepared as a draft, you sign"
+        },
+        {
+          "key": "point22",
+          "label": "Point 2 of place 2",
+          "most": 70,
+          "text": "Diary that patients book themselves"
+        },
+        {
+          "key": "point23",
+          "label": "Point 3 of place 2",
+          "most": 70,
+          "text": "Start alone, add a team later"
+        },
+        {
+          "key": "title3",
+          "label": "Place 3",
+          "most": 50,
+          "text": "Laboratories and imaging"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 150,
+          "text": "From the tube to the result, with every hand on the way known."
+        },
+        {
+          "key": "point31",
+          "label": "Point 1 of place 3",
+          "most": 70,
+          "text": "Every sample carries its own label"
+        },
+        {
+          "key": "point32",
+          "label": "Point 2 of place 3",
+          "most": 70,
+          "text": "A second person checks each result"
+        },
+        {
+          "key": "point33",
+          "label": "Point 3 of place 3",
+          "most": 70,
+          "text": "Urgent results stay red until somebody answers"
+        },
+        {
+          "key": "title4",
+          "label": "Place 4",
+          "most": 50,
+          "text": "Hospitals"
+        },
+        {
+          "key": "text4",
+          "label": "Text 4",
+          "most": 150,
+          "text": "Beds, wards, theatres and emergency on one board."
+        },
+        {
+          "key": "point41",
+          "label": "Point 1 of place 4",
+          "most": 70,
+          "text": "Free beds right now"
+        },
+        {
+          "key": "point42",
+          "label": "Point 2 of place 4",
+          "most": 70,
+          "text": "Medicine round with two scans"
+        },
+        {
+          "key": "point43",
+          "label": "Point 3 of place 4",
+          "most": 70,
+          "text": "One bill for the whole stay"
+        },
+        {
+          "key": "title5",
+          "label": "Place 5",
+          "most": 50,
+          "text": "Equipment vendors"
+        },
+        {
+          "key": "text5",
+          "label": "Text 5",
+          "most": 150,
+          "text": "Show your products to centres that buy. They pay you directly."
+        },
+        {
+          "key": "point51",
+          "label": "Point 1 of place 5",
+          "most": 70,
+          "text": "Orders, delivery and returns"
+        },
+        {
+          "key": "point52",
+          "label": "Point 2 of place 5",
+          "most": 70,
+          "text": "Your licences shown to buyers"
+        },
+        {
+          "key": "point53",
+          "label": "Point 3 of place 5",
+          "most": 70,
+          "text": "No part of what you sell goes to us"
+        }
+      ]
+    },
+    {
+      "key": "money",
+      "name": "Your money",
+      "tone": "green",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Your patients pay you. Not us."
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Money goes straight into your own bank account, with your own name on the bill. We take no part of it. You pay us for the package and nothing else."
+        },
+        {
+          "key": "point1",
+          "label": "Point 1",
+          "most": 70,
+          "text": "No commission on a visit"
+        },
+        {
+          "key": "point2",
+          "label": "Point 2",
+          "most": 70,
+          "text": "No waiting for a payout from us"
+        },
+        {
+          "key": "point3",
+          "label": "Point 3",
+          "most": 70,
+          "text": "Card numbers never pass through our system"
+        }
+      ]
+    },
+    {
+      "key": "switch",
+      "name": "Switch",
+      "tone": "rose",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Use something else today? Switch without a bad Monday."
+        },
+        {
+          "key": "title1",
+          "label": "Step 1",
+          "most": 40,
+          "text": "Bring your patients"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 130,
+          "text": "Load the list from your old program. We show what does not fit before anything is saved."
+        },
+        {
+          "key": "title2",
+          "label": "Step 2",
+          "most": 40,
+          "text": "Practise"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 130,
+          "text": "Try a full day with made-up patients. Nothing real can go wrong."
+        },
+        {
+          "key": "title3",
+          "label": "Step 3",
+          "most": 40,
+          "text": "Run side by side"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 130,
+          "text": "Keep the old program open until your team feels sure."
+        },
+        {
+          "key": "title4",
+          "label": "Step 4",
+          "most": 40,
+          "text": "Start"
+        },
+        {
+          "key": "text4",
+          "label": "Text 4",
+          "most": 130,
+          "text": "Pick a quiet day. Short lessons stand inside each screen."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Plan my switch"
+        }
+      ]
+    },
+    {
+      "key": "packages",
+      "name": "Packages",
+      "tone": "white",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Pick a package. Change it when you grow."
+        }
+      ]
+    },
+    {
+      "key": "safety",
+      "name": "Safety",
+      "tone": "purple",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "The patient holds the key"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Another centre can read a file only after the patient says yes with a code from their own phone. The patient can take the yes back at any time."
+        },
+        {
+          "key": "point1",
+          "label": "Point 1",
+          "most": 70,
+          "text": "Each centre sees only its own patients"
+        },
+        {
+          "key": "point2",
+          "label": "Point 2",
+          "most": 70,
+          "text": "Each look into a file is written down"
+        },
+        {
+          "key": "point3",
+          "label": "Point 3",
+          "most": 70,
+          "text": "Smart help writes drafts. A person checks and signs."
+        },
+        {
+          "key": "point4",
+          "label": "Point 4",
+          "most": 70,
+          "text": "A locked safety copy every night"
+        }
+      ]
+    },
+    {
+      "key": "customers",
+      "name": "Words of customers",
+      "tone": "rose",
+      "off": true,
+      "note": "Only real words of a real customer who said yes in writing.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What centres say"
+        },
+        {
+          "key": "quote1",
+          "label": "Words 1",
+          "most": 240,
+          "text": ""
+        },
+        {
+          "key": "name1",
+          "label": "Who said it 1",
+          "most": 90,
+          "text": ""
+        },
+        {
+          "key": "quote2",
+          "label": "Words 2",
+          "most": 240,
+          "text": ""
+        },
+        {
+          "key": "name2",
+          "label": "Who said it 2",
+          "most": 90,
+          "text": ""
+        },
+        {
+          "key": "quote3",
+          "label": "Words 3",
+          "most": 240,
+          "text": ""
+        },
+        {
+          "key": "name3",
+          "label": "Who said it 3",
+          "most": 90,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "key": "questions",
+      "name": "Questions",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Questions we hear first"
+        },
+        {
+          "key": "question1",
+          "label": "Question 1",
+          "most": 90,
+          "text": "Do I have to buy new computers?"
+        },
+        {
+          "key": "answer1",
+          "label": "Answer 1",
+          "most": 300,
+          "text": "No. It opens in the browser of the computer, tablet or phone you have."
+        },
+        {
+          "key": "question2",
+          "label": "Question 2",
+          "most": 90,
+          "text": "Do my patients pay for it?"
+        },
+        {
+          "key": "answer2",
+          "label": "Answer 2",
+          "most": 300,
+          "text": "No. Patients use it free. Only the centre pays for a package."
+        },
+        {
+          "key": "question3",
+          "label": "Question 3",
+          "most": 90,
+          "text": "Can I send claims to medical aids?"
+        },
+        {
+          "key": "answer3",
+          "label": "Answer 3",
+          "most": 300,
+          "text": "Not yet. It is being prepared. You will be able to add it to any package."
+        },
+        {
+          "key": "question4",
+          "label": "Question 4",
+          "most": 90,
+          "text": "Can I change the package later?"
+        },
+        {
+          "key": "answer4",
+          "label": "Answer 4",
+          "most": 300,
+          "text": "Yes. Tell us and we change it. You add and stop extras yourself."
+        },
+        {
+          "key": "question5",
+          "label": "Question 5",
+          "most": 90,
+          "text": "Does each person in my team get a sign-in?"
+        },
+        {
+          "key": "answer5",
+          "label": "Answer 5",
+          "most": 300,
+          "text": "Yes. Each person signs in with their own phone number and sees only what the role needs."
+        },
+        {
+          "key": "question6",
+          "label": "Question 6",
+          "most": 90,
+          "text": ""
+        },
+        {
+          "key": "answer6",
+          "label": "Answer 6",
+          "most": 300,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "key": "join",
+      "name": "Join",
+      "tone": "orange",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Open your centre with us"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 160,
+          "text": "Six short answers. No payment and no contract on that page. Then we call you."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Join with my centre"
+        }
+      ]
+    }
+  ]
+}

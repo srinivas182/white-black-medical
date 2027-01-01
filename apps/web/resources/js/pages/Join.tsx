@@ -19,8 +19,8 @@ const begin: [LucideIcon, Area, string][] = [
     [Building2, 'store', 'We open your practice. Then real patients can come, and the free days begin.'],
 ];
 
-export default function Join({ packages, sent, alone, own, partner = null }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; packages: { key: string; title: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
-    const form = useForm({ package: '', centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', by: partner?.code ?? '' });
+export default function Join({ packages, sent, alone, own, partner = null, chosen = '' }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; /** From the website: the package somebody tapped there. */ chosen?: string; packages: { key: string; title: string; for?: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
+    const form = useForm({ package: chosen, centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', by: partner?.code ?? '' });
     const { data, errors } = form;
     type Key = keyof typeof data;
     const change = (key: Key, value: string) => { form.setData(key, value); form.clearErrors(key); };
