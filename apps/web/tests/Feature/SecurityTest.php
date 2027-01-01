@@ -33,6 +33,7 @@ const SEC_STRANGER = '0821400003';
 /** Open for everybody, with the reason. A new one has to be written here, by a person who thought about it. */
 const OPEN = [
     'for/{page}' => 'a page of the public website', 'prices' => 'a page of the public website', 'switch' => 'a page of the public website', 'safety' => 'a page of the public website',
+    'agents' => 'a page of the public website', 'a/{code}' => 'the link of an agent, it only counts and leads to the website',
     'news' => 'words for everybody', 'news/{slug}' => 'words for everybody',
     'website/picture' => 'Pictures of the public website. HQ chose them, and only HQ can add one',
     'family' => 'Somebody of the family, with a link and a code. See App\\Wards\\NewsDoor.',

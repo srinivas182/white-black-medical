@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
 use App\Access\RoleBook;
+use App\Agents\Agents;
 use App\Booking\BookingWatch;
 use App\Buying\LateReport;
 use App\Country\CountryKit;
@@ -15,7 +16,6 @@ use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
 use App\Library\Library;
-use App\Agents\Agents;
 use App\Partners\Partners;
 use App\Protection\Protection;
 use App\Protection\ProtectionReport;

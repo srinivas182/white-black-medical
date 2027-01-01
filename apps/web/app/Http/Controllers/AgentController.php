@@ -8,7 +8,6 @@ use App\Agents\Agent;
 use App\Agents\AgentPages;
 use App\Agents\Agents;
 use App\Agents\AgentVisits;
-use App\Identity\Account;
 use App\Online\PayLinks;
 use App\Website\Website;
 use Illuminate\Http\RedirectResponse;
@@ -97,13 +96,6 @@ final class AgentController extends Controller
         $code = $request->session()->get(self::BROUGHT);
 
         return is_string($code) ? $this->agents->byCode($code) : null;
-    }
-
-    private function account(Request $request): Account
-    {
-        $a = $request->user();
-
-        return $a instanceof Account ? $a : throw new RuntimeException('Nobody is signed in.');
     }
 
     private function me(Request $request): Agent

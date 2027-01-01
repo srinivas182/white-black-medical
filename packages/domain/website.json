@@ -1969,7 +1969,7 @@
     {
       "key": "join-agents",
       "name": "Join for agents",
-      "tone": "sun",
+      "tone": "orange",
       "fixed": true,
       "words": [
         {

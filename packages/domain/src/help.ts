@@ -3,8 +3,8 @@ import book from '../help.json';
 
 /** Ask me: fixed answers, written by people. No machine writes here, and nothing here is medical advice. */
 export interface HelpAnswer { question: string; answer: string; /** Other words people use for it. */ words?: string; /** Page on the website. */ web?: string; /** Screen in the phone app. */ app?: string }
-export type HelpKind = 'centre' | 'vendor' | 'me' | 'hq' | 'partner';
-export interface HelpLine { id: string; number: number; kind: Exclude<HelpKind, 'hq' | 'partner'>; topic: string; stage: 'open' | 'answered' | 'done'; urgent: boolean; unread: boolean; at: string; /** Minutes that HQ lets this person wait. */ waiting: number | null; mine?: boolean }
+export type HelpKind = 'centre' | 'vendor' | 'me' | 'hq' | 'partner' | 'agent';
+export interface HelpLine { id: string; number: number; kind: Exclude<HelpKind, 'hq' | 'partner' | 'agent'>; topic: string; stage: 'open' | 'answered' | 'done'; urgent: boolean; unread: boolean; at: string; /** Minutes that HQ lets this person wait. */ waiting: number | null; mine?: boolean }
 export interface HelpThread extends HelpLine { page: string | null; messages: { id: number; hq: boolean; by: string; words: string; at: string }[] }
 export interface HelpPage { kind: HelpLine['kind']; topics: Record<string, string>; requests: HelpLine[]; thread?: HelpThread | null }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Access\HqAbility;
 use App\Country\Country;
 use App\Identity\HqMember;
 use App\Identity\Phone;
@@ -20,7 +21,7 @@ final readonly class AgentPages
 
     private const int MONTHS = 6;
 
-    private const int PAGE = 40;
+    private const int PAGE = 20;
 
     public function __construct(private AgentFees $fees, private AgentRules $rules) {}
 
@@ -107,7 +108,7 @@ final readonly class AgentPages
             'find' => $find, 'at' => $pages->currentPage(), 'last' => $pages->lastPage(), 'found' => $pages->total(),
             'agents' => array_map(fn (Agent $a): array => ['id' => $a->id, 'name' => $a->name, 'town' => $a->town, 'code' => $a->code, 'ended' => $a->off_at !== null, 'people' => (int) ($people[$a->id] ?? 0), 'centres' => (int) ($centres[$a->id] ?? 0), 'open' => $this->fees->open($a)['total'], 'bank' => $a->bank !== null], $pages->items()),
             'numbers' => ['agents' => Agent::query()->whereNull('off_at')->count(), 'centres' => AgentCentre::query()->whereNull('ended_at')->count(), 'unpaid' => (int) ($all->open ?? 0), 'paid' => (int) ($all->paid ?? 0)],
-            'unpaid' => array_values($unpaid->map(fn (AgentPaper $p): array => ['id' => $p->id, 'agent' => $p->agent->name, 'agentId' => $p->agent_id, 'number' => $p->number, 'on' => $this->date($p->created_at), 'total' => $p->total_cents, 'by' => $p->made_by, 'mine' => $p->made_id === $me->id, 'bank' => $p->bank])->all()),
+            'unpaid' => array_values($unpaid->map(fn (AgentPaper $p): array => ['id' => $p->id, 'agent' => $p->agent->name, 'agentId' => $p->agent_id, 'number' => $p->number, 'on' => $this->date($p->created_at), 'total' => $p->total_cents, 'by' => $p->made_by, 'mine' => $p->made_id === $me->id, 'bank' => $me->may(HqAbility::HandleInvoices) ? $p->bank : null])->all()),
             'plans' => array_values(AgentPlan::query()->orderByDesc('created_at')->limit(12)->get()->map(fn (AgentPlan $p): array => $this->planRow($p, $me))->all()),
             'today' => Country::of(config()->string('platform.country'))->today()->toDateString(),
         ];
@@ -145,10 +146,13 @@ final readonly class AgentPages
         return DB::table('agent_days')->where('agent_id', $a->id);
     }
 
-    /** @return list<array{key: string, views: int, people: int}> */
+    /**
+     * @param  'way'|'post'  $by
+     * @return list<array{key: string, views: int, people: int}>
+     */
     private function best(Builder $q, string $by, string $since): array
     {
-        return array_values($q->where('day', '>=', $since)->selectRaw("{$by} as key, sum(views)::int as views, sum(people)::int as people")->groupBy($by)->orderByRaw('sum(people) desc, sum(views) desc, 1')->limit(20)->get()
+        return array_values($q->where('day', '>=', $since)->select("{$by} as key")->selectRaw('sum(views)::int as views, sum(people)::int as people')->groupBy($by)->orderByRaw('sum(people) desc, sum(views) desc, 1')->limit(20)->get()
             ->map(fn (object $r): array => ['key' => (string) $r->key, 'views' => (int) $r->views, 'people' => (int) $r->people])->all());
     }
 

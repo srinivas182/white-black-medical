@@ -4,7 +4,7 @@ import { done, Guide, menu, no, press, stamp } from './guide';
 test('12. head office', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 12, title: 'Head office', goal: 'HQ sells packages, helps centres and keeps the system safe. It never sees a patient.',
-        people: [['HQ super admin', '01'], ['Onboarding and training', '05'], ['Support', '06'], ['Owner of the centre', '02'], ['Finance', '09'], ['Sales', '04'], ['Partner', '83'], ['Country manager', '03'], ['Compliance and privacy', '10'], ['Data analyst', '11']],
+        people: [['HQ super admin', '01'], ['Onboarding and training', '05'], ['Support', '06'], ['Owner of the centre', '02'], ['Finance', '09'], ['Sales', '04'], ['Partner', '83'], ['Agent', '84'], ['Country manager', '03'], ['Compliance and privacy', '10'], ['Data analyst', '11']],
         say: 'We sell the program and keep it running. We cannot open a file, and we look into a centre only for one hour, only after a yes, and the centre can stop it at any moment.',
         ask: ['What must a company prove to you before you trust it with health data?', 'How fast do you expect an answer when the front desk stands still?'],
     });
@@ -101,6 +101,23 @@ test('12. head office', async ({ browser }) => {
     await g.step(guest, { who: 'New centre', title: 'Come through the link', do: ['Open the link of the partner on a phone.'], see: 'It says who **told you about us**, and that this partner gets a fee. Honest from the first page.' }, async () => {
         await guest.goto(`/${link.slice(link.indexOf('join?by='))}`);
         await expect(guest.getByText(/told you about us/)).toBeVisible();
+    });
+    const agent = await g.as('84', 'Agents');
+    let own = '';
+    await g.step(agent, { who: 'Agent', title: 'My link and who opened it', do: ['Sign in as the agent. Look at **Your link** and **Where they found it**.', 'Tap **Copy the link**.'], see: 'How many people opened the link, and where it stood. Only numbers, never who it was.', also: ['Open **My team**: the part for each level. Nobody earns because somebody joined.', 'Open **Money**: each line is an invoice that a centre has really paid.'] }, async () => {
+        own = await agent.getByText(/\/a\/[A-Z0-9]+\?w=link/).first().innerText();
+        await expect(agent.getByText('Where they found it')).toBeVisible();
+    });
+    const reader = await g.page(true);
+    await g.step(reader, { who: 'New centre', title: 'Come through an agent', do: ['Open the link of the agent on a phone. You see the website.', 'Tap **Join**.'], see: 'It says who **told you about us**, and that this person gets a commission. With one tap the centre leaves this person out.' }, async () => {
+        await reader.goto(own.slice(own.indexOf('/a/')));
+        await reader.goto('/join');
+        await expect(reader.getByText(/told you about us/)).toBeVisible();
+    });
+    const sales = await g.as('04', /HQ/);
+    await g.step(sales, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['The percentages here are made up. HQ types the real ones.'] }, async () => {
+        await menu(sales, 'Agents');
+        await expect(sales.getByText('Commission plan')).toBeVisible();
     });
     const country = await g.as('03', /HQ/);
     await g.step(country, { who: 'Country manager', title: 'Is a country ready?', do: ['Open **Countries** and **South Africa**.'], see: 'Every rule of the country with who checked it. What nobody has checked stays open, in red letters.' }, async () => {

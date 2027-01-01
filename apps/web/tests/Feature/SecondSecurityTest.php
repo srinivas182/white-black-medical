@@ -139,6 +139,18 @@ it('does the same for partners, on both sides', function (): void {
     }
 });
 
+it('does the same for agents, on both sides', function (): void {
+    hqMember('hq-super-admin', TWO_HQ);
+    $this->artisan('demo:agent', ['phone' => TWO_VENDOR])->assertSuccessful();
+    $ids = array_filter(array_map(fn (string $t): string => (string) DB::table($t)->value('id'), array_filter(addressTables(), fn (string $t): bool => str_starts_with($t, 'agent'))));
+    expect($ids)->toHaveCount(2);
+    at($this, TWO_VENDOR)->get('/agent/money')->assertOk();
+
+    foreach ([['a' => ['b' => ['c']]], "x\0y'\"<b>", '99999999999999999999', '0000-00-00'] as $sent) {
+        expect(broken($this, 'agent', fn () => at($this, TWO_VENDOR), $ids, $sent))->toBe([])->and(broken($this, 'hq/agents', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([]);
+    }
+});
+
 it('takes out a hidden sign, and refuses words that no database can keep', function (): void {
     $me = Account::forPhone(Phone::from(TWO_ALL));
     hqMember('hq-super-admin', TWO_HQ);

@@ -1,6 +1,6 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, Handshake, LogOut, Rocket, RotateCcw, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
+import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, Handshake, LogOut, Megaphone, Rocket, RotateCcw, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
@@ -33,7 +33,7 @@ function Rounds({ places }: { places: Record<string, string> }) {
 
 interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; begin: 'begin' | 'go' | ''; asked: string }
 
-export default function Places({ centres, hqRole, ended, requests, vendors, employers, ambulances, rides, elsewhere, partners = [], rounds = null }: { /** Only for made-up people of a test system. */ rounds?: Record<string, string> | null; partners?: { id: string; name: string }[]; ambulances: { id: string; name: string }[]; rides: { id: string; centre: string }[]; employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
+export default function Places({ centres, hqRole, ended, requests, vendors, employers, ambulances, rides, elsewhere, partners = [], agent = false, rounds = null }: { /** Only for made-up people of a test system. */ rounds?: Record<string, string> | null; agent?: boolean; partners?: { id: string; name: string }[]; ambulances: { id: string; name: string }[]; rides: { id: string; centre: string }[]; employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
     return (
         <Door icon={DoorOpen} title="Where to?" text="One phone number, all your places.">
             {ended.map((name) => <p key={name} className="mb-3 flex items-start gap-3 rounded-3xl bg-[#fff1cf] p-4"><Clock size={24} aria-hidden className="mt-0.5 shrink-0" /><span><b className="font-head text-lg">Your invitation to {name} has ended</b><span className="block">It worked for 7 days. Ask them to invite you again.</span></span></p>)}
@@ -48,6 +48,7 @@ export default function Places({ centres, hqRole, ended, requests, vendors, empl
             <ul className="grid gap-3">
                 {centres.map((c) => <Place key={c.id} icon={Building2} area="centres" title={c.name} text={c.package} go={() => router.post(`/start/centres/${c.id}`)} />)}
                 {vendors.map((v) => <Place key={v.id} icon={Store} area="store" title={v.name} text={{ new: 'Your shop, we are checking it', active: 'Your shop', paused: 'Your shop, closed for now', refused: 'Your shop, please correct something' }[v.stage]} go={() => router.post(`/start/vendors/${v.id}`)} />)}
+                {agent && <Place icon={Megaphone} area="store" title="Agents" text="Your link, your centres and your commission" go={() => router.visit('/agent')} />}
                 {partners.map((p) => <Place key={p.id} icon={Handshake} area="store" title={p.name} text="Your company brings centres to us" go={() => router.post(`/start/partners/${p.id}`)} />)}
                 {employers.map((e) => <Place key={e.id} icon={BriefcaseBusiness} area="day" title={e.name} text={`Your company, at ${e.centre}`} go={() => router.post(`/start/employers/${e.id}`)} />)}
                 {rides.map((r) => <Place key={r.id} icon={Ambulance} area="store" title={`Invitation of ${r.centre}`} text="This centre wants to ask your ambulance service for trips" go={() => router.visit(`/start/ambulance-invitations/${r.id}`)} />)}

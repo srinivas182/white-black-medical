@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Joining;
 
 use App\Access\RoleBook;
+use App\Agents\Agent;
+use App\Agents\Agents;
 use App\Centres\Centre;
 use App\Country\Country;
 use App\Identity\HqMember;
@@ -12,8 +14,6 @@ use App\Messages\HqMessage;
 use App\Messages\MessageReport;
 use App\OwnStart\OwnStartPages;
 use App\OwnStart\TryingGate;
-use App\Agents\Agent;
-use App\Agents\Agents;
 use App\Partners\Partner;
 use App\Partners\Partners;
 use Illuminate\Support\Carbon;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Identity;
 
 use App\Access\RoleBook;
+use App\Agents\Agents;
 use App\Ambulances\AmbulancePerson;
 use App\Ambulances\AmbulanceRoom;
 use App\Ambulances\AmbulanceRules;
@@ -21,7 +22,6 @@ use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
-use App\Agents\Agents;
 use App\Identity\Account;
 use App\Identity\TestCode;
 use App\Joining\Joining;

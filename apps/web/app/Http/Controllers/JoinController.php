@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Access\RoleBook;
+use App\Agents\Agents;
+use App\Agents\AgentVisits;
 use App\Country\Country;
 use App\Identity\Phone;
 use App\Joining\Joining;
 use App\OwnStart\OwnStartRules;
 use App\Packages\PackageWords;
-use App\Agents\Agents;
-use App\Agents\AgentVisits;
 use App\Partners\Partners;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

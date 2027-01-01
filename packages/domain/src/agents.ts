@@ -41,7 +41,5 @@ export const levelSays = (level: number): string => level === 1 ? 'You told the 
 export function planSays(p: Pick<AgentPlan, 'percents' | 'months'>): string {
     return p.percents.length === 0 ? 'No commission' : `${p.percents.map((x, i) => `level ${i + 1}: ${percent(x)}`).join(', ')}, for ${n(p.months, 'month', 'months')} of each centre`;
 }
-/** Of 100 people who opened the link, so many asked to join. Too few to say: null. */
-export const outOfHundred = (asked: number, people: number): number | null => (people < 20 ? null : Math.round((1000 * asked) / people) / 10);
 const names: Record<string, string> = { link: 'Copied link', whatsapp: 'WhatsApp', status: 'WhatsApp status', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', x: 'X', tiktok: 'TikTok', email: 'Email', sms: 'SMS', qr: 'QR code', '': 'Without a mark' };
 export const wayName = (key: string): string => names[key] ?? key;

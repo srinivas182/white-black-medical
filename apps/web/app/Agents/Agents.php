@@ -7,10 +7,10 @@ namespace App\Agents;
 use App\Activity\ActivityLog;
 use App\Centres\Centre;
 use App\Country\Country;
-use App\Prices\Money;
 use App\Identity\Account;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
+use App\Prices\Money;
 use App\Refusal;
 use App\Updates\Updates;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +44,7 @@ final readonly class Agents
     public function join(Account $account, string $name, string $town, ?Agent $parent): Agent
     {
         return DB::transaction(function () use ($account, $name, $town, $parent): Agent {
-            DB::select("select pg_advisory_xact_lock(hashtextextended(?, 0))", ["agent:{$account->id}"]);
+            DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["agent:{$account->id}"]);
             $account->hqMember === null || throw new Refusal('You work for HQ. People of HQ cannot be agents.');
             Agent::query()->where('account_id', $account->id)->exists() && throw new Refusal('You are an agent already.');
 

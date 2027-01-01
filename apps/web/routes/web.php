@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AdviceController;
+use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CarryController;
@@ -142,6 +143,7 @@ use App\Http\Controllers\DeskPageController;
 use App\Http\Controllers\DropController;
 use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\Hq\AgentsController;
 use App\Http\Controllers\Hq\AppsController;
 use App\Http\Controllers\Hq\CellPlanController;
 use App\Http\Controllers\Hq\CellsController;
@@ -172,7 +174,6 @@ use App\Http\Controllers\Hq\NewsController;
 use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
-use App\Http\Controllers\Hq\AgentsController;
 use App\Http\Controllers\Hq\PartnersController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -206,7 +207,6 @@ use App\Http\Controllers\LogoController;
 use App\Http\Controllers\NextController;
 use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\OverController;
-use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Partner\PartnerController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
@@ -265,11 +265,11 @@ use App\Http\Middleware\CallPage;
 use App\Http\Middleware\ClosedInPractice;
 use App\Http\Middleware\CountForUpdates;
 use App\Http\Middleware\EnsureDemoIsOn;
+use App\Http\Middleware\EnterAgent;
 use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
-use App\Http\Middleware\EnterAgent;
 use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
@@ -292,7 +292,7 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 Route::get('/', [PublicSiteController::class, 'show'])->name('website');
 Route::get('/for/{page}', [PublicSiteController::class, 'show'])->whereIn('page', ['doctors', 'centres', 'laboratories', 'hospitals', 'shops', 'patients'])->name('site.for');
 
-foreach (['prices', 'switch', 'safety'] as $sitePage) {
+foreach (['prices', 'switch', 'safety', 'agents'] as $sitePage) {
     Route::get("/{$sitePage}", [PublicSiteController::class, 'show'])->defaults('page', $sitePage)->name("site.{$sitePage}");
 }
 

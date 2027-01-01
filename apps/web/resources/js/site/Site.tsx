@@ -49,7 +49,7 @@ function Counter({ packages }: { packages: SitePackage[] }) {
 /** What stands beside the first words of a page for one kind of reader. */
 const faces: Record<string, string> = { doctors: 'diary', centres: 'owner', laboratories: 'lab', hospitals: 'bed', shops: 'shop', patients: 'queue' };
 const starts: Record<string, string> = { doctors: '/join?package=solo-gp', centres: '/join?package=centre', laboratories: '/join?package=diagnostics', hospitals: '/join?package=hospital', shops: '/sell', patients: '/sign-in' };
-const tops: Record<string, string> = { 'top-prices': '/join', 'top-switch': '/join', 'top-safety': '/privacy', 'top-news': '/join' };
+const tops: Record<string, string> = { 'top-prices': '/join', 'top-switch': '/join', 'top-safety': '/privacy', 'top-news': '/join', 'top-agents': '/agents/begin' };
 
 /** The first part of each page but the home page: one sentence, one button, and a look at the work. */
 export function SiteTop({ content, section, here, inside, children }: { content: SiteContent; section: string; here: string; inside?: boolean; children?: ReactNode }) {
@@ -172,6 +172,6 @@ export function Site({ page, news, content, packages, extras, vendor, inside, st
 /** The last part of each page. */
 export function SiteEnd({ content, packages, section = 'join' }: { content: SiteContent; packages: string; section?: string }) {
     const w = (key: string) => siteWord(content, section, key);
-    const to = { 'join-shops': '/sell', 'join-patients': '/sign-in' }[section] ?? '/join';
+    const to = { 'join-shops': '/sell', 'join-patients': '/sign-in', 'join-agents': '/agents/begin' }[section] ?? '/join';
     return <section id="join" data-tone={siteTone(content, section)} className="end"><GreatFlower /><Team /><div className="sec"><div className="w"><div className="in"><h2>{w('headline')}</h2><p className="lead">{w('text')}</p><div className="cta"><a className="btn sunny" href={to}>{w('button')}</a>{section === 'join' && <a className="btn pale" href={packages}>See the packages</a>}</div></div></div></div></section>;
 }

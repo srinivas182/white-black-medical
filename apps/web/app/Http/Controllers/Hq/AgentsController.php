@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Hq;
 
+use App\Access\HqAbility;
 use App\Agents\Agent;
 use App\Agents\AgentPages;
 use App\Agents\AgentRules;
 use App\Agents\Agents;
 use App\Agents\WriteAgentPapers;
 use App\Country\Country;
-use App\Identity\HqAbility;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
