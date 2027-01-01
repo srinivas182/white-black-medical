@@ -1,5 +1,5 @@
 # The website with everything it needs, for the test system. Made from the main folder:
-#   docker build -f deploy/test/Dockerfile -t bwm-test .
+#   docker build -f deploy/test/Dockerfile -t bwm .
 FROM node:22-bookworm-slim AS pages
 ENV CI=1 NODE_OPTIONS=--max-old-space-size=2048
 WORKDIR /app

@@ -1,10 +1,10 @@
 # The test system, beside other projects on one server. It has its own network, its own database and its own storage.
 # Start it with deploy/test/install.sh, never by hand the first time.
-name: bwm-test
+name: bwm
 
 x-app: &app
-  image: bwm-test:latest
-  env_file: [{ path: /etc/bwm-test/app.env, format: raw }]
+  image: bwm:latest
+  env_file: [{ path: /etc/bwm/app.env, format: raw }]
   volumes: ["storage:/app/apps/web/storage"]
   restart: unless-stopped
   depends_on:
@@ -32,7 +32,7 @@ services:
     mem_limit: 700m
   postgres:
     image: postgres:18
-    env_file: [{ path: /etc/bwm-test/database.env, format: raw }]
+    env_file: [{ path: /etc/bwm/database.env, format: raw }]
     command: ["postgres", "-c", "shared_buffers=256MB", "-c", "effective_cache_size=768MB", "-c", "max_connections=60"]
     volumes: ["postgres:/var/lib/postgresql"]
     restart: unless-stopped

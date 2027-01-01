@@ -162,9 +162,9 @@ jobs:
         run: sudo bash deploy/test/fill.sh 0825550001 "Test Person" 0825550002 "Sunrise Clinic"
       - name: Again, and an update, change nothing that is there
         run: |
-          count() { sudo docker exec bwm-test-postgres-1 psql -U postgres -d bwm -Atc "select count(*) from centres"; }
+          count() { sudo docker exec bwm-postgres-1 psql -U postgres -d bwm -Atc "select count(*) from centres"; }
           before=$(count); [ "$before" -gt 0 ]
-          sudo sha256sum /etc/bwm-test/app.env > /tmp/keys
+          sudo sha256sum /etc/bwm/app.env > /tmp/keys
           sudo bash deploy/test/install.sh
           sudo env BWM_STAY=1 bash deploy/test/update.sh
           sudo sha256sum -c /tmp/keys

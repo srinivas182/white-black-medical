@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Sets up the test system on a server with Docker, also beside other projects. It can be started again: what is there stays.
 #   sudo bash deploy/test/install.sh
-# It touches only things named bwm-test. It never removes anything of another project.
+# It touches only things named bwm. It never removes anything of another project.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-keep=/etc/bwm-test
+keep=/etc/bwm
 stop() { echo; echo "STOPPED: $1"; echo "Nothing else was changed."; exit 1; }
 step() { echo; echo "== $1"; }
 
 step "Is this server ready?"
 [ "$(id -u)" = 0 ] || stop "Start it as root."
 docker compose version > /dev/null 2>&1 || stop "Docker with Compose is missing."
-if ! docker ps --format '{{.Names}}' | grep -q '^bwm-test-web-1$'; then
+if ! docker ps --format '{{.Names}}' | grep -q '^bwm-web-1$'; then
     for port in 80 443; do
         ss -ltnH "sport = :$port" | grep -q . && stop "Something else uses port $port already."
     done
@@ -40,16 +40,16 @@ if [ ! -f "$keep/app.env" ]; then
 fi
 
 step "Building the program. The first time takes some minutes"
-docker build --progress plain -f deploy/test/Dockerfile -t bwm-test:latest . > /var/log/bwm-test-build.log 2>&1 || { tail -40 /var/log/bwm-test-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
+docker build --progress plain -f deploy/test/Dockerfile -t bwm:latest . > /var/log/bwm-build.log 2>&1 || { tail -40 /var/log/bwm-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
 
 if [ ! -f "$keep/app.env" ]; then
     step "Making the keys on this server"
     mkdir -p "$keep"; chmod 700 "$keep"; umask 077
     secret() { openssl rand -hex 24; }
-    run() { docker run --rm --entrypoint "" bwm-test:latest "$@"; }
-    hash=$(printf '%s' "$word" | docker run --rm -i --entrypoint "" bwm-test:latest sh -c 'read -r w || true; frankenphp hash-password --plaintext "$w"')
+    run() { docker run --rm --entrypoint "" bwm:latest "$@"; }
+    hash=$(printf '%s' "$word" | docker run --rm -i --entrypoint "" bwm:latest sh -c 'read -r w || true; frankenphp hash-password --plaintext "$w"')
     [[ "$hash" == \$2* ]] || stop "The password could not be locked."
-    backup=$(docker run --rm --user 0 --entrypoint "" -v "$keep:/keep" bwm-test:latest php artisan backup:key /keep/backup-private.key | sed -n 's/^BACKUP_PUBLIC_KEY=//p')
+    backup=$(docker run --rm --user 0 --entrypoint "" -v "$keep:/keep" bwm:latest php artisan backup:key /keep/backup-private.key | sed -n 's/^BACKUP_PUBLIC_KEY=//p')
     [ -n "$backup" ] || stop "The key for the backups could not be made."
     admin=$(secret); owner=$(secret); app=$(secret); copy=$(secret)
     cat > "$keep/database.env" <<X

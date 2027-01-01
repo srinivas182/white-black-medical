@@ -24,4 +24,4 @@ Needs: Docker with Compose, 12 GB free disk for the first time, 4 GB memory, por
 - The phone apps cannot come through the door. They need a way of their own first.
 - No SMS, WhatsApp, payment or real calls before keys are typed in under Settings.
 - Backups stay on the same server. Good enough for made-up people, never for real ones.
-- The keys lie in `/etc/bwm-test`, only for root.
+- The keys lie in `/etc/bwm`, only for root.
