@@ -172,6 +172,7 @@ use App\Http\Controllers\Hq\NewsController;
 use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
+use App\Http\Controllers\Hq\AgentsController;
 use App\Http\Controllers\Hq\PartnersController;
 use App\Http\Controllers\Hq\ProtectionController;
 use App\Http\Controllers\Hq\RequestsController;
@@ -205,6 +206,7 @@ use App\Http\Controllers\LogoController;
 use App\Http\Controllers\NextController;
 use App\Http\Controllers\OpenPagesController;
 use App\Http\Controllers\OverController;
+use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Partner\PartnerController;
 use App\Http\Controllers\Patient\CardController;
 use App\Http\Controllers\Patient\DoorController;
@@ -267,6 +269,7 @@ use App\Http\Middleware\EnterAmbulance;
 use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterHq;
+use App\Http\Middleware\EnterAgent;
 use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
 use App\Http\Middleware\KnowThePerson;
@@ -293,6 +296,7 @@ foreach (['prices', 'switch', 'safety'] as $sitePage) {
     Route::get("/{$sitePage}", [PublicSiteController::class, 'show'])->defaults('page', $sitePage)->name("site.{$sitePage}");
 }
 
+Route::get('/a/{code}', [AgentController::class, 'link'])->where('code', '[A-Za-z0-9]{4,12}')->middleware('throttle:120,1')->name('agent.link');
 Route::get('/news', [PublicSiteController::class, 'news'])->name('site.news');
 Route::get('/news/{slug}', [PublicSiteController::class, 'piece'])->where('slug', '[a-z0-9-]{1,110}')->name('site.news.piece');
 Route::get('/website/picture/{picture}', [PublicSiteController::class, 'picture'])->whereUuid('picture')->withoutMiddleware('web')->middleware('throttle:300,1');
@@ -619,6 +623,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/sell', [SellController::class, 'show'])->name('sell');
     Route::post('/sell', [SellController::class, 'store'])->middleware('throttle:join');
+
+    Route::get('/agents/begin', [AgentController::class, 'begin'])->name('agent.begin');
+    Route::post('/agents/begin', [AgentController::class, 'join'])->middleware('throttle:join');
 
     Route::get('/second-step', [SecondStepController::class, 'show'])->name('second-step');
     Route::post('/second-step', [SecondStepController::class, 'check'])->middleware('throttle:sign-in');
@@ -2191,6 +2198,13 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/people/{person}/stop', [AmbulanceController::class, 'stopPerson']);
         });
 
+        Route::middleware(EnterAgent::class)->prefix('agent')->name('agent.')->group(function (): void {
+            Route::get('/', [AgentController::class, 'home'])->name('home');
+            Route::get('/team', [AgentController::class, 'team'])->name('team');
+            Route::get('/money', [AgentController::class, 'money'])->name('money');
+            Route::post('/money/bank', [AgentController::class, 'bank'])->middleware('throttle:10,1');
+        });
+
         Route::post('/start/partners/{partner}', [StartController::class, 'choosePartner'])->whereUuid('partner');
         Route::middleware(EnterPartner::class)->whereUuid(['partnertalk', 'partnerterm', 'partnerperson'])->prefix('partner')->name('partner.')->group(function (): void {
             Route::get('/', [PartnerController::class, 'home'])->name('home');
@@ -2334,6 +2348,19 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
             });
             Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
+            Route::whereUuid(['agent', 'agentplan', 'centre'])->prefix('/agents')->group(function (): void {
+                Route::get('/', [AgentsController::class, 'index'])->name('agents');
+                Route::post('/plans', [AgentsController::class, 'propose']);
+                Route::post('/plans/{agentplan}/agree', [AgentsController::class, 'agree']);
+                Route::post('/plans/{agentplan}/off', [AgentsController::class, 'drop']);
+                Route::post('/papers', [AgentsController::class, 'papers'])->middleware('throttle:6,1');
+                Route::post('/papers/paid', [AgentsController::class, 'paid']);
+                Route::get('/{agent}', [AgentsController::class, 'show'])->name('agent');
+                Route::post('/{agent}/paper', [AgentsController::class, 'paper']);
+                Route::post('/{agent}/stop', [AgentsController::class, 'stop']);
+                Route::post('/{agent}/centres/{centre}/end', [AgentsController::class, 'endCentre']);
+            });
+
             Route::whereUuid(['partner', 'partnerterm', 'partnerpaper', 'partnerperson', 'centre'])->prefix('/partners')->group(function (): void {
                 Route::get('/', [PartnersController::class, 'index'])->name('partners');
                 Route::post('/', [PartnersController::class, 'store'])->middleware('throttle:30,1');

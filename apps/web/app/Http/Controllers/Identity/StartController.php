@@ -21,6 +21,7 @@ use App\Http\Middleware\EnterCentre;
 use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
+use App\Agents\Agents;
 use App\Identity\Account;
 use App\Identity\TestCode;
 use App\Joining\Joining;
@@ -60,16 +61,17 @@ final class StartController extends Controller
             ->map(fn (AmbulancePerson $p): array => ['id' => $p->service_id, 'name' => AmbulanceService::query()->findOrFail($p->service_id)->name])->values()->all();
         $partners = app(Partners::class)->isThere() ? PartnerPerson::query()->with('partner')->where('account_id', $account->id)->oldest('invited_at')->orderBy('id')->get()->filter(fn (PartnerPerson $p): bool => $p->mayEnter())
             ->map(fn (PartnerPerson $p): array => ['id' => $p->partner_id, 'name' => $p->partner->name])->values()->all() : [];
+        $agent = app(Agents::class)->of($account) !== null;
         $rides = $this->rides($account);
         $elsewhere = $cells->elsewhere($account);
 
-        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $partners === [] && $rides === []) {
+        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $partners === [] && ! $agent && $rides === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'agent' => $agent, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
     }
 
     /** @param  array<string, string>  $ways  How the database may look for rows */

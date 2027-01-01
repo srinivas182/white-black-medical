@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\HqMember;
 use App\Joining\JoinRequest;
 use App\Library\Library;
+use App\Agents\Agents;
 use App\Partners\Partners;
 use App\Protection\Protection;
 use App\Protection\ProtectionReport;
@@ -69,6 +70,7 @@ abstract class HqController extends Controller
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
             'library' => $help && app(Library::class)->isThere() ? app(Library::class)->waitingForUs() : null,
             'maySite' => $site = $me->may(HqAbility::WriteWebsite), 'openSite' => $site ? WebsiteVersion::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() + NewsPiece::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() : 0,
+            'agents' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Agents::class)->isThere(),
             'partners' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Partners::class)->isThere(),
             'mayWatch' => $watches = $me->may(HqAbility::KeepRunning), 'openAlarms' => $watches ? app(WatchReport::class)->waiting() : 0,
             'mayCountries' => $me->may(HqAbility::KeepCountries) && app(CountryKit::class)->on(), 'mayTrends' => $me->may(HqAbility::SeeTrends), 'mayWords' => $me->may(HqAbility::CheckWords),

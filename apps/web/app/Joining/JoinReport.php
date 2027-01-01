@@ -12,6 +12,8 @@ use App\Messages\HqMessage;
 use App\Messages\MessageReport;
 use App\OwnStart\OwnStartPages;
 use App\OwnStart\TryingGate;
+use App\Agents\Agent;
+use App\Agents\Agents;
 use App\Partners\Partner;
 use App\Partners\Partners;
 use Illuminate\Support\Carbon;
@@ -59,7 +61,8 @@ final readonly class JoinReport
         return [
             ...$this->line($r),
             'done' => $r->checks, 'needed' => $r->needed(), 'own' => app(OwnStartPages::class)->beside($r), 'practiceNumber' => $r->practice_number,
-            'partner' => $r->partner_id === null ? null : ['name' => Partner::query()->findOrFail($r->partner_id)->name, 'own' => app(Partners::class)->ownPeople($r)], 'contact' => $r->contact_name, 'email' => $r->email, 'phone' => $r->phone, 'reason' => $r->reason,
+            'partner' => $r->partner_id === null ? null : ['name' => Partner::query()->findOrFail($r->partner_id)->name, 'own' => app(Partners::class)->ownPeople($r)],
+            'agent' => $r->agent_id === null ? null : ['name' => Agent::query()->findOrFail($r->agent_id)->name, 'own' => app(Agents::class)->ownPeople($r)], 'contact' => $r->contact_name, 'email' => $r->email, 'phone' => $r->phone, 'reason' => $r->reason,
             'handledBy' => $r->handled_by === null ? null : HqMember::query()->withoutGlobalScope('working')->find($r->handled_by)?->name,
             'sameName' => $r->isOpen() && Centre::query()->whereRaw('lower(name) = lower(?)', [$r->centre_name])->whereNotIn('status', [TryingGate::STATUS, 'retired'])->exists(),
             'before' => JoinRequest::query()->where('phone_index', $r->phone_index)->whereKeyNot($r->id)->count(),

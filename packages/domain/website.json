@@ -1820,6 +1820,179 @@
       ]
     },
     {
+      "key": "top-agents",
+      "name": "Top of agents",
+      "tone": "sun",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "You know a practice that drowns in paper? Tell them about us"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Agents tell doctors, centres, laboratories and hospitals about Black and White Medicals. When a centre has paid us for its package, you get a part of it. Joining is free."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Become an agent"
+        }
+      ]
+    },
+    {
+      "key": "agents-help",
+      "name": "Agents: how it works",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "How it works"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "You tell a friend about a good thing, and nobody remembers that it was you."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "Your own link remembers it"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "Send it on WhatsApp, or let somebody scan it from your phone. The centre reads that you told them, and that you get a part from us."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "You do not know if anybody has looked."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "You see what happens"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "How many people opened your link, where they found it, who asked to join, and which centres are open."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "You wait for your money and have to ask."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "Each amount stands there"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "You see each invoice that the centre has paid, your part of it, and the day when the bank sent it."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "The rules, in plain words"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "Free"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "You pay nothing to join, and nobody earns because somebody else joined."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "Paid"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "Your part comes only from package money that a centre has really paid to us."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "Honest"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "We promise no income. What you get depends on centres that come, stay and pay."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "Never"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "You never bring, send or pay patients. Health is not for sale."
+        }
+      ]
+    },
+    {
+      "key": "join-agents",
+      "name": "Join for agents",
+      "tone": "sun",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Your link is ready in two minutes"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Sign in with your phone number, read the rules, and send your first link today."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Become an agent"
+        }
+      ]
+    },
+    {
       "key": "join",
       "name": "Join",
       "tone": "orange",
@@ -1995,6 +2168,18 @@
       "parts": [
         "top-news",
         "join"
+      ]
+    },
+    {
+      "key": "agents",
+      "path": "/agents",
+      "name": "Become an agent",
+      "title": "Become an agent",
+      "about": "Tell doctors, centres, laboratories and hospitals about us, and get a part of what they pay for their package. Free to join.",
+      "parts": [
+        "top-agents",
+        "agents-help",
+        "join-agents"
       ]
     }
   ]

@@ -633,6 +633,17 @@
       "law": "The owner has decided that HQ pays partners at all. A lawyer has read the agreement, also what a doctor may get who tells others about us."
     },
     {
+      "key": "agents",
+      "title": "Agents who tell others about us",
+      "since": "2027.14",
+      "care": false,
+      "where": "/hq/agents",
+      "for": "all",
+      "words": "For HQ: anybody can become an agent, without paying. An agent gets an own link, sees who opened it, and which centres came. You type one percentage for each level, and a second person agrees. A commission comes only out of what a centre has paid to HQ for its package. Nobody is paid for bringing other agents, and patients are never counted.",
+      "back": "The pages of the agents are gone and their links lead to the website. What was agreed and paid stays written down.",
+      "law": "A lawyer has read the rules for agents, the number of levels, and what a doctor may get who tells others about us."
+    },
+    {
       "key": "branch-aims",
       "title": "Target and earnings of a branch",
       "since": "2027.13",

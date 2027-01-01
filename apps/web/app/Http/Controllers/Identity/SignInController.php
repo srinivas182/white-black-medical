@@ -238,8 +238,12 @@ final class SignInController extends Controller
         Proofs::add($request, ...$proofs);
         $events->add($account, 'sign_in', ['where' => 'the website']);
 
-        // Only a new vendor goes on where they wanted to go. Everybody else chooses a place first.
-        return $request->session()->pull('url.intended') === route('sell') ? to_route('sell') : to_route('start');
+        // Only a new vendor or a new agent goes on where they wanted to go. Everybody else chooses a place first.
+        $wish = $request->session()->pull('url.intended');
+
+        return to_route(match ($wish) {
+            route('sell') => 'sell', route('agent.begin') => 'agent.begin', default => 'start'
+        });
     }
 
     /** @return ?string The code, only when a test screen may show it. False: nobody has said who it is */

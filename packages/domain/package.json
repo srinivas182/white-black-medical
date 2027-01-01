@@ -64,6 +64,7 @@
     "./lessons": "./src/lessons.ts",
     "./library": "./src/library.ts",
     "./partners": "./src/partners.ts",
+    "./agents": "./src/agents.ts",
     "./local-money": "./src/local-money.ts",
     "./local-rules": "./src/local-rules.ts",
     "./start-days": "./src/start-days.ts",
