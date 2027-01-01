@@ -15,7 +15,7 @@ x-app: &app
 services:
   web:
     <<: *app
-    ports: ["80:80", "443:443"]
+    ports: ["${BWM_BIND:-0.0.0.0}:80:80", "${BWM_BIND:-0.0.0.0}:443:443"]
     volumes: ["storage:/app/apps/web/storage", "certificates:/data/caddy", "caddy:/config/caddy"]
     mem_limit: 1200m
     healthcheck: { test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"], interval: 20s, timeout: 5s, retries: 6, start_period: 40s }

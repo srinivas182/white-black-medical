@@ -17,7 +17,7 @@ final class RequireSecondStepOnPhone
     public function handle(Request $request, Closure $next): Response
     {
         $account = $request->user();
-        if ($account instanceof Account && app(TestCode::class)->noSecondStep($account)) {
+        if ($account instanceof Account && app(TestCode::class)->isForApp($account)) {
             return $next($request);
         }
 

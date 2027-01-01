@@ -18,7 +18,7 @@ const rules = json('words/places.json');
 
 /** Where each file belongs. The first place that has a text keeps it. */
 const files = {
-    door: [`${web}/pages/SignIn.tsx`, `${web}/kit/Door.tsx`, `${mobile}/sign-in.tsx`],
+    door: [`${web}/pages/SignIn.tsx`, `${web}/kit/SignInParts.tsx`, `${web}/pages/MySignIn.tsx`, `${web}/kit/Door.tsx`, `${mobile}/sign-in.tsx`],
     home: [`${web}/pages/Me.tsx`, `${web}/kit/Unclear.tsx`, `${web}/kit/LanguageChoice.tsx`, `${web}/kit/MyShell.tsx`, `${web}/kit/Shell.tsx`, `${web}/pages/me/Door.tsx`, `${app}/index.tsx`, `${app}/_layout.tsx`, `${app}/add.tsx`, 'apps/patient/relations.ts', 'apps/patient/birth-date.tsx', 'apps/patient/parts.tsx', ...['frame', 'parts', 'old', 'language', 'date', 'pick', 'flower', 'room', 'scan'].map((f) => `${mobile}/${f}.tsx`), `${web}/kit/Flower.tsx`],
     visits: [`${web}/pages/me/Visits.tsx`, `${web}/pages/me/Places.tsx`, `${web}/pages/me/Visit.tsx`, `${web}/pages/me/Book.tsx`, `${web}/kit/VisitList.tsx`, `${web}/kit/DayStrip.tsx`, `${web}/kit/charts.tsx`, `${app}/visits.tsx`, `${app}/visit.tsx`, `${app}/book.tsx`, `${app}/places.tsx`],
     privacy: [`${web}/pages/MyPrivacy.tsx`, `${web}/pages/me/Leave.tsx`, `${app}/privacy.tsx`, `${mobile}/account.tsx`],
@@ -44,7 +44,7 @@ const lists = {
     packages: { 'package.ts': ['packageStates'] },
 };
 const controllers = {
-    door: ['Identity/SignInController', 'Api/SignInController'],
+    door: ['Identity/SignInController', 'Identity/MySignInController', 'Api/SignInController'],
     home: ['Patient/PeopleController', 'Patient/DoorController', 'Api/MeController'],
     visits: ['Patient/VisitsController', 'Api/VisitsController'],
     privacy: ['Patient/PrivacyController', 'Patient/LeaveController', 'Api/PrivacyController', 'Api/AccountController'],

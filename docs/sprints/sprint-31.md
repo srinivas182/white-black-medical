@@ -16,12 +16,18 @@
 3. **The website is words on our design, not boxes to push around.** HQ changes texts, colours, order, two pictures, and switches parts off. So it cannot break on a phone or become hard to read: each colour is tested for contrast.
 4. **Two people, as with warning levels.** The writer cannot put it online. Each version stays and can come back as a draft.
 5. **Nothing invented.** No words of customers until HQ types real ones with a name. Claims for medical aids are marked as coming. Prices and lists come from Packages, never typed twice.
-6. **An email is added from inside,** confirmed with a code, and the phone gets a message about it. An unknown address gets the same answer as a known one. Staff still have the second step.
+6. **An email is added from inside,** confirmed with a code, and the phone gets a message about it. An unknown address gets the same answer as a known one. Staff still show two things.
 7. **The live tests run at GitHub.** Nobody of us sees the code. They are not one of the checks that the server waits for, because they wait for the server.
 
-8. **On a test system: number or email, code, password, in.** No authenticator app for any role. On the live system nothing changes: a real code, and the second step for everybody who works (owner, 1 January 2027).
+8. **One sequence, for the test system and the live one: number or email, password, second proof** (owner, 1 January 2027). On a test system all made-up people have the password and the code of the team, and the code stands for the authenticator app too, so nobody sets one up there.
 9. **One field for phone and email.** The +27 goes away as soon as somebody types a letter. Who asks to join can leave an email too.
 10. **The pages before the sign-in fit on one desktop screen** of 640 points high, also the second step with its picture.
+11. **What is enough for whom.** A patient: a code, or password and code, or the password alone on a device of their own. Whoever works: always two different things, because a phone number can be stolen and then the codes go to the thief. HQ and owners of a centre: the app or the fingerprint is one of the two. After 30 quiet minutes one proof again.
+12. **"This is my own device"** keeps a mark in the browser: 30 days for people who work, one year for patients.
+13. **Passwords** have 10 letters or more. Easy ones, the own phone number and the password of the test system are refused. Only a slow hash is stored. Five wrong ones close the password for 15 minutes, a code still opens. A new password ends every other sign-in, and the phone gets a message.
+14. **Fingerprint and face (passkeys)** are enough alone: they are the device and the person in one. The finger and the face never leave the device, we keep only a public key. The browser binds it to our address, so a false page cannot use it.
+15. **Forgotten password.** A patient chooses a new one with a code. Who works shows the app or the fingerprint too, or the owner of the centre presses "Forgot password" under Team. That works for 24 hours, and not for owners, HQ or people who work in two places: one centre must not open the door of another one.
+16. **The phone apps keep the code and the authenticator app for now.** Whoever has a password types it before an app is connected there. Password and fingerprint in the apps come later.
 
 ## Leaders, and what is better here
 | | Leaders | Here |

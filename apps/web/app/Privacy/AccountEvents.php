@@ -83,6 +83,8 @@ final class AccountEvents
             'home_stopped' => "You closed the list of {$d['helper']}",
             'home_left' => "{$d['helper']} does not help at home any more",
             'email_added' => 'An email address was added for the sign-in', 'email_removed' => 'The email address was taken out',
+            'password_chosen' => 'A new password was chosen', 'password_released' => "{$d['person']} said that you may choose a new password",
+            'passkey_added' => "Fingerprint or face was added: {$d['phone']}", 'passkey_removed' => 'A fingerprint or face was taken out',
             'leave_asked' => 'You asked us to delete the account',
             'leave_stopped' => 'You kept the account',
             'new_owner_asked' => 'Somebody said that this number is theirs now',

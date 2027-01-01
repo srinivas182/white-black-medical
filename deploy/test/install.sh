@@ -12,8 +12,10 @@ step "Is this server ready?"
 [ "$(id -u)" = 0 ] || stop "Start it as root."
 docker compose version > /dev/null 2>&1 || stop "Docker with Compose is missing."
 if ! docker ps --format '{{.Names}}' | grep -q '^bwm-web-1$'; then
+    # BWM_BIND in deploy/test/.env: the one address to listen at. Without it all addresses of the server.
+    bind=$(sed -n 's/^BWM_BIND=//p' deploy/test/.env 2> /dev/null || true); bind=${bind:-0.0.0.0}
     for port in 80 443; do
-        other=$(ss -ltnpH "sport = :$port" | head -1)
+        other=$(ss -ltnpH "sport = :$port" | awk -v me="$bind" '{at=$4; sub(/:[0-9]+$/, "", at); sub(/%.*/, "", at)} me == "0.0.0.0" || at == me || at == "0.0.0.0" || at == "*" || at == "[::]" {print; exit}')
         [ -z "$other" ] || stop "Something else uses port $port already: $other"
     done
 fi

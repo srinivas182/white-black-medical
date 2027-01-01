@@ -232,7 +232,7 @@ final class FillForLoad extends Command
         $session->setId('');
         $session->start();
         $session->flush();
-        $session->put(['login_web_'.sha1(SessionGuard::class) => $account->id, 'second_step_at' => now()->addHours(10)->getTimestamp(), 'centre_id' => $centre?->id, 'session_round' => $account->refresh()->session_round]);
+        $session->put(['login_web_'.sha1(SessionGuard::class) => $account->id, 'second_step_at' => now()->addHours(10)->getTimestamp(), 'strong' => true, 'centre_id' => $centre?->id, 'session_round' => $account->refresh()->session_round]);
         $session->save();
         $name = $session->getName();
 

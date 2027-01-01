@@ -1,5 +1,5 @@
 import type { Area } from '@bwm/design';
-import { Ambulance, Archive, Utensils, HandHeart, Activity, Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, ClipboardList, Clock, Clock4, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, PhoneCall, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, Stethoscope, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, UsersRound, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon, Pill as PillIcon } from 'lucide-react';
+import { KeyRound, Ambulance, Archive, Utensils, HandHeart, Activity, Baby, BadgeCheck, BadgePercent, BadgeX, Banknote, BedDouble, BookHeart, Boxes, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CalendarPlus, CalendarX, ChartColumn, CircleAlert, CircleOff, ClipboardCheck, ClipboardList, Clock, Clock4, DoorClosed, DoorOpen, Dumbbell, Eye, FileCheck2, FileUp, FileX2, Footprints, Glasses, Globe, GraduationCap, HeartPulse, Landmark, Languages, ListPlus, LockKeyhole, MailOpen, MapPinned, MessageSquareOff, MessageSquareText, MessagesSquare, Monitor, NotebookPen, Package, Palette, Palmtree, Pencil, Percent, Phone, PhoneCall, Plug, PlugZap, Printer, ReceiptText, Rocket, ScanLine, ScrollText, Send, Settings, ShieldAlert, ShieldCheck, ShoppingBasket, Siren, Smartphone, Smile, Stethoscope, TestTubes, TrendingUp, Undo2, UserCog, UserPlus, UserRoundCheck, UserX, UsersRound, Vault, Video, Wallet, Waypoints, WifiOff, Wrench, type LucideIcon, Pill as PillIcon } from 'lucide-react';
 import { IconBox } from './ui';
 import { orderWords } from './VendorLines';
 
@@ -250,6 +250,7 @@ const look: Record<string, { icon: LucideIcon; area: Area; say: (d: Record<strin
     'own-start.no': { icon: BadgeCheck, area: 'control', say: () => 'said that the centre does not go on after the free days' },
     'centre.entered': { icon: DoorOpen, area: 'centres', say: () => 'opened the centre' },
     'team.invited': { icon: UserPlus, area: 'support', say: (d) => `invited ${d.person} as ${d.roles}` },
+    'team.password_released': { icon: KeyRound, area: 'control', say: (d) => `let ${d.person} choose a new password` },
     'team.invited_again': { icon: MailOpen, area: 'support', say: (d) => `invited ${d.person} again` },
     'team.roles': { icon: UserCog, area: 'control', say: (d) => `changed ${d.person} from ${d.before} to ${d.now}` },
     'team.left': { icon: UserX, area: 'store', say: () => 'left the team' },

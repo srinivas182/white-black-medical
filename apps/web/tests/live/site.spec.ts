@@ -20,7 +20,7 @@ for (const [path, words] of [['/', /./], ['/join', /Join/], ['/sign-in', /Sign i
 test('no code stands on the screen', async ({ page }) => {
     await page.goto('/sign-in');
     await page.getByLabel('Phone number').fill('0825559099');
-    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await page.getByRole('button', { name: 'Use a code' }).click();
     await expect(page.getByRole('heading', { name: 'Type the code' })).toBeVisible();
     await expect(page.getByTestId('code')).toHaveCount(0);
 });

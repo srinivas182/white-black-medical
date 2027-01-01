@@ -85,7 +85,8 @@ final readonly class SecondStep
             $code = strtolower(trim($code));
 
             if (preg_match('/^[0-9]{6}$/', $code) === 1) {
-                $step = $this->codes->verifyKeyNewer((string) $fresh->authenticator_secret, $code, $fresh->authenticator_last_step ?? 0);
+                // Nobody has set up an app here.
+                $step = $fresh->authenticator_secret === null ? false : $this->codes->verifyKeyNewer((string) $fresh->authenticator_secret, $code, $fresh->authenticator_last_step ?? 0);
 
                 if (! is_int($step)) {
                     return false;

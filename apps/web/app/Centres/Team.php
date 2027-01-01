@@ -7,6 +7,8 @@ namespace App\Centres;
 use App\Access\RoleBook;
 use App\Activity\ActivityLog;
 use App\Identity\Account;
+use App\Identity\HqMember;
+use App\Identity\Passwords;
 use App\Identity\Phone;
 use App\Messages\Messenger;
 use App\Refusal;
@@ -95,6 +97,27 @@ final readonly class Team
         $this->renew($member);
         $this->tell($member);
         $this->log->centre($by, 'team.invited_again', ['person' => $member->name]);
+    }
+
+    /**
+     * Somebody forgot the password and has no app. The owner has spoken to this person, so a code to the phone is enough for one day.
+     * Not for people who work elsewhere too: one centre must not open the door of another one.
+     */
+    public function newPassword(StaffMember $member, StaffMember $by): void
+    {
+        $this->checkCanChange($member, $by);
+        $account = Account::query()->find($member->account_id);
+
+        if ($account === null || $member->status !== 'active') {
+            throw new Refusal('This person has not come in yet. They choose a password at the first sign-in.');
+        }
+
+        if ($member->isOwner() || HqMember::query()->where('account_id', $account->id)->exists() || DB::table('workplaces')->where('account_id', $account->id)->count() > 1) {
+            throw new Refusal('This person owns a centre or works in another place too. Only support of HQ can help here.');
+        }
+
+        app(Passwords::class)->release($account, $by->name);
+        $this->log->centre($by, 'team.password_released', ['person' => $member->name]);
     }
 
     /** Asked for by HQ when the first owner came too late. */

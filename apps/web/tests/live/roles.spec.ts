@@ -7,25 +7,18 @@ const robot = process.env.ROBOT ?? '';
 async function enter(page: Page, phone: string) {
     await page.goto('/sign-in');
     await page.getByLabel('Phone number').fill(phone);
-    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await page.getByRole('button', { name: 'Use a code' }).click();
     await page.getByLabel('Code', { exact: true }).fill(robot);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL((u) => u.pathname !== '/sign-in');
 }
 
-/** Staff and HQ have a second step. On a test system the same code opens it. The first time there are recovery codes. */
+/** On a test system the code of the team stands for the app too, so nobody is asked again after the sign-in. */
 async function secondStep(page: Page) {
-    const first = page.getByLabel('Code from the app');
-    const saved = page.getByRole('button', { name: 'I have saved them' });
     if (!new URL(page.url()).pathname.startsWith('/second-step')) return;
-    await first.fill(robot);
-    await page.getByRole('button', { name: /^(Turn on the second step|Continue)$/ }).first().click();
-    // Either the recovery codes come, or the page goes on.
-    await expect.poll(async () => (await saved.isVisible()) || !page.url().includes('/second-step')).toBe(true);
-    if (page.url().includes('/second-step')) {
-        await saved.click();
-        await page.waitForURL((u) => !u.pathname.startsWith('/second-step'));
-    }
+    await page.getByLabel('Code', { exact: true }).fill(robot);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForURL((u) => !u.pathname.startsWith('/second-step'));
 }
 
 for (const p of book.people) {

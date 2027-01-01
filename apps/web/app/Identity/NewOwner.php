@@ -66,6 +66,7 @@ final readonly class NewOwner
         app(Cards::class)->stopAll($account);
         $this->events->add($account, 'new_owner_started');
         app(EmailDoor::class)->remove($account);
+        array_map(fn (string $table): int => DB::table($table)->where('account_id', $account->id)->delete(), ['account_passwords', 'own_devices', 'passkeys']);
         $account->forceFill(['phone_index' => hash('sha256', "parked:{$account->id}"), 'parked_at' => now(), 'new_owner_asked_at' => null, 'session_round' => $account->session_round + 1])->save();
     }
 }

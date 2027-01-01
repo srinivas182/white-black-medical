@@ -153,7 +153,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Set it up
-        run: sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
+        # A machine of GitHub may use 443 at another address of its own for its network.
+        run: echo BWM_BIND=127.0.0.1 > deploy/test/.env && sudo env BWM_SITE="$BWM_SITE" BWM_TLS="$BWM_TLS" bash deploy/test/install.sh
       - name: Open for people, closed for robots, and no code is told
         run: bash deploy/test/look.sh bwm.example --here
       - name: One made-up person for each role, and a second time changes nothing

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Identity\Account;
-use App\Identity\TestCode;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,12 +17,6 @@ final class RequireSecondStep
     /** @param  Closure(Request): Response  $next */
     public function handle(Request $request, Closure $next): Response
     {
-        $account = $request->user();
-
-        if ($account instanceof Account && app(TestCode::class)->noSecondStep($account)) {
-            return $next($request);
-        }
-
         $last = $request->session()->get('second_step_at');
 
         if (! is_int($last) || now()->getTimestamp() - $last > self::QUIET_SECONDS) {
@@ -38,6 +30,14 @@ final class RequireSecondStep
         self::passed($request);
 
         return $next($request);
+    }
+
+    /** HQ and the owner of a centre can change money and who works there. They show the app or the fingerprint, a code to the phone is not enough. */
+    public static function strong(Request $request): Response
+    {
+        $request->session()->put('need_strong', true);
+
+        return redirect()->guest(route('second-step'));
     }
 
     public static function passed(Request $request): void

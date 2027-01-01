@@ -67,7 +67,7 @@ test('somebody adds an email and signs in with it', async ({ page }) => {
     await page.context().clearCookies();
     await page.goto('/sign-in');
     await page.getByLabel('Phone number or email').fill(mail.toLowerCase());
-    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await page.getByRole('button', { name: 'Use a code' }).click();
     await page.getByLabel('Code', { exact: true }).fill(await page.getByTestId('code').innerText());
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/me$/);

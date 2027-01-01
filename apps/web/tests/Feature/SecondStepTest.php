@@ -25,25 +25,25 @@ it('keeps staff out of a centre until the second step is done', function (): voi
 });
 
 it('sets up the app, shows recovery codes once, and accepts each code once', function (): void {
-    $this->get('/second-step')->assertInertia(fn (AssertableInertia $p) => $p->component('SecondStep')->has('setup.secret')->has('setup.picture'));
+    $this->get('/second-step?way=setup')->assertInertia(fn (AssertableInertia $p) => $p->component('SecondStep')->has('setup.secret')->has('setup.picture'));
     $code = appCode($this->account);
     $this->post('/second-step/set-up', ['code' => $code])->assertSessionHas('recovery_codes', fn (array $codes): bool => count($codes) === 8);
     $recovery = session('recovery_codes');
 
     // The secret is never shown again.
-    $this->get('/second-step')->assertInertia(fn (AssertableInertia $p) => $p->where('setup', null));
+    $this->get('/second-step?way=setup')->assertInertia(fn (AssertableInertia $p) => $p->where('setup', null));
     $this->flushSession()->actingAs($this->account->refresh());
 
     // The same code a second time, for example read over a shoulder.
     $this->post('/second-step', ['code' => $code])->assertSessionHas('message.kind', 'stopped')->assertSessionMissing('second_step_at');
 
-    $this->post('/second-step', ['code' => $recovery[0]])->assertRedirect('/start')->assertSessionHas('second_step_at');
+    $this->withSession(['proofs' => ['code' => now()->getTimestamp()]])->post('/second-step', ['code' => $recovery[0]])->assertRedirect('/start')->assertSessionHas('second_step_at');
     $this->flushSession()->actingAs($this->account);
     $this->post('/second-step', ['code' => $recovery[0]])->assertSessionHas('message.kind', 'stopped');
 });
 
 it('stops guessing after five wrong codes', function (): void {
-    $this->get('/second-step');
+    $this->get('/second-step?way=setup');
 
     foreach (range(1, 5) as $_) {
         $this->post('/second-step/set-up', ['code' => 'wrong']);

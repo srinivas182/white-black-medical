@@ -57,14 +57,14 @@ final class CounselController extends CentreController
         $room = $this->room($request);
 
         return $this->isOpen($request) ? to_route('centre.counsel.file', $room->id)
-            : Inertia::render('centre/CounselLock', [...$this->frame($request), 'room' => ['id' => $room->id, 'name' => $room->patient->name()], 'minutes' => app(ExtraLock::class)->minutes()]);
+            : Inertia::render('centre/CounselLock', [...$this->frame($request), 'room' => ['id' => $room->id, 'name' => $room->patient->name()], 'minutes' => app(ExtraLock::class)->minutes(), 'byApp' => app(ExtraLock::class)->byApp($this->account($request))]);
     }
 
     public function unlock(Request $request): RedirectResponse
     {
         $this->open($request, Ability::ReadNotes);
         $room = $this->room($request);
-        $code = $request->validate(['code' => ['required', 'string', 'max:20']], ['code.*' => 'Type the code from your authenticator app.'])['code'];
+        $code = $request->validate(['code' => ['required', 'string', 'max:200']], ['code.*' => 'Type the code from your app, or your password.'])['code'];
         app(ExtraLock::class)->open($this->account($request), $this->me($request), $code, $request->session());
 
         return to_route('centre.counsel.file', $room->id);

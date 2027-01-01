@@ -20,6 +20,10 @@ final class EnterHq
 
         // Not found instead of forbidden: outsiders do not learn that HQ is here.
         abort_if($member === null, 404);
+        if ($request->session()->get('strong') !== true) {
+            return RequireSecondStep::strong($request);
+        }
+
         $request->attributes->set(HqMember::class, $member);
 
         return $next($request);

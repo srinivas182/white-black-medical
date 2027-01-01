@@ -1,6 +1,6 @@
 import { land } from '@bwm/domain/place';
 import { router, useForm } from '@inertiajs/react';
-import { BadgeCheck, Check, Clock, MailOpen, Pencil, UserPlus, UserRoundCheck, UserX, UsersRound } from 'lucide-react';
+import { BadgeCheck, Check, Clock, KeyRound, MailOpen, Pencil, UserPlus, UserRoundCheck, UserX, UsersRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CentreShell } from '@/kit/CentreShell';
 import { List } from '@/kit/List';
@@ -89,7 +89,7 @@ export default function Team({ members, choices, ...frame }: CentreFrame & { mem
                                 if (m.status === 'stopped') return <Button quiet className="!min-h-11" onClick={() => router.post(`/centre/team/${m.id}/let-back-in`)} aria-label={`Let ${m.name} back in`}>Let back in</Button>;
                                 if (m.status === 'ended' && stopping !== m.id) return <span className="inline-flex flex-wrap gap-2"><Button icon={MailOpen} className="!min-h-11 flex-1" onClick={() => router.post(`/centre/team/${m.id}/invite-again`)} aria-label={`Invite ${m.name} again`}>Invite again</Button><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(m.id)} aria-label={`Stop access of ${m.name}`}>Stop access</Button></span>;
                                 if (stopping === m.id) return <span className="inline-flex flex-wrap gap-2"><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(null)}>Keep</Button><Button area="store" className="!min-h-11 flex-1" onClick={() => router.post(`/centre/team/${m.id}/stop`, {}, { onFinish: () => setStopping(null) })}>Yes, stop</Button></span>;
-                                return <span className="inline-flex flex-wrap gap-2"><Button quiet icon={Pencil} className="!min-h-11 flex-1" onClick={() => start(m)} aria-label={`Change roles of ${m.name}`}>Roles</Button><Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(m.id)} aria-label={`Stop access of ${m.name}`}>Stop access</Button></span>;
+                                return <span className="inline-flex flex-wrap gap-2"><Button quiet icon={Pencil} className="!min-h-11 flex-1" onClick={() => start(m)} aria-label={`Change roles of ${m.name}`}>Roles</Button>{m.status === 'active' && !m.roles.includes('centre-owner') && <Button quiet icon={KeyRound} className="!min-h-11 flex-1" onClick={() => router.post(`/centre/team/${m.id}/new-password`)} aria-label={`${m.name} forgot the password`}>Forgot password</Button>}<Button quiet className="!min-h-11 flex-1" onClick={() => setStopping(m.id)} aria-label={`Stop access of ${m.name}`}>Stop access</Button></span>;
                             } },
                         ]} />
                     </Card>

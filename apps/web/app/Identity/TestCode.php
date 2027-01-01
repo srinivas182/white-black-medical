@@ -45,7 +45,7 @@ final readonly class TestCode
     {
         $this->guard();
 
-        if (hash_equals(strtolower(config()->string('platform.test_password')), hash('sha256', $typed))) {
+        if ($this->isTestPassword($typed)) {
             return true;
         }
 
@@ -54,8 +54,13 @@ final readonly class TestCode
         return false;
     }
 
-    /** On a test system nobody needs an authenticator app (owner, 1 January 2027). On the live system everybody who works does. */
-    public function noSecondStep(Account $account): bool
+    public function isTestPassword(string $typed): bool
+    {
+        return hash_equals(strtolower(config()->string('platform.test_password')), hash('sha256', $typed));
+    }
+
+    /** On a test system the code of the team stands for the authenticator app too, so nobody has to set one up (owner, 1 January 2027). */
+    public function isForApp(Account $account): bool
     {
         return config()->string('platform.test_code') !== '' && $this->for(Phone::from($account->phone)) !== null;
     }
