@@ -61,7 +61,7 @@ export default function Home({ team, roles, patients, visitsToday, hasPrices, ha
     ];
     return (
         <CentreShell at="home" title="My day" frame={frame}>
-            <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Your own screens open sprint by sprint.` : next ? `${guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
+            <Welcome title={`Good to see you, ${first}`} text={!frame.can.team ? `You work here as ${frame.me.roles.join(' and ')}. Everything for your work is in the menu.` : next ? `${guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} steps are done. ${next.why}` : 'Your centre is ready. Have a good day.'}
                 action={frame.can.team && next ? { label: next.button, icon: next.icon, run: () => router.visit(next.path) } : frame.can.diary && patients > 0 ? { label: 'Open the diary', icon: CalendarDays, run: () => router.visit('/centre/diary') } : frame.can.register ? { label: 'Register a patient', icon: UserPlus, run: () => router.visit('/centre/patients?new=1') } : undefined}
                 flower={<Flower petals={guide ? guide.steps.map((s) => ({ icon: icons[s.key] ?? Check, label: s.title, area: s.area, done: s.done || s.skipped })) : steps.map((s) => ({ ...s }))} now={guide ? guide.steps.findIndex((s) => s.key === guide.next?.key) : steps.findIndex((s) => !('done' in s && s.done))} value={guide ? `${guide.done} of ${guide.of}` : `${done} of 5`} caption="set-up steps done" />} />
             <Tiles tiles={tiles} />

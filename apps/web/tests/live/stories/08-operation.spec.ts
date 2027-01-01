@@ -116,10 +116,10 @@ test('8. an operation, and the way home', async ({ browser }) => {
         await expect(done(nurse)).toContainText('No count proves that nothing was left behind');
     });
     const manager = await g.as('47', place);
-    await g.step(manager, { who: 'Theatre manager', title: 'An emergency has no room', do: ['Open **Theatre**, then **Plan**. Tap **Plan** at the emergency.', 'Choose **Theatre 1**, 09:30, 90 minutes, tap **Put it into the plan**.'], see: '**This does not fit**, with the reason. You can put it in all the same, but only with your words.' }, async () => {
+    await g.step(manager, { who: 'Theatre manager', title: 'An emergency has no room', do: ['Open **Theatre**, then **Plan of the rooms**. Tap **Plan** at the emergency.', 'Choose **Theatre 1**, 09:30, 90 minutes, tap **Put it into the plan**.'], see: '**This does not fit**, with the reason. You can put it in all the same, but only with your words.' }, async () => {
         await menu(manager, 'Theatre');
-        await manager.goto('/centre/theatre/plan');
-        await manager.getByRole('button', { name: /^Plan / }).first().click();
+        await press(manager, 'Plan of the rooms');
+        await manager.getByRole('button', { name: /^Plan (?!of the rooms)/ }).first().click();
         await press(manager, 'Room: Theatre 1');
         await manager.getByLabel('Begins').fill('09:30');
         await manager.getByLabel('Minutes in the room').fill('90');

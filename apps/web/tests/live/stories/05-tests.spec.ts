@@ -40,7 +40,8 @@ test('5. a test, from the order to the answer', async ({ browser }) => {
         await expect(done(tech)).toContainText('The machine is right');
     });
     await g.step(tech, { who: 'Lab technologist', title: 'Confirm what a machine sent', do: ['Open **Laboratory**, then **Sent by machines**.', 'At **Sugar of Zodwa Sibiya** the machine put a sign. Look, tick **I looked at the machine and the tube**, tap **Confirm**.'], see: '**Confirmed.** Nobody types the number, so nobody types it wrong.' }, async () => {
-        await tech.goto('/centre/bench/talk');
+        await menu(tech, 'Laboratory');
+        await press(tech, 'Sent by machines');
         await tech.getByRole('listitem').filter({ has: tech.getByRole('button', { name: 'Confirm Sugar of Zodwa Sibiya' }) }).getByRole('checkbox').first().check();
         await press(tech, 'Confirm Sugar of Zodwa Sibiya');
         await expect(done(tech)).toContainText('Confirmed');
