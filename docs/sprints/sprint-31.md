@@ -44,3 +44,10 @@ Website 9.2. Demo people 9.3. Packages 9.1. Email 9.0. Live tests 9.0 once the s
 ## Menu, after the first look of the owner (1 January 2027)
 17. **Long menus are read in groups.** More than nine items: one line for each group, with the sum of what waits. The group of the open page is open, and each browser keeps what was opened. A phone keeps its four items and shows the groups under More.
 18. **Integrations is a page of its own,** for HQ and for owners. Settings keeps our own things: company, look, texts, apps, packages.
+
+## Twelve stories for testers (owner, 1 January 2027)
+19. **Each story runs by itself on the real address** before it stands in the guide: `apps/web/tests/live/stories`, one after the other. The same steps, words and pictures make the PDF, so the guide cannot say something that does not work.
+20. **A fresh place for each round.** On a test system the made-up people can press "Test a story again with a fresh place" under Your places. The old round stays, but nobody can book there or work there any more.
+21. **What the stories found and we repaired:** an allergy that the patient wrote before the visit did not stand beside the notes; "epilepsy" could be written on a paper for an employer; private talks of the made-up centre stood with the owner; the home page promised screens "sprint by sprint".
+
+**Covered:** 65 of 66 made-up people. The driver works only in the delivery app, and the three phone apps are tested when Expo is connected.

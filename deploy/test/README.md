@@ -30,6 +30,8 @@ Needs: Docker with Compose, 12 GB free disk for the first time, 4 GB memory, por
 
 **Most of step 1 runs by itself:** `.github/workflows/live.yml` waits until the server has the new program, signs in as each of our 66 made-up people and opens every page of the menu. It needs the secret `BWM_ROBOT_CODE` once: GitHub, Settings, Secrets and variables, Actions. The number is in `codes.sh --show`.
 
+Afterwards the same workflow plays the twelve stories of the guide for testers, each with a fresh place. A step that fails is repaired first. Only then the guide is made again.
+
 ## Limits
 - During an update the site is away for some seconds.
 - A robot that lies about its name can still read the public pages.
