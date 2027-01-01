@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { done, Guide, menu, number, press, stamp } from './guide';
+import { done, Guide, menu, number, press, stamp, tidy } from './guide';
 
 test('1. a hospital finds us and joins', async ({ browser }) => {
     const g = new Guide(browser, {
@@ -15,6 +15,7 @@ test('1. a hospital finds us and joins', async ({ browser }) => {
     const [mine, other] = [String(first), String(first + 1)];
     const checks = [/^Practice number is right/, /^It is really this person/, /^Agreement is signed/];
     await g.fresh('hospital');
+    await tidy(g);
     const visitor = await g.page();
 
     await g.step(visitor, { who: 'Visitor', title: 'Look at the website', do: ['Open **blackandwhitemedical.com**.', 'Read down to the prices.'], see: 'What we do, for whom, and what it costs. No sign-in is needed.' }, async () => {

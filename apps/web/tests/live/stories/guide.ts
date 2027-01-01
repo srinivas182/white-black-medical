@@ -119,12 +119,31 @@ export class Guide {
 
 export const number = (end: string) => `${book.robot}${end}`;
 
+/** Requests that an earlier run left open get a no. A phone number has one open request at a time. */
+export async function tidy(g: Guide) {
+    const hq = await g.as('05', /^HQ/);
+    await menu(hq, 'Requests');
+    const left = hq.getByRole('button', { name: /^Open the request of (New (Hospital|Medical centre|Solo GP)|Quick Clinic) \d{6}$/ }).filter({ visible: true });
+    for (let i = 0; i < 40; i++) {
+        await calm(hq);
+        if (!(await left.count())) break;
+        await left.first().click();
+        await press(hq, 'Say no');
+        await hq.getByLabel('Reason').fill('Left over from an earlier test.');
+        await press(hq, 'Send this no');
+        await expect(done(hq)).toContainText('You said no');
+        await press(hq, 'All requests');
+    }
+    await hq.context().close();
+}
+
 /** Asks to join and says yes at HQ, without pictures: for stories that begin with a new place. */
 export async function opened(g: Guide, kind: 'Hospital' | 'Medical centre' | 'Solo GP'): Promise<{ name: string; end: string }> {
     const end = String(84 + (Math.floor(Date.now() / 60_000) % 16));
     const name = `New ${kind} ${stamp()}`;
     // Also turns on all new functions of the test system.
     await g.fresh('lab');
+    await tidy(g);
     const visitor = await g.page();
     await visitor.goto('/join');
     await visitor.getByRole('button', { name: kind, exact: true }).click();
