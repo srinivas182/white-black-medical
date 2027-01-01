@@ -10,4 +10,4 @@ $work demo:centre "$3" "$4"
 $work hq:add 0825559001 "Test Robot"
 $work demo:centre 0825559002 "Robot Clinic"
 echo "READY. Sign in with $1 (HQ) or $3 (centre)."
-bash deploy/test/codes.sh --show | head -1
+bash deploy/test/codes.sh --show | sed -n 1p
