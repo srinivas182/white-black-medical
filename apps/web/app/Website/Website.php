@@ -28,10 +28,10 @@ final readonly class Website
 
     public function __construct(private PriceBook $prices, private PackageWords $packages, private ActivityLog $log) {}
 
-    /** @return array{tones: list<string>, sections: list<Section>} */
+    /** @return array{tones: list<string>, sections: list<Section>, pages: list<array{key: string, path: string, name: string, title: string, about: string, parts: list<string>}>} */
     public static function book(): array
     {
-        /** @var array{tones: list<string>, sections: list<Section>} */
+        /** @var array{tones: list<string>, sections: list<Section>, pages: list<array{key: string, path: string, name: string, title: string, about: string, parts: list<string>}>} */
         return json_decode((string) file_get_contents(base_path('../../packages/domain/website.json')), true, flags: JSON_THROW_ON_ERROR);
     }
 

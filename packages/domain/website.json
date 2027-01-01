@@ -677,6 +677,1149 @@
       ]
     },
     {
+      "key": "doctors",
+      "name": "Doctors",
+      "tone": "sun",
+      "fixed": true,
+      "picture": "A wide screen of this work, with made-up people.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "See patients. The rest is ready."
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Your diary, notes, prescriptions and bills in one place, on the phone or computer you have. Start alone and add a team when you need one."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Begin on your own"
+        }
+      ]
+    },
+    {
+      "key": "doctors-help",
+      "name": "Doctors: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier for a doctor"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "Notes wait until the evening."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "Sign before the patient leaves"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "Write or speak, and a draft is ready. You read it, change it and sign it. Nothing counts before you have signed."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "The phone rings while you examine somebody."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "Patients book themselves"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "They see your free times and choose one. Who cannot come gives the time back, and somebody else gets it."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "You hope that two medicines go together."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "You are warned before you sign"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "Allergies and medicines from the file stand beside the prescription. You decide, and your reason is kept."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "07:40"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "You see on your phone who comes today, and who has sent something before the visit."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "10:15"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "A visit is online. Video on a good line, voice on a weak one."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "13:00"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "Two results are in. One has to be called about today, so it stands on top."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "17:10"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "Every visit has a note and a bill. You go home."
+        }
+      ]
+    },
+    {
+      "key": "centres",
+      "name": "Medical centres",
+      "tone": "green",
+      "fixed": true,
+      "picture": "A wide screen of this work, with made-up people.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "A calm front desk, and an owner who knows"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Queue, rooms, team, stock and money of the whole centre on one page. Each person sees only what the work needs."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Open your centre"
+        }
+      ]
+    },
+    {
+      "key": "centres-help",
+      "name": "Medical centres: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier in a centre"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "Everybody asks how long it still takes."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "The waiting room sees it"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "Patients get a number. The television and their own phone say who is next, without any name."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "In the evening the drawer does not fit."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "Count, explain, done"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "Each person has an own drawer. The program shows the difference after counting, and a second person agrees."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "Nobody knows who may see what."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "Each role has its own screens"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "You invite people by phone number. When somebody leaves, the access ends at once, on every device."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "07:30"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "The front desk opens the day. Who booked online is on the list already."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "11:00"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "A doctor is ill. The program shows each patient who needs another one."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "15:20"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "Gloves run low. The order goes straight to a shop that you chose."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "18:00"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "The day is closed. You read it in one minute, also from home."
+        }
+      ]
+    },
+    {
+      "key": "laboratories",
+      "name": "Laboratories",
+      "tone": "teal",
+      "fixed": true,
+      "picture": "A wide screen of this work, with made-up people.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Every tube known, every result checked"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "From the needle to the report you see who has the sample, if it stayed cold, and who has checked the result."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Open your laboratory"
+        }
+      ]
+    },
+    {
+      "key": "laboratories-help",
+      "name": "Laboratories: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier in a laboratory"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "A tube arrives and nobody can read the name."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "The label is made at the chair"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "The patient says name and birth date, and then the label is printed. Without this step no tube is taken."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "A dangerous value waits in a list."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "It is called about, and written down"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "Such a result stands on top until somebody has reached the doctor, with name and time."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "The same person types and releases."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "Two people, always"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "Who typed a result cannot release it. The second person sees the old results beside it."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "06:30"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "The machine is checked first. If the check is wrong, no result goes out."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "09:00"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "A driver hands over the bag. Number of tubes and temperature are written down."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "12:30"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "Results of the machine come in and wait for a person."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "16:00"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "You see which tubes were refused, and why."
+        }
+      ]
+    },
+    {
+      "key": "hospitals",
+      "name": "Hospitals",
+      "tone": "indigo",
+      "fixed": true,
+      "picture": "A wide screen of this work, with made-up people.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "From the ambulance to the way home"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Beds, wards, theatre, pharmacy, kitchen and bills work on the same list. Nobody calls five times for a free bed."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Talk about your hospital"
+        }
+      ]
+    },
+    {
+      "key": "hospitals-help",
+      "name": "Hospitals: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier in a hospital"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "Finding a free bed takes five calls."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "One board for all beds"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "Free, in use, to clean, closed. The cleaner taps done, and the bed manager sees it the same second."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "The ward round is written down twice."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "Order at the bed"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "What the doctor orders stands at once on the list of the nurse, with the hour."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "Patients go home and come back."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "A page for home that is understood"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "Written in plain words and signed. Some days later the patient answers three questions, and who feels worse is called."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "02:10"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "An ambulance is on the way. The team reads who comes before the door opens."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "08:00"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "The round begins. Each patient has one page."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "11:45"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "In the theatre the count is wrong. Nobody goes on until it is right."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "15:30"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "Eleven people may go home, and it says what each one still waits for."
+        }
+      ]
+    },
+    {
+      "key": "shops",
+      "name": "Shops and suppliers",
+      "tone": "orange",
+      "fixed": true,
+      "picture": "A wide screen of this work, with made-up people.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Sell to clinics that are ready to buy"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Your machines and supplies stand where clinics work every day. They pay you directly. We take nothing from a sale."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Open your shop"
+        }
+      ]
+    },
+    {
+      "key": "shops-help",
+      "name": "Shops and suppliers: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier for a shop"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "Clinics ask for a price and never answer."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "Price, licence and service on one page"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "They compare three products side by side and order from you, with the day when it arrives."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "Goods come back, and it is your word against theirs."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "Each step has a name and a time"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "Packed, loaded, handed over with a code at the door. If you do not agree, somebody neutral reads it."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "The service is forgotten."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "The machine reminds both of you"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "Each machine has its own list: service, repairs, loans and papers of the technician."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "08:00"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "Three new orders. You say yes to each with the number of your invoice."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "10:30"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "The driver has the route, and the clinic has the code for the door."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "14:00"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "A centre asks for your own price for an ultrasound."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "16:30"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "A machine is due next month. The technician is planned."
+        }
+      ]
+    },
+    {
+      "key": "patients",
+      "name": "Patients",
+      "tone": "pink",
+      "fixed": true,
+      "picture": "The screen in the phone. A picture that is higher than wide.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Your care, without the waiting and the paper"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Book a visit, see your turn on the phone, read your results in plain words, and decide who may see them. Free for you and your family."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Sign in with my number"
+        }
+      ]
+    },
+    {
+      "key": "patients-help",
+      "name": "Patients: what gets easier",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What gets easier for you"
+        },
+        {
+          "key": "was1",
+          "label": "Today 1",
+          "most": 110,
+          "text": "You sit for hours and do not know why."
+        },
+        {
+          "key": "title1",
+          "label": "With us 1",
+          "most": 60,
+          "text": "See your turn on your phone"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 200,
+          "text": "Wait where you like. Your phone says when you are next."
+        },
+        {
+          "key": "was2",
+          "label": "Today 2",
+          "most": 110,
+          "text": "Results are words that nobody explains."
+        },
+        {
+          "key": "title2",
+          "label": "With us 2",
+          "most": 60,
+          "text": "In plain words, from your doctor"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 200,
+          "text": "What it means, what you do now, and when you test again. You can ask back."
+        },
+        {
+          "key": "was3",
+          "label": "Today 3",
+          "most": 110,
+          "text": "Each new doctor asks everything again."
+        },
+        {
+          "key": "title3",
+          "label": "With us 3",
+          "most": 60,
+          "text": "Your passport for health"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 200,
+          "text": "Allergies, medicines and results in one place. You give a code, for one day or longer, and you can stop it."
+        },
+        {
+          "key": "day",
+          "label": "Headline of the day",
+          "most": 90,
+          "text": "A day with it"
+        },
+        {
+          "key": "time1",
+          "label": "Time 1",
+          "most": 8,
+          "text": "09:00"
+        },
+        {
+          "key": "do1",
+          "label": "What happens 1",
+          "most": 140,
+          "text": "You book for your mother, from your own phone."
+        },
+        {
+          "key": "time2",
+          "label": "Time 2",
+          "most": 8,
+          "text": "09:05"
+        },
+        {
+          "key": "do2",
+          "label": "What happens 2",
+          "most": 140,
+          "text": "You write that she must not get penicillin. The doctor reads it before the visit."
+        },
+        {
+          "key": "time3",
+          "label": "Time 3",
+          "most": 8,
+          "text": "14:20"
+        },
+        {
+          "key": "do3",
+          "label": "What happens 3",
+          "most": 140,
+          "text": "Her number is next. You walk in."
+        },
+        {
+          "key": "time4",
+          "label": "Time 4",
+          "most": 8,
+          "text": "18:00"
+        },
+        {
+          "key": "do4",
+          "label": "What happens 4",
+          "most": 140,
+          "text": "The result is there, and so is the next day to test."
+        }
+      ]
+    },
+    {
+      "key": "top-prices",
+      "name": "Top of prices",
+      "tone": "indigo",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "One clear price, each month"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "You pay for the package and for nothing else. No share of your money, no fee to begin."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Join"
+        }
+      ]
+    },
+    {
+      "key": "top-switch",
+      "name": "Top of switch",
+      "tone": "rose",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Use something else today? Come over in calm steps"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "You keep your old program until your team feels sure. We do it with you, step by step."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Plan my switch"
+        }
+      ]
+    },
+    {
+      "key": "top-safety",
+      "name": "Top of safety",
+      "tone": "purple",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Health data belongs to the patient"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Who may read a file, who has read it, and how to stop it: here it is in plain words."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Read our privacy page"
+        }
+      ]
+    },
+    {
+      "key": "top-news",
+      "name": "Top of news",
+      "tone": "sun",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "News and good ideas"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Short pieces for people who run a practice, a laboratory or a hospital."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Join"
+        }
+      ]
+    },
+    {
+      "key": "news",
+      "name": "Newest news",
+      "tone": "rose",
+      "note": "Shows the three newest pieces. Without any, this part is not there.",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Fresh from us"
+        }
+      ]
+    },
+    {
+      "key": "safety-more",
+      "name": "Safety in practice",
+      "tone": "white",
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "What that means on a normal day"
+        },
+        {
+          "key": "title1",
+          "label": "Title 1",
+          "most": 60,
+          "text": "Somebody signs in from a new phone"
+        },
+        {
+          "key": "text1",
+          "label": "Text 1",
+          "most": 240,
+          "text": "Besides the password a second proof is needed. Who works with files cannot switch that off."
+        },
+        {
+          "key": "title2",
+          "label": "Title 2",
+          "most": 60,
+          "text": "Somebody opens a file"
+        },
+        {
+          "key": "text2",
+          "label": "Text 2",
+          "most": 240,
+          "text": "The name and the time are written down. The patient can read who looked."
+        },
+        {
+          "key": "title3",
+          "label": "Title 3",
+          "most": 60,
+          "text": "We help a centre"
+        },
+        {
+          "key": "text3",
+          "label": "Text 3",
+          "most": 240,
+          "text": "Our people see nothing at first. They ask, the owner says yes for one hour, and can stop it. Files of patients are never part of it."
+        },
+        {
+          "key": "title4",
+          "label": "Title 4",
+          "most": 60,
+          "text": "The internet is gone"
+        },
+        {
+          "key": "text4",
+          "label": "Text 4",
+          "most": 240,
+          "text": "The front desk goes on with its list. Everything is sent when the line is back."
+        },
+        {
+          "key": "title5",
+          "label": "Title 5",
+          "most": 60,
+          "text": "Somebody leaves the team"
+        },
+        {
+          "key": "text5",
+          "label": "Text 5",
+          "most": 240,
+          "text": "The owner taps once, and the access ends on every device."
+        },
+        {
+          "key": "title6",
+          "label": "Title 6",
+          "most": 60,
+          "text": "Somebody cannot answer"
+        },
+        {
+          "key": "text6",
+          "label": "Text 6",
+          "most": 240,
+          "text": "You can make an emergency card beforehand and choose what stands on it. Who opens it writes why, and you read it later."
+        }
+      ]
+    },
+    {
+      "key": "join-shops",
+      "name": "Join for shops",
+      "tone": "orange",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Open your shop with us"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Tell us who you are and show your licence. We look at it, and then clinics can find you."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Open my shop"
+        }
+      ]
+    },
+    {
+      "key": "join-patients",
+      "name": "Join for patients",
+      "tone": "orange",
+      "fixed": true,
+      "words": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "most": 90,
+          "text": "Begin with your phone number"
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "most": 260,
+          "text": "Nothing to pay and nothing to install. Your family can stand under the same number."
+        },
+        {
+          "key": "button",
+          "label": "Button",
+          "most": 30,
+          "text": "Sign in"
+        }
+      ]
+    },
+    {
       "key": "join",
       "name": "Join",
       "tone": "orange",
@@ -700,6 +1843,158 @@
           "most": 30,
           "text": "Join with my centre"
         }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "path": "/",
+      "name": "Home",
+      "title": "One system for doctors, centres, laboratories and hospitals",
+      "about": "Diary, queue, patient files, online visits and bills in one system for South Africa.",
+      "parts": [
+        "start",
+        "changes",
+        "follow",
+        "places",
+        "packages",
+        "news",
+        "customers",
+        "questions",
+        "join"
+      ]
+    },
+    {
+      "key": "doctors",
+      "path": "/for/doctors",
+      "name": "For doctors",
+      "title": "For doctors",
+      "about": "Your diary, notes, prescriptions and bills in one place, on the phone or computer you have. Start alone and add a team when you need one.",
+      "parts": [
+        "doctors",
+        "doctors-help",
+        "money",
+        "switch",
+        "join"
+      ]
+    },
+    {
+      "key": "centres",
+      "path": "/for/centres",
+      "name": "For medical centres",
+      "title": "For medical centres",
+      "about": "Queue, rooms, team, stock and money of the whole centre on one page. Each person sees only what the work needs.",
+      "parts": [
+        "centres",
+        "centres-help",
+        "money",
+        "switch",
+        "join"
+      ]
+    },
+    {
+      "key": "laboratories",
+      "path": "/for/laboratories",
+      "name": "For laboratories and imaging",
+      "title": "For laboratories and imaging",
+      "about": "From the needle to the report you see who has the sample, if it stayed cold, and who has checked the result.",
+      "parts": [
+        "laboratories",
+        "laboratories-help",
+        "money",
+        "switch",
+        "join"
+      ]
+    },
+    {
+      "key": "hospitals",
+      "path": "/for/hospitals",
+      "name": "For hospitals",
+      "title": "For hospitals",
+      "about": "Beds, wards, theatre, pharmacy, kitchen and bills work on the same list. Nobody calls five times for a free bed.",
+      "parts": [
+        "hospitals",
+        "hospitals-help",
+        "money",
+        "switch",
+        "join"
+      ]
+    },
+    {
+      "key": "shops",
+      "path": "/for/shops",
+      "name": "For shops and suppliers",
+      "title": "For shops and suppliers",
+      "about": "Your machines and supplies stand where clinics work every day. They pay you directly. We take nothing from a sale.",
+      "parts": [
+        "shops",
+        "shops-help",
+        "join-shops"
+      ]
+    },
+    {
+      "key": "patients",
+      "path": "/for/patients",
+      "name": "For patients",
+      "title": "For patients",
+      "about": "Book a visit, see your turn on the phone, read your results in plain words, and decide who may see them. Free for you and your family.",
+      "parts": [
+        "patients",
+        "patients-help",
+        "safety",
+        "join-patients"
+      ]
+    },
+    {
+      "key": "prices",
+      "path": "/prices",
+      "name": "Prices",
+      "title": "Prices",
+      "about": "What Black and White Medicals costs each month, for each kind of place.",
+      "parts": [
+        "top-prices",
+        "packages",
+        "money",
+        "questions",
+        "join"
+      ]
+    },
+    {
+      "key": "switch",
+      "path": "/switch",
+      "name": "Switch to us",
+      "title": "Switch to us",
+      "about": "How a practice, laboratory or hospital comes over from another program in four calm steps.",
+      "parts": [
+        "top-switch",
+        "switch",
+        "money",
+        "join"
+      ]
+    },
+    {
+      "key": "safety",
+      "path": "/safety",
+      "name": "Safety",
+      "title": "Safety",
+      "about": "Who may read a health file, who has read it, and how a patient can stop it.",
+      "parts": [
+        "top-safety",
+        "safety",
+        "safety-more",
+        "join"
+      ]
+    },
+    {
+      "key": "news",
+      "path": "/news",
+      "name": "News",
+      "title": "News",
+      "about": "Short pieces for people who run a practice, a laboratory or a hospital.",
+      "parts": [
+        "top-news",
+        "join"
       ]
     }
   ]

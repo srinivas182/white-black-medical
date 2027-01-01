@@ -1,0 +1,132 @@
+{
+  "note": "Drafts for the news of the website. HQ begins with one, changes it, and a second person puts it online. No numbers, no promises and no medical advice.",
+  "topics": [
+    "For the front desk",
+    "For doctors",
+    "For owners",
+    "For laboratories",
+    "For hospitals",
+    "For patients",
+    "Machines",
+    "How we work"
+  ],
+  "most": {
+    "title": 90,
+    "text": 200,
+    "body": 6000
+  },
+  "ideas": [
+    {
+      "key": "wait-time",
+      "topic": "For the front desk",
+      "title": "Five things to say when people have to wait",
+      "text": "Waiting feels shorter when somebody explains it. Words that your front desk can use tomorrow.",
+      "page": "home",
+      "body": "People can wait. What makes them angry is not knowing. These five sentences cost nothing, and your front desk can use them tomorrow.\n\n- \"There are four people before you. I tell you when that changes.\"\n- \"The doctor is with somebody who could not wait. Thank you for your patience.\"\n- \"You can sit outside or go to the shop. We call you in time.\"\n- \"I see that you have waited long. I ask for you now.\"\n- \"Is anything worse since you came in?\"\n\n## The last one matters most\nSomebody who feels worse in the waiting room often says nothing. Ask it once every half an hour, aloud, to everybody.\n\n## What a program can do\nIt can show the number on a television and on the phone of the patient. Then your team explains less and helps more. The sentence above stays yours. No screen says it as well as a person."
+    },
+    {
+      "key": "no-show",
+      "topic": "For owners",
+      "title": "What to do about visits where nobody comes",
+      "text": "An empty chair costs money, and somebody else needed that time. Four steps that do not blame anybody.",
+      "page": "centres",
+      "body": "Somebody books and does not come. The doctor sits there, and another patient was told that nothing is free. Here are four steps that many teams can begin with.\n\n## 1. Remind the day before\nWrite one short message with the day, the time and the place. Ask for an answer: I will come, or change it.\n\n## 2. Make it easy to cancel\nMany people do not come because calling is hard. One tap on the phone is easier, and you can give the time away.\n\n## 3. Keep a list of people who can come quickly\nWhen a time gets free, call the first one on that list.\n\n## 4. Ask why, and mean it\nWas it the taxi, the money, the fear? A kind question after a missed visit tells you more than any report.\n\nCount for one month how often it happens, and on which days. Change one thing. Count again."
+    },
+    {
+      "key": "first-week",
+      "topic": "For owners",
+      "title": "A new program in your practice: plan the first week",
+      "text": "The first week decides if your team likes it. A plan for seven days.",
+      "page": "switch",
+      "body": "A new program fails for a simple reason: everybody has to learn it on the busiest day. So plan the week.\n\n- Before: choose two people who like to help others. They learn it first.\n- Day 1: only the front desk uses it, for the diary.\n- Day 2: add the queue.\n- Day 3: one doctor writes notes with it. The others watch.\n- Day 4: make the first bills. Compare each one with the old way.\n- Day 5: talk for fifteen minutes. What was slow? What was good?\n- The next week: the other doctors begin.\n\n## Two rules that help\nKeep the old program open until nobody asks for it. And let nobody learn with real patients: use made-up ones first.\n\nIf something is unclear, write it on one list on the wall. At the end of the week most of it has one answer."
+    },
+    {
+      "key": "drawer",
+      "topic": "For the front desk",
+      "title": "The drawer does not fit. Now what?",
+      "text": "It happens in every practice. How to look for the reason without looking for somebody to blame.",
+      "page": "centres",
+      "body": "It is evening, and there is less money in the drawer than there should be. First: breathe. Most of the time nobody took anything.\n\n## Look in this order\n- Was a card payment written down as cash?\n- Was change given twice?\n- Did somebody buy milk from the drawer and forget the slip?\n- Did two people use the same drawer?\n\n## Make tomorrow easier\nGive each person an own drawer. Write down the cash for change in the morning. Count before you look at the amount that should be there, and not after. Whoever counts first is not influenced by the number.\n\nAnd when it does not fit, write one honest sentence. \"I gave wrong change\" is a good sentence. A second person reads it and says yes. Then the day is closed, and nobody carries it home."
+    },
+    {
+      "key": "plain-words",
+      "topic": "For doctors",
+      "title": "Say it so that it is understood at home",
+      "text": "Most of what we hear at the doctor is forgotten on the way home. Three habits that help.",
+      "page": "doctors",
+      "body": "A patient nods. That does not mean that the patient has understood. Three habits help, and they take less than a minute.\n\n## Say three things, not ten\nWhat is it? What do you do now? When do you come back? Everything else can stand on paper.\n\n## Use the words of the kitchen\n\"Twice a day\" is less clear than \"one in the morning with breakfast, one in the evening with supper\".\n\n## Let them say it back\nAsk: \"How will you explain this to your family?\" You hear at once what was not clear. It is no test of the patient. It is a test of how we explained it.\n\nWrite the same words down and give them along, on paper or on the phone. Somebody at home will ask, and then the answer is there."
+    },
+    {
+      "key": "label",
+      "topic": "For laboratories",
+      "title": "Why the label belongs to the chair, not to the desk",
+      "text": "A tube with the wrong name is worse than no tube. One habit that prevents it.",
+      "page": "laboratories",
+      "body": "The most dangerous tube is the one that looks right. The label is clean, the name can be read, and the blood is of somebody else.\n\nIt happens when labels are printed in advance, or when tubes are labelled later at the desk.\n\n## One habit\n- The patient is in the chair.\n- Ask: \"Please tell me your name and your birth date.\" Do not ask: \"Are you Mrs Dlamini?\" Tired people say yes.\n- Compare it with the order.\n- Print the label now, and put it on the tube while the patient can see it.\n\n## If something does not fit\nStop. Do not take the sample. A second visit is a small trouble. A wrong result can be a large one.\n\nHang these four lines beside the chair. New colleagues will thank you."
+    },
+    {
+      "key": "bed-board",
+      "topic": "For hospitals",
+      "title": "Five calls for one free bed",
+      "text": "Why finding a bed takes so long, and what changes when everybody reads the same board.",
+      "page": "hospitals",
+      "body": "A patient waits in the emergency room. Somebody calls ward A. Nobody answers. Ward B has a bed, but it is not clean. Ward C says to call again in an hour.\n\nThe bed was there all the time. Only nobody knew it in the same moment.\n\n## One board with four words\nFree. In use. To clean. Closed. That is enough to begin, even on a whiteboard.\n\n## Who changes it\nThe person who does the work. The nurse when somebody leaves. The cleaner when the bed is ready. Not an office, two hours later.\n\n## What to count\nWrite down for one week how long it takes from \"this patient needs a bed\" to \"the patient lies in it\". Then change one thing and count again.\n\nDo not put names on a board that visitors can see."
+    },
+    {
+      "key": "ask-back",
+      "topic": "For patients",
+      "title": "Seven questions to take to your doctor",
+      "text": "Write them on your phone before you go. You are allowed to ask each one.",
+      "page": "patients",
+      "body": "You have ten minutes with the doctor, and at home you remember what you wanted to ask. Take this list along.\n\n- What do you think it is?\n- What else could it be?\n- What is this test for, and when do I hear about it?\n- What is this medicine for, and how long do I take it?\n- Does it go together with what I take already?\n- What should worry me, and whom do I call then?\n- When do I come back?\n\n## Two tips\nBring your medicines in a bag, also the ones from the shop. And bring somebody with you if you like. Four ears hear more than two.\n\nIf you have not understood something, say so. That is not rude. A good doctor wants to know it.\n\nThis list does not replace a visit. In an emergency do not read on, call for help."
+    },
+    {
+      "key": "leave",
+      "topic": "For owners",
+      "title": "When somebody leaves your team: a list for the last day",
+      "text": "The flowers are bought. But who ends the access to the files?",
+      "page": "safety",
+      "body": "Somebody leaves. There is cake, and everybody is a little sad. One thing is often forgotten: this person can still sign in.\n\n## A list for the last day\n- End the sign-in, on all devices, on the same day.\n- Take back keys, cards and the phone of the practice.\n- Change each password that was shared. Better: never share one.\n- Who reads the messages that still come for this person?\n- Which patients were waiting for an answer from this person? Give each one to a name.\n\n## It is no sign of mistrust\nSay it on the first day already: \"When somebody leaves, we close the access at once. We do that for everybody.\" Then nobody takes it personally.\n\nKeep this list where the papers for new colleagues are. Coming and going belong together."
+    },
+    {
+      "key": "machine",
+      "topic": "Machines",
+      "title": "Before you buy a machine: nine questions for the shop",
+      "text": "The price is only the first number. Ask these before you sign.",
+      "page": "shops",
+      "body": "A machine for your practice is with you for years. The price is the first number, and not the last one. Ask the shop these questions.\n\n- What does it cost with delivery and setting up?\n- Who shows my team how it works, and how long does that take?\n- What do I need to buy again and again, and what does it cost?\n- How often does it need a service, and who does it?\n- How fast does somebody come when it breaks?\n- Do I get another one while mine is away?\n- How long is the guarantee, and what is not in it?\n- Which licence is needed for it, by you and by me?\n- Who takes it back when it is old?\n\nLet them write down the answers. Then put two or three offers side by side. The cheapest one on paper is not always the cheapest one in five years."
+    },
+    {
+      "key": "consent",
+      "topic": "How we work",
+      "title": "Who may read a file? How we think about it",
+      "text": "Health data belongs to the patient. What that means in our program.",
+      "page": "safety",
+      "body": "A health file is the most private thing that we look after. So we began with one sentence: the patient decides.\n\n## Another centre wants to read it\nIt asks. The patient gets a code on the phone and can say yes or no. Without the code nothing opens. The yes has an end, and the patient can stop it earlier.\n\n## Somebody looks into a file\nEach look is written down with a name and a time.\n\n## We help a centre\nOur own people see nothing at first. They ask for a part, for example the settings. The owner says yes for one hour. Files of patients are never on that list.\n\n## What we do not do\nWe do not sell health data. We show no advertising to patients.\n\nIf you think that we should do something better, tell us."
+    },
+    {
+      "key": "small-start",
+      "topic": "For doctors",
+      "title": "Opening your own practice? Begin small",
+      "text": "You do not need everything on the first day. What can wait, and what cannot.",
+      "page": "doctors",
+      "body": "The list for a new practice is long, and much of it can wait. Here is one way to sort it.\n\n## Needed on the first day\n- Your registration, and whatever the law asks for. Get advice on this early.\n- A room where nobody can listen.\n- A way to keep files safe.\n- A bill with your name, and an account where the money arrives.\n- A phone number that somebody answers.\n\n## Can wait\n- The second room.\n- The large screen.\n- A machine that you will use twice a month. Ask if you can rent it, or send patients to somebody who has one.\n\n## Ask yourself each month\nWhat did I do by hand that took an hour? That is the next thing to make easier. Not what the neighbour has.\n\nBegin small, and begin properly. It is easier to grow from order than from a pile of paper."
+    },
+    {
+      "key": "handover",
+      "topic": "For hospitals",
+      "title": "A handover in one minute",
+      "text": "At the change of the shift things get lost. Five lines that carry the patient across.",
+      "page": "hospitals",
+      "body": "Two tired people stand at the door, and one wants to go home. In this minute things get lost. Use the same five lines each time.\n\n- Who: name, age, bed.\n- Why here: one sentence.\n- Until now: what was done, and what was given.\n- Now: how is the patient at this moment?\n- Open: what waits, and until when?\n\n## Then the most important part\nThe other person says it back in short words. \"So at ten I look at the blood pressure, and I call you if it is low.\" Now both know that it has arrived.\n\nIf a line is empty, say that it is empty. \"Nobody knows about allergies\" is information. Silence is not.\n\nTry it for one week on one ward. Print the five lines on a small card for the pocket."
+    },
+    {
+      "key": "feedback",
+      "topic": "For owners",
+      "title": "Ask one question at the door",
+      "text": "Long forms stay empty. One question is enough to learn something each week.",
+      "page": "centres",
+      "body": "Most feedback forms have twenty questions, and nobody fills them in. Ask one.\n\n\"What should we do better next time?\"\n\n## How to ask\n- At the door, when people leave, or some hours later on the phone.\n- Ask everybody, and not only those who smile.\n- Say thank you, and explain nothing. Whoever has to listen to a defence does not answer again.\n\n## What to do with it\nRead the answers together, for ten minutes each week. Choose one thing. Only one. Write on the wall what you changed: \"You said that it is cold in the waiting room. We bought a heater.\"\n\nThat last sentence is the important one. People see that somebody listens, and next week you hear more.\n\nIf somebody writes about a mistake in the treatment, do not wait for the meeting. Call the same day."
+    }
+  ]
+}

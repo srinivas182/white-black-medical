@@ -168,6 +168,7 @@ use App\Http\Controllers\Hq\LaunchController;
 use App\Http\Controllers\Hq\LessonsController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\LibraryDeskController;
+use App\Http\Controllers\Hq\NewsController;
 use App\Http\Controllers\Hq\OnCallController;
 use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
@@ -286,6 +287,14 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 });
 
 Route::get('/', [PublicSiteController::class, 'show'])->name('website');
+Route::get('/for/{page}', [PublicSiteController::class, 'show'])->whereIn('page', ['doctors', 'centres', 'laboratories', 'hospitals', 'shops', 'patients'])->name('site.for');
+
+foreach (['prices', 'switch', 'safety'] as $sitePage) {
+    Route::get("/{$sitePage}", [PublicSiteController::class, 'show'])->defaults('page', $sitePage)->name("site.{$sitePage}");
+}
+
+Route::get('/news', [PublicSiteController::class, 'news'])->name('site.news');
+Route::get('/news/{slug}', [PublicSiteController::class, 'piece'])->where('slug', '[a-z0-9-]{1,110}')->name('site.news.piece');
 Route::get('/website/picture/{picture}', [PublicSiteController::class, 'picture'])->whereUuid('picture')->withoutMiddleware('web')->middleware('throttle:300,1');
 // A service outside asks this each minute, and calls a person when the answer is no.
 // The hosting asks both sites, and sends people to the one that says yes.
@@ -2394,6 +2403,17 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/website/pictures', [WebsiteController::class, 'picture'])->middleware('throttle:20,1');
             Route::post('/website/versions/{version}', [WebsiteController::class, 'bringBack'])->whereUuid('version');
             Route::delete('/website', [WebsiteController::class, 'throwAway']);
+            Route::get('/news', [NewsController::class, 'index'])->name('news');
+            Route::post('/news', [NewsController::class, 'begin'])->middleware('throttle:60,1');
+            Route::prefix('/news/{piece}')->whereUuid('piece')->group(function (): void {
+                Route::get('/', [NewsController::class, 'show'])->name('news.one');
+                Route::put('/', [NewsController::class, 'save'])->middleware('throttle:60,1');
+                Route::delete('/', [NewsController::class, 'throwAway']);
+                Route::post('/ask', [NewsController::class, 'ask']);
+                Route::post('/take-back', [NewsController::class, 'takeBack']);
+                Route::post('/decide', [NewsController::class, 'decide']);
+                Route::post('/picture', [NewsController::class, 'picture'])->middleware('throttle:20,1');
+            });
             Route::get('/invoices', [InvoicesController::class, 'index'])->name('invoices');
             Route::post('/invoices', [InvoicesController::class, 'make']);
             Route::put('/invoices/company', [InvoicesController::class, 'company']);

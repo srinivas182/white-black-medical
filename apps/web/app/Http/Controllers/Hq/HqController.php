@@ -25,6 +25,7 @@ use App\Start\StartReport;
 use App\Support\HelpRequest;
 use App\Updates\UpdateReport;
 use App\Watch\WatchReport;
+use App\Website\NewsPiece;
 use App\Website\WebsiteVersion;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -67,7 +68,7 @@ abstract class HqController extends Controller
             'mayUpdate' => $updates = $me->may(HqAbility::HandleUpdates), 'openUpdates' => $updates ? app(UpdateReport::class)->waiting() : 0,
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
             'library' => $help && app(Library::class)->isThere() ? app(Library::class)->waitingForUs() : null,
-            'maySite' => $site = $me->may(HqAbility::WriteWebsite), 'openSite' => $site && WebsiteVersion::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->exists() ? 1 : 0,
+            'maySite' => $site = $me->may(HqAbility::WriteWebsite), 'openSite' => $site ? WebsiteVersion::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() + NewsPiece::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() : 0,
             'partners' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Partners::class)->isThere(),
             'mayWatch' => $watches = $me->may(HqAbility::KeepRunning), 'openAlarms' => $watches ? app(WatchReport::class)->waiting() : 0,
             'mayCountries' => $me->may(HqAbility::KeepCountries) && app(CountryKit::class)->on(), 'mayTrends' => $me->may(HqAbility::SeeTrends), 'mayWords' => $me->may(HqAbility::CheckWords),
