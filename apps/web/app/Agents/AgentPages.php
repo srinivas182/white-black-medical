@@ -59,13 +59,13 @@ final readonly class AgentPages
         $levels = $this->fees->below($a);
         $plan = $this->plan();
         $n = $levels === [] ? collect() : AgentCentre::query()->toBase()->whereIn('agent_id', array_keys($levels))->whereNull('ended_at')->selectRaw('agent_id, count(*) as n')->groupBy('agent_id')->pluck('n', 'agent_id');
-        $most = max($this->rules->open, count($plan->percents ?? []));
+        $most = max($this->rules->open, count($plan->percents));
         $parent = $a->parent_id === null ? null : Agent::query()->find($a->parent_id);
         $rows = [];
 
         for ($i = 1; $i <= $most; $i++) {
             $ids = array_keys($levels, $i, true);
-            $rows[] = ['level' => $i, 'agents' => count($ids), 'centres' => array_sum(array_map(fn (string $id): int => (int) ($n[$id] ?? 0), $ids)), 'percent' => $plan === null ? null : (float) ($plan->percents[$i - 1] ?? 0)];
+            $rows[] = ['level' => $i, 'agents' => count($ids), 'centres' => array_sum(array_map(fn (string $id): int => (int) ($n[$id] ?? 0), $ids)), 'percent' => (float) ($plan->percents[$i - 1] ?? 0)];
         }
 
         $people = Agent::query()->where('parent_id', $a->id)->orderByDesc('created_at')->limit(300)->get();
@@ -82,7 +82,7 @@ final readonly class AgentPages
         $plan = $this->plan();
 
         return [
-            'today' => Country::of($a->country)->today()->toDateString(), 'open' => $this->fees->open($a), 'plan' => $plan === null ? null : $this->planRow($plan, null),
+            'today' => Country::of($a->country)->today()->toDateString(), 'open' => $this->fees->open($a), 'plan' => $this->planRow($plan, null),
             'papers' => array_values($papers->map(fn (AgentPaper $x): array => ['id' => $x->id, 'number' => $x->number, 'on' => $this->date($x->created_at), 'total' => $x->total_cents, 'paid' => $x->paid_on, 'lines' => $x->lines])->all()),
             'paid' => (int) AgentPaper::query()->where('agent_id', $a->id)->whereNotNull('paid_on')->sum('total_cents'),
             'months' => ['labels' => array_map(fn (Carbon $m): string => $m->format('M'), $months), 'values' => array_map(fn (Carbon $m): int => (int) $papers->filter(fn (AgentPaper $x): bool => $x->created_at->copy()->setTimezone($m->timezone)->isSameMonth($m))->sum('total_cents'), $months)],
@@ -109,7 +109,7 @@ final readonly class AgentPages
             'agents' => array_map(fn (Agent $a): array => ['id' => $a->id, 'name' => $a->name, 'town' => $a->town, 'code' => $a->code, 'ended' => $a->off_at !== null, 'people' => (int) ($people[$a->id] ?? 0), 'centres' => (int) ($centres[$a->id] ?? 0), 'open' => $this->fees->open($a)['total'], 'bank' => $a->bank !== null], $pages->items()),
             'numbers' => ['agents' => Agent::query()->whereNull('off_at')->count(), 'centres' => AgentCentre::query()->whereNull('ended_at')->count(), 'unpaid' => (int) ($all->open ?? 0), 'paid' => (int) ($all->paid ?? 0)],
             'unpaid' => array_values($unpaid->map(fn (AgentPaper $p): array => ['id' => $p->id, 'agent' => $p->agent->name, 'agentId' => $p->agent_id, 'number' => $p->number, 'on' => $this->date($p->created_at), 'total' => $p->total_cents, 'by' => $p->made_by, 'mine' => $p->made_id === $me->id, 'bank' => $me->may(HqAbility::HandleInvoices) ? $p->bank : null])->all()),
-            'plans' => array_values(AgentPlan::query()->orderByDesc('created_at')->limit(12)->get()->map(fn (AgentPlan $p): array => $this->planRow($p, $me))->all()),
+            'plans' => array_values(AgentPlan::query()->orderByDesc('created_at')->limit(12)->get()->map(fn (AgentPlan $p): array => $this->planRow($p, $me))->push($this->planRow($this->rules->first(), $me))->all()),
             'today' => Country::of(config()->string('platform.country'))->today()->toDateString(),
         ];
     }
@@ -130,15 +130,15 @@ final readonly class AgentPages
     }
 
     /** The plan that counts today. */
-    public function plan(): ?AgentPlan
+    public function plan(): AgentPlan
     {
-        return AgentPlan::query()->whereNotNull('second_at')->where('from_month', '<=', Country::of(config()->string('platform.country'))->today()->toDateString())->orderByDesc('from_month')->orderByDesc('second_at')->first();
+        return AgentPlan::query()->whereNotNull('second_at')->where('from_month', '<=', Country::of(config()->string('platform.country'))->today()->toDateString())->orderByDesc('from_month')->orderByDesc('second_at')->first() ?? $this->rules->first();
     }
 
     /** @return array<string, mixed> */
     private function planRow(AgentPlan $p, ?HqMember $me): array
     {
-        return ['id' => $p->id, 'from' => $p->from_month, 'percents' => array_map(floatval(...), $p->percents), 'months' => $p->months, 'words' => $p->words, 'state' => $p->state(), 'by' => $me === null ? '' : $p->made_by, 'second' => $me === null ? null : $p->second_by, 'mine' => $p->made_id === $me?->id];
+        return ['id' => (string) $p->id, 'from' => $p->from_month, 'percents' => array_map(floatval(...), $p->percents), 'months' => $p->months, 'words' => $p->words, 'state' => $p->exists ? $p->state() : 'yes', 'by' => $me === null ? '' : $p->made_by, 'second' => $me === null ? null : $p->second_by, 'mine' => $p->made_id === $me?->id];
     }
 
     private function days(Agent $a): Builder

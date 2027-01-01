@@ -28,22 +28,6 @@ export async function drawPost(canvas: HTMLCanvasElement, post: Pick<SharePost, 
     const edge = wide ? 64 : 88;
     c.fillStyle = tone.back;
     c.fillRect(0, 0, w, h);
-    // The flower of the product grows out of the corner.
-    const grow = wide ? 1.9 : 3;
-    c.save();
-    c.translate(w - (wide ? 40 : 60), h - (wide ? 30 : 60));
-    tone.petals.forEach((a, i) => {
-        c.save();
-        c.rotate((-82 + i * 41) * (Math.PI / 180));
-        c.scale(grow, grow);
-        const fill = c.createLinearGradient(0, -156, 0, -52);
-        fill.addColorStop(0, areas[a].light);
-        fill.addColorStop(1, areas[a].base);
-        c.fillStyle = fill;
-        c.fill(new Path2D('M0 -52 C 28.9 -62 41.25 -92 41.25 -112 C 41.25 -140 22.7 -156 0 -156 C -22.7 -156 -41.25 -140 -41.25 -112 C -41.25 -92 -28.9 -62 0 -52 Z'));
-        c.restore();
-    });
-    c.restore();
     // The sign and the name.
     const top = shape === 'status' ? 250 : edge;
     c.save();
@@ -78,6 +62,22 @@ export async function drawPost(canvas: HTMLCanvasElement, post: Pick<SharePost, 
     c.font = `500 ${small}px "Atkinson Hyperlegible Next Variable"`;
     y += small * 0.5;
     for (const l of linesOf(post.ask, room, (s) => c.measureText(s).width)) { c.fillText(l, edge, y); y += small * 1.35; }
+    // The flower of the product grows out of the corner, only as far as the words leave room.
+    const grow = wide ? 1.9 : Math.max(1, Math.min(3, (h - 60 - y + small * 0.6) / 156));
+    c.save();
+    c.translate(w - (wide ? 40 : 60), h - (wide ? 30 : 60));
+    tone.petals.forEach((a, i) => {
+        c.save();
+        c.rotate((-82 + i * 41) * (Math.PI / 180));
+        c.scale(grow, grow);
+        const fill = c.createLinearGradient(0, -156, 0, -52);
+        fill.addColorStop(0, areas[a].light);
+        fill.addColorStop(1, areas[a].base);
+        c.fillStyle = fill;
+        c.fill(new Path2D('M0 -52 C 28.9 -62 41.25 -92 41.25 -112 C 41.25 -140 22.7 -156 0 -156 C -22.7 -156 -41.25 -140 -41.25 -112 C -41.25 -92 -28.9 -62 0 -52 Z'));
+        c.restore();
+    });
+    c.restore();
     if (address) {
         const foot = shape === 'status' ? h - 270 : h - edge;
         c.font = `700 ${wide ? 28 : 34}px "Atkinson Hyperlegible Next Variable"`;

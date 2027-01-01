@@ -6,6 +6,7 @@ namespace App\Joining;
 
 use App\Activity\ActivityLog;
 use App\Agents\Agents;
+use App\Ask\Leads;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Country\Country;
@@ -79,6 +80,7 @@ final readonly class Joining
             $r->update(['stage' => 'approved', 'opened_centre_id' => $centre->id, 'handled_by' => $by->id, 'decided_at' => now()]);
             app(Partners::class)->came($r, $centre);
             app(Agents::class)->came($r, $centre);
+            app(Leads::class)->opened($r);
             $this->log->hq($by, 'join.approved', ['request' => $r->id, 'centre' => $name]);
 
             return $centre;

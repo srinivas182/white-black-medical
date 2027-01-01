@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Hq;
 use App\Access\HqAbility;
 use App\Access\RoleBook;
 use App\Agents\Agents;
+use App\Ask\Leads;
 use App\Booking\BookingWatch;
 use App\Buying\LateReport;
 use App\Country\CountryKit;
@@ -70,6 +71,7 @@ abstract class HqController extends Controller
             'openStarts' => $me->may(HqAbility::OpenCentres) ? app(StartReport::class)->waiting() : 0,
             'library' => $help && app(Library::class)->isThere() ? app(Library::class)->waitingForUs() : null,
             'maySite' => $site = $me->may(HqAbility::WriteWebsite), 'openSite' => $site ? WebsiteVersion::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() + NewsPiece::query()->where('state', 'asked')->where('made_by', '<>', $me->id)->count() : 0,
+            'openLeads' => $me->may(HqAbility::KeepPartners) ? app(Leads::class)->waiting() : null,
             'agents' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Agents::class)->isThere(),
             'partners' => ($me->may(HqAbility::KeepPartners) || $me->may(HqAbility::HandleInvoices)) && app(Partners::class)->isThere(),
             'mayWatch' => $watches = $me->may(HqAbility::KeepRunning), 'openAlarms' => $watches ? app(WatchReport::class)->waiting() : 0,

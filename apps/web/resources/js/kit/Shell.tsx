@@ -124,7 +124,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                     </button>
                 )}
             </nav>
-            <div className="print:hidden"><AskMe help={help} askAt={askAt} /></div>
+            <div className="print:hidden"><AskMe help={help} askAt={askAt} side={ask} menu={menu} go={(k) => go(k as K)} /></div>
         </div>
     );
 }
