@@ -145,3 +145,10 @@ export async function findFile(page: Page, name: string) {
     await page.getByRole('button', { name: `Open the file of ${name}` }).filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/centre\/patients\/[0-9a-f-]{36}/);
 }
+
+/** The page of a patient asks for the birth date once in each browser. */
+export async function birth(page: Page, day: string) {
+    const box = page.getByLabel('Your birth date');
+    await expect(box.or(page.getByRole('navigation', { name: 'Main menu' }).first()).first()).toBeVisible();
+    if (await box.isVisible()) { await box.fill(day); await press(page, 'Open'); await expect(box).toHaveCount(0); }
+}

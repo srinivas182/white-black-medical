@@ -625,7 +625,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(RequireSecondStep::class)->group(function (): void {
         Route::post('/start/begin/{number}', [StartController::class, 'begin'])->whereNumber('number')->middleware('throttle:10,1');
-        Route::post('/start/round', [StartController::class, 'round'])->middleware('throttle:20,60');
+        Route::post('/start/round', [StartController::class, 'round'])->middleware('throttle:60,60');
         Route::post('/start/centres/{centre}', [StartController::class, 'choose'])->whereUuid('centre');
 
         // Outside the centre on purpose: one request works for one centre only.

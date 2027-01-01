@@ -1,29 +1,34 @@
 import { expect, test } from '@playwright/test';
-import { done, findFile, Guide, menu, no, press } from './guide';
+import { birth, done, findFile, Guide, menu, no, press } from './guide';
 
 test('4. one patient, one day', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 4, title: 'One patient, one day', goal: 'From booking at home to a paid bill, across six people.',
-        people: [['Patient (Zanele Dube)', '71'], ['Front desk', '13'], ['Nurse', '22'], ['Owner who is also a doctor', '02'], ['Pharmacy', 'no sign-in']],
+        people: [['New patient (Nomsa Dlamini)', 'any phone number that is not in the list, for example 082 555 0096'], ['Front desk', '13'], ['Nurse', '22'], ['Owner who is also a doctor', '02'], ['Pharmacy', 'no sign-in']],
         say: 'The patient books at home, the front desk sees who waits, the doctor writes once, and the bill is paid with one tap. Nobody types the same thing twice.',
         ask: ['How do your patients book today?', 'Where do you lose the most time between the door and the bill?'],
     });
     const centre = await g.fresh('centre');
-    const home = await g.as('71', undefined, true);
-    const birth = async (page: typeof home, day = '1991-04-17') => {
-        const box = page.getByLabel('Your birth date');
-        await expect(box.or(page.getByRole('navigation', { name: 'Main menu' }).first()).first()).toBeVisible();
-        if (await box.isVisible()) { await box.fill(day); await press(page, 'Open'); await expect(box).toHaveCount(0); }
-    };
+    const home = await g.as(String(84 + (Math.floor(Date.now() / 60_000) % 16)), undefined, true);
     await home.goto('/me');
-    await g.step(home, { who: 'Patient', title: 'Open your own care', do: ['Sign in as the patient. Use a phone, or make the window small.', 'Choose **My own care**. Type the birth date **17 April 1991** if the page asks for it.'], see: 'The home page of Zanele and her family.' }, async () => {
-        await birth(home);
-        await expect(home.getByRole('heading', { level: 1 })).toBeVisible();
+    await g.step(home, { who: 'Patient', title: 'Say who you are', do: ['Sign in with a new phone number. Use a phone, or make the window small. Tap **Use a code** if the number has no password.', 'Type **Nomsa**, **Dlamini** and the birth date **9 June 1984**. Tap **Save this person**.'], see: '**Nomsa is added.** More people of the family can be added with the same phone.' }, async () => {
+        const first = home.getByLabel('First name');
+        const box = home.getByLabel('Your birth date');
+        await expect(first.or(box).or(home.getByRole('navigation', { name: 'Main menu' })).first()).toBeVisible();
+        // The number was used in an earlier run.
+        if (!(await first.isVisible())) { await birth(home, '1984-06-09'); return; }
+        await first.fill('Nomsa');
+        await home.getByLabel('Last name').fill('Dlamini');
+        await home.getByLabel('Birth date').fill('1984-06-09');
+        await press(home, 'Save this person');
+        await expect(done(home)).toContainText('Nomsa is added');
     });
-    await g.step(home, { who: 'Patient', title: 'Book a visit', do: ['Tap **Book a visit**, type **Sunrise** and tap **Find**.', 'Choose the newest centre, then **Zanele Dube**, **Doctor visit**, a day and a time.', 'The first time a centre asks a few things: **No ID now**, **Female**, **We pay ourselves**, **Yes, send**. Tap **Book this visit**.'], see: '**Your visit is booked.**' }, async () => {
+    await g.step(home, { who: 'Patient', title: 'Book a visit', do: ['Tap **Book a visit**, type **Sunrise** and tap **Find**.', 'Choose the newest centre, then **Doctor visit**, a day and a time.', 'The first time a centre asks a few things: **No ID now**, **Female**, **We pay ourselves**, **Yes, send**. Tap **Book this visit**.'], see: '**Your visit is booked.**' }, async () => {
         await home.goto(`/me/book?find=${encodeURIComponent(centre)}`);
         await home.getByRole('button', { name: `Book at ${centre}` }).first().click();
-        await home.getByRole('group', { name: 'Who is it for?' }).getByRole('button', { name: 'Zanele Dube' }).click();
+        const whom = home.getByRole('group', { name: 'Who is it for?' }).getByRole('button', { name: 'Nomsa Dlamini' });
+        await expect(home.getByRole('button', { name: /^Doctor visit/ }).first()).toBeVisible();
+        if (await whom.count()) await whom.first().click();
         await home.getByRole('button', { name: /^Doctor visit/ }).first().click();
         await home.getByRole('button', { name: /, \d+ free$/ }).nth(2).click();
         await home.getByRole('group', { name: 'Free times' }).getByRole('button').nth(3).click();
@@ -87,9 +92,9 @@ test('4. one patient, one day', async ({ browser }) => {
         await expect(desk.getByRole('button', { name: /^Visit of .* is done$/ }).first()).toBeVisible();
         await expect(tv.getByText('Sizwe')).toHaveCount(0);
     });
-    await g.step(desk, { who: 'Front desk', title: 'Check who booked online', do: ['Open **Patients**. At Zanele Dube it says **Check who this is**. Open that file.', 'Look at the ID card of the person, then tap **Same person as file**, then **Yes, one file**.'], see: '**Both files are one now.** Before this check no doctor can write into the new file.' }, async () => {
+    await g.step(desk, { who: 'Front desk', title: 'Check who booked online', do: ['Open **Patients**. At Nomsa Dlamini it says **Check who this is**. Open that file.', 'Look at the ID card of the person, then tap **Same person as file**, then **Yes, one file**.'], see: '**Both files are one now.** Before this check no doctor can write into the new file.' }, async () => {
         await menu(desk, 'Patients');
-        await desk.getByRole('button', { name: 'Open the file of Zanele Dube' }).filter({ visible: true }).first().click();
+        await desk.getByRole('button', { name: 'Open the file of Nomsa Dlamini' }).filter({ visible: true }).first().click();
         await expect(desk.getByRole('heading', { name: 'Who is this?' })).toBeVisible();
         await desk.getByRole('button', { name: /^Same person as file/ }).first().click();
         await press(desk, 'Yes, one file');
@@ -100,10 +105,11 @@ test('4. one patient, one day', async ({ browser }) => {
         await press(desk, 'Show in the app of the patient');
         key = await desk.getByTestId('app-code').innerText();
     });
-    await g.step(home, { who: 'Patient', title: 'Connect the file', do: ['Open **Visits** and tap **I have a code from my centre**.', 'Choose **Zanele Dube**, type the code and tap **Connect the file**.'], see: 'The centre **is connected.** Results and prescriptions of this centre come to the phone now.' }, async () => {
+    await g.step(home, { who: 'Patient', title: 'Connect the file', do: ['Open **Visits** and tap **I have a code from my centre**.', 'Type the code and tap **Connect the file**.'], see: 'The centre **is connected.** Results and prescriptions of this centre come to the phone now.' }, async () => {
         await menu(home, 'Visits');
         await press(home, 'I have a code from my centre');
-        await home.getByLabel('Whose file is it?').selectOption({ label: 'Zanele Dube' });
+        const whose = home.getByLabel('Whose file is it?');
+        if (await whose.count()) await whose.selectOption({ label: 'Nomsa Dlamini' });
         await home.getByLabel('Code', { exact: true }).fill(key);
         await press(home, 'Connect the file');
         await expect(done(home)).toContainText('is connected');
@@ -135,8 +141,8 @@ test('4. one patient, one day', async ({ browser }) => {
     });
 
     const doctor = await g.as('02', centre);
-    const file = () => findFile(doctor, 'Zanele Dube');
-    await g.step(doctor, { who: 'Doctor', title: 'Write the note and sign', do: ['Open **Patients**, type **Zanele**, tap **Find** and open her file. Then **Story and notes**, **Write a note**.', 'Fill in why she came, what you found, what you think it is, and simple words for her.', 'Tap **Sign the note**.'], see: '**Signed.** From now on nobody can change it without a trace.', also: ['Close the page before you sign: the draft is still there, and **My day** reminds you.'] }, async () => {
+    const file = () => findFile(doctor, 'Nomsa Dlamini');
+    await g.step(doctor, { who: 'Doctor', title: 'Write the note and sign', do: ['Open **Patients**, type **Nomsa**, tap **Find** and open her file. Then **Story and notes**, **Write a note**.', 'Fill in why she came, what you found, what you think it is, and simple words for her.', 'Tap **Sign the note**.'], see: '**Signed.** From now on nobody can change it without a trace.', also: ['Close the page before you sign: the draft is still there, and **My day** reminds you.'] }, async () => {
         await file();
         await press(doctor, /^Story and notes/);
         const write = doctor.getByRole('button', { name: 'Write a note' });
@@ -207,13 +213,13 @@ test('4. one patient, one day', async ({ browser }) => {
         code = await home.getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/).first().innerText();
     });
     const shop = await g.page();
-    await g.step(shop, { who: 'Pharmacy', title: 'Open the prescription', do: ['Open **blackandwhitemedical.com/rx** without signing in.', 'Type the code and the birth date **17 April 1991**. Tap **Open it**.'], see: 'The medicine, the doctor and the reason for the warning. Because the signature is a test, it says **Practice only. Give nothing.**', also: ['Type a wrong birth date: the code and the date **do not fit together**.'] }, async () => {
+    await g.step(shop, { who: 'Pharmacy', title: 'Open the prescription', do: ['Open **blackandwhitemedical.com/rx** without signing in.', 'Type the code and the birth date **9 June 1984**. Tap **Open it**.'], see: 'The medicine, the doctor and the reason for the warning. Because the signature is a test, it says **Practice only. Give nothing.**', also: ['Type a wrong birth date: the code and the date **do not fit together**.'] }, async () => {
         await shop.goto('/rx');
         await shop.getByLabel('Code').fill(code);
-        await shop.getByLabel('Birth date of the patient').fill('1991-04-18');
+        await shop.getByLabel('Birth date of the patient').fill('1984-06-10');
         await press(shop, 'Open it');
         await no(shop, 'do not fit together');
-        await shop.getByLabel('Birth date of the patient').fill('1991-04-17');
+        await shop.getByLabel('Birth date of the patient').fill('1984-06-09');
         await press(shop, 'Open it');
         await expect(shop.getByRole('heading', { name: 'Practice only. Give nothing' })).toBeVisible();
     });
@@ -248,8 +254,8 @@ test('4. one patient, one day', async ({ browser }) => {
         await press(desk, 'Save the payment');
         await expect(desk.getByRole('heading', { name: 'Paid in full' })).toBeVisible();
     });
-    await g.step(desk, { who: 'Front desk', title: 'Ask for a discount', do: ['Make a bill for Nomsa Dlamini with **Doctor visit**.', 'Type **50** at **Discount** and the reason **Waited two hours**.', 'Tap **Ask for the discount**.'], see: '**Sent for a yes.** The front desk cannot give a large discount alone.' }, async () => {
-        await findFile(desk, 'Nomsa Dlamini');
+    await g.step(desk, { who: 'Front desk', title: 'Ask for a discount', do: ['Make another bill for Kagiso Molefe with **Doctor visit**.', 'Type **50** at **Discount** and the reason **Waited two hours**.', 'Tap **Ask for the discount**.'], see: '**Sent for a yes.** The front desk cannot give a large discount alone.' }, async () => {
+        await findFile(desk, 'Kagiso Molefe');
         await press(desk, 'Make a bill');
         await press(desk, 'Add Doctor visit');
         await desk.getByLabel('Discount').fill('50');
@@ -257,13 +263,13 @@ test('4. one patient, one day', async ({ browser }) => {
         await press(desk, 'Ask for the discount');
         await expect(done(desk)).toContainText('sent for a yes');
     });
-    await g.step(doctor, { who: 'Owner', title: 'Say yes to the discount', do: ['Open **Bills**.', 'Tap **Yes** at the discount for Nomsa Dlamini.'], see: 'The bill is made with the discount.' }, async () => {
+    await g.step(doctor, { who: 'Owner', title: 'Say yes to the discount', do: ['Open **Bills**.', 'Tap **Yes** at the discount for Kagiso Molefe.'], see: 'The bill is made with the discount.' }, async () => {
         await menu(doctor, 'Bills');
-        await press(doctor, 'Yes to the discount for Nomsa Dlamini');
+        await press(doctor, 'Yes to the discount for Kagiso Molefe');
         await expect(done(doctor)).toContainText('is made');
     });
     let link = '';
-    await g.step(doctor, { who: 'Owner', title: 'Show a code to pay', do: ['Open the bill of Nomsa Dlamini.', 'Tap **Show the code to pay**.'], see: 'A picture that the patient scans. The link has no name in it.' }, async () => {
+    await g.step(doctor, { who: 'Owner', title: 'Show a code to pay', do: ['Open the bill of Kagiso Molefe.', 'Tap **Show the code to pay**.'], see: 'A picture that the patient scans. The link has no name in it.' }, async () => {
         const show = doctor.getByRole('button', { name: 'Show the code to pay' });
         if (!(await show.isVisible())) await doctor.getByRole('button', { name: /^Open bill/ }).filter({ visible: true }).first().click();
         await show.click();

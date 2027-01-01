@@ -119,6 +119,7 @@ use App\Diary\Visit;
 use App\Diary\WorkHours;
 use App\Identity\Account;
 use App\Identity\HqMember;
+use App\Identity\Person;
 use App\Identity\Phone;
 use App\Look\Looks;
 use App\Packages\Invoice;
@@ -234,8 +235,11 @@ final class MakeDemoCentre extends Command
         }
 
         $this->option('history') && $this->history($country, $owner);
-        is_string($this->option('call')) && $this->onlineVisit($centre, $patients, $team, $owner, $this->option('call'));
+        // The visits paid ahead need a free diary, so they put visits of today away. For the stories of the testers the online visit comes after that.
+        $late = is_string($this->option('family'));
+        is_string($this->option('call')) && ! $late && $this->onlineVisit($centre, $patients, $team, $owner, $this->option('call'));
         $this->option('ahead') && app(DemoAhead::class)->fill($centre, $owner, $country);
+        is_string($this->option('call')) && $late && $this->onlineVisit($centre, $patients, $team, $owner, $this->option('call'));
         $this->option('helped') && app(DemoNotes::class)->fill($centre, $team, $owner, $country);
         $this->option('steps') && app(DemoSteps::class)->fill($owner, $centre, $country);
         $this->option('talks') && app(DemoTalks::class)->fill($owner, $centre);
@@ -334,9 +338,10 @@ final class MakeDemoCentre extends Command
         CentreConnection::create(['kind' => 'call', 'service' => 'test', 'keys' => ['word' => 'yes'], 'test_ok' => true, 'tested_at' => now()]);
         $team->invite(Phone::madeUp(), 'Dr Amina Khan', ['doctor-and-solo-gp'], $owner);
         $patient = $patients->register(new PatientDetails('Zanele', 'Dube', '1991-04-17', 'female', 'none', null, (string) Phone::from($phone), 'cash', null, 'yes'), [], 40, $owner);
-        $person = Account::forPhone(Phone::from($phone))->people()->create(['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17', 'relation' => 'self']);
+        $people = Account::forPhone(Phone::from($phone))->people();
+        $person = $people->get()->first(fn (Person $p): bool => $p->first_name === 'Zanele') ?? $people->create(['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17', 'relation' => 'self']);
         $link = CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $patient->id, 'checked_at' => now(), 'sees_all' => true]);
-        Visit::create(['patient_id' => $patient->id, 'staff_member_id' => StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Dr Amina Khan')->id, 'service_id' => Service::query()->where('kind', 'video')->firstOrFail()->id, 'starts_at' => now()->startOfMinute(), 'ends_at' => now()->startOfMinute()->addMinutes(20), 'state' => 'booked', 'key' => (string) str()->uuid(), 'booked_by' => $owner->id, 'link_id' => $link->id]);
+        Visit::create(['patient_id' => $patient->id, 'staff_member_id' => StaffMember::query()->get()->firstOrFail(fn (StaffMember $m): bool => $m->name === 'Dr Amina Khan')->id, 'service_id' => Service::query()->where('kind', 'video')->oldest()->orderBy('id')->firstOrFail()->id, 'starts_at' => now()->startOfMinute(), 'ends_at' => now()->startOfMinute()->addMinutes(20), 'state' => 'booked', 'key' => (string) str()->uuid(), 'booked_by' => $owner->id, 'link_id' => $link->id]);
     }
 
     /** A small package with two add-ons, and an invoice of last month that nobody paid. */
