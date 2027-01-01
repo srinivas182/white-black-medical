@@ -29,7 +29,9 @@ const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 let version = '';
 /** The texts are here before the page is drawn, so nobody sees it jump from one language to another. */
 async function learn(props: Record<string, unknown> | undefined): Promise<void> {
-    const words = props?.words as { lang: string; version: string; page: string } | null | undefined;
+    const all = props?.words as { lang?: string; version: string; page: string } | null | undefined;
+    // The page of the website has texts of its own under this name.
+    const words = typeof all?.lang === 'string' ? { ...all, lang: all.lang } : null;
     hush(!words);
     if (words) forgetHeard();
     if (words && words.lang !== 'en' && (words.version !== version || spoken() !== words.lang)) {

@@ -91,9 +91,9 @@ test('1. a hospital finds us and joins', async ({ browser }) => {
         await expect(refused.getByText('The practice number is not in the register.').first()).toBeVisible();
     });
     const owner = await g.as(mine);
-    await g.step(owner, { who: 'Owner of the new hospital', title: 'Come in for the first time', do: ['Sign in with the phone number of the owner.', 'Tap the name of your hospital.'], see: '**Set up your centre:** a list of steps shows the way to the first patient.' }, async () => {
+    await g.step(owner, { who: 'Owner of the new hospital', title: 'Come in for the first time', do: ['Sign in with the phone number of the owner.', 'Tap the name of your hospital.'], see: '**The way to your first patient:** a list of steps shows the way to the first patient.' }, async () => {
         await g.open(owner, name);
-        await expect(owner.getByRole('heading', { name: 'Set up your centre' })).toBeVisible();
+        await expect(owner.getByRole('heading', { name: 'The way to your first patient' })).toBeVisible();
     });
     g.end();
 });

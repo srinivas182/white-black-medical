@@ -82,7 +82,7 @@ final readonly class DemoPeople
 
         foreach ($centres as $place => [$boss, $options]) {
             if ($this->centreOf($of($boss), $name($place)) === null && ! $this->hasRound($of($boss), $name($place))) {
-                $this->run('demo:centre', ['phone' => $of($boss), 'name' => $name($place), ...$options]);
+                $this->place($of($boss), $name($place), $options);
                 $made[] = $name($place);
             }
 
@@ -140,18 +140,28 @@ final readonly class DemoPeople
         $name = $this->next($base, 'centres');
         $mine = array_map(fn (array $p): string => Account::forPhone(Phone::from($of($p['end'])))->id, $book['people']);
         $before = DB::table('centres')->where(fn ($q) => $q->where('name', $base)->orWhereLike('name', "{$base}, round %"))->pluck('id')->all();
-        // The made-up days before today were lived without the newest functions. Each part turns on what it needs, and afterwards all are on.
-        // It is one transaction, so nobody else sees a moment without them.
-        Update::query()->update(['state' => 'running', 'percent' => 0, 'first' => []]);
-        app(Updates::class)->forget();
-        $this->run('demo:centre', ['phone' => $of($boss), 'name' => $name, ...$options]);
-        $this->everythingOn();
+        $this->place($of($boss), $name, $options);
         DB::table('workplaces')->whereIn('account_id', $mine)->whereIn('centre_id', $before)->delete();
         DB::table('care_links')->whereIn('for_centre_id', $before)->whereIn('person_id', DB::table('people')->whereIn('account_id', $mine)->select('id'))->delete();
         DB::table('employer_doors')->whereIn('account_id', $mine)->whereIn('for_centre_id', $before)->delete();
+        // Nobody books at an older round by mistake.
+        DB::table('booking_places')->whereIn('for_centre_id', $before)->update(['open' => false]);
         $this->addTeam((string) $this->centreOf($of($boss), $name), array_filter($book['people'], fn (array $p): bool => $p['place'] === $place), $of);
 
         return $name;
+    }
+
+    /** @param  array<string, string|bool>  $options */
+    private function place(string $phone, string $name, array $options): void
+    {
+        // The made-up days before today were lived without the newest functions. Each part turns on what it needs, and afterwards all are on.
+        // It is one transaction, so nobody else sees a moment without them.
+        DB::transaction(function () use ($phone, $name, $options): void {
+            Update::query()->update(['state' => 'running', 'percent' => 0, 'first' => []]);
+            app(Updates::class)->forget();
+            $this->run('demo:centre', ['phone' => $phone, 'name' => $name, ...$options]);
+            $this->everythingOn();
+        });
     }
 
     /** On the live system HQ gives new functions to a few centres first. Testers see all of them, also in a centre that has just joined. */

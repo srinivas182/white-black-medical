@@ -9,7 +9,9 @@ import { fits } from '../../e2e/checks';
  */
 export const robot = process.env.ROBOT ?? '';
 const shots = process.env.GUIDE ?? '';
-export const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
+/** Nobody taps while the page is still on its way. */
+const calm = (page: Page) => page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => undefined);
+export const press = async (page: Page, name: string | RegExp) => { await calm(page); await page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click(); };
 /** The message after a step. */
 export const done = (page: Page) => page.locator('[role="status"]').filter({ hasText: /\S/ }).filter({ visible: true });
 export const no = (page: Page, words: string) => expect(page.getByRole('alert').filter({ hasText: words }).first()).toBeVisible();
