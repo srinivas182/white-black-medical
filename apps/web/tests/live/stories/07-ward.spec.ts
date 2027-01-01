@@ -4,7 +4,7 @@ import { birth, done, Guide, menu, press } from './guide';
 test('7. an emergency, and days on the ward', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 7, title: 'An emergency, and days on the ward', goal: 'Ambulance, first hour, a bed, tasks by the hour, the round, medicines and the wishes of the patient.',
-        people: [['Owner of the hospital', '40'], ['Control room of the ambulances', '81'], ['Ambulance crew', '82'], ['Emergency doctor', '46'], ['Bed manager', '42'], ['Ward nurse', '43'], ['Ward doctor', '45'], ['Hospital pharmacist', '51'], ['Kitchen and porter', '54'], ['Patient (Maria van Zyl)', '74']],
+        people: [['Ward manager', '44'], ['Owner of the hospital', '40'], ['Control room of the ambulances', '81'], ['Ambulance crew', '82'], ['Emergency doctor', '46'], ['Bed manager', '42'], ['Ward nurse', '43'], ['Ward doctor', '45'], ['Hospital pharmacist', '51'], ['Kitchen and porter', '54'], ['Patient (Maria van Zyl)', '74']],
         say: 'From the ambulance to the bed everybody sees the same patient. A nurse sees what is late, the doctor gets a clear call, and a medicine that does not fit an allergy is stopped.',
         ask: ['How do you find a free bed at night?', 'How does a nurse call a doctor today, and what gets lost?'],
     });
@@ -94,11 +94,11 @@ test('7. an emergency, and days on the ward', async ({ browser }) => {
     });
 
     const nurse = await g.as('43', place);
-    await g.step(nurse, { who: 'Ward nurse', title: 'Tasks by the hour', do: ['Open **Beds**, then **Tasks by the hour**.', 'Tap **Done** at **Turn to the other side**. At **Walk to the window** tap **Not now**, write why, choose **In 2 hours**, tap **Move it**.'], see: '**Moved**, with your reason. Nothing disappears without a word.' }, async () => {
+    await g.step(nurse, { who: 'Ward nurse', title: 'Tasks by the hour', do: ['Open **Beds**, then **Tasks by the hour**.', 'Tap **Done** at the first task. At the next one tap **Not now**, write why, choose **In 2 hours**, tap **Move it**.'], see: '**Moved**, with your reason. Nothing disappears without a word.' }, async () => {
         await beds(nurse, 'Tasks by the hour');
-        await nurse.getByRole('button', { name: /^Done: Turn to the other side/ }).first().click();
+        await nurse.getByRole('button', { name: /^Done: / }).first().click();
         await expect(done(nurse)).toContainText('Done');
-        await nurse.getByRole('button', { name: /^Not now: Walk to the window/ }).first().click();
+        await nurse.getByRole('button', { name: /^Not now: / }).first().click();
         await nurse.getByLabel(/^In your own words/).fill('Is at the X-ray');
         await press(nurse, 'In 2 hours');
         await press(nurse, 'Move it');
@@ -191,6 +191,17 @@ test('7. an emergency, and days on the ward', async ({ browser }) => {
         await mine.getByLabel('I asked for the name').check();
         await mine.getByRole('button', { name: 'We go now' }).click();
         await expect(done(porter)).toContainText('Now you can go');
+    });
+    const lead = await g.as('44', place);
+    await g.step(lead, { who: 'Ward manager', title: 'Somebody is missing tonight', do: ['Open **Beds**, **The ward now**, **Show the next shifts**, and tap **Who can come** at a shift.', 'Tap **Says no** at **David Naidoo** and **Says yes** at **Anna Fourie**.'], see: '**Planned.** You ask, they decide, and nobody has to say why not.' }, async () => {
+        await menu(lead, 'Beds');
+        await press(lead, 'The ward now');
+        await press(lead, /^Show the next shifts/);
+        await press(lead, /^Who can come: /);
+        await press(lead, 'Says no: David Naidoo');
+        await expect(done(lead)).toContainText('Nobody has to say why');
+        await press(lead, 'Says yes: Anna Fourie');
+        await expect(done(lead)).toContainText('Planned');
     });
     g.end();
 });

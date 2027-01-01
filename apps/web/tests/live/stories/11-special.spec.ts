@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { done, Guide, inDays, menu, no, press, robot } from './guide';
+import { birth, done, Guide, inDays, menu, no, press, robot } from './guide';
 
 const first = (page: Page, name: RegExp) => page.getByRole('button', { name }).filter({ visible: true }).first().click();
 
 test('11. everybody else who cares', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 11, title: 'Everybody else who cares', goal: 'Teeth, eyes, therapy, mothers, private talks, visits at home, emergencies, employers, the shelf, people and quality. Each with own screens, in the same program.',
-        people: [['Dentist', '25'], ['Optometrist', '26'], ['Therapist', '27'], ['Midwife', '23'], ['Counsellor', '28'], ['Nurse', '22'], ['Community health worker', '29'], ['Paramedic', '24'], ['Owner who is also a doctor', '02'], ['Receptionist', '13'], ['Employer', '80'], ['Call centre', '14'], ['Stock and dispensary', '18'], ['Human resources', '17'], ['Quality lead', '19'], ['Clinical associate', '21'], ['Practice manager', '12']],
+        people: [['Dentist', '25'], ['Optometrist', '26'], ['Therapist', '27'], ['Midwife', '23'], ['Counsellor', '28'], ['Nurse', '22'], ['Community health worker', '29'], ['Sample collector', '31'], ['Paramedic', '24'], ['Owner who is also a doctor', '02'], ['Receptionist', '13'], ['Employer', '80'], ['Patient (Zanele Dube)', '71'], ['Call centre', '14'], ['Stock and dispensary', '18'], ['Human resources', '17'], ['Quality lead', '19'], ['Clinical associate', '21'], ['Practice manager', '12']],
         say: 'Every profession gets its own screens, and the patient still has one file. Private talks stay behind a lock that not even the owner can open.',
         ask: ['Which specialists work with you, or would you like to add?', 'Which of these would you show to a colleague first?'],
     });
@@ -120,6 +120,15 @@ test('11. everybody else who cares', async ({ browser }) => {
         await menu(health, 'Home visits');
         await expect(health.getByRole('heading', { level: 2 }).first()).toBeVisible();
     });
+    const taker = await g.as('31', centre, true);
+    await g.step(taker, { who: 'Sample collector', title: 'To the home of a patient', do: ['Sign in on a phone. Open **Tests**, then **Visits at home, bags on the way**.', 'Tap **I am on my way**, then **I am at the door**.'], see: '**Drive safely.** The address and what to know at the door. The name has to be said before a tube is filled.' }, async () => {
+        await menu(taker, 'Tests');
+        await taker.getByText('Visits at home, bags on the way').locator('xpath=../..').getByRole('button', { name: 'Open' }).click();
+        await press(taker, 'I am on my way');
+        await expect(done(taker)).toContainText('Drive safely');
+        await press(taker, 'I am at the door');
+        await expect(taker.getByRole('button', { name: 'Take the samples' }).first()).toBeVisible();
+    });
     const crew = await g.as('24', centre);
     await g.step(crew, { who: 'Paramedic', title: 'One tap for each thing', do: ['Open **Emergencies**, **Begin a trip**. Tap **Call came in**, **We drive there**, **With the patient**.', 'Tap **What I did**, **Gave a shock**. That was a mistake: tap **Take it back** in the list.'], see: 'Every tap stands there with the time. What was taken back stays visible, with a line through it.' }, async () => {
         await menu(crew, 'Emergencies');
@@ -164,6 +173,20 @@ test('11. everybody else who cares', async ({ browser }) => {
         await menu(boss, 'Fit for work');
         await press(boss, 'Open the paper of Musa Mabaso');
         await expect(boss.getByText('This paper names no illness.', { exact: false })).toBeVisible();
+    });
+
+    const worker = await g.as('71', undefined, true);
+    await worker.goto('/me');
+    await birth(worker, '1991-04-17');
+    await g.step(worker, { who: 'Patient', title: 'I decide what my employer sees', do: ['Sign in on a phone as Zanele Dube, birth date **17 April 1991**. Open **Passport**, **Share with a doctor**, **Read them**.', 'Read the paper and tap **Yes, my employer may see it**.'], see: '**Your employer can see it now.** With **Stop it now** it is gone again.' }, async () => {
+        await menu(worker, 'Passport');
+        await press(worker, 'Share with a doctor');
+        await press(worker, 'Read them');
+        await press(worker, 'Yes, my employer may see it');
+        await expect(done(worker)).toContainText('Your employer can see it now');
+        await worker.reload();
+        await press(worker, 'Stop it now');
+        await expect(done(worker)).toBeVisible();
     });
 
     const calls = await g.as('14', centre);

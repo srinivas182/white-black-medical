@@ -15,7 +15,7 @@ const sign = async (page: Page) => {
 test('8. an operation, and the way home', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 8, title: 'An operation, and the way home', goal: 'The right person, the right side, nothing left behind, and a patient who knows what to do at home.',
-        people: [['Admissions clerk', '41'], ['Patient (Nomvula Sibiya)', '73'], ['Surgeon', '48'], ['Theatre manager', '47'], ['Theatre nurse', '49'], ['Anaesthetist', '50'], ['Discharge coordinator', '53'], ['Patient (Maria van Zyl)', '74'], ['Ward doctor', '45']],
+        people: [['Admissions clerk', '41'], ['Patient (Nomvula Sibiya)', '73'], ['Surgeon', '48'], ['Theatre manager', '47'], ['Theatre nurse', '49'], ['Anaesthetist', '50'], ['Discharge coordinator', '53'], ['Patient (Precious Mahlangu)', '75'], ['Ward doctor', '45']],
         say: 'Left and right are compared three times. A wrong count stops the operation. And at home the patient answers a few questions, so nobody who feels worse is forgotten.',
         ask: ['How do you make sure that it is the right side?', 'How many patients call in the first days at home, and why?'],
     });
@@ -155,32 +155,32 @@ test('8. an operation, and the way home', async ({ browser }) => {
         await leave.getByRole('button', { name: /^Solved for .*: Waits for medicines/ }).first().click();
         await expect(done(leave)).toContainText('Solved');
     });
-    const maria = await g.as('74', undefined, true);
-    await maria.goto('/me');
-    await birth(maria, '1955-10-08');
-    await g.step(maria, { who: 'Patient', title: 'The page for home', do: ['Sign in as Maria van Zyl, birth date **8 October 1955**.', 'At **My hospital** tap the button, then **My page for home**.'], see: 'When to call an ambulance, what to take, what to do, and whom to call. In large letters if you like.' }, async () => {
-        await press(maria, /^My hospital: /);
-        await maria.getByRole('button', { name: /^My page for home/ }).first().click();
-        await expect(maria.getByRole('heading', { name: 'Call an ambulance at once if' })).toBeVisible();
+    const precious = await g.as('75', undefined, true);
+    await precious.goto('/me');
+    await birth(precious, '1996-03-03');
+    await g.step(precious, { who: 'Patient', title: 'The page for home', do: ['Sign in as Precious Mahlangu, birth date **3 March 1996**.', 'At **My hospital** tap the button, then **My page for home**.'], see: 'When to call an ambulance, what to take, what to do, and whom to call. In large letters if you like.' }, async () => {
+        await press(precious, /^My hospital: /);
+        await precious.getByRole('button', { name: /^My page for home/ }).first().click();
+        await expect(precious.getByRole('heading', { name: 'Call an ambulance at once if' })).toBeVisible();
     });
-    await g.step(maria, { who: 'Patient', title: 'How are you at home?', do: ['Answer the three questions: **Yes**, **Yes**, **I do not know**. Write **I am tired and hot**. Tap **Send it**.'], see: '**Please call now**, with the numbers. The answer also goes to the hospital at once.' }, async () => {
-        const q = (words: string) => maria.getByRole('group', { name: new RegExp(words) });
+    await g.step(precious, { who: 'Patient', title: 'How are you at home?', do: ['Answer the three questions: **Yes**, **Yes**, **I do not know**. Write **I am tired and hot**. Tap **Send it**.'], see: '**Please call now**, with the numbers. The answer also goes to the hospital at once.' }, async () => {
+        const q = (words: string) => precious.getByRole('group', { name: new RegExp(words) });
         await q('do you feel worse').getByRole('button', { name: 'Yes' }).click();
         await q('all your medicines').getByRole('button', { name: 'Yes' }).click();
         await q('does somebody help').getByRole('button', { name: 'I do not know' }).click();
-        await maria.getByLabel(/^Do you want to tell us more/).fill('I am tired and hot');
-        await press(maria, 'Send it');
-        await expect(maria.getByRole('heading', { name: 'Please call now' })).toBeVisible();
+        await precious.getByLabel(/^Do you want to tell us more/).fill('I am tired and hot');
+        await press(precious, 'Send it');
+        await expect(precious.getByRole('heading', { name: 'Please call now' })).toBeVisible();
     });
-    await g.step(maria, { who: 'Patient', title: 'Ask a question', do: ['Go down to **Your questions**. Write **May I go to church on Sunday?** and tap **Ask the hospital**.'], see: '**Your question is there.**', also: ['Tap **isiZulu** and **Bigger letters**.', 'Tap **Yes, this doctor may read it** at the report for your next doctor.'] }, async () => {
-        await maria.getByLabel(/^Your question/).fill('May I go to church on Sunday?');
-        await press(maria, 'Ask the hospital');
-        await expect(done(maria)).toContainText('Your question is there');
+    await g.step(precious, { who: 'Patient', title: 'Ask a question', do: ['Go down to **Your questions**. Write **May I go to church on Sunday?** and tap **Ask the hospital**.'], see: '**Your question is there.**', also: ['Tap **isiZulu** and **Bigger letters**.', 'Tap **Yes, this doctor may read it** at the report for your next doctor.'] }, async () => {
+        await precious.getByLabel(/^Your question/).fill('May I go to church on Sunday?');
+        await press(precious, 'Ask the hospital');
+        await expect(done(precious)).toContainText('Your question is there');
     });
     const doctor = await g.as('45', place);
-    await g.step(doctor, { who: 'Ward doctor', title: 'Answer', do: ['Open **Going home** and the page of Maria van Zyl.', 'Tap **Answer** at the question, write it, tap **Send the answer**.'], see: '**Answered.** It stands on the phone of the patient.' }, async () => {
+    await g.step(doctor, { who: 'Ward doctor', title: 'Answer', do: ['Open **Going home** and the page of Precious Mahlangu.', 'Tap **Answer** at the question, write it, tap **Send the answer**.'], see: '**Answered.** It stands on the phone of the patient.' }, async () => {
         await menu(doctor, 'Going home');
-        await press(doctor, 'Open: Maria van Zyl');
+        await press(doctor, 'Open: Precious Mahlangu');
         await press(doctor, 'Answer: May I go to church on Sunday?');
         await doctor.getByLabel(/^Your answer/).fill('Yes, when you feel well. Sit down when you are tired.');
         await press(doctor, 'Send the answer');

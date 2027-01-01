@@ -12,11 +12,15 @@ use App\AfterHome\NextDesk;
 use App\AfterHome\NextDoor;
 use App\AfterHome\NextLook;
 use App\AfterHome\NextReport;
+use App\Booking\CareLink;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
 use App\GoingHome\HomePaper;
 use App\Http\Controllers\Centre\DeathController;
+use App\Identity\Account;
+use App\Identity\Phone;
+use App\Patients\Patient;
 use App\Updates\Update;
 use App\Updates\Updates;
 use App\Wards\BedTime;
@@ -28,7 +32,8 @@ final readonly class DemoAfterHome
 {
     public function __construct(private Updates $updates, private AfterRuleDesk $rules, private NextDesk $next) {}
 
-    public function fill(Centre $centre, StaffMember $owner, Country $country): void
+    /** @param  string  $phone  Of somebody else who is at home again. Empty: the patient with the phone of the day */
+    public function fill(Centre $centre, StaffMember $owner, Country $country, string $phone = ''): void
     {
         DB::select("select pg_advisory_xact_lock(hashtext('demo:updates'))");
 
@@ -47,13 +52,20 @@ final readonly class DemoAfterHome
         ]], $writer);
         $this->rules->sign(AfterRule::query()->sole()->id, $doctor);
         // The patient with the phone went home three days ago.
-        $mine = HomePaper::query()->whereNotNull('signed_at')->whereNull('off_at')->whereIn('stay_id', Stay::query()->where('state', 'in')->select('id'))->orderBy('created_at')->orderBy('id')->first();
+        $mine = HomePaper::query()->whereNotNull('signed_at')->whereNull('off_at')->whereIn('stay_id', Stay::query()->where('state', 'in')->select('id'))->orderBy('created_at')->orderBy('id')->skip($phone === '' ? 0 : 1)->first();
 
         if ($mine === null) {
             return;
         }
 
         $stay = Stay::query()->findOrFail($mine->stay_id);
+
+        if ($phone !== '') {
+            $p = Patient::query()->findOrFail($stay->patient_id);
+            $person = Account::forPhone(Phone::from($phone))->people()->firstOrCreate(['relation' => 'self'], ['first_name' => $p->first_name, 'last_name' => $p->last_name, 'birth_date' => $p->birth_date]);
+            CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $p->id, 'checked_at' => now(), 'sees_all' => true]);
+        }
+
         $stay->update(['state' => 'gone', 'way' => 'home', 'in_at' => now()->subDays(9), 'ended_at' => now()->subDays(3), 'ended_by' => $nurse->id, 'ready_at' => $stay->ready_at ?? now()->subDays(3), 'ready_by' => $stay->ready_by ?? $doctor->id]);
         BedTime::query()->where('stay_id', $stay->id)->update(['from_at' => $stay->ended_at, 'until_at' => $stay->ended_at, 'freed_by' => $nurse->id]);
         $this->line($stay, 'asked', [], 'Black and White Medicals', null, 60);

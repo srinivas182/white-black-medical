@@ -39,8 +39,8 @@ final readonly class DemoLab
         // Only this package has the roles of a laboratory.
         $phone === '' || $centre->update(['package' => 'hospital']);
         $phone === '' || $this->team->invite(Phone::from($phone), 'Kabelo Mokoena', ['sample-collector'], $owner)->update(['status' => 'active']);
-        $away = $this->setup->place(null, 'Vaal Laboratory', false, '016 555 0140', true, $owner);
-        $own = $this->setup->place(null, 'Our own laboratory', true, '', true, $owner);
+        $away = LabPlace::query()->where('name', 'Vaal Laboratory')->first() ?? $this->setup->place(null, 'Vaal Laboratory', false, '016 555 0140', true, $owner);
+        $own = LabPlace::query()->where('name', 'Our own laboratory')->first() ?? $this->setup->place(null, 'Our own laboratory', true, '', true, $owner);
         $tests = [];
 
         foreach ([['Full blood count', $away, 'purple', 'room', 24, '', false], ['Sugar, fasting', $away, 'grey', 'room', 24, 'Eat nothing for 8 hours. Water is fine', false], ['Kidney test', $away, 'gold', 'cold', 48, '', false], ['Cholesterol', $away, 'gold', 'cold', 48, 'Eat nothing for 8 hours. Water is fine', false], ['Urine culture', $away, 'urine', 'cold', 24, 'Bring the first urine of the day', true], ['Urine strip', $own, 'urine', 'room', 2, '', false]] as [$name, $lab, $tube, $keep, $hours, $prepare, $alone]) {
@@ -50,7 +50,8 @@ final readonly class DemoLab
         $people = [];
 
         foreach ([['Karabo', 'Mahlangu', 'female', '1984-02-11'], ['Themba', 'Ngcobo', 'male', '1959-09-30'], ['Zodwa', 'Sibiya', 'female', '1971-12-05'], ['Andries', 'Fourie', 'male', '1966-07-19'], ['Imraan', 'Osman', 'male', '1990-10-22']] as [$first, $last, $sex, $born]) {
-            $people[] = $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, null, 'cash', null), [], 41, $owner);
+            // Another part of the demo may have brought this person.
+            $people[] = Patient::query()->get()->first(fn (Patient $p): bool => $p->first_name === $first && $p->last_name === $last) ?? $this->patients->register(new PatientDetails($first, $last, $born, $sex, 'none', null, null, 'cash', null), [], 41, $owner);
         }
 
         $this->past($away, $people[4], $owner);
@@ -92,7 +93,7 @@ final readonly class DemoLab
     /** Six months of tubes, written straight to the table: nobody can take a sample in the past. */
     private function past(LabPlace $lab, Patient $patient, StaffMember $owner): void
     {
-        $order = LabOrder::create(['number' => 1, 'patient_id' => $patient->id, 'about' => ['reason' => 'Yearly check', 'prepare' => [], 'by' => 'patient', 'who' => ''], 'urgent' => false, 'in_app' => false, 'ordered_by' => $owner->id, 'key' => (string) str()->uuid()]);
+        $order = LabOrder::create(['number' => (int) LabOrder::query()->max('number') + 1, 'patient_id' => $patient->id, 'about' => ['reason' => 'Yearly check', 'prepare' => [], 'by' => 'patient', 'who' => ''], 'urgent' => false, 'in_app' => false, 'ordered_by' => $owner->id, 'key' => (string) str()->uuid()]);
 
         for ($i = 1; $i <= 46; $i++) {
             $at = now()->subDays($i * 3 + 14);
