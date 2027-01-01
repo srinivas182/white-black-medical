@@ -14,7 +14,7 @@ export const longestPart = book.longest;
 
 export interface StoryPage {
     patient: { id: string; name: string; number: number; age: number; birthDate: string; unchecked: boolean }; today: string;
-    visit: { id: string; state: string } | null; next: { at: string; what: string; who: string } | null; told: Health | null; urgent: { urgency: 'soon' | 'now'; because: string | null } | null;
+    visit: { id: string; state: string } | null; next: { at: string; what: string; who: string } | null; told: Health | null; /** What stands in forms and prescriptions, with the day. Added in 2027.7. */ allergies?: { words: string; from: 'home' | 'visit' | 'script'; day: string }[]; urgent: { urgency: 'soon' | 'now'; because: string | null } | null;
     /** A computer can write a draft. Null: not here. */ help?: HelpOffer | null; templates?: NoteTemplate[]; /** Tests, pictures and what has to be done later. Null: not here. */ orders?: StoryOrders | null; /** A doctor has to sign too. */ second?: { doctors: { id: string; name: string }[] } | null;
     levels: { on: boolean; test: boolean; words: Record<string, string> }; draft: { body: NoteBody; at: string } | null; /** This role starts with a private note. */ closedFirst: boolean; /** The stay of this person, when there is a round here. Null: none. */ round?: string | null; /** The note of today is signed: whom the doctor sees next. */ nextRound?: NextOne | null;
     entries: Entry[]; more: boolean; /** Only while the patient shares it. */ shared: { shows: SharePart[]; until: string | null; medicines: OwnMedicine[]; allergies: OwnAllergy[] } | null;

@@ -10,6 +10,7 @@ use App\Centres\StaffMember;
 use App\Country\Country;
 use App\HomeCare\HomeCare;
 use App\Identity\Account;
+use App\Identity\Person;
 use App\Identity\Phone;
 use App\Patients\Patient;
 use App\Patients\PatientBook;
@@ -82,7 +83,7 @@ final readonly class DemoProgrammes
             if ($phone !== '') {
                 $account = Account::forPhone(Phone::from($phone));
                 $account->people()->firstOrCreate(['relation' => 'self'], ['first_name' => 'Zanele', 'last_name' => 'Dube', 'birth_date' => '1991-04-17']);
-                $person = $account->people()->create(['first_name' => $first, 'last_name' => $last, 'birth_date' => $born, 'relation' => 'child']);
+                $person = $account->people()->get()->first(fn (Person $p): bool => $p->first_name === $first) ?? $account->people()->create(['first_name' => $first, 'last_name' => $last, 'birth_date' => $born, 'relation' => 'child']);
                 CareLink::create(['person_id' => $person->id, 'for_centre_id' => $centre->id, 'patient_id' => $child->id, 'checked_at' => now(), 'sees_all' => true]);
             }
         }

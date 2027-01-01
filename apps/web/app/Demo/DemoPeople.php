@@ -16,6 +16,9 @@ use App\Shop\Vendor;
 use App\Shop\VendorMember;
 use App\Shop\VendorTeam;
 use App\Tenancy\CentreContext;
+use App\Updates\Update;
+use App\Updates\UpdateRules;
+use App\Updates\Updates;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -68,24 +71,22 @@ final readonly class DemoPeople
         $of = fn (string $end): string => $front.$end;
         $name = fn (string $place): string => $book['places'][$place].($robot ? ' Robot' : '');
         $made = [];
+        $this->everythingOn();
 
         foreach ($book['people'] as $p) {
             $p['place'] === 'hq' && HqMember::query()->withoutGlobalScope('working')->updateOrCreate(['account_id' => Account::forPhone(Phone::from($of($p['end'])))->id], ['name' => $p['name'], 'role' => $p['role'], 'ended_at' => null]);
         }
 
-        $centres = [
-            'centre' => ['02', ['--look' => true, '--online' => true, '--history' => true, '--scripts' => true, '--shelf' => true, '--steps' => true, '--family' => $of('71'), '--specialists' => true, '--work' => $of('14'), '--people' => $of('29'), '--quality' => $of('19'), '--checks' => true, '--letters' => $of('70'), '--finance' => $of('20'), '--claims' => $of('15'), '--trips' => $of('24'), '--employers' => $of('80')]],
-            'lab' => ['30', ['--machines' => true, '--sign' => $of('33'), '--results' => $of('32'), '--lab-quality' => $of('36'), '--imaging' => $of('34'), '--reading' => $of('35')]],
-            'hospital' => ['40', ['--scripts' => true, '--shelf' => true, '--beds' => $of('42'), '--coming' => $of('73'), '--cleans' => '', '--cases' => '', '--round' => $of('45'), '--nurse' => $of('43'), '--day' => $of('74'), '--medicines' => $of('51'), '--giving' => true, '--operations' => $of('48'), '--theatre' => true, '--theatre-stock' => $of('47'), '--home' => true, '--jobs' => $of('54'), '--leaving' => $of('53'), '--lead' => $of('44'), '--first-hour' => '', '--first-hour-doctor' => $of('46'), '--ambulances' => $of('81'), '--ambulance-crew' => $of('82')]],
-        ];
+        $centres = self::centres($of);
 
         foreach ($centres as $place => [$boss, $options]) {
-            if ($this->centreOf($of($boss), $name($place)) === null) {
+            if ($this->centreOf($of($boss), $name($place)) === null && ! $this->hasRound($of($boss), $name($place))) {
                 $this->run('demo:centre', ['phone' => $of($boss), 'name' => $name($place), ...$options]);
                 $made[] = $name($place);
             }
 
-            $this->addTeam((string) $this->centreOf($of($boss), $name($place)), array_filter($book['people'], fn (array $p): bool => $p['place'] === $place), $of);
+            $there = $this->centreOf($of($boss), $name($place));
+            $there === null || $this->addTeam($there, array_filter($book['people'], fn (array $p): bool => $p['place'] === $place), $of);
         }
 
         if (! Vendor::query()->where('name', $name('shop'))->exists()) {
@@ -107,6 +108,63 @@ final readonly class DemoPeople
         }
 
         return $made;
+    }
+
+    /**
+     * A story changes things: a bed is taken, a bill is paid. Who tries the story again begins with a fresh place.
+     * The same people work there, and no longer in the one before. What was written there stays.
+     */
+    public function again(string $place, bool $robot): string
+    {
+        $book = self::book();
+        $front = $book[$robot ? 'robot' : 'team'];
+        $of = fn (string $end): string => $front.$end;
+        $base = $book['places'][$place].($robot ? ' Robot' : '');
+        $this->everythingOn();
+
+        if ($place === 'shop') {
+            // The shop has sold machines to the centre. A second shop cannot sell the same ones, so the centre is new too.
+            $this->again('centre', $robot);
+            $name = $this->next($base, 'vendors');
+            $before = Vendor::query()->where(fn ($q) => $q->where('name', $base)->orWhereLike('name', "{$base}, round %"))->pluck('id')->all();
+            $this->run('demo:shop', ['phone' => $of('60'), 'name' => $name, '--branches' => $of('61'), '--crew' => $of('62'), '--centre' => $of('02'), '--after' => true]);
+            $this->addShopTeam(Vendor::query()->where('name', $name)->firstOrFail(), $book['people'], $of);
+            VendorMember::query()->whereIn('vendor_id', $before)->update(['status' => 'stopped']);
+
+            return $name;
+        }
+
+        [$boss, $options] = self::centres($of)[$place] ?? throw new RuntimeException("No such place: {$place}");
+        $name = $this->next($base, 'centres');
+        $mine = array_map(fn (array $p): string => Account::forPhone(Phone::from($of($p['end'])))->id, $book['people']);
+        $before = DB::table('centres')->where(fn ($q) => $q->where('name', $base)->orWhereLike('name', "{$base}, round %"))->pluck('id')->all();
+        $this->run('demo:centre', ['phone' => $of($boss), 'name' => $name, ...$options]);
+        DB::table('workplaces')->whereIn('account_id', $mine)->whereIn('centre_id', $before)->delete();
+        DB::table('care_links')->whereIn('for_centre_id', $before)->whereIn('person_id', DB::table('people')->whereIn('account_id', $mine)->select('id'))->delete();
+        DB::table('employer_doors')->whereIn('account_id', $mine)->whereIn('for_centre_id', $before)->delete();
+        $this->addTeam((string) $this->centreOf($of($boss), $name), array_filter($book['people'], fn (array $p): bool => $p['place'] === $place), $of);
+
+        return $name;
+    }
+
+    /** On the live system HQ gives new functions to a few centres first. Testers see all of them, also in a centre that has just joined. */
+    private function everythingOn(): void
+    {
+        foreach (array_keys(app(UpdateRules::class)->all) as $key) {
+            Update::query()->updateOrCreate(['key' => $key], ['state' => 'done', 'percent' => 100, 'first' => [], 'started_at' => now(), 'step_at' => now()]);
+        }
+
+        app(Updates::class)->forget();
+    }
+
+    private function next(string $base, string $table): string
+    {
+        return "{$base}, round ".(DB::table($table)->whereLike('name', "{$base}, round %")->count() + 2);
+    }
+
+    private function hasRound(string $phone, string $name): bool
+    {
+        return DB::table('workplaces')->join('centres', 'centres.id', '=', 'workplaces.centre_id')->where('account_id', Account::forPhone(Phone::from($phone))->id)->whereLike('centres.name', "{$name}, round %")->exists();
     }
 
     /** @param  Who  $p */
@@ -152,6 +210,8 @@ final readonly class DemoPeople
                     $member->update(['roles' => [...$member->roles, $p['role']]]);
                 }
 
+                // The made-up owners of a centre and a hospital are doctors too. Some demo parts take that role away.
+                $member?->isOwner() && $p['place'] !== 'lab' && ! in_array('doctor-and-solo-gp', $member->roles, true) && $member->update(['roles' => [...$member->roles, 'doctor-and-solo-gp']]);
                 // Each place has an owner with an own name. The others stand in old papers with the name they have.
                 $member?->isOwner() && $member->update(['name' => $p['name']]);
             }
@@ -177,5 +237,18 @@ final readonly class DemoPeople
     private function run(string $command, array $with): void
     {
         Artisan::call($command, $with) === 0 || throw new RuntimeException("{$command} did not work: ".Artisan::output());
+    }
+
+    /**
+     * @param  callable(string): string  $of
+     * @return array<string, array{string, array<string, string|bool>}> Who owns the place, and what stands in it
+     */
+    private static function centres(callable $of): array
+    {
+        return [
+            'centre' => ['02', ['--look' => true, '--online' => true, '--history' => true, '--scripts' => true, '--shelf' => true, '--steps' => true, '--family' => $of('71'), '--specialists' => true, '--work' => $of('14'), '--people' => $of('29'), '--quality' => $of('19'), '--checks' => true, '--letters' => $of('70'), '--finance' => $of('20'), '--claims' => $of('15'), '--trips' => $of('24'), '--employers' => $of('80')]],
+            'lab' => ['30', ['--machines' => true, '--sign' => $of('33'), '--results' => $of('32'), '--lab-quality' => $of('36'), '--imaging' => $of('34'), '--reading' => $of('35')]],
+            'hospital' => ['40', ['--scripts' => true, '--shelf' => true, '--beds' => $of('42'), '--coming' => $of('73'), '--cleans' => '', '--cases' => '', '--round' => $of('45'), '--nurse' => $of('43'), '--day' => $of('74'), '--medicines' => $of('51'), '--giving' => true, '--operations' => $of('48'), '--theatre' => true, '--theatre-stock' => $of('47'), '--home' => true, '--jobs' => $of('54'), '--leaving' => $of('53'), '--lead' => $of('44'), '--first-hour' => '', '--first-hour-doctor' => $of('46'), '--ambulances' => $of('81'), '--ambulance-crew' => $of('82')]],
+        ];
     }
 }

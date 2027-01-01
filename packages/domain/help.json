@@ -193,9 +193,9 @@
       },
       {
         "question": "How do we connect video calls?",
-        "answer": "The owner opens Settings and fills in the keys of the call service, then taps Test the keys. Until then waiting room and chat work, and you call by phone.",
+        "answer": "The owner opens Integrations and fills in the keys of the call service, then taps Test the keys. Until then waiting room and chat work, and you call by phone.",
         "words": "livekit keys camera service set up",
-        "web": "/centre/settings"
+        "web": "/centre/integrations"
       },
       {
         "question": "I lost my phone",
@@ -213,7 +213,7 @@
         "question": "Is an electronic prescription legal?",
         "answer": "Only with an advanced electronic signature of an accredited service. The owner connects one under Integrations. Without it, print the prescription and sign with your pen.",
         "words": "aes signature law pharmacy",
-        "web": "/centre/settings"
+        "web": "/centre/integrations"
       },
       {
         "question": "The goods do not come",

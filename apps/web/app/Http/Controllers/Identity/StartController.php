@@ -11,6 +11,7 @@ use App\Ambulances\AmbulanceRules;
 use App\Ambulances\AmbulanceService;
 use App\Centres\Centre;
 use App\Centres\Workplaces;
+use App\Demo\DemoPeople;
 use App\Employers\Employer;
 use App\Employers\EmployerDesk;
 use App\Employers\EmployerPerson;
@@ -21,6 +22,7 @@ use App\Http\Middleware\EnterEmployer;
 use App\Http\Middleware\EnterPartner;
 use App\Http\Middleware\EnterVendor;
 use App\Identity\Account;
+use App\Identity\TestCode;
 use App\Joining\Joining;
 use App\Look\Looks;
 use App\OwnStart\Beginning;
@@ -65,7 +67,24 @@ final class StartController extends Controller
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
+    }
+
+    /** Only made-up people of a test system: a fresh place to try the stories of the guide again. */
+    public function round(Request $request, DemoPeople $people): RedirectResponse
+    {
+        $account = $this->account($request);
+        $this->maySetUpRound($account) || abort(404);
+        $place = $request->validate(['place' => ['required', 'in:centre,lab,hospital,shop']])['place'];
+        set_time_limit(180);
+        $name = DB::transaction(fn (): string => $people->again($place, str_starts_with($account->phone, '+27825559')));
+
+        return to_route('start')->with('message', ['kind' => 'done', 'title' => "{$name} is ready", 'text' => 'All made-up people of this place work there now. What was in the one before is closed for them.']);
+    }
+
+    private function maySetUpRound(Account $account): bool
+    {
+        return preg_match('/^\+2782555[09]0\d\d$/', $account->phone) === 1 && app(TestCode::class)->isForApp($account);
     }
 
     public function chooseEmployer(Request $request, string $employer): RedirectResponse

@@ -25,6 +25,7 @@ use App\Talks\TalkReport;
 use App\Trips\TripReport;
 use App\Updates\Updates;
 use App\WardEase\NextPerson;
+use App\Wards\AllergyWords;
 use App\Wards\RoundDesk;
 use App\Wards\RoundPages;
 use App\Wards\Stay;
@@ -57,6 +58,8 @@ final readonly class PatientStory
             'visit' => $visit === null ? null : ['id' => $visit->id, 'state' => $visit->state->value],
             'next' => $next === null ? null : ['at' => $this->lines->here($next->starts_at, $centre), 'what' => $next->service->name, 'who' => $next->person->name],
             'told' => $visit === null ? null : $this->forms->read($visit, $me)['health'],
+            // Also from a form for a visit that comes, and from old prescriptions: whoever reads the story may give something today.
+            'allergies' => $me->may(Ability::ReadVisitForms) ? AllergyWords::ofFile($patient->id, $country) : [],
             'urgent' => $place === null || $place->urgency->key() === 'normal' ? null : ['urgency' => $place->urgency->key(), 'because' => $place->urgent_because],
             'levels' => ['on' => ($yes = $this->levels->approval()) !== null, 'test' => $yes['test'] ?? false, 'words' => $this->levels->levels['words']],
             'draft' => $draft === null ? null : ['body' => (object) $draft->body, 'at' => $this->lines->here($draft->updated_at, $centre)],

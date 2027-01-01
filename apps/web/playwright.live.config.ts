@@ -6,6 +6,7 @@ const at = process.env.LIVE ?? 'https://blackandwhitemedical.com';
 /** Looks at the running test system from outside, with our own made-up accounts. It writes only made-up things, and never runs on the live system. */
 export default defineConfig({
     testDir: 'tests/live',
+    testIgnore: 'stories/**',
     forbidOnly: !!process.env.CI,
     retries: 1,
     workers: 1,
