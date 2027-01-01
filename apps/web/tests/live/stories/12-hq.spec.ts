@@ -37,7 +37,7 @@ test('12. head office', async ({ browser }) => {
 
     const owner = await g.as('02', centre);
     await g.step(owner, { who: 'Owner of the centre', title: 'Ask a person', do: ['Tap **Ask me** and type **wrong invoice**: it answers from the handbook. Then tap **Ask a person**.', 'Choose **Messages to patients**, write the question, tap **We cannot work** and **Send**.'], see: '**Your question is sent**, with a number.' }, async () => {
-        await press(owner, 'Ask me');
+        await press(owner, /^Ask me/);
         const box = owner.getByRole('dialog', { name: 'Ask me' });
         await box.getByLabel('Type your question').fill('wrong invoice');
         await expect(box.getByRole('button', { name: 'There is a mistake on a bill' })).toBeVisible();
@@ -91,7 +91,7 @@ test('12. head office', async ({ browser }) => {
         await press(books, 'Money check');
         await expect(books.getByRole('heading', { name: 'For the tax report' })).toBeVisible();
     });
-    const partner = await g.as('83', /./);
+    const partner = await g.as('83', 'Bright Path');
     let link = '';
     await g.step(partner, { who: 'Partner', title: 'My link', do: ['Sign in as the partner. Look at **Your link**, your centres and your target.'], see: 'A partner sees how far each centre is, and never what stands in it.' }, async () => {
         link = await partner.getByText(/\/join\?by=/).first().innerText();
@@ -145,7 +145,10 @@ test('12. head office', async ({ browser }) => {
     await g.step(sales, { who: 'Sales', title: 'Change the website', do: ['Open **Website**. Change the **Small line** and tap **Save the draft**.', 'Tap **Ask for a second look**.'], see: '**A second person can look now.** Nobody can change the website alone.' }, async () => {
         await menu(sales, 'Website');
         await expect(sales.getByLabel('Small line')).toBeVisible();
-        if (await sales.getByRole('button', { name: 'Throw the draft away' }).count()) throw new Error('Somebody works on the website. Their draft stays as it is.');
+        // Our own one of an earlier run goes away. Nobody else's does.
+        const ours = await sales.getByLabel('Small line').inputValue() === 'For every clinic in South Africa';
+        for (const name of ['Take it back', 'Throw the draft away']) if (ours && await sales.getByRole('button', { name }).count()) { await press(sales, name); await expect(sales.getByRole('button', { name })).toHaveCount(0); }
+        if (await sales.getByRole('button', { name: /^(Take it back|Throw the draft away)$/ }).count()) throw new Error('Somebody works on the website. Their draft stays as it is.');
         await sales.getByLabel('Small line').fill('For every clinic in South Africa');
         await press(sales, 'Save the draft');
         await expect(done(sales)).toContainText('Saved');
@@ -155,7 +158,7 @@ test('12. head office', async ({ browser }) => {
     await g.step(country, { who: 'Country manager', title: 'The second look', do: ['Open **Website**. Read it. Write **Please say it shorter** and tap **Send it back**.'], see: 'The draft goes back with your words. With **Put it online** the whole world would see it.' }, async () => {
         await menu(country, 'Website');
         await expect(country.getByRole('button', { name: 'Put it online' })).toBeVisible();
-        await country.getByLabel(/^What|^Why|words/i).first().fill('Please say it shorter');
+        await country.getByLabel('Or say what should change').fill('Please say it shorter');
         await press(country, 'Send it back');
         await expect(done(country)).toBeVisible();
     });

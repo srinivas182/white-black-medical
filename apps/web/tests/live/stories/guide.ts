@@ -21,11 +21,13 @@ export const stamp = () => String(Math.floor(Date.now() / 1000) % 1_000_000).pad
 export async function menu(page: Page, name: string) {
     const item = page.getByRole('navigation').getByRole('button', { name: new RegExp(`^(\\d+\\+?\\s*)?${name}$`) }).filter({ visible: true }).first();
     const more = page.getByRole('button', { name: 'More', exact: true }).filter({ visible: true });
+    const from = new URL(page.url()).pathname;
     await expect(item.or(more).first()).toBeVisible();
     await expect(async () => {
         if (!(await item.isVisible())) await more.first().click({ timeout: 3000 });
         await item.click({ timeout: 3000 });
-        await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(name, { timeout: 6000 });
+        // On a phone the sheet closes, and the new page has come.
+        await expect.poll(async () => (await item.getAttribute('aria-current', { timeout: 300 }).catch(() => null)) === 'page' || (!(await item.isVisible()) && new URL(page.url()).pathname !== from), { timeout: 6000 }).toBe(true);
     }).toPass({ timeout: 25_000 });
     await page.waitForLoadState('networkidle');
 }
