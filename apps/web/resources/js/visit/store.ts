@@ -3,7 +3,7 @@ import { firstVisits } from './sample';
 import type { Result, Visit } from './visit';
 
 /** One shared test day in the browser: what the patient books, reception sees. Nothing leaves the device. */
-const key = 'bwm-day';
+const key = 'bwm-test-day';
 const listeners = new Set<() => void>();
 let memory: Visit[] = read();
 
