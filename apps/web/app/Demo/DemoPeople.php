@@ -202,6 +202,12 @@ final readonly class DemoPeople
         DB::table('account_emails')->insertOrIgnore(['account_id' => $account->id, 'email' => Crypt::encryptString((string) $email), 'email_index' => $email->index(), 'confirmed_at' => now()]);
     }
 
+    /** Somebody has filled this test system before. */
+    public function areHere(): bool
+    {
+        return $this->partnerThere(self::book()['team'].'83');
+    }
+
     private function partnerThere(string $phone): bool
     {
         return PartnerPerson::query()->whereIn('account_id', Account::query()->where('phone_index', Phone::from($phone)->index())->select('id'))->exists();

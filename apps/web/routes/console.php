@@ -52,6 +52,8 @@ Schedule::command('ways:forget')->dailyAt('03:50')->onOneServer();
 Schedule::command('talks:forget')->dailyAt('04:00')->onOneServer();
 Schedule::command('starts:watch')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('push:receipts')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Only on a test system: who came with a new program moves in by itself.
+Schedule::command('demo:people --keep')->everyMinute()->when(fn (): bool => config()->boolean('platform.demo'))->withoutOverlapping(10)->onOneServer();
 Schedule::command('accounts:erase')->hourly()->withoutOverlapping()->onOneServer();
 
 // Of two sites only one does the regular work. This one line runs on both.

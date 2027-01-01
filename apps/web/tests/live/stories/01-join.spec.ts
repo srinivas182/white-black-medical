@@ -22,7 +22,14 @@ test('1. a hospital finds us and joins', async ({ browser }) => {
         await visitor.goto('/');
         await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
     });
-    await g.step(visitor, { who: 'Visitor', title: 'Count the price of a hospital', do: ['At the prices tap **Hospital**.', 'Tap **More** to add beds.'], see: 'The sum changes at once. The list shows what is in the package.', look: visitor.getByTestId('total') }, async () => {
+    await g.step(visitor, { who: 'Visitor', title: 'The page for your own kind of place', do: ['At the top tap **Who it is for**, then **For hospitals**. On a phone it stands behind the three lines.', 'Read what gets easier.'], see: 'The trouble of today beside the answer, and a day with it, hour by hour.', also: ['**Prices**, **Switch to us**, **Safety** and **News** have a page of their own too.'] }, async () => {
+        for (const path of ['/prices', '/switch', '/safety', '/news', '/agents', '/for/hospitals']) {
+            await visitor.goto(path);
+            await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
+        }
+    });
+    await g.step(visitor, { who: 'Visitor', title: 'Count the price of a hospital', do: ['Go back to the first page. At the prices tap **Hospital**.', 'Tap **More** to add beds.'], see: 'The sum changes at once. The list shows what is in the package.', look: visitor.getByTestId('total') }, async () => {
+        await visitor.goto('/');
         await visitor.getByRole('radio', { name: 'Hospital' }).click();
         const before = await visitor.getByTestId('total').innerText();
         await visitor.getByRole('button', { name: 'More', exact: true }).click();

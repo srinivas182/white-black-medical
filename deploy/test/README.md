@@ -6,6 +6,7 @@ For made-up people only. It can stand beside other projects that use Docker. Its
 |---|---|
 | `install.sh` | Sets everything up. Can be started again: keys and data stay |
 | `fill.sh` | One made-up person for each role, for the team and for our tests |
+| (by itself) | After each new program the system adds new made-up people and turns on new functions, within a minute: `demo:people --keep` |
 | `look.sh` | Looks from outside: opens for people, closed for robots, tells no code |
 | `update.sh` | Copy of the database, newest program from `main`, new tables. Keeps three copies. **When the new program does not come up, the old one starts again** |
 | `auto.sh` | **Automatic:** every five minutes the server looks for a new program in `main` with all checks green, and takes it. `--on`, `--off` |
