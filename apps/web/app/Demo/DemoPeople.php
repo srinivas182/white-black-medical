@@ -6,6 +6,8 @@ namespace App\Demo;
 
 use App\Centres\StaffMember;
 use App\Centres\Team;
+use App\Counsel\CounselRoom;
+use App\Counsel\ExtraLock;
 use App\Identity\Account;
 use App\Identity\Email;
 use App\Identity\HqMember;
@@ -220,6 +222,10 @@ final readonly class DemoPeople
                 // Each place has an owner with an own name. The others stand in old papers with the name they have.
                 $member?->isOwner() && $member->update(['name' => $p['name']]);
             }
+
+            // Private talks belong to the counsellor, and the owner cannot read them.
+            $talks = StaffMember::query()->get()->first(fn (StaffMember $m): bool => ! $m->isOwner() && in_array('counsellor-psychologist-or-social-worker', $m->roles, true));
+            $talks && ExtraLock::inside($owner, fn () => CounselRoom::query()->where('counsellor_id', $owner->id)->update(['counsellor_id' => $talks->id]));
         });
     }
 

@@ -11,6 +11,7 @@ use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Look\Looks;
 use App\Messages\Messenger;
+use App\Messages\PrivateWords;
 use App\Patients\Patient;
 use App\Refusal;
 use App\Scripts\Prescriber;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 /** Papers about work. A doctor decides and signs, the worker reads first, and only after a yes the employer sees it. */
 final readonly class FitDesk
 {
-    public function __construct(private EmployerRules $rules, private EmployerDesk $desk, private ActivityLog $log, private Messenger $messenger, private Looks $looks) {}
+    public function __construct(private EmployerRules $rules, private EmployerDesk $desk, private ActivityLog $log, private Messenger $messenger, private Looks $looks, private PrivateWords $private) {}
 
     /** @param  array{key: string, kind: string, limits: string, until: ?string, replaces: ?string}  $said */
     public function sign(string $workerId, array $said, Centre $centre, StaffMember $me): FitPaper
@@ -39,7 +40,7 @@ final readonly class FitDesk
             $patient = Patient::query()->findOrFail($worker->patient_id);
             $doctor = Prescriber::of($me->id) ?? throw new Refusal('First type your registration number, under Prescriptions. It has to stand on the paper.');
             $today = $this->desk->today($centre);
-            $this->rules->tellsIllness($said['limits']) && throw new Refusal('These words tell something about the illness. Write only what this person must not do at work.');
+            ($this->rules->tellsIllness($said['limits']) || $this->private->in($said['limits']) !== null) && throw new Refusal('These words tell something about the illness. Write only what this person must not do at work.');
             $said['kind'] === 'fit' || $said['until'] !== null || throw new Refusal('Until which day does it count? Then you look again.');
             $said['until'] !== null && ($said['until'] < $today || $said['until'] > Carbon::parse($today)->addMonthsNoOverflow($this->rules->number('paperMonths'))->toDateString()) && throw new Refusal('Choose a day in the next 3 years.');
             $newest = FitPaper::query()->where('worker_id', $worker->id)->latest('number')->first();

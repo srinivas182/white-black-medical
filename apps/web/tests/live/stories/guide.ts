@@ -7,7 +7,7 @@ import { fits } from '../../e2e/checks';
  * The stories of the guide for testers. Each step says what a person does and sees, and does it. The PDF takes only steps that were done here,
  * on the real address of the test system. Without SHOTS it makes no pictures.
  */
-const robot = process.env.ROBOT ?? '';
+export const robot = process.env.ROBOT ?? '';
 const shots = process.env.GUIDE ?? '';
 export const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
 /** The message after a step. */
@@ -19,8 +19,14 @@ export const stamp = () => String(Math.floor(Date.now() / 1000) % 1_000_000).pad
 
 /** On a phone and on a computer the same words. */
 export async function menu(page: Page, name: string) {
-    const item = page.getByRole('navigation', { name: 'Main menu' }).getByRole('button', { name: new RegExp(`^(\\d+\\+?\\s*)?${name}$`) }).filter({ visible: true }).first();
-    await expect(async () => { await item.click({ timeout: 3000 }); await expect(item).toHaveAttribute('aria-current', 'page', { timeout: 6000 }); }).toPass({ timeout: 25_000 });
+    const item = page.getByRole('navigation').getByRole('button', { name: new RegExp(`^(\\d+\\+?\\s*)?${name}$`) }).filter({ visible: true }).first();
+    const more = page.getByRole('button', { name: 'More', exact: true }).filter({ visible: true });
+    await expect(item.or(more).first()).toBeVisible();
+    await expect(async () => {
+        if (!(await item.isVisible())) await more.first().click({ timeout: 3000 });
+        await item.click({ timeout: 3000 });
+        await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(name, { timeout: 6000 });
+    }).toPass({ timeout: 25_000 });
     await page.waitForLoadState('networkidle');
 }
 
