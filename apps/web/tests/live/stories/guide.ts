@@ -84,7 +84,9 @@ export class Guide {
         await page.getByRole('button', { name: 'Test a story again' }).click();
         await page.getByRole('button', { name: { centre: 'Sunrise Medical Centre', lab: 'Bluegum Laboratory', hospital: 'Hillside Hospital', shop: 'Ubuntu Medical Supplies' }[place], exact: true }).click();
         const title = page.getByText(/is ready$/).first();
-        await expect(title).toBeVisible({ timeout: 120_000 });
+        const began = Date.now();
+        page.on('requestfinished', (r) => { if (r.method() === 'POST') console.log(`  fresh ${place}: answered after ${Math.round((Date.now() - began) / 1000)} s`); });
+        await expect(title).toBeVisible({ timeout: 120_000 }).catch(async (e) => { console.log(`  FRESH ${place} failed at ${page.url()}\n${(await page.locator('body').ariaSnapshot()).split('\n').map((l) => `  | ${l}`).slice(0, 60).join('\n')}`); throw e; });
         const name = (await title.innerText()).replace(' is ready', '');
         await page.context().close();
         return name;
