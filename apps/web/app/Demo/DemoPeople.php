@@ -71,7 +71,6 @@ final readonly class DemoPeople
         $of = fn (string $end): string => $front.$end;
         $name = fn (string $place): string => $book['places'][$place].($robot ? ' Robot' : '');
         $made = [];
-        $this->everythingOn();
 
         foreach ($book['people'] as $p) {
             $p['place'] === 'hq' && HqMember::query()->withoutGlobalScope('working')->updateOrCreate(['account_id' => Account::forPhone(Phone::from($of($p['end'])))->id], ['name' => $p['name'], 'role' => $p['role'], 'ended_at' => null]);
@@ -107,6 +106,8 @@ final readonly class DemoPeople
             $made[] = 'Patients and partners';
         }
 
+        $this->everythingOn();
+
         return $made;
     }
 
@@ -120,7 +121,6 @@ final readonly class DemoPeople
         $front = $book[$robot ? 'robot' : 'team'];
         $of = fn (string $end): string => $front.$end;
         $base = $book['places'][$place].($robot ? ' Robot' : '');
-        $this->everythingOn();
 
         if ($place === 'shop') {
             // The shop has sold machines to the centre. A second shop cannot sell the same ones, so the centre is new too.
@@ -138,7 +138,12 @@ final readonly class DemoPeople
         $name = $this->next($base, 'centres');
         $mine = array_map(fn (array $p): string => Account::forPhone(Phone::from($of($p['end'])))->id, $book['people']);
         $before = DB::table('centres')->where(fn ($q) => $q->where('name', $base)->orWhereLike('name', "{$base}, round %"))->pluck('id')->all();
+        // The made-up days before today were lived without the newest functions. Each part turns on what it needs, and afterwards all are on.
+        // It is one transaction, so nobody else sees a moment without them.
+        Update::query()->update(['state' => 'running', 'percent' => 0, 'first' => []]);
+        app(Updates::class)->forget();
         $this->run('demo:centre', ['phone' => $of($boss), 'name' => $name, ...$options]);
+        $this->everythingOn();
         DB::table('workplaces')->whereIn('account_id', $mine)->whereIn('centre_id', $before)->delete();
         DB::table('care_links')->whereIn('for_centre_id', $before)->whereIn('person_id', DB::table('people')->whereIn('account_id', $mine)->select('id'))->delete();
         DB::table('employer_doors')->whereIn('account_id', $mine)->whereIn('for_centre_id', $before)->delete();
