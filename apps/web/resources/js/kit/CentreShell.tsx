@@ -14,14 +14,14 @@ const paths: Record<Key, string> = { integrations: '/centre/integrations', libra
 
 /** Long menus are read in groups. The order here is the order on the screen. */
 const groups: MenuGroup<Key>[] = [
-    { title: 'Today', keys: ['begin', 'home', 'queue', 'online', 'calls', 'diary', 'steps'] },
+    { title: 'Daily work', keys: ['begin', 'home', 'queue', 'online', 'calls', 'diary', 'steps'] },
     { title: 'Care', keys: ['patients', 'follow', 'results', 'programmes', 'scripts', 'repeats', 'talks', 'says'] },
     { title: 'Hospital', keys: ['beds', 'firstHour', 'ambulances', 'theatre', 'operations', 'jobs', 'leaving', 'goingHome'] },
     { title: 'Tests and pictures', keys: ['tests', 'bench', 'imaging', 'collect', 'labTrial', 'labQuality'] },
     { title: 'Special care', keys: ['teeth', 'eyes', 'therapy', 'counsel', 'births', 'rounds', 'trips'] },
     { title: 'Money', keys: ['bills', 'claims', 'stayBills', 'afterCare', 'income', 'finance', 'share', 'prices', 'employers', 'reports'] },
     { title: 'Stock and store', keys: ['shelf', 'machines', 'store'] },
-    { title: 'Team and quality', keys: ['team', 'work', 'mine', 'practice', 'quality', 'safety', 'library', 'activity'] },
+    { title: 'Staff and quality', keys: ['team', 'work', 'mine', 'practice', 'quality', 'safety', 'library', 'activity'] },
     { title: 'Set-up', keys: ['integrations', 'messages', 'package', 'desk', 'settings'] },
 ];
 
