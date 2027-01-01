@@ -1,9 +1,10 @@
-import { tones } from '@bwm/design';
+import { tones } from '@bwm/design/tones';
 import { siteSection, siteSections, siteTone, siteTones, siteWord, type SiteContent } from '@bwm/domain/website';
 import { router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, Check, Eye, History, ImagePlus, Monitor, RotateCcw, Save, Send, Smartphone, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HqShell, type HqFrame } from '@/kit/HqShell';
+import { day } from '@/kit/money';
 import { Button, Card, Field, Pill } from '@/kit/ui';
 import { Site, type SiteProps } from '@/site/Site';
 
@@ -12,7 +13,7 @@ interface Props extends HqFrame { site: Pick<SiteProps, 'packages' | 'extras' | 
 
 /** An empty list comes from PHP as [], and not as {}. */
 const tidy = (c: SiteContent): SiteContent => ({ order: c.order, off: c.off, tones: { ...c.tones }, words: { ...c.words }, pictures: { ...c.pictures } });
-const when = (at: string | null) => (at ? new Date(at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const when = (at: string | null) => (at ? day(at.slice(0, 10)) : '');
 
 /** The same page as outside, only smaller. */
 function Look({ content, site, phone }: { content: SiteContent; site: Props['site']; phone: boolean }) {

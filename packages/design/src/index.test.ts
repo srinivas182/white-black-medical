@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { areas, chart, contrast, ink, ownColours, readableColour, sortColours, tones } from './index';
+import { areas, chart, contrast, ink, ownColours, readableColour, sortColours } from './index';
+import { tones } from './tones';
 
 describe('design tokens', () => {
     it.each(Object.entries(areas))('%s: white text on the button colour is readable', (_, c) => {

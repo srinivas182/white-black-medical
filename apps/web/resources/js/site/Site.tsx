@@ -4,6 +4,7 @@ import { BedDouble, Building2, CalendarDays, Check, FileHeart, FlaskConical, Hos
 import { useId, useState, type ReactNode } from 'react';
 import { money } from '@/kit/money';
 import { OnCamera, Team, WaitingRoom } from './people';
+import './tones';
 import '../../css/site.css';
 
 export interface SiteProps { content: SiteContent; packages: SitePackage[]; extras: SiteExtra[]; /** What a vendor pays each month. */ vendor: { shop: number; branch: number }; /** Somebody is signed in. */ inside?: boolean; /** In the editor nothing leads away. */ still?: boolean }

@@ -74,7 +74,7 @@ final readonly class EmailDoor
             $this->events->add($account, 'email_added');
         });
         // Whoever holds the phone hears of it, in case it was not them.
-        $this->messenger->fromHq('email_added', ['email' => $email->masked(), 'link' => route('sign-in')], $account->phone, 'account');
+        $this->messenger->fromHq('email_added', ['name' => $email->masked(), 'link' => route('sign-in')], $account->phone, 'account');
     }
 
     public function remove(Account $account): void

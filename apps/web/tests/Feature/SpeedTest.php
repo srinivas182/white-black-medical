@@ -17,6 +17,8 @@ const FAST_OWNER = '0821291001';
 /** A page that asks for each line again gets slow with a big centre. The number of questions shows it, long before a clock does. */
 it('opens every page of a full centre with few questions to the database, and within a second', function (): void {
     config(['platform.demo' => true]);
+    // A database at work is swept by itself. Here the tests before leave thousands of rows that nobody kept, all in a few seconds.
+    DB::connection('pgsql_owner')->statement('vacuum analyze');
     $this->artisan('demo:centre', ['phone' => FAST_OWNER, 'name' => 'Fast', '--finance' => '', '--desk' => '', '--tests' => ''])->assertSuccessful();
     app()->forgetScopedInstances();
     $centre = Centre::query()->where('name', 'Fast')->sole();

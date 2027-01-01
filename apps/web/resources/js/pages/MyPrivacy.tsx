@@ -81,7 +81,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
                             {phones.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-3"><IconBox icon={Smartphone} area="centres" size={36} /><span className="min-w-32 flex-1">{p.name}<span className="block text-mute">{p.last}</span></span><Button quiet className="!min-h-11" onClick={() => router.delete(`/me/privacy/phones/${p.id}`, { preserveScroll: true })} aria-label={t`Sign out ${p.name}`}>{t`Sign out`}</Button></li>)}
                         </ul>
                         <Button quiet icon={LogOut} className="w-full" onClick={() => router.post('/me/privacy/sign-out-everywhere', {}, { preserveScroll: true })}>{t`Sign out everywhere else`}</Button>
-                        <a href="/email" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Sign in by email too</a>
+                        <a href="/email" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{t`Sign in by email too`}</a>
                         <p className="mt-2 text-mute">{t`Lost your phone? Tap this first.`}</p>
                     </Card>
                     <Card title={t`Delete my account`} note={t`Closed at once, erased a week later`}><Button quiet icon={Trash2} className="w-full" onClick={() => router.visit('/me/leave')}>{t`See what happens`}</Button></Card>

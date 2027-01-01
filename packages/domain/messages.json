@@ -110,7 +110,7 @@
   { "key": "parcel_waits", "title": "Something still waits for you", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: something still waits for you at {name}. Your code is {code}" },
   { "key": "parcel_sent", "title": "Something is on the way", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: {name} brings something to you. Say this code only when you have it in your hand: {code}" },
   { "key": "parcel_missed", "title": "It could not be handed over", "kind": "asked", "ways": ["whatsapp", "sms"], "text": "{centre}: we could not hand something over to you. It goes back and is kept safe. What to do now: {link}" },
-  { "key": "email_added", "title": "An email was added to an account", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{email} can now be used to sign in to your account on Black and White Medicals. If this was not you, sign in with your phone and take it out: {link}" },
+  { "key": "email_added", "title": "An email was added to an account", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "{name} can now be used to sign in to your account on Black and White Medicals. If this was not you, sign in with your phone and take it out: {link}" },
   { "key": "account_leaves", "title": "An account will be deleted", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "Your account on Black and White Medicals will be deleted on {day}. To keep it, or if this was not you, sign in before that day: {link}" },
   { "key": "account_gone", "title": "An account is deleted", "kind": "asked", "ways": ["sms", "whatsapp"], "text": "Your account on Black and White Medicals is deleted. Medical centres keep their own files, as the rules ask. Thank you for being with us. {link}" }
 ]

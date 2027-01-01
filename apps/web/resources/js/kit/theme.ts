@@ -1,4 +1,4 @@
-import { areas, ink, status, tones, type Area, type Tone } from '@bwm/design';
+import { areas, ink, status, type Area } from '@bwm/design';
 
 /** The two softer colours that finish each welcome panel, so no page is one flat colour. */
 const mix: Record<Area, [string, string]> = {
@@ -28,7 +28,6 @@ export function applyTheme(): void {
         [
             `:root{--ink:${ink.text};--mute:${ink.mute};--line:${ink.line};--good:${status.good};--warn:${status.warn};--bad:${status.bad};${block('centres')}}`,
             ...names.map((a) => `[data-area="${a}"]{${block(a)}}`),
-            ...(Object.keys(tones) as Tone[]).map((t) => `[data-tone="${t}"]{--back:${tones[t].back};--on:${tones[t].on}}`),
             `@media screen{html[data-look="night"]{color-scheme:dark;--ink:#e9edf7;--mute:#aeb8d0;--line:#3b4767;--card:${card};${nightBlock('centres')}}`,
             ...names.map((a) => `html[data-look="night"] [data-area="${a}"]{${nightBlock(a)};--k-text:${blend(areas[a].light, '#ffffff', 0.75)}}`),
             '}',
