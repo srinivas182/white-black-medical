@@ -182,7 +182,8 @@ it('calls the support at night, wakes who is on call, and both sides see how fas
     $alarm = Alarm::query()->sole();
     expect($alarm)->kind->toBe('hospital')->words->toContain('Hillside')->and(DB::table('alarm_calls')->pluck('hq_member_id')->all())->toBe([$this->hq->id]);
     // Neither the number nor the words stand in a message or in plain letters.
-    expect(json_encode(HqMessage::query()->get()))->not->toContain('0142')->not->toContain('Ward A')->and((string) DB::table('night_calls')->value('phone'))->not->toContain('0142');
+    // An address made by chance can hold the same four numbers, so those are taken out first.
+    expect(preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/', '', (string) json_encode(HqMessage::query()->get())))->not->toContain('0142')->not->toContain('Ward A')->and((string) DB::table('night_calls')->value('phone'))->not->toContain('0142');
     $mine = fn (): array => ($this->board)(FAIL_NURSE)['call'];
     expect($mine())->toMatchArray(['taken' => null, 'real' => true]);
     ($this->as)(FAIL_NURSE)->post("/centre/failures/calls/{$mine()['id']}/back")->assertSessionHas('message.kind', 'stopped');
