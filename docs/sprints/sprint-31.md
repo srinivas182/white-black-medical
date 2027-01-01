@@ -19,6 +19,10 @@
 6. **An email is added from inside,** confirmed with a code, and the phone gets a message about it. An unknown address gets the same answer as a known one. Staff still have the second step.
 7. **The live tests run at GitHub.** Nobody of us sees the code. They are not one of the checks that the server waits for, because they wait for the server.
 
+8. **On a test system: number or email, code, password, in.** No authenticator app for any role. On the live system nothing changes: a real code, and the second step for everybody who works (owner, 1 January 2027).
+9. **One field for phone and email.** The +27 goes away as soon as somebody types a letter. Who asks to join can leave an email too.
+10. **The pages before the sign-in fit on one desktop screen** of 640 points high, also the second step with its picture.
+
 ## Leaders, and what is better here
 | | Leaders | Here |
 |---|---|---|

@@ -9,6 +9,7 @@ use App\Identity\Account;
 use App\Identity\AppToken;
 use App\Identity\Phone;
 use App\Identity\SignInCodes;
+use App\Identity\TestCode;
 use App\Privacy\AccountEvents;
 use App\Refusal;
 use App\Words\Languages;
@@ -24,13 +25,17 @@ final class SignInController extends Controller
     {
         $phone = $this->phone($request);
 
-        return response()->json(['sentTo' => $phone->masked(), 'minutes' => SignInCodes::MINUTES, 'testCode' => $codes->send($phone, $this->language($request))]);
+        return response()->json(['sentTo' => $phone->masked(), 'minutes' => SignInCodes::MINUTES, 'testCode' => $codes->send($phone, $this->language($request)), 'needsPassword' => app(TestCode::class)->wantsPassword($phone)]);
     }
 
     public function check(Request $request, SignInCodes $codes, AccountEvents $events): JsonResponse
     {
         $phone = $this->phone($request);
-        $data = $request->validate(['code' => ['required', 'digits:6'], 'device' => ['required', 'string', 'max:80']], ['code.*' => 'Type the 6 numbers from the message.']);
+        $data = $request->validate(['code' => ['required', 'digits:6'], 'device' => ['required', 'string', 'max:80'], 'password' => ['nullable', 'string', 'max:200']], ['code.*' => 'Type the 6 numbers from the message.']);
+
+        if (app(TestCode::class)->wantsPassword($phone) && ! app(TestCode::class)->passwordFits($data['password'] ?? '')) {
+            throw ValidationException::withMessages(['password' => 'Type the password of the test system.']);
+        }
 
         if (! $codes->check($phone, $data['code'])) {
             throw new Refusal('This code is wrong or too old. Check the numbers, or ask for a new code.');

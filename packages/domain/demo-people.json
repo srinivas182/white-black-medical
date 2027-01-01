@@ -4,7 +4,7 @@
   "about": "Made-up people of a test system. The number of the team is 082 555 00 and the two last figures, the one of our automatic tests 082 555 90 and the two last figures.",
   "places": {"hq": "HQ", "centre": "Sunrise Medical Centre", "lab": "Bluegum Laboratory", "hospital": "Hillside Hospital", "shop": "Ubuntu Medical Supplies", "patients": "Patients", "outside": "Others"},
   "nobody": [
-    {"role": "pharmacy", "words": "Has no sign-in. Opens the page /over with the code of a prescription."},
+    {"role": "pharmacy", "words": "Has no sign-in. Opens the page /rx with the code of a prescription."},
     {"role": "outside-doctor", "words": "Has no sign-in. Opens the link and code that a patient shares."},
     {"role": "auditor-or-inspector", "words": "Has no sign-in. Gets a code from the centre for the day."},
     {"role": "medical-scheme-or-insurer", "words": "Is joined by a service, not by a person."},

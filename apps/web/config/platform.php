@@ -20,6 +20,8 @@ return [
      | Six numbers. Then no code stands on the screen. It never works in production. See App\Identity\TestCode
      */
     'test_code' => (string) env('PLATFORM_TEST_CODE', ''),
+    // Only the fingerprint stands on the server: printf %s 'the password' | sha256sum
+    'test_password' => (string) env('PLATFORM_TEST_PASSWORD_SHA256', ''),
     'robot_code' => (string) env('PLATFORM_ROBOT_CODE', ''),
 
     /*

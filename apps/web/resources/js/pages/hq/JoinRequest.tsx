@@ -10,7 +10,7 @@ import { RequestPill, type RequestLine } from './Requests';
 
 interface Request extends RequestLine {
     needed: string[]; /** Began alone: how far it is. */ own: { council: string | null; sent: boolean; steps: number; of: number } | null;
-    done: string[]; practiceNumber: string | null; contact: string; phone: string; reason: string | null; handledBy: string | null; sameName: boolean; partner?: { name: string; own: boolean } | null; before: number; message: OutLine | null;
+    done: string[]; practiceNumber: string | null; contact: string; phone: string; email: string | null; reason: string | null; handledBy: string | null; sameName: boolean; partner?: { name: string; own: boolean } | null; before: number; message: OutLine | null;
     log: { id: number; actor: string; action: string; check: string | null; at: string }[];
 }
 
@@ -31,7 +31,7 @@ export default function JoinRequest({ request: r, place: usual, groups, ...frame
     const open = r.stage === 'new' || r.stage === 'checking';
     const missing = r.needed.filter((k) => !r.done.includes(k)).length;
     const tick = (key: string) => router.put(`/hq/requests/${r.id}/checks`, { checks: r.done.includes(key) ? r.done.filter((k) => k !== key) : [...r.done, key] }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
-    const rows: [string, string][] = [['Package', r.package], ['Town', r.town], ['Practice number', r.practiceNumber ?? 'Not given. Ask for it.'], ...(r.own ? [['Number at the council', r.own.council ?? 'Not typed yet'], ['Set up alone', `${r.own.steps} of ${r.own.of} steps`]] as [string, string][] : []), ['Person', r.contact], ['Phone', r.phone], ['Asked', r.asked], ...(r.handledBy ? [['Handled by', r.handledBy] as [string, string]] : [])];
+    const rows: [string, string][] = [['Package', r.package], ['Town', r.town], ['Practice number', r.practiceNumber ?? 'Not given. Ask for it.'], ...(r.own ? [['Number at the council', r.own.council ?? 'Not typed yet'], ['Set up alone', `${r.own.steps} of ${r.own.of} steps`]] as [string, string][] : []), ['Person', r.contact], ['Phone', r.phone], ...(r.email ? [['Email', r.email] as [string, string]] : []), ['Asked', r.asked], ...(r.handledBy ? [['Handled by', r.handledBy] as [string, string]] : [])];
 
     return (
         <HqShell at="requests" title={`Request ${r.number}`} frame={frame}>

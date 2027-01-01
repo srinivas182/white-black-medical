@@ -47,10 +47,10 @@ final class JoinController extends Controller
             'town' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'],
             'practice_number' => ['nullable', "regex:/{$country->practiceNumber}/"],
             'contact_name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
-            'phone' => ['required', 'string', 'max:30'], 'by' => ['nullable', 'string', 'max:12'],
+            'phone' => ['required', 'string', 'max:30'], 'email' => ['nullable', 'string', 'email', 'max:190'], 'by' => ['nullable', 'string', 'max:12'],
         ], [
             'package.*' => 'Choose what you are.', 'centre_name.*' => 'Type the name of your practice or centre.', 'town.*' => 'Type the town or suburb.',
-            'practice_number.*' => $country->practiceNumberHint, 'contact_name.*' => 'Type your name.', 'phone.*' => 'Type your phone number.',
+            'practice_number.*' => $country->practiceNumberHint, 'contact_name.*' => 'Type your name.', 'phone.*' => 'Type your phone number.', 'email.*' => 'Check the email address, for example name@example.com.',
         ]);
 
         try {
@@ -61,7 +61,7 @@ final class JoinController extends Controller
 
         $joining->ask([
             'package' => $data['package'], 'centre_name' => trim($data['centre_name']), 'town' => trim($data['town']),
-            'practice_number' => ($data['practice_number'] ?? '') === '' ? null : $data['practice_number'], 'contact_name' => trim($data['contact_name']),
+            'practice_number' => ($data['practice_number'] ?? '') === '' ? null : $data['practice_number'], 'contact_name' => trim($data['contact_name']), 'email' => $data['email'] ?? null,
             // Only when the person has read who it is, and did not take it out.
             'partner_id' => app(Partners::class)->byCode($data['by'] ?? '')?->id,
         ], $phone);

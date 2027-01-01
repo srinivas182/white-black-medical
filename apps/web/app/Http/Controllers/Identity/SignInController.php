@@ -32,6 +32,7 @@ final class SignInController extends Controller
             'sentTo' => is_string($phone) ? Phone::from($phone)->masked() : (is_string($email) ? Email::from($email)->masked() : null), 'email' => is_string($email),
             'minutes' => SignInCodes::MINUTES,
             'testCode' => $request->session()->get('test_code'), 'team' => app(TestCode::class)->isOn(), 'byEmail' => app(EmailDoor::class)->isOn(),
+            'password' => $this->waiting($request) !== null,
             // A test system says which made-up people are there. Nobody gets in without the code of the team.
             'people' => fn () => app(DemoPeople::class)->forSignIn(),
         ]);
@@ -39,6 +40,8 @@ final class SignInController extends Controller
 
     public function send(Request $request, SignInCodes $codes, EmailDoor $door): RedirectResponse
     {
+        $request->session()->forget('sign_in_waits');
+
         if ($request->filled('email')) {
             return $this->byEmail($request, $door);
         }
@@ -89,6 +92,41 @@ final class SignInController extends Controller
             throw new Refusal('This code is wrong or too old. Check the numbers, or ask for a new code.');
         }
 
+        if (app(TestCode::class)->wantsPassword(Phone::from($account->phone))) {
+            $request->session()->put('sign_in_waits', ['id' => $account->id, 'until' => now()->addMinutes(SignInCodes::MINUTES)->getTimestamp()]);
+
+            return to_route('sign-in');
+        }
+
+        return $this->enter($request, $account, $events);
+    }
+
+    /** The third thing on a test system: after the number and the code. */
+    public function password(Request $request, AccountEvents $events, TestCode $test): RedirectResponse
+    {
+        $typed = $request->validate(['password' => ['required', 'string', 'max:200']], ['password.*' => 'Type the password.'])['password'];
+        $account = $this->waiting($request);
+
+        if ($account === null) {
+            return to_route('sign-in');
+        }
+
+        if (! $test->passwordFits($typed)) {
+            throw new Refusal('This password is wrong. Capital letters count.');
+        }
+
+        return $this->enter($request, $account, $events);
+    }
+
+    private function waiting(Request $request): ?Account
+    {
+        $waits = $request->session()->get('sign_in_waits');
+
+        return is_array($waits) && ($waits['until'] ?? 0) > now()->getTimestamp() ? Account::query()->whereKey($waits['id'] ?? '')->first() : null;
+    }
+
+    private function enter(Request $request, Account $account, AccountEvents $events): RedirectResponse
+    {
         $account->verified_at ?? $account->update(['verified_at' => now()]);
         // Chosen on this page a moment ago: that is the newest wish.
         $lang = $request->session()->get('language');
@@ -96,7 +134,7 @@ final class SignInController extends Controller
 
         Auth::login($account);
         $request->session()->regenerate();
-        $request->session()->forget(['sign_in_phone', 'sign_in_email']);
+        $request->session()->forget(['sign_in_phone', 'sign_in_email', 'sign_in_waits']);
         $request->session()->put(['signed_in_at' => now()->getTimestamp(), 'session_round' => $account->refresh()->session_round]);
         $events->add($account, 'sign_in', ['where' => 'the website']);
 
@@ -106,7 +144,7 @@ final class SignInController extends Controller
 
     public function otherNumber(Request $request): RedirectResponse
     {
-        $request->session()->forget(['sign_in_phone', 'sign_in_email']);
+        $request->session()->forget(['sign_in_phone', 'sign_in_email', 'sign_in_waits']);
 
         return to_route('sign-in');
     }

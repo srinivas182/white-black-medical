@@ -23,12 +23,16 @@ export function Door({ icon, title, text, message, children }: { icon: LucideIco
     );
 }
 
+/** Only on a test system, so it stays English. */
+const testPassword = 'Password of the test system';
+
 /** Phone number, then the code. The same for all apps. */
 export function SignIn({ welcome }: { welcome: string }) {
     const { api, signIn, ended, look, words } = useSession();
     const [phone, setPhone] = useState('');
     const [code, setCode] = useState('');
-    const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null } | null>(null);
+    const [sent, setSent] = useState<{ sentTo: string; minutes: number; testCode: string | null; needsPassword?: boolean } | null>(null);
+    const [password, setPassword] = useState('');
     const [message, setMessage] = useState<Message | null>(ended);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
@@ -41,7 +45,7 @@ export function SignIn({ welcome }: { welcome: string }) {
         } finally { setBusy(false); }
     };
     const send = () => step(async () => { setSent(await api.sendCode(phone, words?.lang)); setCode(''); });
-    const check = () => step(async () => { const { token, language } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview', words && words.lang !== 'en' ? words.lang : undefined); await signIn(token, language); });
+    const check = () => step(async () => { const { token, language } = await api.checkCode(phone, code, { ios: 'an iPhone', android: 'an Android phone' }[Platform.OS as string] ?? 'a browser preview', words && words.lang !== 'en' ? words.lang : undefined, sent?.needsPassword ? password : undefined); await signIn(token, language); });
 
     if (!sent) {
         return (
@@ -60,6 +64,7 @@ export function SignIn({ welcome }: { welcome: string }) {
         <Door icon={MessageSquareText} title={t`Type the code`} text={t`We sent 6 numbers to ${sent.sentTo}. They work for ${sent.minutes} minutes.`} message={message}>
             {sent.testCode && <View style={{ backgroundColor: '#fff1cf', borderRadius: 18, padding: 14 }}><T>{t`Test system, no message is sent. Your code is`}{' '}<T look="head" testID="code">{sent.testCode}</T></T></View>}
             <Field big label={t`Code`} value={code} onChangeText={(t) => setCode(t.replace(/\D/g, ''))} error={errors.code} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" onSubmitEditing={check} />
+            {sent.needsPassword && <Field big label={testPassword} value={password} onChangeText={setPassword} error={errors.password} secureTextEntry autoCapitalize="none" onSubmitEditing={check} />}
             <Button icon={KeyRound} label={t`Sign in`} onPress={check} busy={busy} />
             <Button quiet label={t`Another number or a new code`} onPress={() => { setSent(null); setMessage(null); setErrors({}); }} />
             <T look="mute">{t`Never tell this code to anyone. We will not call you to ask for it.`}</T>

@@ -47,7 +47,8 @@ for (const p of book.people) {
             const place = p.place === 'hq' ? /^HQ/ : p.place === 'outside' ? /./ : new RegExp(`^${book.places[p.place as 'centre']} Robot`);
             const door = page.locator('main').getByRole('button', { name: place }).first();
             await door.click();
-            await page.waitForURL((u) => u.pathname !== '/start');
+            // Once in December a first tap changed nothing, on a slow line too. A person taps again. We do so as well, and say it.
+            await page.waitForURL((u) => u.pathname !== '/start', { timeout: 15_000 }).catch(async () => { console.log(`  ${p.end}: the first tap changed nothing`); await door.click(); await page.waitForURL((u) => u.pathname !== '/start', { timeout: 30_000 }); });
             await secondStep(page);
             if (new URL(page.url()).pathname === '/start') { await door.click(); await page.waitForURL((u) => u.pathname !== '/start'); }
         }

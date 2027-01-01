@@ -26,13 +26,43 @@ final readonly class TestCode
 
     public function for(Phone $phone): ?string
     {
-        if (! config()->boolean('platform.demo') || app()->isProduction() || ! $this->onlyTest()) {
+        $code = config($this->isRobot($phone) ? 'platform.robot_code' : 'platform.test_code');
+
+        if (! is_string($code) || preg_match('/^\d{6}$/', $code) !== 1) {
             return null;
         }
 
-        $code = config(preg_match(self::ROBOT, (string) $phone) === 1 ? 'platform.robot_code' : 'platform.test_code');
+        return config()->boolean('platform.demo') && ! app()->isProduction() && $this->onlyTest() ? $code : null;
+    }
 
-        return is_string($code) && preg_match('/^\d{6}$/', $code) === 1 ? $code : null;
+    /** The team types one password too, so an easy code is not enough for a stranger. Our robot has a code that nobody can guess. */
+    public function wantsPassword(Phone $phone): bool
+    {
+        return strlen(config()->string('platform.test_password')) === 64 && ! $this->isRobot($phone) && $this->for($phone) !== null;
+    }
+
+    public function passwordFits(string $typed): bool
+    {
+        $this->guard();
+
+        if (hash_equals(strtolower(config()->string('platform.test_password')), hash('sha256', $typed))) {
+            return true;
+        }
+
+        $this->wrong();
+
+        return false;
+    }
+
+    /** On a test system nobody needs an authenticator app (owner, 1 January 2027). On the live system everybody who works does. */
+    public function noSecondStep(Account $account): bool
+    {
+        return config()->string('platform.test_code') !== '' && $this->for(Phone::from($account->phone)) !== null;
+    }
+
+    private function isRobot(Phone $phone): bool
+    {
+        return preg_match(self::ROBOT, (string) $phone) === 1;
     }
 
     /** Is there one at all? Then no page shows a code. */

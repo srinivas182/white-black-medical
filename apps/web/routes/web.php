@@ -417,6 +417,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/sign-in', [SignInController::class, 'show'])->name('sign-in');
     Route::post('/sign-in', [SignInController::class, 'send'])->middleware('throttle:sign-in');
     Route::post('/sign-in/code', [SignInController::class, 'check'])->middleware('throttle:sign-in');
+    Route::post('/sign-in/password', [SignInController::class, 'password'])->middleware('throttle:sign-in');
     Route::post('/sign-in/other-number', [SignInController::class, 'otherNumber'])->middleware('throttle:60,1');
 });
 
