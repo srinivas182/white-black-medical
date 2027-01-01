@@ -189,7 +189,9 @@ use App\Http\Controllers\Hq\TrainingController;
 use App\Http\Controllers\Hq\TrendsController;
 use App\Http\Controllers\Hq\UpdatesController;
 use App\Http\Controllers\Hq\WardByWardController;
+use App\Http\Controllers\Hq\WebsiteController;
 use App\Http\Controllers\Hq\WordsController;
+use App\Http\Controllers\Identity\EmailController;
 use App\Http\Controllers\Identity\SecondStepController;
 use App\Http\Controllers\Identity\SignInController;
 use App\Http\Controllers\Identity\StartController;
@@ -231,6 +233,7 @@ use App\Http\Controllers\Patient\VisitsController;
 use App\Http\Controllers\Patient\WorkPapersController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\PulseController;
 use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\ReviewerController;
@@ -281,7 +284,8 @@ Route::middleware('throttle:call-notes')->group(function (): void {
     Route::post('/call/notes', [CallController::class, 'notes']);
 });
 
-Route::redirect('/', '/start');
+Route::get('/', [PublicSiteController::class, 'show'])->name('website');
+Route::get('/website/picture/{picture}', [PublicSiteController::class, 'picture'])->whereUuid('picture')->withoutMiddleware('web')->middleware('throttle:300,1');
 // A service outside asks this each minute, and calls a person when the answer is no.
 // The hosting asks both sites, and sends people to the one that says yes.
 Route::get('/writes', WritesController::class)->withoutMiddleware('web')->middleware('throttle:120,1')->name('writes');
@@ -419,6 +423,11 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SignInController::class, 'signOut']);
     Route::get('/start', [StartController::class, 'show'])->name('start');
+    Route::get('/email', [EmailController::class, 'show'])->name('email');
+    Route::post('/email', [EmailController::class, 'ask'])->middleware('throttle:sign-in');
+    Route::post('/email/code', [EmailController::class, 'confirm'])->middleware('throttle:sign-in');
+    Route::post('/email/other', [EmailController::class, 'other']);
+    Route::delete('/email', [EmailController::class, 'remove']);
     Route::get('/me/door', [DoorController::class, 'show'])->name('me.door');
     Route::post('/me/door', [DoorController::class, 'open'])->middleware('throttle:sign-in');
     Route::post('/me/door/code', [DoorController::class, 'code'])->middleware('throttle:connect');
@@ -2349,6 +2358,16 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/packages', [PackagesController::class, 'index'])->name('packages');
             Route::post('/packages/prices', [PackagesController::class, 'price']);
             Route::put('/packages/{package}/modules', [PackagesController::class, 'modules']);
+            Route::put('/packages/{package}/words', [PackagesController::class, 'words'])->where('package', '[a-z-]+');
+            Route::delete('/packages/{package}/words', [PackagesController::class, 'standardWords'])->where('package', '[a-z-]+');
+            Route::get('/website', [WebsiteController::class, 'index'])->name('website');
+            Route::put('/website', [WebsiteController::class, 'save'])->middleware('throttle:60,1');
+            Route::post('/website/ask', [WebsiteController::class, 'ask']);
+            Route::post('/website/take-back', [WebsiteController::class, 'takeBack']);
+            Route::post('/website/decide', [WebsiteController::class, 'decide']);
+            Route::post('/website/pictures', [WebsiteController::class, 'picture'])->middleware('throttle:20,1');
+            Route::post('/website/versions/{version}', [WebsiteController::class, 'bringBack'])->whereUuid('version');
+            Route::delete('/website', [WebsiteController::class, 'throwAway']);
             Route::get('/invoices', [InvoicesController::class, 'index'])->name('invoices');
             Route::post('/invoices', [InvoicesController::class, 'make']);
             Route::put('/invoices/company', [InvoicesController::class, 'company']);

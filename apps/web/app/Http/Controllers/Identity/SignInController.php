@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Identity;
 
+use App\Demo\DemoPeople;
 use App\Http\Controllers\Controller;
 use App\Identity\Account;
+use App\Identity\Email;
+use App\Identity\EmailDoor;
 use App\Identity\Phone;
 use App\Identity\SignInCodes;
 use App\Identity\TestCode;
@@ -23,16 +26,23 @@ final class SignInController extends Controller
     public function show(Request $request): Response
     {
         $phone = $request->session()->get('sign_in_phone');
+        $email = $request->session()->get('sign_in_email');
 
         return Inertia::render('SignIn', [
-            'sentTo' => is_string($phone) ? Phone::from($phone)->masked() : null,
+            'sentTo' => is_string($phone) ? Phone::from($phone)->masked() : (is_string($email) ? Email::from($email)->masked() : null), 'email' => is_string($email),
             'minutes' => SignInCodes::MINUTES,
-            'testCode' => $request->session()->get('test_code'), 'team' => app(TestCode::class)->isOn(),
+            'testCode' => $request->session()->get('test_code'), 'team' => app(TestCode::class)->isOn(), 'byEmail' => app(EmailDoor::class)->isOn(),
+            // A test system says which made-up people are there. Nobody gets in without the code of the team.
+            'people' => fn () => app(DemoPeople::class)->forSignIn(),
         ]);
     }
 
-    public function send(Request $request, SignInCodes $codes): RedirectResponse
+    public function send(Request $request, SignInCodes $codes, EmailDoor $door): RedirectResponse
     {
+        if ($request->filled('email')) {
+            return $this->byEmail($request, $door);
+        }
+
         $typed = $request->validate(['phone' => ['required', 'string', 'max:30']], ['phone.required' => 'Type your phone number.'])['phone'];
 
         try {
@@ -42,27 +52,43 @@ final class SignInController extends Controller
         }
 
         // The answer is the same for a known and an unknown number.
+        $request->session()->forget('sign_in_email');
         $request->session()->put('sign_in_phone', (string) $phone);
 
         return to_route('sign-in')->with('test_code', $codes->send($phone, is_string($lang = $request->session()->get('language')) ? $lang : null));
     }
 
-    public function check(Request $request, SignInCodes $codes, AccountEvents $events): RedirectResponse
+    private function byEmail(Request $request, EmailDoor $door): RedirectResponse
+    {
+        try {
+            $email = Email::from($request->validate(['email' => ['string', 'max:190']])['email']);
+        } catch (InvalidArgumentException) {
+            return back()->withErrors(['email' => 'Check the email address, for example name@example.com.']);
+        }
+
+        $door->isOn() || throw new Refusal('We cannot send emails yet. Sign in with your phone number.');
+        $request->session()->forget('sign_in_phone');
+        $request->session()->put('sign_in_email', (string) $email);
+
+        return to_route('sign-in')->with('test_code', $door->send($email, is_string($lang = $request->session()->get('language')) ? $lang : null));
+    }
+
+    public function check(Request $request, SignInCodes $codes, AccountEvents $events, EmailDoor $door): RedirectResponse
     {
         $code = $request->validate(['code' => ['required', 'digits:6']], ['code.*' => 'Type the 6 numbers from the message.'])['code'];
         $typed = $request->session()->get('sign_in_phone');
+        $email = $request->session()->get('sign_in_email');
 
-        if (! is_string($typed)) {
+        if (! is_string($typed) && ! is_string($email)) {
             return to_route('sign-in');
         }
 
-        $phone = Phone::from($typed);
+        $account = is_string($typed) ? ($codes->check($phone = Phone::from($typed), $code) ? Account::forPhone($phone) : null) : $door->enter(Email::from((string) $email), $code);
 
-        if (! $codes->check($phone, $code)) {
+        if ($account === null) {
             throw new Refusal('This code is wrong or too old. Check the numbers, or ask for a new code.');
         }
 
-        $account = Account::forPhone($phone);
         $account->verified_at ?? $account->update(['verified_at' => now()]);
         // Chosen on this page a moment ago: that is the newest wish.
         $lang = $request->session()->get('language');
@@ -70,7 +96,7 @@ final class SignInController extends Controller
 
         Auth::login($account);
         $request->session()->regenerate();
-        $request->session()->forget('sign_in_phone');
+        $request->session()->forget(['sign_in_phone', 'sign_in_email']);
         $request->session()->put(['signed_in_at' => now()->getTimestamp(), 'session_round' => $account->refresh()->session_round]);
         $events->add($account, 'sign_in', ['where' => 'the website']);
 
@@ -80,7 +106,7 @@ final class SignInController extends Controller
 
     public function otherNumber(Request $request): RedirectResponse
     {
-        $request->session()->forget('sign_in_phone');
+        $request->session()->forget(['sign_in_phone', 'sign_in_email']);
 
         return to_route('sign-in');
     }

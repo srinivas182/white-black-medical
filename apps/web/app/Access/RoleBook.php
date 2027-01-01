@@ -10,7 +10,7 @@ use RuntimeException;
  * The agreed roles and packages, read from packages/domain. A package opens groups of roles.
  *
  * @phpstan-type Role array{number: int, key: string, title: string, group: string, app: string, summary: string, menus: list<array{icon: string, title: string, area: string}>}
- * @phpstan-type Package array{key: string, title: string, groups: list<string>, per: string, modules: list<string>, price: int}
+ * @phpstan-type Package array{key: string, title: string, groups: list<string>, per: string, modules: list<string>, price: int, for: string, gets: list<string>}
  * @phpstan-type Module array{key: string, title: string, what: string, built: bool, always: bool, price: int}
  */
 final class RoleBook

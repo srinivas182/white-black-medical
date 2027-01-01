@@ -14,6 +14,8 @@ look() {
 import json, sys
 runs = {}
 for r in json.load(sys.stdin)["check_runs"]:
+    # The live tests look at this server after it has the new program. Waiting for them would be waiting for ourselves.
+    if r["name"] == "live": continue
     if r["name"] not in runs or r["id"] > runs[r["name"]]["id"]: runs[r["name"]] = r
 ends = [r["conclusion"] for r in runs.values()]
 if not {"checks", "before", "server"} <= set(runs) or None in ends: print("waits")

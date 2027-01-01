@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areas, chart, contrast, ink, ownColours, readableColour, sortColours } from './index';
+import { tones } from './tones';
 
 describe('design tokens', () => {
     it.each(Object.entries(areas))('%s: white text on the button colour is readable', (_, c) => {
@@ -41,5 +42,9 @@ describe('the own colour of a centre', () => {
         expect(readableColour('#0B7450')).toBe('#0b7450');
         expect(readableColour('#767676')).toBe('#767676');
         expect(readableColour('#777777')).not.toBe('#777777');
+    });
+
+    it('can be read in every colour of the website', () => {
+        for (const t of Object.values(tones)) expect(contrast(t.back, t.on), t.title).toBeGreaterThanOrEqual(4.5);
     });
 });

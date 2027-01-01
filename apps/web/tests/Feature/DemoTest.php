@@ -11,8 +11,8 @@ it('opens every clickable screen', function (DemoScreen $screen): void {
         ->assertInertia(fn (AssertableInertia $page) => $page->component($screen->page()));
 })->with(DemoScreen::cases());
 
-it('sends a visitor to the sign-in page', function (): void {
-    $this->get('/')->assertRedirect('/start');
+it('shows a visitor the website, and sends everybody else to the sign-in page', function (): void {
+    $this->get('/')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('Website')->where('inside', false));
     $this->get('/start')->assertRedirect('/sign-in');
     $this->get('/demo')->assertOk();
 });

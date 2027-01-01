@@ -5,7 +5,7 @@ For made-up people only. It can stand beside other projects that use Docker. Its
 | File | What |
 |---|---|
 | `install.sh` | Sets everything up. Can be started again: keys and data stay |
-| `fill.sh` | The first person of HQ and a made-up centre |
+| `fill.sh` | One made-up person for each role, for the team and for our tests |
 | `look.sh` | Looks from outside: opens for people, closed for robots, tells no code |
 | `update.sh` | Copy of the database, newest program from `main`, new tables. Keeps three copies. **When the new program does not come up, the old one starts again** |
 | `auto.sh` | **Automatic:** every five minutes the server looks for a new program in `main` with all checks green, and takes it. `--on`, `--off` |
@@ -27,6 +27,8 @@ Needs: Docker with Compose, 12 GB free disk for the first time, 4 GB memory, por
 1. Test on the real address, all ways through the program: what goes well, what is refused, what fails.
 2. Repair what is found, and let the server take it again. Until nothing is found.
 3. Only then make the PDF for testers: summary, steps, pictures, what should happen. So simple that a pupil can follow it.
+
+**Most of step 1 runs by itself:** `.github/workflows/live.yml` waits until the server has the new program, signs in as each of our 66 made-up people and opens every page of the menu. It needs the secret `BWM_ROBOT_CODE` once: GitHub, Settings, Secrets and variables, Actions. The number is in `codes.sh --show`.
 
 ## Limits
 - During an update the site is away for some seconds.

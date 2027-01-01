@@ -1,0 +1,46 @@
+name: Live tests
+# After each change of main: wait until the test server runs it, then sign in there as our made-up people and look at the pages.
+# The code of these accounts stands in GitHub, Settings, Secrets: BWM_ROBOT_CODE. It opens only 082 555 9000 to 9099 on a test system.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+concurrency:
+  group: live
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      LIVE: https://blackandwhitemedical.com
+      ROBOT: ${{ secrets.BWM_ROBOT_CODE }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @bwm/web exec playwright install --with-deps chromium
+      - name: Wait until the server runs this program
+        if: github.event_name == 'push'
+        run: |
+          want=${GITHUB_SHA:0:7}
+          for i in $(seq 75); do
+            now=$(curl -fsS -m 20 "$LIVE/version.txt" || true)
+            case "$now" in "$want"*) echo "It runs $now"; exit 0 ;; esac
+            sleep 60
+          done
+          echo "::warning::The server still runs ${now:-nothing}. The tests look at that one."
+      - name: Look from outside
+        run: bash deploy/test/look.sh "${LIVE#https://}"
+      - name: Each role signs in and opens its pages
+        run: |
+          if [ -z "$ROBOT" ]; then echo "::error::The secret BWM_ROBOT_CODE is missing in GitHub, Settings, Secrets and variables, Actions."; exit 1; fi
+          pnpm --filter @bwm/web exec playwright test --config=playwright.live.config.ts

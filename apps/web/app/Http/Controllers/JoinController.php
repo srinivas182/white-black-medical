@@ -9,9 +9,11 @@ use App\Country\Country;
 use App\Identity\Phone;
 use App\Joining\Joining;
 use App\OwnStart\OwnStartRules;
+use App\Packages\PackageWords;
 use App\Partners\Partners;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +30,8 @@ final class JoinController extends Controller
 
         return Inertia::render('Join', [
             'partner' => $partner === null ? null : ['name' => $partner->name, 'code' => $partner->code],
-            'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title']], $this->roles->packages()),
+            'packages' => array_map(fn (array $p): array => ['key' => $p['key'], 'title' => $p['title'], ...Arr::only(app(PackageWords::class)->of($p['key']), ['for'])], $this->roles->packages()),
+            'chosen' => in_array($wish = $request->string('package')->toString(), array_column($this->roles->packages(), 'key'), true) ? $wish : '',
             'alone' => app(OwnStartRules::class)->closed() === null ? ['package' => OwnStartRules::PACKAGE, 'freeDays' => app(OwnStartRules::class)->now()['freeDays']] : null,
             'own' => $request->session()->get('join_own') === true, 'sent' => $request->session()->get('join_sent') === true,
         ]);

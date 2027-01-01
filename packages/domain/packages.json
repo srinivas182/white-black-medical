@@ -1,6 +1,6 @@
 [
-  { "key": "solo-gp", "title": "Solo GP", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary"], "price": 49900 },
-  { "key": "centre", "title": "Medical centre", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary", "online", "queue", "video"], "price": 69900 },
-  { "key": "diagnostics", "title": "Laboratory and imaging", "groups": ["centre", "laboratory"], "per": "site", "modules": ["diary", "online", "queue"], "price": 299900 },
-  { "key": "hospital", "title": "Hospital", "groups": ["centre", "care-team", "laboratory", "hospital"], "per": "bed", "modules": ["diary", "online", "queue", "video"], "price": 24900 }
+  {"key": "solo-gp", "title": "Solo GP", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary"], "price": 49900, "for": "For a doctor in their own practice.", "gets": ["Patient files and notes", "Diary, rooms and reminders", "Bills, payments and cash-up", "Your own logo and colours"]},
+  {"key": "centre", "title": "Medical centre", "groups": ["centre", "care-team"], "per": "doctor", "modules": ["diary", "online", "queue", "video"], "price": 69900, "for": "For a team with a front desk.", "gets": ["All of Solo GP", "Check-in and queue screen", "Online visits with video", "Patients pay with a link"]},
+  {"key": "diagnostics", "title": "Laboratory and imaging", "groups": ["centre", "laboratory"], "per": "site", "modules": ["diary", "online", "queue"], "price": 299900, "for": "For a place that tests or takes pictures.", "gets": ["Samples with labels", "Results checked by two people", "Urgent results followed up", "Check-in and payment links"]},
+  {"key": "hospital", "title": "Hospital", "groups": ["centre", "care-team", "laboratory", "hospital"], "per": "bed", "modules": ["diary", "online", "queue", "video"], "price": 24900, "for": "For wards, theatres and emergency.", "gets": ["All of Medical centre", "Bed board and ward rounds", "Medicine given with two scans", "Theatre plan and going home"]}
 ]
