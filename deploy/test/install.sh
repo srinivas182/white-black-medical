@@ -40,7 +40,7 @@ if [ ! -f "$keep/app.env" ]; then
 fi
 
 step "Building the program. The first time takes some minutes"
-docker build -q -f deploy/test/Dockerfile -t bwm-test:latest .
+docker build --progress plain -f deploy/test/Dockerfile -t bwm-test:latest . > /var/log/bwm-test-build.log 2>&1 || { tail -40 /var/log/bwm-test-build.log; echo; echo "STOPPED: the program could not be built. The old one still runs, if there was one."; exit 1; }
 
 if [ ! -f "$keep/app.env" ]; then
     step "Making the keys on this server"
