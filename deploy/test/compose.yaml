@@ -1,0 +1,54 @@
+# The test system, beside other projects on one server. It has its own network, its own database and its own storage.
+# Start it with deploy/test/install.sh, never by hand the first time.
+name: bwm-test
+
+x-app: &app
+  image: bwm-test:latest
+  env_file: [{ path: /etc/bwm-test/app.env, format: raw }]
+  volumes: ["storage:/app/apps/web/storage"]
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  logging: &small { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  web:
+    <<: *app
+    ports: ["80:80", "443:443"]
+    volumes: ["storage:/app/apps/web/storage", "certificates:/data/caddy", "caddy:/config/caddy"]
+    mem_limit: 1200m
+    healthcheck: { test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"], interval: 20s, timeout: 5s, retries: 6, start_period: 40s }
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600", "--memory=200"]
+    mem_limit: 400m
+  clock:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 700m
+  postgres:
+    image: postgres:18
+    env_file: [{ path: /etc/bwm-test/database.env, format: raw }]
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "effective_cache_size=768MB", "-c", "max_connections=60"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    restart: unless-stopped
+    mem_limit: 900m
+    shm_size: 256m
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"], interval: 5s, timeout: 3s, retries: 20 }
+    logging: *small
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    restart: unless-stopped
+    mem_limit: 250m
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+    logging: *small
+
+volumes:
+  storage:
+  certificates:
+  caddy:
+  postgres:
+  redis:

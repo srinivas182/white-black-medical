@@ -142,3 +142,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: 'browser-results-${{ matrix.part.name }}', path: apps/web/test-results }
+
+  # The test system is set up from nothing, as on a real server, and somebody without the password sees nothing.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BWM_SITE: bwm.example
+      BWM_DOOR_USER: tester
+      BWM_DOOR_WORD: only-for-this-check
+      BWM_TLS: tls internal
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set it up
+        run: sudo -E bash deploy/test/install.sh
+      - name: The door is closed, and robots are told to stay away
+        run: bash deploy/test/look.sh bwm.example tester only-for-this-check --here
+      - name: First person and a made-up centre
+        run: sudo bash deploy/test/fill.sh 0825550001 "Test Person" 0825550002 "Sunrise Clinic"
+      - name: Again, and an update, change nothing that is there
+        run: |
+          count() { sudo docker exec bwm-test-postgres-1 psql -U postgres -d bwm -Atc "select count(*) from centres"; }
+          before=$(count); [ "$before" -gt 0 ]
+          sudo sha256sum /etc/bwm-test/app.env > /tmp/keys
+          sudo -E bash deploy/test/install.sh
+          sudo BWM_STAY=1 bash deploy/test/update.sh
+          sudo sha256sum -c /tmp/keys
+          [ "$(count)" = "$before" ]
+          bash deploy/test/look.sh bwm.example tester only-for-this-check --here
+      - name: What each part needs
+        if: always()
+        run: |
+          sudo docker stats --no-stream; sudo docker images; sudo docker system df
+          sudo docker compose -f deploy/test/compose.yaml logs --tail 40 || true
+
