@@ -101,8 +101,16 @@ export class Guide {
                 mkdirSync(shots, { recursive: true });
                 if (words.look) await words.look.first().evaluate((e) => { e.scrollIntoView({ block: 'center' }); (e as HTMLElement).style.outline = '4px solid #e0218a'; (e as HTMLElement).style.outlineOffset = '4px'; }).catch(() => undefined);
                 await page.waitForTimeout(350);
+                // In the guide a place has its plain name, as the team sees it.
+                await page.evaluate(() => {
+                    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                    const kept: [Text, string][] = [];
+                    for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) if (/ Robot\b/.test(n.data)) { kept.push([n, n.data]); n.data = n.data.replace(/ Robot(, round \d+)?/g, ''); }
+                    (window as unknown as { back: () => void }).back = () => kept.forEach(([t, was]) => { t.data = was; });
+                });
                 picture = `${no}.jpg`;
                 await page.screenshot({ path: `${shots}/${picture}`, type: 'jpeg', quality: 82 });
+                await page.evaluate(() => (window as unknown as { back: () => void }).back());
                 if (words.look) await words.look.first().evaluate((e) => { (e as HTMLElement).style.outline = ''; }).catch(() => undefined);
             }
             const { look: _, ...rest } = words;

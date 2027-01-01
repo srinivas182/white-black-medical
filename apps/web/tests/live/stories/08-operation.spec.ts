@@ -92,6 +92,14 @@ test('8. an operation, and the way home', async ({ browser }) => {
         await press(surgeon, 'Write it down');
         await expect(done(surgeon)).toContainText('The mark fits what is planned');
         await press(surgeon, 'Begin the check: Before sleep');
+        await press(surgeon, 'Yes');
+        await press(surgeon, 'Yes');
+        await press(surgeon, 'No');
+        await surgeon.getByLabel(/^What is wrong/).fill('Example: a hose is loose');
+        await surgeon.getByLabel(/^Who took part/).fill('Dr Moloi, Dr Pillay');
+        await press(surgeon, 'Finish: before sleep');
+        await expect(surgeon.getByText('Written down, and something is wrong').first()).toBeVisible();
+        await press(surgeon, 'Read it again: Before sleep');
         for (let i = 0; i < 3; i++) await press(surgeon, 'Yes');
         await surgeon.getByLabel(/^Who took part/).fill('Dr Moloi, Dr Pillay');
         await press(surgeon, 'Finish: before sleep');
@@ -172,10 +180,13 @@ test('8. an operation, and the way home', async ({ browser }) => {
         await press(precious, 'Send it');
         await expect(precious.getByRole('heading', { name: 'Please call now' })).toBeVisible();
     });
-    await g.step(precious, { who: 'Patient', title: 'Ask a question', do: ['Go down to **Your questions**. Write **May I go to church on Sunday?** and tap **Ask the hospital**.'], see: '**Your question is there.**', also: ['Tap **isiZulu** and **Bigger letters**.', 'Tap **Yes, this doctor may read it** at the report for your next doctor.'] }, async () => {
+    await g.step(precious, { who: 'Patient', title: 'Ask a question', do: ['Go down to **Your questions**. Write **May I go to church on Sunday?** and tap **Ask the hospital**.'], see: '**Your question is there.**', also: ['Tap **Bigger letters**.', 'Tap **Yes, this doctor may read it** at the report for your next doctor.'] }, async () => {
         await precious.getByLabel(/^Your question/).fill('May I go to church on Sunday?');
         await press(precious, 'Ask the hospital');
         await expect(done(precious)).toContainText('Your question is there');
+        await press(precious, 'Yes, this doctor may read it: Dr Example Naidoo');
+        await expect(done(precious)).toContainText('You said yes');
+        await press(precious, 'Bigger letters');
     });
     const doctor = await g.as('45', place);
     await g.step(doctor, { who: 'Ward doctor', title: 'Answer', do: ['Open **Going home** and the page of Precious Mahlangu.', 'Tap **Answer** at the question, write it, tap **Send the answer**.'], see: '**Answered.** It stands on the phone of the patient.' }, async () => {

@@ -12,6 +12,10 @@ test('10. buy a machine, and keep it well', async ({ browser }) => {
     const owner = await g.as('02', 'Sunrise');
     const find = async (words: string) => { await menu(owner, 'Store'); await owner.getByLabel('Name, brand or use').fill(`${words} ${shop}`); await press(owner, 'Find'); await expect(owner.getByRole('status').filter({ hasText: /product/ })).toBeVisible(); };
     await g.step(owner, { who: 'Owner of the centre', title: 'Compare', do: ['Open **Store**. Type **Ubuntu** and tap **Find**.', 'Tap **Compare** at three products, for example the monitor, the thermometer and the stethoscope. Tap **Compare 3**.'], see: '**Next to each other**: price, licence, guarantee and days until it is there.', also: ['Tap **A new consulting room**: a list of everything that such a room needs.'] }, async () => {
+        await menu(owner, 'Store');
+        await press(owner, 'A new consulting room');
+        await expect(owner.getByRole('heading', { name: 'Stethoscope' }).first()).toBeVisible();
+        await press(owner, 'Back to the store');
         await find('');
         for (const n of ['Blood pressure monitor, arm', 'Digital thermometer, fast', 'Stethoscope, two sides']) await press(owner, `Compare ${n}`);
         await press(owner, 'Compare 3');
@@ -30,6 +34,8 @@ test('10. buy a machine, and keep it well', async ({ browser }) => {
         await press(owner, /^Basket/);
         await owner.getByLabel('Where does it go?').fill('12 Vilakazi Street, Soweto');
         await press(owner, 'Go on to pay');
+        await press(owner, /^Yes, order for R/);
+        await expect(owner.getByText(/^Choose how you pay/).first()).toBeVisible();
         await owner.getByRole('radio', { name: /^Bank transfer before sending/ }).check();
         await press(owner, /^Yes, order for R/);
         await expect(done(owner)).toContainText('The order is out');
@@ -148,6 +154,19 @@ test('10. buy a machine, and keep it well', async ({ browser }) => {
         await boss.getByLabel('What is in the price?').fill('The way and a new alarm');
         await press(boss, 'Send the price');
         await expect(done(boss)).toContainText('The price is out');
+    });
+    await g.step(boss, { who: 'Owner of the shop', title: 'Change a price', do: ['Open **Products** and the **Digital thermometer**. Type **99,50** at the price, tap **Save price and stock**.'], see: '**Price and stock are saved.** Every centre sees the new price at once. Old orders keep the old one.' }, async () => {
+        await menu(boss, 'Products');
+        await press(boss, /^Open Digital thermometer/);
+        await boss.getByLabel(/^Price with VAT/).fill('99,50');
+        await press(boss, 'Save price and stock');
+        await expect(done(boss)).toContainText('Price and stock are saved');
+    });
+    await g.step(boss, { who: 'Owner of the shop', title: 'Somebody wants another bank account', do: ['Open **Getting paid**. Type **Other bank, Number 123456** at **New account** and tap **Ask to change it**.'], see: '**The change is on its way.** Another admin has to say yes and it waits 24 hours, alone 72 hours. So a thief cannot turn the money around in one night.' }, async () => {
+        await menu(boss, 'Getting paid');
+        await boss.getByLabel('New account').fill('Made-up bank\nNumber 123456');
+        await press(boss, 'Ask to change it');
+        await expect(done(boss)).toContainText('The change is on its way');
     });
     const back = await g.as('65', shop);
     await g.step(back, { who: 'Returns officer', title: 'Something comes back', do: ['Open **Returns** and tap **Take back**.', 'Write how it comes back and tap **We take it back**.'], see: '**You take it back.** It is looked at, and then mended, sold or thrown away, with a reason.' }, async () => {

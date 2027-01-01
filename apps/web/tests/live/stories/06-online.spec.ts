@@ -18,6 +18,9 @@ test('6. care from home', async ({ browser }) => {
         await press(doctor, 'Add a time on Tuesday');
         const line = doctor.getByLabel(/^Tuesday, from, line/).last();
         await line.fill('17:00');
+        await doctor.getByLabel(/^Tuesday, to, line/).last().fill('16:00');
+        await press(doctor, 'Save my online hours');
+        await expect(doctor.getByRole('alert').filter({ hasText: 'Tuesday' }).or(doctor.getByText(/Tuesday.*(before|after|end)/i)).first()).toBeVisible();
         await doctor.getByLabel(/^Tuesday, to, line/).last().fill('21:00');
         await press(doctor, 'Save my online hours');
         await expect(done(doctor)).toContainText('Your online hours are saved');
@@ -39,7 +42,7 @@ test('6. care from home', async ({ browser }) => {
         await go.click();
         await expect(home.getByRole('heading', { name: 'Read this first' })).toBeVisible();
     });
-    await g.step(home, { who: 'Patient', title: 'Try the camera', do: ['Choose **Video** and tap **Try camera and microphone**. Allow it in the browser.'], see: 'Your own picture moves.', also: ['**Only write** works without a camera.'] }, async () => {
+    await g.step(home, { who: 'Patient', title: 'Try the camera', do: ['Choose **Video** and tap **Try camera and microphone**. Allow it in the browser.'], see: 'Your own picture moves.' }, async () => {
         await press(home, /^Video/);
         await press(home, 'Try camera and microphone');
         await moves(home, /^Your own picture/);

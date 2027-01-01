@@ -51,7 +51,7 @@ test('4. one patient, one day', async ({ browser }) => {
     });
 
     const desk = await g.as('13', centre);
-    await g.step(desk, { who: 'Front desk', title: 'Register somebody who walks in', do: ['Open **Patients**, tap **Register a patient**.', 'Type the ID number **7503305044098** and the rest, tap **Register**.', 'Then type the right number **7503305044089**.'], see: 'The wrong ID number is found: **typing mistake**. With the right one birth date and sex are filled in by themselves.', also: ['Register the same person again without an ID: **Is this the same person?**'] }, async () => {
+    await g.step(desk, { who: 'Front desk', title: 'Register somebody who walks in', do: ['Open **Patients**, tap **Register a patient**.', 'Type the ID number **7503305044098** and the rest, tap **Register**.', 'Then type the right number **7503305044089**.'], see: 'The wrong ID number is found: **typing mistake**. With the right one birth date and sex are filled in by themselves.', also: ['Register the same person again without an ID: **Is this the same person?** Tap **Yes, open this file**.'] }, async () => {
         await menu(desk, 'Patients');
         await press(desk, 'Register a patient');
         await desk.getByLabel('ID number').fill('7503305044098');
@@ -66,6 +66,17 @@ test('4. one patient, one day', async ({ browser }) => {
         await expect(desk.getByText('Birth date and sex are filled in')).toBeVisible();
         await press(desk, 'Register');
         await expect(done(desk)).toContainText('Sizwe Mthembu is registered');
+        await menu(desk, 'Patients');
+        await press(desk, 'Register a patient');
+        await desk.getByLabel('First name').fill('Sizwe');
+        await desk.getByLabel('Last name').fill('Mthembu');
+        await desk.getByLabel('Birth date').fill('1975-03-30');
+        await press(desk, 'Male');
+        await press(desk, 'No ID now');
+        await press(desk, /^The patient/);
+        await press(desk, 'Register');
+        await expect(desk.getByText('Is this the same person?').first()).toBeVisible();
+        await press(desk, 'Yes, open the file of Sizwe Mthembu');
     });
     await g.step(desk, { who: 'Front desk', title: 'Give a number, and say who cannot wait', do: ['On the file tap **Is here now**, then **Help now**.', 'Write a reason and tap **Give a number**.'], see: '**Sizwe needs help now** and stands first in the queue.', also: ['Leave the reason empty: the page asks for it.'] }, async () => {
         await press(desk, 'Is here now');
@@ -142,7 +153,7 @@ test('4. one patient, one day', async ({ browser }) => {
 
     const doctor = await g.as('02', centre);
     const file = () => findFile(doctor, 'Nomsa Dlamini');
-    await g.step(doctor, { who: 'Doctor', title: 'Write the note and sign', do: ['Open **Patients**, type **Nomsa**, tap **Find** and open her file. Then **Story and notes**, **Write a note**.', 'Fill in why she came, what you found, what you think it is, and simple words for her.', 'Tap **Sign the note**.'], see: '**Signed.** From now on nobody can change it without a trace.', also: ['Close the page before you sign: the draft is still there, and **My day** reminds you.'] }, async () => {
+    await g.step(doctor, { who: 'Doctor', title: 'Write the note and sign', do: ['Open **Patients**, type **Nomsa**, tap **Find** and open her file. Then **Story and notes**, **Write a note**.', 'Fill in why she came, what you found, what you think it is, and simple words for her.', 'Tap **Sign the note**.'], see: '**Signed.** From now on nobody can change it without a trace.', also: ['Close the page before you sign: the draft is still there.'] }, async () => {
         await file();
         await press(doctor, /^Story and notes/);
         const write = doctor.getByRole('button', { name: 'Write a note' });
@@ -152,6 +163,14 @@ test('4. one patient, one day', async ({ browser }) => {
         await doctor.getByLabel('What I found').fill('Chest is clear.');
         await doctor.getByLabel('What I think it is').fill('Common cold');
         await doctor.getByLabel('For the patient, in simple words').fill('Drink a lot. Come back if you get a fever.');
+        await expect(doctor.getByText(/^Kept as a draft/)).toBeVisible();
+        await menu(doctor, 'My day');
+        await file();
+        await press(doctor, /^Story and notes/);
+        const on = doctor.getByRole('button', { name: /^(Write a note|Go on with the note|Go on writing)$/ });
+        await expect(on.or(doctor.getByLabel('Why the person came')).first()).toBeVisible();
+        if (await on.first().isVisible()) await on.first().click();
+        await expect(doctor.getByLabel('Why the person came')).toHaveValue('Cough for five days');
         await press(doctor, 'Sign the note');
         await expect(done(doctor)).toContainText('Signed');
     });

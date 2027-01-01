@@ -74,6 +74,9 @@ test('9. every rand', async ({ browser }) => {
         await expect(done(claims)).toContainText('The claim is ready');
     });
     await g.step(claims, { who: 'Billing and claims', title: 'Send it, and it comes back', do: ['Tap **Typed on the website of the medical aid**, then **It is sent**.', 'Tap **The medical aid sent it back**, write **Wrong dependant code**, tap **Open it again**.'], see: 'The claim is open again, with the reason. Nothing gets lost.', also: ['Tap **The claim on paper** to print it.'] }, async () => {
+        await press(claims, 'The claim on paper');
+        await expect(claims.getByRole('heading', { name: 'Claim', exact: true })).toBeVisible();
+        await press(claims, 'Back');
         await press(claims, 'Typed on the website of the medical aid');
         await press(claims, 'It is sent');
         await expect(claims.getByRole('heading', { name: 'Sent by hand' })).toBeVisible();
@@ -127,10 +130,14 @@ test('9. every rand', async ({ browser }) => {
         await press(money, 'Save the cost');
         await expect(done(money)).toContainText('Written down');
     });
-    await g.step(money, { who: 'Finance', title: 'Compare with the bank', do: ['Tap **Bank**. At **Card money** tap **Maybe yes**.'], see: '**Matched.** The program suggests, you decide.', also: ['Tap **Read a file** and choose a file of your bank.'] }, async () => {
+    await g.step(money, { who: 'Finance', title: 'Compare with the bank', do: ['Tap **Bank**. At **Card money** tap **Maybe yes**.'], see: '**Matched.** The program suggests, you decide.', also: ['Tap **Read a file** and choose a file that is not from a bank: the page asks **Which column is what?** instead of guessing.'] }, async () => {
         await part(money, 'Bank');
         await press(money, /^Maybe yes: Card money/);
         await expect(done(money)).toContainText('Matched');
+        await press(money, 'Read a file');
+        await money.getByLabel(/^File of your bank/).setInputFiles({ name: 'photo.csv', mimeType: 'text/csv', buffer: Buffer.from('nothing') });
+        await press(money, 'Read the file');
+        await expect(money.getByText('Which column is what?', { exact: false }).first()).toBeVisible();
     });
     await g.step(money, { who: 'Finance', title: 'Something does not fit', do: ['Tap **Money check**. Find **A deposit was not seen at the bank**. If it is not there, tap **Month before**.', 'Tap **I looked at it**, write what you found, tap **Write it down**.'], see: 'Every day is checked. Whatever does not fit stays open until somebody says why.' }, async () => {
         await part(money, 'Money check');
