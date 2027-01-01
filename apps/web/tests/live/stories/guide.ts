@@ -102,6 +102,7 @@ export class Guide {
         const began = Date.now();
         page.on('requestfinished', (r) => { if (r.method() === 'POST') console.log(`  fresh ${place}: answered after ${Math.round((Date.now() - began) / 1000)} s`); });
         await expect(title).toBeVisible({ timeout: 120_000 }).catch(async (e) => { console.log(`  FRESH ${place} failed at ${page.url()}\n${(await page.locator('body').ariaSnapshot()).split('\n').map((l) => `  | ${l}`).slice(0, 60).join('\n')}`); throw e; });
+        if (await page.getByText(/It needed a second try/).count()) console.log(`  fresh ${place}: ${await page.getByText(/It needed a second try/).first().innerText()}`);
         const name = (await title.innerText()).replace(' is ready', '');
         await page.context().close();
         return name;

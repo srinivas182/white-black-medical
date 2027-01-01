@@ -32,9 +32,11 @@ use App\Partners\Partners;
 use App\Shop\VendorMember;
 use App\Tenancy\CentreContext;
 use App\Watch\CellTalk;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -70,6 +72,18 @@ final class StartController extends Controller
         return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
     }
 
+    /** @param  array<string, string>  $ways  How the database may look for rows */
+    private function within(DemoPeople $people, string $place, bool $robot, array $ways): string
+    {
+        return DB::transaction(function () use ($people, $place, $robot, $ways): string {
+            foreach (['statement_timeout' => '20s', 'lock_timeout' => '15s', ...$ways] as $key => $value) {
+                DB::select('select set_config(?, ?, true)', [$key, $value]);
+            }
+
+            return $people->again($place, $robot);
+        });
+    }
+
     /** Only made-up people of a test system: a fresh place to try the stories of the guide again. */
     public function round(Request $request, DemoPeople $people): RedirectResponse
     {
@@ -77,9 +91,19 @@ final class StartController extends Controller
         $this->maySetUpRound($account) || abort(404);
         $place = $request->validate(['place' => ['required', 'in:centre,lab,hospital,shop']])['place'];
         set_time_limit(180);
-        $name = DB::transaction(fn (): string => $people->again($place, str_starts_with($account->phone, '+27825559')));
+        $robot = str_starts_with($account->phone, '+27825559');
+        $slow = '';
 
-        return to_route('start')->with('message', ['kind' => 'done', 'title' => "{$name} is ready", 'text' => 'All made-up people of this place work there now. What was in the one before is closed for them.']);
+        try {
+            $name = $this->within($people, $place, $robot, []);
+        } catch (QueryException $e) {
+            // The database sometimes takes a bad way through the new rows. Nobody waits for ever: we stop it, and it goes another way once.
+            $slow = str($e->getSql())->squish()->limit(160)->toString();
+            Log::warning('A fresh place was too slow', ['place' => $place, 'state' => $e->getCode(), 'sql' => $slow]);
+            $name = $this->within($people, $place, $robot, ['enable_nestloop' => 'off']);
+        }
+
+        return to_route('start')->with('message', ['kind' => 'done', 'title' => "{$name} is ready", 'text' => 'All made-up people of this place work there now. What was in the one before is closed for them.'.($slow === '' ? '' : " It needed a second try ({$slow}).")]);
     }
 
     private function maySetUpRound(Account $account): bool
