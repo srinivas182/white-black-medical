@@ -115,6 +115,16 @@ test('11. everybody else who cares', async ({ browser }) => {
         await press(nurse, 'Save the answer');
         await expect(done(nurse)).toContainText('Written down');
     });
+    await g.step(nurse, { who: 'Nurse', title: 'Something went wrong', do: ['Open **Patients** and the file of any patient. Tap **Something went wrong**.', 'Choose **Privacy**, **It happened, nobody was harmed**, write **A paper was given to another patient**, tap **Send the report**.'], see: '**Thank you for telling us.** The steps of the law stand there at once. Nobody is blamed.' }, async () => {
+        await menu(nurse, 'Patients');
+        await first(nurse, /^Open the file of/);
+        await press(nurse, 'Something went wrong');
+        await press(nurse, /^Privacy/);
+        await press(nurse, 'It happened, nobody was harmed');
+        await nurse.getByLabel('In your own words').fill('A paper was given to another patient.');
+        await press(nurse, 'Send the report');
+        await expect(done(nurse)).toContainText('Thank you for telling us');
+    });
     const health = await g.as('29', centre, true);
     await g.step(health, { who: 'Community health worker', title: 'My round', do: ['Sign in on a phone and open **Home visits**.'], see: 'The homes of today, one after the other. Without names of illnesses, in case the phone gets lost.' }, async () => {
         await menu(health, 'Home visits');
@@ -252,12 +262,27 @@ test('11. everybody else who cares', async ({ browser }) => {
         await expect(done(quality)).toContainText('Back on the list');
     });
     const associate = await g.as('21', centre);
-    await g.step(associate, { who: 'Clinical associate', title: 'My patients', do: ['Open **Patients** and any file.'], see: 'The same file as the doctor, and what needs a doctor says so.' }, async () => {
-        await menu(associate, 'Patients');
-        await first(associate, /^Open the file of/);
-        await expect(associate).toHaveURL(/\/patients\/[0-9a-f-]{36}/);
+    await g.step(associate, { who: 'Clinical associate', title: 'Who did not come?', do: ['Open **Programmes** and tap **Call the first**.', 'Tap **Nobody answered**, then **Write it down**.'], see: '**Written down.** People with a long illness, mothers and babies are called before it is too late.' }, async () => {
+        await menu(associate, 'Programmes');
+        await press(associate, 'Call the first');
+        await press(associate, 'Nobody answered');
+        await press(associate, 'Write it down');
+        await expect(done(associate)).toContainText('Written down');
     });
     const manager = await g.as('12', centre);
+    await g.step(manager, { who: 'Practice manager', title: 'Cash goes to the bank', do: ['Open **Income**, **Safe and bank**. Type **500** and the number **DEP 40830** of the slip.', 'Tap **Write down the deposit**.'], see: 'What should be in the safe now, and who took the money to the bank.' }, async () => {
+        await menu(manager, 'Income');
+        await press(manager, 'Safe and bank');
+        await expect(manager.getByText('Should be in the safe now')).toBeVisible();
+        await manager.getByLabel('Amount').fill('500');
+        await manager.getByLabel('Number on the deposit slip').fill('DEP 40830');
+        await press(manager, 'Write down the deposit');
+        await expect(done(manager)).toBeVisible();
+    });
+    await g.step(manager, { who: 'Practice manager', title: 'What was sent?', do: ['Open **Messages**.'], see: 'Every message to a patient, if it arrived, and what to do when it did not.' }, async () => {
+        await menu(manager, 'Messages');
+        await expect(manager.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    });
     await g.step(manager, { who: 'Practice manager', title: 'The numbers of the week', do: ['Open **Reports**.'], see: 'Waiting time, visits, money and what patients say. Each picture has a table behind it.' }, async () => {
         await menu(manager, 'Reports');
         await expect(manager.getByRole('heading', { level: 2 }).first()).toBeVisible();

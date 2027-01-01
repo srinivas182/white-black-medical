@@ -79,6 +79,8 @@ test('3. the team comes in', async ({ browser }) => {
         await expect(done(me)).toContainText('Access of Thandi Radebe is stopped');
         await nurse.goto('/centre');
         await expect(nurse).not.toHaveURL(/\/centre/);
+        await me.getByRole('button', { name: /^Let Thandi Radebe back in/ }).filter({ visible: true }).click();
+        await expect(done(me)).toBeVisible();
     });
     await g.step(me, { who, title: 'Who did what', do: ['Open **Activity**.'], see: 'Each step stands there with name and time. Nobody can change this list.' }, async () => {
         await menu(me, 'Activity');

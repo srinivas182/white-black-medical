@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page, type Request } from '@playwright/test';
 import book from '../../../../../packages/domain/demo-people.json' with { type: 'json' };
 import { fits } from '../../e2e/checks';
 
@@ -9,8 +9,22 @@ import { fits } from '../../e2e/checks';
  */
 export const robot = process.env.ROBOT ?? '';
 const shots = process.env.GUIDE ?? '';
-/** Nobody taps while the page is still on its way. */
-const calm = (page: Page) => page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => undefined);
+/** How many questions to the server have no answer yet. */
+const open = new WeakMap<Page, Set<Request>>();
+const count = (page: Page) => {
+    const now = new Set<Request>();
+    open.set(page, now);
+    page.on('request', (r) => { if (['xhr', 'fetch'].includes(r.resourceType())) now.add(r); });
+    page.on('requestfinished', (r) => now.delete(r));
+    page.on('requestfailed', (r) => now.delete(r));
+};
+/** Nobody taps while the page is still on its way. On a slow line two taps at once would take the answer of the first one away. */
+const calm = async (page: Page) => {
+    for (let quiet = 0, t = 0; quiet < 3 && t < 120; t++) {
+        quiet = (open.get(page)?.size ?? 0) === 0 ? quiet + 1 : 0;
+        await page.waitForTimeout(50);
+    }
+};
 export const press = async (page: Page, name: string | RegExp) => { await calm(page); await page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click(); };
 /** The message after a step. */
 export const done = (page: Page) => page.locator('[role="status"]').filter({ hasText: /\S/ }).filter({ visible: true });
@@ -47,6 +61,7 @@ export class Guide {
     async page(phone = false): Promise<Page> {
         const use = test.info().project.use;
         const page = await (await this.browser.newContext({ ...use, viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, deviceScaleFactor: shots ? 2 : 1, ...(phone ? { hasTouch: true, isMobile: true } : {}) })).newPage();
+        count(page);
         page.on('response', (r) => { if (r.status() >= 500) console.log(`  broken: ${r.status()} ${new URL(r.url()).pathname}`); });
         page.on('pageerror', (e) => console.log(`  page error: ${e.message.slice(0, 200)}`));
         return page;
@@ -84,7 +99,10 @@ export class Guide {
         await page.getByRole('button', { name: 'Test a story again' }).click();
         await page.getByRole('button', { name: { centre: 'Sunrise Medical Centre', lab: 'Bluegum Laboratory', hospital: 'Hillside Hospital', shop: 'Ubuntu Medical Supplies' }[place], exact: true }).click();
         const title = page.getByText(/is ready$/).first();
-        await expect(title).toBeVisible({ timeout: 120_000 });
+        const began = Date.now();
+        page.on('requestfinished', (r) => { if (r.method() === 'POST') console.log(`  fresh ${place}: answered after ${Math.round((Date.now() - began) / 1000)} s`); });
+        await expect(title).toBeVisible({ timeout: 120_000 }).catch(async (e) => { console.log(`  FRESH ${place} failed at ${page.url()}\n${(await page.locator('body').ariaSnapshot()).split('\n').map((l) => `  | ${l}`).slice(0, 60).join('\n')}`); throw e; });
+        if (await page.getByText(/It needed a second try/).count()) console.log(`  fresh ${place}: ${await page.getByText(/It needed a second try/).first().innerText()}`);
         const name = (await title.innerText()).replace(' is ready', '');
         await page.context().close();
         return name;
@@ -95,14 +113,23 @@ export class Guide {
         await test.step(`${no} ${words.title}`, async () => {
             // Only made-up people stand on these pages, so a failure may say what was on the screen.
             try { await work(); } catch (e) { console.log(`  STEP ${no} failed at ${new URL(page.url()).pathname}\n${(await page.locator('main').first().ariaSnapshot({ timeout: 5000 }).catch(() => '')).split('\n').slice(0, 170).map((l) => `  | ${l.slice(0, 150)}`).join('\n')}`); throw e; }
+            await calm(page);
             await fits(page);
             let picture: string | null = null;
             if (shots) {
                 mkdirSync(shots, { recursive: true });
                 if (words.look) await words.look.first().evaluate((e) => { e.scrollIntoView({ block: 'center' }); (e as HTMLElement).style.outline = '4px solid #e0218a'; (e as HTMLElement).style.outlineOffset = '4px'; }).catch(() => undefined);
                 await page.waitForTimeout(350);
+                // In the guide a place has its plain name, as the team sees it.
+                await page.evaluate(() => {
+                    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                    const kept: [Text, string][] = [];
+                    for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) if (/ Robot\b/.test(n.data)) { kept.push([n, n.data]); n.data = n.data.replace(/ Robot(, round \d+)?/g, ''); }
+                    (window as unknown as { back: () => void }).back = () => kept.forEach(([t, was]) => { t.data = was; });
+                });
                 picture = `${no}.jpg`;
                 await page.screenshot({ path: `${shots}/${picture}`, type: 'jpeg', quality: 82 });
+                await page.evaluate(() => (window as unknown as { back: () => void }).back());
                 if (words.look) await words.look.first().evaluate((e) => { (e as HTMLElement).style.outline = ''; }).catch(() => undefined);
             }
             const { look: _, ...rest } = words;

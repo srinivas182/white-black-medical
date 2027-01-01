@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { done, Guide, inDays, menu, press } from './guide';
+import { birth, done, Guide, inDays, menu, press } from './guide';
 
 test('5. a test, from the order to the answer', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 5, title: 'Laboratory and pictures', goal: 'Results that cannot wait are called, two people check each result, and the patient reads simple words.',
-        people: [['Owner of the laboratory, also a doctor', '30'], ['Lab technologist', '32'], ['Pathologist', '33'], ['Radiographer', '34'], ['Radiologist', '35'], ['Quality lead', '36']],
+        people: [['Patient (Nomsa Zwane)', '70'], ['Owner of the laboratory, also a doctor', '30'], ['Lab technologist', '32'], ['Pathologist', '33'], ['Radiographer', '34'], ['Radiologist', '35'], ['Quality lead', '36']],
         say: 'A result that cannot wait never lies in a list. Two people look at each result, and the report about a picture warns when left and right do not fit.',
         ask: ['How does a doctor hear about a dangerous result today?', 'How many results do you correct in a month?'],
     });
@@ -188,6 +188,15 @@ test('5. a test, from the order to the answer', async ({ browser }) => {
         await lead.getByLabel('Until').fill(inDays(7));
         await press(lead, 'Open the repair');
         await expect(lead.getByRole('heading', { name: 'Every tube has its label' })).toBeVisible();
+    });
+    const nomsa = await g.as('70', undefined, true);
+    await nomsa.goto('/me');
+    await birth(nomsa, '1987-08-03');
+    await g.step(nomsa, { who: 'Patient', title: 'Read my result', do: ['Sign in on a phone as Nomsa Zwane, birth date **3 August 1987**.', 'At **New results** tap **Open**, and open the newest one.'], see: 'Your result in plain words: **As it should be**, why it was measured, and when to test again.' }, async () => {
+        await nomsa.getByRole('region', { name: 'New results' }).getByRole('button', { name: 'Open' }).click();
+        await nomsa.waitForURL((u) => u.pathname !== '/me');
+        await press(nomsa, /^Sugar As it should be/);
+        await expect(nomsa.getByRole('heading', { name: /Sugar/ }).first()).toBeVisible();
     });
     g.end();
 });
