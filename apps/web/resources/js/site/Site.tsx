@@ -1,20 +1,20 @@
 import { areas, type Area } from '@bwm/design';
-import { sitePairs, sitePlan, siteTone, siteTotal, siteWord, type SiteContent, type SiteExtra, type SitePackage } from '@bwm/domain/website';
-import { BedDouble, Building2, CalendarDays, Check, FileHeart, FlaskConical, Hospital, Landmark, Minus, Package, Plus, Sparkles, Stethoscope, UserRound, Users, Video, Wallet, WifiOff, type LucideIcon } from 'lucide-react';
+import { sitePage, sitePairs, sitePlan, siteTone, siteTotal, siteWord, type SiteContent, type SiteExtra, type SiteNews, type SitePackage } from '@bwm/domain/website';
+import { ArrowRight, BedDouble, Building2, CalendarDays, Check, FileHeart, FlaskConical, Hospital, Landmark, Minus, Package, Plus, Sparkles, Stethoscope, UserRound, Users, Video, Wallet, WifiOff, type LucideIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { money } from '@/kit/money';
+import { SiteFoot, SiteFrame, SiteNav } from './Frame';
+import { NewsCard } from './News';
 import { OnCamera, Team, WaitingRoom } from './people';
-import './tones';
-import '../../css/site.css';
 
-export interface SiteProps { content: SiteContent; packages: SitePackage[]; extras: SiteExtra[]; /** What a vendor pays each month. */ vendor: { shop: number; branch: number }; /** Somebody is signed in. */ inside?: boolean; /** In the editor nothing leads away. */ still?: boolean }
+export interface SiteProps { /** Key of the page. */ page: string; news: SiteNews[]; content: SiteContent; packages: SitePackage[]; extras: SiteExtra[]; /** What a vendor pays each month. */ vendor: { shop: number; branch: number }; /** Somebody is signed in. */ inside?: boolean; /** In the editor nothing leads away. */ still?: boolean }
 
 const jobs: [LucideIcon, string, Area][] = [[CalendarDays, 'Book', 'centres'], [Users, 'Wait less', 'support'], [Stethoscope, 'Doctor', 'money'], [Video, 'Online visit', 'control'], [FlaskConical, 'Tests', 'setup'], [BedDouble, 'Beds', 'store'], [Wallet, 'Pay', 'centres'], [FileHeart, 'File', 'support']];
 const endTones: Area[] = ['day', 'centres', 'money', 'control', 'support', 'setup', 'day', 'centres'];
 const leaf = 'M0 -52 C 28.9 -62 41.25 -92 41.25 -112 C 41.25 -140 22.7 -156 0 -156 C -22.7 -156 -41.25 -140 -41.25 -112 C -41.25 -92 -28.9 -62 0 -52 Z';
 
 /** The sign of the product, large: one petal for each part of a visit. */
-function GreatFlower({ named }: { named?: boolean }) {
+export function GreatFlower({ named }: { named?: boolean }) {
     const id = useId();
     return (
         <svg viewBox="-170 -170 340 340" className="flower" aria-hidden>
@@ -26,7 +26,6 @@ function GreatFlower({ named }: { named?: boolean }) {
 
 const Phone = ({ src, alt, children }: { src: string; alt: string; children?: ReactNode }) => <div className="phone"><div className="scr"><img src={src} alt={alt} loading="lazy" />{children}</div></div>;
 const Ticks = ({ words }: { words: string[] }) => <ul className="ticks">{words.filter((w) => w.trim() !== '').map((w) => <li key={w}><Check size={20} strokeWidth={3} aria-hidden /><span>{w}</span></li>)}</ul>;
-export const SiteLogo = () => <svg width="44" height="44" viewBox="-2 -2 48 48" aria-hidden><rect x="-2" y="-2" width="48" height="48" rx="15" fill="#fff" /><path d="M22 0h9a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-9z" fill="#16203a" /><path d="M17 11h5v22h-5v-6h-7V17h7z" fill="#16203a" /><path d="M22 11h5v6h7v10h-7v6h-5z" fill="#fff" /></svg>;
 
 const looks: Record<string, { area: Area; units: string }> = { 'solo-gp': { area: 'day', units: 'Doctors who work with you' }, centre: { area: 'centres', units: 'Doctors who work with you' }, diagnostics: { area: 'setup', units: 'Places where you work' }, hospital: { area: 'store', units: 'Beds in your hospital' } };
 
@@ -47,22 +46,38 @@ function Counter({ packages }: { packages: SitePackage[] }) {
     );
 }
 
-/** The whole public page. HQ sees the same one in the editor. */
-export function Site({ content, packages, extras, vendor, inside, still }: SiteProps) {
+/** What stands beside the first words of a page for one kind of reader. */
+const faces: Record<string, string> = { doctors: 'diary', centres: 'owner', laboratories: 'lab', hospitals: 'bed', shops: 'shop', patients: 'queue' };
+const starts: Record<string, string> = { doctors: '/join?package=solo-gp', centres: '/join?package=centre', laboratories: '/join?package=diagnostics', hospitals: '/join?package=hospital', shops: '/sell', patients: '/sign-in' };
+const tops: Record<string, string> = { 'top-prices': '/join', 'top-switch': '/join', 'top-safety': '/privacy', 'top-news': '/join' };
+
+/** The first part of each page but the home page: one sentence, one button, and a look at the work. */
+export function SiteTop({ content, section, here, inside, children }: { content: SiteContent; section: string; here: string; inside?: boolean; children?: ReactNode }) {
+    const w = (key: string) => siteWord(content, section, key);
+    const face = faces[section];
+    const own = content.pictures[section];
+    return (
+        <header><section data-tone={siteTone(content, section)} className="top"><div className="w">
+            <SiteNav here={here} inside={inside} />
+            <div className={`tg ${face ? '' : 'plain'}`}><div><h1>{w('headline')}</h1><p className="lead">{w('text')}</p><div className="cta"><a className="btn ink" href={starts[section] ?? tops[section] ?? '/join'}>{w('button')}</a>{face && section !== 'patients' && <a className="btn ring" href="/prices">See the prices</a>}</div>{children}</div>
+                {face && (section === 'patients' ? <div className="one"><Phone src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="A patient sees on the phone that she is next" /></div> : <div className="screen"><img src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="" /></div>)}</div>
+        </div></section></header>
+    );
+}
+
+/** One page of the public website. HQ sees the same one in the editor. */
+export function Site({ page, news, content, packages, extras, vendor, inside, still }: SiteProps) {
     const say = (section: string) => (key: string) => siteWord(content, section, key);
-    const plan = sitePlan(content);
+    const plan = sitePlan(content, page);
     const own = (section: string, other: string) => (content.pictures[section] ? `/website/picture/${content.pictures[section]}` : other);
-    const shown = (k: string) => plan.includes(k);
 
     const parts: Record<string, () => ReactNode> = {
         start: () => {
             const w = say('start');
             return (
                 <header key="start"><section data-tone={siteTone(content, 'start')} style={{ overflow: 'hidden' }}><div className="w">
-                    <nav className="nav" aria-label="Main"><a className="brand" href="#top" style={{ textDecoration: 'none' }}><SiteLogo /><span>Black and White<br />Medicals</span></a>
-                        {shown('changes') && <a className="far" href="#changes">What it solves</a>}{shown('places') && <a className="far" href="#places">Who it is for</a>}<a className="far" href="#packages">Packages</a>{shown('switch') && <a className="far" href="#switch">Switch to us</a>}
-                        {inside ? <a className="btn ink" href="/start">Go to my place</a> : <><a className="near" href="/sign-in">Sign in</a><a className="btn ink" href="/join">Join</a></>}</nav>
-                    <div className="hg"><div><h1>{w('headline')}</h1><p className="lead">{w('text')}</p><div className="cta"><a className="btn ink" href="#packages">{w('button')}</a>{shown('switch') && <a className="btn ring" href="#switch">{w('second')}</a>}</div>{!inside && <p className="small only-small"><a href="/sign-in" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Here already? Sign in</a></p>}<p className="small">{w('small')}</p></div>
+                    <SiteNav here="home" inside={inside} />
+                    <div className="hg"><div><h1>{w('headline')}</h1><p className="lead">{w('text')}</p><div className="cta"><a className="btn ink" href="#packages">{w('button')}</a><a className="btn ring" href="/switch">{w('second')}</a></div>{!inside && <p className="small only-small"><a href="/sign-in" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Here already? Sign in</a></p>}<p className="small">{w('small')}</p></div>
                         <div className="pic"><GreatFlower named /><Phone src={own('start', '/site/queue.webp')} alt="A patient sees on the phone that she is next" /></div></div>
                 </div></section></header>
             );
@@ -87,11 +102,11 @@ export function Site({ content, packages, extras, vendor, inside, still }: SiteP
         },
         places: () => {
             const w = say('places');
-            const kinds: [LucideIcon, string, string][] = [[Building2, 'green', ''], [Stethoscope, 'sun', 'diary'], [FlaskConical, 'teal', 'lab'], [Hospital, 'indigo', 'bed'], [Package, 'orange', 'shop']];
+            const kinds: [LucideIcon, string, string, string][] = [[Building2, 'green', '', 'centres'], [Stethoscope, 'sun', 'diary', 'doctors'], [FlaskConical, 'teal', 'lab', 'laboratories'], [Hospital, 'indigo', 'bed', 'hospitals'], [Package, 'orange', 'shop', 'shops']];
             return (
-                <div className="w"><h2>{w('headline')}</h2><div className="who">{kinds.map(([Icon, tone, picture], i) => {
+                <div className="w"><h2>{w('headline')}</h2><div className="who">{kinds.map(([Icon, tone, picture, to], i) => {
                     const n = i + 1;
-                    const words = <><div className="hd"><Icon size={44} aria-hidden /><h3>{w(`title${n}`)}</h3></div><p>{w(`text${n}`)}</p><Ticks words={[1, 2, 3].map((j) => w(`point${n}${j}`))} />{n === 5 && <p>{money(vendor.shop)} each month for a shop, and {money(vendor.branch)} for each further branch.</p>}</>;
+                    const words = <><div className="hd"><Icon size={44} aria-hidden /><h3>{w(`title${n}`)}</h3></div><p>{w(`text${n}`)}</p><Ticks words={[1, 2, 3].map((j) => w(`point${n}${j}`))} />{n === 5 && <p>{money(vendor.shop)} each month for a shop, and {money(vendor.branch)} for each further branch.</p>}<a className="on" href={`/for/${to}`}>{sitePage(to).name}<ArrowRight size={22} aria-hidden /></a></>;
                     return i === 0 ? <article key={tone} data-tone={tone} className="first"><div>{words}<p className="small">Example screen with made-up numbers.</p></div><img src={own('places', '/site/owner.webp')} alt="" loading="lazy" /></article>
                         : <article key={tone} data-tone={tone}>{words}<div className="sh"><img src={`/site/${picture}.webp`} alt="" loading="lazy" /></div></article>;
                 })}</div></div>
@@ -122,18 +137,41 @@ export function Site({ content, packages, extras, vendor, inside, still }: SiteP
                     <div className="ask" role="img" aria-label="Example: a patient reads who asks for the file, and says yes with a code"><div aria-hidden><h3>Rivonia Heart Centre asks to read your file</h3><p style={{ marginTop: 10 }}>For your visit on 14 January. You can stop it at any time.</p><p className="code">{[4, 7, 1, 9, 0, 2].map((n) => <b key={n}>{n}</b>)}</p><div className="cta"><span className="btn bg-good text-white">Yes, share</span><span className="btn bg-line">No</span></div></div></div></div>
             );
         },
+        'safety-more': () => {
+            const w = say('safety-more');
+            return <div className="w"><h2>{w('headline')}</h2><dl className="cases">{[1, 2, 3, 4, 5, 6].filter((n) => w(`title${n}`).trim() !== '').map((n) => <div key={n}><dt>{w(`title${n}`)}</dt><dd>{w(`text${n}`)}</dd></div>)}</dl></div>;
+        },
+        news: () => <div className="w"><h2>{say('news')('headline')}</h2><div className="ncs">{news.map((n) => <NewsCard key={n.slug} piece={n} />)}</div><p className="cta"><a className="btn ink" href="/news">All news</a></p></div>,
         customers: () => <div className="w"><h2>{say('customers')('headline')}</h2><div className="says">{sitePairs(content, 'customers', 'quote', 'name', 3).map((q) => <figure key={q.first}><blockquote>{q.first}</blockquote><figcaption>{q.second}</figcaption></figure>)}</div></div>,
         questions: () => <div className="w faq"><h2>{say('questions')('headline')}</h2><div>{sitePairs(content, 'questions', 'question', 'answer', 6).map((q, i) => <details key={q.first} open={i === 0}><summary>{q.first}<Plus size={24} aria-hidden /></summary><p>{q.second}</p></details>)}</div></div>,
     };
 
+    /** Today beside tomorrow, and then a day with it. The same for each kind of reader. */
+    const helps = (key: string) => {
+        const w = say(key);
+        return (
+            <div className="w"><h2>{w('headline')}</h2>
+                <ol className="ba">{[1, 2, 3].map((n) => <li key={n}><p className="now"><span>Today</span>{w(`was${n}`)}</p><div><h3>{w(`title${n}`)}</h3><p>{w(`text${n}`)}</p></div></li>)}</ol>
+                <h2 className="second">{w('day')}</h2><ol className="hours">{[1, 2, 3, 4].filter((n) => w(`do${n}`).trim() !== '').map((n) => <li key={n}><b className="num">{w(`time${n}`)}</b><p>{w(`do${n}`)}</p></li>)}</ol></div>
+        );
+    };
+    const first = plan[0]!;
+
     return (
-        <div className="site-box" id="top" onClickCapture={still ? (e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); } : undefined}><div className="site">
-            {parts.start!()}
+        <SiteFrame still={still}>
+            {first === 'start' ? parts.start!() : <SiteTop content={content} section={first} here={page} inside={inside} />}
             <main>
-                {plan.slice(1, -1).map((k) => <section key={k} id={k} data-tone={siteTone(content, k)} className="sec">{parts[k]!()}</section>)}
-                <section id="join" data-tone={siteTone(content, 'join')} className="end"><GreatFlower /><Team /><div className="sec"><div className="w"><div className="in"><h2>{siteWord(content, 'join', 'headline')}</h2><p className="lead">{siteWord(content, 'join', 'text')}</p><div className="cta"><a className="btn sunny" href="/join">{siteWord(content, 'join', 'button')}</a><a className="btn pale" href="#packages">See the packages</a></div></div></div></div></section>
+                {plan.slice(1, -1).filter((k) => k !== 'news' || news.length > 0).map((k) => <section key={k} id={k} data-tone={siteTone(content, k)} className="sec">{k.endsWith('-help') ? helps(k) : parts[k]!()}</section>)}
+                <SiteEnd content={content} section={plan.at(-1)} packages={plan.includes('packages') ? '#packages' : '/prices'} />
             </main>
-            <footer className="ft"><div className="w"><span className="brand"><SiteLogo /><span>Black and White Medicals</span></span><a href="#packages">Packages</a><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="/sign-in">Sign in</a></div></footer>
-        </div></div>
+            <SiteFoot />
+        </SiteFrame>
     );
+}
+
+/** The last part of each page. */
+export function SiteEnd({ content, packages, section = 'join' }: { content: SiteContent; packages: string; section?: string }) {
+    const w = (key: string) => siteWord(content, section, key);
+    const to = { 'join-shops': '/sell', 'join-patients': '/sign-in' }[section] ?? '/join';
+    return <section id="join" data-tone={siteTone(content, section)} className="end"><GreatFlower /><Team /><div className="sec"><div className="w"><div className="in"><h2>{w('headline')}</h2><p className="lead">{w('text')}</p><div className="cta"><a className="btn sunny" href={to}>{w('button')}</a>{section === 'join' && <a className="btn pale" href={packages}>See the packages</a>}</div></div></div></div></section>;
 }

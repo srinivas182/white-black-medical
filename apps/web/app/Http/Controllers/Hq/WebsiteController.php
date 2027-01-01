@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
+use App\Website\News;
 use App\Website\Website;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,13 +16,13 @@ use Inertia\Response;
 /** HQ writes the public website. A second person puts it online. */
 final class WebsiteController extends HqController
 {
-    public function index(Request $request, Website $site): Response
+    public function index(Request $request, Website $site, News $news): Response
     {
         $this->allow($request, HqAbility::WriteWebsite);
         $open = $site->open();
 
         return Inertia::render('hq/Website', [
-            ...$this->frame($request), 'site' => $site->shop(), 'live' => $site->live(), 'added' => $request->session()->get('website_picture'), 'older' => $site->older(),
+            ...$this->frame($request), 'site' => [...$site->shop(), 'news' => $news->newest(3)], 'live' => $site->live(), 'added' => $request->session()->get('website_picture'), 'older' => $site->older(),
             'open' => $open === null ? null : ['content' => $open->content, 'state' => $open->state, 'by' => $open->made_name, 'mine' => $open->made_by === $this->me($request)->id, 'note' => $open->note],
         ]);
     }
@@ -30,7 +31,7 @@ final class WebsiteController extends HqController
     {
         $this->allow($request, HqAbility::WriteWebsite);
         $site->save($request->validate([
-            'order' => ['present', 'array', 'max:40'], 'off' => ['present', 'array', 'max:40'], 'tones' => ['present', 'array', 'max:40'], 'words' => ['present', 'array', 'max:400'], 'words.*' => ['nullable', 'string', 'max:1000'], 'pictures' => ['present', 'array', 'max:10'],
+            'order' => ['present', 'array', 'max:80'], 'off' => ['present', 'array', 'max:80'], 'tones' => ['present', 'array', 'max:80'], 'words' => ['present', 'array', 'max:900'], 'words.*' => ['nullable', 'string', 'max:1000'], 'pictures' => ['present', 'array', 'max:40'],
         ]), $this->me($request));
 
         return $this->back('Saved', 'Only HQ sees it. Ask for a second look when it is ready.');
