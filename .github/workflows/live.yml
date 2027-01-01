@@ -44,3 +44,7 @@ jobs:
         run: |
           if [ -z "$ROBOT" ]; then echo "::error::The secret BWM_ROBOT_CODE is missing in GitHub, Settings, Secrets and variables, Actions."; exit 1; fi
           pnpm --filter @bwm/web exec playwright test --config=playwright.live.config.ts
+      # Twelve stories from start to end, one after the other: each begins with a fresh place. What passes here stands in the guide for testers.
+      - name: The twelve stories of the guide
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @bwm/web exec playwright test --config=playwright.stories.config.ts

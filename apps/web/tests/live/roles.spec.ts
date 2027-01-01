@@ -53,7 +53,8 @@ for (const p of book.people) {
         const names = (await menu.allInnerTexts()).map((n) => n.replace(/^\d+\+?\s*|\s*\d+\+?$/g, '').trim()).filter((n) => n !== '' && !groups.includes(n) && !/^(Change place|Sign out|Close menu|Open menu)$/.test(n));
         const seen: string[] = [];
         for (const name of [...new Set(names)]) {
-            await menu.filter({ hasText: name }).first().click();
+            // The head of a group can begin with the same word, and it would close the group.
+            await menu.and(page.locator('button:not([aria-expanded])')).filter({ hasText: new RegExp(`^\\s*(\\d+\\+?\\s*)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\d+\\+?)?\\s*$`) }).first().click();
             await page.waitForLoadState('networkidle');
             await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
             await fits(page);

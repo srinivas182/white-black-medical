@@ -1,6 +1,7 @@
 import type { Area } from '@bwm/design';
 import { router } from '@inertiajs/react';
-import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, Handshake, LogOut, Rocket, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
+import { Ambulance, BriefcaseBusiness, Building2, ChevronRight, Clock, DoorOpen, ExternalLink, Handshake, LogOut, Rocket, RotateCcw, ShieldCheck, Smile, Store, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Door } from '@/kit/Door';
 import { signOut } from '@/kit/Shell';
 import { Button, IconBox } from '@/kit/ui';
@@ -17,9 +18,22 @@ function Place({ icon, area, title, text, go }: { icon: LucideIcon; area: Area; 
     );
 }
 
+/** Only on a test system, so it stays English. */
+function Rounds({ places }: { places: Record<string, string> }) {
+    const [busy, setBusy] = useState(false);
+    const [open, setOpen] = useState(false);
+    return (
+        <section className="mt-4 rounded-3xl border-[1.5px] border-dashed border-line px-4 py-2">
+            <h2 className="text-lg"><button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left">Test a story again with a fresh place<ChevronRight size={20} aria-hidden className={open ? 'rotate-90' : ''} /></button></h2>
+            {open && <><p>Everything starts new, with the same made-up people. Your team moves there too, so tell them.</p>
+                <div className="mt-2 mb-2 flex flex-wrap gap-2">{Object.entries(places).map(([key, name]) => <Button key={key} quiet icon={RotateCcw} disabled={busy} onClick={() => router.post('/start/round', { place: key }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>{name}</Button>)}</div></>}
+        </section>
+    );
+}
+
 interface Ask { number: number; centre: string; stage: 'new' | 'checking' | 'refused'; reason: string | null; begin: 'begin' | 'go' | ''; asked: string }
 
-export default function Places({ centres, hqRole, ended, requests, vendors, employers, ambulances, rides, elsewhere, partners = [] }: { partners?: { id: string; name: string }[]; ambulances: { id: string; name: string }[]; rides: { id: string; centre: string }[]; employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
+export default function Places({ centres, hqRole, ended, requests, vendors, employers, ambulances, rides, elsewhere, partners = [], rounds = null }: { /** Only for made-up people of a test system. */ rounds?: Record<string, string> | null; partners?: { id: string; name: string }[]; ambulances: { id: string; name: string }[]; rides: { id: string; centre: string }[]; employers: { id: string; name: string; centre: string }[]; elsewhere: { title: string; address: string }[]; vendors: { id: string; name: string; stage: 'new' | 'active' | 'paused' | 'refused' }[]; centres: { id: string; name: string; package: string }[]; hqRole: string | null; ended: string[]; requests: Ask[] }) {
     return (
         <Door icon={DoorOpen} title="Where to?" text="One phone number, all your places.">
             {ended.map((name) => <p key={name} className="mb-3 flex items-start gap-3 rounded-3xl bg-[#fff1cf] p-4"><Clock size={24} aria-hidden className="mt-0.5 shrink-0" /><span><b className="font-head text-lg">Your invitation to {name} has ended</b><span className="block">It worked for 7 days. Ask them to invite you again.</span></span></p>)}
@@ -42,6 +56,7 @@ export default function Places({ centres, hqRole, ended, requests, vendors, empl
                 {hqRole && <Place icon={ShieldCheck} area="control" title="HQ" text={hqRole} go={() => router.visit('/hq')} />}
                 <Place icon={Smile} area="support" title="My own care" text="You and your family" go={() => router.visit('/me')} />
             </ul>
+            {rounds && <Rounds places={rounds} />}
             <Button quiet icon={LogOut} className="mt-4 w-full" onClick={signOut}>Sign out</Button>
             <a href="/my-sign-in" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">My sign-in: password, fingerprint, email</a>
         </Door>

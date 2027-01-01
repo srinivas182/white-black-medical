@@ -1,3 +1,4 @@
+import { allergyFrom } from '@bwm/domain/ward-paper';
 import { farNow, type StoryPage } from '@bwm/domain/note';
 import { resultSays, type StoryOrders } from '@bwm/domain/follow';
 import { imageArea, imageSays, type ImageState } from '@bwm/domain/imaging';
@@ -91,14 +92,14 @@ function Waiting({ o, results, today, patient }: { o: StoryOrders; results: Entr
 }
 
 /** Everything about the care of one patient, and the note next to it. */
-export default function Story({ patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round, nextRound, ...frame }: CentreFrame & StoryPage) {
-    const page: StoryPage = { patient, today, visit, next, told, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round };
+export default function Story({ patient, today, visit, next, told, allergies: known, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round, nextRound, ...frame }: CentreFrame & StoryPage) {
+    const page: StoryPage = { patient, today, visit, next, told, allergies: known, urgent, levels, draft, closedFirst, entries, more, shared, help, templates, second, orders, round };
     const base = `/centre/patients/${patient.id}`;
     const [form, setForm] = useState<'none' | 'new' | Entry>(draft || help?.mine || new URLSearchParams(window.location.search).has('listen') || visit?.state === 'inside' ? 'new' : 'none');
     const far = farNow(entries, levels.on);
     const notes = entries.filter((e) => e.kind === 'note');
     const visits = entries.filter((e) => e.kind === 'visit');
-    const allergies = [...(told?.allergies ? [`${told.allergies} (written before the visit)`] : []), ...(shared?.allergies.map((a) => [a.name, a.what].filter(Boolean).join(', ')) ?? [])];
+    const allergies = [...(known?.map((a) => `${a.words} (${allergyFrom[a.from]}, ${day(a.day)})`) ?? []), ...(shared?.allergies.map((a) => [a.name, a.what].filter(Boolean).join(', ')) ?? [])];
     const now = shared?.medicines.filter((m) => !m.ended) ?? [];
     const write = (f: 'new' | Entry) => { setForm(f); window.scrollTo(0, 0); };
     return (
@@ -110,7 +111,7 @@ export default function Story({ patient, today, visit, next, told, urgent, level
             </section>
             {patient.unchecked && <p className="mt-4 rounded-3xl bg-[#fff1cf] p-4 text-lg"><b>Check who this is.</b> Ask for the name and birth date before you go on.</p>}
             {urgent && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><Siren size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{urgent.urgency === 'now' ? 'Needs help now.' : 'Cannot wait long.'}</b> {urgent.because}</span></p>}
-            {allergies.length > 0 && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><ShieldAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>Allergies:</b> {allergies.join('; ')}</span></p>}
+            {allergies.length > 0 && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><ShieldAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>Allergies:</b> {allergies.join('; ')}. Ask again before you give anything.</span></p>}
             {allergies.length === 0 && <p className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fff1cf] p-4 text-lg"><ShieldAlert size={28} aria-hidden className="shrink-0" /><span><b>Allergies are not known here.</b> Ask before you give anything.</span></p>}
             {far.length > 0 && <p role="alert" className="mt-4 flex items-center gap-3 rounded-3xl bg-[#fde7ea] p-4 text-lg"><TriangleAlert size={28} aria-hidden className="shrink-0 text-bad" /><span><b>{far.join(', ')}.</b> {levels.words['3']}.{levels.test && ' Test levels, no doctor has approved them.'}</span></p>}
             <Tiles tiles={[

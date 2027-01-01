@@ -103,6 +103,7 @@ it('lets only a doctor decide, and refuses words about an illness', function ():
     }
 
     ($this->sign)($musa, ['kind' => 'limits', 'limits' => 'No nights, because of his depression', 'until' => '2027-12-01'])->assertSessionHas('message.kind', 'stopped');
+    ($this->sign)($musa, ['kind' => 'limits', 'limits' => 'No ladders, because of the epilepsy', 'until' => '2027-12-01'])->assertSessionHas('message.kind', 'stopped');
     ($this->sign)($musa, ['kind' => 'limits', 'limits' => ''])->assertSessionHasErrors('limits');
     ($this->sign)($musa, ['kind' => 'unfit'])->assertSessionHas('message.kind', 'stopped');
     ($this->sign)($musa, ['looked' => false])->assertSessionHasErrors('looked');

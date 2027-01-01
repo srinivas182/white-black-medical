@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Demo\DemoPeople;
 use App\Identity\Account;
 use App\Identity\Phone;
 use App\Identity\SecondStep;
 use App\Identity\TestCode;
 use App\Refusal;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 beforeEach(function (): void {
@@ -109,4 +111,20 @@ it('asks nobody on a test system for an app, and always on the live one', functi
     $this->flushSession();
     $this->actingAs(Account::forPhone(Phone::from('0821234567')))->get('/hq')->assertRedirect('/second-step');
     $this->post('/second-step', ['code' => '482915'])->assertSessionHas('message.kind', 'stopped');
+});
+
+it('gives the made-up people a fresh place, and nobody else may ask for one', function (): void {
+    app(DemoPeople::class)->fill(true);
+    config(['platform.test_code' => '482915']);
+    ($this->ask)('0825559040', '739164');
+    $this->post('/start/round', ['place' => 'hospital'])->assertSessionHas('message.title', 'Hillside Hospital Robot, round 2 is ready');
+    $this->get('/start')->assertSee('round 2', false);
+    expect(DB::table('workplaces')->where('account_id', Account::forPhone(Phone::from('0825559043'))->id)->count())->toBe(1);
+    $this->post('/start/round', ['place' => 'shop'])->assertSessionHas('message.title', 'Ubuntu Medical Supplies Robot, round 2 is ready');
+    app(DemoPeople::class)->fill(true);
+    expect(DB::table('centres')->where('name', 'Hillside Hospital Robot')->count())->toBe(1);
+    $this->post('/sign-out');
+    app('auth')->forgetGuards();
+    ($this->ask)('0821234567', '482915');
+    $this->post('/start/round', ['place' => 'hospital'])->assertNotFound();
 });
