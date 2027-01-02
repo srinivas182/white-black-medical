@@ -43,7 +43,7 @@ export default function Library({ page: p, link, begin, ...frame }: Props) {
     return (
         <AgentShell at="library" title="Posts" frame={frame} fresh={begin !== null}>
             {begin ? <GetLink {...begin} /> : <section className="hero mb-4 rounded-3xl p-5 lg:p-6"><h2 className="text-3xl">Tap a picture, and share it</h2><p className="mt-1 max-w-[62ch] text-lg">Your link is in each one. Answer the people who write to you: that is where a talk begins.</p></section>}
-            <div data-area="store" className="sticky top-0 z-[5] -mx-1 grid gap-2 bg-white px-1 py-2">
+            <div className="sticky top-0 z-[5] -mx-1 grid gap-2 bg-white px-1 py-2">
                 <Kinds kinds={p.kinds} at={p.kind} path="/agent/library" />
                 <div role="group" aria-label="What kind of post?" className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">{([['', 'All'], ...Object.entries(postKinds)] as [PostKind | '', string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`min-h-11 rounded-2xl px-1 text-[0.95rem] font-semibold sm:px-4 sm:text-base ${only === k ? 'bg-ink text-white' : 'bg-[#f1f4fa]'}`}>{t}</button>)}</div>
             </div>

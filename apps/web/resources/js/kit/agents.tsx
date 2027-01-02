@@ -19,7 +19,7 @@ interface Back { path: string; name: string }
 const cameFrom = (): Back | null => { try { const b = JSON.parse(sessionStorage.getItem('bwm-back') ?? 'null') as Back | null; return b && /^\/[a-z]/.test(b.path) && !b.path.startsWith('/agent') ? b : null; } catch { return null; } };
 
 export function AgentShell({ at, title, frame, fresh = false, children }: { /** No own link yet: only the posts are open. */ fresh?: boolean; at: Key; title: string; frame: AgentFrame; children: ReactNode }) {
-    const menu: MenuItem<Key>[] = [{ key: 'home', label: 'My link', icon: Link2, area: 'store' }, { key: 'library', label: 'Posts', icon: Megaphone, area: 'day' }, { key: 'team', label: 'My team', icon: Users, area: 'support' }, { key: 'money', label: 'Money', icon: Wallet, area: 'money' }];
+    const menu: MenuItem<Key>[] = [{ key: 'home', label: 'My link', icon: Link2, area: 'control' }, { key: 'library', label: 'Posts', icon: Megaphone, area: 'centres' }, { key: 'team', label: 'My team', icon: Users, area: 'support' }, { key: 'money', label: 'Money', icon: Wallet, area: 'money' }];
     const [back] = useState(cameFrom);
     return (
         <Shell ask="agent" brand="Share and earn" menu={fresh ? menu.filter((m) => m.key === 'library') : menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.agent} title={title} under="Share and earn">

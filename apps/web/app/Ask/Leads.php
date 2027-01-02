@@ -142,7 +142,7 @@ final readonly class Leads
             in_array($stage, ['order', 'won'], true) && throw new Refusal('An order is made with the button for it.');
             $stage !== 'lost' || $why !== '' || throw new Refusal('Write why it did not work. We learn from it.');
             $l->update(['stage' => $stage, 'lost_why' => $stage === 'lost' ? $why : null, 'moved_at' => now(), 'next_on' => $stage === 'lost' ? null : $l->next_on]);
-            $this->write($l, $by->name, $stage === 'lost' ? "Did not work: {$why}" : "Moved on: {$stage}");
+            $this->write($l, $by->name, $stage === 'lost' ? "Did not work: {$why}" : 'Now: '.['new' => 'new', 'talk' => 'talking', 'shown' => 'has seen it', 'offer' => 'has the price'][$stage].'.');
             $this->log->hq($by, 'lead.moved', ['number' => (string) $l->number, 'stage' => $stage]);
         });
     }

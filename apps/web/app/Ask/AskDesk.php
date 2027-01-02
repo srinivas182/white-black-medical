@@ -36,14 +36,14 @@ final readonly class AskDesk
     /** Only the words, without numbers and addresses, and never who asked. */
     public function missed(string $side, string $words): void
     {
-        $clean = str($words)->lower()->replaceMatches('/\S+@\S+|https?:\S+|\+?\d[\d\s-]{2,}/u', ' ')->replaceMatches('/[^\p{L}\p{N}\s\'?-]/u', ' ')->squish()->limit(110, '')->toString();
+        $clean = str($words)->lower()->replaceMatches('/\S+@\S+|https?:\S+|\+?\d[\d\s-]{2,}/u', ' ')->replaceMatches('/[^\p{L}\p{N}\s\'-]/u', ' ')->squish()->limit(110, '')->toString();
 
         if (mb_strlen($clean) < 4 || preg_match('/\b(pain|bleed|suicid|kill|overdose|pregnan|hiv|cancer|depress|rape)/i', $clean) === 1) {
             return;
         }
 
         DB::table('ask_misses')->where('last_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
-        DB::statement('insert into ask_misses (side, words, times, last_at) values (?, ?, 1, now()) on conflict (side, words) do update set times = ask_misses.times + 1, last_at = now()', [$side, $clean]);
+        DB::statement('insert into ask_misses (side, words, times, last_at) values (?, ?, 1, ?) on conflict (side, words) do update set times = ask_misses.times + 1, last_at = excluded.last_at', [$side, $clean, now()]);
     }
 
     /** @param  array{side: string, question: string, answer: string, words: string, web: string}  $said */
@@ -80,7 +80,7 @@ final readonly class AskDesk
     {
         return [
             'misses' => DB::table('ask_misses')->orderByDesc('times')->orderByDesc('last_at')->limit(60)->get(['side', 'words', 'times'])->map(fn (object $m): array => (array) $m)->all(),
-            'answers' => array_values(AskAnswer::query()->orderBy('state')->latest()->limit(200)->get()->sortBy(fn (AskAnswer $a): int => $a->state === 'asked' ? 0 : 1)->map(fn (AskAnswer $a): array => ['id' => $a->id, 'side' => $a->side, 'question' => $a->question, 'answer' => $a->answer, 'web' => $a->web, 'waits' => $a->state === 'asked', 'by' => $a->made_by, 'agreed' => $a->agreed_by, 'mine' => $a->made_id === $me->id])->all()),
+            'answers' => array_values(AskAnswer::query()->orderBy('state')->latest()->limit(200)->get()->sortBy(fn (AskAnswer $a): int => $a->state === 'asked' ? 0 : 1)->map(fn (AskAnswer $a): array => ['id' => $a->id, 'side' => $a->side, 'question' => $a->question, 'answer' => $a->answer, 'web' => $a->web, 'state' => $a->state, 'words' => $a->words, 'by' => $a->made_by, 'agreed' => $a->agreed_by, 'mine' => $a->made_id === $me->id])->all()),
             'numbers' => ['misses' => DB::table('ask_misses')->count(), 'answers' => AskAnswer::query()->where('state', 'agreed')->count()],
         ];
     }

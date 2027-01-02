@@ -143,6 +143,8 @@ it('does the same for agents, on both sides', function (): void {
     hqMember('hq-super-admin', TWO_HQ);
     $this->artisan('demo:agent', ['phone' => TWO_VENDOR])->assertSuccessful();
     $ids = array_filter(array_map(fn (string $t): string => (string) DB::table($t)->value('id'), array_filter(addressTables(), fn (string $t): bool => str_starts_with($t, 'agent'))));
+    at($this, TWO_HQ)->post('/hq/agents/plans', ['from' => now()->addMonth()->format('Y-m'), 'percents' => [10], 'months' => '0', 'words' => 'Talked about with the owner.']);
+    $ids['agentplan'] = (string) DB::table('agent_plans')->value('id');
     expect($ids)->toHaveCount(2);
     at($this, TWO_VENDOR)->get('/agent/money')->assertOk();
     at($this, TWO_HQ)->post('/hq/share-library', ['for' => 'nurses', 'title' => 'One', 'text' => 'Two', 'ask' => 'Three?', 'tag' => 'four']);
@@ -150,6 +152,17 @@ it('does the same for agents, on both sides', function (): void {
 
     foreach ([['a' => ['b' => ['c']]], "x\0y'\"<b>", '99999999999999999999', '0000-00-00'] as $sent) {
         expect(broken($this, 'agent', fn () => at($this, TWO_VENDOR), $ids, $sent))->toBe([])->and(broken($this, 'hq/agents', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([])->and(broken($this, 'hq/share-library', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([]);
+    }
+});
+
+it('does the same for questions and leads', function (): void {
+    hqMember('hq-super-admin', TWO_HQ);
+    $this->postJson('/ask/call', ['name' => 'Anele', 'phone' => '0821980009', 'kind' => 'centre'])->assertOk();
+    at($this, TWO_HQ)->post('/hq/questions/answers', ['side' => 'site', 'question' => 'One?', 'answer' => 'Two']);
+    $ids = ['lead' => (string) DB::table('leads')->value('id'), 'askanswer' => (string) DB::table('ask_answers')->value('id')];
+
+    foreach ([['a' => ['b' => ['c']]], "x\0y'\"<b>", '99999999999999999999', '0000-00-00'] as $sent) {
+        expect(broken($this, 'hq/leads', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([])->and(broken($this, 'hq/questions', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([])->and(broken($this, 'ask', fn () => at($this, TWO_HQ), $ids, $sent))->toBe([]);
     }
 });
 
