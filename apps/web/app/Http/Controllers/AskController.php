@@ -8,6 +8,7 @@ use App\Agents\AgentVisits;
 use App\Ask\AskDesk;
 use App\Ask\Leads;
 use App\Ask\OwnFacts;
+use App\Ask\SiteAnswers;
 use App\Centres\Centre;
 use App\Centres\StaffMember;
 use App\Country\Country;
@@ -20,17 +21,28 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
-/** What "Ask me" reads when somebody opens it. No outside service, so no question ever leaves our program. */
+/** What "Ask me" reads when somebody opens it. Inside no question ever leaves our program. Only the public website has a helper from outside, when HQ has connected one. */
 final class AskController extends Controller
 {
     public function __construct(private readonly AskDesk $desk, private readonly OwnFacts $facts) {}
 
     /** For everybody on the website: what HQ wrote, and the prices of today. */
-    public function site(PackageWords $packages, Leads $leads): JsonResponse
+    public function site(PackageWords $packages, Leads $leads, SiteAnswers $helper): JsonResponse
     {
         $today = Country::of(config()->string('platform.country'))->today()->toDateString();
 
-        return response()->json(['answers' => $this->desk->written('site'), 'packages' => $packages->all($today), 'times' => $leads->times()]);
+        return response()->json(['answers' => $this->desk->written('site'), 'packages' => $packages->all($today), 'times' => $leads->times(), 'helper' => $helper->isThere()]);
+    }
+
+    /** When no written answer fits, and only when HQ has connected a helper. */
+    public function help(Request $request, SiteAnswers $helper): JsonResponse
+    {
+        $said = $request->validate(['words' => ['required', 'string', 'max:120']]);
+        $answer = $helper->answer($said['words']);
+        // HQ sees what nobody knew.
+        $answer === null && $this->desk->missed('site', $said['words']);
+
+        return response()->json(['answer' => $answer]);
     }
 
     public function centre(Request $request): JsonResponse

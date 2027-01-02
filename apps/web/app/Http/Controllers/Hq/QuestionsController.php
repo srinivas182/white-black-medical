@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hq;
 
 use App\Access\HqAbility;
 use App\Ask\AskDesk;
+use App\Ask\SiteAnswers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,11 +16,11 @@ use Inertia\Response;
 /** Questions without an answer, and the answers that HQ writes for them. */
 final class QuestionsController extends HqController
 {
-    public function index(Request $request, AskDesk $desk): Response
+    public function index(Request $request, AskDesk $desk, SiteAnswers $helper): Response
     {
         $this->allow($request, HqAbility::WriteWebsite);
 
-        return Inertia::render('hq/Questions', [...$this->frame($request), 'page' => $desk->page($this->me($request))]);
+        return Inertia::render('hq/Questions', [...$this->frame($request), 'page' => $desk->page($this->me($request)), 'helper' => $helper->page()]);
     }
 
     public function write(Request $request, AskDesk $desk): RedirectResponse

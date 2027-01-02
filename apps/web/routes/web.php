@@ -302,6 +302,7 @@ foreach (['prices', 'switch', 'safety', 'agents'] as $sitePage) {
 
 Route::get('/ask/site', [AskController::class, 'site'])->middleware('throttle:60,1')->name('ask.site');
 Route::post('/ask/miss', [AskController::class, 'miss'])->middleware('throttle:20,1');
+Route::post('/ask/help', [AskController::class, 'help'])->middleware('throttle:ask-help');
 Route::post('/ask/call', [AskController::class, 'call'])->middleware('throttle:join');
 Route::get('/a/{code}', [AgentController::class, 'link'])->where('code', '[A-Za-z0-9]{4,12}')->middleware('throttle:120,1')->name('agent.link');
 Route::get('/news', [PublicSiteController::class, 'news'])->name('site.news');

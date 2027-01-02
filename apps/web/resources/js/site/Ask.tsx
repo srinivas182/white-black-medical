@@ -2,13 +2,13 @@ import { placeKinds, type PlaceKind } from '@bwm/domain/ask';
 import { answers as written, findHelp, soundsIll, type HelpAnswer } from '@bwm/domain/help';
 import { money } from '@bwm/domain/place';
 import { siteTotal, type SitePackage } from '@bwm/domain/website';
-import { ArrowLeft, CalendarCheck, Calculator, MessageCircleQuestionMark, Phone, Rocket, Search, X } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, Calculator, MessageCircleQuestionMark, Phone, Rocket, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EmergencyNumbers, token } from '@/kit/AskMe';
 import { Button, Field } from '@/kit/ui';
 
 interface FreeDay { day: string; times: string[] }
-interface Given { answers: HelpAnswer[]; packages: SitePackage[]; times: FreeDay[] }
+interface Given { /** HQ has connected a helper. */ helper?: boolean; answers: HelpAnswer[]; packages: SitePackage[]; times: FreeDay[] }
 type View = 'home' | 'price' | 'book' | 'done';
 const post = (path: string, body: unknown) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': token() }, body: JSON.stringify(body) });
 const dayName = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -39,16 +39,21 @@ function Box({ onClose }: { onClose: () => void }) {
     const found = typed.trim() ? findHelp(known, typed) : known.slice(0, 5);
     const nothing = typed.trim().length > 3 && found.length === 0 && !soundsIll(typed);
     const said = useRef('');
+    const [helped, setHelped] = useState<{ words: string; answer: string | null | 'wait' } | null>(null);
+    const now = helped?.words === typed ? helped.answer : undefined;
+    const askHelper = async () => { const words = typed; setHelped({ words, answer: 'wait' }); try { const r = await post('/ask/help', { words }); setHelped({ words, answer: r.ok ? ((await r.json()) as { answer: string | null }).answer : null }); } catch { setHelped({ words, answer: null }); } };
+    const mayAsk = given.helper === true && typed.trim().length > 7 && !soundsIll(typed);
     // What nobody can answer yet goes to HQ as a word list, once the person stops typing.
-    useEffect(() => { if (!nothing || said.current === typed) return; const wait = setTimeout(() => { said.current = typed; void post('/ask/miss', { side: 'site', words: typed }).catch(() => undefined); }, 1500); return () => clearTimeout(wait); }, [nothing, typed]);
+    useEffect(() => { if (!nothing || given.helper || said.current === typed) return; const wait = setTimeout(() => { said.current = typed; void post('/ask/miss', { side: 'site', words: typed }).catch(() => undefined); }, 1500); return () => clearTimeout(wait); }, [nothing, typed, given.helper]);
     const titles: Record<View, string> = { home: 'How can I help?', price: 'Your price', book: 'Talk to a person', done: 'Thank you' };
     return (
         <dialog ref={box} onClose={onClose} aria-label="Ask me" className="mx-auto mt-auto max-h-[90dvh] w-full max-w-lg rounded-t-3xl p-5 text-ink backdrop:bg-[#16203a80] lg:mr-6 lg:mb-6 lg:w-[28rem] lg:rounded-3xl">
             <div className="mb-4 flex items-center gap-2">{view !== 'home' && <button type="button" aria-label="Back" onClick={() => setView('home')} className="grid size-11 shrink-0 place-items-center rounded-full bg-k-tint"><ArrowLeft size={22} /></button>}<h2 className="flex-1 text-2xl">{titles[view]}</h2><button type="button" aria-label="Close" onClick={() => box.current?.close()} className="grid size-11 shrink-0 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
             {view === 'home' && <div className="grid gap-3">
                 <div className="relative"><label htmlFor="ask-typed" className="sr-only">Type your question</label><Search size={20} aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" /><input id="ask-typed" type="search" maxLength={120} autoComplete="off" placeholder="Type your question" className="!pl-11" value={typed} onChange={(e) => { setTyped(e.target.value); setOpen(''); }} /></div>
-                <div aria-live="polite" className="grid gap-2 empty:hidden">{soundsIll(typed) && <EmergencyNumbers />}{nothing && <p>I have no answer for this yet. A person has: leave your number, and we call you.</p>}</div>
-                {nothing ? <Button icon={Phone} onClick={() => setView('book')}>Let a person call me</Button> : <>
+                <div aria-live="polite" className="grid gap-2 empty:hidden">{soundsIll(typed) && <EmergencyNumbers />}{now === 'wait' ? <p>One moment, I am reading our pages.</p> : now ? <div className="rounded-2xl bg-k-tint p-4"><p>{now}</p><p className="mt-2 text-mute">Written by a computer out of our website. A person can tell you more.</p></div> : nothing && (now === null || !mayAsk) && <p>I have no answer for this yet. A person has: leave your number, and we call you.</p>}</div>
+                {mayAsk && now === undefined && <Button quiet={!nothing} icon={Sparkles} onClick={() => void askHelper()}>{nothing ? 'Ask the helper' : 'None of these? Ask the helper'}</Button>}
+                {nothing && now ? <Button icon={CalendarCheck} onClick={() => setView('book')}>Book a talk</Button> : nothing ? <Button quiet={mayAsk && now === undefined} icon={Phone} onClick={() => setView('book')}>Let a person call me</Button> : <>
                     <ul className="grid gap-2">{found.slice(0, 6).map((h) => <li key={h.question} className="rounded-2xl border-[1.5px] border-line"><button type="button" aria-expanded={open === h.question} onClick={() => setOpen(open === h.question ? '' : h.question)} className="min-h-12 w-full px-4 py-2 text-left font-semibold">{h.question}</button>
                         {open === h.question && <div className="grid gap-2 px-4 pb-3.5"><p>{h.answer}</p>{h.web && h.web !== window.location.pathname && <a href={h.web} className="justify-self-start font-semibold underline underline-offset-4">Read more</a>}</div>}</li>)}</ul>
                     <div className="grid gap-2 sm:grid-cols-2"><Button icon={Calculator} quiet onClick={() => setView('price')}>What do I pay?</Button><Button icon={CalendarCheck} onClick={() => setView('book')}>Book a talk</Button></div></>}

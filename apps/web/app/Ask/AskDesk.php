@@ -36,14 +36,26 @@ final readonly class AskDesk
     /** Only the words, without numbers and addresses, and never who asked. */
     public function missed(string $side, string $words): void
     {
-        $clean = str($words)->lower()->replaceMatches('/\S+@\S+|https?:\S+|\+?\d[\d\s-]{2,}/u', ' ')->replaceMatches('/[^\p{L}\p{N}\s\'-]/u', ' ')->squish()->limit(110, '')->toString();
+        $clean = $this->clean($words);
 
-        if (mb_strlen($clean) < 4 || preg_match('/\b(pain|bleed|suicid|kill|overdose|pregnan|hiv|cancer|depress|rape)/i', $clean) === 1) {
+        if ($clean === null) {
             return;
         }
 
         DB::table('ask_misses')->where('last_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
         DB::statement('insert into ask_misses (side, words, times, last_at) values (?, ?, 1, ?) on conflict (side, words) do update set times = ask_misses.times + 1, last_at = excluded.last_at', [$side, $clean, now()]);
+    }
+
+    /** Null: too short, or it sounds like somebody who is ill. Such words are not kept and go nowhere. */
+    public function clean(string $words): ?string
+    {
+        $clean = str($words)->lower()->replaceMatches('/\S+@\S+|https?:\S+|\+?\d[\d\s-]{2,}/u', ' ')->replaceMatches('/[^\p{L}\p{N}\s\'-]/u', ' ')->squish()->limit(110, '')->toString();
+
+        if (mb_strlen($clean) < 4 || preg_match('/\b(pain|bleed|suicid|kill|overdose|pregnan|hiv|cancer|depress|rape)/i', $clean) === 1) {
+            return null;
+        }
+
+        return $clean;
     }
 
     /** @param  array{side: string, question: string, answer: string, words: string, web: string}  $said */

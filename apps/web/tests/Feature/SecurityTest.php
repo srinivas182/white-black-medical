@@ -34,7 +34,7 @@ const SEC_STRANGER = '0821400003';
 const OPEN = [
     'for/{page}' => 'a page of the public website', 'prices' => 'a page of the public website', 'switch' => 'a page of the public website', 'safety' => 'a page of the public website',
     'agents' => 'a page of the public website', 'a/{code}' => 'the link of an agent, it only counts and leads to the website',
-    'ask/site' => 'answers, prices and free times for everybody', 'ask/miss' => 'words of a question without an answer', 'ask/call' => 'somebody wants to talk to us, no patient',
+    'ask/site' => 'answers, prices and free times for everybody', 'ask/miss' => 'words of a question without an answer', 'ask/help' => 'a question to the helper of the website', 'ask/call' => 'somebody wants to talk to us, no patient',
     'news' => 'words for everybody', 'news/{slug}' => 'words for everybody',
     'website/picture' => 'Pictures of the public website. HQ chose them, and only HQ can add one',
     'family' => 'Somebody of the family, with a link and a code. See App\\Wards\\NewsDoor.',

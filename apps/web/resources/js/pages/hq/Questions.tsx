@@ -26,7 +26,8 @@ function Write({ start, onDone }: { start: { side: Side; words: string }; onDone
 }
 
 /** What nobody could answer yet. HQ writes it once, and from then on everybody has the answer. */
-export default function Questions({ page: p, ...frame }: HqFrame & { page: Page }) {
+interface Helper { on: boolean; used: number; most: number; last: { words: string; answer: string | null; times: number }[] }
+export default function Questions({ page: p, helper: h, ...frame }: HqFrame & { page: Page; helper: Helper }) {
     const [start, setStart] = useState<{ side: Side; words: string } | null>(null);
     const decide = (id: string, yes: boolean) => router.post(`/hq/questions/answers/${id}`, { yes }, { preserveScroll: true });
     return (
@@ -40,6 +41,10 @@ export default function Questions({ page: p, ...frame }: HqFrame & { page: Page 
                 <Card area="money" title="Answers by HQ" note="They come before the built-in ones">{p.answers.length === 0 ? <p>You have not written one yet.</p> : <ul className="grid gap-2.5">{p.answers.map((a) => <li key={a.id} data-testid="answer" className="rounded-2xl border-[1.5px] border-line p-3.5"><div className="flex flex-wrap items-start justify-between gap-2"><b className="break-words">{a.question}</b><Pill area={a.state === 'asked' ? 'day' : 'money'}>{a.state === 'asked' ? 'Waits for a second person' : 'Counts'}</Pill></div><p className="mt-1 break-words">{a.answer}</p><p className="text-mute">{sides[a.side]}, by {a.by}</p>
                     <div className="mt-2 flex flex-wrap gap-2">{a.state === 'asked' && !a.mine && <Button icon={Check} className={small} onClick={() => decide(a.id, true)}>I agree</Button>}<Button quiet className={small} aria-label={`Take off: ${a.question}`} onClick={() => decide(a.id, false)}>Take off</Button></div></li>)}</ul>}</Card>
             </div>
+            <Card area="support" title="Helper on the website (AI)" note={h.on ? `${h.used} of ${h.most} new questions this month` : 'Off'} className="mt-4">
+                {!h.on ? <p>When no written answer fits, a small AI can answer out of our own website and prices. Connect it under <b>Integrations</b>. It never sees anything of a patient or a centre, and the same question costs only once.</p>
+                    : h.last.length === 0 ? <p>Nobody has asked it yet.</p> : <ul className="grid gap-2.5 lg:grid-cols-2">{h.last.map((x) => <li key={x.words} className="rounded-2xl border-[1.5px] border-line p-3.5"><p className="font-semibold break-words">{x.words}</p><p className="mt-1 break-words">{x.answer ?? 'It did not know.'}</p><p className="text-mute">{x.times} {x.times === 1 ? 'time' : 'times'}</p><Button quiet className={`${small} mt-2`} onClick={() => { setStart({ side: 'site', words: x.words }); window.scrollTo({ top: 0 }); }}>Write our own answer</Button></li>)}</ul>}
+            </Card>
         </HqShell>
     );
 }

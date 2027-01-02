@@ -271,5 +271,21 @@
     "kind": "viewer", "title": "Viewer for X-rays and scans", "centreOnly": true,
     "what": "Opens a picture in a licensed viewer or picture archive, in a window of its own and with its own sign-in. It gets the number of the order, never a name. Our own pages show pictures only to look at, not to find an illness. No viewer is chosen yet.",
     "services": []
+  },
+  {
+    "kind": "site",
+    "title": "Helper on the public website (AI)",
+    "what": "Answers questions of visitors when no written answer fits. It reads only our public website and prices, never anything of a patient or a centre. Each new question costs a little at the service, the same question again costs nothing. You make the contract with them.",
+    "hqOnly": true,
+    "services": [
+      {
+        "key": "claude",
+        "title": "Claude from Anthropic",
+        "fields": [
+          { "key": "key", "label": "API key", "secret": true },
+          { "key": "most", "label": "Most questions in a month, for example 1000", "secret": false, "optional": true }
+        ]
+      }
+    ]
   }
 ]

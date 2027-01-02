@@ -23,5 +23,16 @@ So no question costs anything. Words that nobody could answer are counted for HQ
 
 **Our score:** Ask me 9.1, leads 9.2. **Not proven:** nobody from sales has worked with it for a week, and we do not know yet which questions doctors really ask.
 
-## 33C: AI on the public website (next)
-Only for questions that the written answers do not cover, and only with our website, prices and answers as knowledge. HQ enters the key under Integrations. Off until then. A limit for each visitor and for each month. **No AI reads data of patients or centres** before a health lawyer has agreed.
+## 33C: AI on the public website (built, 2 January 2027, off until HQ types a key)
+**What the leaders do.** Every question goes to a large model, with the whole talk each time. Their gaps: cost with every line, invented prices, and the visitor does not know that a computer writes.
+
+**What we built**
+- Only the last step, when no written answer fits, and only on the public website. Inside the program nothing of it exists.
+- It reads our public website, our answers and the prices of today. Nothing of the visitor: numbers and addresses are taken out first, and words about illness are never sent.
+- **Few tokens:** the smallest Claude model (Haiku 5.5), the long part is kept by the service between questions, the same question is paid once, 60 words at most, and HQ sets the most questions in a month (1000 without a number).
+- **No invented numbers.** Every number in an answer has to stand in our own words. Otherwise a person helps. No links.
+- The page says that a computer wrote it. HQ reads all questions and answers under **Questions** and can write its own, which comes first from then on.
+- HQ enters the key under Integrations, where it is tested and stored encrypted.
+
+**What it costs:** by the price list of 2 January 2027, less than one US cent for ten new questions. Please check the price at the service before the contract.
+**Score (our own): 9.1. Not proven:** it was tested only against made-up answers of the service. With a real key we have to ask it 50 questions and read each answer before visitors see it.

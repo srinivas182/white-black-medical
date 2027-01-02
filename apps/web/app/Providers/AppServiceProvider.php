@@ -324,6 +324,8 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('lab-machine', fn (Request $request): Limit => Limit::perMinute(600)->by('lab-machine:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('exchange', fn (Request $request): Limit => Limit::perMinute(600)->by('exchange:'.hash('sha256', (string) $request->bearerToken()).$request->ip()));
         RateLimiter::for('over', fn (Request $request): Limit => Limit::perMinute(120)->by('over:'.$request->ip()));
+        // Each new question costs HQ a little.
+        RateLimiter::for('ask-help', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 15 : 1000)->by('ask-help:'.$request->ip()));
         RateLimiter::for('join', fn (Request $request): Limit => Limit::perHour(app()->isProduction() ? 10 : 1000)->by('join:'.$request->ip()));
         // All browser tests come from one address, so test systems need more room.
         RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(app()->isProduction() ? 60 : 1000)->by((string) $request->ip()));
