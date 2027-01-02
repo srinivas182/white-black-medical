@@ -136,7 +136,7 @@ test('12. head office', async ({ browser }) => {
         await expect(reader.getByText(/told you about us/)).toBeVisible();
     });
     const seller = await g.as('04', /HQ/);
-    await g.step(seller, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['The percentages here are made up. HQ types the real ones.'] }, async () => {
+    await g.step(seller, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['Tap **Write a plan** and change a percentage. It counts only when a second person of HQ has agreed.'] }, async () => {
         await menu(seller, 'Agents');
         await expect(seller.getByText('Commission plan')).toBeVisible();
     });
