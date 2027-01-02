@@ -34,5 +34,5 @@ So no question costs anything. Words that nobody could answer are counted for HQ
 - The page says that a computer wrote it. HQ reads all questions and answers under **Questions** and can write its own, which comes first from then on.
 - HQ enters the key under Integrations, where it is tested and stored encrypted.
 
-**What it costs:** by the price list of 2 January 2027, less than one US cent for ten new questions. Please check the price at the service before the contract.
+**What it costs:** by the price list of 2 January 2027, at most about 0.2 US cents for each new question, and less when many ask at the same time. Please check the price at the service before the contract.
 **Score (our own): 9.1. Not proven:** it was tested only against made-up answers of the service. With a real key we have to ask it 50 questions and read each answer before visitors see it.
