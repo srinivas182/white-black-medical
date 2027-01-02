@@ -15,8 +15,8 @@ function Order({ l, onDone }: { l: One; onDone: () => void }) {
     const box = (k: 'centre_name' | 'town' | 'practice_number') => ({ id: `o-${k}`, value: form.data[k], onChange: (e: { target: { value: string } }) => { form.setData(k, e.target.value); form.clearErrors(k); } });
     return (
         <form noValidate className="grid gap-3 rounded-2xl bg-k-tint p-3.5" onSubmit={(e) => { e.preventDefault(); form.post(`/hq/leads/${l.id}/order`, { preserveScroll: true, onSuccess: (x) => { if (taken(x)) onDone(); } }); }}>
-            <Field label="Package" htmlFor="o-package" error={form.errors.package}><select id="o-package" value={form.data.package} onChange={(e) => { form.setData('package', e.target.value); form.clearErrors('package'); }}><option value="">Choose</option>{l.packages.map((x) => <option key={x.key} value={x.key}>{x.title}, {x.price} {x.per}</option>)}</select></Field>
-            {p && l.units && <p className="rounded-2xl bg-white p-3">{l.units} times {p.price} is <b>{money(p.cents * l.units)} a month</b>.</p>}
+            <Field label="Package" htmlFor="o-package" error={form.errors.package}><select id="o-package" value={form.data.package} onChange={(e) => { form.setData('package', e.target.value); form.clearErrors('package'); }}><option value="">Choose</option>{l.packages.map((x) => <option key={x.key} value={x.key}>{x.title}, {x.price} per {x.per}</option>)}</select></Field>
+            {p && l.units && <p className="rounded-2xl bg-white p-3">{l.units} times {p.price} per {p.per} is <b>{money(p.cents * l.units)} a month</b>.</p>}
             <Field label="Name of the centre" htmlFor="o-centre_name" error={form.errors.centre_name}><input {...box('centre_name')} maxLength={120} /></Field><Field label="Town" htmlFor="o-town" error={form.errors.town}><input {...box('town')} maxLength={80} /></Field>
             <Field label="Practice number" unit="if they know it" htmlFor="o-practice_number" error={form.errors.practice_number}><input {...box('practice_number')} inputMode="numeric" maxLength={20} /></Field>
             <p>{l.name} gets a message, and the request goes through the same checks as any other.</p>
