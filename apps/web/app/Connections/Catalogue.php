@@ -6,6 +6,7 @@ namespace App\Connections;
 
 use App\Connections\Services\BulkSms;
 use App\Connections\Services\CdsHooks;
+use App\Connections\Services\ClaudeHelper;
 use App\Connections\Services\Clickatell;
 use App\Connections\Services\CloudSignatures;
 use App\Connections\Services\ExpoPush;
@@ -21,6 +22,7 @@ use App\Connections\Services\TestPayments;
 use App\Connections\Services\TestPush;
 use App\Connections\Services\TestService;
 use App\Connections\Services\TestSignatures;
+use App\Connections\Services\TestSiteHelper;
 use App\Connections\Services\TestViewer;
 use App\Connections\Services\WhatsAppCloud;
 use App\Refusal;
@@ -114,6 +116,16 @@ final class Catalogue
         return match (true) {
             $key === 'test' && $this->demo => new TestPush,
             $key === 'expo' => app(ExpoPush::class),
+            default => throw new Refusal('This service cannot be connected.'),
+        };
+    }
+
+    /** Only for the public website. */
+    public function helpers(string $key): SiteHelper
+    {
+        return match (true) {
+            $key === 'test' && $this->demo => new TestSiteHelper,
+            $key === 'claude' => app(ClaudeHelper::class),
             default => throw new Refusal('This service cannot be connected.'),
         };
     }

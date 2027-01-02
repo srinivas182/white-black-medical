@@ -1,11 +1,11 @@
 import { say, t } from '@bwm/domain/words';
 import { ownColours, type Area } from '@bwm/design';
 import type { HelpAnswer } from '@bwm/domain/help';
-import { Head, Link, router } from '@inertiajs/react';
-import { ALargeSmall, ArrowLeftRight, ChevronDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ALargeSmall, ArrowLeftRight, ChevronDown, Ellipsis, LogOut, Megaphone, PanelLeftClose, PanelLeftOpen, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAgain } from '@/visit/store';
-import { AskMe } from './AskMe';
+import { AskMe, type AskSide } from './AskMe';
 import { cleanDesk } from './offline';
 import { OwnLogo, type OwnLook } from './look';
 import { Button } from './ui';
@@ -36,10 +36,10 @@ const LONG = 9;
 const OPEN = 'bwm-menu-groups';
 function openGroups(): string[] { try { return (localStorage.getItem(OPEN) ?? '').split('|').filter(Boolean); } catch { return []; } }
 
-interface ShellProps<K extends string> { menu: MenuItem<K>[]; groups?: MenuGroup<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
+interface ShellProps<K extends string> { menu: MenuItem<K>[]; groups?: MenuGroup<K>[]; at: K; go: (key: K) => void; title: string; under: string; place?: string; person: string; help: HelpAnswer[]; /** Page where a person of HQ answers. */ askAt?: string; /** Whose own data the help may read. */ ask?: AskSide; /** Name of the centre: tenants see their own name, not ours. */ brand?: string; look?: OwnLook; /** The test screens have a made-up day that can start again. */ demo?: boolean; children: ReactNode }
 
 /** One frame for every role: dark menu on a computer, white bar at the thumb on a phone. */
-export function Shell<K extends string>({ menu, groups, at, go, title, under, place, person, help, askAt, brand = t`Black and White Medicals`, look, demo = false, children }: ShellProps<K>) {
+export function Shell<K extends string>({ menu, groups, at, go, title, under, place, person, help, askAt, ask, brand = t`Black and White Medicals`, look, demo = false, children }: ShellProps<K>) {
     const [closed, toggleMenu] = useChoice('bwm-menu-closed');
     const [large, toggleText] = useChoice('bwm-large-text');
     const area = menu.find((m) => m.key === at)?.area ?? 'day';
@@ -50,6 +50,9 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
 
     const open = (key: K) => { go(key); window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); };
     const more = useRef<HTMLDialogElement>(null);
+    const sharing = !demo && usePage<{ sharing?: boolean }>().props.sharing === true && !window.location.pathname.startsWith('/agent');
+    /** So the page of the posts knows the way back to the work. */
+    const share = () => { try { sessionStorage.setItem('bwm-back', JSON.stringify({ path: window.location.pathname, name: place ?? brand })); } catch { /* storage is blocked: Change place leads back too */ } };
     // A thumb needs room: with more than five menus the last ones go behind More.
     const shown = menu.length > 5 ? menu.slice(0, 4) : menu;
     const hidden = menu.slice(shown.length);
@@ -87,6 +90,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                     );
                 })}
                 <div className="mt-auto grid shrink-0 gap-0.5 pt-2">
+                    {sharing && <Link href="/agent/library" onClick={share} style={{ background: '#ffc53a', color: '#16203a' }} className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold" aria-label={t`Share and earn`}><Megaphone size={20} aria-hidden className="shrink-0" />{!closed && t`Share and earn`}</Link>}
                     <Link href={elsewhere} className={small} aria-label={change}><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && change}</Link>
                     {demo ? <button type="button" className={small} onClick={startAgain} aria-label={t`Start the test day again`}><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && t`Start day again`}</button>
                         : <button type="button" className={small} onClick={signOut} aria-label={t`Sign out`}><LogOut size={20} aria-hidden className="shrink-0" />{!closed && t`Sign out`}</button>}
@@ -109,6 +113,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                 <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">{t`More`}</h2><button type="button" aria-label={t`Close`} onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
                 <nav aria-label={t`More menus`} className="grid gap-2">
                     {parts(hidden).map((g) => <div key={g.title} className="grid gap-2">{g.title !== '' && <h3 className="mt-2 text-lg">{g.title}</h3>}{g.items.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{say(m.label)}</button>)}</div>)}
+                    {sharing && <Link href="/agent/library" onClick={() => { more.current?.close(); share(); }} style={{ background: '#ffc53a', color: '#16203a' }} className="flex min-h-14 items-center gap-3 rounded-2xl  px-4 font-head text-lg font-bold"><Megaphone size={22} aria-hidden />{t`Share and earn`}</Link>}
                 </nav>
             </dialog>
             <nav aria-label={t`Main menu`} className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -118,13 +123,14 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                         <span className={m.key === at ? 'text-ink' : 'text-mute'}>{say(m.label)}</span>
                     </button>
                 ))}
+                {sharing && menu.length < 5 && <Link href="/agent/library" onClick={share} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold"><span style={{ background: '#ffc53a', color: '#16203a' }} className="grid h-8 w-12 place-items-center rounded-xl"><Megaphone size={22} aria-hidden /></span><span className="text-mute">{t`Share`}</span></Link>}
                 {hidden.length > 0 && (
                     <button type="button" aria-haspopup="dialog" onClick={() => more.current?.showModal()} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
                         <span className={`grid h-8 w-12 place-items-center rounded-xl ${inMore ? 'bg-k text-white' : 'text-mute'}`}><Ellipsis size={22} aria-hidden /></span><span className={inMore ? 'text-ink' : 'text-mute'}>{t`More`}</span>
                     </button>
                 )}
             </nav>
-            <div className="print:hidden"><AskMe help={help} askAt={askAt} /></div>
+            <div className="print:hidden"><AskMe help={help} askAt={askAt} side={ask} menu={menu} go={(k) => go(k as K)} /></div>
         </div>
     );
 }

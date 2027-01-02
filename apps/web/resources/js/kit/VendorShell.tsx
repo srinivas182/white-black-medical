@@ -30,7 +30,7 @@ export function VendorShell({ at, title, frame, children }: { at: Key | 'help'; 
         ...(frame.me.admin ? [{ key: 'money', label: 'Getting paid', icon: Wallet, area: 'control' } as const, ...(frame.new.includes('vendor-package') ? [{ key: 'package', label: 'Our package', icon: ReceiptText, area: 'day' } as const] : []), { key: 'team', label: 'Team', icon: Users, area: 'support' } as const] : []), { key: 'company', label: 'Company', icon: Building, area: 'setup' },
     ];
     return (
-        <Shell brand={frame.shop.name} menu={menu} at={at as Key} go={(k) => router.visit(branch && k === 'branches' ? `/vendor/branches/${branch.id}` : paths[k])} person={frame.me.name} help={answers.vendor} askAt="/vendor/help" title={title} under={frame.me.role} place={branch?.name ?? frame.shop.name}>
+        <Shell ask="vendor" brand={frame.shop.name} menu={menu} at={at as Key} go={(k) => router.visit(branch && k === 'branches' ? `/vendor/branches/${branch.id}` : paths[k])} person={frame.me.name} help={answers.vendor} askAt="/vendor/help" title={title} under={frame.me.role} place={branch?.name ?? frame.shop.name}>
             <Notice message={useMessage()} />
             {children}
         </Shell>

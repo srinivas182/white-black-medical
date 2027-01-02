@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AmbulanceController;
+use App\Http\Controllers\AskController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CarryController;
 use App\Http\Controllers\Centre\ActivityController;
@@ -167,6 +168,7 @@ use App\Http\Controllers\Hq\HospitalCareController;
 use App\Http\Controllers\Hq\InvoicesController;
 use App\Http\Controllers\Hq\LateOrdersController;
 use App\Http\Controllers\Hq\LaunchController;
+use App\Http\Controllers\Hq\LeadsController;
 use App\Http\Controllers\Hq\LessonsController;
 use App\Http\Controllers\Hq\LevelsController;
 use App\Http\Controllers\Hq\LibraryDeskController;
@@ -176,6 +178,7 @@ use App\Http\Controllers\Hq\OwnStartsController;
 use App\Http\Controllers\Hq\PackagesController;
 use App\Http\Controllers\Hq\PartnersController;
 use App\Http\Controllers\Hq\ProtectionController;
+use App\Http\Controllers\Hq\QuestionsController;
 use App\Http\Controllers\Hq\RequestsController;
 use App\Http\Controllers\Hq\ResultWatchController;
 use App\Http\Controllers\Hq\RoomController as HqRoomController;
@@ -297,6 +300,10 @@ foreach (['prices', 'switch', 'safety', 'agents'] as $sitePage) {
     Route::get("/{$sitePage}", [PublicSiteController::class, 'show'])->defaults('page', $sitePage)->name("site.{$sitePage}");
 }
 
+Route::get('/ask/site', [AskController::class, 'site'])->middleware('throttle:60,1')->name('ask.site');
+Route::post('/ask/miss', [AskController::class, 'miss'])->middleware('throttle:20,1');
+Route::post('/ask/help', [AskController::class, 'help'])->middleware('throttle:ask-help');
+Route::post('/ask/call', [AskController::class, 'call'])->middleware('throttle:join');
 Route::get('/a/{code}', [AgentController::class, 'link'])->where('code', '[A-Za-z0-9]{4,12}')->middleware('throttle:120,1')->name('agent.link');
 Route::get('/news', [PublicSiteController::class, 'news'])->name('site.news');
 Route::get('/news/{slug}', [PublicSiteController::class, 'piece'])->where('slug', '[a-z0-9-]{1,110}')->name('site.news.piece');
@@ -557,6 +564,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/me/says', [SaysController::class, 'index'])->name('me.says');
         Route::post('/me/says', [SaysController::class, 'store'])->middleware('throttle:help');
         Route::post('/me/unclear', [LanguageController::class, 'unclear'])->middleware('throttle:20,60');
+        Route::get('/me/help/ask', [AskController::class, 'me'])->middleware('throttle:60,1');
         Route::get('/me/help', [PatientHelp::class, 'index'])->name('me.help');
         Route::post('/me/help', [PatientHelp::class, 'store'])->middleware('throttle:help');
         Route::get('/me/help/{help}', [PatientHelp::class, 'show'])->whereUuid('help')->name('me.help.show');
@@ -625,6 +633,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/sell', [SellController::class, 'show'])->name('sell');
     Route::post('/sell', [SellController::class, 'store'])->middleware('throttle:join');
 
+    Route::get('/ask/{side}', [AskController::class, 'written'])->whereIn('side', ['hq', 'partner', 'agent'])->middleware('throttle:60,1');
+    // Sharing needs no second step. Money and the bank account do.
+    Route::get('/agent/library', [AgentController::class, 'library'])->name('agent.library');
+    Route::get('/agent', [AgentController::class, 'home'])->middleware(EnterAgent::class)->name('agent.home');
     Route::get('/agents/begin', [AgentController::class, 'begin'])->name('agent.begin');
     Route::post('/agents/begin', [AgentController::class, 'join'])->middleware('throttle:join');
 
@@ -658,6 +670,7 @@ Route::middleware('auth')->group(function (): void {
         Route::middleware([ClosedInPractice::class, CountForUpdates::class, EnterCentre::class, OnlySetUp::class, OwnWard::class])->prefix('centre')->name('centre.')->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::get('/activity', ActivityController::class)->name('activity');
+            Route::get('/help/ask', [AskController::class, 'centre'])->middleware('throttle:60,1');
             Route::get('/help', [CentreHelp::class, 'index'])->name('help');
             Route::post('/help', [CentreHelp::class, 'store'])->middleware('throttle:help');
             Route::get('/help/films', [CentreHelp::class, 'films'])->name('help.films');
@@ -2200,8 +2213,6 @@ Route::middleware('auth')->group(function (): void {
         });
 
         Route::middleware(EnterAgent::class)->prefix('agent')->name('agent.')->group(function (): void {
-            Route::get('/', [AgentController::class, 'home'])->name('home');
-            Route::get('/library', [AgentController::class, 'library'])->name('library');
             Route::get('/team', [AgentController::class, 'team'])->name('team');
             Route::get('/money', [AgentController::class, 'money'])->name('money');
             Route::post('/money/bank', [AgentController::class, 'bank'])->middleware('throttle:10,1');
@@ -2225,6 +2236,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::middleware([CountForUpdates::class, EnterVendor::class])->prefix('vendor')->name('vendor.')->group(function (): void {
             Route::get('/', [ShopController::class, 'home'])->name('home');
+            Route::get('/help/ask', [AskController::class, 'vendor'])->middleware('throttle:60,1');
             Route::get('/help', [VendorHelp::class, 'index'])->name('help');
             Route::post('/help', [VendorHelp::class, 'store'])->middleware('throttle:help');
             Route::get('/help/{help}', [VendorHelp::class, 'show'])->whereUuid('help')->name('help.show');
@@ -2350,6 +2362,22 @@ Route::middleware('auth')->group(function (): void {
                 Route::post('/{hospital}/talks', [HospitalCareController::class, 'talk']);
             });
             Route::get('/ward-by-ward', [WardByWardController::class, 'index'])->name('ward-by-ward');
+            Route::whereUuid('lead')->prefix('/leads')->group(function (): void {
+                Route::get('/', [LeadsController::class, 'index'])->name('leads');
+                Route::post('/', [LeadsController::class, 'store'])->middleware('throttle:60,1');
+                Route::put('/times', [LeadsController::class, 'times']);
+                Route::get('/{lead}', [LeadsController::class, 'show'])->name('lead');
+                Route::post('/{lead}/note', [LeadsController::class, 'note'])->middleware('throttle:60,1');
+                Route::post('/{lead}/mine', [LeadsController::class, 'mine']);
+                Route::post('/{lead}/move', [LeadsController::class, 'move']);
+                Route::post('/{lead}/order', [LeadsController::class, 'order']);
+            });
+            Route::whereUuid('askanswer')->prefix('/questions')->group(function (): void {
+                Route::get('/', [QuestionsController::class, 'index'])->name('questions');
+                Route::post('/answers', [QuestionsController::class, 'write']);
+                Route::post('/answers/{askanswer}', [QuestionsController::class, 'decide']);
+                Route::post('/forget', [QuestionsController::class, 'forget']);
+            });
             Route::prefix('/share-library')->group(function (): void {
                 Route::get('/', [ShareLibraryController::class, 'index'])->name('share');
                 Route::post('/', [ShareLibraryController::class, 'store'])->middleware('throttle:60,1');

@@ -171,12 +171,12 @@ final readonly class Agents
         });
     }
 
-    /** The first plan may begin now. A later one begins next month at the earliest, so no agent loses what was promised for this month. */
+    /** Before the first centre came a plan may begin now. Afterwards next month at the earliest, so no agent loses what was promised for this month. */
     private function early(string $month): void
     {
         $now = Country::of(config()->string('platform.country'))->today()->startOfMonth();
         $month < $now->toDateString() && throw new Refusal('A plan cannot begin in a month that is over. Write a new one.');
-        $month === $now->toDateString() && AgentPlan::query()->whereNotNull('second_at')->exists() && throw new Refusal('This month has its plan already. The new one can begin next month.');
+        $month === $now->toDateString() && (AgentPlan::query()->whereNotNull('second_at')->exists() || AgentCentre::query()->exists()) && throw new Refusal('This month has its plan already. The new one can begin next month.');
     }
 
     private function waiting(string $id): AgentPlan

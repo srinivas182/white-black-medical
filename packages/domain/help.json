@@ -657,6 +657,146 @@
         "words": "bank account change number",
         "web": "/agent/money"
       }
+    ],
+    "site": [
+      {
+        "question": "What does it cost?",
+        "answer": "You pay one price a month for a package. A doctor alone and a centre pay for each doctor, a hospital for each bed. Other staff are free. All prices stand on one page, and you can count yours there.",
+        "words": "price prices cost much money month fee expensive cheap rand package packages",
+        "web": "/prices"
+      },
+      {
+        "question": "Can I try it first?",
+        "answer": "Yes. You can practise a full day with made-up patients before you decide. Nothing real can go wrong.",
+        "words": "trial try free demo test practise",
+        "web": "/join"
+      },
+      {
+        "question": "How do I join?",
+        "answer": "Answer a few short questions. We check your practice number and call you. There is no payment and no contract on that page.",
+        "words": "join register start sign up begin open account",
+        "web": "/join"
+      },
+      {
+        "question": "I use another program today",
+        "answer": "You keep it until your team feels sure. We load your patient list, show what does not fit, and run side by side first.",
+        "words": "switch change move old program system migrate import data goodx healthbridge",
+        "web": "/switch"
+      },
+      {
+        "question": "Who takes part of my money?",
+        "answer": "Nobody. Patients pay your practice directly, into your own account. We take no part of a visit and no part of a sale.",
+        "words": "commission percent share split payment bank account money",
+        "web": "/prices"
+      },
+      {
+        "question": "Do my patients pay for it?",
+        "answer": "No. Patients use it free, for themselves and their family.",
+        "words": "patients app free pay cost",
+        "web": "/for/patients"
+      },
+      {
+        "question": "Is patient data safe?",
+        "answer": "Each centre has its own separate space. Each person sees only what the work needs, and every look into a file leaves a name and a time.",
+        "words": "privacy popia security safe data hack secure protect",
+        "web": "/safety"
+      },
+      {
+        "question": "Can HQ read my patients' files?",
+        "answer": "No. We cannot open a file. For support we may look into a centre only for one hour, only after a yes, and you can stop it.",
+        "words": "privacy support see read access files",
+        "web": "/safety"
+      },
+      {
+        "question": "Does it work without internet?",
+        "answer": "The front desk goes on without internet and sends everything when the line is back.",
+        "words": "offline load shedding loadshedding power internet down network eskom",
+        "web": "/for/centres"
+      },
+      {
+        "question": "What do I need to begin?",
+        "answer": "The phones and computers that you have, and a browser. You do not need a server.",
+        "words": "hardware server computer install need equipment laptop",
+        "web": "/join"
+      },
+      {
+        "question": "Does it work with medical aids?",
+        "answer": "Claims are checked before they go out, and you see what is missing. The direct line to each medical aid needs a contract with a claims service. Ask us how far yours is.",
+        "words": "claims claim scheme discovery bonitas gems medical aid billing switch",
+        "web": "/for/doctors"
+      },
+      {
+        "question": "Can I see patients by video?",
+        "answer": "Yes. An online visit has its own place in the diary, its own note and its own bill.",
+        "words": "video online telemedicine virtual consult remote",
+        "web": "/for/doctors"
+      },
+      {
+        "question": "Is it for hospitals too?",
+        "answer": "Yes. Beds, wards, theatre, pharmacy, kitchen and bills work on the same list.",
+        "words": "hospital beds ward theatre clinic day hospital",
+        "web": "/for/hospitals"
+      },
+      {
+        "question": "Is it for laboratories and imaging?",
+        "answer": "Yes. From the request to the report you see who has the sample or the picture, and who has checked it.",
+        "words": "lab laboratory x-ray xray radiology imaging ultrasound pathology",
+        "web": "/for/laboratories"
+      },
+      {
+        "question": "I want to sell equipment",
+        "answer": "Open a shop. Clinics compare your products and pay you directly. We take nothing from a sale, you pay a package.",
+        "words": "sell shop supplier vendor equipment machine supplies store",
+        "web": "/for/shops"
+      },
+      {
+        "question": "I want to buy equipment",
+        "answer": "Centres that work with us buy in the store inside the program and compare prices and service there. Join first, then open Store.",
+        "words": "buy equipment machine ultrasound order supplies purchase",
+        "web": "/join"
+      },
+      {
+        "question": "I want to book a doctor",
+        "answer": "Sign in with your phone number. Then you see the centres that take bookings, and their free times.",
+        "words": "book appointment doctor visit patient booking see nurse",
+        "web": "/sign-in"
+      },
+      {
+        "question": "I am a patient and need my results",
+        "answer": "Sign in with your phone number. Your results stand there when your centre has released them.",
+        "words": "results blood test patient file records",
+        "web": "/sign-in"
+      },
+      {
+        "question": "How can I earn by telling others?",
+        "answer": "Become an agent. It is free. You get a part when a centre that came through you has paid for its package. We promise no income.",
+        "words": "agent earn commission refer referral affiliate money partner",
+        "web": "/agents"
+      },
+      {
+        "question": "Is there an app for the phone?",
+        "answer": "Today the website works on every phone. The apps for the stores are in work.",
+        "words": "app android iphone ios store download mobile",
+        "web": "/get-the-app"
+      },
+      {
+        "question": "Which countries do you work in?",
+        "answer": "We begin in South Africa. Other countries in Africa come later.",
+        "words": "country africa nigeria kenya botswana namibia zimbabwe outside",
+        "web": "/"
+      },
+      {
+        "question": "Can I stop again?",
+        "answer": "Ask us for the agreement before you sign. What counts is what stands there, and we read it with you.",
+        "words": "cancel contract stop end leave notice period agreement",
+        "web": "/join"
+      },
+      {
+        "question": "I work with you and need help",
+        "answer": "Sign in, and open Ask me. There you can write to a person, who sees which page you are on.",
+        "words": "help support problem broken login password cannot sign in",
+        "web": "/sign-in"
+      }
     ]
   }
 }

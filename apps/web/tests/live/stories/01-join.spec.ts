@@ -11,7 +11,7 @@ test('1. a hospital finds us and joins', async ({ browser }) => {
     const name = `New Hospital ${stamp()}`;
     const bad = `Quick Clinic ${stamp()}`;
     // Another pair of numbers each time: a number whose request still waits cannot ask twice.
-    const first = 84 + 2 * (Math.floor(Date.now() / 60_000) % 8);
+    const first = 86 + 2 * (Math.floor(Date.now() / 60_000) % 7);
     const [mine, other] = [String(first), String(first + 1)];
     const checks = [/^Practice number is right/, /^It is really this person/, /^Agreement is signed/];
     await g.fresh('hospital');
@@ -39,6 +39,17 @@ test('1. a hospital finds us and joins', async ({ browser }) => {
         await visitor.getByText('Do my patients pay for it?').click();
         await expect(visitor.getByText('No. Patients use it free.')).toBeVisible();
     });
+    await g.step(visitor, { who: 'Visitor', title: 'Ask me on the website', do: ['Tap **Ask me** in the corner and type **can I bring my patients over**.', 'Tap **What do I pay?**, choose **A hospital** and type **40** beds.'], see: 'An answer at once, and the price for exactly this place.', also: ['Type a question that nobody can answer. Then it offers a call.'] }, async () => {
+        await press(visitor, 'Ask me');
+        const box = visitor.getByRole('dialog', { name: 'Ask me' });
+        await box.getByLabel('Type your question').fill('can I bring my patients over');
+        await expect(box.getByRole('button', { name: 'What do I pay?' })).toBeVisible();
+        await box.getByRole('button', { name: 'What do I pay?' }).click();
+        await box.getByRole('button', { name: 'A hospital', exact: true }).click();
+        await box.getByLabel('How many beds do you have?').fill('40');
+        await expect(box.getByTestId('ask-total')).toContainText('a month');
+    });
+    await visitor.getByRole('dialog', { name: 'Ask me' }).getByRole('button', { name: 'Close' }).click();
     await g.step(visitor, { who: 'Visitor', title: 'Send the form empty', do: ['Tap **Begin with this** at the prices.', 'Tap **Send my request** without typing anything.'], see: 'The page says what is missing. Nothing is sent.' }, async () => {
         await visitor.getByRole('link', { name: 'Begin with this' }).click();
         await expect(visitor.getByRole('button', { name: 'Hospital', exact: true })).toHaveAttribute('aria-pressed', 'true');

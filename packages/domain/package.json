@@ -66,6 +66,7 @@
     "./partners": "./src/partners.ts",
     "./agents": "./src/agents.ts",
     "./posts": "./src/posts.ts",
+    "./ask": "./src/ask.ts",
     "./local-money": "./src/local-money.ts",
     "./local-rules": "./src/local-rules.ts",
     "./start-days": "./src/start-days.ts",

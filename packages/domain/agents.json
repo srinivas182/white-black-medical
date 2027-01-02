@@ -2,9 +2,10 @@
   "note": "Agents of HQ. The lawyer of the owner has agreed to 5 levels (1 January 2027). More levels stay locked until a lawyer has agreed to them.",
   "levelsOpen": 5,
   "levelsMost": 10,
+  "start": { "percents": [10, 4, 2, 1, 1], "months": 0, "words": "The plan at the start, decided by the owner on 2 January 2027. It counts until HQ agrees on another one." },
   "bankWaitDays": 3,
   "rememberDays": 30,
-  "ways": ["link", "whatsapp", "status", "facebook", "instagram", "linkedin", "x", "tiktok", "email", "sms", "qr"],
+  "ways": ["link", "share", "whatsapp", "status", "facebook", "instagram", "linkedin", "x", "tiktok", "email", "sms", "qr"],
   "rules": [
     { "key": "free", "text": "Joining costs nothing, and nobody is paid for bringing other agents." },
     { "key": "paid", "text": "A commission comes only out of package money that a centre has really paid to Black and White Medicals." },

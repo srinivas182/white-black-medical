@@ -34,6 +34,7 @@ const SEC_STRANGER = '0821400003';
 const OPEN = [
     'for/{page}' => 'a page of the public website', 'prices' => 'a page of the public website', 'switch' => 'a page of the public website', 'safety' => 'a page of the public website',
     'agents' => 'a page of the public website', 'a/{code}' => 'the link of an agent, it only counts and leads to the website',
+    'ask/site' => 'answers, prices and free times for everybody', 'ask/miss' => 'words of a question without an answer', 'ask/help' => 'a question to the helper of the website', 'ask/call' => 'somebody wants to talk to us, no patient',
     'news' => 'words for everybody', 'news/{slug}' => 'words for everybody',
     'website/picture' => 'Pictures of the public website. HQ chose them, and only HQ can add one',
     'family' => 'Somebody of the family, with a link and a code. See App\\Wards\\NewsDoor.',
@@ -46,7 +47,7 @@ const OPEN = [
 ];
 
 /** Pages that everybody who works in a centre may open, also a porter. */
-const FOR_THE_TEAM = ['centre', 'centre/help', 'centre/help/films', 'centre/help/learn', 'centre/quality', 'centre/checks/policies', 'centre/safety', 'centre/safety/report', 'centre/practice', 'centre/mine', 'centre/prices', 'centre/work', 'centre/my-share', 'centre/beds', 'centre/beds/clean', 'centre/beds/kitchen', 'centre/beds/menu', 'centre/beds/plan', 'centre/jobs', 'centre/jobs/trays'];
+const FOR_THE_TEAM = ['centre', 'centre/help', 'centre/help/ask', 'centre/help/films', 'centre/help/learn', 'centre/quality', 'centre/checks/policies', 'centre/safety', 'centre/safety/report', 'centre/practice', 'centre/mine', 'centre/prices', 'centre/work', 'centre/my-share', 'centre/beds', 'centre/beds/clean', 'centre/beds/kitchen', 'centre/beds/menu', 'centre/beds/plan', 'centre/jobs', 'centre/jobs/trays'];
 
 /** Steps for everybody of the team. They only reach something of the person, or they are reports. */
 const TEAM_STEPS = '~^centre/(counsel/close|arrive|home|help|practice|mine|safety/(report|notices)|work/leaves|quality/(tasks|lessons)|statements|my-share)(/|$)~';

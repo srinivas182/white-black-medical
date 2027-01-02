@@ -36,8 +36,8 @@ final class AgentsController extends HqController
     public function propose(Request $request, Agents $agents, AgentRules $rules): RedirectResponse
     {
         $this->writes($request);
-        $said = $request->validate(['from' => ['required', 'date_format:Y-m'], 'percents' => ['present', 'array', 'max:'.$rules->most], 'percents.*' => ['numeric', 'between:0,100', 'decimal:0,1'], 'months' => ['required', 'integer', 'between:1,120'], 'words' => ['required', 'string', 'min:10', 'max:600']],
-            ['from.*' => 'Choose the month.', 'percents.*' => 'Type numbers from 0 to 100, for example 7,5.', 'percents.*.*' => 'Type numbers from 0 to 100, for example 7,5.', 'months.*' => 'Type for how many months of a centre, 1 to 120.', 'words.*' => 'Write what was discussed, and with whom.']);
+        $said = $request->validate(['from' => ['required', 'date_format:Y-m'], 'percents' => ['present', 'array', 'max:'.$rules->most], 'percents.*' => ['numeric', 'between:0,100', 'decimal:0,1'], 'months' => ['required', 'integer', 'between:0,120'], 'words' => ['required', 'string', 'min:10', 'max:600']],
+            ['from.*' => 'Choose the month.', 'percents.*' => 'Type numbers from 0 to 100, for example 7,5.', 'percents.*.*' => 'Type numbers from 0 to 100, for example 7,5.', 'months.*' => 'Type for how many months of a centre. 0 means as long as it pays.', 'words.*' => 'Write what was discussed, and with whom.']);
         $percents = array_map(floatval(...), array_values($said['percents']));
 
         while ($percents !== [] && end($percents) === 0.0) {

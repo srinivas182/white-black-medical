@@ -75,9 +75,10 @@ final readonly class AgentFees
     /** @param  Collection<int, AgentPlan>  $plans  The oldest first */
     private function fee(Invoice $i, Invoice $first, int $level, Collection $plans): int
     {
-        $plan = $plans->last(fn (AgentPlan $p): bool => $p->from_month <= $i->month);
+        $plan = $plans->last(fn (AgentPlan $p): bool => $p->from_month <= $i->month) ?? $this->rules->first();
 
-        if ($plan === null || ! isset($plan->percents[$level - 1]) || (int) Carbon::parse($first->month)->diffInMonths(Carbon::parse($i->month)) >= $plan->months) {
+        // Without a number of months it goes on as long as the centre pays.
+        if (! isset($plan->percents[$level - 1]) || ($plan->months > 0 && (int) Carbon::parse($first->month)->diffInMonths(Carbon::parse($i->month)) >= $plan->months)) {
             return 0;
         }
 

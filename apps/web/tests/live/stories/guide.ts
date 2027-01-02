@@ -27,6 +27,8 @@ const calm = async (page: Page) => {
 };
 export const press = async (page: Page, name: string | RegExp) => { await calm(page); await page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click(); };
 /** The message after a step. */
+/** Who should read the posts? A phone has one field for it, a computer has buttons. */
+export const pick = async (page: Page, name: string) => { const at = page.getByLabel('Who should read it?').filter({ visible: true }); await ((await at.evaluate((e) => e.tagName)) === 'SELECT' ? at.selectOption({ label: name }) : at.getByRole('button', { name, exact: true }).click()); await expect(page.getByRole('list', { name: `Posts: ${name}` })).toBeVisible(); };
 export const done = (page: Page) => page.locator('[role="status"]').filter({ hasText: /\S/ }).filter({ visible: true });
 export const no = (page: Page, words: string) => expect(page.getByRole('alert').filter({ hasText: words }).first()).toBeVisible();
 export const inDays = (n: number) => new Date(Date.now() + 2 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);

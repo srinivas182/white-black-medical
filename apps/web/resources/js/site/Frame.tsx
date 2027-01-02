@@ -2,6 +2,7 @@ import { sitePages } from '@bwm/domain/website';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SiteAsk } from './Ask';
 import './tones';
 import '../../css/site.css';
 
@@ -53,5 +54,5 @@ export function SiteFoot() {
 
 /** In the editor of HQ nothing leads away. */
 export function SiteFrame({ still, children }: { still?: boolean; children: ReactNode }) {
-    return <div className="site-box" id="top" onClickCapture={still ? (e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); } : undefined}><div className="site">{children}</div></div>;
+    return <div className="site-box" id="top" onClickCapture={still ? (e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); } : undefined}><div className="site">{children}</div>{!still && <SiteAsk />}</div>;
 }

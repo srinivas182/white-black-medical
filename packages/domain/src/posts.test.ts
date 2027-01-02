@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caption, linesOf, shareAddress, shareKinds, sharePosts, tagsOf, wayLink } from './posts';
+import { caption, linesOf, middle, shareAddress, shareKinds, sharePosts, tagsOf, wayLink } from './posts';
 import { sitePages } from './website';
 
 describe('the Share and Earn library', () => {
@@ -9,11 +9,15 @@ describe('the Share and Earn library', () => {
             expect(sharePosts.filter((p) => p.for === k.key), k.key).toHaveLength(20);
             expect(sitePages.some((p) => p.key === k.page), k.page).toBe(true);
         }
-        for (const of of ['key', 'title', 'text', 'ask'] as const) expect(new Set(sharePosts.map((p) => p[of])).size, of).toBe(220);
+        for (const of of ['key', 'title', 'ask'] as const) expect(new Set(sharePosts.map((p) => p[of])).size, of).toBe(220);
+        // Three tips stand in place of the text.
+        expect(new Set(sharePosts.map(middle)).size).toBe(220);
+        for (const p of sharePosts) expect(p.kind === 'tips' ? p.tips?.length === 3 && p.text === '' : p.text !== '' && !p.tips?.length, p.key).toBe(true);
+        for (const k of shareKinds) for (const [kind, least] of [['challenge', 8], ['solution', 4], ['tips', 4]] as const) expect(sharePosts.filter((p) => p.for === k.key && p.kind === kind).length, `${k.key} ${kind}`).toBeGreaterThanOrEqual(least);
         for (const p of sharePosts) expect(p.tag, p.key).toMatch(/^#[A-Za-z0-9]{2,39}$/);
     });
     it('promises nothing that nobody can prove', () => {
-        const all = sharePosts.map((p) => `${p.key} ${p.title} ${p.text} ${p.ask}`);
+        const all = sharePosts.map((p) => `${p.key} ${p.title} ${middle(p)} ${p.ask}`);
         // No success in numbers, no cure, no income, no best of all, and no price.
         expect(all.filter((t) => /\d ?%|guarantee|\bcures?\b|earn money|get rich|number one|\bthe best (system|program)|cheapest|free of charge|\bsaves? you \d/i.test(t))).toEqual([]);
     });

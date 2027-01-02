@@ -9,6 +9,7 @@ use App\Agents\Agents;
 use App\Agents\ShareLibrary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,10 +31,12 @@ final class ShareLibraryController extends HqController
         $most = ShareLibrary::book()['most'];
         $request->merge(['tag' => '#'.ltrim($request->string('tag')->trim()->toString(), '#')]);
         $said = $request->validate([
-            'key' => ['nullable', 'string', 'regex:/^[a-z0-9-]{3,40}$/'], 'for' => ['required', 'string', 'max:20'], 'title' => ['required', 'string', "max:{$most['title']}"], 'text' => ['required', 'string', "max:{$most['text']}"],
+            'key' => ['nullable', 'string', 'regex:/^[a-z0-9-]{3,40}$/'], 'for' => ['required', 'string', 'max:20'], 'title' => ['required', 'string', "max:{$most['title']}"], 'text' => ['exclude_if:kind,tips', 'required', 'string', "max:{$most['text']}"],
             'ask' => ['required', 'string', "max:{$most['ask']}"], 'tag' => ['required', 'regex:/^#[\p{L}\p{N}_]{2,39}$/u'],
-        ], ['title.*' => "Type a headline of up to {$most['title']} letters.", 'text.*' => "Type up to {$most['text']} letters.", 'ask.*' => 'End with a question, so people answer.', 'tag.*' => 'One word without spaces, for example #NurseLife.']);
-        $library->write($said['key'] ?? null, $said['for'], ['title' => trim($said['title']), 'text' => trim($said['text']), 'ask' => trim($said['ask']), 'tag' => $said['tag']], false, $this->me($request));
+            'kind' => ['required', Rule::in(['challenge', 'solution', 'tips'])], 'look' => ['required', 'string', 'regex:/^[a-z]{3,10}$/'], 'things' => ['present', 'array', 'max:2'], 'things.*' => ['string', 'regex:/^[a-z]{3,12}$/'],
+            'tips' => ['exclude_unless:kind,tips', 'required', 'array', 'size:3'], 'tips.*' => ['exclude_unless:kind,tips', 'required', 'string', "max:{$most['tip']}"],
+        ], ['kind.*' => 'Choose what it is.', 'tips.*' => 'Write three tips.', 'tips.*.*' => "Write three tips of up to {$most['tip']} letters.", 'title.*' => "Type a headline of up to {$most['title']} letters.", 'text.*' => "Type up to {$most['text']} letters.", 'ask.*' => 'End with a question, so people answer.', 'tag.*' => 'One word without spaces, for example #NurseLife.']);
+        $library->write($said['key'] ?? null, $said['for'], ['kind' => $said['kind'], 'title' => trim($said['title']), 'text' => trim($said['text'] ?? ''), 'ask' => trim($said['ask']), 'tag' => $said['tag'], 'look' => $said['look'], 'things' => array_values($said['things']), 'tips' => array_values(array_map(trim(...), $said['tips'] ?? []))], false, $this->me($request));
 
         return $this->to($said['for'], 'It waits for a second person', 'Agents see it when somebody else of HQ has agreed.');
     }

@@ -21,7 +21,7 @@ export function PartnerShell({ at, title, frame, children }: { at: Key; title: s
         ...(frame.me.lead ? [{ key: 'money', label: 'Money', icon: Wallet, area: 'money', count: frame.asks } as const, { key: 'people', label: 'Team', icon: Users, area: 'support' } as const] : []),
     ];
     return (
-        <Shell brand={frame.partner.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.partner} title={title} under={`${frame.partner.name}, partner`}>
+        <Shell ask="partner" brand={frame.partner.name} menu={menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.partner} title={title} under={`${frame.partner.name}, partner`}>
             <Notice message={useMessage()} />
             {frame.partner.ended && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-3.5">We do not work together any more. You can still read what was agreed and paid.</p>}
             {children}

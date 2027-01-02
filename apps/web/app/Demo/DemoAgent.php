@@ -8,7 +8,6 @@ use App\Agents\Agent;
 use App\Agents\AgentCentre;
 use App\Agents\AgentFees;
 use App\Agents\AgentPaper;
-use App\Agents\AgentPlan;
 use App\Agents\Agents;
 use App\Centres\Centre;
 use App\Country\Country;
@@ -50,7 +49,6 @@ final readonly class DemoAgent
 
         $hq = array_map(fn (int $i): HqMember => HqMember::query()->firstOrCreate(['account_id' => Account::forPhone(Phone::from($country->test ? Phone::demo("999{$i}") : "080000999{$i}"))->id], ['name' => $i === 5 ? 'Made-up Seller' : 'Made-up Bookkeeper', 'role' => $i === 5 ? 'hq-sales' : 'hq-finance']), [5, 6]);
         $month = $country->today()->startOfMonth();
-        AgentPlan::query()->whereNotNull('second_at')->exists() || (new AgentPlan)->forceFill(['from_month' => $month->copy()->subMonths(6)->toDateString(), 'percents' => [10, 4, 2, 1, 0.5], 'months' => 12, 'words' => 'Made up, only to show how it looks. Real percentages come from HQ.', 'made_id' => $hq[0]->id, 'made_by' => $hq[0]->name, 'second_id' => $hq[1]->id, 'second_by' => $hq[1]->name, 'second_at' => now()->subMonths(6)])->save();
         $bank = ['holder' => "T Maseko $mark", 'bank' => 'Made-up Bank', 'branch' => '000000', 'account' => '0000001234'];
         $agents = [$this->agent($phone, 'Thabiso Maseko', 'Johannesburg', $country, null, $bank)];
 
