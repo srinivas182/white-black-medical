@@ -9,7 +9,7 @@ test('3. the team comes in', async ({ browser }) => {
         ask: ['How long does it take today until a new nurse can work in your system?', 'Who may see money, and who may not?'],
     });
     const { name, end } = await opened(g, 'Hospital');
-    const ends = [1, 2, 3].map((n) => String(84 + ((Number(end) - 84 + n) % 16)));
+    const ends = [1, 2, 3].map((n) => String(85 + ((Number(end) - 85 + n) % 15)));
     const who = 'Owner of the new hospital';
     const me = await g.as(end, name);
     const invite = async (person: string, phone: string, search: string, role: string) => {

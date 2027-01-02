@@ -168,7 +168,7 @@ export async function tidy(g: Guide) {
 
 /** Asks to join and says yes at HQ, without pictures: for stories that begin with a new place. */
 export async function opened(g: Guide, kind: 'Hospital' | 'Medical centre' | 'Solo GP'): Promise<{ name: string; end: string }> {
-    const end = String(84 + (Math.floor(Date.now() / 60_000) % 16));
+    const end = String(85 + (Math.floor(Date.now() / 60_000) % 15));
     const name = `New ${kind} ${stamp()}`;
     // Also turns on all new functions of the test system.
     await g.fresh('lab');
