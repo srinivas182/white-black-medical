@@ -9,7 +9,7 @@ For made-up people only. It can stand beside other projects that use Docker. Its
 | (by itself) | After each new program the system adds new made-up people and turns on new functions, within a minute: `demo:people --keep` |
 | `look.sh` | Looks from outside: opens for people, closed for robots, tells no code |
 | `update.sh` | Copy of the database, newest program from `main`, new tables. Keeps three copies. **When the new program does not come up, the old one starts again** |
-| `auto.sh` | **Automatic:** every five minutes the server looks for a new program in `main` with all checks green, and takes it. `--on`, `--off` |
+| `auto.sh` | **Automatic:** every five minutes the server looks for a new program in `main` with all checks green, and takes it. A merge that changes nothing against its green branch is taken at once, without waiting for the repeat. `--on`, `--off` |
 | `codes.sh` | The two test codes: new ones, or `--show` |
 | `tidy.sh` | Old programs of Docker go away, each night with `--daily` |
 
