@@ -37,10 +37,15 @@ final readonly class Sharer
         $vendor = $request->session()->get('vendor_id');
 
         if (is_string($centre)) {
-            $me = $this->context->run($centre, fn (): ?StaffMember => StaffMember::query()->where(['account_id' => $account->id, 'status' => 'active'])->first());
+            // The names of the team can be read only inside their centre.
+            $found = $this->context->run($centre, function () use ($account): ?array {
+                $me = StaffMember::query()->where('account_id', $account->id)->whereIn('status', ['active', 'invited'])->first();
 
-            if ($me !== null) {
-                return ['name' => $me->name, 'kind' => $this->kind($me->roles)];
+                return $me === null ? null : ['name' => $me->name, 'kind' => $this->kind($me->roles)];
+            });
+
+            if ($found !== null) {
+                return $found;
             }
         }
 

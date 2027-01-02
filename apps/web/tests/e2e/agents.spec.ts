@@ -9,14 +9,18 @@ const enter = async (who: Page, phone: string, place: RegExp) => {
     await setUpSecondStep(who);
     await who.getByRole('button', { name: place }).click();
 };
+/** Posts and numbers open at once. Only money asks for a second check. */
+const enterAgent = async (who: Page, phone: string) => { await signIn(who, phone); await who.getByRole('button', { name: /^Agents/ }).click(); await expect(who).toHaveURL(/\/agent$/); };
 
 test('somebody becomes an agent, and a practice comes through the link', async ({ page, browser }) => {
     test.setTimeout(300_000);
     const [first, second] = [number(), number()];
     artisan('demo:agent', first, first.slice(5));
-    await enter(page, first, /^Agents/);
+    await enterAgent(page, first);
     await expect(page.getByText('Jacaranda Practice').filter({ visible: true })).toBeVisible();
     await looksRight(page, 'agent-home');
+    await page.goto('/agent/money');
+    await setUpSecondStep(page);
     await page.goto('/agent/money');
     await expect(page.getByText('Made-up Bank, account ending in 1234')).toBeVisible();
     await looksRight(page, 'agent-money');
@@ -38,8 +42,7 @@ test('somebody becomes an agent, and a practice comes through the link', async (
     await looksRight(friend, 'agent-begin');
     await friend.getByLabel('I have read the rules and say yes').check();
     await friend.getByRole('button', { name: 'Get my link' }).click();
-    await setUpSecondStep(friend);
-    await friend.goto('/agent');
+    await expect(friend).toHaveURL(/\/agent$/);
     await expect(friend.getByText('Send your link to one practice that you know')).toBeVisible();
     const link = await friend.getByText(/\/a\/[A-Z0-9]+\?w=link/).innerText();
 
@@ -103,24 +106,29 @@ test('an agent sends a post, and HQ changes one', async ({ page, browser }) => {
     artisan('demo:agent', agent, agent.slice(5));
     artisan('hq:add', sales, 'Naledi Mokoena', 'hq-sales');
     artisan('hq:add', boss, 'Zola Khumalo', 'hq-super-admin');
-    await enter(page, agent, /^Agents/);
+    await enterAgent(page, agent);
     await page.goto('/agent/library');
-    await page.getByRole('button', { name: 'Front desk' }).click();
+    const readers = page.getByLabel('Who should read it?').filter({ visible: true });
+    await ((await readers.evaluate((e) => e.tagName)) === 'SELECT' ? readers.selectOption({ label: 'Front desk' }) : readers.getByRole('button', { name: 'Front desk' }).click());
     await expect(page.getByTestId('post')).toHaveCount(20);
     await looksRight(page, 'posts');
+    await page.getByRole('button', { name: 'Tips', exact: true }).click();
+    await expect(page.getByTestId('post')).toHaveCount(6);
+    await page.getByRole('button', { name: 'All', exact: true }).click();
     const first = page.getByTestId('post').nth(1);
-    await expect(first.getByRole('link', { name: /^Send with WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*w%3Dwhatsapp%26p%3Dreception-02%26to%3Dcentres/);
-    await first.getByRole('button', { name: /^More ways/ }).click();
-    const picture = first.getByRole('img', { name: /^Picture with the words/ });
-    await expect(picture).toBeVisible();
-    await first.getByRole('button', { name: 'Status or story' }).click();
-    await expect.poll(() => picture.evaluate((c) => (c as HTMLCanvasElement).height)).toBe(1920);
-    await expect(first.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin/);
-    const saved = page.waitForEvent('download');
-    await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); });
-    await first.getByRole('button', { name: 'Send the picture to a status' }).click();
-    expect((await saved).suggestedFilename()).toBe('reception-02-status.png');
+    await expect.poll(() => first.getByRole('img').evaluate((c) => (c as HTMLCanvasElement).width)).toBeGreaterThan(400);
+    await first.getByRole('button', { name: /^Share: / }).click();
+    const box = page.getByRole('dialog', { name: /^Send: / });
+    const picture = box.getByRole('img', { name: /^Picture with the words/ });
+    await expect(box.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*w%3Dwhatsapp%26p%3Dreception-02%26to%3Dcentres/);
+    await expect(box.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin/);
     await looksRight(page, 'post-open');
+    await box.getByRole('button', { name: 'Status or story' }).click();
+    await expect.poll(() => picture.evaluate((c) => (c as HTMLCanvasElement).height)).toBe(1920);
+    const saved = page.waitForEvent('download');
+    await box.getByRole('button', { name: 'Save the picture' }).click();
+    expect((await saved).suggestedFilename()).toBe('reception-02-status.png');
+    await box.getByRole('button', { name: 'Close' }).click();
 
     const hq = await someone(browser);
     await enter(hq, sales, /^HQ/);
@@ -141,14 +149,40 @@ test('an agent sends a post, and HQ changes one', async ({ page, browser }) => {
     const other = await someone(browser);
     await enter(other, boss, /^HQ/);
     await other.goto('/hq/share-library?for=imaging');
-    await other.getByTestId('waiting').filter({ hasText: title }).getByRole('button', { name: 'I agree' }).click();
+    await other.getByTestId('waiting').filter({ has: other.getByRole('img', { name: title }) }).getByRole('button', { name: 'I agree' }).click();
     await expect(done(other)).toContainText('It counts now');
     await page.goto('/agent/library?for=imaging');
-    await expect(page.getByText(title)).toBeVisible();
+    await expect(page.getByRole('button', { name: `Share: ${title}` })).toBeVisible();
     // So the next run finds the library as it was.
     await other.getByRole('button', { name: `Take off: ${title}` }).click();
     await expect(done(other)).toContainText('It waits for a second person');
     await hq.goto('/hq/share-library?for=imaging');
-    await hq.getByTestId('waiting').filter({ hasText: title }).getByRole('button', { name: 'I agree' }).click();
+    await hq.getByTestId('waiting').filter({ has: hq.getByRole('img', { name: title }) }).getByRole('button', { name: 'I agree' }).click();
     await expect(done(hq)).toContainText('It counts now');
+});
+
+test('a nurse shares from work with one yes, and goes back to work', async ({ page }) => {
+    test.setTimeout(240_000);
+    const nurse = number();
+    const centre = `Share Hospital ${nurse.slice(5)}`;
+    artisan('demo:centre', number(), centre, '--beds=', `--round=${number()}`, `--nurse=${nurse}`);
+    await enter(page, nurse, new RegExp(centre));
+    await expect(page).toHaveURL(/\/centre/);
+    await looksRight(page, 'share-from-work');
+    const share = page.getByRole('link', { name: /^Share( and earn)?$/ });
+    const more = page.getByRole('button', { name: 'More', exact: true });
+    await expect(share.or(more).filter({ visible: true }).first()).toBeVisible();
+    if (!(await share.filter({ visible: true }).count())) await more.click();
+    await share.filter({ visible: true }).first().click();
+    // The own kind of work is chosen, and the name is known.
+    await expect(page.getByRole('list', { name: 'Posts: Nurses' })).toBeVisible();
+    await expect(page.getByText(/^Practices read your name:/)).toBeVisible();
+    await looksRight(page, 'share-first');
+    await page.getByRole('button', { name: 'I say yes to the rules. Give me my link' }).click();
+    await expect(done(page)).toContainText('Your link is ready');
+    await page.getByRole('button', { name: /^Share: / }).first().click();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', /sharer.*p%3Dnurses-01/);
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('button', { name: `Back to ${centre}` }).click();
+    await expect(page).toHaveURL(/\/centre/);
 });

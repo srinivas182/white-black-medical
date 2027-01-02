@@ -8,8 +8,15 @@ import { BarList } from '@/kit/charts';
 import { PostPicture, SendPost } from '@/kit/sharing';
 import { Button, Card, Field } from '@/kit/ui';
 
+/** A phone has no room for eleven buttons, so there it is one field. */
 export function Kinds({ kinds, at, path }: { kinds: ShareKind[]; at: string; path: string }) {
-    return <div role="group" aria-label="Who should read it?" className="slim-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap">{kinds.map((k) => <button key={k.key} type="button" aria-pressed={k.key === at} onClick={() => router.get(path, { for: k.key }, { preserveScroll: true })} className={`min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-semibold ${k.key === at ? 'border-k bg-k text-white' : 'border-line bg-white'}`}>{k.title}</button>)}</div>;
+    const go = (k: string) => router.get(path, { for: k }, { preserveScroll: true });
+    return (
+        <>
+            <select aria-label="Who should read it?" value={at} onChange={(e) => go(e.target.value)} className="min-h-12 w-full rounded-2xl border-2 border-k bg-white px-4 font-head text-lg font-bold lg:hidden">{kinds.map((k) => <option key={k.key} value={k.key}>{k.title}</option>)}</select>
+            <div role="group" aria-label="Who should read it?" className="hidden flex-wrap gap-2 lg:flex">{kinds.map((k) => <button key={k.key} type="button" aria-pressed={k.key === at} onClick={() => go(k.key)} className={`min-h-11 rounded-full border-[1.5px] px-4 font-semibold ${k.key === at ? 'border-k bg-k text-white' : 'border-line bg-white'}`}>{k.title}</button>)}</div>
+        </>
+    );
 }
 
 /** One yes, and every post carries the own link. The name is known already. */
@@ -38,11 +45,11 @@ export default function Library({ page: p, link, begin, ...frame }: Props) {
             {begin ? <GetLink {...begin} /> : <section className="hero mb-4 rounded-3xl p-5 lg:p-6"><h2 className="text-3xl">Tap a picture, and share it</h2><p className="mt-1 max-w-[62ch] text-lg">Your link is in each one. Answer the people who write to you: that is where a talk begins.</p></section>}
             <div data-area="store" className="sticky top-0 z-[5] -mx-1 grid gap-2 bg-white px-1 py-2">
                 <Kinds kinds={p.kinds} at={p.kind} path="/agent/library" />
-                <div role="group" aria-label="What kind of post?" className="flex gap-2 overflow-x-auto">{([['', 'All'], ...Object.entries(postKinds)] as [PostKind | '', string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`min-h-11 shrink-0 rounded-2xl px-4 font-semibold ${only === k ? 'bg-ink text-white' : 'bg-[#f1f4fa]'}`}>{t}</button>)}</div>
+                <div role="group" aria-label="What kind of post?" className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">{([['', 'All'], ...Object.entries(postKinds)] as [PostKind | '', string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`min-h-11 rounded-2xl px-1 text-[0.95rem] font-semibold sm:px-4 sm:text-base ${only === k ? 'bg-ink text-white' : 'bg-[#f1f4fa]'}`}>{t}</button>)}</div>
             </div>
             <ul aria-label={`Posts: ${kind.title}`} className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5 2xl:grid-cols-4">{shown.map((x) => <li key={x.key} data-testid="post" className="grid content-start gap-2">
                 <button type="button" aria-label={`Share: ${x.title}`} onClick={() => send(x)} className="group relative block w-full rounded-2xl transition-transform motion-safe:hover:-translate-y-1"><PostPicture post={x} address={link?.replace(/^https?:\/\//, '') ?? ''} shape="post" small />
-                    <span className="absolute right-2 bottom-2 flex min-h-11 items-center gap-2 rounded-full bg-white px-3.5 font-head font-bold shadow-lg"><Send size={18} aria-hidden />Share</span></button>
+                    <span className="absolute right-2 bottom-2 flex size-11 items-center justify-center gap-2 rounded-full bg-white font-head font-bold text-ink shadow-lg sm:w-auto sm:px-3.5"><Send size={18} aria-hidden /><span className="max-sm:sr-only">Share</span></span></button>
                 {x.people > 0 && <p className="flex items-center gap-1.5 px-1 text-mute"><Eye size={18} aria-hidden />{x.people} {x.people === 1 ? 'person' : 'people'}</p>}</li>)}</ul>
             {p.best.length > 0 && <Card area="centres" title="What works best for you" note="People who opened your link, by post, in 30 days" className="mt-5"><BarList rows={p.best.map((b) => ({ name: b.title, value: b.people, note: `opened ${b.views} ${b.views === 1 ? 'time' : 'times'}` }))} /></Card>}
             {open && link && <SendPost post={open} kind={kind} link={link} onClose={() => setOpen(null)} />}

@@ -237,7 +237,7 @@ it('has a library for agents, and counts each post by itself', function (): void
     $this->get("/a/{$this->one->code}?w=facebook&p=nurses-01&to=hospitals", ['User-Agent' => AG_PHONE])->assertRedirect('/for/hospitals');
     $this->get("/a/{$this->one->code}?w=facebook&p=nobody-wrote-this", ['User-Agent' => AG_PHONE]);
     // A chat that draws a picture of the link reads the words of this post, and is no visitor.
-    $this->get("/a/{$this->one->code}?p=nurses-01", ['User-Agent' => 'facebookexternalhit/1.1'])->assertOk()->assertSee('Same numbers on your glove')->assertSee('site/share/nurses.jpg')->assertSee('noindex');
+    $this->get("/a/{$this->one->code}?p=nurses-01", ['User-Agent' => 'facebookexternalhit/1.1'])->assertOk()->assertSee('Same numbers on your glove')->assertSee('site/share/nurses-01.jpg')->assertSee('noindex');
     $this->get("/a/{$this->one->code}", ['User-Agent' => 'WhatsApp/2.23'])->assertOk()->assertSee('site/share/everybody.jpg');
     $page = ($this->props)(($this->in)()->get('/agent/library?for=nurses'))['page'];
     expect($page['posts'])->toHaveCount(20)->and($page['posts'][0])->toMatchArray(['key' => 'nurses-01', 'people' => 1])->and(array_column($page['best'], 'key'))->toBe(['nurses-01']);
@@ -247,7 +247,7 @@ it('has a library for agents, and counts each post by itself', function (): void
 });
 
 it('lets HQ change, add and take off a post, always with a second person', function (): void {
-    $said = ['for' => 'nurses', 'title' => 'A new headline', 'text' => 'Something that the program does.', 'ask' => 'And you?', 'tag' => 'NurseLife'];
+    $said = ['for' => 'nurses', 'kind' => 'challenge', 'look' => 'nurse', 'things' => ['clock'], 'title' => 'A new headline', 'text' => 'Something that the program does.', 'ask' => 'And you?', 'tag' => 'NurseLife'];
     $write = fn (array $more = [], string $who = AG_SALES) => ($this->hq)($who)->post('/hq/share-library', [...$said, ...$more]);
     $posts = fn (): array => ($this->props)(($this->in)()->get('/agent/library?for=nurses'))['page']['posts'];
     $waiting = fn (): string => SharePost::query()->where('state', 'asked')->sole()->id;
@@ -269,4 +269,27 @@ it('lets HQ change, add and take off a post, always with a second person', funct
     ($this->hq)()->post('/hq/share-library/nurses-01/turn', ['hidden' => false]);
     ($this->hq)()->post("/hq/share-library/waiting/{$waiting()}", ['yes' => false])->assertSessionHas('message.kind', 'done');
     expect($posts())->toHaveCount(20);
+});
+
+it('lets everybody share from where they work, with one yes, and never HQ', function (): void {
+    $c = openCentre('Zola Practice', AG_OWNER);
+    $mine = fn (string $who): object => at($this, $who)->withSession(['centre_id' => $c->id]);
+    $seen = ($this->props)($mine(AG_OWNER)->get('/agent/library'));
+    expect($seen['begin']['name'])->not->toBe('')->and($seen['link'])->toBeNull()->and($seen['page']['posts'])->toHaveCount(20)->and($seen['page']['kind'])->not->toBe('everybody')->and($seen['sharing'])->toBeTrue();
+    $mine(AG_OWNER)->from('/agent/library')->post('/agents/begin', ['name' => $seen['begin']['name'], 'rules' => true, 'stay' => true])->assertRedirect('/agent/library')->assertSessionHas('message.kind', 'done');
+    expect(($this->props)($mine(AG_OWNER)->get('/agent/library')))->toMatchArray(['begin' => null])->and(($this->props)($mine(AG_OWNER)->get('/agent/library'))['link'])->toContain('/a/');
+    ($this->hq)()->get('/agent/library')->assertRedirect('/start');
+    expect(($this->props)(($this->hq)()->get('/hq/agents'))['sharing'])->toBeFalse();
+    // The posts and the numbers need no second step. Money does.
+    at($this, AG_OWNER)->withSession(['second_step_at' => null, 'strong' => false])->get('/agent')->assertOk();
+    at($this, AG_OWNER)->withSession(['second_step_at' => null, 'strong' => false])->get('/agent/money')->assertRedirect();
+});
+
+it('keeps three tips together, and refuses a drawing that is no word', function (): void {
+    $said = ['for' => 'nurses', 'kind' => 'tips', 'look' => 'nurse', 'things' => ['clock'], 'title' => 'Three things', 'text' => '', 'ask' => 'Which one?', 'tag' => '#NurseLife'];
+    $write = fn (array $more = []): object => ($this->hq)()->post('/hq/share-library', [...$said, ...$more]);
+    $write(['tips' => ['One', 'Two', '']])->assertSessionHasErrors('tips.2');
+    $write(['tips' => ['One', 'Two', 'Three'], 'things' => ['<b>']])->assertSessionHasErrors('things.0');
+    $write(['tips' => ['One', 'Two', 'Three']])->assertSessionHas('message.kind', 'done');
+    expect(SharePost::query()->sole()->tips)->toBe(['One', 'Two', 'Three']);
 });
