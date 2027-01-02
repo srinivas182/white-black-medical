@@ -11,7 +11,7 @@ export default function News({ content, inside, pieces, topic, topics, at, last 
     const to = (t: string | null, n = 1) => { const q = new URLSearchParams({ ...(t ? { topic: t } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString(); return `/news${q ? `?${q}` : ''}`; };
     return (
         <SiteFrame>
-            <Head title={page.title}><meta head-key="about" name="description" content={page.about} /></Head>
+            <Head title={`${page.search} | Black and White Medicals`}><meta head-key="about" name="description" content={page.about} /></Head>
             <SiteTop content={content} section="top-news" here="news" inside={inside} />
             <main>
                 <section data-tone="white" className="sec"><div className="w">

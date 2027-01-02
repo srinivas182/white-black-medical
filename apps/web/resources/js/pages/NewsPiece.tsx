@@ -15,7 +15,7 @@ export default function NewsPiece({ content, inside, piece, others, address }: P
     const to = sitePage(piece.page);
     return (
         <SiteFrame>
-            <Head title={piece.title}><meta head-key="about" name="description" content={piece.text} /></Head>
+            <Head title={`${piece.title} | Black and White Medicals`}><meta head-key="about" name="description" content={piece.text} /></Head>
             <header><section data-tone={newsTone(piece.topic)} className="top"><div className="w">
                 <SiteNav here="news" inside={inside} />
                 <div className="tg plain"><div><p className="was">{piece.topic}, {longDay(piece.day)}. {newsMinutes(piece.body)} min to read</p><h1 className="long">{piece.title}</h1><p className="lead">{piece.text}</p></div></div>

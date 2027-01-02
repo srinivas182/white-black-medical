@@ -59,11 +59,15 @@ test('a patient asks again, the doctor signs, and the medicine comes to the righ
 
     // A pharmacy without an account makes the other one ready, and somebody brings it.
     const shop = await someone(browser);
+    // Now and then this door stays closed on the computers of GitHub, and 480 tries here did not show why (January 2027). So it writes down what was asked.
+    const asked: string[] = [];
+    shop.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/rx')) asked.push(`> ${r.method()} ${new URL(r.url()).pathname.slice(0, 4)}`); });
+    shop.on('response', (r) => { if (new URL(r.url()).pathname.startsWith('/rx')) asked.push(`< ${r.status()}`); });
     await shop.goto(`/rx/${script.replace('-', '')}`);
     await shop.getByLabel('Birth date of the patient').fill('1961-02-14');
     await press(shop, 'Open it');
     // Says what stands there instead, if it ever fails.
-    await expect(shop.getByRole('main')).toContainText('Not here now?', { timeout: 20_000 });
+    await expect(shop.getByRole('main'), asked.join(' ')).toContainText('Not here now?', { timeout: 20_000 }).catch((e: Error) => { throw new Error(`${asked.join(' ')}\n${e.message}`); });
     await press(shop, 'Make it ready');
     await shop.getByLabel(/^Invental/).fill('28');
     await shop.getByLabel('Pharmacy and town').fill('Corner Pharmacy, Soweto');

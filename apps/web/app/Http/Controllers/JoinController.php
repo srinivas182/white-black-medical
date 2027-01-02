@@ -13,6 +13,7 @@ use App\Joining\Joining;
 use App\OwnStart\OwnStartRules;
 use App\Packages\PackageWords;
 use App\Partners\Partners;
+use App\Website\PageCards;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -26,7 +27,7 @@ final class JoinController extends Controller
 {
     public function __construct(private readonly RoleBook $roles) {}
 
-    public function show(Request $request, Agents $agents, AgentVisits $visits): Response
+    public function show(Request $request, Agents $agents, AgentVisits $visits, PageCards $cards): Response
     {
         $by = $request->string('by')->toString();
         $partner = app(Partners::class)->byCode($by);
@@ -39,7 +40,7 @@ final class JoinController extends Controller
             'chosen' => in_array($wish = $request->string('package')->toString(), array_column($this->roles->packages(), 'key'), true) ? $wish : '',
             'alone' => app(OwnStartRules::class)->closed() === null ? ['package' => OwnStartRules::PACKAGE, 'freeDays' => app(OwnStartRules::class)->now()['freeDays']] : null,
             'own' => $request->session()->get('join_own') === true, 'sent' => $request->session()->get('join_sent') === true,
-        ]);
+        ])->withViewData('card', $cards->join());
     }
 
     public function store(Request $request, Joining $joining, Agents $agents, AgentVisits $visits): RedirectResponse

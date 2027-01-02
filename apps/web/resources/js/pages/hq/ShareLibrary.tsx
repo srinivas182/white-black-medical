@@ -1,3 +1,4 @@
+import { photos, photosFor } from '@bwm/domain/photos';
 import type { PostKind, ShareBest, ShareKind, SharePost } from '@bwm/domain/posts';
 import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Check, Eye, EyeOff, Pencil, Plus } from 'lucide-react';
@@ -15,7 +16,7 @@ interface Page { kind: string; kinds: ShareKind[]; most: Most; posts: (SharePost
 
 const looks: Record<string, string> = { doctor: 'Doctor', nurse: 'Nurse', desk: 'Front desk', lab: 'Laboratory', owner: 'Owner', driver: 'Driver', surgeon: 'Surgeon', guest: 'Patient or visitor', books: 'Bookkeeper' };
 function Write({ post, kind, most, onDone }: { post: SharePost | null; kind: string; most: Most; onDone: () => void }) {
-    const form = useForm({ key: post?.key ?? null, for: kind, kind: post?.kind ?? ('challenge' as PostKind), title: post?.title ?? '', text: post?.text ?? '', ask: post?.ask ?? '', tag: post?.tag ?? '#', look: post?.look ?? 'doctor', things: post?.things ?? ['heart'], tips: post?.tips?.length === 3 ? post.tips : ['', '', ''] });
+    const form = useForm({ key: post?.key ?? null, for: kind, kind: post?.kind ?? ('challenge' as PostKind), title: post?.title ?? '', text: post?.text ?? '', ask: post?.ask ?? '', tag: post?.tag ?? '#', look: post?.look ?? 'doctor', photo: post?.photo ?? photosFor[kind]?.[0] ?? 'none', things: post?.things ?? ['heart'], tips: post?.tips?.length === 3 ? post.tips : ['', '', ''] });
     const d = form.data;
     const box = (k: 'title' | 'text' | 'ask' | 'tag') => ({ id: `s-${k}`, maxLength: most[k], value: d[k], onChange: (e: { target: { value: string } }) => { form.setData(k, e.target.value); form.clearErrors(k); } });
     const errors = form.errors as Record<string, string | undefined>;
@@ -25,14 +26,30 @@ function Write({ post, kind, most, onDone }: { post: SharePost | null; kind: str
             <div className="max-sm:mx-auto max-sm:w-60"><PostPicture post={{ ...d, key: d.key ?? `${kind}-hq-01`, title: d.title || 'Your headline' }} address="" shape="post" /></div>
             <div className="grid min-w-0 content-start gap-3">
                 <div className="grid gap-3 sm:grid-cols-2"><Field label="What is it?" htmlFor="s-kind" error={errors.kind}><select id="s-kind" value={d.kind} onChange={(e) => form.setData('kind', e.target.value as PostKind)}><option value="challenge">A challenge of the day</option><option value="solution">A solution: today and with us</option><option value="tips">Three tips</option></select></Field>
-                    <Field label="Who is drawn?" htmlFor="s-look" error={errors.look}><select id="s-look" value={d.look} onChange={(e) => form.setData('look', e.target.value)}>{Object.entries(looks).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
-                    <Field label="First drawing" htmlFor="s-one" error={errors.things}><select id="s-one" value={d.things[0]} onChange={(e) => thing(0, e.target.value)}>{sceneNames.map((k) => <option key={k}>{k}</option>)}</select></Field><Field label="Second drawing" htmlFor="s-two"><select id="s-two" value={d.things[1] ?? ''} onChange={(e) => thing(1, e.target.value)}><option value="">none</option>{sceneNames.map((k) => <option key={k}>{k}</option>)}</select></Field></div>
+                    {d.kind !== 'tips' && <div className="sm:col-span-2"><Photos at={d.photo} kind={kind} onPick={(v) => form.setData('photo', v)} />{errors.photo && <p role="alert" className="font-semibold text-bad">{errors.photo}</p>}</div>}
+                    {(d.kind === 'tips' || d.photo === 'none') && <><Field label="Who is drawn?" htmlFor="s-look" error={errors.look}><select id="s-look" value={d.look} onChange={(e) => form.setData('look', e.target.value)}>{Object.entries(looks).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
+                    <Field label="First drawing" htmlFor="s-one" error={errors.things}><select id="s-one" value={d.things[0]} onChange={(e) => thing(0, e.target.value)}>{sceneNames.map((k) => <option key={k}>{k}</option>)}</select></Field><Field label="Second drawing" htmlFor="s-two"><select id="s-two" value={d.things[1] ?? ''} onChange={(e) => thing(1, e.target.value)}><option value="">none</option>{sceneNames.map((k) => <option key={k}>{k}</option>)}</select></Field></>}</div>
                 <Field label="Headline" htmlFor="s-title" error={errors.title}><input {...box('title')} /></Field>
                 {d.kind === 'tips' ? d.tips.map((v, i) => <Field key={i} label={`Tip ${i + 1}`} htmlFor={`s-tip-${i}`} error={errors[`tips.${i}`]}><input id={`s-tip-${i}`} maxLength={most.tip} value={v} onChange={(e) => form.setData('tips', d.tips.map((x, n) => (n === i ? e.target.value : x)))} /></Field>) : <Field label="Text" htmlFor="s-text" error={errors.text}><textarea rows={4} {...box('text')} /></Field>}
                 <Field label="Question at the end" htmlFor="s-ask" error={errors.ask}><input {...box('ask')} /></Field><Field label="Hashtag" htmlFor="s-tag" error={errors.tag}><input {...box('tag')} /></Field>
                 <p className="text-mute">Write only what the program really does. No prices, no promise of an income, nothing for patients.</p>
                 <div className="flex flex-wrap gap-2.5"><Button quiet onClick={onDone}>Back</Button><Button type="submit" icon={Check} disabled={form.processing}>Ask for a second look</Button></div></div>
         </form>
+    );
+}
+
+/** The photos that suit this kind of reader come first. */
+function Photos({ at, kind, onPick }: { at: string; kind: string; onPick: (key: string) => void }) {
+    const [all, setAll] = useState(false);
+    const first = photosFor[kind] ?? [];
+    const keys = [...new Set([...(photos[at] ? [at] : []), ...first, ...(all ? Object.keys(photos) : [])])];
+    const frame = (on: boolean) => `block size-20 overflow-hidden rounded-2xl border-4 ${on ? 'border-ink' : 'border-transparent'}`;
+    return (
+        <fieldset><legend className="mb-1.5 font-semibold">Photo</legend>
+            <div className="flex flex-wrap gap-2">{keys.map((k) => <button key={k} type="button" aria-pressed={at === k} aria-label={photos[k]!.alt} title={photos[k]!.alt} className={frame(at === k)} onClick={() => onPick(k)}><img src={`/site/photos/small/${k}.webp`} alt="" loading="lazy" className="size-full object-cover" style={{ objectPosition: `${photos[k]!.at[0] * 100}% ${photos[k]!.at[1] * 100}%` }} /></button>)}
+                <button type="button" aria-pressed={!photos[at]} className={`${frame(!photos[at])} !border-line bg-white font-semibold aria-pressed:!border-ink`} onClick={() => onPick('none')}>Drawing</button></div>
+            {!all && <Button quiet className={`mt-2 ${small}`} onClick={() => setAll(true)}>Show all photos</Button>}
+        </fieldset>
     );
 }
 

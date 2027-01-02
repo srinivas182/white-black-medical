@@ -15,8 +15,9 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const page = await browser.newPage({ bypassCSP: true });
 await page.goto(process.argv[2] ?? 'http://localhost:8000');
 await page.addScriptTag({ content: code });
+const suits = JSON.parse(readFileSync('../../packages/domain/photos.json', 'utf8')).for;
 const look = { doctors: ['doctor', 'laptop'], centres: ['owner', 'board'], reception: ['desk', 'ticket'], nurses: ['nurse', 'checklist'], laboratories: ['lab', 'tubes'], imaging: ['lab', 'xray'], hospitals: ['nurse', 'bed'], specialists: ['doctor', 'tooth'], shops: ['owner', 'truck'], money: ['books', 'chart'], everybody: ['doctor', 'calendar'] };
-const all = [...Object.entries(words).map(([key, [title, ask]]) => ({ file: key, key: `${key}-08`, kind: 'challenge', title, ask, text: '', look: look[key][0], things: [look[key][1]] })), ...JSON.parse(readFileSync('../../packages/domain/share-library.json', 'utf8')).posts.map((p) => ({ ...p, file: p.key }))];
+const all = [...Object.entries(words).map(([key, [title, ask]]) => ({ file: key, key: `${key}-08`, kind: 'challenge', title, ask, text: '', look: look[key][0], things: [look[key][1]], photo: suits[key][0] })), ...JSON.parse(readFileSync('../../packages/domain/share-library.json', 'utf8')).posts.map((p) => ({ ...p, file: p.key }))];
 for (const p of all) {
     const data = await page.evaluate(async (x) => { const c = document.createElement('canvas'); await window.draw.drawPost(c, x, '', 'link'); return c.toDataURL('image/jpeg', 0.74); }, p);
     writeFileSync(`public/site/share/${p.file}.jpg`, Buffer.from(data.split(',')[1], 'base64'));

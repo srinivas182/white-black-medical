@@ -244,6 +244,11 @@ it('has a library for agents, and counts each post by itself', function (): void
     foreach (ShareLibrary::book()['kinds'] as $k) {
         expect(is_file(public_path("site/share/{$k['key']}.jpg")))->toBeTrue();
     }
+
+    // Each photo is there in two sizes, and no other one lies around. The screens on them are there too.
+    $names = fn (string $in): array => array_map(fn (string $f): string => basename($f, '.webp'), glob(public_path("site/{$in}/*.webp")) ?: []);
+    expect($names('photos'))->toEqualCanonicalizing(ShareLibrary::photos())->and($names('photos/small'))->toEqualCanonicalizing(ShareLibrary::photos())
+        ->and(array_diff(array_filter(array_column(ShareLibrary::book()['posts'], 'screen')), $names('.')))->toBe([]);
 });
 
 it('lets HQ change, add and take off a post, always with a second person', function (): void {
@@ -283,6 +288,20 @@ it('lets everybody share from where they work, with one yes, and never HQ', func
     // The posts and the numbers need no second step. Money does.
     at($this, AG_OWNER)->withSession(['second_step_at' => null, 'strong' => false])->get('/agent')->assertOk();
     at($this, AG_OWNER)->withSession(['second_step_at' => null, 'strong' => false])->get('/agent/money')->assertRedirect();
+});
+
+it('keeps the photo that came with a post until HQ chooses another one, or a drawing', function (): void {
+    $said = ['key' => 'nurses-01', 'for' => 'nurses', 'kind' => 'challenge', 'look' => 'nurse', 'things' => ['clock'], 'title' => 'A new headline', 'text' => 'Words.', 'ask' => 'And you?', 'tag' => '#NurseLife'];
+    $first = app(ShareLibrary::class)->post('nurses-01')['photo'] ?? '';
+    expect($first)->toBeIn(ShareLibrary::photos());
+    $now = function (array $more) use ($said): ?string {
+        ($this->hq)()->post('/hq/share-library', [...$said, ...$more])->assertSessionHasNoErrors();
+        ($this->hq)(AG_BOSS)->post('/hq/share-library/waiting/'.SharePost::query()->where('state', 'asked')->sole()->id, ['yes' => true]);
+
+        return app(ShareLibrary::class)->post('nurses-01')['photo'] ?? null;
+    };
+    ($this->hq)()->post('/hq/share-library', [...$said, 'photo' => '../../secret'])->assertSessionHasErrors('photo');
+    expect($now([]))->toBe($first)->and($now(['photo' => '5721671']))->toBe('5721671')->and($now(['photo' => 'none']))->toBe('none');
 });
 
 it('keeps three tips together, and refuses a drawing that is no word', function (): void {

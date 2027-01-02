@@ -38,6 +38,7 @@ const OPEN = [
     'news' => 'words for everybody', 'news/{slug}' => 'words for everybody',
     'website/picture' => 'Pictures of the public website. HQ chose them, and only HQ can add one',
     'family' => 'Somebody of the family, with a link and a code. See App\\Wards\\NewsDoor.',
+    'robots.txt' => 'for search engines', 'sitemap.xml' => 'for search engines, closed until the live system is opened', 'llms.txt' => 'for assistants, closed until the live system is opened',
     '/' => 'the public website', 'sign-in' => 'the door', 'sign-in/code' => 'the door', 'up' => 'the hosting looks if we live', 'sanctum/csrf-cookie' => 'a mark for forms',
     'privacy' => 'words for everybody', 'support' => 'words for everybody', 'get-the-app' => 'words for everybody', 'delete-account' => 'the stores want it open', 'join' => 'a new centre asks', 'sell' => 'a new vendor asks', 'language' => 'the choice of a language', 'words/{lang}' => 'our texts',
     'desk' => 'an empty page that works without internet, the data stay locked on the computer', 'desk-helper.js' => 'part of it',

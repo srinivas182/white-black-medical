@@ -141,6 +141,9 @@ test('an agent sends a post, and HQ changes one', async ({ page, browser }) => {
     await hq.getByRole('textbox', { name: 'Text', exact: true }).fill('Only to see how it works.');
     await hq.getByRole('textbox', { name: 'Question at the end' }).fill('Does it work?');
     await hq.getByRole('textbox', { name: 'Hashtag' }).fill('#OnlyATest');
+    await hq.getByRole('button', { name: 'Show all photos' }).click();
+    await hq.getByRole('button', { name: 'A nurse in blue scrubs smiles' }).click();
+    await expect(hq.getByRole('button', { name: 'A nurse in blue scrubs smiles' })).toHaveAttribute('aria-pressed', 'true');
     await looksRight(hq, 'posts-hq-new');
     await hq.getByRole('button', { name: 'Ask for a second look' }).click();
     await expect(done(hq)).toContainText('It waits for a second person');

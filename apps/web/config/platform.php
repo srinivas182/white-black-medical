@@ -25,6 +25,11 @@ return [
     'robot_code' => (string) env('PLATFORM_ROBOT_CODE', ''),
 
     /*
+     | May search engines and assistants keep our public pages? Only the live system reads this, and nobody but the owner switches it on.
+     */
+    'open_to_search' => (bool) env('PLATFORM_OPEN_TO_SEARCH', false),
+
+    /*
      | Going live needs the yes of two people of HQ, page Launch. Only the live system asks for it.
      */
     'launch_gate' => (bool) env('PLATFORM_LAUNCH_GATE', env('APP_ENV') === 'production'),

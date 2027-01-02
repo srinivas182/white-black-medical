@@ -1,51 +1,19 @@
-import { caption, linesOf, middle, pastes, shareAddress, tagsOf, wayLink, type ShareKind, type SharePost, type Way } from '@bwm/domain/posts';
+import { caption, middle, pastes, shareAddress, tagsOf, wayLink, type ShareKind, type SharePost, type Way } from '@bwm/domain/posts';
+import { photos, screenFor } from '@bwm/domain/photos';
 import { AtSign, BriefcaseBusiness, Copy, Download, Mail, MessageCircle, MessageSquareText, Send, Share2, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { body, head, ink, logo, pill, write, type Block } from './canvas';
+import { drawPhoto, photoFile, screenFile } from './photoposts';
 import { at, backs, colours, person, props, type Look, type Mood } from './scenes';
 import { Button } from './ui';
 
 export type Shape = 'post' | 'status' | 'link';
 const sizes: Record<Shape, [number, number]> = { post: [1080, 1350], status: [1080, 1920], link: [1200, 630] };
-const ink = '#16203a';
 
-export type Drawn = Pick<SharePost, 'key' | 'title' | 'text' | 'ask' | 'kind' | 'look' | 'things'> & { tips?: string[] };
+export type Drawn = Pick<SharePost, 'key' | 'title' | 'text' | 'ask' | 'kind' | 'look' | 'things' | 'photo' | 'screen'> & { tips?: string[] };
 /** The same post always gets the same colours and the same people, and its neighbour gets others. */
 const mark = (key: string): number => { const [, , no] = /^(.*?)-(?:hq-)?(\d+)$/.exec(key) ?? []; const kind = [...key.replace(/-?\d+$/, '')].reduce((a, c) => a + c.charCodeAt(0), 0); return kind * 3 + Number(no ?? 0); };
 export const toneOf = (key: string) => colours[(mark(key) * 5) % colours.length]!;
-
-const head = (size: number) => `800 ${size}px "Gabarito Variable"`;
-const body = (size: number, bold = 500) => `${bold} ${size}px "Atkinson Hyperlegible Next Variable"`;
-interface Block { words: string; x: number; y: number; w: number; h: number; most: number; least?: number; font: (size: number) => string; colour: string; centre?: boolean; middle?: boolean; gap?: number }
-
-/** Writes words as large as they fit into a box. Gives back where they end. */
-function write(c: CanvasRenderingContext2D, b: Block): number {
-    const gap = b.gap ?? 1.08;
-    let size = b.most;
-    let lines: string[] = [];
-    for (; ; size -= 2) {
-        c.font = b.font(size);
-        lines = linesOf(b.words, b.w, (s) => c.measureText(s).width);
-        if (size <= (b.least ?? 28) || (lines.length * size * gap <= b.h && lines.every((l) => c.measureText(l).width <= b.w))) break;
-    }
-    c.fillStyle = b.colour;
-    c.textBaseline = 'alphabetic';
-    c.textAlign = b.centre ? 'center' : 'left';
-    let y = b.y + size * 0.82 + (b.middle ? Math.max(0, (b.h - lines.length * size * gap) / 2) : 0);
-    for (const l of lines) { c.fillText(l, b.centre ? b.x + b.w / 2 : b.x, y); y += size * gap; }
-    c.textAlign = 'left';
-    return y - size * 0.82;
-}
-
-function pill(c: CanvasRenderingContext2D, words: string, x: number, y: number, size: number, back: string, colour: string): number {
-    c.font = body(size, 700);
-    const w = c.measureText(words).width + size * 1.5;
-    c.fillStyle = back;
-    c.beginPath(); c.roundRect(x, y, w, size * 2, size); c.fill();
-    c.fillStyle = colour;
-    c.textBaseline = 'alphabetic';
-    c.fillText(words, x + size * 0.75, y + size * 1.35);
-    return w;
-}
 
 const moods: Mood[] = ['worried', 'wow', 'tired'];
 /** Most things are 300 high. These are higher, so they become a little smaller. */
@@ -111,13 +79,27 @@ function plan(post: Drawn, w: number, h: number, shape: Shape): { art: string; w
     }
 }
 
-const picture = (svg: string): Promise<HTMLImageElement> => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The drawing could not be read.')); i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; });
+const load = (src: string): Promise<HTMLImageElement> => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The picture could not be read.')); i.src = src; });
+const picture = (svg: string) => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+const letters = () => Promise.all([head(90), body(44), body(30, 700)].map((f) => document.fonts.load(f).catch(() => undefined)));
 
 /** Draws the picture of a post on the phone of whoever shares it. It carries the address, so it also works where nobody can tap a link. */
 export async function drawPost(canvas: HTMLCanvasElement, post: Drawn, address: string, shape: Shape, scale = 1) {
     const [w, h] = sizes[shape];
+    const photo = post.kind === 'tips' || !photos[post.photo ?? ''] ? null : await load(photoFile(post.photo!, scale < 0.6)).catch(() => null);
+    if (photo) {
+        const screen = post.kind === 'solution' ? await load(screenFile(post.screen ?? screenFor[post.key.split('-')[0]!] ?? 'owner')).catch(() => null) : null;
+        await letters();
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const c = canvas.getContext('2d');
+        if (!c) return;
+        c.scale(scale, scale);
+        drawPhoto(c, post, photo, screen, address, shape, w, h, mark(post.key));
+        return;
+    }
     const { art, words, pills, brand, dark = false } = plan(post, w, h, shape);
-    const [img] = await Promise.all([picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${art}</svg>`), document.fonts.load(head(90)).catch(() => undefined), document.fonts.load(body(44)).catch(() => undefined)]);
+    const [img] = await Promise.all([picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${art}</svg>`), letters()]);
     canvas.width = w * scale;
     canvas.height = h * scale;
     const c = canvas.getContext('2d');
@@ -126,22 +108,7 @@ export async function drawPost(canvas: HTMLCanvasElement, post: Drawn, address: 
     c.drawImage(img, 0, 0, w, h);
     const edge = shape === 'link' ? 60 : 80;
     const top = shape === 'status' ? 250 : shape === 'link' ? 48 : 64;
-    c.save();
-    c.translate(edge, top);
-    c.scale(1.5, 1.5);
-    c.fillStyle = '#fff';
-    c.beginPath(); c.roundRect(-2, -2, 48, 48, 15); c.fill();
-    c.fillStyle = ink;
-    c.fill(new Path2D('M22 0h9a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-9z'));
-    c.fill(new Path2D('M17 11h5v22h-5v-6h-7V17h7z'));
-    c.fillStyle = '#fff';
-    c.fill(new Path2D('M22 11h5v6h7v10h-7v6h-5z'));
-    c.restore();
-    c.fillStyle = brand;
-    c.textBaseline = 'alphabetic';
-    c.font = '700 30px "Gabarito Variable"';
-    c.fillText('Black and White', edge + 86, top + 28);
-    c.fillText('Medicals', edge + 86, top + 60);
+    logo(c, edge, top, brand);
     for (const b of words) write(c, b);
     for (const x of pills) pill(c, x.words, x.x, x.y, 30, x.back, x.colour);
     if (address && shape !== 'link') {
@@ -160,7 +127,7 @@ export function PostPicture({ post, address, shape, small, onReady }: { post: Dr
         const see = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { see.disconnect(); draw(); } }, { rootMargin: '400px' });
         see.observe(c);
         return () => see.disconnect();
-    }, [post.key, post.title, post.text, post.ask, post.kind, post.look, post.things.join(), post.tips?.join(), address, shape, small]); // eslint-disable-line
+    }, [post.key, post.title, post.text, post.ask, post.kind, post.look, post.things.join(), post.photo, post.screen, post.tips?.join(), address, shape, small]); // eslint-disable-line
     const [w, h] = sizes[shape];
     return <canvas ref={ref} role="img" aria-label={`Picture with the words: ${post.title}`} className="block h-auto w-full rounded-2xl bg-line" style={{ aspectRatio: `${w} / ${h}` }} />;
 }

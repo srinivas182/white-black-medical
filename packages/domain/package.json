@@ -65,6 +65,7 @@
     "./library": "./src/library.ts",
     "./partners": "./src/partners.ts",
     "./agents": "./src/agents.ts",
+    "./photos": "./src/photos.ts",
     "./posts": "./src/posts.ts",
     "./ask": "./src/ask.ts",
     "./local-money": "./src/local-money.ts",
