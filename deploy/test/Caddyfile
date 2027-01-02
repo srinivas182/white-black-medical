@@ -26,6 +26,14 @@
 	handle /version.txt {
 		respond "{$PLATFORM_VERSION}"
 	}
+	# Somebody shares a post: the network asks once for its headline and picture, and gets only these two. Everything else stays closed for it.
+	@cards {
+		path /a/* /site/share/*
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|linkedinbot|twitterbot|slackbot|telegrambot|pinterestbot|discordbot|skypeuripreview)
+	}
+	handle @cards {
+		php_server
+	}
 	# Robots that say who they are get no page at all.
 	@robots header_regexp User-Agent (?i)(googlebot|google-extended|googleother|google-inspection|adsbot|mediapartners|storebot|bingbot|bingpreview|slurp|duckduck|duckassist|baiduspider|yandex|sogou|exabot|seznam|applebot|petalbot|facebookexternalhit|facebot|meta-external|gptbot|oai-searchbot|chatgpt|openai|claudebot|claude-|anthropic|perplexity|ccbot|bytespider|amazonbot|cohere|diffbot|youbot|mistral|ahrefs|semrush|mj12bot|dotbot|dataforseo|ia_archiver|archive\.org|bot/|crawler|spider)
 	handle @robots {

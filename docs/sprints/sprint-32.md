@@ -53,13 +53,14 @@ Asked by the owner after seeing the first pictures: they looked plain, each shou
 **What we built**
 - **Every post has an own picture.** People, things, backgrounds and 14 sets of colours are drawn by our own code (`resources/js/kit/scenes.ts`, `sharing.tsx`). No photo, no bought drawing. Three kinds: a challenge of the day, a solution (today and with us), and three tips.
 - **The library shows the pictures themselves.** Filter by reader and by kind.
-- **One tap to share.** On a phone the own apps open with picture, words and link. On a computer WhatsApp, X, email and SMS open with the words in them. Facebook and LinkedIn take only the link, and show the picture of this very post by themselves (`public/site/share/<key>.jpg`, made by `scripts/share-pictures.mjs`); the words are copied to paste.
+- **One tap to share.** On a phone the own apps open with picture, words and link. On a computer WhatsApp, LinkedIn, X, email and SMS open with the post in them (corrected 2 January, after the owner showed that another project of his does it: LinkedIn takes the whole post through `feed/?shareActive=true&text=`). Facebook makes the post out of the link: picture, headline and words of this very post stand in its card (`public/site/share/<key>.jpg`, made by `scripts/share-pictures.mjs`). The words are copied too, for the line above the card.
 - **Share and earn for every role.** In the menu of staff, vendors, partners, ambulance, employers and patients. The name is known, one yes to the rules gives the link, and Back leads to work again. Posts for the own kind of work come first. Money and the bank account still need a second check.
 - **People of HQ cannot earn.** They decide about the percentages.
 - **A plan from the start:** 10, 4, 2, 1 and 1 percent of package money without VAT, as long as the centre pays (`agents.json`, `start`). HQ changes it with a second person.
 
-**Why not posted by itself?** Facebook closed the door for programs that write on a personal wall in 2018. Its window takes a link and no words. LinkedIn allows it after the person connects the account, with an app that the owner has to register. That is a later step.
+**The person always presses Post.** Facebook lets no program write on a personal wall without that, since 2018. LinkedIn would allow it after connecting the account, with an app that the owner registers. That is a later step.
+
+**Found on the way:** the closed test site also refused Facebook, LinkedIn and X, so a shared link had no picture there. Now they get the headline and the picture of a shared post, and nothing else (`deploy/test/Caddyfile`, looked after by `look.sh`).
 
 **Our rating:** first pictures 5 for looks, 7 for content, 6 for ease. Now 9, 9 and 9.
 **Not proven:** no agent has used it, and we do not know yet which posts people open.
-
