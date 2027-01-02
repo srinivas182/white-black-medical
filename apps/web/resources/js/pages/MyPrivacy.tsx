@@ -48,7 +48,7 @@ export default function MyPrivacy({ questions, people, phones, history }: Props)
     const choose = (p: string) => { setId(p); setAgreed(false); };
 
     return (
-        <Shell menu={myMenu} at="privacy" go={go} person={people[0]?.name ?? t`You`} help={myHelp} askAt={myHelpAt} under={t`You decide`} title={t`Privacy`}>
+        <Shell ask="me" menu={myMenu} at="privacy" go={go} person={people[0]?.name ?? t`You`} help={myHelp} askAt={myHelpAt} under={t`You decide`} title={t`Privacy`}>
             <Notice message={useMessage()} />
             {person ? (
                 <>

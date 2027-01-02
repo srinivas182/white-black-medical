@@ -56,7 +56,7 @@ export default function Me({ people, visits, records, asked, results, money = nu
     const me = people.find((p) => p.relation === 'self');
     const children = people.filter((p) => p.age < 18).length;
     return (
-        <Shell menu={myMenu} at={at} go={go} person={me?.name ?? t`You`} help={myHelp} askAt={myHelpAt} under={at === 'home' ? t`Your care` : t`Takes less than a minute`} title={at === 'home' ? (me ? t`Hello, ${me.name.split(' ')[0]}` : t`Hello`) : person ? t`Correct ${person.first_name}` : me ? t`Add a person` : t`Tell us who you are`}>
+        <Shell ask="me" menu={myMenu} at={at} go={go} person={me?.name ?? t`You`} help={myHelp} askAt={myHelpAt} under={at === 'home' ? t`Your care` : t`Takes less than a minute`} title={at === 'home' ? (me ? t`Hello, ${me.name.split(' ')[0]}` : t`Hello`) : person ? t`Correct ${person.first_name}` : me ? t`Add a person` : t`Tell us who you are`}>
             <Notice message={useMessage()} />
             {at === 'add' && <PersonForm key={person?.id ?? people.length} person={person} first={!me} onSaved={() => go('home')} />}
             {at === 'home' && (

@@ -28,7 +28,7 @@ export const shortDay = (iso: string): string => new Date(`${iso}T12:00:00Z`).to
 
 /** The frame for the pages of a patient. */
 export function MyShell({ at, title, under, person = t`You`, children }: { at: MyKey | 'help'; title: string; under: string; person?: string; children: ReactNode }) {
-    return <Shell menu={myMenu} at={at as MyKey} go={(k) => router.visit(myPaths[k])} person={person} help={myHelp} askAt={myHelpAt} title={title} under={under}><Notice message={useMessage()} />{children}<Unclear /></Shell>;
+    return <Shell ask="me" menu={myMenu} at={at as MyKey} go={(k) => router.visit(myPaths[k])} person={person} help={myHelp} askAt={myHelpAt} title={title} under={under}><Notice message={useMessage()} />{children}<Unclear /></Shell>;
 }
 
 /** Help that cannot wait never starts with a form. */

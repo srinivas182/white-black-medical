@@ -55,7 +55,7 @@ export function HqShell({ at, title, frame, go, children }: { at: Key; title: st
         ...(frame.maySet ? [{ key: 'messages', label: 'Messages', icon: MessageSquareText, area: 'support' } as const, { key: 'integrations', label: 'Integrations', icon: PlugZap, area: 'day' } as const, { key: 'settings', label: 'Settings', icon: Settings, area: 'setup' } as const] : []),
     ];
     return (
-        <Shell menu={menu} groups={groups} at={at} go={(k) => { if (!go?.(k)) router.visit(paths[k]); }} person={frame.me.name} help={answers.hq} title={title} under={frame.me.role} place="HQ">
+        <Shell ask="hq" menu={menu} groups={groups} at={at} go={(k) => { if (!go?.(k)) router.visit(paths[k]); }} person={frame.me.name} help={answers.hq} title={title} under={frame.me.role} place="HQ">
             <Notice message={useMessage()} />
             {children}
         </Shell>

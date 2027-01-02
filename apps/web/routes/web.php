@@ -633,6 +633,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/sell', [SellController::class, 'store'])->middleware('throttle:join');
 
     Route::get('/ask/{side}', [AskController::class, 'written'])->whereIn('side', ['hq', 'partner', 'agent'])->middleware('throttle:60,1');
+    // Sharing needs no second step. Money and the bank account do.
+    Route::get('/agent/library', [AgentController::class, 'library'])->name('agent.library');
+    Route::get('/agent', [AgentController::class, 'home'])->middleware(EnterAgent::class)->name('agent.home');
     Route::get('/agents/begin', [AgentController::class, 'begin'])->name('agent.begin');
     Route::post('/agents/begin', [AgentController::class, 'join'])->middleware('throttle:join');
 
@@ -2209,8 +2212,6 @@ Route::middleware('auth')->group(function (): void {
         });
 
         Route::middleware(EnterAgent::class)->prefix('agent')->name('agent.')->group(function (): void {
-            Route::get('/', [AgentController::class, 'home'])->name('home');
-            Route::get('/library', [AgentController::class, 'library'])->name('library');
             Route::get('/team', [AgentController::class, 'team'])->name('team');
             Route::get('/money', [AgentController::class, 'money'])->name('money');
             Route::post('/money/bank', [AgentController::class, 'bank'])->middleware('throttle:10,1');

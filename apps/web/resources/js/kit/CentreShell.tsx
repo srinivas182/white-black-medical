@@ -127,7 +127,7 @@ export function CentreShell({ at, title, frame, children, night = false }: { /**
     const menu = frame.trying ? whole.filter((m) => ['begin', 'prices', 'bills', 'diary', 'activity'].includes(m.key)) : whole;
     useNightPage((at === 'beds' || night) && frame.new.includes('ward-ease'));
     return (
-        <Shell brand={frame.centre.name} look={frame.look} menu={menu} groups={groups} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
+        <Shell ask="centre" brand={frame.centre.name} look={frame.look} menu={menu} groups={groups} at={at as Key} go={(k) => router.visit(paths[k])} title={title} under={frame.me.roles.join(', ')} place={frame.centre.name} person={frame.me.name} help={answers.centre} askAt="/centre/help">
             {frame.support && !(at === 'help' && frame.support.state === 'asked') && <LookBar look={frame.support} />}
             {frame.practising && <PracticeBar />}
             {!frame.practising && !frame.trying && <DeskBar frame={frame} />}

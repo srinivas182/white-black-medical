@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Agents\Sharer;
 use App\Country\Country;
 use App\Identity\Account;
 use App\Support\HelpRequest;
@@ -28,6 +29,8 @@ final class HandleInertiaRequests extends Middleware
             'land' => Country::here()->code,
             // The language of the pages for patients.
             'words' => fn () => app(Languages::class)->forPage($request),
+            // Everybody but HQ can tell others about us, from where they work.
+            'sharing' => fn () => ($account = $request->user()) instanceof Account && app(Sharer::class)->may($account),
             'message' => fn () => $request->session()->get('message'),
         ];
     }

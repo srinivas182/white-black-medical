@@ -9,6 +9,7 @@ use App\Agents\AgentPages;
 use App\Agents\Agents;
 use App\Agents\AgentVisits;
 use App\Agents\ShareLibrary;
+use App\Agents\Sharer;
 use App\Online\PayLinks;
 use App\Website\Website;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ final class AgentController extends Controller
             $key = $request->query('p');
             $post = is_string($key) ? $library->post($key) : null;
 
-            return response()->view('agent-link', ['title' => $post['title'] ?? 'One system for your practice', 'text' => $post['text'] ?? 'Diary, files, queue and bills in one place.', 'picture' => asset('site/share/'.($post['for'] ?? 'everybody').'.jpg'), 'to' => url($page['path'] ?? '/')]);
+            return response()->view('agent-link', ['title' => $post['title'] ?? 'One system for your practice', 'text' => $post === null ? 'Diary, files, queue and bills in one place.' : ($post['text'] === '' ? implode('. ', $post['tips'] ?? []) : $post['text']), 'picture' => asset('site/share/'.($post !== null && is_file(public_path("site/share/{$post['key']}.jpg")) ? $post['key'] : ($post['for'] ?? 'everybody')).'.jpg'), 'to' => url($page['path'] ?? '/')]);
         }
 
         $answer = redirect($page['path'] ?? '/');
@@ -46,7 +47,7 @@ final class AgentController extends Controller
         return $cookie === null ? $answer : $answer->withCookie($cookie);
     }
 
-    public function begin(Request $request): Response|RedirectResponse
+    public function begin(Request $request, Sharer $sharer): Response|RedirectResponse
     {
         abort_unless($this->agents->isThere(), 404);
 
@@ -56,18 +57,19 @@ final class AgentController extends Controller
 
         $by = $this->brought($request);
 
-        return Inertia::render('agent/Begin', ['from' => $by === null ? null : explode(' ', $by->name)[0]]);
+        return Inertia::render('agent/Begin', ['name' => $sharer->who($request, $this->account($request))['name'], 'from' => $by === null ? null : explode(' ', $by->name)[0]]);
     }
 
     public function join(Request $request): RedirectResponse
     {
         abort_unless($this->agents->isThere(), 404);
-        $said = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'town' => ['required', 'string', 'max:80', 'regex:/\p{L}/u'], 'rules' => ['accepted'], 'alone' => ['nullable', 'boolean']],
-            ['name.*' => 'Type your name.', 'town.*' => 'Type your town or suburb.', 'rules.*' => 'Read the rules and say yes to them.']);
-        $this->agents->join($this->account($request), trim($said['name']), trim($said['town']), $request->boolean('alone') ? null : $this->brought($request));
+        $said = $request->validate(['name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'], 'town' => ['nullable', 'string', 'max:80'], 'stay' => ['nullable', 'boolean'], 'rules' => ['accepted'], 'alone' => ['nullable', 'boolean']],
+            ['name.*' => 'Type your name.', 'rules.*' => 'Read the rules and say yes to them.']);
+        $this->agents->join($this->account($request), trim($said['name']), trim($said['town'] ?? ''), $request->boolean('alone') ? null : $this->brought($request));
         $request->session()->forget(self::BROUGHT);
 
-        return to_route('agent.home')->with('message', $this->done('You are an agent', 'Your link works now. Send it to a practice that you know.'));
+        // Who came to send a post goes on with the post.
+        return ($request->boolean('stay') ? back() : to_route('agent.home'))->with('message', $this->done('Your link is ready', 'Each post carries it now, and you see who opens it.'));
     }
 
     public function home(Request $request): Response
@@ -78,13 +80,22 @@ final class AgentController extends Controller
         return Inertia::render('agent/Home', [...$this->pages->frame($me), 'page' => $page, 'picture' => $page['link'] === null ? null : PayLinks::picture("{$page['link']}?w=qr")]);
     }
 
-    public function library(Request $request, ShareLibrary $library): Response
+    /** For everybody who is signed in. With one yes to the rules each post carries the own link. */
+    public function library(Request $request, ShareLibrary $library, Sharer $sharer): Response|RedirectResponse
     {
-        $me = $this->me($request);
-        $kind = $request->query('for');
-        $kind = is_string($kind) && in_array($kind, array_column($library->kinds(), 'key'), true) ? $kind : 'everybody';
+        $account = $this->account($request);
 
-        return Inertia::render('agent/Library', [...$this->pages->frame($me), 'link' => $me->off_at === null ? route('agent.link', $me->code) : null, 'page' => $library->forAgent($me, $kind)]);
+        if (! $sharer->may($account)) {
+            return to_route('start');
+        }
+
+        $me = $this->agents->of($account);
+        $who = $sharer->who($request, $account);
+        $kind = $request->query('for');
+        $kind = is_string($kind) && in_array($kind, array_column($library->kinds(), 'key'), true) ? $kind : $who['kind'];
+        $frame = $me === null ? ['me' => ['id' => '', 'name' => $who['name'] === '' ? 'You' : $who['name'], 'town' => '', 'ended' => false]] : $this->pages->frame($me);
+
+        return Inertia::render('agent/Library', [...$frame, 'link' => $me === null || $me->off_at !== null ? null : route('agent.link', $me->code), 'begin' => $me === null ? ['name' => $who['name'], 'from' => ($by = $this->brought($request)) === null ? null : explode(' ', $by->name)[0]] : null, 'page' => $library->forAgent($me, $kind)]);
     }
 
     public function team(Request $request): Response

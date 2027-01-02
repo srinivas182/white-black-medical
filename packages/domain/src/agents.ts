@@ -42,5 +42,5 @@ export const levelSays = (level: number): string => level === 1 ? 'You told the 
 export function planSays(p: Pick<AgentPlan, 'percents' | 'months'>): string {
     return p.percents.length === 0 ? 'No commission' : `${p.percents.map((x, i) => `level ${i + 1}: ${percent(x)}`).join(', ')}, ${p.months === 0 ? 'as long as the centre pays' : `for ${n(p.months, 'month', 'months')} of each centre`}`;
 }
-const names: Record<string, string> = { link: 'Copied link', whatsapp: 'WhatsApp', status: 'WhatsApp status', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', x: 'X', tiktok: 'TikTok', email: 'Email', sms: 'SMS', qr: 'QR code', '': 'Without a mark' };
+const names: Record<string, string> = { link: 'Copied link', share: 'Shared from the phone', whatsapp: 'WhatsApp', status: 'WhatsApp status', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', x: 'X', tiktok: 'TikTok', email: 'Email', sms: 'SMS', qr: 'QR code', '': 'Without a mark' };
 export const wayName = (key: string): string => names[key] ?? key;

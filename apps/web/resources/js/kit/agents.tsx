@@ -1,7 +1,7 @@
 import { levelSays, type AgentCentre, type AgentLine, type WayRow } from '@bwm/domain/agents';
 import { answers } from '@bwm/domain/help';
 import { router } from '@inertiajs/react';
-import { Check, Clock, Copy, Link2, Megaphone, Share2, Users, Wallet, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Copy, Link2, Megaphone, Share2, Users, Wallet, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BarList } from './charts';
 import { List } from './List';
@@ -14,11 +14,17 @@ export interface AgentFrame { me: { id: string; name: string; town: string; ende
 type Key = 'home' | 'library' | 'team' | 'money';
 const paths: Record<Key, string> = { home: '/agent', library: '/agent/library', team: '/agent/team', money: '/agent/money' };
 
-export function AgentShell({ at, title, frame, children }: { at: Key; title: string; frame: AgentFrame; children: ReactNode }) {
+interface Back { path: string; name: string }
+/** Somebody who came from work goes back there with one tap. */
+const cameFrom = (): Back | null => { try { const b = JSON.parse(sessionStorage.getItem('bwm-back') ?? 'null') as Back | null; return b && /^\/[a-z]/.test(b.path) && !b.path.startsWith('/agent') ? b : null; } catch { return null; } };
+
+export function AgentShell({ at, title, frame, fresh = false, children }: { /** No own link yet: only the posts are open. */ fresh?: boolean; at: Key; title: string; frame: AgentFrame; children: ReactNode }) {
     const menu: MenuItem<Key>[] = [{ key: 'home', label: 'My link', icon: Link2, area: 'store' }, { key: 'library', label: 'Posts', icon: Megaphone, area: 'day' }, { key: 'team', label: 'My team', icon: Users, area: 'support' }, { key: 'money', label: 'Money', icon: Wallet, area: 'money' }];
+    const [back] = useState(cameFrom);
     return (
-        <Shell brand="Agents" menu={menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.agent} title={title} under="Agent">
+        <Shell ask="agent" brand="Share and earn" menu={fresh ? menu.filter((m) => m.key === 'library') : menu} at={at} go={(k) => router.visit(paths[k])} person={frame.me.name} help={answers.agent} title={title} under="Share and earn">
             <Notice message={useMessage()} />
+            {back && <div className="mb-4"><Button quiet icon={ArrowLeft} onClick={() => router.visit(back.path)}>Back to {back.name}</Button></div>}
             {frame.me.ended && <p className="mb-4 rounded-2xl bg-[#fff1cf] p-3.5">Your link does not count any more. You can still read what was earned and paid.</p>}
             {children}
         </Shell>

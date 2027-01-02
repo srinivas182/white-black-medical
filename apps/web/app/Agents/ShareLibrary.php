@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Posts that agents can send with one tap. The first 220 come with the program, HQ changes, hides and adds.
  *
- * @phpstan-type Post array{key: string, for: string, title: string, text: string, ask: string, tag: string}
+ * @phpstan-type Post array{key: string, for: string, kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips?: list<string>}
  * @phpstan-type Kind array{key: string, title: string, page: string, tags: list<string>}
  */
 final readonly class ShareLibrary
@@ -82,9 +82,10 @@ final readonly class ShareLibrary
     }
 
     /** @return array<string, mixed> */
-    public function forAgent(Agent $a, string $kind): array
+    public function forAgent(?Agent $a, string $kind): array
     {
-        $seen = $this->seen($a);
+        // Who has no link yet reads the posts already.
+        $seen = $a === null ? [] : $this->seen($a);
         $all = $this->titles();
 
         return ['kind' => $kind, 'kinds' => $this->kinds(), 'posts' => array_map(fn (array $p): array => [...$p, 'people' => $seen[$p['key']]['people'] ?? 0], $this->posts($kind)), 'best' => $this->best($seen, $all)];
@@ -106,7 +107,7 @@ final readonly class ShareLibrary
         ];
     }
 
-    /** @param  array{title: string, text: string, ask: string, tag: string}  $said */
+    /** @param  array{kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips: list<string>}  $said */
     public function write(?string $key, string $kind, array $said, bool $hidden, HqMember $by): void
     {
         $this->alone(function () use ($key, $kind, $said, $hidden, $by): void {
@@ -128,7 +129,7 @@ final readonly class ShareLibrary
     {
         $now = SharePost::query()->where(['key' => $key, 'state' => 'agreed'])->first();
         $p = $now !== null ? $this->plain($now) : ($this->post($key) ?? abort(404));
-        $this->write($key, $p['for'], ['title' => $p['title'], 'text' => $p['text'], 'ask' => $p['ask'], 'tag' => $p['tag']], $hidden, $by);
+        $this->write($key, $p['for'], [...array_intersect_key($p, array_flip(['kind', 'title', 'text', 'ask', 'tag', 'look', 'things'])), 'tips' => $p['tips'] ?? []], $hidden, $by);
     }
 
     public function decide(string $id, bool $yes, HqMember $by): void
@@ -178,7 +179,7 @@ final readonly class ShareLibrary
     /** @return Post */
     private function plain(SharePost $s): array
     {
-        return ['key' => $s->key, 'for' => $s->for, 'title' => $s->title, 'text' => $s->text, 'ask' => $s->ask, 'tag' => $s->tag];
+        return ['key' => $s->key, 'for' => $s->for, 'kind' => $s->kind, 'title' => $s->title, 'text' => $s->text, 'ask' => $s->ask, 'tag' => $s->tag, 'look' => $s->look, 'things' => $s->things, 'tips' => $s->tips];
     }
 
     /** @param  callable(): void  $work */
