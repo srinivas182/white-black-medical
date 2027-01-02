@@ -90,7 +90,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                     );
                 })}
                 <div className="mt-auto grid shrink-0 gap-0.5 pt-2">
-                    {sharing && <Link href="/agent/library" onClick={share} className={`${small} !bg-[#ffc53a] !text-ink`} aria-label={t`Share and earn`}><Megaphone size={20} aria-hidden className="shrink-0" />{!closed && t`Share and earn`}</Link>}
+                    {sharing && <Link href="/agent/library" onClick={share} style={{ background: '#ffc53a', color: '#16203a' }} className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-left font-semibold" aria-label={t`Share and earn`}><Megaphone size={20} aria-hidden className="shrink-0" />{!closed && t`Share and earn`}</Link>}
                     <Link href={elsewhere} className={small} aria-label={change}><ArrowLeftRight size={20} aria-hidden className="shrink-0" />{!closed && change}</Link>
                     {demo ? <button type="button" className={small} onClick={startAgain} aria-label={t`Start the test day again`}><RotateCcw size={20} aria-hidden className="shrink-0" />{!closed && t`Start day again`}</button>
                         : <button type="button" className={small} onClick={signOut} aria-label={t`Sign out`}><LogOut size={20} aria-hidden className="shrink-0" />{!closed && t`Sign out`}</button>}
