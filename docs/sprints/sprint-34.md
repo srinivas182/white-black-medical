@@ -14,3 +14,15 @@ Asked by the owner on 2 January 2027: our link in WhatsApp shows only the name. 
 **To do when we go live:** set `PLATFORM_OPEN_TO_SEARCH=true` on the live system. It works only there, and only the owner decides it. Then tell Google Search Console and Bing Webmaster Tools the address of the map.
 
 **Score (our own): 9.2.** Leaders in this market have more articles and many links from others: that grows with the daily news. **Not proven:** how high we stand in a search. Nobody can promise that.
+
+## 34B to 34D: real people instead of drawings (asked and approved by the owner, 2 January 2027)
+
+- 63 photos in `apps/web/public/site/photos` (large and small), listed in `packages/domain/photos.json`: what is seen, who took it as far as it is known, the page it is from, and the point that always stays visible.
+- Website: a person and one of our screens on the landing page and on the six pages for a kind of reader. The pictures under links show the same.
+- Posts: 88 challenges with a photo in four layouts, 66 solutions with a photo and a real screen. 66 tips keep the drawings. Never the same photo twice next to each other.
+- HQ chooses the photo of a post, or a drawing, in the library. A second person agrees, as before.
+- In a list only the small photos are loaded, so it stays light on a phone. If a photo does not load, the drawing stands in.
+
+**Rules for photos.** Nobody looks ill. Nobody seems to recommend us: no praise beside a face. No hurtful or doubtful words about a person beside a face. No faces made by a computer. No logos of other firms.
+
+**Not proven.** Free sites do not promise that the person in the photo agreed. Before paid advertising: photos with a signed release, or our own from the pilot clinic.

@@ -1,5 +1,6 @@
 import { areas, type Area } from '@bwm/design';
 import { sitePage, sitePairs, sitePlan, siteTone, siteTotal, siteWord, type SiteContent, type SiteExtra, type SiteNews, type SitePackage } from '@bwm/domain/website';
+import { photos } from '@bwm/domain/photos';
 import { ArrowRight, BedDouble, Building2, CalendarDays, Check, FileHeart, FlaskConical, Hospital, Landmark, Minus, Package, Plus, Sparkles, Stethoscope, UserRound, Users, Video, Wallet, WifiOff, type LucideIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { money } from '@/kit/money';
@@ -9,22 +10,32 @@ import { OnCamera, Team, WaitingRoom } from './people';
 
 export interface SiteProps { /** Key of the page. */ page: string; news: SiteNews[]; content: SiteContent; packages: SitePackage[]; extras: SiteExtra[]; /** What a vendor pays each month. */ vendor: { shop: number; branch: number }; /** Somebody is signed in. */ inside?: boolean; /** In the editor nothing leads away. */ still?: boolean }
 
-const jobs: [LucideIcon, string, Area][] = [[CalendarDays, 'Book', 'centres'], [Users, 'Wait less', 'support'], [Stethoscope, 'Doctor', 'money'], [Video, 'Online visit', 'control'], [FlaskConical, 'Tests', 'setup'], [BedDouble, 'Beds', 'store'], [Wallet, 'Pay', 'centres'], [FileHeart, 'File', 'support']];
+const jobs: LucideIcon[] = [CalendarDays, Users, Stethoscope, Video, FlaskConical, BedDouble, Wallet, FileHeart];
 const endTones: Area[] = ['day', 'centres', 'money', 'control', 'support', 'setup', 'day', 'centres'];
 const leaf = 'M0 -52 C 28.9 -62 41.25 -92 41.25 -112 C 41.25 -140 22.7 -156 0 -156 C -22.7 -156 -41.25 -140 -41.25 -112 C -41.25 -92 -28.9 -62 0 -52 Z';
 
 /** The sign of the product, large: one petal for each part of a visit. */
-export function GreatFlower({ named }: { named?: boolean }) {
+export function GreatFlower() {
     const id = useId();
     return (
         <svg viewBox="-170 -170 340 340" className="flower" aria-hidden>
-            <defs>{jobs.map(([, name, area], i) => { const c = areas[named ? area : endTones[i]!]; return <linearGradient key={name} id={`${id}${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c.light} /><stop offset="1" stopColor={c.base} /></linearGradient>; })}</defs>
-            {jobs.map(([Icon, name], i) => <g key={name} transform={`rotate(${i * 45})`}><path d={leaf} fill={`url(#${id}${i})`} /><g transform={`translate(0 -124) rotate(${i * -45})`}><g transform="translate(-11 -17)"><Icon size={22} color="#fff" strokeWidth={2} /></g>{named && <text y="19" textAnchor="middle" fill="#fff" fontSize="10.4" className="font-head font-bold">{name}</text>}</g></g>)}
+            <defs>{jobs.map((_, i) => { const c = areas[endTones[i]!]; return <linearGradient key={i} id={`${id}${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c.light} /><stop offset="1" stopColor={c.base} /></linearGradient>; })}</defs>
+            {jobs.map((Icon, i) => <g key={i} transform={`rotate(${i * 45})`}><path d={leaf} fill={`url(#${id}${i})`} /><g transform={`translate(0 -124) rotate(${i * -45})`}><g transform="translate(-11 -17)"><Icon size={22} color="#fff" strokeWidth={2} /></g></g></g>)}
         </svg>
     );
 }
 
 const Phone = ({ src, alt, children }: { src: string; alt: string; children?: ReactNode }) => <div className="phone"><div className="scr"><img src={src} alt={alt} loading="lazy" />{children}</div></div>;
+/** A real person, as a large petal. The part with the face always stays visible. */
+function Person({ photo, side, children }: { photo: string; /** Another part of the width, in hundredths. */ side?: number; children: ReactNode }) {
+    const p = photos[photo]!;
+    return (
+        <div className="real">
+            <picture><source media="(max-width: 800px)" srcSet={`/site/photos/small/${photo}.webp`} /><img className="person" src={`/site/photos/${photo}.webp`} alt={p.alt} fetchPriority="high" style={{ objectPosition: `${side ?? p.at[0] * 100}% ${p.at[1] * 100}%` }} /></picture>
+            {children}
+        </div>
+    );
+}
 const Ticks = ({ words }: { words: string[] }) => <ul className="ticks">{words.filter((w) => w.trim() !== '').map((w) => <li key={w}><Check size={20} strokeWidth={3} aria-hidden /><span>{w}</span></li>)}</ul>;
 
 const looks: Record<string, { area: Area; units: string }> = { 'solo-gp': { area: 'day', units: 'Doctors who work with you' }, centre: { area: 'centres', units: 'Doctors who work with you' }, diagnostics: { area: 'setup', units: 'Places where you work' }, hospital: { area: 'store', units: 'Beds in your hospital' } };
@@ -48,6 +59,7 @@ function Counter({ packages }: { packages: SitePackage[] }) {
 
 /** What stands beside the first words of a page for one kind of reader. */
 const faces: Record<string, string> = { doctors: 'diary', centres: 'owner', laboratories: 'lab', hospitals: 'bed', shops: 'shop', patients: 'queue' };
+const people: Record<string, string> = { doctors: '5327921', centres: '1181519', laboratories: '8770727', hospitals: '6129192', shops: '6169652', patients: '4867670' };
 const starts: Record<string, string> = { doctors: '/join?package=solo-gp', centres: '/join?package=centre', laboratories: '/join?package=diagnostics', hospitals: '/join?package=hospital', shops: '/sell', patients: '/sign-in' };
 const tops: Record<string, string> = { 'top-prices': '/join', 'top-switch': '/join', 'top-safety': '/privacy', 'top-news': '/join', 'top-agents': '/agents/begin' };
 
@@ -60,7 +72,7 @@ export function SiteTop({ content, section, here, inside, children }: { content:
         <header><section data-tone={siteTone(content, section)} className="top"><div className="w">
             <SiteNav here={here} inside={inside} />
             <div className={`tg ${face ? '' : 'plain'}`}><div><h1>{w('headline')}</h1><p className="lead">{w('text')}</p><div className="cta"><a className="btn ink" href={starts[section] ?? tops[section] ?? '/join'}>{w('button')}</a>{face && section !== 'patients' && <a className="btn ring" href="/prices">See the prices</a>}</div>{children}</div>
-                {face && (section === 'patients' ? <div className="one"><Phone src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="A patient sees on the phone that she is next" /></div> : <div className="screen"><img src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="" /></div>)}</div>
+                {face && <Person photo={people[section]!} side={section === 'hospitals' ? 100 : undefined}>{section === 'patients' ? <Phone src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="A patient sees on the phone that she is next" /> : <div className="desk"><img src={own ? `/website/picture/${own}` : `/site/${face}.webp`} alt="" /></div>}</Person>}</div>
         </div></section></header>
     );
 }
@@ -78,7 +90,7 @@ export function Site({ page, news, content, packages, extras, vendor, inside, st
                 <header key="start"><section data-tone={siteTone(content, 'start')} style={{ overflow: 'hidden' }}><div className="w">
                     <SiteNav here="home" inside={inside} />
                     <div className="hg"><div><h1>{w('headline')}</h1><p className="lead">{w('text')}</p><div className="cta"><a className="btn ink" href="#packages">{w('button')}</a><a className="btn ring" href="/switch">{w('second')}</a></div>{!inside && <p className="small only-small"><a href="/sign-in" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Here already? Sign in</a></p>}<p className="small">{w('small')}</p></div>
-                        <div className="pic"><GreatFlower named /><Phone src={own('start', '/site/queue.webp')} alt="A patient sees on the phone that she is next" /></div></div>
+                        <Person photo="4989166"><Phone src={own('start', '/site/queue.webp')} alt="A patient sees on the phone that she is next" /><ul className="chips">{([[CalendarDays, 'Diary', 'centres'], [Video, 'Online visits', 'control'], [FileHeart, 'Patient files', 'money'], [Wallet, 'Bills', 'support']] as [LucideIcon, string, Area][]).map(([Icon, name, area]) => <li key={name} style={{ background: areas[area].base }}><Icon size={20} aria-hidden />{name}</li>)}</ul></Person></div>
                 </div></section></header>
             );
         },

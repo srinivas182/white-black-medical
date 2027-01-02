@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $look
  * @property list<string> $things
  * @property list<string> $tips
+ * @property string $photo
  * @property bool $hidden
  * @property string $state
  * @property string $made_id
@@ -33,9 +34,9 @@ final class SharePost extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['key', 'for', 'title', 'text', 'ask', 'tag', 'kind', 'look', 'things', 'tips', 'hidden', 'state', 'made_id', 'made_by', 'agreed_by'];
+    protected $fillable = ['key', 'for', 'title', 'text', 'ask', 'tag', 'kind', 'look', 'things', 'tips', 'photo', 'hidden', 'state', 'made_id', 'made_by', 'agreed_by'];
 
-    protected $attributes = ['kind' => 'challenge', 'look' => 'doctor', 'things' => '[]', 'tips' => '[]', 'hidden' => false, 'agreed_by' => null];
+    protected $attributes = ['kind' => 'challenge', 'look' => 'doctor', 'things' => '[]', 'tips' => '[]', 'photo' => '', 'hidden' => false, 'agreed_by' => null];
 
     protected function casts(): array
     {

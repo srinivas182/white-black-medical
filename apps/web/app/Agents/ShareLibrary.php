@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Posts that agents can send with one tap. The first 220 come with the program, HQ changes, hides and adds.
  *
- * @phpstan-type Post array{key: string, for: string, kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips?: list<string>}
+ * @phpstan-type Post array{key: string, for: string, kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips?: list<string>, photo?: string, screen?: string}
  * @phpstan-type Kind array{key: string, title: string, page: string, tags: list<string>}
  */
 final readonly class ShareLibrary
@@ -27,6 +27,15 @@ final readonly class ShareLibrary
     {
         /** @var array{most: array<string, int>, kinds: list<Kind>, posts: list<Post>} */
         return json_decode((string) file_get_contents(base_path('../../packages/domain/share-library.json')), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** @return list<string> Keys of the photos that a post can have */
+    public static function photos(): array
+    {
+        /** @var array{photos: array<array-key, mixed>} $book */
+        $book = json_decode((string) file_get_contents(base_path('../../packages/domain/photos.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        return array_map(strval(...), array_keys($book['photos']));
     }
 
     /**
@@ -107,7 +116,7 @@ final readonly class ShareLibrary
         ];
     }
 
-    /** @param  array{kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips: list<string>}  $said */
+    /** @param  array{kind: string, title: string, text: string, ask: string, tag: string, look: string, things: list<string>, tips: list<string>, photo: string}  $said */
     public function write(?string $key, string $kind, array $said, bool $hidden, HqMember $by): void
     {
         $this->alone(function () use ($key, $kind, $said, $hidden, $by): void {
@@ -129,7 +138,7 @@ final readonly class ShareLibrary
     {
         $now = SharePost::query()->where(['key' => $key, 'state' => 'agreed'])->first();
         $p = $now !== null ? $this->plain($now) : ($this->post($key) ?? abort(404));
-        $this->write($key, $p['for'], [...array_intersect_key($p, array_flip(['kind', 'title', 'text', 'ask', 'tag', 'look', 'things'])), 'tips' => $p['tips'] ?? []], $hidden, $by);
+        $this->write($key, $p['for'], [...array_intersect_key($p, array_flip(['kind', 'title', 'text', 'ask', 'tag', 'look', 'things'])), 'tips' => $p['tips'] ?? [], 'photo' => $p['photo'] ?? ''], $hidden, $by);
     }
 
     public function decide(string $id, bool $yes, HqMember $by): void
@@ -179,7 +188,10 @@ final readonly class ShareLibrary
     /** @return Post */
     private function plain(SharePost $s): array
     {
-        return ['key' => $s->key, 'for' => $s->for, 'kind' => $s->kind, 'title' => $s->title, 'text' => $s->text, 'ask' => $s->ask, 'tag' => $s->tag, 'look' => $s->look, 'things' => $s->things, 'tips' => $s->tips];
+        $first = array_column(self::book()['posts'], null, 'key')[$s->key] ?? [];
+        $photo = $s->photo !== '' ? $s->photo : ($first['photo'] ?? 'none');
+
+        return ['key' => $s->key, 'for' => $s->for, 'kind' => $s->kind, 'title' => $s->title, 'text' => $s->text, 'ask' => $s->ask, 'tag' => $s->tag, 'look' => $s->look, 'things' => $s->things, 'tips' => $s->tips, 'photo' => $photo, ...(isset($first['screen']) ? ['screen' => $first['screen']] : [])];
     }
 
     /** @param  callable(): void  $work */

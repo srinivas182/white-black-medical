@@ -30,9 +30,18 @@
     & h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(46px, 6.5cqw, 94px); line-height: 1.02; letter-spacing: -0.018em; text-wrap: balance; }
     & .small { font-size: 16px; margin-top: 20px; }
     & .only-small { display: none; }
-    & .pic { position: relative; height: 780px; }
-    & .pic .flower { position: absolute; width: 800px; max-width: none; left: -62px; top: -18px; }
-    & .pic .phone { position: absolute; left: 220px; top: 158px; width: 236px; transform: rotate(-4deg); }
+    & .real { position: relative; width: 100%; max-width: 620px; height: 700px; margin-left: auto; }
+    & .real::before { content: ''; position: absolute; inset: 5% 0 0 10%; border-radius: 50%; background: rgb(255 255 255 / 0.4); }
+    & .person { position: absolute; right: 2%; top: 0; width: 78%; height: 100%; object-fit: cover; border-radius: 400px 400px 48px 48px; box-shadow: 0 30px 70px rgb(22 32 58 / 0.22); }
+    & .real .phone { position: absolute; left: 0; bottom: -24px; width: 200px; border-radius: 36px; transform: rotate(-4deg); box-shadow: 0 24px 50px rgb(22 32 58 / 0.3); }
+    & .desk { position: absolute; left: -24px; bottom: 28px; width: 74%; aspect-ratio: 1.56; border: 10px solid var(--ink); border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgb(22 32 58 / 0.34); }
+    & .desk img { width: 128%; max-width: none; }
+    & .chips { position: absolute; inset: 0; pointer-events: none; }
+    & .chips li { position: absolute; display: inline-flex; align-items: center; gap: 9px; border-radius: 99px; padding: 11px 20px; color: #fff; font: 700 19px/1 var(--font-head); white-space: nowrap; box-shadow: 0 12px 28px rgb(22 32 58 / 0.22); }
+    & .chips li:nth-child(1) { left: 2%; top: 17%; }
+    & .chips li:nth-child(2) { right: -3%; top: 44%; }
+    & .chips li:nth-child(3) { right: -1%; top: 64%; }
+    & .chips li:nth-child(4) { right: 7%; bottom: 8%; }
     & .phone { width: 100%; max-width: 236px; border-radius: 40px; background: var(--ink); padding: 9px; }
     & .scr { position: relative; border-radius: 32px; overflow: hidden; background: #fff; aspect-ratio: 9 / 15.8; padding-top: 20px; }
     & .scr img { width: 100%; display: block; }
@@ -157,10 +166,7 @@
     & .tg.plain { grid-template-columns: minmax(0, 920px); min-height: 0; }
     & .tg h1 { font-size: clamp(44px, 5.4cqw, 78px); }
     & .tg h1.long { font-size: clamp(38px, 4.8cqw, 66px); }
-    & .screen { align-self: end; margin: 0 -320px -96px 0; background: #fff; border-radius: 28px 0 0 0; padding: 18px 0 0 18px; box-shadow: 0 30px 80px rgb(22 32 58 / 0.25); overflow: hidden; height: 500px; }
-    & .screen img { width: 940px; max-width: none; border-radius: 14px 0 0 0; }
-    & .one { display: grid; justify-items: center; }
-    & .one .phone { max-width: 290px; transform: rotate(3deg); }
+    & .tg .real { height: 600px; }
 
     & .ba { margin-top: 52px; }
     & .ba li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 34px; border-top: 2.5px solid var(--line); }
@@ -216,7 +222,7 @@
         & .hours { grid-template-columns: 1fr 1fr; }
         & .read { gap: 48px; grid-template-columns: minmax(0, 700px) 190px; }
         & .hg { grid-template-columns: 1fr; gap: 0; min-height: 0; padding-top: 44px; }
-        & .pic { width: 676px; margin-inline: auto; }
+        & .hg .real { margin: 40px auto 0; }
         & .pk { grid-template-columns: 1fr 1fr; }
         & .pk h3, & .pk .for { min-height: 0; }
         & .steps { display: flex; overflow-x: auto; gap: 18px; margin-inline: -32px; padding-inline: 32px; scroll-snap-type: x proximity; }
@@ -241,10 +247,12 @@
         & .brand { font-size: 18px; }
         & .cta .btn { flex: 1 1 100%; }
         & .ask .cta .btn { flex: 1 1 40%; }
-        & .pic { width: 100%; height: 470px; }
-        & .pic .flower { width: 416px; left: 50%; margin-left: -208px; top: 24px; }
-        & .pic .phone { left: 50%; margin-left: -65px; top: 114px; width: 130px; border-radius: 26px; padding: 7px; }
-        & .pic .scr { border-radius: 20px; padding-top: 10px; }
+        & .hg .real, & .tg .real { height: 400px; max-width: 360px; margin: 30px auto 24px; }
+        & .person { border-radius: 200px 200px 32px 32px; }
+        & .real .phone { width: 116px; border-radius: 24px; padding: 6px; bottom: -14px; }
+        & .real .scr { border-radius: 19px; padding-top: 10px; }
+        & .desk { left: -6px; bottom: 18px; border-width: 6px; border-radius: 18px; }
+        & .chips li { font-size: 15px; padding: 8px 13px; gap: 6px; }
         & .pr, & .who, & .pk, & .sg { grid-template-columns: minmax(0, 1fr); }
         & .pr, & .who { gap: 16px; margin-top: 36px; }
         & .pr > div, & .pr > div.wide { grid-column: 1 / -1; padding: 26px; min-height: 0; border-radius: 30px; }
@@ -264,9 +272,6 @@
         & .end .sec { padding-bottom: 360px; }
         & .end .flower { width: 620px; margin-right: -310px; bottom: -230px; }
         & .tg { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 44px 64px; }
-        & .screen { margin: 0 -60px -64px 0; height: 280px; padding: 12px 0 0 12px; }
-        & .screen img { width: 640px; }
-        & .one .phone { max-width: 210px; }
         & .ba li { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 28px; }
         & .ba .now { font-size: 20px; }
         & h2.second { margin-top: 56px; }

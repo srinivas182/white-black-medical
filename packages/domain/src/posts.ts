@@ -1,7 +1,7 @@
 import book from '../share-library.json';
 
 export type PostKind = 'challenge' | 'solution' | 'tips';
-export interface SharePost { key: string; for: string; kind: PostKind; title: string; text: string; ask: string; tag: string; /** Who is drawn. */ look: string; /** What is drawn, the first one large. */ things: string[]; /** Three lines, only for tips. */ tips?: string[] }
+export interface SharePost { key: string; for: string; kind: PostKind; title: string; text: string; ask: string; tag: string; /** Who is drawn. */ look: string; /** What is drawn, the first one large. */ things: string[]; /** Three lines, only for tips. */ tips?: string[]; /** Key of a real photo. Without one it is drawn. */ photo?: string; /** Which of our screens lies on the photo. */ screen?: string }
 /** What a post says between the headline and the question. */
 export const middle = (p: Pick<SharePost, 'text' | 'tips'>): string => (p.tips?.length ? p.tips.map((t, i) => `${i + 1}. ${t}`).join('\n') : p.text);
 export interface ShareKind { key: string; title: string; page: string; tags: string[] }

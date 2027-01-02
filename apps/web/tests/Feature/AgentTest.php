@@ -285,6 +285,20 @@ it('lets everybody share from where they work, with one yes, and never HQ', func
     at($this, AG_OWNER)->withSession(['second_step_at' => null, 'strong' => false])->get('/agent/money')->assertRedirect();
 });
 
+it('keeps the photo that came with a post until HQ chooses another one, or a drawing', function (): void {
+    $said = ['key' => 'nurses-01', 'for' => 'nurses', 'kind' => 'challenge', 'look' => 'nurse', 'things' => ['clock'], 'title' => 'A new headline', 'text' => 'Words.', 'ask' => 'And you?', 'tag' => '#NurseLife'];
+    $first = app(ShareLibrary::class)->post('nurses-01')['photo'] ?? '';
+    expect($first)->toBeIn(ShareLibrary::photos());
+    $now = function (array $more) use ($said): ?string {
+        ($this->hq)()->post('/hq/share-library', [...$said, ...$more])->assertSessionHasNoErrors();
+        ($this->hq)(AG_BOSS)->post('/hq/share-library/waiting/'.SharePost::query()->where('state', 'asked')->sole()->id, ['yes' => true]);
+
+        return app(ShareLibrary::class)->post('nurses-01')['photo'] ?? null;
+    };
+    ($this->hq)()->post('/hq/share-library', [...$said, 'photo' => '../../secret'])->assertSessionHasErrors('photo');
+    expect($now([]))->toBe($first)->and($now(['photo' => '5721671']))->toBe('5721671')->and($now(['photo' => 'none']))->toBe('none');
+});
+
 it('keeps three tips together, and refuses a drawing that is no word', function (): void {
     $said = ['for' => 'nurses', 'kind' => 'tips', 'look' => 'nurse', 'things' => ['clock'], 'title' => 'Three things', 'text' => '', 'ask' => 'Which one?', 'tag' => '#NurseLife'];
     $write = fn (array $more = []): object => ($this->hq)()->post('/hq/share-library', [...$said, ...$more]);
