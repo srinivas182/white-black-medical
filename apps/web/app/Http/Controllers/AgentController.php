@@ -38,7 +38,7 @@ final class AgentController extends Controller
             $key = $request->query('p');
             $post = is_string($key) ? $library->post($key) : null;
 
-            return response()->view('agent-link', ['title' => $post['title'] ?? 'One system for your practice', 'text' => $post === null ? 'Diary, files, queue and bills in one place.' : ($post['text'] === '' ? implode('. ', $post['tips'] ?? []) : $post['text']), 'picture' => asset('site/share/'.($post !== null && is_file(public_path("site/share/{$post['key']}.jpg")) ? $post['key'] : ($post['for'] ?? 'everybody')).'.jpg'), 'to' => url($page['path'] ?? '/')]);
+            return response()->view('agent-link', ['title' => $post['title'] ?? 'One system for your practice', 'text' => $post === null ? 'Diary, files, queue and bills in one place.' : trim(($post['text'] === '' ? implode('. ', $post['tips'] ?? []).'.' : $post['text']).' '.$post['ask']), 'picture' => asset('site/share/'.($post !== null && is_file(public_path("site/share/{$post['key']}.jpg")) ? $post['key'] : ($post['for'] ?? 'everybody')).'.jpg'), 'to' => url($page['path'] ?? '/')]);
         }
 
         $answer = redirect($page['path'] ?? '/');

@@ -22,16 +22,18 @@ export function shareAddress(way: Way, post: SharePost, kind: ShareKind, link: s
     const e = encodeURIComponent;
     switch (way) {
         case 'whatsapp': return `https://wa.me/?text=${e(`*${post.title}*\n\n${middle(post)}\n\n${post.ask}\n\n${url}`)}`;
-        // These two read only the link. The words are copied first, and the agent pastes them.
-        case 'facebook': return `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
-        case 'linkedin': return `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`;
+        // Facebook makes the post out of the link: our picture, headline and words stand in its card. The words and the hashtag go along, in case it takes them.
+        case 'facebook': return `https://www.facebook.com/sharer/sharer.php?u=${e(url)}&quote=${e(`${post.title}\n\n${middle(post)}\n\n${post.ask}`)}&hashtag=${e(post.tag)}`;
+        // Opens the own wall with the whole post in it.
+        case 'linkedin': return `https://www.linkedin.com/feed/?shareActive=true&text=${e(caption(post, kind, url))}`;
         case 'x': return `https://twitter.com/intent/tweet?text=${e(`${post.title}\n\n${post.ask}\n\n${tagsOf(post, kind)}\n\n`)}&url=${e(url)}`;
         case 'email': return `mailto:?subject=${e(post.title)}&body=${e(`${middle(post)}\n\n${post.ask}\n\n${url}`)}`;
         case 'sms': return `sms:?&body=${e(`${post.title} ${post.ask} ${url}`)}`;
         default: return null;
     }
 }
-export const pastes = (way: Way): boolean => way === 'facebook' || way === 'linkedin';
+/** Facebook may leave the line above the card empty. So the words are copied too. */
+export const pastes = (way: Way): boolean => way === 'facebook';
 
 /** Breaks words into lines that fit, as measured by whoever draws them. */
 export function linesOf(words: string, width: number, measure: (s: string) => number): string[] {

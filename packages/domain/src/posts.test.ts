@@ -27,6 +27,9 @@ describe('the Share and Earn library', () => {
         const link = 'https://x.test/a/ABCD2345';
         expect(wayLink(link, 'whatsapp', p, 'home')).toBe(`${link}?w=whatsapp&p=nurses-01`);
         expect(decodeURIComponent(shareAddress('whatsapp', p, k, link)!)).toContain(`${link}?w=whatsapp&p=nurses-01&to=hospitals`);
+        // The whole post stands in the window of LinkedIn, and nobody pastes anything.
+        for (const x of sharePosts) { const said = decodeURIComponent(shareAddress('linkedin', x, k, link)!); for (const words of [x.title, middle(x), x.ask, x.tag, '/a/ABCD2345?w=linkedin']) expect(said).toContain(words); expect(said.length, x.key).toBeLessThan(1500); }
+        expect(shareAddress('facebook', p, k, link)).toContain(`u=${encodeURIComponent(`${link}?w=facebook&p=nurses-01&to=hospitals`)}`);
         expect(shareAddress('instagram', p, k, link)).toBeNull();
         expect(tagsOf({ ...p, tag: '#Nurses' }, k)).toBe('#Nurses #NursingSouthAfrica');
         expect(caption(p, k, link)).toContain(p.ask);

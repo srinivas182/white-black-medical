@@ -21,6 +21,10 @@ for robot in 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot
     answer=$(curl -sS -m 30 -o /dev/null -D - "${more[@]}" -A "$robot" "https://$site/sign-in" | tr -d '\r')
     must "no page for: $robot" "$(has "$answer" '^HTTP/[0-9.]+ 403')"
 done
+for card in 'facebookexternalhit/1.1' 'LinkedInBot/1.0 (compatible; Mozilla/5.0)' 'Twitterbot/1.0'; do
+    must "a shared post shows its picture: $card" "$(has "$(head_of -A "$card" "https://$site/site/share/nurses-01.jpg")" '^content-type: image/jpeg')"
+    must "and nothing else for: $card" "$(has "$(head_of -A "$card" "https://$site/sign-in")" '^HTTP/[0-9.]+ 403')"
+done
 must "a phone called CUBOT is no robot" "$(has "$(head_of -A 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36' "https://$site/sign-in")" '^HTTP/[0-9.]+ 200')"
 must "robots.txt can be read" "$(has "$(body_of "https://$site/robots.txt")" '^User-agent: GPTBot')"
 must "the team has a test code, and no code is told" "$(has "$(body_of -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{"phone":"0825559099"}' "https://$site/api/v1/sign-in")" '"testCode":null')"

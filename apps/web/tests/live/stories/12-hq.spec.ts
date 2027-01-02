@@ -108,7 +108,7 @@ test('12. head office', async ({ browser }) => {
         own = await agent.getByText(/\/a\/[A-Z0-9]+\?w=link/).first().innerText();
         await expect(agent.getByText('Where they found it')).toBeVisible();
     });
-    await g.step(agent, { who: 'Agent', title: 'Share a post', do: ['Open **Posts** and choose **Nurses**. Look at **Challenges**, **Solutions** and **Tips**.', 'Tap a picture, then choose **Status or story**.'], see: '20 different pictures for nurses. Each one carries your own link, so you see later which post people opened.', also: ['On a phone tap **Share picture and words** and choose the app. On a computer tap **WhatsApp**: the words and the link stand ready.', 'Tap **Facebook**: Facebook shows the picture of this post by itself. Your words are copied, so you only paste them.'] }, async () => {
+    await g.step(agent, { who: 'Agent', title: 'Share a post', do: ['Open **Posts** and choose **Nurses**. Look at **Challenges**, **Solutions** and **Tips**.', 'Tap a picture, then choose **Status or story**.'], see: '20 different pictures for nurses. Each one carries your own link, so you see later which post people opened.', also: ['On a phone tap **Share picture and words** and choose the app. On a computer tap **WhatsApp**: the words and the link stand ready.', 'Tap **LinkedIn**: your whole post stands in the window. Press **Post**.', 'Tap **Facebook**: the picture, the headline and your link stand in the window. Press **Post**.'] }, async () => {
         await menu(agent, 'Posts');
         await pick(agent, 'Nurses');
         await press(agent, 'Tips');
