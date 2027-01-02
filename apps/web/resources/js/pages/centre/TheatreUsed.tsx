@@ -85,7 +85,7 @@ function Times({ f }: { f: File }) {
 
 export function UseLine({ u }: { u: UseRow }) {
     const s = useLook(u);
-    return <div className={`min-w-0 flex-1 basis-60 break-words ${u.undone ? 'opacity-60' : ''}`}><p className="flex flex-wrap items-center gap-2"><b className="font-head text-lg">{u.name}</b><Pill area={s.area}>{s.words}</Pill></p><p>{usedCount(u)}, {batchLine(u)}{u.place && `, ${u.place}`}</p>{u.brought && <p>Brought by {u.brought}</p>}{u.stop && <p className="font-semibold text-bad">{stopWords[u.stop]}. Used all the same: {u.over}</p>}{u.out && <p>Taken out on {clock(u.out.at)}, {u.out.by}: {u.out.words}</p>}{u.undone && <p>{u.undone.by}: {u.undone.words}</p>}<p className="text-mute">{u.by}, {clock(u.at)}{u.scanned ? ', scanned' : ', typed'}</p></div>;
+    return <div className={`min-w-0 flex-1 basis-60 break-words ${u.undone ? 'text-mute' : ''}`}><p className="flex flex-wrap items-center gap-2"><b className="font-head text-lg">{u.name}</b><Pill area={s.area}>{s.words}</Pill></p><p>{usedCount(u)}, {batchLine(u)}{u.place && `, ${u.place}`}</p>{u.brought && <p>Brought by {u.brought}</p>}{u.stop && <p className="font-semibold text-bad">{stopWords[u.stop]}. Used all the same: {u.over}</p>}{u.out && <p>Taken out on {clock(u.out.at)}, {u.out.by}: {u.out.words}</p>}{u.undone && <p>{u.undone.by}: {u.undone.words}</p>}<p className="text-mute">{u.by}, {clock(u.at)}{u.scanned ? ', scanned' : ', typed'}</p></div>;
 }
 
 /** What one operation used, its times, and what the hospital charges for it. */

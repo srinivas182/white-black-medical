@@ -37,7 +37,7 @@ for (const p of book.people) {
                 await expect(page).toHaveURL(/\/me$/);
             }
         } else {
-            const place = p.place === 'hq' ? /^HQ/ : p.place === 'outside' ? /./ : new RegExp(`^${book.places[p.place as 'centre']} Robot`);
+            const place = p.place === 'hq' ? /^HQ/ : p.role === 'agent' ? /Agents/ : p.place === 'outside' ? /./ : new RegExp(`^${book.places[p.place as 'centre']} Robot`);
             const door = page.locator('main').getByRole('button', { name: place }).first();
             await door.click();
             // Once in December a first tap changed nothing, on a slow line too. A person taps again. We do so as well, and say it.
