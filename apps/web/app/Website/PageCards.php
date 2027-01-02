@@ -129,7 +129,7 @@ final readonly class PageCards
     /** @return array<string, mixed> */
     private function house(): array
     {
-        return ['@type' => 'Organization', 'name' => self::NAME, 'url' => url('/'), 'logo' => asset('icon-512.png'), 'areaServed' => 'ZA', 'description' => Website::book()['pages'][0]['about']];
+        return ['@type' => 'Organization', 'name' => self::NAME, 'url' => url('/'), 'logo' => asset('icon-512.png'), 'areaServed' => config()->string('platform.country'), 'description' => Website::book()['pages'][0]['about']];
     }
 
     /** @return array<string, mixed> */
@@ -142,7 +142,7 @@ final readonly class PageCards
     private function program(): array
     {
         return ['@type' => 'SoftwareApplication', 'name' => self::NAME, 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => url('/'),
-            'offers' => array_map(fn (array $p): array => ['@type' => 'Offer', 'name' => $p['title'], 'price' => number_format($p['cents'] / 100, 2, '.', ''), 'priceCurrency' => 'ZAR', 'description' => "Per {$p['per']}, each month", 'url' => url('/prices')], $this->packages())];
+            'offers' => array_map(fn (array $p): array => ['@type' => 'Offer', 'name' => $p['title'], 'price' => number_format($p['cents'] / 100, 2, '.', ''), 'priceCurrency' => Country::of(config()->string('platform.country'))->currency, 'description' => "Per {$p['per']}, each month", 'url' => url('/prices')], $this->packages())];
     }
 
     /** @return list<array{title: string, cents: int, per: string, gets: list<string>}> */
