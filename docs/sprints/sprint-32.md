@@ -46,3 +46,20 @@ Approved by the owner on 1 January 2027, in this order.
 - HQ changes, adds and takes off posts under Agents. Another person always agrees.
 
 **Not here yet.** Posting by itself at a set time: each network needs an own agreement and a check of our app. Posts are in English only. The number of likes and comments stays with the networks.
+
+## 32D: everybody can share, and new pictures (built, 2 January 2027)
+Asked by the owner after seeing the first pictures: they looked plain, each should be unique, and every role should share.
+
+**What we built**
+- **Every post has an own picture.** People, things, backgrounds and 14 sets of colours are drawn by our own code (`resources/js/kit/scenes.ts`, `sharing.tsx`). No photo, no bought drawing. Three kinds: a challenge of the day, a solution (today and with us), and three tips.
+- **The library shows the pictures themselves.** Filter by reader and by kind.
+- **One tap to share.** On a phone the own apps open with picture, words and link. On a computer WhatsApp, X, email and SMS open with the words in them. Facebook and LinkedIn take only the link, and show the picture of this very post by themselves (`public/site/share/<key>.jpg`, made by `scripts/share-pictures.mjs`); the words are copied to paste.
+- **Share and earn for every role.** In the menu of staff, vendors, partners, ambulance, employers and patients. The name is known, one yes to the rules gives the link, and Back leads to work again. Posts for the own kind of work come first. Money and the bank account still need a second check.
+- **People of HQ cannot earn.** They decide about the percentages.
+- **A plan from the start:** 10, 4, 2, 1 and 1 percent of package money without VAT, as long as the centre pays (`agents.json`, `start`). HQ changes it with a second person.
+
+**Why not posted by itself?** Facebook closed the door for programs that write on a personal wall in 2018. Its window takes a link and no words. LinkedIn allows it after the person connects the account, with an app that the owner has to register. That is a later step.
+
+**Our rating:** first pictures 5 for looks, 7 for content, 6 for ease. Now 9, 9 and 9.
+**Not proven:** no agent has used it, and we do not know yet which posts people open.
+

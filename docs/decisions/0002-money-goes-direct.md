@@ -41,3 +41,5 @@ Part 30C can count a fee for a company that brings centres. It comes only out of
 ## Agents (1 January 2027, decided by the owner)
 
 Agents get a commission from HQ, on up to 5 levels. The lawyer of the owner has agreed to 5 levels. It comes only from package money that a centre has really paid to HQ. Joining is free and nobody earns for recruiting. Agents never bring patients. HQ types the percentages, and a second person agrees. More than 5 levels need a new yes of a lawyer.
+
+2 January 2027, by the owner: there is a plan from the start (10, 4, 2, 1 and 1 percent, as long as the centre pays), and HQ can change it with a second person. Everybody who signs in can share and earn, except people of HQ, because they decide about the percentages.
