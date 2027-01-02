@@ -244,6 +244,11 @@ it('has a library for agents, and counts each post by itself', function (): void
     foreach (ShareLibrary::book()['kinds'] as $k) {
         expect(is_file(public_path("site/share/{$k['key']}.jpg")))->toBeTrue();
     }
+
+    // Each photo is there in two sizes, and no other one lies around. The screens on them are there too.
+    $names = fn (string $in): array => array_map(fn (string $f): string => basename($f, '.webp'), glob(public_path("site/{$in}/*.webp")) ?: []);
+    expect($names('photos'))->toEqualCanonicalizing(ShareLibrary::photos())->and($names('photos/small'))->toEqualCanonicalizing(ShareLibrary::photos())
+        ->and(array_diff(array_filter(array_column(ShareLibrary::book()['posts'], 'screen')), $names('.')))->toBe([]);
 });
 
 it('lets HQ change, add and take off a post, always with a second person', function (): void {
