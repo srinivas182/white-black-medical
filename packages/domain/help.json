@@ -24,7 +24,8 @@
       "family": "My family here",
       "visit": "Booking a visit",
       "passport": "My passport",
-      "words": "A word is wrong or not in my language", "privacy": "Privacy and my data",
+      "words": "A word is wrong or not in my language",
+      "privacy": "Privacy and my data",
       "broken": "Something does not work",
       "other": "Something else"
     }
@@ -263,9 +264,24 @@
         "answer": "A doctor of your centre signs it too. The note stands on the first page of the doctor, who signs or sends it back with a few words.",
         "words": "supervise countersign second signature associate"
       },
-      {"question": "Can patients book by themselves?", "answer": "Yes, when online booking is open and the diary has free hours. Look at your own page as a patient does: try to book. If you see no time, they see none.", "words": "online booking website open closed diary hours", "web": "/centre/diary/plan"},
-      {"question": "What do we tell patients on the first day?", "answer": "Put a sign on the desk with your address on the website. Book one visit together with the first patients on their own phone. Keep the paper list for a week.", "words": "start launch sign poster first day", "web": "/centre/start"},
-      {"question": "Who trains our team?", "answer": "A person of HQ, at your centre or by video. My day shows the day, the time and what is shown. Book fewer patients for that time.", "words": "training trainer learn show teach course", "web": "/centre"}
+      {
+        "question": "Can patients book by themselves?",
+        "answer": "Yes, when online booking is open and the diary has free hours. Look at your own page as a patient does: try to book. If you see no time, they see none.",
+        "words": "online booking website open closed diary hours",
+        "web": "/centre/diary/plan"
+      },
+      {
+        "question": "What do we tell patients on the first day?",
+        "answer": "Put a sign on the desk with your address on the website. Book one visit together with the first patients on their own phone. Keep the paper list for a week.",
+        "words": "start launch sign poster first day",
+        "web": "/centre/start"
+      },
+      {
+        "question": "Who trains our team?",
+        "answer": "A person of HQ, at your centre or by video. My day shows the day, the time and what is shown. Book fewer patients for that time.",
+        "words": "training trainer learn show teach course",
+        "web": "/centre"
+      }
     ],
     "vendor": [
       {
@@ -338,8 +354,18 @@
         "words": "pass on hand over reassign",
         "web": "/vendor/orders"
       },
-      {"question": "What do we pay you?", "answer": "A price per month for the shop, and one for each open branch after the first. We take nothing from what you sell. Our package shows the next month and all invoices.", "words": "price package invoice commission fee cost month", "web": "/vendor/package"},
-      {"question": "How do we do as a vendor?", "answer": "Our package shows three numbers: answered in time, arrived on the day, nothing wrong. A true long delivery time is better than a short wrong one.", "words": "late aim numbers performance score time", "web": "/vendor/package"}
+      {
+        "question": "What do we pay you?",
+        "answer": "A price per month for the shop, and one for each open branch after the first. We take nothing from what you sell. Our package shows the next month and all invoices.",
+        "words": "price package invoice commission fee cost month",
+        "web": "/vendor/package"
+      },
+      {
+        "question": "How do we do as a vendor?",
+        "answer": "Our package shows three numbers: answered in time, arrived on the day, nothing wrong. A true long delivery time is better than a short wrong one.",
+        "words": "late aim numbers performance score time",
+        "web": "/vendor/package"
+      }
     ],
     "me": [
       {
@@ -442,13 +468,39 @@
         "answer": "Only when you say yes, each time. It helps to write the note. The doctor checks every word and signs. The sound is not kept. You can say no, and your care is the same.",
         "words": "ai record listen privacy"
       },
-      {"question": "There is no free time", "answer": "Choose another day, or another doctor, or \"Anybody\". If nothing is free for weeks, call the centre: some times are kept for people who call.", "words": "full slot appointment book none", "web": "/me/book", "app": "/places"},
-      {"question": "Do I need the app?", "answer": "No. The website shows the same on every phone. The app is for people who like it, and it comes only from the App Store and Google Play.", "words": "download install store website", "web": "/get-the-app"}
+      {
+        "question": "There is no free time",
+        "answer": "Choose another day, or another doctor, or \"Anybody\". If nothing is free for weeks, call the centre: some times are kept for people who call.",
+        "words": "full slot appointment book none",
+        "web": "/me/book",
+        "app": "/places"
+      },
+      {
+        "question": "Do I need the app?",
+        "answer": "No. The website shows the same on every phone. The app is for people who like it, and it comes only from the App Store and Google Play.",
+        "words": "download install store website",
+        "web": "/get-the-app"
+      }
     ],
     "partner": [
-      {"question": "How does a practice come through me?", "answer": "Send your own link from My centres. The practice asks by itself, and reads your name and that you get a fee. We call it and check it. When it opens, it stands on your list.", "words": "link lead refer bring new", "web": "/partner"},
-      {"question": "Why do I see only the name of a centre?", "answer": "The owner decides. On the page Package the owner can let you see how far the set-up is. You never see patients, bills or people.", "words": "far steps closed hidden", "web": "/partner"},
-      {"question": "When do I get my fee?", "answer": "After the centre has paid its invoice to us. We write a paper with each line, you send us your invoice for it, and we pay by bank.", "words": "money pay commission invoice", "web": "/partner/money"}
+      {
+        "question": "How does a practice come through me?",
+        "answer": "Send your own link from My centres. The practice asks by itself, and reads your name and that you get a fee. We call it and check it. When it opens, it stands on your list.",
+        "words": "link lead refer bring new",
+        "web": "/partner"
+      },
+      {
+        "question": "Why do I see only the name of a centre?",
+        "answer": "The owner decides. On the page Package the owner can let you see how far the set-up is. You never see patients, bills or people.",
+        "words": "far steps closed hidden",
+        "web": "/partner"
+      },
+      {
+        "question": "When do I get my fee?",
+        "answer": "After the centre has paid its invoice to us. We write a paper with each line, you send us your invoice for it, and we pay by bank.",
+        "words": "money pay commission invoice",
+        "web": "/partner/money"
+      }
     ],
     "hq": [
       {
@@ -531,13 +583,80 @@
         "words": "back rollback stop update error",
         "web": "/hq/updates"
       },
-      {"question": "How do we go live?", "answer": "Three doors come after each other: the first centre, the website, the phone apps. A door opens when its list is true and two super admins have said yes.", "words": "launch start live yes sign door", "web": "/hq/launch"},
-      {"question": "We must stop", "answer": "Open Launch and tap Stop at the door. One person is enough. Centres that are open go on. For a fault that harms people, write a notice under Safety too.", "words": "stop launch halt danger fault", "web": "/hq/launch"},
-      {"question": "Patients cannot book at a new centre", "answer": "Launch, First days, says where people stop: no free time, messages that do not arrive, or a fault on our side. Call the centre and book one visit together.", "words": "booking first days centre patients", "web": "/hq/launch"},
-      {"question": "What do I bring to a training?", "answer": "Your phone. Open Training and the sheet of the centre: it says what to show and what to let them try. Tap for each topic how it went before you leave.", "words": "training sheet topics trainer visit", "web": "/hq/training"},
-      {"question": "Many people ask for the same thing", "answer": "Open one of the questions under Help and put it on the list. Put the others to the same line. When it is finished, all of them get a message by themselves.", "words": "fixes list same question repair bug", "web": "/hq/fixes"},
-      {"question": "How do we bill a vendor?", "answer": "Open the vendor under Invoices and choose the first month. The invoice comes at the start of each month. The month in which a shop opens is free.", "words": "vendor invoice bill shop price branch", "web": "/hq/invoices"},
-      {"question": "May the first real centre buy from a new vendor?", "answer": "First orders shows it: a way to pay, products in the store, and a trial order with six steps that all work. Do the trial together with the vendor.", "words": "trial order test vendor first start", "web": "/hq/first-orders"}
+      {
+        "question": "How do we go live?",
+        "answer": "Three doors come after each other: the first centre, the website, the phone apps. A door opens when its list is true and two super admins have said yes.",
+        "words": "launch start live yes sign door",
+        "web": "/hq/launch"
+      },
+      {
+        "question": "We must stop",
+        "answer": "Open Launch and tap Stop at the door. One person is enough. Centres that are open go on. For a fault that harms people, write a notice under Safety too.",
+        "words": "stop launch halt danger fault",
+        "web": "/hq/launch"
+      },
+      {
+        "question": "Patients cannot book at a new centre",
+        "answer": "Launch, First days, says where people stop: no free time, messages that do not arrive, or a fault on our side. Call the centre and book one visit together.",
+        "words": "booking first days centre patients",
+        "web": "/hq/launch"
+      },
+      {
+        "question": "What do I bring to a training?",
+        "answer": "Your phone. Open Training and the sheet of the centre: it says what to show and what to let them try. Tap for each topic how it went before you leave.",
+        "words": "training sheet topics trainer visit",
+        "web": "/hq/training"
+      },
+      {
+        "question": "Many people ask for the same thing",
+        "answer": "Open one of the questions under Help and put it on the list. Put the others to the same line. When it is finished, all of them get a message by themselves.",
+        "words": "fixes list same question repair bug",
+        "web": "/hq/fixes"
+      },
+      {
+        "question": "How do we bill a vendor?",
+        "answer": "Open the vendor under Invoices and choose the first month. The invoice comes at the start of each month. The month in which a shop opens is free.",
+        "words": "vendor invoice bill shop price branch",
+        "web": "/hq/invoices"
+      },
+      {
+        "question": "May the first real centre buy from a new vendor?",
+        "answer": "First orders shows it: a way to pay, products in the store, and a trial order with six steps that all work. Do the trial together with the vendor.",
+        "words": "trial order test vendor first start",
+        "web": "/hq/first-orders"
+      }
+    ],
+    "agent": [
+      {
+        "question": "When do I get a commission?",
+        "answer": "When a centre that came through your link has paid us for its package. First it stands under Money as not paid yet. When the centre has paid, it moves to the next paper, and we send it to your bank.",
+        "words": "money paid earn commission when",
+        "web": "/agent/money"
+      },
+      {
+        "question": "Why does a click not count?",
+        "answer": "Your own clicks do not count, and programs that only make a small picture of the link do not count either. One person counts once a day in one browser.",
+        "words": "views click opened number link",
+        "web": "/agent"
+      },
+      {
+        "question": "Do I earn when somebody joins my team?",
+        "answer": "No. Joining is free and nobody earns because of it. You get a part only when a centre of somebody below you has paid for its package, and HQ has set a percentage for that level.",
+        "words": "team level invite recruit below",
+        "web": "/agent/team"
+      },
+      {
+        "question": "Can I tell patients where to go?",
+        "answer": "No. You tell practices about a program. You never bring, send or pay patients, and you never ask for their data.",
+        "words": "patients rules doctor",
+        "web": "/agent"
+      },
+      {
+        "question": "I have a new bank account",
+        "answer": "Type it under Money. A new account waits 3 days before money goes there. That protects you if somebody has your phone.",
+        "words": "bank account change number",
+        "web": "/agent/money"
+      }
     ]
   }
 }

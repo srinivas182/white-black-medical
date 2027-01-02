@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Access\RoleBook;
+use App\Agents\Agent;
 use App\Demo\DemoPeople;
 use App\Identity\Phone;
+use App\Updates\Update;
 use Inertia\Testing\AssertableInertia;
 
 it('has one person for each role, or says why not', function (): void {
@@ -33,6 +35,23 @@ it('makes them all, for the team and for the tests, and a second time changes no
         $this->post('/sign-out');
         $this->app['auth']->forgetGuards();
     }
+});
+
+it('adds who is missing after a new program, once, and only where people live already', function (): void {
+    config(['platform.demo' => true, 'platform.test_code' => '482915', 'platform.robot_code' => '739164', 'platform.version' => 'one']);
+    $this->artisan('demo:people', ['--keep' => true])->assertSuccessful();
+    expect(Agent::query()->count())->toBe(0);
+    $this->artisan('demo:partner', ['phone' => DemoPeople::book()['team'].'83'])->assertSuccessful();
+    Update::query()->where('key', 'agents')->delete();
+    $this->artisan('demo:people', ['--keep' => true])->assertSuccessful();
+    $n = Agent::query()->count();
+    expect($n)->toBeGreaterThan(0)->and(Update::query()->where('key', 'agents')->value('state'))->toBe('done');
+    Update::query()->where('key', 'agents')->delete();
+    $this->artisan('demo:people', ['--keep' => true])->assertSuccessful();
+    expect(Update::query()->where('key', 'agents')->exists())->toBeFalse();
+    config(['platform.version' => 'two']);
+    $this->artisan('demo:people', ['--keep' => true])->assertSuccessful();
+    expect(Update::query()->where('key', 'agents')->value('state'))->toBe('done')->and(Agent::query()->count())->toBe($n);
 });
 
 it('never runs on the live system', function (): void {

@@ -4,7 +4,7 @@ import { done, Guide, menu, no, press, stamp } from './guide';
 test('12. head office', async ({ browser }) => {
     const g = new Guide(browser, {
         n: 12, title: 'Head office', goal: 'HQ sells packages, helps centres and keeps the system safe. It never sees a patient.',
-        people: [['HQ super admin', '01'], ['Onboarding and training', '05'], ['Support', '06'], ['Owner of the centre', '02'], ['Finance', '09'], ['Sales', '04'], ['Partner', '83'], ['Country manager', '03'], ['Compliance and privacy', '10'], ['Data analyst', '11']],
+        people: [['HQ super admin', '01'], ['Onboarding and training', '05'], ['Support', '06'], ['Owner of the centre', '02'], ['Finance', '09'], ['Sales', '04'], ['Partner', '83'], ['Agent', '84'], ['Country manager', '03'], ['Compliance and privacy', '10'], ['Data analyst', '11']],
         say: 'We sell the program and keep it running. We cannot open a file, and we look into a centre only for one hour, only after a yes, and the centre can stop it at any moment.',
         ask: ['What must a company prove to you before you trust it with health data?', 'How fast do you expect an answer when the front desk stands still?'],
     });
@@ -102,6 +102,31 @@ test('12. head office', async ({ browser }) => {
         await guest.goto(`/${link.slice(link.indexOf('join?by='))}`);
         await expect(guest.getByText(/told you about us/)).toBeVisible();
     });
+    const agent = await g.as('84', 'Agents');
+    let own = '';
+    await g.step(agent, { who: 'Agent', title: 'My link and who opened it', do: ['Sign in as the agent. Look at **Your link** and **Where they found it**.', 'Tap **Copy the link**.'], see: 'How many people opened the link, and where it stood. Only numbers, never who it was.', also: ['Open **My team**: the part for each level. Nobody earns because somebody joined.', 'Open **Money**: each line is an invoice that a centre has really paid.'] }, async () => {
+        own = await agent.getByText(/\/a\/[A-Z0-9]+\?w=link/).first().innerText();
+        await expect(agent.getByText('Where they found it')).toBeVisible();
+    });
+    await g.step(agent, { who: 'Agent', title: 'Send a post', do: ['Open **Posts** and choose **Nurses**.', 'Tap **More ways** at a post. Look at the picture, then choose **Status or story**.'], see: '20 posts for nurses, each with a question at the end. The picture carries your own link.', also: ['Tap **WhatsApp**: the words and the link stand ready, you only choose who gets them.'] }, async () => {
+        await menu(agent, 'Posts');
+        await press(agent, 'Nurses');
+        await expect(agent.getByRole('list', { name: 'Posts: Nurses' })).toBeVisible();
+        await agent.getByTestId('post').first().getByRole('button', { name: /^More ways/ }).click();
+        await press(agent, 'Status or story');
+        await expect(agent.getByRole('img', { name: /^Picture with the words/ })).toBeVisible();
+    });
+    const reader = await g.page(true);
+    await g.step(reader, { who: 'New centre', title: 'Come through an agent', do: ['Open the link of the agent on a phone. You see the website.', 'Tap **Join**.'], see: 'It says who **told you about us**, and that this person gets a commission. With one tap the centre leaves this person out.' }, async () => {
+        await reader.goto(own.slice(own.indexOf('/a/')));
+        await reader.goto('/join');
+        await expect(reader.getByText(/told you about us/)).toBeVisible();
+    });
+    const seller = await g.as('04', /HQ/);
+    await g.step(seller, { who: 'Sales at HQ', title: 'Look after the agents', do: ['Open **Agents**. Read the plan, and open one agent.'], see: 'The percentages for each level, who wrote them and who agreed. Levels 6 to 10 are locked.', also: ['The percentages here are made up. HQ types the real ones.'] }, async () => {
+        await menu(seller, 'Agents');
+        await expect(seller.getByText('Commission plan')).toBeVisible();
+    });
     const country = await g.as('03', /HQ/);
     await g.step(country, { who: 'Country manager', title: 'Is a country ready?', do: ['Open **Countries** and **South Africa**.'], see: 'Every rule of the country with who checked it. What nobody has checked stays open, in red letters.' }, async () => {
         await menu(country, 'Countries');
@@ -162,6 +187,36 @@ test('12. head office', async ({ browser }) => {
         await press(country, 'Send it back');
         await expect(done(country)).toBeVisible();
     });
+    await sales.reload();
+    await press(sales, 'Throw the draft away');
+    await expect(done(sales)).toBeVisible();
+    const piece = `Test ${stamp()}: a calm Monday`;
+    await g.step(sales, { who: 'Sales', title: 'Write a piece of news', do: ['Open **Website** and tap **Write news**, then **Write a new piece**.', 'Headline **A calm Monday**, short text **Three things to do on Friday**, and a few sentences as the piece. At **Online from** choose today.', 'Tap **Save the draft**, then **Ask for a second look**.'], see: '**A second person can look now.** The plan shows the next two weeks, and which days are empty.', also: ['Begin with one of our 14 drafts instead. Read each word before you use it.'] }, async () => {
+        await menu(sales, 'Website');
+        await press(sales, 'Write news');
+        await press(sales, 'Write a new piece');
+        await sales.getByLabel('Headline').fill(piece);
+        await sales.getByLabel('Short text for the list').fill('Three things to do on Friday.');
+        await sales.getByLabel('The piece').fill('Most trouble of a Monday begins on a Friday afternoon, and it can be avoided.\n\n## On Friday\n- Call who comes first\n- Fill the printer');
+        await sales.getByLabel('Online from').fill(new Date(Date.now() + 2 * 3_600_000).toISOString().slice(0, 10));
+        await press(sales, 'Save the draft');
+        await expect(done(sales)).toContainText('Saved');
+        await press(sales, 'Ask for a second look');
+        await expect(done(sales)).toContainText('A second person can look now');
+    });
+    await g.step(country, { who: 'Country manager', title: 'Agree, and read it outside', do: ['Open **Website**, **Write news**, and open the piece.', 'Read it and tap **Yes, I agree**.', 'Open **blackandwhitemedical.com/news** in a private window.'], see: 'The piece stands on top of the news, with buttons to share it.', also: ['Tap **Take it off the website** afterwards, so the news stay clean.'] }, async () => {
+        await menu(country, 'Website');
+        await press(country, 'Write news');
+        await country.getByRole('button', { name: `Open ${piece}` }).click();
+        await press(country, 'Yes, I agree');
+        await expect(done(country)).toContainText('Agreed');
+        const reader = await g.page();
+        await reader.goto('/news');
+        await expect(reader.getByRole('link', { name: new RegExp(piece) })).toBeVisible();
+        await reader.context().close();
+    });
+    await press(country, 'Take it off the website');
+    await expect(done(country)).toContainText('You can change it again');
     await sales.reload();
     await press(sales, 'Throw the draft away');
     await expect(done(sales)).toBeVisible();

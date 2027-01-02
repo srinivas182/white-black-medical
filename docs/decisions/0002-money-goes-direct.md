@@ -37,3 +37,7 @@ Bank transfer needs no service: the invoice shows the tenant's bank details and 
 ## Partners (30 December 2026, waits for the owner)
 
 Part 30C can count a fee for a company that brings centres. It comes only out of what a centre has paid to HQ for its package, never out of money of patients or of the store. The switch `partners` stays off until the owner has said yes and a lawyer has read the agreement.
+
+## Agents (1 January 2027, decided by the owner)
+
+Agents get a commission from HQ, on up to 5 levels. The lawyer of the owner has agreed to 5 levels. It comes only from package money that a centre has really paid to HQ. Joining is free and nobody earns for recruiting. Agents never bring patients. HQ types the percentages, and a second person agrees. More than 5 levels need a new yes of a lawyer.

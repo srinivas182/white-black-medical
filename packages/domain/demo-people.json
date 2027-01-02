@@ -79,6 +79,7 @@
     {"end": "80", "role": "employer", "name": "Nomsa Zulu", "place": "outside", "words": "Papers about work of the team"},
     {"end": "81", "role": "ambulance-service", "name": "Musa Dlomo", "place": "outside", "words": "Control room"},
     {"end": "82", "role": "ambulance-service", "name": "Sipho Ndlovu", "place": "outside", "words": "Driver of an ambulance"},
+    {"end": "84", "role": "agent", "name": "Thabiso Maseko", "place": "outside", "words": "Tells practices about us, and has a team"},
     {"end": "83", "role": "partner", "name": "Thandi Molefe", "place": "outside", "words": "Brings new centres to HQ"}
   ]
 }

@@ -19,8 +19,8 @@ const begin: [LucideIcon, Area, string][] = [
     [Building2, 'store', 'We open your practice. Then real patients can come, and the free days begin.'],
 ];
 
-export default function Join({ packages, sent, alone, own, partner = null, chosen = '' }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; /** From the website: the package somebody tapped there. */ chosen?: string; packages: { key: string; title: string; for?: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
-    const form = useForm({ package: chosen, centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', email: '', by: partner?.code ?? '' });
+export default function Join({ packages, sent, alone, own, partner = null, agent = null, chosen = '' }: { /** Who told this practice about us. */ partner?: { name: string; code: string } | null; agent?: { name: string; code: string } | null; /** From the website: the package somebody tapped there. */ chosen?: string; packages: { key: string; title: string; for?: string }[]; sent: boolean; /** Doctors who work alone may begin at once. */ alone: { package: string; freeDays: number } | null; own: boolean }) {
+    const form = useForm({ package: chosen, centre_name: '', town: '', practice_number: '', contact_name: '', phone: '', email: '', by: (partner ?? agent)?.code ?? '' });
     const { data, errors } = form;
     type Key = keyof typeof data;
     const change = (key: Key, value: string) => { form.setData(key, value); form.clearErrors(key); };
@@ -63,6 +63,9 @@ export default function Join({ packages, sent, alone, own, partner = null, chose
                 {partner && <div className="rounded-3xl bg-[#e8ecfe] p-4"><p className="font-head text-lg font-bold break-words">{partner.name} told you about us</p>
                     <p className="mt-1 break-words">This company gets a fee from us when your centre has paid for its package. You do not pay more. It sees the name and place of your practice, if it is open, and its own fee. It never sees patients or bills of patients.</p>
                     <label className="mt-2 flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={data.by === ''} onChange={(e) => change('by', e.target.checked ? '' : partner.code)} className="!size-6 !min-h-0 shrink-0" />Nobody sent me. Leave this company out</label></div>}
+                {!partner && agent && <div className="rounded-3xl bg-[#e8ecfe] p-4"><p className="font-head text-lg font-bold break-words">{agent.name} told you about us</p>
+                    <p className="mt-1 break-words">This person gets a commission from us when your centre has paid for its package. You do not pay more. The agent sees the name and town of your practice, and if it is open. Never patients, and never bills of patients.</p>
+                    <label className="mt-2 flex min-h-12 items-center gap-3 font-semibold"><input type="checkbox" checked={data.by === ''} onChange={(e) => change('by', e.target.checked ? '' : agent.code)} className="!size-6 !min-h-0 shrink-0" />Nobody sent me. Leave this person out</label></div>}
                 <Button type="submit" icon={Send} className="min-h-14" disabled={form.processing}>Send my request</Button>
                 <p>Do you sell equipment or supplies? <a href="/sell" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open a shop</a></p>
                 <p className="text-mute">We use your name and number only to answer this request.</p>

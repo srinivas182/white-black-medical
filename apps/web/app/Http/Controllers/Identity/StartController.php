@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Identity;
 
 use App\Access\RoleBook;
+use App\Agents\Agents;
 use App\Ambulances\AmbulancePerson;
 use App\Ambulances\AmbulanceRoom;
 use App\Ambulances\AmbulanceRules;
@@ -12,6 +13,7 @@ use App\Ambulances\AmbulanceService;
 use App\Centres\Centre;
 use App\Centres\Workplaces;
 use App\Demo\DemoPeople;
+use App\Demo\SlowRound;
 use App\Employers\Employer;
 use App\Employers\EmployerDesk;
 use App\Employers\EmployerPerson;
@@ -32,6 +34,7 @@ use App\Partners\Partners;
 use App\Shop\VendorMember;
 use App\Tenancy\CentreContext;
 use App\Watch\CellTalk;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +47,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 /** After sign-in: where do you want to go? Patients go straight to their own page. */
 final class StartController extends Controller
 {
+    /** So long may one try to make a fresh place take. */
+    private const int ROUND_SECONDS = 45;
+
     public function show(Request $request, RoleBook $roles, Workplaces $workplaces, Joining $joining, CellTalk $cells): Response|RedirectResponse
     {
         $account = $this->account($request);
@@ -60,28 +66,56 @@ final class StartController extends Controller
             ->map(fn (AmbulancePerson $p): array => ['id' => $p->service_id, 'name' => AmbulanceService::query()->findOrFail($p->service_id)->name])->values()->all();
         $partners = app(Partners::class)->isThere() ? PartnerPerson::query()->with('partner')->where('account_id', $account->id)->oldest('invited_at')->orderBy('id')->get()->filter(fn (PartnerPerson $p): bool => $p->mayEnter())
             ->map(fn (PartnerPerson $p): array => ['id' => $p->partner_id, 'name' => $p->partner->name])->values()->all() : [];
+        $agent = app(Agents::class)->of($account) !== null;
         $rides = $this->rides($account);
         $elsewhere = $cells->elsewhere($account);
 
-        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $partners === [] && $rides === []) {
+        if ($elsewhere === [] && $centres === [] && $hq === null && $ended === [] && $requests === [] && $vendors === [] && $employers === [] && $ambulances === [] && $partners === [] && ! $agent && $rides === []) {
             $request->session()->reflash();
 
             return to_route('me');
         }
 
-        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
+        return Inertia::render('Places', ['centres' => $centres, 'hqRole' => $hq !== null ? $roles->title($hq->role) : null, 'ended' => $ended, 'requests' => $requests, 'vendors' => $vendors, 'employers' => $employers, 'ambulances' => $ambulances, 'partners' => $partners, 'agent' => $agent, 'rides' => $rides, 'elsewhere' => $elsewhere, 'rounds' => $this->maySetUpRound($account) ? array_intersect_key(DemoPeople::book()['places'], array_flip(['centre', 'lab', 'hospital', 'shop'])) : null]);
     }
 
-    /** @param  array<string, string>  $ways  How the database may look for rows */
+    /**
+     * All rows are new, so the database has not counted them yet, and sometimes looks at each one again and again. One question
+     * is quick then, but thousands of them are not. So the whole work has a limit, and the message names what took the time.
+     *
+     * @param  array<string, string>  $ways  How the database may look for rows
+     */
     private function within(DemoPeople $people, string $place, bool $robot, array $ways): string
     {
-        return DB::transaction(function () use ($people, $place, $robot, $ways): string {
-            foreach (['statement_timeout' => '20s', 'lock_timeout' => '15s', ...$ways] as $key => $value) {
-                DB::select('select set_config(?, ?, true)', [$key, $value]);
+        $began = microtime(true);
+        $spent = [];
+        $on = true;
+        DB::listen(function (QueryExecuted $q) use (&$spent, &$on, $began): void {
+            if (! $on) {
+                return;
             }
 
-            return $people->again($place, $robot);
+            $spent[$q->sql] = ($spent[$q->sql] ?? 0) + $q->time;
+
+            if (microtime(true) - $began > self::ROUND_SECONDS) {
+                $on = false;
+                arsort($spent);
+                $sql = (string) array_key_first($spent);
+                throw new SlowRound(sprintf('%d ms of %d for: %s', $spent[$sql], array_sum($spent), str($sql)->squish()->limit(160)));
+            }
         });
+
+        try {
+            return DB::transaction(function () use ($people, $place, $robot, $ways): string {
+                foreach (['statement_timeout' => '20s', 'lock_timeout' => '15s', ...$ways] as $key => $value) {
+                    DB::select('select set_config(?, ?, true)', [$key, $value]);
+                }
+
+                return $people->again($place, $robot);
+            });
+        } finally {
+            $on = false;
+        }
     }
 
     /** Only made-up people of a test system: a fresh place to try the stories of the guide again. */
@@ -95,12 +129,12 @@ final class StartController extends Controller
         $slow = '';
 
         try {
-            $name = $this->within($people, $place, $robot, []);
-        } catch (QueryException $e) {
-            // The database sometimes takes a bad way through the new rows. Nobody waits for ever: we stop it, and it goes another way once.
-            $slow = str($e->getSql())->squish()->limit(160)->toString();
-            Log::warning('A fresh place was too slow', ['place' => $place, 'state' => $e->getCode(), 'sql' => $slow]);
             $name = $this->within($people, $place, $robot, ['enable_nestloop' => 'off']);
+        } catch (QueryException|SlowRound $e) {
+            // Nobody waits for ever: we stop it, and it goes another way once.
+            $slow = $e instanceof SlowRound ? $e->getMessage() : str($e->getSql())->squish()->limit(160)->toString();
+            Log::warning('A fresh place was too slow', ['place' => $place, 'sql' => $slow]);
+            $name = $this->within($people, $place, $robot, ['plan_cache_mode' => 'force_custom_plan']);
         }
 
         return to_route('start')->with('message', ['kind' => 'done', 'title' => "{$name} is ready", 'text' => 'All made-up people of this place work there now. What was in the one before is closed for them.'.($slow === '' ? '' : " It needed a second try ({$slow}).")]);

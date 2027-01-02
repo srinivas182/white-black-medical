@@ -20,8 +20,29 @@ Approved by the owner on 1 January 2027, in this order.
 
 **Score (our own):** pages 9.3, news 9.2.
 
-## 32B: agents (next)
-Joining is free. Commission comes only from package money that a centre has really paid to HQ, and nobody earns for recruiting. The lawyer of the owner has agreed to 5 levels. HQ types the percentages later. More than 5 levels stay locked. Agents never bring patients.
+## 32B: agents (built, 2 January 2027)
+**What the leaders do.** Programs for affiliates give a link, count clicks and pay a part of each sale. Their gaps: many pay for recruiting, count robots as visitors, and show the buyer nothing about the money.
 
-## 32C: Share and Earn library (after that)
-10 kinds of readers with 20 templates each, and 20 for everybody.
+**What we built**
+- `/agents` on the website, `/agents/begin` to join after sign-in. Free, with five short rules.
+- Own link `/a/CODE` with a mark for where it stood (`w=whatsapp`). A day counts views, people and requests. Nothing of the visitor is kept. Programs that only draw a picture of a link, and own clicks, do not count.
+- The practice reads the name of the agent and that there is a commission, and can leave the agent out.
+- One plan for all agents: a percentage for each level. Written by one person of HQ, agreed by another. 5 levels are open, 6 to 10 are locked (`packages/domain/agents.json`). All levels together never more than 100%. The first plan may begin this month, each later one next month at the earliest.
+- A commission only from an invoice of a centre that is fully paid, without VAT. An invoice that is taken back comes off the next paper. Nothing for an own practice, also not for the one of an agent above.
+- Papers: one person writes them (for all agents with one tap), another one pays at the bank and ticks them. A new bank account waits 3 days. Only people who handle invoices see the full account.
+- Stopped agents keep what they earned. The agents above go on.
+
+**Not here yet.** No message to the agent when a centre opens or money is sent. No tax papers. The percentages: HQ types them. No own pages in the phone app, the website works on the phone.
+
+## 32C: Share and Earn library (built, 2 January 2027)
+**What the leaders do.** They give agents ready posts and short links. Their gaps: the posts praise the product, nobody sees which post works, and a picture without a link brings nothing.
+
+**What we built**
+- 220 posts in `packages/domain/share-library.json`: 20 for each of 10 kinds of readers and 20 for everybody. Each begins with a pain of the day and ends with a question. No prices, no numbers of success, no words of customers, nothing for patients. A test keeps watch.
+- WhatsApp with one tap. Facebook, LinkedIn, X, email and SMS too. Facebook and LinkedIn take only the link, so the words are copied first and the page says so.
+- A picture of each post, as a post or for a status, with the address of the agent on it. It is drawn on the phone of the agent. Nothing is uploaded.
+- Each link carries the post and the place, so agents and HQ see which post works best in 30 days.
+- A chat that draws a small picture under a link gets a headline and a picture (`public/site/share`, made by `scripts/share-pictures.mjs`).
+- HQ changes, adds and takes off posts under Agents. Another person always agrees.
+
+**Not here yet.** Posting by itself at a set time: each network needs an own agreement and a check of our app. Posts are in English only. The number of likes and comments stays with the networks.

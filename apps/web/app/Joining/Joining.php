@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Joining;
 
 use App\Activity\ActivityLog;
+use App\Agents\Agents;
 use App\Centres\Centre;
 use App\Centres\OpenCentre;
 use App\Country\Country;
@@ -26,18 +27,22 @@ final readonly class Joining
 
     /**
      * One open request per phone number. A second one changes nothing and says nothing,
-     * so nobody can find out who has asked before.
+     * so nobody can find out who has asked before. The answer is for counting only.
      *
-     * @param  array{centre_name: string, town: string, package: string, practice_number: ?string, contact_name: string, partner_id: ?string}  $data
+     * @param  array{centre_name: string, town: string, package: string, practice_number: ?string, contact_name: string, partner_id: ?string, agent_id?: ?string}  $data
      */
-    public function ask(array $data, Phone $phone): void
+    public function ask(array $data, Phone $phone): bool
     {
-        DB::transaction(function () use ($data, $phone): void {
+        return DB::transaction(function () use ($data, $phone): bool {
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['join:'.$phone->index()]);
 
-            if (! JoinRequest::query()->where('phone_index', $phone->index())->whereIn('stage', JoinRequest::OPEN)->exists()) {
-                JoinRequest::create([...$data, 'phone' => (string) $phone, 'phone_index' => $phone->index()]);
+            if (JoinRequest::query()->where('phone_index', $phone->index())->whereIn('stage', JoinRequest::OPEN)->exists()) {
+                return false;
             }
+
+            JoinRequest::create([...$data, 'phone' => (string) $phone, 'phone_index' => $phone->index()]);
+
+            return true;
         });
     }
 
@@ -73,6 +78,7 @@ final readonly class Joining
             $centre = $r->trying_centre_id !== null ? app(Beginning::class)->open($r, $name, $by) : $this->opener->open($name, $r->package, Phone::from($r->phone, config()->string('platform.country')), $r->contact_name, $by);
             $r->update(['stage' => 'approved', 'opened_centre_id' => $centre->id, 'handled_by' => $by->id, 'decided_at' => now()]);
             app(Partners::class)->came($r, $centre);
+            app(Agents::class)->came($r, $centre);
             $this->log->hq($by, 'join.approved', ['request' => $r->id, 'centre' => $name]);
 
             return $centre;

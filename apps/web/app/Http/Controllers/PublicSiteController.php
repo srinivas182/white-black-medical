@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Agents\Agents;
 use App\Website\News;
 use App\Website\Website;
 use Illuminate\Http\Request;
@@ -20,6 +21,10 @@ final class PublicSiteController extends Controller
     public function show(Request $request, Website $site, News $news, string $page = 'home'): Response
     {
         in_array($page, array_column(Website::book()['pages'], 'key'), true) || abort(404);
+
+        // Only while HQ has agents. Who brought this person is kept until it has signed in.
+        $page !== 'agents' || app(Agents::class)->isThere() || abort(404);
+        $page === 'agents' && is_string($by = $request->query('by')) && $request->session()->put('agent_brought', mb_substr($by, 0, 12));
 
         return Inertia::render('Website', [...$this->every($request, $site), 'page' => $page, ...$site->shop(), 'news' => $page === 'home' ? $news->newest(self::NEWEST) : []]);
     }
@@ -48,6 +53,6 @@ final class PublicSiteController extends Controller
     /** @return array<string, mixed> */
     private function every(Request $request, Website $site): array
     {
-        return ['content' => $site->live(), 'inside' => $request->user() !== null];
+        return ['content' => $site->live(), 'inside' => $request->user() !== null, 'agents' => app(Agents::class)->isThere()];
     }
 }

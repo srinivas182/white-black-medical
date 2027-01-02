@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo;
 
+use App\Agents\Agent;
 use App\Centres\StaffMember;
 use App\Centres\Team;
 use App\Counsel\CounselRoom;
@@ -61,7 +62,7 @@ final readonly class DemoPeople
 
         return array_map(fn (string $key, string $title): array => [
             'title' => $title,
-            'people' => array_values(array_map(fn (array $p): array => ['phone' => $book['team'].$p['end'], 'role' => (string) ($titles[$p['role']] ?? 'Partner'), 'name' => $p['name'], 'words' => $p['words'], 'email' => self::email($p), 'born' => $p['born'] ?? null], array_filter($book['people'], fn (array $p): bool => $p['place'] === $key))),
+            'people' => array_values(array_map(fn (array $p): array => ['phone' => $book['team'].$p['end'], 'role' => (string) ($titles[$p['role']] ?? ucfirst($p['role'])), 'name' => $p['name'], 'words' => $p['words'], 'email' => self::email($p), 'born' => $p['born'] ?? null], array_filter($book['people'], fn (array $p): bool => $p['place'] === $key))),
         ], array_keys($book['places']), $book['places']);
     }
 
@@ -99,6 +100,11 @@ final readonly class DemoPeople
 
         foreach ($book['people'] as $p) {
             $this->addEmail(Account::forPhone(Phone::from($of($p['end']))), self::email($p, $robot));
+        }
+
+        if (! Agent::query()->where('account_id', Account::forPhone(Phone::from($of('84')))->id)->exists()) {
+            $this->run('demo:agent', ['phone' => $of('84'), 'mark' => $robot ? 'Robot' : 'Demo']);
+            $made[] = 'Agents';
         }
 
         // The last ones: the sign-in page shows the list when all are there.
@@ -194,6 +200,12 @@ final readonly class DemoPeople
     {
         $email = Email::from($typed);
         DB::table('account_emails')->insertOrIgnore(['account_id' => $account->id, 'email' => Crypt::encryptString((string) $email), 'email_index' => $email->index(), 'confirmed_at' => now()]);
+    }
+
+    /** Somebody has filled this test system before. */
+    public function areHere(): bool
+    {
+        return $this->partnerThere(self::book()['team'].'83');
     }
 
     private function partnerThere(string $phone): bool
