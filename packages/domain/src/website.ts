@@ -8,7 +8,7 @@ export interface SitePackage { key: string; title: string; for: string; gets: st
 export interface SiteExtra { key: string; title: string; cents: number | null }
 
 /** One page of the website. It shows its parts in this order, as long as HQ did not choose another one. */
-export interface SitePage { key: string; path: string; /** In the editor and in the menu. */ name: string; /** In the tab of the browser and in search engines. */ title: string; about: string; parts: string[] }
+export interface SitePage { key: string; path: string; /** In the editor and in the menu. */ name: string; /** In the tab of the browser and in search engines. */ title: string; /** In search engines and in the tab. */ search: string; about: string; /** Under our link in a chat. */ card: { title: string; text: string }; parts: string[] }
 /** One piece of news, as the list shows it. */
 export interface SiteNews { slug: string; title: string; text: string; topic: string; day: string; picture: string | null }
 

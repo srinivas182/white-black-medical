@@ -294,6 +294,11 @@ Route::middleware('throttle:call-notes')->group(function (): void {
 });
 
 Route::get('/', [PublicSiteController::class, 'show'])->name('website');
+Route::withoutMiddleware('web')->middleware('throttle:120,1')->group(function (): void {
+    Route::get('/robots.txt', [PublicSiteController::class, 'robots']);
+    Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap']);
+    Route::get('/llms.txt', [PublicSiteController::class, 'forAssistants']);
+});
 Route::get('/for/{page}', [PublicSiteController::class, 'show'])->whereIn('page', ['doctors', 'centres', 'laboratories', 'hospitals', 'shops', 'patients'])->name('site.for');
 
 foreach (['prices', 'switch', 'safety', 'agents'] as $sitePage) {

@@ -2025,7 +2025,7 @@
       "path": "/",
       "name": "Home",
       "title": "One system for doctors, centres, laboratories and hospitals",
-      "about": "Diary, queue, patient files, online visits and bills in one system for South Africa.",
+      "about": "Diary, queue, patient files, online visits and bills in one system, for doctors, medical centres, laboratories and hospitals in South Africa.",
       "parts": [
         "start",
         "changes",
@@ -2036,49 +2036,69 @@
         "customers",
         "questions",
         "join"
-      ]
+      ],
+      "search": "Medical practice software for South Africa",
+      "card": {
+        "title": "One system for the whole visit",
+        "text": "Diary, queue, files, online visits and bills. Made for South Africa."
+      }
     },
     {
       "key": "doctors",
       "path": "/for/doctors",
       "name": "For doctors",
       "title": "For doctors",
-      "about": "Your diary, notes, prescriptions and bills in one place, on the phone or computer you have. Start alone and add a team when you need one.",
+      "about": "Diary, notes, prescriptions and bills in one place for doctors in South Africa. Works on the phone or computer you have. Start alone, add a team later.",
       "parts": [
         "doctors",
         "doctors-help",
         "money",
         "switch",
         "join"
-      ]
+      ],
+      "search": "Practice software for doctors and GPs",
+      "card": {
+        "title": "See patients. The rest is ready.",
+        "text": "Diary, notes, prescriptions and bills in one place."
+      }
     },
     {
       "key": "centres",
       "path": "/for/centres",
       "name": "For medical centres",
       "title": "For medical centres",
-      "about": "Queue, rooms, team, stock and money of the whole centre on one page. Each person sees only what the work needs.",
+      "about": "Queue, rooms, team, stock and money of the whole medical centre on one page. Each person sees only what the work needs.",
       "parts": [
         "centres",
         "centres-help",
         "money",
         "switch",
         "join"
-      ]
+      ],
+      "search": "Medical centre management software",
+      "card": {
+        "title": "Your whole centre on one page",
+        "text": "Queue, rooms, team, stock and money."
+      }
     },
     {
       "key": "laboratories",
       "path": "/for/laboratories",
       "name": "For laboratories and imaging",
       "title": "For laboratories and imaging",
-      "about": "From the needle to the report you see who has the sample, if it stayed cold, and who has checked the result.",
+      "about": "From the needle to the report you see who has the sample, if it stayed cold, and who has checked the result. For laboratories and imaging centres.",
       "parts": [
         "laboratories",
         "laboratories-help",
         "money",
         "switch",
         "join"
-      ]
+      ],
+      "search": "Laboratory and imaging software",
+      "card": {
+        "title": "Every tube known, every result checked",
+        "text": "From the needle to the report."
+      }
     },
     {
       "key": "hospitals",
@@ -2092,7 +2112,12 @@
         "money",
         "switch",
         "join"
-      ]
+      ],
+      "search": "Hospital management software",
+      "card": {
+        "title": "One look instead of five calls",
+        "text": "Beds, wards, theatre, pharmacy and bills on one list."
+      }
     },
     {
       "key": "shops",
@@ -2104,7 +2129,12 @@
         "shops",
         "shops-help",
         "join-shops"
-      ]
+      ],
+      "search": "Sell medical equipment to clinics",
+      "card": {
+        "title": "Sell where clinics work every day",
+        "text": "They pay you directly. We take nothing from a sale."
+      }
     },
     {
       "key": "patients",
@@ -2117,58 +2147,83 @@
         "patients-help",
         "safety",
         "join-patients"
-      ]
+      ],
+      "search": "Book a doctor and keep your results",
+      "card": {
+        "title": "Your care, without the waiting",
+        "text": "Book, see your turn, and read your results in plain words."
+      }
     },
     {
       "key": "prices",
       "path": "/prices",
       "name": "Prices",
       "title": "Prices",
-      "about": "What Black and White Medicals costs each month, for each kind of place.",
+      "about": "What Black and White Medicals costs each month for a doctor, a medical centre, a laboratory or a hospital. No commission on what you earn.",
       "parts": [
         "top-prices",
         "packages",
         "money",
         "questions",
         "join"
-      ]
+      ],
+      "search": "Prices of our practice software",
+      "card": {
+        "title": "One clear price, each month",
+        "text": "No commission on what you earn."
+      }
     },
     {
       "key": "switch",
       "path": "/switch",
       "name": "Switch to us",
       "title": "Switch to us",
-      "about": "How a practice, laboratory or hospital comes over from another program in four calm steps.",
+      "about": "How a practice, laboratory or hospital in South Africa comes over from another program in four calm steps, without losing its patients.",
       "parts": [
         "top-switch",
         "switch",
         "money",
         "join"
-      ]
+      ],
+      "search": "Switch your practice software",
+      "card": {
+        "title": "Come over in four calm steps",
+        "text": "Keep your old program until your team is ready."
+      }
     },
     {
       "key": "safety",
       "path": "/safety",
       "name": "Safety",
       "title": "Safety",
-      "about": "Who may read a health file, who has read it, and how a patient can stop it.",
+      "about": "Who may read a health file, who has read it, and how a patient can stop it. Read how we keep patient data safe.",
       "parts": [
         "top-safety",
         "safety",
         "safety-more",
         "join"
-      ]
+      ],
+      "search": "How patient data is kept safe",
+      "card": {
+        "title": "The patient holds the key",
+        "text": "Who may read a file, and who has read it."
+      }
     },
     {
       "key": "news",
       "path": "/news",
       "name": "News",
       "title": "News",
-      "about": "Short pieces for people who run a practice, a laboratory or a hospital.",
+      "about": "Short pieces with good ideas for people who run a practice, a laboratory or a hospital in South Africa.",
       "parts": [
         "top-news",
         "join"
-      ]
+      ],
+      "search": "News for medical practices",
+      "card": {
+        "title": "News and good ideas",
+        "text": "For everybody who runs a practice."
+      }
     },
     {
       "key": "agents",
@@ -2180,7 +2235,22 @@
         "top-agents",
         "agents-help",
         "join-agents"
-      ]
+      ],
+      "search": "Become an agent and earn",
+      "card": {
+        "title": "You know a practice? Tell them, and earn",
+        "text": "Your own link. Free to join."
+      }
     }
-  ]
+  ],
+  "join": {
+    "path": "/join",
+    "title": "Join with your practice",
+    "search": "Join with your practice",
+    "about": "Open your centre, practice, laboratory or hospital with us. A few short answers. No payment and no contract on this page.",
+    "card": {
+      "title": "Open your centre with us",
+      "text": "A few short answers. Nothing to pay on this page."
+    }
+  }
 }

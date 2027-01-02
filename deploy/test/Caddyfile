@@ -26,9 +26,9 @@
 	handle /version.txt {
 		respond "{$PLATFORM_VERSION}"
 	}
-	# Somebody shares a post: the network asks once for its headline and picture, and gets only these two. Everything else stays closed for it.
+	# Somebody shares a link: the network asks once for headline, words and picture. It gets our public pages and nothing else, and each says noindex.
 	@cards {
-		path /a/* /site/share/*
+		path /a/* /site/share/* / /for/* /prices /switch /safety /news /news/* /agents /join /site/cards/* /website/picture/* /favicon.svg /icon-32.png /apple-touch-icon.png
 		header_regexp User-Agent (?i)(facebookexternalhit|facebot|linkedinbot|twitterbot|slackbot|telegrambot|pinterestbot|discordbot|skypeuripreview)
 	}
 	handle @cards {

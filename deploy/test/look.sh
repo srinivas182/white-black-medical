@@ -23,6 +23,7 @@ for robot in 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot
 done
 for card in 'facebookexternalhit/1.1' 'LinkedInBot/1.0 (compatible; Mozilla/5.0)' 'Twitterbot/1.0'; do
     must "a shared post shows its picture: $card" "$(has "$(head_of -A "$card" "https://$site/site/share/nurses-01.jpg")" '^content-type: image/jpeg')"
+    must "our first page shows its words and picture: $card" "$(has "$(body_of -A "$card" "https://$site/")" 'property="og:image" content="https://[^"]*/site/cards/home.jpg"')"
     must "and nothing else for: $card" "$(has "$(head_of -A "$card" "https://$site/sign-in")" '^HTTP/[0-9.]+ 403')"
 done
 must "a phone called CUBOT is no robot" "$(has "$(head_of -A 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36' "https://$site/sign-in")" '^HTTP/[0-9.]+ 200')"
