@@ -113,7 +113,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                 <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl">{t`More`}</h2><button type="button" aria-label={t`Close`} onClick={() => more.current?.close()} className="grid size-11 place-items-center rounded-full bg-k-tint"><X size={22} /></button></div>
                 <nav aria-label={t`More menus`} className="grid gap-2">
                     {parts(hidden).map((g) => <div key={g.title} className="grid gap-2">{g.title !== '' && <h3 className="mt-2 text-lg">{g.title}</h3>}{g.items.map((m) => <button key={m.key} type="button" data-area={m.area} aria-current={m.key === at ? 'page' : undefined} onClick={() => { more.current?.close(); open(m.key); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-k-tint px-3 text-left font-head text-lg font-bold"><span className="vivid grid size-9 shrink-0 place-items-center rounded-xl text-white"><m.icon size={20} aria-hidden /></span>{say(m.label)}</button>)}</div>)}
-                    {sharing && <Link href="/agent/library" onClick={() => { more.current?.close(); share(); }} className="flex min-h-14 items-center gap-3 rounded-2xl bg-[#ffc53a] px-4 font-head text-lg font-bold text-ink"><Megaphone size={22} aria-hidden />{t`Share and earn`}</Link>}
+                    {sharing && <Link href="/agent/library" onClick={() => { more.current?.close(); share(); }} style={{ background: '#ffc53a', color: '#16203a' }} className="flex min-h-14 items-center gap-3 rounded-2xl  px-4 font-head text-lg font-bold\"><Megaphone size={22} aria-hidden />{t`Share and earn`}</Link>}
                 </nav>
             </dialog>
             <nav aria-label={t`Main menu`} className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -123,7 +123,7 @@ export function Shell<K extends string>({ menu, groups, at, go, title, under, pl
                         <span className={m.key === at ? 'text-ink' : 'text-mute'}>{say(m.label)}</span>
                     </button>
                 ))}
-                {sharing && menu.length < 5 && <Link href="/agent/library" onClick={share} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold"><span className="grid h-8 w-12 place-items-center rounded-xl bg-[#ffc53a] text-ink"><Megaphone size={22} aria-hidden /></span><span className="text-mute">{t`Share`}</span></Link>}
+                {sharing && menu.length < 5 && <Link href="/agent/library" onClick={share} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold"><span style={{ background: '#ffc53a', color: '#16203a' }} className="grid h-8 w-12 place-items-center rounded-xl \"><Megaphone size={22} aria-hidden /></span><span className="text-mute">{t`Share`}</span></Link>}
                 {hidden.length > 0 && (
                     <button type="button" aria-haspopup="dialog" onClick={() => more.current?.showModal()} className="flex min-h-[4.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.95rem] font-semibold">
                         <span className={`grid h-8 w-12 place-items-center rounded-xl ${inMore ? 'bg-k text-white' : 'text-mute'}`}><Ellipsis size={22} aria-hidden /></span><span className={inMore ? 'text-ink' : 'text-mute'}>{t`More`}</span>
