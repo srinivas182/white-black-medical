@@ -27,7 +27,7 @@ function Step({ f, s, open, setOpen, close }: { f: SleepFile; s: SleepStep; open
     const may = f.can.watch && !f.signed && !s.undone && (s.kind === 'given' || s.kind === 'note');
     return (
         <li className="border-b border-line pb-2.5 break-words last:border-0">
-            <div className={`flex gap-3 ${s.undone ? 'opacity-60' : ''}`}><b className="num shrink-0">{s.at.slice(11)}</b><p className="min-w-0 flex-1"><b>{sleepKinds[s.kind]}</b>{s.words && <span className={s.undone ? 'line-through' : ''}>: {s.words}</span>}<span className="block text-mute">{s.by}{s.written && `, typed in ${s.written.slice(11)}`}</span></p></div>
+            <div className={`flex gap-3 ${s.undone ? 'text-mute' : ''}`}><b className="num shrink-0">{s.at.slice(11)}</b><p className="min-w-0 flex-1"><b>{sleepKinds[s.kind]}</b>{s.words && <span className={s.undone ? 'line-through' : ''}>: {s.words}</span>}<span className="block text-mute">{s.by}{s.written && `, typed in ${s.written.slice(11)}`}</span></p></div>
             {s.undone && <p className="pl-14"><b>Crossed out:</b> {s.undone.why} ({s.undone.by})</p>}
             {may && (open === `undo-${s.id}` ? <WordsForm path={`/centre/sleep/${f.id}/undo`} more={{ line: s.id, key: newKey() }} label="Why is it wrong?" button="Cross it out" onDone={close} /> : <Button quiet className={`${small} mt-1.5 ml-14 print:hidden`} aria-label={`Cross out: ${s.words}`} onClick={() => setOpen(`undo-${s.id}`)}>Cross out</Button>)}
         </li>

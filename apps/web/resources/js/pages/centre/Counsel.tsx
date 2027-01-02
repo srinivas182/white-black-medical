@@ -130,7 +130,7 @@ export default function Counsel({ file: f, ...frame }: CentreFrame & { file: Cou
                     {open === 'contact' && <Card title="Between two talks"><Contact room={f.id} onDone={() => setOpen(null)} /></Card>}
                     <Card title="Notes" note={`Written by ${f.with}. Nobody can change a line`}>
                         {f.notes.length === 0 ? <p>Nothing yet.</p> : <ul className="grid gap-3">{f.notes.map((n) => (
-                            <li key={n.id} className={`rounded-2xl border-[1.5px] border-line p-3.5 ${n.old ? 'opacity-70' : ''}`}>
+                            <li key={n.id} className={`rounded-2xl border-[1.5px] border-line p-3.5 ${n.old ? 'text-mute' : ''}`}>
                                 <div className="flex flex-wrap items-center gap-2"><b className="font-head text-lg">{n.kind === 'talk' ? 'Talk' : contactWords[n.body.how ?? ''] ?? 'Contact'}, {day(n.day)}</b>{n.old && <Pill area="setup">Old version</Pill>}{n.why && <Pill area="day">Corrected: {n.why}</Pill>}</div>
                                 {open === n.id ? <div className="mt-3"><Talk room={f.id} old={n} onDone={() => setOpen(null)} /></div> : <>
                                     {n.kind === 'talk' ? (Object.keys(parts) as (keyof typeof parts)[]).filter((k) => n.body[k]).map((k) => <div key={k} className="mt-2"><span className="font-semibold">{parts[k]}</span><p className="break-words whitespace-pre-line">{n.body[k]}</p></div>) : n.body.words && <p className="mt-1 break-words">{n.body.words}</p>}

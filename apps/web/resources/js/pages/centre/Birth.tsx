@@ -110,7 +110,7 @@ export default function Birth({ file: f, today, emergency, ...frame }: CentreFra
                             const bad = Object.entries(c.items).filter(([, a]) => a === 'not').map(([k]) => checkLists[kind].items[k]);
                             const skipped = Object.entries(c.items).filter(([, a]) => a === 'skip').map(([k]) => checkLists[kind].items[k]);
                             return (
-                                <li key={c.id} className={`rounded-2xl border-[1.5px] border-line p-3.5 break-words ${c.gone ? 'line-through opacity-60' : ''}`}>
+                                <li key={c.id} className={`rounded-2xl border-[1.5px] border-line p-3.5 break-words ${c.gone ? 'line-through text-mute' : ''}`}>
                                     <div className="flex flex-wrap items-center gap-2"><b className="font-head text-lg">{nameOf(c.who)}, {moments.find((m) => m.key === c.moment)?.title.toLowerCase()}</b>{c.signs.length > 0 ? <Pill area={isNow(kind, c.signs) ? 'support' : 'day'}>Sign of danger</Pill> : bad.length > 0 ? <Pill area="store">Not all fine</Pill> : <Pill area="money">Fine</Pill>}</div>
                                     {c.signs.length > 0 && <p className="font-semibold">{c.signs.map((s) => signWords(kind, s)).join('. ')}</p>}
                                     {bad.length > 0 && <p>Not fine: {bad.join(', ')}</p>}{skipped.length > 0 && <p className="text-mute">Not looked at: {skipped.join(', ')}</p>}{c.words && <p className="whitespace-pre-line">{c.words}</p>}

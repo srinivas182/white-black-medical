@@ -51,7 +51,7 @@ export function VendorGoods({ v, amounts, onAmount, least = 0, way, onWay, error
             <ul className="grid gap-3.5">{v.lines.map(({ product: p, amount, before }) => {
                 const n = of(p.id, amount);
                 return (
-                    <li key={p.id} className={`flex flex-wrap items-center gap-3 border-b border-line pb-3.5 ${n === 0 ? 'opacity-60' : ''}`}>
+                    <li key={p.id} className={`flex flex-wrap items-center gap-3 border-b border-line pb-3.5 ${n === 0 ? 'text-mute' : ''}`}>
                         <Photo src={p.photo} alt="" group={p.group} className="size-16 shrink-0 rounded-xl !object-cover" />
                         <span className="min-w-40 flex-1"><button type="button" onClick={() => router.visit(`/centre/store/${p.id}`)} className="flex min-h-11 items-center text-left font-head text-lg leading-tight font-bold break-words underline-offset-4 hover:underline">{p.name}</button><span className="text-mute">{money(p.price)} {p.unit}. {stockWords(p)}</span>{before !== null && <b className="mt-1 flex items-center gap-1.5 text-[#8a5200]"><TriangleAlert size={17} aria-hidden />The price was {money(before)}</b>}</span>
                         {onAmount ? <Amount value={n} least={least} name={p.name} onChange={(next) => onAmount(p.id, next)} /> : <span className="num">{n} ×</span>}
