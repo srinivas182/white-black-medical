@@ -108,7 +108,7 @@ test('12. head office', async ({ browser }) => {
         own = await agent.getByText(/\/a\/[A-Z0-9]+\?w=link/).first().innerText();
         await expect(agent.getByText('Where they found it')).toBeVisible();
     });
-    await g.step(agent, { who: 'Agent', title: 'Share a post', do: ['Open **Posts** and choose **Nurses**. Look at **Challenges**, **Solutions** and **Tips**.', 'Tap a picture, then choose **Status or story**.'], see: '20 different pictures for nurses. Each one carries your own link, so you see later which post people opened.', also: ['On a phone tap **Share picture and words** and choose the app. On a computer tap **WhatsApp**: the words and the link stand ready.', 'Tap **LinkedIn**: your whole post stands in the window. Press **Post**.', 'Tap **Facebook**: the picture, the headline and your link stand in the window. Press **Post**.'] }, async () => {
+    await g.step(agent, { who: 'Agent', title: 'Share a post', do: ['Open **Posts** and choose **Nurses**. Look at **Challenges**, **Solutions** and **Tips**.', 'Tap a picture, then choose **Status or story**.'], see: '20 different pictures for nurses, most of them with photos of real people. Each one carries your own link, so you see later which post people opened.', also: ['On a phone tap **Share picture and words** and choose the app. On a computer tap **WhatsApp**: the words and the link stand ready.', 'Tap **LinkedIn**: your whole post stands in the window. Press **Post**.', 'Tap **Facebook**: the picture, the headline and your link stand in the window. Press **Post**.'] }, async () => {
         await menu(agent, 'Posts');
         await pick(agent, 'Nurses');
         await press(agent, 'Tips');
@@ -140,6 +140,22 @@ test('12. head office', async ({ browser }) => {
         await menu(seller, 'Agents');
         await expect(seller.getByText('Commission plan')).toBeVisible();
     });
+    const post = `Only to look at ${stamp()}`;
+    await g.step(seller, { who: 'Sales at HQ', title: 'Write a post and choose its photo', do: ['In **Agents** tap **Share and Earn library**, then **Write a post**.', 'Tap **Show all photos** and choose one. The picture beside it changes at once.', 'Type a headline, a text, a question and a hashtag. Tap **Ask for a second look**.'], see: '**It waits for a second person.** No agent sees it before somebody else of HQ has agreed.', also: ['Choose **Drawing** in place of a photo.', 'Tap **Take it back** afterwards, so the library stays clean.'] }, async () => {
+        await press(seller, 'Share and Earn library');
+        await press(seller, 'Write a post');
+        await press(seller, 'Show all photos');
+        await press(seller, 'A nurse with a stethoscope smiles');
+        await seller.getByRole('textbox', { name: 'Headline' }).fill(post);
+        await seller.getByRole('textbox', { name: 'Text', exact: true }).fill('This post is only a test.');
+        await seller.getByRole('textbox', { name: 'Question at the end' }).fill('Do you see the photo?');
+        await seller.getByRole('textbox', { name: 'Hashtag' }).fill('#OnlyATest');
+        await press(seller, 'Ask for a second look');
+        await expect(done(seller)).toContainText('It waits for a second person');
+    });
+    const mine = seller.getByTestId('waiting').filter({ has: seller.getByRole('img', { name: post }) });
+    await mine.getByRole('button', { name: 'Take it back' }).click();
+    await expect(mine).toHaveCount(0);
     // A number out of the block that we made up, another one each time.
     const caller = `0825558${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
     const asked = `Asking Clinic ${stamp()}`;
